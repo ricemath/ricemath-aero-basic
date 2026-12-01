@@ -10,7 +10,13 @@ fn wing<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
     let n = c.count().unwrap_or(0);
     let mut work = vec![T::ZERO; (n * (n + 1)).max(1)];
     let values = lifting_line(
-        c.arg(0), c.arg(1), c.arg(2), c.arg(3), c.arg(4), n, &mut work,
+        c.arg(0),
+        c.arg(1),
+        c.arg(2),
+        c.arg(3),
+        c.arg(4),
+        n,
+        &mut work,
     )?;
     if c.arg::<T>(3).abs() <= T::ZERO {
         assert!(values[2] <= T::ONE);
@@ -43,8 +49,7 @@ fn induced_drag_identity_and_span_efficiency() {
             for washout in [0.0, 0.03] {
                 let mut work = [0.0; 420];
                 let [cl, cdi, e] =
-                    lifting_line(ar, taper, 0.1, washout, 2.0 * f64::PI, 20, &mut work)
-                        .unwrap();
+                    lifting_line(ar, taper, 0.1, washout, 2.0 * f64::PI, 20, &mut work).unwrap();
                 let drag = cl * cl / (f64::PI * ar * e);
                 assert!((cdi - drag).abs() <= 1e-14 * drag.abs());
                 assert!(e > 0.0 && e <= 1.0);
