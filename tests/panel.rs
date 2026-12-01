@@ -28,8 +28,9 @@ fn panel_rows_f64_and_f32() {
 fn nodes(m: f64, n: u32) -> Vec<[f64; 2]> {
     (0..=n)
         .map(|k| {
-            let x = (core::f64::consts::PI * f64::from(k) / f64::from(n))
-                .cos()
+            let step = k.abs_diff(n / 2);
+            let x = (core::f64::consts::PI * f64::from(step) / f64::from(n))
+                .sin()
                 .powi(2);
             let [xu, yu, xl, yl] = naca4_surface(m, 0.4, 0.12, x, TrailingEdge::Closed).unwrap();
             if k <= n / 2 { [xl, yl] } else { [xu, yu] }
@@ -87,4 +88,27 @@ fn invalid_inputs_follow_argument_order() {
         hess_smith(&nonfinite, 0.0, &mut work, &mut cp),
         Err(Error::InvalidInput { name: "nodes", .. })
     ));
+}
+
+#[test]
+fn assembly_overflow_is_not_finite() {
+    let nodes = [
+        [1e308, 0.0],
+        [1e308, 1e292],
+        [1e308 - 1e292, 0.0],
+        [1e308, 0.0],
+    ];
+    assert_eq!(
+        hess_smith(&nodes, 0.0, &mut [0.0; 20], &mut [0.0; 3]),
+        Err(Error::NotFinite)
+    );
+}
+
+#[test]
+fn surplus_work_is_untouched() {
+    let nodes = nodes(0.0, 40);
+    let mut work = vec![0.0; 41 * 42 + 1];
+    work[41 * 42] = f64::NAN;
+    hess_smith(&nodes, 0.0, &mut work, &mut [0.0; 40]).unwrap();
+    assert!(work[41 * 42].is_nan());
 }
