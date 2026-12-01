@@ -1,7 +1,7 @@
 # Spec of public items; checked by tools/check_specs.py.
 name: lifting_line
 module: lifting_line
-status: planned
+status: implemented
 row: LIFTING-LINE
 items: [lifting_line, elliptic_wing]
 signatures: |
