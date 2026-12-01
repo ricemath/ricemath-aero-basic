@@ -1,0 +1,38 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: joukowski
+module: joukowski
+status: planned
+row: JOUKOWSKI-AIRFOIL
+items: [joukowski_point, joukowski_lift, joukowski_cp]
+signatures: |
+  pub fn joukowski_point<T: Float>(mux: T, muy: T, theta: T) -> Result<[T; 2], Error>
+  pub fn joukowski_lift<T: Float>(mux: T, muy: T, alpha: T) -> Result<[T; 3], Error>
+  pub fn joukowski_cp<T: Float>(mux: T, muy: T, alpha: T, theta: T) -> Result<T, Error>
+summary: "the exact potential flow of the Joukowski airfoil: surface points, circulation, chord and lift coefficient, surface pressure coefficient"
+fixture: cases.tsv joukowski_point
+formula: "z = zeta + 1/zeta, zeta = (-mux, muy) + R e^(i theta), R = |1 + mux - i muy|; gamma = 4 pi R sin(alpha + beta), beta = atan2(muy, 1 + mux); cl = 2 gamma / chord; cp = 1 - (2 (sin(theta - alpha) + sin(alpha + beta)) / |1 - 1/zeta^2|)^2"
+range_note: "mux, muy in [0, 0.5]; alpha, theta finite; cp not within 0.05 rad of the trailing edge in the fixtures; scale floor 1 (points, cp)"
+citations:
+  - source: "Joukowski, N. E., the conformal map of a circle to an airfoil (1910; as cited in textbooks; not read)"
+    locator: "missing"
+    read: none
+  - source: "Katz, J. and Plotkin, A., Low-Speed Aerodynamics (book; the plan row FLUID-7 names it; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "numpy and scipy (BSD-3-Clause), numpy 2.5.5, scipy 1.18.1"
+    locator: "route X values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (route S: z = (zeta^2 + 1)/zeta in real arithmetic; cp from the complex potential of the circle divided by dz/dzeta; the lift by mpmath.quad of the surface pressure and the leading edge by mpmath.findroot); bound k * eps * scale"
+    test: tests/joukowski.rs
+  - route: X
+    what: "numpy complex float64 of the map and of the complex velocity"
+    test: tests/joukowski.rs
+  - route: P
+    what: "the trailing edge is z = 2; the flat plate (mux = muy = 0) gives cl = 2 pi sin(alpha) and chord 4; the lift is 0 at alpha = -beta; a symmetric section gives a symmetric cp at alpha = 0; the input errors"
+    test: tests/joukowski.rs
+types: [f32, f64]

@@ -1,0 +1,37 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: lifting_line
+module: lifting_line
+status: planned
+row: LIFTING-LINE
+items: [lifting_line, elliptic_wing]
+signatures: |
+  pub fn lifting_line<T: Float>(aspect_ratio: T, taper: T, alpha_root: T, washout: T, a0: T, n: usize, work: &mut [T]) -> Result<[T; 3], Error>
+  pub fn elliptic_wing<T: Float>(aspect_ratio: T, a0: T, alpha: T) -> Result<[T; 2], Error>
+summary: "Prandtl lifting-line theory of a tapered, twisted wing by collocation (CL, CDi, span efficiency e), and the elliptic wing in closed form"
+fixture: cases.tsv lifting_line n:8
+formula: "sum_k A_k sin(k th_j)(sin th_j + k mu_j) = mu_j alpha_j sin th_j, k odd, th_j = pi j/(2n); CL = pi AR A_1; CDi = pi AR sum k A_k^2; e = A_1^2 / sum k A_k^2; elliptic CL = a0 alpha/(1 + a0/(pi AR)), CDi = CL^2/(pi AR)"
+range_note: "aspect_ratio > 0; taper in [0, 10]; alpha_root, washout finite; a0 > 0; n in 1..=500; work.len() >= n (n + 1); zero lift gives NotFinite (e)"
+citations:
+  - source: "Prandtl, L., the lifting-line theory (1918-1919; as cited in textbooks; not read)"
+    locator: "missing"
+    read: none
+  - source: "Anderson, J. D., Fundamentals of Aerodynamics (book; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "numpy and scipy (BSD-3-Clause), numpy 2.5.5, scipy 1.18.1"
+    locator: "route X values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "the same collocation equations at 60 digits solved by mpmath.lu_solve (route S: sin(k th) by the Chebyshev recurrence and Gauss-Jordan elimination; the elliptic wing by the collocation of an elliptic chord); bound k * eps * |o|"
+    test: tests/lifting_line.rs
+  - route: X
+    what: "numpy float64 of the collocation equations and numpy.linalg.solve"
+    test: tests/lifting_line.rs
+  - route: P
+    what: "CDi = CL^2 / (pi AR e); e <= 1; an untwisted wing has CL linear in alpha; a taper near 0.4 gives e near 1; elliptic_wing gives CDi = CL^2 / (pi AR); the input errors"
+    test: tests/lifting_line.rs
+types: [f32, f64]
