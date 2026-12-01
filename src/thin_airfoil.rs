@@ -45,3 +45,166 @@
 //! Use the crate-internal helpers `crate::error::{invalid, check_finite, check_positive,
 //! check_in, finite}` for the input checks and the result check, and `crate::solve::bisect`
 //! for a root search. No slice indexing in `src/` (the lint `indexing_slicing` is an error).
+
+use crate::error::{Error, check_finite, finite, invalid};
+use crate::float::Float;
+use crate::naca4::check_mp;
+
+/// Largest Fourier index `n` (`1..=MAX_ORDER`).
+const MAX_ORDER: u32 = 100_000;
+
+/// Slope factors of the two mean-line branches and the break angle.
+///
+/// `fore` is `c1 = 2 m / p^2`, `aft` is `c2 = 2 m / (1 - p)^2`, `sin_break` is
+/// `2 sqrt(p (1 - p))`, `cos_break` is `1 - 2 p` and `theta_break` is `atan2` of those.
+#[derive(Clone, Copy)]
+struct Factors<T> {
+    fore: T,
+    aft: T,
+    sin_break: T,
+    cos_break: T,
+    theta_break: T,
+}
+
+/// Rejects `n` outside `1..=100_000`.
+fn check_order(n: u32) -> Result<(), Error> {
+    if n == 0 || n > MAX_ORDER {
+        return Err(invalid("n", "must be in 1..=100000"));
+    }
+    Ok(())
+}
+
+/// The two slope factors and the break angle. `m > 0` and `p` in `(0, 1)`.
+fn factors<T: Float>(m: T, p: T) -> Factors<T> {
+    let fore = (m + m) / (p * p);
+    let aft = (m + m) / ((T::ONE - p) * (T::ONE - p));
+    let sin_break = T::TWO * (p * (T::ONE - p)).sqrt();
+    let cos_break = T::ONE - (p + p);
+    let theta_break = sin_break.atan2(cos_break);
+    Factors {
+        fore,
+        aft,
+        sin_break,
+        cos_break,
+        theta_break,
+    }
+}
+
+/// `I_0` from the slope factors, in the operation order of the module doc.
+fn integral_0<T: Float>(s: Factors<T>) -> T {
+    let fore_part = (s.sin_break - s.cos_break * s.theta_break) * T::HALF;
+    let aft_part = -((s.cos_break * (T::PI - s.theta_break) + s.sin_break) * T::HALF);
+    s.fore * fore_part + s.aft * aft_part
+}
+
+/// `I_1` from the slope factors, in the operation order of the module doc.
+fn integral_1<T: Float>(s: Factors<T>) -> T {
+    let quarter = T::HALF * T::HALF;
+    let fore_part = (s.theta_break - s.sin_break * s.cos_break) * quarter;
+    (s.fore - s.aft) * fore_part + s.aft * T::FRAC_PI_4
+}
+
+/// `I_n` for `n >= 2`, without the cancelling `1/n` terms of the textbook form.
+fn integral_n<T: Float>(s: Factors<T>, n: u32) -> T {
+    let f = T::from_u32(n);
+    let nt = f * s.theta_break;
+    let numer = s.cos_break * nt.sin() / f - s.sin_break * nt.cos();
+    let denom = T::TWO * (f * f - T::ONE);
+    (s.fore - s.aft) * (numer / denom)
+}
+
+/// `I_n`. A zero camber returns 0 and does not divide by `p`.
+fn integral<T: Float>(m: T, p: T, n: u32) -> T {
+    if m <= T::ZERO {
+        return T::ZERO;
+    }
+    let s = factors(m, p);
+    if n == 0 {
+        return integral_0(s);
+    }
+    if n == 1 {
+        return integral_1(s);
+    }
+    integral_n(s, n)
+}
+
+/// `[alpha_l0, cl, cm_le, cm_c4]` from `I_0`, `I_1` and `I_2`.
+fn loading<T: Float>(alpha: T, mean: T, first: T, second: T) -> [T; 4] {
+    let alpha_l0 = (mean - first) / T::PI;
+    let mode_0 = alpha - mean / T::PI;
+    let mode_1 = (first + first) / T::PI;
+    let mode_2 = (second + second) / T::PI;
+    let cl = (T::PI + T::PI) * (alpha - alpha_l0);
+    let cm_le = -(T::FRAC_PI_2 * ((mode_0 + mode_1) - mode_2 * T::HALF));
+    let cm_c4 = T::FRAC_PI_4 * (mode_2 - mode_1);
+    [alpha_l0, cl, cm_le, cm_c4]
+}
+
+/// The thin-airfoil coefficients `[alpha_l0, cl, cm_le, cm_c4]` of a NACA 4-digit mean line.
+///
+/// `alpha_l0 = (I_0 - I_1) / pi`, `cl = 2 pi (alpha - alpha_l0)`,
+/// `cm_le = -(pi / 2) (A_0 + A_1 - A_2 / 2)` and `cm_c4 = (pi / 4) (A_2 - A_1)`, with
+/// `A_0 = alpha - I_0 / pi` and `A_n = 2 I_n / pi`. The integrals are the closed forms in
+/// the module doc. A flat plate (`m = 0`) has `alpha_l0 = 0`, `cl = 2 pi alpha`,
+/// `cm_le = -(pi / 2) alpha` and `cm_c4 = 0`.
+///
+/// `m` lies in `[0, 0.5]`. `p` lies in `[0, 1)` and is greater than 0 when `m` is greater
+/// than 0. `alpha` is a finite angle in radians.
+///
+/// # Errors
+///
+/// `InvalidInput` `"m"` when `m` is not finite or not in `[0, 0.5]`; `"p"` when `p` is not
+/// finite, not below 1, or 0 while `m > 0`; `"alpha"` when `alpha` is not finite.
+/// `NotFinite` when a coefficient is not finite in `T`.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_aero_basic::thin_airfoil::thin_naca4;
+/// let [alpha_l0, cl, _, cm_c4] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
+/// assert!(alpha_l0.abs() < 1e-15 && cm_c4.abs() < 1e-15);
+/// assert!((cl - 2.0 * core::f64::consts::PI * 0.1).abs() < 1e-15);
+/// ```
+pub fn thin_naca4<T: Float>(m: T, p: T, alpha: T) -> Result<[T; 4], Error> {
+    check_mp(m, p)?;
+    check_finite("alpha", alpha)?;
+    let [alpha_l0, cl, cm_le, cm_c4] = loading(
+        alpha,
+        integral(m, p, 0),
+        integral(m, p, 1),
+        integral(m, p, 2),
+    );
+    Ok([
+        finite(alpha_l0)?,
+        finite(cl)?,
+        finite(cm_le)?,
+        finite(cm_c4)?,
+    ])
+}
+
+/// The Fourier coefficient `A_n = 2 I_n / pi` of the slope of a NACA 4-digit mean line.
+///
+/// `I_n = int_0^pi (dyc/dx) cos(n th) dth` with `x = (1 - cos th) / 2`, evaluated with the
+/// closed form in the module doc (`n >= 2` has no cancelling `1/n` pair). A flat plate
+/// (`m = 0`) has `A_n = 0` for every `n`.
+///
+/// `m` lies in `[0, 0.5]`. `p` lies in `[0, 1)` and is greater than 0 when `m` is greater
+/// than 0. `n` is an integer in `1..=100_000`.
+///
+/// # Errors
+///
+/// `InvalidInput` `"m"` or `"p"` as in [`thin_naca4`]; `"n"` when `n` is 0 or greater than
+/// 100_000. `NotFinite` when `A_n` is not finite in `T`.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_aero_basic::thin_airfoil::thin_naca4_fourier;
+/// let a1 = thin_naca4_fourier(0.0_f64, 0.0, 1).unwrap();
+/// assert!(a1.abs() < 1e-15);
+/// ```
+pub fn thin_naca4_fourier<T: Float>(m: T, p: T, n: u32) -> Result<T, Error> {
+    check_mp(m, p)?;
+    check_order(n)?;
+    finite((integral(m, p, n) + integral(m, p, n)) / T::PI)
+}
