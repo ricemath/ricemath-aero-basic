@@ -1,7 +1,7 @@
 # Spec of public items; checked by tools/check_specs.py.
 name: panel
 module: panel
-status: planned
+status: implemented
 row: HESS-SMITH-PANEL
 items: [hess_smith]
 signatures: |
