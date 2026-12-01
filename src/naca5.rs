@@ -2,12 +2,10 @@
 //! design lift coefficient and the position of the largest camber, the mean line and its
 //! slope, and the surface points with the NACA 4-digit thickness.
 //!
-//! Status: planned. Row `NACA5-MEAN-LINE` writes this module and its test file
-//! `tests/naca5.rs`, and sets `status: implemented` in `spec/naca5.yaml`. Nothing else is in
-//! this file yet.
+//! Status: implemented by row `NACA5-MEAN-LINE` (`tests/naca5.rs`, `spec/naca5.yaml`).
 //!
-//! Items to write (keep each signature exactly; the spec file holds the formula, the input
-//! rules, the citations and the routes):
+//! Signatures (kept exactly; the spec file holds the formula, the input rules, the citations
+//! and the routes):
 //!
 //! ```text
 //! pub fn naca5_constants<T: Float>(design_cl: T, p: T) -> Result<[T; 2], Error>   // [m, k1]
