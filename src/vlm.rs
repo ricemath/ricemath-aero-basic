@@ -146,7 +146,14 @@ fn trefftz<T: Float>(sys: &[T], n: usize, dy: T) -> Result<T, Error> {
 }
 
 /// Checks the inputs in the stated order.
-fn check<T: Float>(ar: T, taper: T, sweep: T, alpha: T, n: usize, work: usize) -> Result<(), Error> {
+fn check<T: Float>(
+    ar: T,
+    taper: T,
+    sweep: T,
+    alpha: T,
+    n: usize,
+    work: usize,
+) -> Result<(), Error> {
     check_positive("aspect_ratio", ar)?;
     check_in("taper", taper, T::ZERO, T::from_u32(10))?;
     check_in("sweep", sweep, T::from_f64(-1.4), T::from_f64(1.4))?;

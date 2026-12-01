@@ -46,7 +46,7 @@ fn cdi_is_proportional_to_cl_squared() {
 fn rectangular_wing_near_lifting_line_slope() {
     let alpha = 0.05_f64;
     let [cl, _] = run(20.0, 1.0, 0.0, alpha, 40);
-    let want = 2.0 * std::f64::consts::PI * 20.0 / 22.0;
+    let want = 2.0 * core::f64::consts::PI * 20.0 / 22.0;
     assert!(((cl / alpha.sin() - want) / want).abs() < 0.1);
 }
 
