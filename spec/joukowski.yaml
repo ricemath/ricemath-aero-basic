@@ -1,7 +1,7 @@
 # Spec of public items; checked by tools/check_specs.py.
 name: joukowski
 module: joukowski
-status: planned
+status: implemented
 row: JOUKOWSKI-AIRFOIL
 items: [joukowski_point, joukowski_lift, joukowski_cp]
 signatures: |
