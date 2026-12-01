@@ -93,7 +93,9 @@ fn invalid_inputs_are_checked_in_argument_order_before_writing() {
         let mut out = vec![[7.0; 2]; len];
         let result = naca4_nodes(m, p, t, TrailingEdge::Open, &mut out);
         assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == want));
-        assert!(out.iter().all(|v| *v == [7.0; 2]));
+        for node in out {
+            assert_eq!(node, [7.0; 2]);
+        }
     }
 }
 
