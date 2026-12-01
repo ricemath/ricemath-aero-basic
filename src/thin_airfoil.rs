@@ -206,5 +206,6 @@ pub fn thin_naca4<T: Float>(m: T, p: T, alpha: T) -> Result<[T; 4], Error> {
 pub fn thin_naca4_fourier<T: Float>(m: T, p: T, n: u32) -> Result<T, Error> {
     check_mp(m, p)?;
     check_order(n)?;
-    finite((integral(m, p, n) + integral(m, p, n)) / T::PI)
+    let i_n = integral(m, p, n);
+    finite((i_n + i_n) / T::PI)
 }
