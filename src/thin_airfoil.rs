@@ -2,12 +2,10 @@
 //! coefficient, the moment coefficients about the leading edge and the quarter chord, and the
 //! Fourier coefficients `A_n` of the camber-line slope.
 //!
-//! Status: planned. Row `THIN-AIRFOIL` writes this module and its test file
-//! `tests/thin_airfoil.rs`, and sets `status: implemented` in `spec/thin_airfoil.yaml`.
-//! Nothing else is in this file yet.
+//! Row `THIN-AIRFOIL`. Validation is `tests/thin_airfoil.rs`. `spec/thin_airfoil.yaml` has
+//! `status: implemented`.
 //!
-//! Items to write (keep each signature exactly; the spec file holds the formula, the input
-//! rules, the citations and the routes):
+//! Signatures (the spec file holds the formula, the input rules, the citations and the routes):
 //!
 //! ```text
 //! pub fn thin_naca4<T: Float>(m: T, p: T, alpha: T) -> Result<[T; 4], Error>
