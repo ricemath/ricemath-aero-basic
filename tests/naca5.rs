@@ -28,7 +28,7 @@ fn surface<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
 }
 
 /// The name of an `InvalidInput` error.
-fn input_name<T>(r: Result<T, Error>) -> &'static str {
+fn input_name<T: core::fmt::Debug>(r: Result<T, Error>) -> &'static str {
     match r {
         Err(Error::InvalidInput { name, .. }) => name,
         other => panic!("expected InvalidInput, got {other:?}"),
@@ -88,7 +88,8 @@ fn mean_line_is_continuous_at_m() {
         assert!(
             (at[0] - below[0]).abs() < 1e-15,
             "p={p} at={} below={}",
-            at[0], below[0]
+            at[0],
+            below[0]
         );
         let c = k1 / 6.0;
         let d = m * m * (3.0 - m);
@@ -145,7 +146,11 @@ fn rejected_inputs_name_the_argument() {
         "p"
     );
     assert_eq!(
-        input_name(naca5_camber(f32::from_f64(0.0), f32::from_f64(0.15), f32::from_f64(0.5))),
+        input_name(naca5_camber(
+            f32::from_f64(0.0),
+            f32::from_f64(0.15),
+            f32::from_f64(0.5)
+        )),
         "design_cl"
     );
     assert_eq!(
