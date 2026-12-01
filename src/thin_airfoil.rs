@@ -194,7 +194,7 @@ pub fn thin_naca4<T: Float>(m: T, p: T, alpha: T) -> Result<[T; 4], Error> {
 /// # Errors
 ///
 /// `InvalidInput` `"m"` or `"p"` as in [`thin_naca4`]; `"n"` when `n` is 0 or greater than
-/// 100_000. `NotFinite` when `A_n` is not finite in `T`.
+/// `100_000`. `NotFinite` when `A_n` is not finite in `T`.
 ///
 /// # Example
 ///
