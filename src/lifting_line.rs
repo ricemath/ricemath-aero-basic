@@ -1,12 +1,8 @@
 //! Prandtl lifting-line theory of a straight, tapered, linearly twisted wing (the monoplane
 //! equation solved by collocation), and the closed forms of the elliptic wing.
 //!
-//! Status: planned. Row `LIFTING-LINE` writes this module and its test file
-//! `tests/lifting_line.rs`, and sets `status: implemented` in `spec/lifting_line.yaml`.
-//! Nothing else is in this file yet.
-//!
-//! Items to write (keep each signature exactly; the spec file holds the formula, the input
-//! rules, the citations and the routes):
+//! Row `LIFTING-LINE`; tests are in `tests/lifting_line.rs`. The spec holds the input
+//! rules, citations and validation routes. Public signatures:
 //!
 //! ```text
 //! pub fn lifting_line<T: Float>(aspect_ratio: T, taper: T, alpha_root: T, washout: T, a0: T,
@@ -47,3 +43,121 @@
 //! check_in, finite}` for the input checks and the result check. No slice indexing in `src/`
 //! (the lint `indexing_slicing` is an error): fill the rows with `chunks_exact_mut`. Convert
 //! the counts with `u32::try_from` (no `as` cast).
+
+use crate::error::{Error, check_finite, check_in, check_positive, finite, invalid};
+use crate::float::Float;
+
+/// Returns `[CL, CDi, e]` for a symmetric trapezoidal wing with linear washout.
+///
+/// Collocates `n` odd Fourier terms: `CL = pi AR A_1`,
+/// `CDi = pi AR sum k A_k^2`, `e = A_1^2 / sum k A_k^2`.
+/// Angles are radians; positive washout reduces the tip angle. `aspect_ratio` and `a0`
+/// must be finite and positive, taper finite in `[0, 10]`, and both angles finite.
+/// `n` must be in `1..=500`; `work` needs at least `n * (n + 1)` elements.
+/// Its first `n * (n + 1)` elements are overwritten by the solve.
+///
+/// # Errors
+///
+/// `InvalidInput` names the first invalid argument in signature order. The solve may
+/// return `Singular`; nonfinite results give `NotFinite`, including efficiency at zero lift.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_aero_basic::lifting_line::lifting_line;
+/// let mut work = [0.0_f64; 72];
+/// let [cl, cdi, e] = lifting_line(8.0, 0.4, 0.1, 0.0,
+///     2.0 * core::f64::consts::PI, 8, &mut work).unwrap();
+/// assert!(cl > 0.0 && cdi > 0.0 && e > 0.98 && e <= 1.0);
+/// ```
+pub fn lifting_line<T: Float>(
+    aspect_ratio: T,
+    taper: T,
+    alpha_root: T,
+    washout: T,
+    a0: T,
+    n: usize,
+    work: &mut [T],
+) -> Result<[T; 3], Error> {
+    check_positive("aspect_ratio", aspect_ratio)?;
+    check_in("taper", taper, T::ZERO, T::from_f64(10.0))?;
+    check_finite("alpha_root", alpha_root)?;
+    check_finite("washout", washout)?;
+    check_positive("a0", a0)?;
+    if !(1..=500).contains(&n) {
+        return Err(invalid("n", "must be in 1..=500"));
+    }
+    let matrix = work
+        .get_mut(..n * (n + 1))
+        .ok_or_else(|| invalid("work", "length must be at least n * (n + 1)"))?;
+    fill_matrix([aspect_ratio, taper, alpha_root, washout, a0], n, matrix)?;
+    crate::solve_dense(matrix, n)?;
+    let first = matrix.get(n).copied().unwrap_or(T::NAN);
+    let mut total = T::ZERO;
+    for (k, row) in (1..=n).zip(matrix.chunks_exact(n + 1)) {
+        let odd = count::<T>(2 * k - 1)?;
+        let coefficient = row.get(n).copied().unwrap_or(T::NAN);
+        total = total + odd * coefficient * coefficient;
+    }
+    let pa = T::PI * aspect_ratio;
+    Ok([
+        finite(pa * first)?,
+        finite(pa * total)?,
+        finite(first * first / total)?,
+    ])
+}
+
+/// Converts a bounded collocation count without a narrowing cast.
+fn count<T: Float>(value: usize) -> Result<T, Error> {
+    u32::try_from(value)
+        .map(T::from_u32)
+        .map_err(|_| invalid("n", "count must fit in u32"))
+}
+
+/// Assembles the augmented monoplane equations in the documented operation order.
+fn fill_matrix<T: Float>(inputs: [T; 5], n: usize, matrix: &mut [T]) -> Result<(), Error> {
+    let [ar, taper, alpha_root, washout, a0] = inputs;
+    let cr_b = T::TWO / (ar * (T::ONE + taper));
+    let twice_n = count::<T>(2 * n)?;
+    for (j, row) in (1..=n).zip(matrix.chunks_exact_mut(n + 1)) {
+        let theta = T::PI * count::<T>(j)? / twice_n;
+        let cosine = theta.cos();
+        let sine = theta.sin();
+        let mu = a0 * T::from_f64(0.25) * cr_b * (T::ONE - (T::ONE - taper) * cosine);
+        let alpha = alpha_root - washout * cosine;
+        for (k, cell) in (1..=n).zip(row.iter_mut()) {
+            let odd = count::<T>(2 * k - 1)?;
+            *cell = (odd * theta).sin() * (sine + odd * mu);
+        }
+        if let Some(rhs) = row.get_mut(n) {
+            *rhs = mu * alpha * sine;
+        }
+    }
+    Ok(())
+}
+
+/// Returns `[CL, CDi]` for an elliptic wing: `CL = a0 alpha / (1 + a0 / (pi AR))`
+/// and `CDi = CL^2 / (pi AR)`. Span efficiency is exactly one.
+///
+/// `aspect_ratio` and `a0` must be finite and positive; `alpha` must be finite (radians).
+///
+/// # Errors
+///
+/// `InvalidInput` names the first invalid argument, checked in signature order.
+/// Nonfinite output gives `NotFinite`.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_aero_basic::lifting_line::elliptic_wing;
+/// let [cl, cdi] = elliptic_wing(8.0_f64, 2.0 * core::f64::consts::PI, 0.1).unwrap();
+/// assert!(cl > 0.0 && cdi > 0.0);
+/// ```
+pub fn elliptic_wing<T: Float>(aspect_ratio: T, a0: T, alpha: T) -> Result<[T; 2], Error> {
+    check_positive("aspect_ratio", aspect_ratio)?;
+    check_positive("a0", a0)?;
+    check_finite("alpha", alpha)?;
+    let pa = T::PI * aspect_ratio;
+    let cl = a0 * alpha / (T::ONE + a0 / pa);
+    Ok([finite(cl)?, finite(cl * cl / pa)?])
+}
