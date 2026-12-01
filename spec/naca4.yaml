@@ -1,0 +1,39 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: naca4
+module: naca4
+status: implemented
+row: seed
+items: [naca4_thickness, naca4_camber, naca4_surface, naca4_thickness_max]
+signatures: |
+  pub fn naca4_thickness<T: Float>(t: T, x: T, te: TrailingEdge) -> Result<T, Error>
+  pub fn naca4_camber<T: Float>(m: T, p: T, x: T) -> Result<[T; 2], Error>
+  pub fn naca4_surface<T: Float>(m: T, p: T, t: T, x: T, te: TrailingEdge) -> Result<[T; 4], Error>
+  pub fn naca4_thickness_max<T: Float>(t: T, te: TrailingEdge) -> Result<[T; 2], Error>
+summary: "the NACA 4-digit half thickness (open or closed trailing edge), mean line and slope, surface points, and the point of largest thickness"
+fixture: cases.tsv naca4_thickness open
+formula: "yt = 5 t (0.2969 sqrt(x) - 0.1260 x - 0.3516 x^2 + 0.2843 x^3 + a4 x^4), a4 = -0.1015 or -0.1036; yc = m/p^2 (2 p x - x^2) for x < p, m/(1-p)^2 (1 - 2 p + 2 p x - x^2) for x >= p; surface x -+ yt sin(theta), yc +- yt cos(theta), theta = atan(dyc/dx)"
+range_note: "t in (0, 1]; m in [0, 0.5]; p in [0, 1), p > 0 when m > 0; x in [0, 1]; scale floor t (thickness), m (mean line), 1 (surface)"
+citations:
+  - source: "Jacobs, E. N., Ward, K. E. and Pinkerton, R. M., NACA Report 460 (1933), the NACA 4-digit sections (public domain; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "Abbott, I. H. and von Doenhoff, A. E., Theory of Wing Sections (book; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "numpy and scipy (BSD-3-Clause), numpy 2.5.5, scipy 1.18.1"
+    locator: "route X values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the closed forms with the decimal coefficients (route S: the thickness and the mean line as mpmath.quad of their slopes, the surface with mpmath.atan, the largest thickness by mpmath.findroot of mpmath.diff); bound k * eps * scale"
+    test: tests/naca4.rs
+  - route: X
+    what: "numpy float64 of the printed polynomial and of the surface with arctan; scipy.optimize.brentq for the largest thickness"
+    test: tests/naca4.rs
+  - route: P
+    what: "yt doubles with t; the mean line is continuous at x = p; the surface points are at the distance yt from the mean line; the largest thickness is a maximum; the input errors (src/naca4.rs unit tests)"
+    test: tests/naca4.rs
+types: [f32, f64]

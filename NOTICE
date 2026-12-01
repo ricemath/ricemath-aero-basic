@@ -1,0 +1,34 @@
+ricemath-aero-basic
+Copyright (c) 2026 Kevin J. Rice
+Licensed under MIT OR Apache-2.0 (see LICENSE-MIT and LICENSE-APACHE).
+
+Third-party material used to design and check this crate. No third-party code is in this
+repository: the Rust code is written new from the mathematics.
+
+1. The methods are the textbook relations of incompressible potential flow: the NACA 4-digit
+   and 5-digit section definitions, thin-airfoil theory, the Joukowski map, the Hess-Smith
+   panel method, Prandtl's lifting-line theory and the horseshoe vortex lattice. No text source
+   was read for the seed; the specs cite the NACA reports, the books of Katz and Plotkin, of
+   Abbott and von Doenhoff and of Anderson with `read: none`.
+
+2. The NACA section coefficients (0.2969, -0.1260, -0.3516, 0.2843, -0.1015 or -0.1036) are the
+   definition of the 4-digit family in NACA reports of the United States government (public
+   domain). No airfoil database, measured section data or atmosphere table is in this repository.
+
+3. No code of AeroSandbox (MIT), XFOIL (GPL), AVL (GPL), XFLR5 or another aerodynamics program
+   was read or copied.
+
+4. mpmath (Python package), version 1.4.1, BSD-3-Clause
+   Used only to compute the oracle values of the fixtures (routes O and S). No code of it is
+   in this repository; the generator imports it.
+
+5. numpy (Python package), version 2.5.5, BSD-3-Clause
+   Used only by the generator: the float64 and float32 mirror of the methods that sets the
+   tolerance factors of the fixtures, and route X values. No code of it is in this repository.
+
+6. scipy (Python package), version 1.18.1, BSD-3-Clause
+   Used only for route X values (scipy.integrate.quad, scipy.optimize.brentq). No code of it
+   is in this repository; its source was not read.
+
+7. libm (Rust crate), the only dependency, MIT OR Apache-2.0 (its own licence files ship with
+   the crate).

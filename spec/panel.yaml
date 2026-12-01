@@ -1,0 +1,36 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: panel
+module: panel
+status: planned
+row: HESS-SMITH-PANEL
+items: [hess_smith]
+signatures: |
+  pub fn hess_smith<T: Float>(nodes: &[[T; 2]], alpha: T, work: &mut [T], cp: &mut [T]) -> Result<[T; 3], Error>
+summary: "the Hess-Smith panel method (constant sources and one constant vortex strength, Kutta condition): lift from the circulation and from the pressure, the moment about the origin, the pressure coefficients"
+fixture: cases.tsv hess_smith
+formula: "normal velocity 0 at each control point; equal tangential speed on the first and the last panel; cl = 2 g L_total / chord; cp_i = 1 - vt_i^2"
+range_note: "at least 4 nodes, finite, panel lengths > 0; alpha finite; work.len() >= (n+1)(n+2); cp.len() = n; scale floor 1"
+citations:
+  - source: "Hess, J. L. and Smith, A. M. O., the source panel method of the Douglas Aircraft Company (1960s reports and paper; not read)"
+    locator: "missing"
+    read: none
+  - source: "Katz, J. and Plotkin, A., Low-Speed Aerodynamics (book; the plan row FLUID-7 names it; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "numpy and scipy (BSD-3-Clause), numpy 2.5.5, scipy 1.18.1"
+    locator: "route X values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "the same discrete equations at 60 digits in mpmath, solved by mpmath.lu_solve (route S: the influences from the complex logarithm of (z - z_j)/(z - z_j+1), solved by Gauss-Jordan elimination); bound k * eps * scale"
+    test: tests/panel.rs
+  - route: X
+    what: "numpy complex float64 influences and numpy.linalg.solve"
+    test: tests/panel.rs
+  - route: P
+    what: "a symmetric section at alpha = 0 gives cl 0; cl rises with alpha; for a Joukowski airfoil cl approaches joukowski_lift as the panels get finer; cl_pressure approaches cl_circulation; the input errors"
+    test: tests/panel.rs
+types: [f32, f64]

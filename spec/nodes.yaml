@@ -1,0 +1,33 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: nodes
+module: nodes
+status: planned
+row: PANEL-NODES
+items: [naca4_nodes]
+signatures: |
+  pub fn naca4_nodes<T: Float>(m: T, p: T, t: T, te: TrailingEdge, out: &mut [[T; 2]]) -> Result<(), Error>
+summary: "cosine-spaced panel nodes of a NACA 4-digit airfoil, from the trailing edge along the lower surface to the leading edge and back along the upper surface"
+fixture: cases.tsv naca4_nodes closed:24
+formula: "x_k = sin^2(pi k / n); node i <= n/2: lower point at k = n/2 - i; node i > n/2: upper point at k = i - n/2"
+range_note: "m, p, t as naca4_surface; out.len() - 1 even, in 4..=100000; scale floor 1"
+citations:
+  - source: "Jacobs, E. N., Ward, K. E. and Pinkerton, R. M., NACA Report 460 (1933), the NACA 4-digit sections (public domain; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "numpy and scipy (BSD-3-Clause), numpy 2.5.5, scipy 1.18.1"
+    locator: "route X values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the surface points at x = sin^2(pi k / n) (route S: x = (1 - cos(2 pi k / n))/2 with the route S surface); bound k * eps * scale"
+    test: tests/nodes.rs
+  - route: X
+    what: "numpy float64 of the printed polynomial and of the surface with arctan"
+    test: tests/nodes.rs
+  - route: P
+    what: "node 0 and node n are the trailing edge; node n/2 is (0, 0); a symmetric section gives mirror nodes; the input errors"
+    test: tests/nodes.rs
+types: [f32, f64]

@@ -1,0 +1,38 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: naca5
+module: naca5
+status: planned
+row: NACA5-MEAN-LINE
+items: [naca5_constants, naca5_camber, naca5_surface]
+signatures: |
+  pub fn naca5_constants<T: Float>(design_cl: T, p: T) -> Result<[T; 2], Error>
+  pub fn naca5_camber<T: Float>(design_cl: T, p: T, x: T) -> Result<[T; 2], Error>
+  pub fn naca5_surface<T: Float>(design_cl: T, p: T, t: T, x: T, te: TrailingEdge) -> Result<[T; 4], Error>
+summary: "the NACA 5-digit standard mean line: m and k1 from their defining conditions, the mean line and slope, and the surface points"
+fixture: cases.tsv naca5_constants
+formula: "yc = (k1/6)(x^3 - 3 m x^2 + m^2 (3 - m) x) for x < m, (k1 m^3/6)(1 - x) for x >= m; m (1 - sqrt(m/3)) = p; k1 = design_cl / (2 I_1), I_1 = int_0^pi dyc/dx cos(th) dth for k1 = 1"
+range_note: "design_cl in (0, 2]; p in [0.05, 0.4]; t in (0, 1]; x in [0, 1]; scale floor design_cl/10 (mean line), 1 (surface)"
+citations:
+  - source: "Jacobs, E. N. and Pinkerton, R. M., NACA Report 537 (1935), the NACA 5-digit mean lines (public domain; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "Abbott, I. H. and von Doenhoff, A. E., Theory of Wing Sections (book; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "numpy and scipy (BSD-3-Clause), numpy 2.5.5, scipy 1.18.1"
+    locator: "route X values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits: m by bisection, I_1 in closed form (route S: m from the zero-slope cubic by mpmath.findroot, I_1 and the mean line by mpmath.quad); bound k * eps * scale"
+    test: tests/naca5.rs
+  - route: X
+    what: "scipy.optimize.brentq for m and scipy.integrate.quad for k1 (naca5_constants)"
+    test: tests/naca5.rs
+  - route: P
+    what: "the slope is 0 at x = p; the thin-airfoil ideal lift of the mean line is design_cl; yc is linear in design_cl; continuity at x = m; the input errors"
+    test: tests/naca5.rs
+types: [f32, f64]

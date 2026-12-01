@@ -1,0 +1,37 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: thin_airfoil
+module: thin_airfoil
+status: planned
+row: THIN-AIRFOIL
+items: [thin_naca4, thin_naca4_fourier]
+signatures: |
+  pub fn thin_naca4<T: Float>(m: T, p: T, alpha: T) -> Result<[T; 4], Error>
+  pub fn thin_naca4_fourier<T: Float>(m: T, p: T, n: u32) -> Result<T, Error>
+summary: "thin-airfoil theory of the NACA 4-digit mean line: zero-lift angle, lift coefficient, moment coefficients about the leading edge and the quarter chord, and the Fourier coefficients A_n"
+fixture: cases.tsv thin_naca4
+formula: "I_n = int_0^pi dyc/dx cos(n th) dth, x = (1 - cos th)/2; alpha_l0 = (I_0 - I_1)/pi; cl = 2 pi (alpha - alpha_l0); A_0 = alpha - I_0/pi; A_n = 2 I_n/pi; cm_le = -(pi/2)(A_0 + A_1 - A_2/2); cm_c4 = (pi/4)(A_2 - A_1)"
+range_note: "m, p as naca4_camber; alpha finite; n in 1..=100000; p from 0.05 to 0.95 and n up to 200 in the fixtures"
+citations:
+  - source: "Abbott, I. H. and von Doenhoff, A. E., Theory of Wing Sections (book; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "Anderson, J. D., Fundamentals of Aerodynamics (book; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "numpy and scipy (BSD-3-Clause), numpy 2.5.5, scipy 1.18.1"
+    locator: "route X values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the closed-form integrals (route S: mpmath.quad of the defining integrals, split at th_p); bound k * eps * |o|"
+    test: tests/thin_airfoil.rs
+  - route: X
+    what: "scipy.integrate.quad of the defining integrals in float64"
+    test: tests/thin_airfoil.rs
+  - route: P
+    what: "cl is 2 pi (alpha - alpha_l0) and linear in alpha; cm_c4 does not change with alpha; cm_le = cm_c4 - cl/4; a flat plate (m = 0) gives 2 pi alpha; the input errors"
+    test: tests/thin_airfoil.rs
+types: [f32, f64]

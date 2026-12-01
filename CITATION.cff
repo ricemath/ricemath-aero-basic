@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ricemath-aero-basic"
+version: 0.0.0
+license: "MIT OR Apache-2.0"
+authors:
+  - family-names: "Rice"
+    given-names: "Kevin J."
+abstract: "Basic aerodynamics for f32 and f64: NACA 4-digit and 5-digit airfoil geometry, thin-airfoil theory, the Joukowski airfoil, the Hess-Smith panel method, Prandtl lifting-line theory and a horseshoe vortex lattice; no allocation, no_std."

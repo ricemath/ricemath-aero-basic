@@ -1,0 +1,30 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: linalg
+module: linalg
+status: implemented
+row: seed
+items: [solve_dense]
+signatures: |
+  pub fn solve_dense<T: Float>(a: &mut [T], n: usize) -> Result<(), Error>
+summary: "a dense linear solve in a caller buffer (Gaussian elimination with partial pivoting), no allocation"
+fixture: cases.tsv solve_dense
+formula: "A x = b for the augmented matrix [A | b]; the solution replaces b"
+range_note: "n >= 1; a.len() = n (n + 1); finite values; a zero pivot gives Singular"
+citations:
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "numpy and scipy (BSD-3-Clause), numpy 2.5.5, scipy 1.18.1"
+    locator: "route X values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath.lu_solve at 60 digits of the rounded matrix (route S: Gauss-Jordan elimination with full pivoting in mpmath); bound k * eps * |x_i|"
+    test: tests/linalg.rs
+  - route: X
+    what: "numpy.linalg.solve in float64"
+    test: tests/linalg.rs
+  - route: P
+    what: "the residual A x - b is small; a row swap for a zero first pivot; the errors (src/linalg.rs unit tests)"
+    test: tests/linalg.rs
+types: [f32, f64]

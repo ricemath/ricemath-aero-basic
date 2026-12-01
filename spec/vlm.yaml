@@ -1,0 +1,36 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: vlm
+module: vlm
+status: planned
+row: VORTEX-LATTICE
+items: [vlm]
+signatures: |
+  pub fn vlm<T: Float>(aspect_ratio: T, taper: T, sweep: T, alpha: T, n: usize, work: &mut [T]) -> Result<[T; 2], Error>
+summary: "a horseshoe vortex lattice (one chordwise row, n equal strips) of a flat swept tapered wing: CL and the Trefftz-plane CDi"
+fixture: cases.tsv vlm n:10
+formula: "Biot-Savart of the bound segment on the quarter-chord line and of two semi-infinite trailing legs; w + sin(alpha) = 0 at the three-quarter-chord points; CL = 2 sum Gamma dy / S; CDi = -sum Gamma w_T dy / S"
+range_note: "aspect_ratio > 0; taper in [0, 10]; |sweep| <= 1.4; alpha finite; n even in 2..=500; work.len() >= n (n + 1)"
+citations:
+  - source: "Falkner, V. M., the vortex-lattice method (1940s; as cited in textbooks; not read)"
+    locator: "missing"
+    read: none
+  - source: "Katz, J. and Plotkin, A., Low-Speed Aerodynamics (book; the plan row FLUID-7 names it; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "numpy and scipy (BSD-3-Clause), numpy 2.5.5, scipy 1.18.1"
+    locator: "route X values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "the same lattice equations at 60 digits solved by mpmath.lu_solve (route S: the bound segment by mpmath.quad of the Biot-Savart integrand, Gauss-Jordan elimination); bound k * eps * |o|"
+    test: tests/vlm.rs
+  - route: X
+    what: "numpy float64 of the angle form of the segment velocity and numpy.linalg.solve"
+    test: tests/vlm.rs
+  - route: P
+    what: "CL is linear in sin(alpha); a symmetric loading (Gamma_i = Gamma_n-1-i); CL near lifting_line for an unswept wing of large aspect ratio; the input errors"
+    test: tests/vlm.rs
+types: [f32, f64]
