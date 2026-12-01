@@ -1,7 +1,7 @@
 # Spec of public items; checked by tools/check_specs.py.
 name: nodes
 module: nodes
-status: planned
+status: implemented
 row: PANEL-NODES
 items: [naca4_nodes]
 signatures: |
