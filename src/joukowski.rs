@@ -3,9 +3,7 @@
 //! coefficient) and the pressure coefficient on the surface. These exact values check the
 //! panel method.
 //!
-//! Status: planned. Row `JOUKOWSKI-AIRFOIL` writes this module and its test file
-//! `tests/joukowski.rs`, and sets `status: implemented` in `spec/joukowski.yaml`. Nothing
-//! else is in this file yet.
+//! Row `JOUKOWSKI-AIRFOIL`; validation is in `tests/joukowski.rs`.
 //!
 //! Items to write (keep each signature exactly; the spec file holds the formula, the input
 //! rules, the citations and the routes):
@@ -51,3 +49,132 @@
 //! Use the crate-internal helpers `crate::error::{invalid, check_finite, check_positive,
 //! check_in, finite}` for the input checks and the result check, and `crate::solve::bisect`
 //! for a root search. No slice indexing in `src/` (the lint `indexing_slicing` is an error).
+
+use crate::error::{Error, check_finite, check_in, finite};
+use crate::float::Float;
+use crate::solve::bisect;
+
+/// Checks the circle offsets in argument order.
+fn check_offsets<T: Float>(mux: T, muy: T) -> Result<(), Error> {
+    check_in("mux", mux, T::ZERO, T::HALF)?;
+    check_in("muy", muy, T::ZERO, T::HALF)
+}
+
+/// The circle point before mapping, with a precomputed radius.
+fn circle<T: Float>(mux: T, muy: T, r: T, theta: T) -> [T; 2] {
+    [r * theta.cos() - mux, muy + r * theta.sin()]
+}
+
+/// Maps a circle point by `z = zeta + 1/zeta`.
+fn map<T: Float>(xi: T, eta: T) -> [T; 2] {
+    let d = xi * xi + eta * eta;
+    [xi + xi / d, eta - eta / d]
+}
+
+/// The derivative of the mapped x coordinate with respect to the circle angle.
+fn dx<T: Float>(mux: T, muy: T, r: T, theta: T) -> T {
+    let [xi, eta] = circle(mux, muy, r, theta);
+    let dxi = -r * theta.sin();
+    let deta = r * theta.cos();
+    let rho = xi * xi + eta * eta;
+    let drho = T::TWO * (xi * dxi + eta * deta);
+    dxi + (dxi * rho - xi * drho) / (rho * rho)
+}
+
+/// Returns `[x, y]` from `z = zeta + 1/zeta`, where
+/// `zeta = (-mux, muy) + hypot(1 + mux, muy) exp(i theta)`.
+///
+/// The offsets `mux` and `muy` lie in `[0, 0.5]`; `theta` is finite, in radians.
+///
+/// # Errors
+///
+/// `InvalidInput` names the first invalid argument (`"mux"`, `"muy"`, `"theta"`).
+/// `NotFinite` indicates a nonfinite mapped coordinate.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_aero_basic::joukowski::joukowski_point;
+/// let [x, y] = joukowski_point(0.1_f64, 0.0, 0.0).unwrap();
+/// assert!((x - 2.0).abs() < 1e-15 && y.abs() < 1e-15);
+/// ```
+pub fn joukowski_point<T: Float>(mux: T, muy: T, theta: T) -> Result<[T; 2], Error> {
+    check_offsets(mux, muy)?;
+    check_finite("theta", theta)?;
+    let r = (T::ONE + mux).hypot(muy);
+    let [xi, eta] = circle(mux, muy, r, theta);
+    let [x, y] = map(xi, eta);
+    Ok([finite(x)?, finite(y)?])
+}
+
+/// Returns `[cl, chord, gamma]` at unit free-stream speed.
+///
+/// `gamma = 4 pi R sin(alpha + beta)`, with `R = hypot(1 + mux, muy)` and
+/// `beta = atan2(muy, 1 + mux)`. The chord is `2 - min(x)` on the surface,
+/// found by bisection of `dx/dtheta`; `cl = 2 gamma / chord`.
+/// The offsets lie in `[0, 0.5]`; `alpha` is finite, in radians.
+///
+/// # Errors
+///
+/// `InvalidInput` names the first invalid argument (`"mux"`, `"muy"`, `"alpha"`).
+/// `NotConverged` indicates a failed leading-edge search; `NotFinite` a nonfinite result.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_aero_basic::joukowski::joukowski_lift;
+/// let [cl, chord, gamma] = joukowski_lift(0.0_f64, 0.0, 0.0).unwrap();
+/// assert!(cl.abs() < 1e-15 && (chord - 4.0).abs() < 1e-15 && gamma.abs() < 1e-15);
+/// ```
+pub fn joukowski_lift<T: Float>(mux: T, muy: T, alpha: T) -> Result<[T; 3], Error> {
+    check_offsets(mux, muy)?;
+    check_finite("alpha", alpha)?;
+    let r = (T::ONE + mux).hypot(muy);
+    let beta = muy.atan2(T::ONE + mux);
+    let gamma = T::from_f64(4.0) * T::PI * r * (alpha + beta).sin();
+    let theta = bisect(
+        |th| dx(mux, muy, r, th),
+        T::FRAC_PI_2,
+        T::from_f64(3.0) * T::FRAC_PI_2,
+    )?;
+    let [xi, eta] = circle(mux, muy, r, theta);
+    let [x, _] = map(xi, eta);
+    let chord = T::TWO - x;
+    Ok([
+        finite((gamma + gamma) / chord)?,
+        finite(chord)?,
+        finite(gamma)?,
+    ])
+}
+
+/// Returns the surface pressure coefficient `cp = 1 - (q / d)^2`.
+///
+/// `q = 2 (sin(theta - alpha) + sin(alpha + beta))` and `d = |1 - 1/zeta^2|`,
+/// with the circle and `beta` defined in [`joukowski_lift`]. The offsets lie in
+/// `[0, 0.5]`; `alpha` and `theta` are finite radians. At the trailing edge
+/// (`theta = -beta`) this expression is singular; no limiting value is substituted.
+///
+/// # Errors
+///
+/// `InvalidInput` names the first invalid argument (`"mux"`, `"muy"`, `"alpha"`,
+/// `"theta"`). `NotFinite` indicates a nonfinite result, including an exact `0/0`.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_aero_basic::joukowski::joukowski_cp;
+/// let cp = joukowski_cp(0.0_f64, 0.0, 0.0, core::f64::consts::FRAC_PI_2).unwrap();
+/// assert!(cp.abs() < 1e-15);
+/// ```
+pub fn joukowski_cp<T: Float>(mux: T, muy: T, alpha: T, theta: T) -> Result<T, Error> {
+    check_offsets(mux, muy)?;
+    check_finite("alpha", alpha)?;
+    check_finite("theta", theta)?;
+    let r = (T::ONE + mux).hypot(muy);
+    let [xi, eta] = circle(mux, muy, r, theta);
+    let beta = muy.atan2(T::ONE + mux);
+    let q = T::TWO * ((theta - alpha).sin() + (alpha + beta).sin());
+    let d = ((xi * xi - eta * eta) - T::ONE).hypot(T::TWO * xi * eta) / (xi * xi + eta * eta);
+    let v = q / d;
+    finite(T::ONE - v * v)
+}

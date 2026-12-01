@@ -22,7 +22,10 @@ fn cp<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
 fn point_rows_f64_and_f32() {
     let a = common::replay::<f64, _>("joukowski_point", point);
     let b = common::replay::<f32, _>("joukowski_point", point);
-    assert_eq!((a.rows, a.error_rows, b.rows, b.error_rows), (101, 3, 101, 3));
+    assert_eq!(
+        (a.rows, a.error_rows, b.rows, b.error_rows),
+        (101, 3, 101, 3)
+    );
 }
 
 #[test]
@@ -71,22 +74,38 @@ fn symmetric_pressure_at_zero_incidence() {
 #[test]
 fn input_errors_follow_argument_order() {
     for bad in [-0.1_f64, 0.6, f64::NAN, f64::INFINITY] {
-        assert!(matches!(joukowski_point(bad, bad, f64::NAN),
-            Err(Error::InvalidInput { name: "mux", .. })));
-        assert!(matches!(joukowski_lift(0.1, bad, f64::NAN),
-            Err(Error::InvalidInput { name: "muy", .. })));
-        assert!(matches!(joukowski_cp(bad, bad, f64::NAN, f64::NAN),
-            Err(Error::InvalidInput { name: "mux", .. })));
-        assert!(matches!(joukowski_cp(0.1, bad, f64::NAN, f64::NAN),
-            Err(Error::InvalidInput { name: "muy", .. })));
+        assert!(matches!(
+            joukowski_point(bad, bad, f64::NAN),
+            Err(Error::InvalidInput { name: "mux", .. })
+        ));
+        assert!(matches!(
+            joukowski_lift(0.1, bad, f64::NAN),
+            Err(Error::InvalidInput { name: "muy", .. })
+        ));
+        assert!(matches!(
+            joukowski_cp(bad, bad, f64::NAN, f64::NAN),
+            Err(Error::InvalidInput { name: "mux", .. })
+        ));
+        assert!(matches!(
+            joukowski_cp(0.1, bad, f64::NAN, f64::NAN),
+            Err(Error::InvalidInput { name: "muy", .. })
+        ));
     }
-    assert!(matches!(joukowski_point(0.1, 0.2, f64::INFINITY),
-        Err(Error::InvalidInput { name: "theta", .. })));
-    assert!(matches!(joukowski_lift(0.1, 0.2, f64::NAN),
-        Err(Error::InvalidInput { name: "alpha", .. })));
-    assert!(matches!(joukowski_cp(0.1, 0.2, f64::NAN, f64::INFINITY),
-        Err(Error::InvalidInput { name: "alpha", .. })));
-    assert!(matches!(joukowski_cp(0.1, 0.2, 0.0, f64::INFINITY),
-        Err(Error::InvalidInput { name: "theta", .. })));
+    assert!(matches!(
+        joukowski_point(0.1, 0.2, f64::INFINITY),
+        Err(Error::InvalidInput { name: "theta", .. })
+    ));
+    assert!(matches!(
+        joukowski_lift(0.1, 0.2, f64::NAN),
+        Err(Error::InvalidInput { name: "alpha", .. })
+    ));
+    assert!(matches!(
+        joukowski_cp(0.1, 0.2, f64::NAN, f64::INFINITY),
+        Err(Error::InvalidInput { name: "alpha", .. })
+    ));
+    assert!(matches!(
+        joukowski_cp(0.1, 0.2, 0.0, f64::INFINITY),
+        Err(Error::InvalidInput { name: "theta", .. })
+    ));
     assert_eq!(joukowski_cp(0.0_f64, 0.0, 0.0, 0.0), Err(Error::NotFinite));
 }
