@@ -64,8 +64,7 @@ fn cambered_nodes_follow_lower_then_upper_surface() {
     for i in [0_usize, 3, 12, 21, 24] {
         let k = i.abs_diff(12_usize);
         let s = Float::sin(f64::PI * f64::from(u32::try_from(k).unwrap()) / 24.0);
-        let [xu, yu, xl, yl] =
-            naca4_surface(0.02, 0.4, 0.12, s * s, TrailingEdge::Open).unwrap();
+        let [xu, yu, xl, yl] = naca4_surface(0.02, 0.4, 0.12, s * s, TrailingEdge::Open).unwrap();
         assert_eq!(out[i], if i <= 12 { [xl, yl] } else { [xu, yu] });
     }
 }
