@@ -1,9 +1,8 @@
 //! The Hess-Smith panel method: constant-strength source panels with one constant vortex
 //! strength on all panels and the Kutta condition, for a closed airfoil given by its nodes.
 //!
-//! Status: planned. Row `HESS-SMITH-PANEL` writes this module and its test file
-//! `tests/panel.rs`, and sets `status: implemented` in `spec/panel.yaml`. Nothing else is in
-//! this file yet.
+//! Row `HESS-SMITH-PANEL`: implemented with replay and property tests in
+//! `tests/panel.rs`; the public contract is recorded in `spec/panel.yaml`.
 //!
 //! Item to write (keep the signature exactly; the spec file holds the formula, the input
 //! rules, the citations and the routes):
@@ -259,6 +258,9 @@ pub fn hess_smith<T: Float>(
     }
     let u = [alpha.cos(), alpha.sin()];
     assemble(nodes, u, work);
+    for &value in work.iter() {
+        finite(value)?;
+    }
     crate::solve_dense(work, n + 1)?;
     let g = pressures(nodes, u, work, cp)?;
     coefficients(nodes, u, g, cp)
