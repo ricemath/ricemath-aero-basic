@@ -49,3 +49,164 @@
 //! check_in, finite}` for the input checks and the result check. No slice indexing in `src/`
 //! (the lint `indexing_slicing` is an error): fill the rows with `chunks_exact_mut`. Convert
 //! the counts with `u32::try_from` (no `as` cast).
+
+use crate::error::{Error, check_finite, check_in, check_positive, finite, invalid};
+use crate::float::Float;
+use crate::linalg::solve_dense;
+
+/// The wing: root chord, taper and the tangent of the sweep.
+struct Wing<T> {
+    /// Root chord.
+    cr: T,
+    /// Taper ratio.
+    taper: T,
+    /// Tangent of the leading-edge sweep.
+    tl: T,
+}
+
+impl<T: Float> Wing<T> {
+    /// The chord at span position `y`.
+    fn chord(&self, y: T) -> T {
+        self.cr * (T::ONE - (T::ONE - self.taper) * y.abs())
+    }
+
+    /// The point at span position `y` at the chord fraction `f`.
+    fn point(&self, y: T, f: T) -> [T; 2] {
+        [y.abs() * self.tl + self.chord(y) * f, y]
+    }
+}
+
+/// The count `k` as a `T`.
+fn count<T: Float>(k: usize) -> Result<T, Error> {
+    u32::try_from(k)
+        .map(T::from_u32)
+        .map_err(|_| invalid("n", "is too large"))
+}
+
+/// The span position of strip edge `k`.
+fn edge_y<T: Float>(k: usize, n: usize) -> Result<T, Error> {
+    Ok(-T::ONE + T::TWO * count::<T>(k)? / count::<T>(n)?)
+}
+
+/// The span position of the centre of strip `i`.
+fn ctrl_y<T: Float>(i: usize, n: usize) -> Result<T, Error> {
+    Ok(-T::ONE + count::<T>(2 * i + 1)? / count::<T>(n)?)
+}
+
+/// The velocity factor of one trailing leg seen from `p` with the leg start `a`.
+fn leg<T: Float>(p: [T; 2], a: [T; 2], fp: T) -> T {
+    let (rx, ry) = (p[0] - a[0], p[1] - a[1]);
+    (rx / rx.hypot(ry) + T::ONE) / (fp * ry)
+}
+
+/// The velocity `w` at `p` of the horseshoe with the bound segment from `a` to `b`.
+fn horseshoe<T: Float>(p: [T; 2], a: [T; 2], b: [T; 2]) -> T {
+    let fp = T::from_u32(4) * T::PI;
+    let (r0x, r0y) = (b[0] - a[0], b[1] - a[1]);
+    let (r1x, r1y) = (p[0] - a[0], p[1] - a[1]);
+    let (r2x, r2y) = (p[0] - b[0], p[1] - b[1]);
+    let (n1, n2) = (r1x.hypot(r1y), r2x.hypot(r2y));
+    let cz = r1x * r2y - r1y * r2x;
+    let d = r0x * (r1x / n1 - r2x / n2) + r0y * (r1y / n1 - r2y / n2);
+    d / (fp * cz) - leg(p, a, fp) + leg(p, b, fp)
+}
+
+/// Fills the system: row `i` holds the influence of every horseshoe, then the right side.
+fn fill<T: Float>(wing: &Wing<T>, alpha: T, n: usize, sys: &mut [T]) -> Result<(), Error> {
+    let quarter = T::from_f64(0.25);
+    let three = T::from_f64(0.75);
+    for (i, row) in sys.chunks_exact_mut(n + 1).enumerate() {
+        let p = wing.point(ctrl_y(i, n)?, three);
+        for (k, cell) in row.iter_mut().take(n).enumerate() {
+            let a = wing.point(edge_y(k, n)?, quarter);
+            let b = wing.point(edge_y(k + 1, n)?, quarter);
+            *cell = horseshoe(p, a, b);
+        }
+        if let Some(rhs) = row.last_mut() {
+            *rhs = -alpha.sin();
+        }
+    }
+    Ok(())
+}
+
+/// The Trefftz-plane drag sum `sum Gamma_i w_i dy` of the solved system.
+fn trefftz<T: Float>(sys: &[T], n: usize, dy: T) -> Result<T, Error> {
+    let mut di = T::ZERO;
+    for (i, row) in sys.chunks_exact(n + 1).enumerate() {
+        let yi = ctrl_y::<T>(i, n)?;
+        let mut w = T::ZERO;
+        for (k, other) in sys.chunks_exact(n + 1).enumerate() {
+            let g = other.last().copied().unwrap_or(T::ZERO);
+            let (y0, y1) = (edge_y::<T>(k, n)?, edge_y::<T>(k + 1, n)?);
+            w = w + g * (T::ONE / (yi - y1) - T::ONE / (yi - y0)) / (T::PI + T::PI);
+        }
+        di = di + row.last().copied().unwrap_or(T::ZERO) * w * dy;
+    }
+    Ok(di)
+}
+
+/// Checks the inputs in the stated order.
+fn check<T: Float>(ar: T, taper: T, sweep: T, alpha: T, n: usize, work: usize) -> Result<(), Error> {
+    check_positive("aspect_ratio", ar)?;
+    check_in("taper", taper, T::ZERO, T::from_u32(10))?;
+    check_in("sweep", sweep, T::from_f64(-1.4), T::from_f64(1.4))?;
+    check_finite("alpha", alpha)?;
+    if n % 2 != 0 || !(2..=500).contains(&n) {
+        return Err(invalid("n", "must be even and in 2..=500"));
+    }
+    if work < n * (n + 1) {
+        return Err(invalid("work", "is shorter than n * (n + 1)"));
+    }
+    Ok(())
+}
+
+/// A horseshoe vortex lattice of a flat swept tapered wing (span 2, area `S = 4 / AR`).
+///
+/// `w + sin(alpha) = 0` at the three-quarter-chord points of `n` equal strips;
+/// `CL = 2 sum Gamma dy / S`, `CDi = -sum Gamma w dy / S` (Trefftz plane). Returns `[CL, CDi]`.
+/// `aspect_ratio` is finite and > 0, `taper` is in `[0, 10]`, `|sweep| <= 1.4` (radians),
+/// `alpha` is finite, `n` is even in `2..=500`, and `work` holds at least `n * (n + 1)` values.
+///
+/// # Errors
+///
+/// `InvalidInput` names the first invalid argument (`"aspect_ratio"`, `"taper"`, `"sweep"`,
+/// `"alpha"`, `"n"`, `"work"`). `NotFinite` indicates a nonfinite result; a singular system
+/// gives the error of `solve_dense`.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_aero_basic::vlm::vlm;
+/// let mut work = vec![0.0_f64; 10 * 11];
+/// let [cl, cdi] = vlm(6.0, 1.0, 0.0, 0.05, 10, &mut work).unwrap();
+/// assert!(cl > 0.0 && cdi > 0.0);
+/// ```
+pub fn vlm<T: Float>(
+    aspect_ratio: T,
+    taper: T,
+    sweep: T,
+    alpha: T,
+    n: usize,
+    work: &mut [T],
+) -> Result<[T; 2], Error> {
+    check(aspect_ratio, taper, sweep, alpha, n, work.len())?;
+    let area = T::from_u32(4) / aspect_ratio;
+    let wing = Wing {
+        cr: area / (T::ONE + taper),
+        taper,
+        tl: sweep.tan(),
+    };
+    let sys = work
+        .get_mut(..n * (n + 1))
+        .ok_or_else(|| invalid("work", "is shorter than n * (n + 1)"))?;
+    fill(&wing, alpha, n, sys)?;
+    solve_dense(sys, n)?;
+    let dy = T::TWO / count::<T>(n)?;
+    let mut tot = T::ZERO;
+    for row in sys.chunks_exact(n + 1) {
+        tot = tot + row.last().copied().unwrap_or(T::ZERO);
+    }
+    let cl = T::TWO * tot * dy / area;
+    let cdi = -trefftz(sys, n, dy)? / area;
+    Ok([finite(cl)?, finite(cdi)?])
+}
