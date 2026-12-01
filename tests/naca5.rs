@@ -111,8 +111,8 @@ fn constants_of_the_230_mean_line() {
     assert!((k1 - 15.919_65).abs() < 1e-4, "k1={k1}");
 }
 
-#[test]
-fn rejected_inputs_name_the_argument() {
+/// Rejected `f64` inputs name the argument, and the first failure wins.
+fn rejected_f64_names() {
     assert_eq!(input_name(naca5_constants(0.3_f64, 0.049)), "p");
     assert_eq!(input_name(naca5_constants(0.3_f64, 0.41)), "p");
     assert_eq!(input_name(naca5_camber(0.0_f64, 0.15, 0.5)), "design_cl");
@@ -129,6 +129,10 @@ fn rejected_inputs_name_the_argument() {
         input_name(naca5_surface(0.3, 0.49, 0.0, -1.0, TrailingEdge::Open)),
         "p"
     );
+}
+
+/// The remaining `f64` order checks: `t` before `x`, then `x` alone.
+fn rejected_f64_later_arguments() {
     assert_eq!(
         input_name(naca5_surface(0.3, 0.15, 0.0, -1.0, TrailingEdge::Open)),
         "t"
@@ -137,6 +141,10 @@ fn rejected_inputs_name_the_argument() {
         input_name(naca5_surface(0.3, 0.15, 0.12, 1.5, TrailingEdge::Closed)),
         "x"
     );
+}
+
+/// The same rejected names for `f32`.
+fn rejected_f32_names() {
     assert_eq!(
         input_name(naca5_constants(f32::from_f64(0.3), f32::from_f64(0.049))),
         "p"
@@ -163,12 +171,29 @@ fn rejected_inputs_name_the_argument() {
         )),
         "t"
     );
+}
+
+/// The closed ends of each input interval are accepted.
+fn accepted_interval_ends() {
     assert!(naca5_constants(2.0_f64, 0.05).is_ok());
     assert!(naca5_constants(0.001_f64, 0.4).is_ok());
     assert!(naca5_constants(f32::from_f64(0.3), f32::from_f64(0.05)).is_ok());
     assert!(naca5_constants(f32::from_f64(0.3), f32::from_f64(0.4)).is_ok());
+}
+
+/// `x` at 0 and 1, and `t` at both ends of `(0, 1]`, are accepted.
+fn accepted_camber_and_surface_ends() {
     assert!(naca5_camber(0.3_f64, 0.05, 0.0).is_ok());
     assert!(naca5_camber(0.3_f64, 0.4, 1.0).is_ok());
     assert!(naca5_surface(0.3_f64, 0.15, 1.0, 1.0, TrailingEdge::Closed).is_ok());
     assert!(naca5_surface(0.3_f64, 0.15, 1e-6, 0.0, TrailingEdge::Open).is_ok());
+}
+
+#[test]
+fn rejected_inputs_name_the_argument() {
+    rejected_f64_names();
+    rejected_f64_later_arguments();
+    rejected_f32_names();
+    accepted_interval_ends();
+    accepted_camber_and_surface_ends();
 }
