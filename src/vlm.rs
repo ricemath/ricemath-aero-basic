@@ -1,9 +1,7 @@
 //! A vortex lattice of horseshoe vortices (one chordwise row) for a flat, swept, tapered wing:
 //! the lift coefficient and the induced drag coefficient (Trefftz plane).
 //!
-//! Status: planned. Row `VORTEX-LATTICE` writes this module and its test file
-//! `tests/vlm.rs`, and sets `status: implemented` in `spec/vlm.yaml`. Nothing else is in this
-//! file yet.
+//! Row `VORTEX-LATTICE`; validation is in `tests/vlm.rs`.
 //!
 //! Item to write (keep the signature exactly; the spec file holds the formula, the input
 //! rules, the citations and the routes):
