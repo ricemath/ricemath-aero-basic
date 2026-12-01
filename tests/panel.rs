@@ -75,11 +75,16 @@ fn invalid_inputs_follow_argument_order() {
         hess_smith(&valid, 0.0, &mut [], &mut []),
         hess_smith(&valid, 0.0, &mut work, &mut []),
     ];
-    for (result, expected) in cases.into_iter().zip(["nodes", "nodes", "alpha", "work", "cp"]) {
+    for (result, expected) in cases
+        .into_iter()
+        .zip(["nodes", "nodes", "alpha", "work", "cp"])
+    {
         assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected));
     }
     let mut nonfinite = valid;
     nonfinite[1][0] = f64::INFINITY;
-    assert!(matches!(hess_smith(&nonfinite, 0.0, &mut work, &mut cp),
-        Err(Error::InvalidInput { name: "nodes", .. })));
+    assert!(matches!(
+        hess_smith(&nonfinite, 0.0, &mut work, &mut cp),
+        Err(Error::InvalidInput { name: "nodes", .. })
+    ));
 }

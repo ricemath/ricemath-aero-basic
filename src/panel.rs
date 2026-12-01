@@ -59,3 +59,207 @@
 //! `zip`, `get` and `get_mut`: no slice indexing in `src/` (the lint `indexing_slicing` is an
 //! error). Split the work into private helper functions (the lint `too_many_lines` allows 80
 //! lines in a function, `cognitive_complexity` 20).
+
+use crate::error::{Error, check_finite, check_positive, finite, invalid};
+use crate::float::Float;
+
+#[derive(Clone, Copy, Debug)]
+struct Panel<T> {
+    start: [T; 2],
+    end: [T; 2],
+    tangent: [T; 2],
+    normal: [T; 2],
+    mid: [T; 2],
+    length: T,
+}
+
+impl<T: Float> Panel<T> {
+    fn new(pair: &[[T; 2]]) -> Self {
+        let [x1, y1] = pair.first().copied().unwrap_or([T::NAN; 2]);
+        let [x2, y2] = pair.last().copied().unwrap_or([T::NAN; 2]);
+        let dx = x2 - x1;
+        let dy = y2 - y1;
+        let length = dx.hypot(dy);
+        let tangent = [dx / length, dy / length];
+        let [tx, ty] = tangent;
+        Self {
+            start: [x1, y1],
+            end: [x2, y2],
+            tangent,
+            normal: [-ty, tx],
+            mid: [(x1 + x2) * T::HALF, (y1 + y2) * T::HALF],
+            length,
+        }
+    }
+
+    fn influence(self, other: Self, same: bool, direction: [T; 2]) -> [T; 2] {
+        let [mx, my] = self.mid;
+        let [x1, y1] = other.start;
+        let [x2, y2] = other.end;
+        let (ax, ay, bx, by) = (mx - x1, my - y1, mx - x2, my - y2);
+        let (lr, beta) = if same {
+            (T::ZERO, T::PI)
+        } else {
+            (
+                (ax.hypot(ay) / bx.hypot(by)).ln(),
+                (ax * by - ay * bx).atan2(ax * bx + ay * by),
+            )
+        };
+        let us = lr / (T::PI + T::PI);
+        let vs = beta / (T::PI + T::PI);
+        let [tx, ty] = other.tangent;
+        let [nx, ny] = other.normal;
+        [
+            dot([us * tx + vs * nx, us * ty + vs * ny], direction),
+            dot([vs * tx - us * nx, vs * ty - us * ny], direction),
+        ]
+    }
+}
+
+fn dot<T: Float>([ax, ay]: [T; 2], [bx, by]: [T; 2]) -> T {
+    ax * bx + ay * by
+}
+
+fn check_nodes<T: Float>(nodes: &[[T; 2]]) -> Result<(), Error> {
+    if nodes.len() < 4 {
+        return Err(invalid("nodes", "must contain at least four points"));
+    }
+    for point in nodes {
+        for &value in point {
+            check_finite("nodes", value)?;
+        }
+    }
+    for pair in nodes.windows(2) {
+        check_positive("nodes", Panel::new(pair).length)?;
+    }
+    Ok(())
+}
+
+fn assemble<T: Float>(nodes: &[[T; 2]], u: [T; 2], work: &mut [T]) {
+    let n = nodes.len() - 1;
+    let w = n + 2;
+    for (i, (pair, row)) in nodes.windows(2).zip(work.chunks_exact_mut(w)).enumerate() {
+        let p = Panel::new(pair);
+        let mut g = T::ZERO;
+        for (j, (other, cell)) in nodes.windows(2).zip(row.iter_mut()).enumerate() {
+            let [source, vortex] = p.influence(Panel::new(other), i == j, p.normal);
+            *cell = source;
+            g = g + vortex;
+        }
+        if let Some(cell) = row.get_mut(n) {
+            *cell = g;
+        }
+        if let Some(cell) = row.get_mut(n + 1) {
+            *cell = -dot(u, p.normal);
+        }
+    }
+    let first = Panel::new(nodes.get(..2).unwrap_or(&[]));
+    let last = Panel::new(nodes.get(n - 1..).unwrap_or(&[]));
+    if let Some(row) = work.get_mut(n * w..) {
+        let mut g = T::ZERO;
+        for (j, (pair, cell)) in nodes.windows(2).zip(row.iter_mut()).enumerate() {
+            let other = Panel::new(pair);
+            let [s0, v0] = first.influence(other, j == 0, first.tangent);
+            let [s1, v1] = last.influence(other, j == n - 1, last.tangent);
+            *cell = s0 + s1;
+            g = g + (v0 + v1);
+        }
+        if let Some(cell) = row.get_mut(n) {
+            *cell = g;
+        }
+        if let Some(cell) = row.get_mut(n + 1) {
+            *cell = -(dot(u, first.tangent) + dot(u, last.tangent));
+        }
+    }
+}
+
+fn pressures<T: Float>(nodes: &[[T; 2]], u: [T; 2], work: &[T], cp: &mut [T]) -> Result<T, Error> {
+    let n = nodes.len() - 1;
+    let w = n + 2;
+    let g = work.last().copied().unwrap_or(T::NAN);
+    for (i, (pair, value)) in nodes.windows(2).zip(cp).enumerate() {
+        let p = Panel::new(pair);
+        let mut vt = dot(u, p.tangent);
+        for (j, (other, row)) in nodes.windows(2).zip(work.chunks_exact(w)).enumerate() {
+            let q = row.last().copied().unwrap_or(T::NAN);
+            let [source, vortex] = p.influence(Panel::new(other), i == j, p.tangent);
+            vt = vt + (q * source + g * vortex);
+        }
+        *value = finite(T::ONE - vt * vt)?;
+    }
+    Ok(g)
+}
+
+fn coefficients<T: Float>(nodes: &[[T; 2]], u: [T; 2], g: T, cp: &[T]) -> Result<[T; 3], Error> {
+    let [x0, y0] = nodes.first().copied().unwrap_or([T::NAN; 2]);
+    let mut chord = T::ZERO;
+    for &[x, y] in nodes {
+        chord = chord.max((x - x0).hypot(y - y0));
+    }
+    let (mut total, mut fx, mut fy, mut mz) = (T::ZERO, T::ZERO, T::ZERO, T::ZERO);
+    for (pair, &value) in nodes.windows(2).zip(cp) {
+        let p = Panel::new(pair);
+        total = total + p.length;
+        let [nx, ny] = p.normal;
+        let [mx, my] = p.mid;
+        let px = -value * nx * p.length;
+        let py = -value * ny * p.length;
+        fx = fx + px;
+        fy = fy + py;
+        mz = mz + (mx * py - my * px);
+    }
+    let [cos, sin] = u;
+    Ok([
+        finite((g + g) * total / chord)?,
+        finite((cos * fy - sin * fx) / chord)?,
+        finite(-mz / (chord * chord))?,
+    ])
+}
+
+/// Computes `[cl_circulation, cl_pressure, cm_origin]` and fills the panel pressures `cp`.
+/// Sources and one vortex strength enforce zero normal flow and the trailing-edge Kutta
+/// condition. The pressure is `1 - vt²`; circulation lift is `2 g total_length / chord`.
+/// Nodes run from the trailing edge along the lower surface and back along the upper.
+/// There must be at least four finite nodes, with positive panel lengths, and finite `alpha`.
+/// For `n = nodes.len() - 1`, `work` needs at least `(n + 1) * (n + 2)` entries and `cp`
+/// needs exactly `n`. Work is overwritten; surplus entries are untouched.
+///
+/// # Errors
+///
+/// Returns `InvalidInput` for invalid `nodes`, `alpha`, `work`, or `cp`, in that order;
+/// `Singular` for a zero pivot and `NotFinite` for nonfinite results.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_aero_basic::panel::hess_smith;
+/// let nodes = [[1.0_f64, 0.0], [0.5, -0.1], [0.0, 0.0], [0.5, 0.1], [1.0, 0.0]];
+/// let mut work = [0.0; 30];
+/// let mut cp = [0.0; 4];
+/// let lift = hess_smith(&nodes, 0.0, &mut work, &mut cp).unwrap();
+/// assert!(lift[0].abs() < 1e-12);
+/// ```
+pub fn hess_smith<T: Float>(
+    nodes: &[[T; 2]],
+    alpha: T,
+    work: &mut [T],
+    cp: &mut [T],
+) -> Result<[T; 3], Error> {
+    check_nodes(nodes)?;
+    check_finite("alpha", alpha)?;
+    let n = nodes.len() - 1;
+    let length = (n + 1)
+        .checked_mul(n + 2)
+        .ok_or_else(|| invalid("work", "length overflow"))?;
+    let work = work
+        .get_mut(..length)
+        .ok_or_else(|| invalid("work", "buffer too short"))?;
+    if cp.len() != n {
+        return Err(invalid("cp", "length must equal the panel count"));
+    }
+    let u = [alpha.cos(), alpha.sin()];
+    assemble(nodes, u, work);
+    crate::solve_dense(work, n + 1)?;
+    let g = pressures(nodes, u, work, cp)?;
+    coefficients(nodes, u, g, cp)
+}
