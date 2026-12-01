@@ -1,7 +1,7 @@
 # Spec of public items; checked by tools/check_specs.py.
 name: vlm
 module: vlm
-status: planned
+status: implemented
 row: VORTEX-LATTICE
 items: [vlm]
 signatures: |
