@@ -283,7 +283,7 @@ test('CI runs setup, prerequisite tests, and the offline gate in order', () => {
   ]);
 });
 
-test('CI setup installs the gate prerequisites and fetches both locked manifests', () => {
+test('CI setup installs the gate prerequisites and fetches locked manifests', () => {
   const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
   for (const line of [
     'set -euo pipefail',
@@ -292,5 +292,38 @@ test('CI setup installs the gate prerequisites and fetches both locked manifests
     'sudo npm install --global typescript@5.9.3',
     'python3 -m pip install --user --break-system-packages ruff==0.17.6',
     'cargo fetch --locked', 'cargo fetch --locked --manifest-path capi/Cargo.toml',
-  ]) assert.ok(setup.split('\n').includes(line), line);
+  ]) assert.ok(setup.split('\n').map((item) => item.trim()).includes(line), line);
 });
+
+for (const withCapi of [false, true]) {
+  test(`CI setup fetches only present manifests (C API: ${withCapi})`, () => {
+    const base = mkdtempSync(join(tmpdir(), 'gate-setup-'));
+    try {
+      const workflows = join(base, '.github', 'workflows');
+      const bin = join(base, 'bin');
+      mkdirSync(workflows, { recursive: true });
+      mkdirSync(bin);
+      const setup = join(workflows, 'gate-setup.sh');
+      writeFileSync(setup, readFileSync(join(root, '.github/workflows/gate-setup.sh')));
+      for (const name of ['sudo', 'rustup', 'python3']) writeStub(bin, name, 'exit 0');
+      writeStub(bin, 'cargo', [
+        'printf "%s\\n" "$*"',
+        'if [ "$#" -gt 2 ]; then test -f "$4"; fi',
+      ].join('\n'));
+      if (withCapi) {
+        mkdirSync(join(base, 'capi'));
+        writeFileSync(join(base, 'capi/Cargo.toml'), '');
+      }
+      const result = spawnSync('/bin/bash', [setup], {
+        env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+        encoding: 'utf8', timeout: 5000,
+      });
+      assert.equal(result.status, 0, `${result.stdout ?? ''}${result.stderr ?? ''}`);
+      assert.deepEqual(result.stdout.trim().split('\n'), withCapi ? [
+        'fetch --locked', 'fetch --locked --manifest-path capi/Cargo.toml',
+      ] : ['fetch --locked']);
+    } finally {
+      rmSync(base, { recursive: true, force: true });
+    }
+  });
+}
