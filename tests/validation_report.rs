@@ -144,9 +144,12 @@ fn replay_vlm<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
     Ok(vlm(c.arg(0), c.arg(1), c.arg(2), c.arg(3), n, &mut work)?.to_vec())
 }
 
+/// A fixture evaluator for one float type.
+type Replay<T> = fn(&Case) -> Result<Vec<T>, Error>;
+
 /// Replay the functions in plan order for one float type.
 fn reports<T: Float>() -> Vec<Report> {
-    let functions: [fn(&Case) -> Result<Vec<T>, Error>; 18] = [
+    let functions: [Replay<T>; 18] = [
         replay_naca4_thickness,
         replay_naca4_camber,
         replay_naca4_surface,
