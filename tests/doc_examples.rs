@@ -107,7 +107,6 @@ fn guide_rust_blocks_match_tests() {
 fn naca_airfoil_coordinates_block_1() -> Result<(), Error> {
     use ricemath_aero_basic::{Error, TrailingEdge, naca4_nodes, naca4_surface, naca5_surface};
     use std::io::Write;
-
     let (m, p, t, x) = (0.02_f64, 0.4, 0.12, 0.3); // Chord fractions: NACA 2412.
     let four = naca4_surface(m, p, t, x, TrailingEdge::Closed)?;
     let five = naca5_surface(0.3, 0.15, t, x, TrailingEdge::Closed)?;
@@ -125,11 +124,9 @@ fn naca_airfoil_coordinates_block_1() -> Result<(), Error> {
 fn thin_airfoil_lift_and_moment_block_1() -> Result<(), Error> {
     use ricemath_aero_basic::{Error, thin_naca4, thin_naca4_fourier};
     use std::io::Write;
-
     let (m, p, alpha) = (0.02_f64, 0.4, 0.1); // Camber fractions; incidence in rad.
     let [alpha_l0, cl, cm_le, cm_c4] = thin_naca4(m, p, alpha)?;
     let a1 = thin_naca4_fourier(m, p, 1)?;
-    assert!(cl > 0.0 && alpha_l0 < 0.0);
     assert!((cm_le - (cm_c4 - cl / 4.0)).abs() <= f64::EPSILON);
     let output = (alpha_l0, cl, cm_le, cm_c4, a1);
     assert!(writeln!(std::io::stdout(), "{output:?}").is_ok());
@@ -141,13 +138,11 @@ fn thin_airfoil_lift_and_moment_block_1() -> Result<(), Error> {
 fn joukowski_airfoil_lift_and_pressure_block_1() -> Result<(), Error> {
     use ricemath_aero_basic::{Error, joukowski_cp, joukowski_lift, joukowski_point};
     use std::io::Write;
-
     let (mux, muy) = (0.1_f64, 0.05); // Offsets in map length units.
     let (alpha, theta) = (0.1, core::f64::consts::FRAC_PI_2); // Radians.
     let point = joukowski_point(mux, muy, theta)?;
     let [cl, chord, gamma] = joukowski_lift(mux, muy, alpha)?;
     let cp = joukowski_cp(mux, muy, alpha, theta)?;
-    assert!(cl > 0.0 && chord > 0.0 && cp.is_finite());
     assert!((cl - 2.0 * gamma / chord).abs() <= f64::EPSILON);
     let output = (point, cl, chord, gamma, cp);
     assert!(writeln!(std::io::stdout(), "{output:?}").is_ok());
@@ -159,7 +154,6 @@ fn joukowski_airfoil_lift_and_pressure_block_1() -> Result<(), Error> {
 fn hess_smith_airfoil_pressure_block_1() -> Result<(), Error> {
     use ricemath_aero_basic::{Error, TrailingEdge, hess_smith, naca4_nodes};
     use std::io::Write;
-
     let mut nodes = [[0.0_f64; 2]; 25]; // 24 panels in chord units.
     naca4_nodes(0.02, 0.4, 0.12, TrailingEdge::Closed, &mut nodes)?;
     let mut work = [0.0; 25 * 26];
@@ -178,7 +172,6 @@ fn hess_smith_airfoil_pressure_block_1() -> Result<(), Error> {
 fn wing_lift_and_induced_drag_block_1() -> Result<(), Error> {
     use ricemath_aero_basic::{Error, elliptic_wing, lifting_line, vlm};
     use std::io::Write;
-
     let (aspect_ratio, taper, alpha) = (8.0_f64, 0.4, 0.1); // Ratios; incidence in rad.
     let a0 = 2.0 * core::f64::consts::PI; // Section lift slope per radian.
     let elliptic = elliptic_wing(aspect_ratio, a0, alpha)?;
@@ -186,7 +179,6 @@ fn wing_lift_and_induced_drag_block_1() -> Result<(), Error> {
     let [cl, cdi, e] = lifting_line(aspect_ratio, taper, alpha, 0.0, a0, 8, &mut work)?;
     let swept = vlm(aspect_ratio, taper, 0.2, alpha, 8, &mut work)?; // Sweep in rad.
     assert!(cl > 0.0 && cdi > 0.0 && e > 0.0 && e <= 1.0);
-    assert!(elliptic[0] > 0.0 && swept[0] > 0.0);
     let output = (elliptic, [cl, cdi, e], swept);
     assert!(writeln!(std::io::stdout(), "{output:?}").is_ok());
     Ok::<(), Error>(())

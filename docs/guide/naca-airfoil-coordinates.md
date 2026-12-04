@@ -1,15 +1,12 @@
 # Compute NACA 4-digit and 5-digit airfoil coordinates
 
-Compute NACA airfoil surface coordinates, half thickness and camber in chord units with `naca4_*` and `naca5_*`.
+Compute NACA airfoil surface coordinates, half thickness and camber in chord units with `naca4_*` and `naca5_*`. Run the example body in a function returning `Result<(), ricemath_aero_basic::Error>`.
 
 ## Compute surface points and panel nodes
-
-Run this body in a function returning `Result<(), ricemath_aero_basic::Error>`.
 
 ```rust
 use ricemath_aero_basic::{Error, TrailingEdge, naca4_nodes, naca4_surface, naca5_surface};
 use std::io::Write;
-
 let (m, p, t, x) = (0.02_f64, 0.4, 0.12, 0.3); // Chord fractions: NACA 2412.
 let four = naca4_surface(m, p, t, x, TrailingEdge::Closed)?;
 let five = naca5_surface(0.3, 0.15, t, x, TrailingEdge::Closed)?;
