@@ -1,7 +1,6 @@
 # Compute wing lift and induced drag
 
 Compute wing lift coefficient CL and induced-drag coefficient CDi with Prandtl lifting-line theory, an elliptic-wing formula, or a Falkner horseshoe vortex lattice.
-Angles use radians; the returned coefficients and span efficiency are dimensionless.
 
 ## Choose a wing model and compute coefficients
 
@@ -24,49 +23,35 @@ assert!(writeln!(std::io::stdout(), "{output:?}").is_ok());
 Ok::<(), Error>(())
 ```
 
-## Supply geometry and discretization
+## Supply inputs
 
 | Input | Unit | Valid range / rule | Outside rule |
 |---|---|---|---|
-| `aspect_ratio` | 1 | Finite, > 0 | `InvalidInput` |
+| `aspect_ratio`, section slope `a0` | 1, rad⁻¹ | Finite, > 0 (`a0` for elliptic / lifting line) | `InvalidInput` |
 | `taper` (tip/root chord) | 1 | Finite, [0, 10] | `InvalidInput` |
 | `alpha`, `alpha_root`, `washout` | rad | Finite | `InvalidInput` |
-| `a0` (elliptic / lifting line) | rad⁻¹ | Finite, > 0 | `InvalidInput` |
 | Leading-edge `sweep` (VLM) | rad | Finite, absolute value <= 1.4 | `InvalidInput` |
-| `n` (lifting line) | count | 1..=500 | `InvalidInput` |
-| `n` (VLM) | count | Even, 2..=500 | `InvalidInput` |
-| `work` (both solvers) | scratch values | At least `n * (n + 1)` values | `InvalidInput` |
+| `n` | count | Lifting line: 1..=500; VLM: even, 2..=500 | `InvalidInput` |
+| `work` | scratch values | At least `n * (n + 1)`; overwritten | `InvalidInput` |
 
-Use `elliptic_wing` for `[CL, CDi]` of an elliptic wing, without a buffer.
-Use `lifting_line` for `[CL, CDi, e]` of an unswept, symmetric trapezoidal wing with linear twist.
-Positive washout reduces the tip incidence. `a0` is a section slope, not a finite-wing slope.
-Use `vlm` for `[CL, CDi]` of a flat swept tapered wing: one chordwise row and a planar wake.
+## Handle errors and pitfalls
 
-## Handle errors and zero loading
-
-Propagate errors with `?`. `InvalidInput { name, reason }` identifies invalid inputs or short buffers.
-Extreme inputs can produce nonfinite matrix entries, reported as `InvalidInput` for `a`.
-`Singular` means a zero pivot; `NotFinite` means a nonfinite result.
-Zero solved loading makes lifting-line efficiency undefined and returns `NotFinite`; the elliptic formula can return zero coefficients.
-Include a fallback arm when matching the non-exhaustive `Error` enum.
-Do not pass degrees or slopes per degree. `f32` loses more precision in the linear solve than `f64`.
-These models are incompressible and inviscid: CDi excludes viscous drag and stall effects.
-Changing `n` changes the discrete equations; fixture agreement does not bound discretization error.
+Propagate errors with `?`; match `InvalidInput { name, reason }` to correct inputs or short buffers. Include a fallback for non-exhaustive `Error`.
+`Singular` means a zero pivot; `NotFinite` means a nonfinite result. Nonfinite matrix entries can give `InvalidInput` for `a`.
+Zero solved loading makes lifting-line efficiency undefined (`NotFinite`); the elliptic formula can return zero coefficients.
+The example prints `(elliptic [CL, CDi], lifting_line [CL, CDi, e], vlm [CL, CDi])`; all outputs are dimensionless.
+Lifting line models an unswept symmetric trapezoidal wing with linear twist; positive washout reduces tip incidence.
+VLM models a flat swept tapered wing with one chordwise row and a planar wake. Neither model includes viscous drag or stall.
+Use radians and slopes per radian. `f32` rounds the solve more than `f64`; fixture agreement does not bound discretization error.
 
 ## Assess numerical agreement
 
-[Validation report](../validation-report.json): worst route O error divided by `eps * scale`, f64 / f32.
-
-| Function | f64 / f32 |
-|---|---|
-| `lifting_line` | 2.054e0 / 1.505e0 |
-| `elliptic_wing` | 1.194e0 / 7.998e-1 |
-| `vlm` | 3.327e0 / 6.323e0 |
-
-Each fixture supplies its own bound. Route O uses 60-digit mpmath; route X uses numpy.
-These maxima measure numerical model agreement, not measured-wing accuracy or a uniform bound.
+[Validation report](../validation-report.json): worst route O error / (`eps * scale`), f64 / f32.
+`lifting_line`: 2.054e0 / 1.505e0; `elliptic_wing`: 1.194e0 / 7.998e-1; `vlm`: 3.327e0 / 6.323e0.
+Route O uses 60-digit mpmath; route X uses numpy. Changing `n` changes the discrete equations.
+These are fixture maxima with per-row bounds, not uniform accuracy guarantees or agreement with measured data.
 
 ## Related
 
-[Lifting-line spec](../../spec/lifting_line.yaml) and [VLM spec](../../spec/vlm.yaml) record the Prandtl and Falkner attributions.
-[Thin-airfoil section lift](thin-airfoil-lift-and-moment.md), [NACA geometry](naca-airfoil-coordinates.md), and [panel pressure](hess-smith-airfoil-pressure.md) cover section calculations.
+[Lifting-line spec](../../spec/lifting_line.yaml) and [VLM spec](../../spec/vlm.yaml) record Prandtl and Falkner attributions.
+See [thin-airfoil section lift](thin-airfoil-lift-and-moment.md), [NACA geometry](naca-airfoil-coordinates.md), and [panel pressure](hess-smith-airfoil-pressure.md).

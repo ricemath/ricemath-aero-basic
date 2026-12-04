@@ -1,9 +1,8 @@
 # Compute Joukowski airfoil lift and pressure
 
 Compute Joukowski airfoil lift, circulation and surface pressure coefficient with exact potential flow, using angles in radians.
-`joukowski_point` maps a circle to airfoil coordinates with `z = zeta + 1/zeta`.
 
-## Map a point and evaluate lift and pressure
+## Map a point and compute lift and pressure
 
 Run this body in a function returning `Result<(), ricemath_aero_basic::Error>`.
 
@@ -23,45 +22,31 @@ assert!(writeln!(std::io::stdout(), "{output:?}").is_ok());
 Ok::<(), Error>(())
 ```
 
-## Supply circle geometry and angles
+## Supply inputs
 
 | Input | Unit | Valid range / rule | Outside rule |
 |---|---|---|---|
 | `mux`, `muy` | map length | Finite, [0, 0.5] | `InvalidInput` |
-| `alpha` | rad | Finite | `InvalidInput` |
-| `theta` (circle angle) | rad | Finite | `InvalidInput` |
+| `alpha`, `theta` (circle angle) | rad | Finite | `InvalidInput` |
 
-The circle centre is `(-mux, muy)` and its radius is `hypot(1 + mux, muy)`.
-Point and chord use map length units, not chord fractions. `cl` and `cp` are dimensionless.
-`gamma` is clockwise circulation in map length times unit free-stream speed.
+## Handle errors and pitfalls
 
-## Handle errors and the trailing-edge singularity
-
-Use `?` to propagate errors. `InvalidInput { name, reason }` identifies an invalid input.
-`NotFinite` reports a nonfinite result; `NotConverged { steps }` can arise in the lift root search.
-Include a fallback arm when matching the non-exhaustive `Error` enum.
-The pressure expression is singular at the trailing edge: `theta = -beta`, where `beta = atan2(muy, 1 + mux)`.
-`joukowski_cp` supplies no limiting value there. A nonfinite evaluation returns `NotFinite`.
-Do not assume a near-singular finite value is accurate; `f32` loses precision there sooner than `f64`.
-The pressure fixtures exclude points within 0.05 rad of the trailing edge.
-The flat-plate limit (`mux = muy = 0`) has chord 4 and `cl = 2 * pi * sin(alpha)`.
-These are incompressible, inviscid results; there is no stall or boundary-layer model.
+Propagate errors with `?`; match `InvalidInput { name, reason }` to correct inputs, with a fallback for non-exhaustive `Error`.
+`NotFinite` means a nonfinite result; `NotConverged { steps }` can arise in the lift root search.
+The circle centre is `(-mux, muy)`, radius `hypot(1 + mux, muy)`; the map is `z = zeta + 1/zeta`.
+The example prints `(point, cl, chord, gamma, cp)`. Point and chord use map lengths, not chord fractions; coefficients are dimensionless.
+`gamma` is clockwise circulation in map length times unit speed. Angles are radians, not degrees.
+Pressure is singular at `theta = -atan2(muy, 1 + mux)`; no limiting value is supplied. Nonfinite evaluation returns `NotFinite`.
+Near this edge, prefer `f64` to `f32`; fixtures exclude points within 0.05 rad. The model has no viscosity or stall.
 
 ## Assess numerical agreement
 
-[Validation report](../validation-report.json): worst route O error divided by `eps * scale`, f64 / f32.
-
-| Function | f64 / f32 |
-|---|---|
-| `joukowski_point` | 2.000e0 / 1.610e0 |
-| `joukowski_lift` | 4.976e0 / 3.568e0 |
-| `joukowski_cp` | 3.312e1 / 1.760e1 |
-
-These are observed fixture maxima with per-row bounds, not uniform physical accuracy guarantees.
-Route O uses 60-digit mpmath; point and pressure also have numpy complex route X checks.
-The lift rows have no route X values in the report.
+[Validation report](../validation-report.json): worst route O error / (`eps * scale`), f64 / f32.
+`joukowski_point`: 2.000e0 / 1.610e0; `joukowski_lift`: 4.976e0 / 3.568e0; `joukowski_cp`: 3.312e1 / 1.760e1.
+Route O uses 60-digit mpmath; point and pressure have numpy complex route X checks. Lift has no route X rows.
+These are fixture maxima with per-row bounds, not uniform accuracy guarantees or agreement with measured data.
 
 ## Related
 
-[Joukowski spec](../../spec/joukowski.yaml) records the Joukowski and Katz and Plotkin attributions and validation routes.
-Compare [Hess-Smith panel pressure](hess-smith-airfoil-pressure.md), or use [thin-airfoil theory](thin-airfoil-lift-and-moment.md) for NACA mean lines.
+[Joukowski spec](../../spec/joukowski.yaml) records Joukowski and Katz and Plotkin attributions.
+Compare [Hess-Smith pressure](hess-smith-airfoil-pressure.md) or [thin-airfoil lift](thin-airfoil-lift-and-moment.md).

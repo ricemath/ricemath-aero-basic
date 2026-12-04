@@ -1,7 +1,6 @@
 # Compute lift and moment with thin-airfoil theory
 
-Compute NACA 4-digit section lift and pitching-moment coefficients with thin-airfoil theory, using incidence in radians.
-`thin_naca4` also returns the zero-lift angle; `thin_naca4_fourier` returns camber-slope Fourier coefficients.
+Compute NACA 4-digit lift and pitching-moment coefficients with thin-airfoil theory, using incidence in radians.
 
 ## Compute section lift and pitching moments
 
@@ -21,44 +20,32 @@ assert!(writeln!(std::io::stdout(), "{output:?}").is_ok());
 Ok::<(), Error>(())
 ```
 
-## Supply camber and incidence
+## Supply inputs
 
 | Input | Unit | Valid range / rule | Outside rule |
 |---|---|---|---|
 | `m` | chord | Finite, [0, 0.5] | `InvalidInput` |
 | `p` | chord | Finite, [0, 1); positive if `m > 0` | `InvalidInput` |
 | `alpha` | rad | Finite | `InvalidInput` |
-| `n` for Fourier coefficient | count | 1..=100000 | `InvalidInput` |
+| Fourier order `n` | count | 1..=100000 | `InvalidInput` |
 
-The output order is `[alpha_l0, cl, cm_le, cm_c4]`. Only `alpha_l0` has units (rad).
-The moments refer to the leading edge and quarter chord. `cm_le = cm_c4 - cl / 4`.
-Fourier orders start at 1 and describe the camber slope; they do not depend on incidence.
+## Handle errors and pitfalls
 
-## Handle errors and model limits
-
-Propagate errors with `?`, or match `Error::InvalidInput { name, reason }` and correct that input.
-`NotFinite` reports a nonfinite computed result. Include a fallback when matching non-exhaustive `Error`.
-Angles are radians, never degrees. Thickness is not an input to this mean-line model.
-A symmetric section (`m = 0`) gives the flat-plate lift `2 * pi * alpha`.
-Finite incidence is an API rule, not evidence that thin-airfoil assumptions hold at large incidence.
-The model is incompressible and inviscid; it predicts neither stall nor viscous drag.
-`f32` has less precision near cancellation and at large Fourier orders; choose `f64` when needed.
-The fixtures cover `p` from 0.05 to 0.95 and Fourier orders up to 200, less than the admitted range.
+Propagate errors with `?`, or match `InvalidInput { name, reason }` to correct inputs. Include a fallback for non-exhaustive `Error`.
+`NotFinite` reports a nonfinite result. Use radians, not degrees; thickness is not an input.
+The example prints `(alpha_l0, cl, cm_le, cm_c4, A1)`; only the zero-lift angle has units (rad).
+Moments refer to the leading edge and quarter chord. Fourier orders start at 1 and do not depend on incidence.
+A symmetric section (`m = 0`) gives `2 * pi * alpha`. This inviscid, incompressible model predicts no stall or viscous drag.
+`f32` loses precision near cancellation and at large Fourier orders. Fixtures cover `p` from 0.05 to 0.95 and orders through 200.
 
 ## Assess numerical agreement
 
-[Validation report](../validation-report.json): worst route O error divided by `eps * scale`, f64 / f32.
-
-| Function | f64 / f32 |
-|---|---|
-| `thin_naca4` | 4.482e1 / 1.700e2 |
-| `thin_naca4_fourier` | 3.935e1 / 4.621e-1 |
-
-These are fixture maxima, not a uniform accuracy bound or agreement with measured sections.
-Route O uses 60-digit mpmath; route X checks the defining integrals with scipy.
-Each fixture supplies its own error bound; Fourier coefficients have no route X rows in the report.
+[Validation report](../validation-report.json): worst route O error / (`eps * scale`), f64 / f32.
+`thin_naca4`: 4.482e1 / 1.700e2; `thin_naca4_fourier`: 3.935e1 / 4.621e-1.
+Route O uses 60-digit mpmath; route X checks defining integrals with scipy. Fourier coefficients have no route X rows.
+These are fixture maxima with per-row bounds, not uniform accuracy guarantees or agreement with measured data.
 
 ## Related
 
-[Thin-airfoil spec](../../spec/thin_airfoil.yaml) records the Abbott and von Doenhoff and Anderson attributions and validation routes.
+[Thin-airfoil spec](../../spec/thin_airfoil.yaml) records Abbott and von Doenhoff and Anderson attributions.
 [Generate NACA coordinates](naca-airfoil-coordinates.md), [compute panel pressure](hess-smith-airfoil-pressure.md), or [compute finite-wing lift](wing-lift-and-induced-drag.md).
