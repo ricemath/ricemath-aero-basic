@@ -190,3 +190,52 @@ test('named steps keep no skip path for a missing tool or Rust target', () => {
   const skips = text.split('\n').filter((line) => line.includes('SKIPPED'));
   assert.deepEqual(skips, ['if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"']);
 });
+
+function runRelease(citation, zenodo) {
+  const text = readFileSync(gate, 'utf8');
+  const heading = 'step "release files: CITATION.cff and .zenodo.json"\n';
+  const start = text.indexOf(heading);
+  assert.notEqual(start, -1, 'release metadata gate step must exist');
+  const end = text.indexOf('\nstep "', start + heading.length);
+  assert.notEqual(end, -1, 'release check must precede another gate step');
+  const script = text.slice(start + heading.length, end);
+  assert.ok(script.includes('python3 -I'));
+  const base = mkdtempSync(join(tmpdir(), 'gate-release-'));
+  try {
+    writeFileSync(join(base, 'CITATION.cff'), citation);
+    writeFileSync(join(base, '.zenodo.json'), zenodo);
+    return spawnSync('/bin/bash', ['-euc', script], {
+      cwd: base, encoding: 'utf8', timeout: 5000,
+    });
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+}
+
+test('release check: real metadata passes with blank owner fields', () => {
+  const result = runRelease(
+    readFileSync(join(root, 'CITATION.cff'), 'utf8'),
+    readFileSync(join(root, '.zenodo.json'), 'utf8'),
+  );
+  assert.equal(result.status, 0, `${result.stdout ?? ''}${result.stderr ?? ''}`);
+});
+
+for (const field of ['doi', 'date-released', 'orcid']) {
+  test(`release check: filled citation ${field} fails`, () => {
+    const citation = readFileSync(join(root, 'CITATION.cff'), 'utf8');
+    const zenodo = readFileSync(join(root, '.zenodo.json'), 'utf8');
+    const result = runRelease(`${citation}\n${field}: "filled"\n`, zenodo);
+    assert.equal(result.status, 1, `${result.stdout ?? ''}${result.stderr ?? ''}`);
+  });
+}
+
+for (const field of ['doi', 'publication_date', 'orcid', 'title', 'license']) {
+  test(`release check: incorrect Zenodo ${field} fails`, () => {
+    const citation = readFileSync(join(root, 'CITATION.cff'), 'utf8');
+    const zenodo = JSON.parse(readFileSync(join(root, '.zenodo.json'), 'utf8'));
+    if (field === 'orcid') zenodo.creators[0].orcid = 'filled';
+    else zenodo[field] = 'filled';
+    const result = runRelease(citation, JSON.stringify(zenodo));
+    assert.equal(result.status, 1, `${result.stdout ?? ''}${result.stderr ?? ''}`);
+  });
+}
