@@ -61,8 +61,11 @@ use crate::float::Float;
 ///
 /// # Errors
 ///
-/// `InvalidInput` names the first invalid argument in signature order. The solve may
-/// return `Singular`; nonfinite results give `NotFinite`, including efficiency at zero lift.
+/// `InvalidInput` names the first argument outside the Usage ranges, including `"work"`
+/// when fewer than `n * (n + 1)` entries are supplied. The dense solve can also name
+/// `"a"` if extreme inputs produce nonfinite matrix entries.
+/// `Singular` means a zero pivot in the system. `NotFinite` means a nonfinite result,
+/// including undefined efficiency when the solved loading is zero.
 ///
 /// # Examples
 ///
@@ -158,8 +161,9 @@ fn fill_matrix<T: Float>(inputs: [T; 5], n: usize, matrix: &mut [T]) -> Result<(
 ///
 /// # Errors
 ///
-/// `InvalidInput` names the first invalid argument, checked in signature order.
-/// Nonfinite output gives `NotFinite`.
+/// `InvalidInput` names `"aspect_ratio"` or `"a0"` when nonfinite or nonpositive,
+/// or `"alpha"` when nonfinite, checked in that order.
+/// `NotFinite` means the inputs produce a nonfinite lift or induced drag.
 ///
 /// # Examples
 ///
