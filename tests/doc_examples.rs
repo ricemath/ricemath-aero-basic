@@ -209,3 +209,45 @@ fn guide_edge_inputs_return_documented_results() -> Result<(), Error> {
     ));
     Ok(())
 }
+
+/// Given README task groups, when following the guide index, then every group has a page and a question mapping.
+#[test]
+fn guide_index_covers_readme_task_groups() -> Result<(), Box<dyn std::error::Error>> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md"))?;
+    let (_, questions) = index.split_once("## Which function do I need?").ok_or("missing question map")?;
+    let readme = include_str!("../README.md");
+    let (_, tasks) = readme.split_once("## What you can compute").ok_or("missing task groups")?;
+    let (tasks, _) = tasks.split_once("\n## ").ok_or("missing next section")?;
+    for target in tasks.split("](docs/guide/").skip(1) {
+        let (page, _) = target.split_once(')').ok_or("unclosed guide link")?;
+        assert!(root.join("docs/guide").join(page).is_file(), "missing guide: {page}");
+        assert!(index.contains(&format!("]({page})")), "unlisted guide: {page}");
+        assert!(questions.contains(&format!("]({page})")), "missing question mapping: {page}");
+    }
+    Ok(())
+}
+
+/// Given README and all guide pages, when resolving links, then each target stays inside this repository and exists.
+#[test]
+fn readme_and_guide_links_resolve() -> Result<(), Box<dyn std::error::Error>> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).canonicalize()?;
+    let mut pages = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide"))? {
+        let path = entry?.path();
+        if path.extension().is_some_and(|extension| extension == "md") {
+            pages.push(path);
+        }
+    }
+    for page in pages {
+        let text = std::fs::read_to_string(&page)?;
+        for link in text.split("](").skip(1) {
+            let (target, _) = link.split_once(')').ok_or("unclosed Markdown link")?;
+            let target = target.split('#').next().ok_or("missing link target")?;
+            let path = page.parent().ok_or("missing page parent")?.join(target);
+            assert!(path.exists(), "broken link in {}: {target}", page.display());
+            assert!(path.canonicalize()?.starts_with(&root), "link leaves repository: {target}");
+        }
+    }
+    Ok(())
+}
