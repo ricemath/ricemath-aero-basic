@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-aero-basic"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Rust aerodynamics: NACA airfoils, thin-airfoil theory, Joukowski flow, Hess-Smith panels, Prandtl lifting-line theory and vortex lattices; f32/f64, no allocation, no_std."

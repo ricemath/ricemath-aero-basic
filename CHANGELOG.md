@@ -1,7 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (not yet published)
 
+- Release 0.1 items: `thin_naca4`, `thin_naca4_fourier`, `naca5_constants`, `naca5_camber`,
+  `naca5_surface`, `joukowski_point`, `joukowski_lift`, `joukowski_cp`, `hess_smith`, `naca4_nodes`,
+  `lifting_line`, `elliptic_wing` and `vlm`, with replay and property tests.
+- Root re-exports of every item, and the validation report (`tests/validation_report.rs`,
+  `docs/validation-report.json`): the largest route O error of each item, f64 and f32.
+- Version 0.1.0; `publish = false` stays until the owner publishes (`docs/release-checklist-0.1.md`).
 - Repository seeded (gate with lint standard v1, rules, licences, plan).
 - Shared API: the sealed `Float` trait (f32, f64, libm), `Error`, a private bisection solver, and
   `solve_dense`, a dense linear solve in a caller buffer.

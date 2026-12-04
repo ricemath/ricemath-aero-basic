@@ -216,28 +216,42 @@ fn coefficients<T: Float>(nodes: &[[T; 2]], u: [T; 2], g: T, cp: &[T]) -> Result
 }
 
 /// Computes `[cl_circulation, cl_pressure, cm_origin]` and fills the panel pressures `cp`.
-/// Sources and one vortex strength enforce zero normal flow and the trailing-edge Kutta
-/// condition. The pressure is `1 - vt²`; circulation lift is `2 g total_length / chord`.
-/// Nodes run from the trailing edge along the lower surface and back along the upper.
-/// There must be at least four finite nodes, with positive panel lengths, and finite `alpha`.
-/// For `n = nodes.len() - 1`, `work` needs at least `(n + 1) * (n + 2)` entries and `cp`
-/// needs exactly `n`. Work is overwritten; surplus entries are untouched.
+///
+/// # Usage
+///
+/// Use for section lift, moment about the origin and panel pressures from caller nodes;
+/// use `joukowski_lift` for an exact mapped section. Coordinates share length units;
+/// there are at least four finite nodes and every consecutive panel has positive length.
+/// Nodes run from the trailing edge along the lower surface and back along the upper;
+/// do not reverse the order or repeat adjacent nodes. `alpha` is finite, in radians.
+/// For `n = nodes.len() - 1`, `work.len() >= (n + 1) * (n + 2)` and `cp.len() = n`.
+/// The required work entries and all pressures are overwritten; extra work is untouched.
+/// Coefficients use unit free-stream speed; chord is the greatest node distance from node 0.
 ///
 /// # Errors
 ///
-/// Returns `InvalidInput` for invalid `nodes`, `alpha`, `work`, or `cp`, in that order;
-/// `Singular` for a zero pivot and `NotFinite` for nonfinite results.
+/// `InvalidInput` names `"nodes"` for fewer than four nodes, nonfinite coordinates or
+/// nonpositive panel lengths; `"alpha"` for a nonfinite angle; `"work"` for insufficient
+/// capacity or a size overflow; `"cp"` unless its length equals the panel count.
+/// These are checked in argument order. `Singular` means a zero pivot in the system;
+/// `NotFinite` means a nonfinite influence, pressure or integrated coefficient.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_aero_basic::panel::hess_smith;
+/// use ricemath_aero_basic::hess_smith;
 /// let nodes = [[1.0_f64, 0.0], [0.5, -0.1], [0.0, 0.0], [0.5, 0.1], [1.0, 0.0]];
 /// let mut work = [0.0; 30];
 /// let mut cp = [0.0; 4];
 /// let lift = hess_smith(&nodes, 0.0, &mut work, &mut cp).unwrap();
 /// assert!(lift[0].abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::naca4_nodes`] — generates nodes in the required order.
+/// - [`crate::joukowski_lift`] — exact section lift.
+/// - [`crate::joukowski_cp`] — exact surface pressure.
 pub fn hess_smith<T: Float>(
     nodes: &[[T; 2]],
     alpha: T,
