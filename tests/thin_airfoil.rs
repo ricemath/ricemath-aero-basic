@@ -35,6 +35,21 @@ fn thin_naca4_fourier_rows_f64_and_f32() {
 }
 
 #[test]
+fn fourier_f32_preserves_accuracy_at_high_orders() {
+    for (m, p) in [(0.06_f32, 0.1_f32), (0.09, 0.9), (0.02, 0.4)] {
+        for n in [37, 200, 100_000] {
+            let reference = thin_naca4_fourier(f64::from(m), f64::from(p), n).unwrap();
+            let actual = f64::from(thin_naca4_fourier(m, p, n).unwrap());
+            let bound = 64.0 * f64::from(f32::EPSILON) * reference.abs();
+            assert!(
+                (actual - reference).abs() <= bound,
+                "m={m} p={p} n={n}: {actual} versus {reference}, bound={bound}"
+            );
+        }
+    }
+}
+
+#[test]
 fn flat_plate_has_no_camber_loading() {
     for p in [0.0_f64, 0.4, 0.95] {
         for alpha in [0.0_f64, 0.05, -0.1, 0.4] {
