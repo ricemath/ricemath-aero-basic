@@ -109,7 +109,8 @@ TSCONFIG = {"strict": True, "allowJs": True, "checkJs": True, "noEmit": True,
             "module": "nodenext", "moduleResolution": "nodenext", "types": []}
 
 ATTRIBUTE = re.compile(r'#!?\[((?:[^"\]]|"(?:\\.|[^"\\])*")*)\]', re.DOTALL)
-EXPECT = re.compile(r'\bexpect\s*\(((?:[^"\)]|"(?:\\.|[^"\\])*")*)\)', re.DOTALL)
+STRING = re.compile(r'"(?:\\.|[^"\\])*"')
+EXPECT = re.compile(r"\bexpect\s*\((.*?)\)", re.DOTALL)
 ALLOW = re.compile(r"#!?\[\s*(?:allow\s*\(|cfg_attr\s*\([^\]]*\ballow\s*\()")
 MARKERS = re.compile(r"NOLINTNEXTLINE|NOLINT|cppcheck-suppress|//nolint:")
 NOQA = "# " + "noqa"
@@ -193,7 +194,9 @@ def counts(root: pathlib.Path) -> tuple[list[str], dict[str, int]]:
         if path.suffix == ".rs":
             if ALLOW.search(text):
                 faults.append(f"{rel}: an allow( lint attribute (use #[expect(lint, reason)])")
-            attributes = "\n".join(m.group(1) for m in ATTRIBUTE.finditer(text))
+            # Preserve reason syntax but keep attribute strings out of lint-name matching.
+            attributes = "\n".join(STRING.sub('""', m.group(1))
+                                   for m in ATTRIBUTE.finditer(text))
             for m in EXPECT.finditer(attributes):
                 body = m.group(1)
                 if 'reason = "' not in body:
