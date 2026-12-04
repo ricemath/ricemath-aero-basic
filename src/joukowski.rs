@@ -84,20 +84,31 @@ fn dx<T: Float>(mux: T, muy: T, r: T, theta: T) -> T {
 /// Returns `[x, y]` from `z = zeta + 1/zeta`, where
 /// `zeta = (-mux, muy) + hypot(1 + mux, muy) exp(i theta)`.
 ///
-/// The offsets `mux` and `muy` lie in `[0, 0.5]`; `theta` is finite, in radians.
+/// # Usage
+///
+/// Use for exact Joukowski surface coordinates; use `joukowski_cp` for pressure.
+/// `mux` and `muy` are finite circle offsets in `[0, 0.5]` in mapping units;
+/// `theta` is a finite circle angle in radians. The mapped trailing edge is at `x = 2`,
+/// so coordinates are not normalized to a unit chord. Do not pass degrees.
 ///
 /// # Errors
 ///
 /// `InvalidInput` names the first invalid argument (`"mux"`, `"muy"`, `"theta"`).
 /// `NotFinite` indicates a nonfinite mapped coordinate.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_aero_basic::joukowski::joukowski_point;
+/// use ricemath_aero_basic::joukowski_point;
 /// let [x, y] = joukowski_point(0.1_f64, 0.0, 0.0).unwrap();
 /// assert!((x - 2.0).abs() < 1e-15 && y.abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`joukowski_lift`](crate::joukowski_lift) — chord and integrated lift.
+/// - [`joukowski_cp`](crate::joukowski_cp) — pressure at the same circle angle.
+/// - [`naca4_surface`](crate::naca4_surface) — NACA geometry in chord units.
 pub fn joukowski_point<T: Float>(mux: T, muy: T, theta: T) -> Result<[T; 2], Error> {
     check_offsets(mux, muy)?;
     check_finite("theta", theta)?;
@@ -109,23 +120,32 @@ pub fn joukowski_point<T: Float>(mux: T, muy: T, theta: T) -> Result<[T; 2], Err
 
 /// Returns `[cl, chord, gamma]` at unit free-stream speed.
 ///
-/// `gamma = 4 pi R sin(alpha + beta)`, with `R = hypot(1 + mux, muy)` and
-/// `beta = atan2(muy, 1 + mux)`. The chord is `2 - min(x)` on the surface,
-/// found by bisection of `dx/dtheta`; `cl = 2 gamma / chord`.
-/// The offsets lie in `[0, 0.5]`; `alpha` is finite, in radians.
+/// # Usage
+///
+/// Use for exact section lift, chord and clockwise circulation at unit free-stream speed;
+/// use `hess_smith` for a section supplied as nodes. `mux` and `muy` are finite circle
+/// offsets in `[0, 0.5]` in mapping units; `alpha` is finite, in radians.
+/// The returned chord is in mapping units and `cl = 2 gamma / chord` is dimensionless.
+/// Do not assume the mapped chord is one or supply an angle in degrees.
 ///
 /// # Errors
 ///
 /// `InvalidInput` names the first invalid argument (`"mux"`, `"muy"`, `"alpha"`).
 /// `NotConverged` indicates a failed leading-edge search; `NotFinite` a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_aero_basic::joukowski::joukowski_lift;
+/// use ricemath_aero_basic::joukowski_lift;
 /// let [cl, chord, gamma] = joukowski_lift(0.0_f64, 0.0, 0.0).unwrap();
 /// assert!(cl.abs() < 1e-15 && (chord - 4.0).abs() < 1e-15 && gamma.abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`joukowski_point`](crate::joukowski_point) — surface geometry.
+/// - [`joukowski_cp`](crate::joukowski_cp) — local pressure.
+/// - [`hess_smith`](crate::hess_smith) — numerical lift for caller nodes.
 pub fn joukowski_lift<T: Float>(mux: T, muy: T, alpha: T) -> Result<[T; 3], Error> {
     check_offsets(mux, muy)?;
     check_finite("alpha", alpha)?;
@@ -149,23 +169,33 @@ pub fn joukowski_lift<T: Float>(mux: T, muy: T, alpha: T) -> Result<[T; 3], Erro
 
 /// Returns the surface pressure coefficient `cp = 1 - (q / d)^2`.
 ///
-/// `q = 2 (sin(theta - alpha) + sin(alpha + beta))` and `d = |1 - 1/zeta^2|`,
-/// with the circle and `beta` defined in [`joukowski_lift`]. The offsets lie in
-/// `[0, 0.5]`; `alpha` and `theta` are finite radians. At the trailing edge
-/// (`theta = -beta`) this expression is singular; no limiting value is substituted.
+/// # Usage
+///
+/// Use for dimensionless surface pressure at unit free-stream speed;
+/// use `joukowski_lift` for integrated lift. `mux` and `muy` are finite circle offsets
+/// in `[0, 0.5]`; `alpha` and the circle angle `theta` are finite radians.
+/// The formula is singular at the trailing edge, `theta = -atan2(muy, 1 + mux)`;
+/// no limiting value is substituted. Fixtures stay at least 0.05 rad from that edge.
+/// Do not confuse the circle angle with the mapped surface tangent angle.
 ///
 /// # Errors
 ///
 /// `InvalidInput` names the first invalid argument (`"mux"`, `"muy"`, `"alpha"`,
 /// `"theta"`). `NotFinite` indicates a nonfinite result, including an exact `0/0`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_aero_basic::joukowski::joukowski_cp;
+/// use ricemath_aero_basic::joukowski_cp;
 /// let cp = joukowski_cp(0.0_f64, 0.0, 0.0, core::f64::consts::FRAC_PI_2).unwrap();
 /// assert!(cp.abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`joukowski_point`](crate::joukowski_point) — coordinates at the same circle angle.
+/// - [`joukowski_lift`](crate::joukowski_lift) — integrated lift.
+/// - [`hess_smith`](crate::hess_smith) — panel pressures for arbitrary sections.
 pub fn joukowski_cp<T: Float>(mux: T, muy: T, alpha: T, theta: T) -> Result<T, Error> {
     check_offsets(mux, muy)?;
     check_finite("alpha", alpha)?;

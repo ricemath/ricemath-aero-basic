@@ -18,13 +18,21 @@ use crate::float::Float;
 /// `n + 1` values: the coefficients, then the right-hand side). On success the last column
 /// (`a[r * (n + 1) + n]` for row `r`) holds the solution; the other values are overwritten.
 ///
+/// # Usage
+///
+/// Use for a dense linear system in a caller buffer; use the aerodynamic solvers
+/// when you want them to assemble the system. `n >= 1`, `a.len() = n * (n + 1)`,
+/// and every entry must be finite. Units are those of the caller's equations.
+/// Store each row's right-hand side after its coefficients, not in a separate block.
+/// The buffer is overwritten; save it first if you need the original equations.
+///
 /// # Errors
 ///
 /// `InvalidInput` `"n"` when `n` is 0; `"a"` when `a.len()` is not `n * (n + 1)` or a value
 /// is not finite; `Singular` when a pivot is 0; `NotFinite` when a value of the solution is
 /// not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_aero_basic::solve_dense;
@@ -33,6 +41,12 @@ use crate::float::Float;
 /// solve_dense(&mut a, 2).unwrap();
 /// assert!((a[2] - 0.8).abs() < 1e-15 && (a[5] - 1.4).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`hess_smith`](crate::hess_smith) — assembles a section panel system.
+/// - [`lifting_line`](crate::lifting_line) — assembles a lifting-line system.
+/// - [`vlm`](crate::vlm) — assembles a vortex lattice.
 pub fn solve_dense<T: Float>(a: &mut [T], n: usize) -> Result<(), Error> {
     if n == 0 {
         return Err(invalid("n", "must be at least 1"));

@@ -41,12 +41,15 @@ use crate::{TrailingEdge, naca4_surface};
 
 /// Writes cosine-spaced NACA 4-digit panel nodes into the caller's buffer.
 ///
-/// For `n = out.len() - 1`, the chord position is `sin(pi * k / n)^2`.
-/// Nodes traverse the lower surface from the trailing edge to the leading edge
-/// (`k = n / 2 - i`), then the upper surface back (`k = i - n / 2`).
-/// `m` is in `[0, 0.5]`, `p` in `[0, 1)` (positive when `m > 0`), and
-/// `t` in `(0, 1]`. All three must be finite. The panel count must be even
-/// and in `4..=100_000`; `out` has one more node than panels.
+/// # Usage
+///
+/// Use to prepare NACA 4-digit nodes for `hess_smith`; use `naca4_surface`
+/// for a point at a specified mean-line position. Finite `m` is in `[0, 0.5]`,
+/// finite `p` in `[0, 1)` (positive if `m > 0`), and finite `t` in `(0, 1]`.
+/// These are chord fractions; `te` chooses the edge and `out` receives chord coordinates.
+/// For `n = out.len() - 1`, `n` must be even in `4..=100_000`.
+/// Allocate one more node than panels. Nodes run from the trailing edge along the
+/// lower surface to the leading edge and back along the upper; do not reverse them.
 ///
 /// # Errors
 ///
@@ -54,10 +57,10 @@ use crate::{TrailingEdge, naca4_surface};
 /// corresponding input violates these rules, checked in that order before writing.
 /// Returns `NotFinite` if a surface coordinate is not finite in the chosen type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_aero_basic::nodes::naca4_nodes;
+/// use ricemath_aero_basic::naca4_nodes;
 /// use ricemath_aero_basic::TrailingEdge;
 /// let mut out = [[0.0_f64; 2]; 25];
 /// naca4_nodes(0.0, 0.0, 0.12, TrailingEdge::Open, &mut out).unwrap();
@@ -65,6 +68,11 @@ use crate::{TrailingEdge, naca4_surface};
 /// assert_eq!(out[12], [0.0, 0.0]);
 /// assert_eq!(out[24][0], 1.0);
 /// ```
+///
+/// # See also
+///
+/// - [`naca4_surface`](crate::naca4_surface) — individual surface points.
+/// - [`hess_smith`](crate::hess_smith) — flow solution using this node order.
 pub fn naca4_nodes<T: Float>(
     m: T,
     p: T,

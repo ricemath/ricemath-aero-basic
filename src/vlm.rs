@@ -169,10 +169,15 @@ fn check<T: Float>(
 
 /// A horseshoe vortex lattice of a flat swept tapered wing (span 2, area `S = 4 / AR`).
 ///
-/// `w + sin(alpha) = 0` at the three-quarter-chord points of `n` equal strips;
-/// `CL = 2 sum Gamma dy / S`, `CDi = -sum Gamma w dy / S` (Trefftz plane). Returns `[CL, CDi]`.
-/// `aspect_ratio` is finite and > 0, `taper` is in `[0, 10]`, `|sweep| <= 1.4` (radians),
-/// `alpha` is finite, `n` is even in `2..=500`, and `work` holds at least `n * (n + 1)` values.
+/// # Usage
+///
+/// Use for dimensionless `[CL, CDi]` of a flat swept tapered wing with one chordwise row;
+/// use `lifting_line` for an unswept wing with linear twist and a specified section slope.
+/// All scalar inputs are finite: `aspect_ratio > 0`, tip/root chord ratio `taper`
+/// in `[0, 10]`, `sweep` in `[-1.4, 1.4]` radians and `alpha` in radians.
+/// The wing has span 2 and area `4 / aspect_ratio` in the same length units.
+/// `n` is even in `2..=500`; the first `n * (n + 1)` entries of `work` are overwritten.
+/// Do not pass sweep in degrees or use an odd strip count; this model has no camber.
 ///
 /// # Errors
 ///
@@ -180,14 +185,20 @@ fn check<T: Float>(
 /// `"alpha"`, `"n"`, `"work"`). `NotFinite` indicates a nonfinite result; a singular system
 /// gives the error of `solve_dense`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_aero_basic::vlm::vlm;
+/// use ricemath_aero_basic::vlm;
 /// let mut work = vec![0.0_f64; 10 * 11];
 /// let [cl, cdi] = vlm(6.0, 1.0, 0.0, 0.05, 10, &mut work).unwrap();
 /// assert!(cl > 0.0 && cdi > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`lifting_line`](crate::lifting_line) — unswept wing with twist.
+/// - [`elliptic_wing`](crate::elliptic_wing) — closed form for elliptic loading.
+/// - [`solve_dense`](crate::solve_dense) — underlying linear solve.
 pub fn vlm<T: Float>(
     aspect_ratio: T,
     taper: T,
