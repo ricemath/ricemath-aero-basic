@@ -1,7 +1,7 @@
 # Spec of public items; checked by tools/check_specs.py.
 name: thin_airfoil
 module: thin_airfoil
-status: planned
+status: implemented
 row: THIN-AIRFOIL
 items: [thin_naca4, thin_naca4_fourier]
 signatures: |
