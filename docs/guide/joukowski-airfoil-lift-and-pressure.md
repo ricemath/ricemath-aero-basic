@@ -18,7 +18,8 @@ let [cl, chord, gamma] = joukowski_lift(mux, muy, alpha)?;
 let cp = joukowski_cp(mux, muy, alpha, theta)?;
 assert!(cl > 0.0 && chord > 0.0 && cp.is_finite());
 assert!((cl - 2.0 * gamma / chord).abs() <= f64::EPSILON);
-assert!(writeln!(std::io::stdout(), "point={point:?}; cl={cl}; chord={chord}; gamma={gamma}; cp={cp}").is_ok());
+let output = (point, cl, chord, gamma, cp);
+assert!(writeln!(std::io::stdout(), "{output:?}").is_ok());
 Ok::<(), Error>(())
 ```
 

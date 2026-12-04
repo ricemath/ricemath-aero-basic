@@ -19,7 +19,8 @@ let mut nodes = [[0.0; 2]; 25]; // 24 panels; coordinates in chord units.
 naca4_nodes(m, p, t, TrailingEdge::Closed, &mut nodes)?;
 assert!(four[1] > four[3] && five[1] > five[3]);
 assert!(nodes.iter().flatten().all(|value| value.is_finite()));
-assert!(writeln!(std::io::stdout(), "4-digit {four:?}; 5-digit {five:?}; nodes {nodes:?}").is_ok());
+let output = (four, five, nodes);
+assert!(writeln!(std::io::stdout(), "{output:?}").is_ok());
 Ok::<(), Error>(())
 ```
 

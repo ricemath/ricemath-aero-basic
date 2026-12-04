@@ -34,22 +34,21 @@ fn readme_indexes_every_root_function() {
     );
 }
 
+/// Check that every published Rust block has an executable test body.
+fn check_blocks(page: &str) {
+    let tests = include_str!("doc_examples.rs").split_whitespace().collect::<String>();
+    let blocks = page.split("```rust\n").skip(1).collect::<Vec<_>>();
+    assert_eq!(blocks.len(), 1, "each page has one executable example");
+    for block in blocks {
+        let (body, _) = block.split_once("```").expect("Rust block must close");
+        assert!(tests.contains(&body.split_whitespace().collect::<String>()));
+    }
+}
+
 /// Given README Rust blocks, when examples change, then their bodies still match these tests.
 #[test]
 fn readme_rust_blocks_match_tests() {
-    let readme = include_str!("../README.md");
-    let tests = include_str!("doc_examples.rs")
-        .split_whitespace()
-        .collect::<String>();
-    let mut count = 0;
-    for block in readme.split("```rust\n").skip(1) {
-        let closed = block.split_once("```");
-        assert!(closed.is_some(), "Rust block must close");
-        let (body, _) = closed.unwrap_or_default();
-        assert!(tests.contains(&body.split_whitespace().collect::<String>()));
-        count += 1;
-    }
-    assert_eq!(count, 1);
+    check_blocks(include_str!("../README.md"));
 }
 
 /// Given NACA 2412 parameters, when computing surface points, then upper lies above lower.
@@ -96,19 +95,8 @@ fn guide_rust_blocks_match_tests() {
         include_str!("../docs/guide/hess-smith-airfoil-pressure.md"),
         include_str!("../docs/guide/wing-lift-and-induced-drag.md"),
     ];
-    let tests = include_str!("doc_examples.rs")
-        .split_whitespace()
-        .collect::<String>();
     for guide in guides {
-        let mut count = 0;
-        for block in guide.split("```rust\n").skip(1) {
-            let closed = block.split_once("```");
-            assert!(closed.is_some(), "Rust block must close");
-            let (body, _) = closed.unwrap_or_default();
-            assert!(tests.contains(&body.split_whitespace().collect::<String>()));
-            count += 1;
-        }
-        assert_eq!(count, 1, "each guide has one executable example");
+        check_blocks(guide);
     }
 }
 
@@ -125,13 +113,8 @@ fn naca_airfoil_coordinates_block_1() -> Result<(), Error> {
     naca4_nodes(m, p, t, TrailingEdge::Closed, &mut nodes)?;
     assert!(four[1] > four[3] && five[1] > five[3]);
     assert!(nodes.iter().flatten().all(|value| value.is_finite()));
-    assert!(
-        writeln!(
-            std::io::stdout(),
-            "4-digit {four:?}; 5-digit {five:?}; nodes {nodes:?}"
-        )
-        .is_ok()
-    );
+    let output = (four, five, nodes);
+    assert!(writeln!(std::io::stdout(), "{output:?}").is_ok());
     Ok::<(), Error>(())
 }
 
@@ -146,13 +129,8 @@ fn thin_airfoil_lift_and_moment_block_1() -> Result<(), Error> {
     let a1 = thin_naca4_fourier(m, p, 1)?;
     assert!(cl > 0.0 && alpha_l0 < 0.0);
     assert!((cm_le - (cm_c4 - cl / 4.0)).abs() <= f64::EPSILON);
-    assert!(
-        writeln!(
-            std::io::stdout(),
-            "alpha_l0={alpha_l0} rad; cl={cl}; cm_le={cm_le}; cm_c4={cm_c4}; A1={a1}"
-        )
-        .is_ok()
-    );
+    let output = (alpha_l0, cl, cm_le, cm_c4, a1);
+    assert!(writeln!(std::io::stdout(), "{output:?}").is_ok());
     Ok::<(), Error>(())
 }
 
@@ -169,13 +147,8 @@ fn joukowski_airfoil_lift_and_pressure_block_1() -> Result<(), Error> {
     let cp = joukowski_cp(mux, muy, alpha, theta)?;
     assert!(cl > 0.0 && chord > 0.0 && cp.is_finite());
     assert!((cl - 2.0 * gamma / chord).abs() <= f64::EPSILON);
-    assert!(
-        writeln!(
-            std::io::stdout(),
-            "point={point:?}; cl={cl}; chord={chord}; gamma={gamma}; cp={cp}"
-        )
-        .is_ok()
-    );
+    let output = (point, cl, chord, gamma, cp);
+    assert!(writeln!(std::io::stdout(), "{output:?}").is_ok());
     Ok::<(), Error>(())
 }
 
@@ -193,7 +166,8 @@ fn hess_smith_airfoil_pressure_block_1() -> Result<(), Error> {
     let [cl_circulation, cl_pressure, cm_origin] = hess_smith(&nodes, alpha, &mut work, &mut cp)?;
     assert!(cl_circulation > 0.5 && cl_circulation < 1.2);
     assert!(cp.iter().all(|value| value.is_finite()));
-    assert!(writeln!(std::io::stdout(), "cl_circulation={cl_circulation}; cl_pressure={cl_pressure}; cm_origin={cm_origin}; cp={cp:?}").is_ok());
+    let output = (cl_circulation, cl_pressure, cm_origin, cp);
+    assert!(writeln!(std::io::stdout(), "{output:?}").is_ok());
     Ok::<(), Error>(())
 }
 
@@ -211,13 +185,8 @@ fn wing_lift_and_induced_drag_block_1() -> Result<(), Error> {
     let swept = vlm(aspect_ratio, taper, 0.2, alpha, 8, &mut work)?; // Sweep in rad.
     assert!(cl > 0.0 && cdi > 0.0 && e > 0.0 && e <= 1.0);
     assert!(elliptic[0] > 0.0 && swept[0] > 0.0);
-    assert!(
-        writeln!(
-            std::io::stdout(),
-            "elliptic={elliptic:?}; lifting_line CL={cl}, CDi={cdi}, e={e}; vlm={swept:?}"
-        )
-        .is_ok()
-    );
+    let output = (elliptic, [cl, cdi, e], swept);
+    assert!(writeln!(std::io::stdout(), "{output:?}").is_ok());
     Ok::<(), Error>(())
 }
 
