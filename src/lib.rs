@@ -8,7 +8,7 @@
 //! ([`naca5_constants`], [`naca5_camber`], [`naca5_surface`]), the Joukowski airfoil
 //! ([`joukowski_point`], [`joukowski_lift`], [`joukowski_cp`]), the Hess-Smith panel method
 //! ([`hess_smith`]), cosine-spaced panel nodes ([`naca4_nodes`]), Prandtl lifting-line theory
-//! ([`lifting_line`], [`elliptic_wing`]), and a horseshoe vortex lattice ([`vlm`]).
+//! ([`lifting_line()`], [`elliptic_wing`]), and a horseshoe vortex lattice ([`vlm()`]).
 //!
 //! Lengths are in units of the chord (airfoils) or of the span (wings); angles are in
 //! radians; coefficients are the usual non-dimensional ones (lift `cl`, `CL`, moment `cm`,
