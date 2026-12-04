@@ -190,3 +190,140 @@ test('named steps keep no skip path for a missing tool or Rust target', () => {
   const skips = text.split('\n').filter((line) => line.includes('SKIPPED'));
   assert.deepEqual(skips, ['if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"']);
 });
+
+function runRelease(citation, zenodo) {
+  const text = readFileSync(gate, 'utf8');
+  const heading = 'step "release files: CITATION.cff and .zenodo.json"\n';
+  const start = text.indexOf(heading);
+  assert.notEqual(start, -1, 'release metadata gate step must exist');
+  const end = text.indexOf('\nstep "', start + heading.length);
+  assert.notEqual(end, -1, 'release check must precede another gate step');
+  const script = text.slice(start + heading.length, end);
+  assert.ok(script.includes('python3 -I'));
+  const base = mkdtempSync(join(tmpdir(), 'gate-release-'));
+  try {
+    writeFileSync(join(base, 'CITATION.cff'), citation);
+    writeFileSync(join(base, '.zenodo.json'), zenodo);
+    return spawnSync('/bin/bash', ['-euc', script], {
+      cwd: base, encoding: 'utf8', timeout: 5000,
+    });
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+}
+
+test('release check: real metadata passes with blank owner fields', () => {
+  const result = runRelease(
+    readFileSync(join(root, 'CITATION.cff'), 'utf8'),
+    readFileSync(join(root, '.zenodo.json'), 'utf8'),
+  );
+  assert.equal(result.status, 0, `${result.stdout ?? ''}${result.stderr ?? ''}`);
+});
+
+for (const field of ['doi', 'date-released', 'orcid']) {
+  test(`release check: filled citation ${field} fails`, () => {
+    const citation = readFileSync(join(root, 'CITATION.cff'), 'utf8');
+    const zenodo = readFileSync(join(root, '.zenodo.json'), 'utf8');
+    const result = runRelease(`${citation}\n${field}: "filled"\n`, zenodo);
+    assert.equal(result.status, 1, `${result.stdout ?? ''}${result.stderr ?? ''}`);
+  });
+}
+
+for (const field of ['doi', 'publication_date', 'orcid', 'title', 'license']) {
+  test(`release check: incorrect Zenodo ${field} fails`, () => {
+    const citation = readFileSync(join(root, 'CITATION.cff'), 'utf8');
+    const zenodo = JSON.parse(readFileSync(join(root, '.zenodo.json'), 'utf8'));
+    if (field === 'orcid') zenodo.creators[0].orcid = 'filled';
+    else zenodo[field] = 'filled';
+    const result = runRelease(citation, JSON.stringify(zenodo));
+    assert.equal(result.status, 1, `${result.stdout ?? ''}${result.stderr ?? ''}`);
+  });
+}
+
+test('release check: explicit empty citation owner fields pass', () => {
+  const citation = readFileSync(join(root, 'CITATION.cff'), 'utf8');
+  const zenodo = readFileSync(join(root, '.zenodo.json'), 'utf8');
+  const result = runRelease(`${citation}\norcid: ""\ndoi: ""\ndate-released: ""\n`, zenodo);
+  assert.equal(result.status, 0, `${result.stdout ?? ''}${result.stderr ?? ''}`);
+});
+
+test('release check: nested author ORCID fails', () => {
+  const citation = readFileSync(join(root, 'CITATION.cff'), 'utf8');
+  const zenodo = readFileSync(join(root, '.zenodo.json'), 'utf8');
+  const result = runRelease(citation.replace('authors:', 'authors:\n  - orcid: "filled"'), zenodo);
+  assert.equal(result.status, 1, `${result.stdout ?? ''}${result.stderr ?? ''}`);
+});
+
+for (const [field, value] of [['cff-version', '1.1.0'], ['title', '""'], ['license', '"MIT"']]) {
+  test(`release check: incorrect citation ${field} fails`, () => {
+    const citation = readFileSync(join(root, 'CITATION.cff'), 'utf8');
+    const zenodo = readFileSync(join(root, '.zenodo.json'), 'utf8');
+    const changed = citation.replace(new RegExp(`^${field}:.*$`, 'm'), `${field}: ${value}`);
+    assert.equal(runRelease(changed, zenodo).status, 1);
+  });
+}
+
+test('release check: malformed Zenodo JSON fails', () => {
+  const citation = readFileSync(join(root, 'CITATION.cff'), 'utf8');
+  assert.equal(runRelease(citation, '{').status, 1);
+});
+
+test('CI runs setup, prerequisite tests, and the offline gate in order', () => {
+  const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
+  for (const line of [
+    'name: gate', 'on: [push, pull_request]', '  contents: read', '  gate:',
+    '    runs-on: ubuntu-24.04', '          toolchain: 1.100.1',
+    '          components: clippy, rustfmt', '          node-version: 22',
+  ]) assert.ok(workflow.split('\n').includes(line), line);
+  const runs = workflow.split('\n').filter((line) => line.trim().startsWith('- run:'));
+  assert.deepEqual(runs.map((line) => line.trim()), [
+    '- run: bash .github/workflows/gate-setup.sh',
+    '- run: node --test .github/workflows/gate-prerequisites.mjs',
+    '- run: nice -n 10 tools/gate.sh',
+  ]);
+});
+
+test('CI setup installs the gate prerequisites and fetches locked manifests', () => {
+  const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
+  for (const line of [
+    'set -euo pipefail',
+    'sudo apt-get install -y build-essential clang-tidy cppcheck',
+    'rustup target add thumbv7em-none-eabihf',
+    'sudo npm install --global typescript@5.9.3',
+    'python3 -m pip install --user --break-system-packages ruff==0.17.6',
+    'cargo fetch --locked', 'cargo fetch --locked --manifest-path capi/Cargo.toml',
+  ]) assert.ok(setup.split('\n').map((item) => item.trim()).includes(line), line);
+});
+
+for (const withCapi of [false, true]) {
+  test(`CI setup fetches only present manifests (C API: ${withCapi})`, () => {
+    const base = mkdtempSync(join(tmpdir(), 'gate-setup-'));
+    try {
+      const workflows = join(base, '.github', 'workflows');
+      const bin = join(base, 'bin');
+      mkdirSync(workflows, { recursive: true });
+      mkdirSync(bin);
+      const setup = join(workflows, 'gate-setup.sh');
+      writeFileSync(setup, readFileSync(join(root, '.github/workflows/gate-setup.sh')));
+      for (const name of ['sudo', 'rustup', 'python3']) writeStub(bin, name, 'exit 0');
+      writeStub(bin, 'cargo', [
+        'printf "%s\\n" "$*"',
+        'if [ "$#" -gt 2 ]; then test -f "$4"; fi',
+      ].join('\n'));
+      if (withCapi) {
+        mkdirSync(join(base, 'capi'));
+        writeFileSync(join(base, 'capi/Cargo.toml'), '');
+      }
+      const result = spawnSync('/bin/bash', [setup], {
+        env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+        encoding: 'utf8', timeout: 5000,
+      });
+      assert.equal(result.status, 0, `${result.stdout ?? ''}${result.stderr ?? ''}`);
+      assert.deepEqual(result.stdout.trim().split('\n'), withCapi ? [
+        'fetch --locked', 'fetch --locked --manifest-path capi/Cargo.toml',
+      ] : ['fetch --locked']);
+    } finally {
+      rmSync(base, { recursive: true, force: true });
+    }
+  });
+}
