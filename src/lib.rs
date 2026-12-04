@@ -1,12 +1,14 @@
 //! Basic aerodynamics for `f32` and `f64`: airfoil geometry and the classical potential-flow
 //! methods of incompressible, inviscid flow.
 //!
-//! The seed holds the shared API ([`Float`], [`Error`], [`TrailingEdge`]), the private root
-//! search, a dense linear solve without allocation ([`solve_dense`]) and the NACA 4-digit
-//! geometry ([`naca4_thickness`], [`naca4_camber`], [`naca4_surface`],
-//! [`naca4_thickness_max`]). The rows of `PLAN.md` add thin-airfoil theory, the NACA 5-digit
-//! mean line, the Joukowski airfoil, the Hess-Smith panel method, cosine-spaced panel nodes,
-//! Prandtl lifting-line theory with the elliptic wing, and a horseshoe vortex lattice.
+//! The shared API ([`Float`], [`Error`], [`TrailingEdge`]) supports a dense linear solve
+//! without allocation ([`solve_dense`]) and NACA 4-digit geometry ([`naca4_thickness`],
+//! [`naca4_camber`], [`naca4_surface`], [`naca4_thickness_max`]). The flow methods include
+//! thin-airfoil theory ([`thin_naca4`], [`thin_naca4_fourier`]), the NACA 5-digit mean line
+//! ([`naca5_constants`], [`naca5_camber`], [`naca5_surface`]), the Joukowski airfoil
+//! ([`joukowski_point`], [`joukowski_lift`], [`joukowski_cp`]), the Hess-Smith panel method
+//! ([`hess_smith`]), cosine-spaced panel nodes ([`naca4_nodes`]), Prandtl lifting-line theory
+//! ([`lifting_line()`], [`elliptic_wing`]), and a horseshoe vortex lattice ([`vlm()`]).
 //!
 //! Lengths are in units of the chord (airfoils) or of the span (wings); angles are in
 //! radians; coefficients are the usual non-dimensional ones (lift `cl`, `CL`, moment `cm`,
@@ -15,11 +17,17 @@
 //! caller `work` slice. It is `no_std` without the default feature `std`. All transcendental
 //! math goes through `libm`, so results are the same bits on every platform.
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it. The
-//! modules of the rows hold the description of what a row writes.
-//!
 //! ```
-//! use ricemath_aero_basic::{TrailingEdge, naca4_surface};
+//! use ricemath_aero_basic::{
+//!     TrailingEdge, naca4_surface, solve_dense, thin_naca4, naca5_camber,
+//!     joukowski_lift, hess_smith, naca4_nodes, lifting_line, elliptic_wing, vlm,
+//! };
+//! // The methods are also available directly from the crate root.
+//! let _ = (
+//!     solve_dense::<f64>, thin_naca4::<f64>, naca5_camber::<f64>,
+//!     joukowski_lift::<f64>, hess_smith::<f64>, naca4_nodes::<f64>,
+//!     lifting_line::<f64>, elliptic_wing::<f64>, vlm::<f64>,
+//! );
 //! // NACA 2412 at x = 0.3: the upper point is above the mean line, the lower point below it.
 //! let [_, yu, _, yl] = naca4_surface(0.02_f64, 0.4, 0.12, 0.3, TrailingEdge::Open).unwrap();
 //! assert!(yu > 0.07 && yl < -0.04);
@@ -45,10 +53,16 @@ pub mod vlm;
 pub use error::Error;
 pub use float::Float;
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the items that the other rows wrote.
+pub use joukowski::{joukowski_cp, joukowski_lift, joukowski_point};
+pub use lifting_line::{elliptic_wing, lifting_line};
 pub use linalg::solve_dense;
 pub use naca4::{TrailingEdge, naca4_camber, naca4_surface, naca4_thickness, naca4_thickness_max};
+
+pub use naca5::{naca5_camber, naca5_constants, naca5_surface};
+pub use nodes::naca4_nodes;
+pub use panel::hess_smith;
+pub use thin_airfoil::{thin_naca4, thin_naca4_fourier};
+pub use vlm::vlm;
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
