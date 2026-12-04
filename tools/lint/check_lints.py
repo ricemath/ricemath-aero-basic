@@ -239,9 +239,14 @@ def check_r5(root: pathlib.Path) -> list[str]:
           if p.relative_to(root).parts[0] in ("tools", "tests")]
     if not ruff or not py:
         return []
-    run = subprocess.run([ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format",
-                          "json", "--exit-zero", *py], cwd=root, capture_output=True, text=True,
-                         shell=False, check=False)
+    # Fixed arguments keep source filenames out of the command. Match files() discovery:
+    # Python files under tools/ and tests/, excluding SKIP, regardless of gitignore.
+    run = subprocess.run(
+        ["/usr/bin/env", "ruff", "check", "--config", "tools/lint/ruff.toml",
+         "--output-format", "json", "--exit-zero", "--no-respect-gitignore",
+         "--include", "*.py", "--exclude", "target,.git,node_modules", "tools", "tests"],
+        cwd=root, capture_output=True, text=True, check=False,
+    )
     try:
         found = {(str(pathlib.Path(d["filename"]).resolve().relative_to(root.resolve())), d["code"])
                  for d in json.loads(run.stdout or "[]")}
