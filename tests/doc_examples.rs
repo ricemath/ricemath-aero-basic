@@ -87,7 +87,7 @@ fn readme_surface_fixture_routes() {
     common::replay::<f32, _>("naca4_surface", surface);
 }
 
-/// Given the five task guides, when Rust blocks are read, then each body runs below.
+/// Given all task guides, when Rust blocks are read, then each body runs below.
 #[test]
 fn guide_rust_blocks_match_tests() {
     let guides = [
@@ -96,6 +96,7 @@ fn guide_rust_blocks_match_tests() {
         include_str!("../docs/guide/joukowski-airfoil-lift-and-pressure.md"),
         include_str!("../docs/guide/hess-smith-airfoil-pressure.md"),
         include_str!("../docs/guide/wing-lift-and-induced-drag.md"),
+        include_str!("../docs/guide/solve-dense-linear-system.md"),
     ];
     for guide in guides {
         check_blocks(guide);
@@ -215,15 +216,31 @@ fn guide_edge_inputs_return_documented_results() -> Result<(), Error> {
 fn guide_index_covers_readme_task_groups() -> Result<(), Box<dyn std::error::Error>> {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let index = std::fs::read_to_string(root.join("docs/guide/index.md"))?;
-    let (_, questions) = index.split_once("## Which function do I need?").ok_or("missing question map")?;
+    let (_, questions) = index
+        .split_once("## Which function do I need?")
+        .ok_or("missing question map")?;
     let readme = include_str!("../README.md");
-    let (_, tasks) = readme.split_once("## What you can compute").ok_or("missing task groups")?;
+    let (_, tasks) = readme
+        .split_once("## What you can compute")
+        .ok_or("missing task groups")?;
     let (tasks, _) = tasks.split_once("\n## ").ok_or("missing next section")?;
-    for target in tasks.split("](docs/guide/").skip(1) {
+    for line in tasks.lines().filter(|line| line.starts_with("- [")) {
+        let (_, target) = line
+            .split_once("](docs/guide/")
+            .ok_or("missing guide link")?;
         let (page, _) = target.split_once(')').ok_or("unclosed guide link")?;
-        assert!(root.join("docs/guide").join(page).is_file(), "missing guide: {page}");
-        assert!(index.contains(&format!("]({page})")), "unlisted guide: {page}");
-        assert!(questions.contains(&format!("]({page})")), "missing question mapping: {page}");
+        assert!(
+            root.join("docs/guide").join(page).is_file(),
+            "missing guide: {page}"
+        );
+        assert!(
+            index.contains(&format!("]({page})")),
+            "unlisted guide: {page}"
+        );
+        assert!(
+            questions.contains(&format!("]({page})")),
+            "missing question mapping: {page}"
+        );
     }
     Ok(())
 }
@@ -246,8 +263,49 @@ fn readme_and_guide_links_resolve() -> Result<(), Box<dyn std::error::Error>> {
             let target = target.split('#').next().ok_or("missing link target")?;
             let path = page.parent().ok_or("missing page parent")?.join(target);
             assert!(path.exists(), "broken link in {}: {target}", page.display());
-            assert!(path.canonicalize()?.starts_with(&root), "link leaves repository: {target}");
+            assert!(
+                path.canonicalize()?.starts_with(&root),
+                "link leaves repository: {target}"
+            );
         }
     }
     Ok(())
+}
+
+/// Given an augmented matrix, when solving in place, then its last column contains the solution.
+#[test]
+fn solve_dense_linear_system_block_1() -> Result<(), Error> {
+    use ricemath_aero_basic::{Error, solve_dense};
+    use std::io::Write;
+    // 2 x + y = 3, x + 3 y = 5. Each row ends with its right-hand side.
+    let mut a = [2.0_f64, 1.0, 3.0, 1.0, 3.0, 5.0];
+    solve_dense(&mut a, 2)?;
+    let (x, y) = (a[2], a[5]); // The last column now contains the solution.
+    assert!((x - 0.8).abs() < 1e-15 && (y - 1.4).abs() < 1e-15);
+    let output = (x, y);
+    assert!(writeln!(std::io::stdout(), "{output:?}").is_ok());
+    Ok::<(), Error>(())
+}
+
+/// Given invalid or degenerate dense systems, when solving, then the guide's error cases are returned.
+#[test]
+fn dense_solve_guide_errors() {
+    use ricemath_aero_basic::solve_dense;
+    assert!(matches!(
+        solve_dense(&mut [1.0_f64, 2.0], 0),
+        Err(Error::InvalidInput { name: "n", .. })
+    ));
+    assert!(matches!(
+        solve_dense(&mut [1.0_f64, 2.0], 2),
+        Err(Error::InvalidInput { name: "a", .. })
+    ));
+    assert!(matches!(
+        solve_dense(&mut [f64::NAN, 2.0], 1),
+        Err(Error::InvalidInput { name: "a", .. })
+    ));
+    assert_eq!(solve_dense(&mut [0.0_f64, 2.0], 1), Err(Error::Singular));
+    assert_eq!(
+        solve_dense(&mut [1e-300_f64, 1e300], 1),
+        Err(Error::NotFinite)
+    );
 }
