@@ -1,7 +1,6 @@
 # Compute airfoil pressure with Hess-Smith panels
 
 Compute airfoil pressure coefficients, lift and pitching moment with the Hess-Smith panel method from clockwise nodes in chord units.
-The method uses constant sources, one vortex strength and a Kutta condition.
 
 ## Generate nodes and solve for pressure
 
@@ -24,45 +23,34 @@ assert!(writeln!(std::io::stdout(), "{output:?}").is_ok());
 Ok::<(), Error>(())
 ```
 
-## Supply nodes and caller buffers
+## Supply inputs
 
 | Input | Unit | Valid range / rule | Outside rule |
 |---|---|---|---|
 | `nodes` | chord | `n + 1` finite points, `n >= 3`; nonzero panel lengths | `InvalidInput` |
-| Node order | orientation | Lower trailing edge, leading edge, upper trailing edge; clockwise | Caller must ensure order |
+| Node order | orientation | Clockwise: lower trailing edge, leading edge, upper trailing edge | Caller ensures order |
 | `alpha` | rad | Finite | `InvalidInput` |
 | `work` | scratch values | At least `(n + 1) * (n + 2)` values | `InvalidInput` |
 | `cp` | 1 | Exactly `n` output values | `InvalidInput` |
 
-`cp[j]` is the pressure coefficient at panel `j`'s midpoint. Buffers are overwritten.
-The result is `[cl_circulation, cl_pressure, cm_origin]`, all dimensionless.
-The moment is about the node coordinate origin, positive nose up, not automatically about quarter chord.
+## Handle errors and pitfalls
 
-## Handle errors and geometry pitfalls
-
-Use `?` to propagate errors. `InvalidInput { name, reason }` names an invalid input or buffer.
-`Singular` means the linear system has a zero pivot; check the geometry and node order before retrying.
-`NotFinite` reports a nonfinite result. Include a fallback arm when matching non-exhaustive `Error`.
-A closed trailing edge repeats the endpoint; do not add a consecutive duplicate or a zero-length panel.
-Use `naca4_nodes` for cosine spacing; its panel count must be even and in 4..=100000.
-Its geometry ranges are in the [NACA coordinate guide](naca-airfoil-coordinates.md).
-Do not pass degrees as incidence. `f32` rounds geometry and linear-system arithmetic more than `f64`.
-More panels change the discrete model; agreement with its equations does not bound discretization error.
-There is no viscosity, stall or compressibility correction.
+Propagate errors with `?`; match `InvalidInput { name, reason }` to correct inputs or buffers. Include a fallback for non-exhaustive `Error`.
+`Singular` means a zero pivot: check geometry and node order. `NotFinite` means a nonfinite result.
+The example prints `(cl_circulation, cl_pressure, cm_origin, cp)`, all dimensionless; `cp[j]` is evaluated at panel midpoints.
+Moment is about the coordinate origin, positive nose up. Scratch and pressure buffers are overwritten.
+A closed edge repeats the endpoint; never add consecutive duplicate nodes. See [NACA input rules](naca-airfoil-coordinates.md) for node generation.
+Use radians, not degrees. `f32` rounds geometry and solve arithmetic more than `f64`; changing panel count changes the discrete model.
+Constant sources and one vortex strength enforce a Kutta condition. The model has no viscosity, stall or compressibility correction.
 
 ## Assess numerical agreement
 
-[Validation report](../validation-report.json): worst route O error divided by `eps * scale`, f64 / f32.
-
-| Function | f64 / f32 |
-|---|---|
-| `hess_smith` | 2.992e1 / 1.929e1 |
-| `naca4_nodes` | 5.000e-1 / 6.951e-1 |
-
-Route O solves the same discrete equations with 60-digit mpmath; route X uses numpy.
-Each fixture has its own bound. These maxima do not establish accuracy against measured pressure.
+[Validation report](../validation-report.json): worst route O error / (`eps * scale`), f64 / f32.
+`hess_smith`: 2.992e1 / 1.929e1; `naca4_nodes`: 5.000e-1 / 6.951e-1.
+Route O solves the discrete equations with 60-digit mpmath; route X uses numpy. This does not bound panel discretization error.
+These are fixture maxima with per-row bounds, not uniform accuracy guarantees or agreement with measured data.
 
 ## Related
 
-[Panel spec](../../spec/panel.yaml) records the Hess and Smith and Katz and Plotkin attributions.
-Compare [exact Joukowski pressure](joukowski-airfoil-lift-and-pressure.md), [thin-airfoil lift](thin-airfoil-lift-and-moment.md), or [finite-wing lift](wing-lift-and-induced-drag.md).
+[Panel spec](../../spec/panel.yaml) records Hess and Smith and Katz and Plotkin attributions.
+Compare [Joukowski pressure](joukowski-airfoil-lift-and-pressure.md), [thin-airfoil lift](thin-airfoil-lift-and-moment.md), or [finite-wing lift](wing-lift-and-induced-drag.md).

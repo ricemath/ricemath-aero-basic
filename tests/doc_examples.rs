@@ -36,7 +36,9 @@ fn readme_indexes_every_root_function() {
 
 /// Check that every published Rust block has an executable test body.
 fn check_blocks(page: &str) {
-    let tests = include_str!("doc_examples.rs").split_whitespace().collect::<String>();
+    let tests = include_str!("doc_examples.rs")
+        .split_whitespace()
+        .collect::<String>();
     let blocks = page.split("```rust\n").skip(1).collect::<Vec<_>>();
     assert_eq!(blocks.len(), 1, "each page has one executable example");
     for block in blocks {
