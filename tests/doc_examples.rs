@@ -213,7 +213,7 @@ fn guide_edge_inputs_return_documented_results() -> Result<(), Error> {
 
 /// Given README task groups, when following the guide index, then every group has a page and a question mapping.
 #[test]
-fn guide_index_covers_readme_task_groups() -> Result<(), Box<dyn std::error::Error>> {
+fn guide_index_covers_readme_task_groups() -> Result<(), Box<dyn core::error::Error>> {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let index = std::fs::read_to_string(root.join("docs/guide/index.md"))?;
     let (_, questions) = index
@@ -247,7 +247,7 @@ fn guide_index_covers_readme_task_groups() -> Result<(), Box<dyn std::error::Err
 
 /// Given README and all guide pages, when resolving links, then each target stays inside this repository and exists.
 #[test]
-fn readme_and_guide_links_resolve() -> Result<(), Box<dyn std::error::Error>> {
+fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).canonicalize()?;
     let mut pages = vec![root.join("README.md")];
     for entry in std::fs::read_dir(root.join("docs/guide"))? {
