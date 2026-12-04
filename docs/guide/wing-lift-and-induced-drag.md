@@ -19,7 +19,8 @@ let [cl, cdi, e] = lifting_line(aspect_ratio, taper, alpha, 0.0, a0, 8, &mut wor
 let swept = vlm(aspect_ratio, taper, 0.2, alpha, 8, &mut work)?; // Sweep in rad.
 assert!(cl > 0.0 && cdi > 0.0 && e > 0.0 && e <= 1.0);
 assert!(elliptic[0] > 0.0 && swept[0] > 0.0);
-assert!(writeln!(std::io::stdout(), "elliptic={elliptic:?}; lifting_line CL={cl}, CDi={cdi}, e={e}; vlm={swept:?}").is_ok());
+let output = (elliptic, [cl, cdi, e], swept);
+assert!(writeln!(std::io::stdout(), "{output:?}").is_ok());
 Ok::<(), Error>(())
 ```
 

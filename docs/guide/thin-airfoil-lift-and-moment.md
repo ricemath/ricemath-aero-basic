@@ -16,7 +16,8 @@ let [alpha_l0, cl, cm_le, cm_c4] = thin_naca4(m, p, alpha)?;
 let a1 = thin_naca4_fourier(m, p, 1)?;
 assert!(cl > 0.0 && alpha_l0 < 0.0);
 assert!((cm_le - (cm_c4 - cl / 4.0)).abs() <= f64::EPSILON);
-assert!(writeln!(std::io::stdout(), "alpha_l0={alpha_l0} rad; cl={cl}; cm_le={cm_le}; cm_c4={cm_c4}; A1={a1}").is_ok());
+let output = (alpha_l0, cl, cm_le, cm_c4, a1);
+assert!(writeln!(std::io::stdout(), "{output:?}").is_ok());
 Ok::<(), Error>(())
 ```
 
