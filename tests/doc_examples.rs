@@ -111,3 +111,112 @@ fn guide_rust_blocks_match_tests() {
         assert_eq!(count, 1, "each guide has one executable example");
     }
 }
+
+/// Given valid naca airfoil coordinates inputs, when called, then results satisfy the model checks.
+#[test]
+fn naca_airfoil_coordinates_block_1() -> Result<(), Error> {
+    use ricemath_aero_basic::{Error, TrailingEdge, naca4_nodes, naca4_surface, naca5_surface};
+    use std::io::Write;
+
+    let (m, p, t, x) = (0.02_f64, 0.4, 0.12, 0.3); // Chord fractions: NACA 2412.
+    let four = naca4_surface(m, p, t, x, TrailingEdge::Closed)?;
+    let five = naca5_surface(0.3, 0.15, t, x, TrailingEdge::Closed)?;
+    let mut nodes = [[0.0; 2]; 25]; // 24 panels; coordinates in chord units.
+    naca4_nodes(m, p, t, TrailingEdge::Closed, &mut nodes)?;
+    assert!(four[1] > four[3] && five[1] > five[3]);
+    assert!(nodes.iter().flatten().all(|value| value.is_finite()));
+    assert!(
+        writeln!(
+            std::io::stdout(),
+            "4-digit {four:?}; 5-digit {five:?}; nodes {nodes:?}"
+        )
+        .is_ok()
+    );
+    Ok::<(), Error>(())
+}
+
+/// Given valid thin airfoil lift and moment inputs, when called, then results satisfy the model checks.
+#[test]
+fn thin_airfoil_lift_and_moment_block_1() -> Result<(), Error> {
+    use ricemath_aero_basic::{Error, thin_naca4, thin_naca4_fourier};
+    use std::io::Write;
+
+    let (m, p, alpha) = (0.02_f64, 0.4, 0.1); // Camber fractions; incidence in rad.
+    let [alpha_l0, cl, cm_le, cm_c4] = thin_naca4(m, p, alpha)?;
+    let a1 = thin_naca4_fourier(m, p, 1)?;
+    assert!(cl > 0.0 && alpha_l0 < 0.0);
+    assert!((cm_le - (cm_c4 - cl / 4.0)).abs() <= f64::EPSILON);
+    assert!(
+        writeln!(
+            std::io::stdout(),
+            "alpha_l0={alpha_l0} rad; cl={cl}; cm_le={cm_le}; cm_c4={cm_c4}; A1={a1}"
+        )
+        .is_ok()
+    );
+    Ok::<(), Error>(())
+}
+
+/// Given valid joukowski airfoil lift and pressure inputs, when called, then results satisfy the model checks.
+#[test]
+fn joukowski_airfoil_lift_and_pressure_block_1() -> Result<(), Error> {
+    use ricemath_aero_basic::{Error, joukowski_cp, joukowski_lift, joukowski_point};
+    use std::io::Write;
+
+    let (mux, muy) = (0.1_f64, 0.05); // Offsets in map length units.
+    let (alpha, theta) = (0.1, core::f64::consts::FRAC_PI_2); // Radians.
+    let point = joukowski_point(mux, muy, theta)?;
+    let [cl, chord, gamma] = joukowski_lift(mux, muy, alpha)?;
+    let cp = joukowski_cp(mux, muy, alpha, theta)?;
+    assert!(cl > 0.0 && chord > 0.0 && cp.is_finite());
+    assert!((cl - 2.0 * gamma / chord).abs() <= f64::EPSILON);
+    assert!(
+        writeln!(
+            std::io::stdout(),
+            "point={point:?}; cl={cl}; chord={chord}; gamma={gamma}; cp={cp}"
+        )
+        .is_ok()
+    );
+    Ok::<(), Error>(())
+}
+
+/// Given valid hess smith airfoil pressure inputs, when called, then results satisfy the model checks.
+#[test]
+fn hess_smith_airfoil_pressure_block_1() -> Result<(), Error> {
+    use ricemath_aero_basic::{Error, TrailingEdge, hess_smith, naca4_nodes};
+    use std::io::Write;
+
+    let mut nodes = [[0.0_f64; 2]; 25]; // 24 panels in chord units.
+    naca4_nodes(0.02, 0.4, 0.12, TrailingEdge::Closed, &mut nodes)?;
+    let mut work = [0.0; 25 * 26];
+    let mut cp = [0.0; 24];
+    let alpha = 0.0698; // Radians.
+    let [cl_circulation, cl_pressure, cm_origin] = hess_smith(&nodes, alpha, &mut work, &mut cp)?;
+    assert!(cl_circulation > 0.5 && cl_circulation < 1.2);
+    assert!(cp.iter().all(|value| value.is_finite()));
+    assert!(writeln!(std::io::stdout(), "cl_circulation={cl_circulation}; cl_pressure={cl_pressure}; cm_origin={cm_origin}; cp={cp:?}").is_ok());
+    Ok::<(), Error>(())
+}
+
+/// Given valid wing lift and induced drag inputs, when called, then results satisfy the model checks.
+#[test]
+fn wing_lift_and_induced_drag_block_1() -> Result<(), Error> {
+    use ricemath_aero_basic::{Error, elliptic_wing, lifting_line, vlm};
+    use std::io::Write;
+
+    let (aspect_ratio, taper, alpha) = (8.0_f64, 0.4, 0.1); // Ratios; incidence in rad.
+    let a0 = 2.0 * core::f64::consts::PI; // Section lift slope per radian.
+    let elliptic = elliptic_wing(aspect_ratio, a0, alpha)?;
+    let mut work = [0.0; 8 * 9]; // n = 8 for both solvers; overwritten on each call.
+    let [cl, cdi, e] = lifting_line(aspect_ratio, taper, alpha, 0.0, a0, 8, &mut work)?;
+    let swept = vlm(aspect_ratio, taper, 0.2, alpha, 8, &mut work)?; // Sweep in rad.
+    assert!(cl > 0.0 && cdi > 0.0 && e > 0.0 && e <= 1.0);
+    assert!(elliptic[0] > 0.0 && swept[0] > 0.0);
+    assert!(
+        writeln!(
+            std::io::stdout(),
+            "elliptic={elliptic:?}; lifting_line CL={cl}, CDi={cdi}, e={e}; vlm={swept:?}"
+        )
+        .is_ok()
+    );
+    Ok::<(), Error>(())
+}
