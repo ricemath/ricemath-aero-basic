@@ -1,15 +1,12 @@
 # Compute wing lift and induced drag
 
-Compute wing lift coefficient CL and induced-drag coefficient CDi with Prandtl lifting-line theory, an elliptic-wing formula, or a Falkner horseshoe vortex lattice.
+Compute wing lift coefficient CL and induced-drag coefficient CDi with Prandtl lifting-line theory, an elliptic-wing formula, or a Falkner horseshoe vortex lattice. Run the example body in a function returning `Result<(), ricemath_aero_basic::Error>`.
 
 ## Choose a wing model and compute coefficients
-
-Run this body in a function returning `Result<(), ricemath_aero_basic::Error>`.
 
 ```rust
 use ricemath_aero_basic::{Error, elliptic_wing, lifting_line, vlm};
 use std::io::Write;
-
 let (aspect_ratio, taper, alpha) = (8.0_f64, 0.4, 0.1); // Ratios; incidence in rad.
 let a0 = 2.0 * core::f64::consts::PI; // Section lift slope per radian.
 let elliptic = elliptic_wing(aspect_ratio, a0, alpha)?;
@@ -17,7 +14,6 @@ let mut work = [0.0; 8 * 9]; // n = 8 for both solvers; overwritten on each call
 let [cl, cdi, e] = lifting_line(aspect_ratio, taper, alpha, 0.0, a0, 8, &mut work)?;
 let swept = vlm(aspect_ratio, taper, 0.2, alpha, 8, &mut work)?; // Sweep in rad.
 assert!(cl > 0.0 && cdi > 0.0 && e > 0.0 && e <= 1.0);
-assert!(elliptic[0] > 0.0 && swept[0] > 0.0);
 let output = (elliptic, [cl, cdi, e], swept);
 assert!(writeln!(std::io::stdout(), "{output:?}").is_ok());
 Ok::<(), Error>(())

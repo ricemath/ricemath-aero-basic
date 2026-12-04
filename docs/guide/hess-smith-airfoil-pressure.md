@@ -1,15 +1,12 @@
 # Compute airfoil pressure with Hess-Smith panels
 
-Compute airfoil pressure coefficients, lift and pitching moment with the Hess-Smith panel method from clockwise nodes in chord units.
+Compute airfoil pressure coefficients, lift and pitching moment with the Hess-Smith panel method from clockwise nodes in chord units. Run the example body in a function returning `Result<(), ricemath_aero_basic::Error>`.
 
 ## Generate nodes and solve for pressure
-
-Run this body in a function returning `Result<(), ricemath_aero_basic::Error>`.
 
 ```rust
 use ricemath_aero_basic::{Error, TrailingEdge, hess_smith, naca4_nodes};
 use std::io::Write;
-
 let mut nodes = [[0.0_f64; 2]; 25]; // 24 panels in chord units.
 naca4_nodes(0.02, 0.4, 0.12, TrailingEdge::Closed, &mut nodes)?;
 let mut work = [0.0; 25 * 26];

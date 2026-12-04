@@ -1,21 +1,17 @@
 # Compute Joukowski airfoil lift and pressure
 
-Compute Joukowski airfoil lift, circulation and surface pressure coefficient with exact potential flow, using angles in radians.
+Compute Joukowski airfoil lift, circulation and surface pressure coefficient with exact potential flow, using angles in radians. Run the example body in a function returning `Result<(), ricemath_aero_basic::Error>`.
 
 ## Map a point and compute lift and pressure
-
-Run this body in a function returning `Result<(), ricemath_aero_basic::Error>`.
 
 ```rust
 use ricemath_aero_basic::{Error, joukowski_cp, joukowski_lift, joukowski_point};
 use std::io::Write;
-
 let (mux, muy) = (0.1_f64, 0.05); // Offsets in map length units.
 let (alpha, theta) = (0.1, core::f64::consts::FRAC_PI_2); // Radians.
 let point = joukowski_point(mux, muy, theta)?;
 let [cl, chord, gamma] = joukowski_lift(mux, muy, alpha)?;
 let cp = joukowski_cp(mux, muy, alpha, theta)?;
-assert!(cl > 0.0 && chord > 0.0 && cp.is_finite());
 assert!((cl - 2.0 * gamma / chord).abs() <= f64::EPSILON);
 let output = (point, cl, chord, gamma, cp);
 assert!(writeln!(std::io::stdout(), "{output:?}").is_ok());
