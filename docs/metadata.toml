@@ -1,0 +1,25 @@
+description = "Rust aerodynamics for engineers and scientists: NACA airfoil geometry, thin-airfoil lift and moment, Joukowski pressure, Hess-Smith panels, Prandtl lifting-line theory and a horseshoe vortex lattice. Supports f32, f64 and no_std with caller buffers and no allocation."
+topics = [
+    "aerodynamics", "airfoil", "naca", "naca4", "naca5", "thin-airfoil-theory",
+    "joukowski", "hess-smith", "panel-method", "prandtl", "lifting-line",
+    "vortex-lattice", "lift-coefficient", "pressure-coefficient", "induced-drag",
+    "potential-flow", "rust", "no-std", "scientific-computing", "wing",
+]
+search_phrases = [
+    "Rust airfoil aerodynamics",
+    "NACA 4 digit airfoil coordinates",
+    "NACA 5 digit camber line",
+    "airfoil maximum thickness location",
+    "cosine spaced airfoil panel nodes",
+    "thin airfoil theory lift coefficient",
+    "airfoil zero lift angle radians",
+    "quarter chord pitching moment coefficient",
+    "Joukowski airfoil pressure coefficient",
+    "Hess Smith panel method Rust",
+    "Prandtl lifting line wing lift",
+    "elliptic wing induced drag coefficient",
+    "horseshoe vortex lattice swept wing",
+    "wing span efficiency factor",
+    "dense linear solve caller buffer Rust",
+    "no_std aerodynamics f32 f64",
+]
