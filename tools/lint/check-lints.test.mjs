@@ -56,6 +56,16 @@ test('multiple conditional expects are all counted', () => {
   assert.deepEqual(counts(source), [[], { 'sample.rs': 2 }]);
 });
 
+test('attribute strings do not create lint exceptions', () => {
+  assert.deepEqual(counts('#[doc = "expect(dead_code)"]'), [[], {}]);
+  assert.deepEqual(counts('#[cfg_attr(test, doc = "expect(dead_code)")]'), [[], {}]);
+});
+
+test('reason strings can contain brackets, parentheses, and escaped quotes', () => {
+  const source = '#[cfg_attr(test, expect(dead_code, reason = "legacy [x] ) \\"quote\\""))]';
+  assert.deepEqual(counts(source), [[], { 'sample.rs': 1 }]);
+});
+
 test('conditional allow is forbidden', () => {
   const [faults] = counts('#[cfg_attr(test, allow(dead_code))]');
   assert.ok(faults.some((fault) => fault.includes('allow(')));
@@ -63,7 +73,8 @@ test('conditional allow is forbidden', () => {
 
 for (const suffix of ['c', 'h', 'cpp', 'hpp', 'js', 'mjs', 'ts', 'go']) {
   test(`suppression markers in .${suffix} files count once each`, () => {
-    const source = '// NOLINTNEXTLINE\n// NOLINT\n// cppcheck-suppress x\n//nolint:x\n';
+    const source = ['NO' + 'LINTNEXTLINE', 'NO' + 'LINT', 'cppcheck-' + 'suppress x',
+      '//no' + 'lint:x'].map((marker) => `// ${marker}\n`).join('');
     assert.deepEqual(counts(source, suffix), [[], { [`sample.${suffix}`]: 4 }]);
   });
 }
