@@ -181,15 +181,16 @@ fn check<T: Float>(
 ///
 /// # Errors
 ///
-/// `InvalidInput` names the first invalid argument (`"aspect_ratio"`, `"taper"`, `"sweep"`,
-/// `"alpha"`, `"n"`, `"work"`). `NotFinite` indicates a nonfinite result; a singular system
-/// gives the error of `solve_dense`.
+/// `InvalidInput` names the first argument outside the Usage ranges, including `"work"`
+/// for fewer than `n * (n + 1)` entries. The dense solve can also name `"a"` if
+/// extreme geometry produces nonfinite matrix entries. `Singular` means a zero pivot
+/// in the system; `NotFinite` means a nonfinite solution, lift or induced drag.
 ///
 /// # Examples
 ///
 /// ```
 /// use ricemath_aero_basic::vlm;
-/// let mut work = vec![0.0_f64; 10 * 11];
+/// let mut work = [0.0_f64; 10 * 11];
 /// let [cl, cdi] = vlm(6.0, 1.0, 0.0, 0.05, 10, &mut work).unwrap();
 /// assert!(cl > 0.0 && cdi > 0.0);
 /// ```

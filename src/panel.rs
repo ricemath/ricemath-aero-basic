@@ -226,12 +226,15 @@ fn coefficients<T: Float>(nodes: &[[T; 2]], u: [T; 2], g: T, cp: &[T]) -> Result
 /// do not reverse the order or repeat adjacent nodes. `alpha` is finite, in radians.
 /// For `n = nodes.len() - 1`, `work.len() >= (n + 1) * (n + 2)` and `cp.len() = n`.
 /// The required work entries and all pressures are overwritten; extra work is untouched.
-/// Coefficients use unit free-stream speed and the section's x-extent as chord.
+/// Coefficients use unit free-stream speed; chord is the greatest node distance from node 0.
 ///
 /// # Errors
 ///
-/// Returns `InvalidInput` for invalid `nodes`, `alpha`, `work`, or `cp`, in that order;
-/// `Singular` for a zero pivot and `NotFinite` for nonfinite results.
+/// `InvalidInput` names `"nodes"` for fewer than four nodes, nonfinite coordinates or
+/// nonpositive panel lengths; `"alpha"` for a nonfinite angle; `"work"` for insufficient
+/// capacity or a size overflow; `"cp"` unless its length equals the panel count.
+/// These are checked in argument order. `Singular` means a zero pivot in the system;
+/// `NotFinite` means a nonfinite influence, pressure or integrated coefficient.
 ///
 /// # Examples
 ///
