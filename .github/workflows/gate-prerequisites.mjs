@@ -29,11 +29,22 @@ function makeBin(base, opts) {
     if (tool === opts.without) continue;
     let body = 'exit 0';
     if (tool === 'cargo') {
-      if (opts.missingComponent === 'fmt') body = 'if [ "$1" = fmt ]; then exit 1; fi\necho "unexpected cargo invocation"\nexit 73';
-      else if (opts.missingComponent === 'clippy') body = 'if [ "$1" = clippy ]; then exit 1; fi\necho "unexpected cargo invocation"\nexit 73';
-      else body = 'echo "unexpected cargo invocation"\nexit 73';
+      const fmtStatus = opts.missingComponent === 'fmt' ? 'exit 1' : 'exit 0';
+      const clippyStatus = opts.missingComponent === 'clippy' ? 'exit 1' : 'exit 0';
+      if (opts.missingComponent) {
+        body = [
+          `if [ "$1" = fmt ] && [ "$2" = --version ]; then ${fmtStatus}; fi`,
+          `if [ "$1" = clippy ] && [ "$2" = --version ]; then ${clippyStatus}; fi`,
+          'echo "unexpected cargo invocation"',
+          'exit 73',
+        ].join('\n');
+      } else {
+        body = 'echo "unexpected cargo invocation"\nexit 73';
+      }
     } else if (tool === 'rustup') {
-      body = opts.rustupFails ? 'exit 9' : `printf '%s\\n' ${listed.map((target) => `'${target}'`).join(' ')}`;
+      if (opts.rustupFails) body = 'exit 9';
+      else if (listed.length === 0) body = 'exit 0';
+      else body = `printf '%s\\n' ${listed.map((target) => `'${target}'`).join(' ')}`;
     }
     writeStub(bin, tool, body);
   }

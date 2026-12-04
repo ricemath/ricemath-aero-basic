@@ -26,15 +26,12 @@ require_target() {
 check_workflow_pins() {
   local dir="${1:-.github/workflows}"
   local workflow line
-  local -a workflows=()
   local uses_re pinned_re
   [[ -d "$dir" ]] || return 0
   uses_re='^[[:space:]]*(-[[:space:]]*)?uses:[[:space:]]*'
   pinned_re='^[[:space:]]*(-[[:space:]]*)?uses:[[:space:]]+[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*@[0-9a-fA-F]{40} # [^[:space:]]+[[:space:]]*$'
   shopt -s nullglob
-  workflows=("$dir"/*.yml)
-  shopt -u nullglob
-  for workflow in "${workflows[@]+"${workflows[@]}"}"; do
+  for workflow in "$dir"/*.yml; do
     while IFS= read -r line || [[ -n "$line" ]]; do
       [[ "$line" =~ ^[[:space:]]*# ]] && continue
       if [[ "$line" =~ $uses_re && ! "$line" =~ $pinned_re ]]; then
@@ -42,6 +39,7 @@ check_workflow_pins() {
       fi
     done < "$workflow"
   done
+  shopt -u nullglob
 }
 
 # The prerequisite test sources this file so it can call check_workflow_pins.
