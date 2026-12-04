@@ -187,6 +187,8 @@ pub fn thin_naca4<T: Float>(m: T, p: T, alpha: T) -> Result<[T; 4], Error> {
 /// `I_n = int_0^pi (dyc/dx) cos(n th) dth` with `x = (1 - cos th) / 2`, evaluated with the
 /// closed form in the module doc (`n >= 2` has no cancelling `1/n` pair). A flat plate
 /// (`m = 0`) has `A_n = 0` for every `n`.
+/// Intermediates use `f64` precision before rounding to `T`, preserving the phase
+/// accuracy of `n * theta_break` for high orders with `f32` inputs.
 ///
 /// `m` lies in `[0, 0.5]`. `p` lies in `[0, 1)` and is greater than 0 when `m` is greater
 /// than 0. `n` is an integer in `1..=100_000`.
@@ -206,6 +208,6 @@ pub fn thin_naca4<T: Float>(m: T, p: T, alpha: T) -> Result<[T; 4], Error> {
 pub fn thin_naca4_fourier<T: Float>(m: T, p: T, n: u32) -> Result<T, Error> {
     check_mp(m, p)?;
     check_order(n)?;
-    let i_n = integral(m, p, n);
-    finite((i_n + i_n) / T::PI)
+    let i_n = integral(m.to_f64(), p.to_f64(), n);
+    finite(T::from_f64((i_n + i_n) / core::f64::consts::PI))
 }
