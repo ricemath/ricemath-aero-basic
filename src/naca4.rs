@@ -139,8 +139,8 @@ pub(crate) fn surface_from<T: Float>(yt: T, yc: T, slope: T, x: T) -> [T; 4] {
 ///
 /// # See also
 ///
-/// - [`naca4_surface`](crate::naca4_surface) — thickness placed normal to the mean line.
-/// - [`naca4_thickness_max`](crate::naca4_thickness_max) — location and value of maximum half thickness.
+/// - [`crate::naca4_surface`] — thickness placed normal to the mean line.
+/// - [`crate::naca4_thickness_max`] — location and value of maximum half thickness.
 pub fn naca4_thickness<T: Float>(t: T, x: T, te: TrailingEdge) -> Result<T, Error> {
     check_t(t)?;
     check_in("x", x, T::ZERO, T::ONE)?;
@@ -173,9 +173,9 @@ pub fn naca4_thickness<T: Float>(t: T, x: T, te: TrailingEdge) -> Result<T, Erro
 ///
 /// # See also
 ///
-/// - [`naca4_surface`](crate::naca4_surface) — upper and lower surface points.
-/// - [`naca5_camber`](crate::naca5_camber) — standard 5-digit mean line.
-/// - [`thin_naca4`](crate::thin_naca4) — thin-airfoil coefficients from this mean line.
+/// - [`crate::naca4_surface`] — upper and lower surface points.
+/// - [`crate::naca5_camber`] — standard 5-digit mean line.
+/// - [`crate::thin_naca4`] — thin-airfoil coefficients from this mean line.
 pub fn naca4_camber<T: Float>(m: T, p: T, x: T) -> Result<[T; 2], Error> {
     check_mp(m, p)?;
     check_in("x", x, T::ZERO, T::ONE)?;
@@ -209,10 +209,10 @@ pub fn naca4_camber<T: Float>(m: T, p: T, x: T) -> Result<[T; 2], Error> {
 ///
 /// # See also
 ///
-/// - [`naca4_camber`](crate::naca4_camber) — mean line without thickness.
-/// - [`naca4_thickness`](crate::naca4_thickness) — half thickness alone.
-/// - [`naca4_nodes`](crate::naca4_nodes) — cosine-spaced panel nodes.
-/// - [`naca5_surface`](crate::naca5_surface) — standard 5-digit camber.
+/// - [`crate::naca4_camber`] — mean line without thickness.
+/// - [`crate::naca4_thickness`] — half thickness alone.
+/// - [`crate::naca4_nodes`] — cosine-spaced panel nodes.
+/// - [`crate::naca5_surface`] — standard 5-digit camber.
 pub fn naca4_surface<T: Float>(m: T, p: T, t: T, x: T, te: TrailingEdge) -> Result<[T; 4], Error> {
     check_mp(m, p)?;
     check_t(t)?;
@@ -248,8 +248,8 @@ pub fn naca4_surface<T: Float>(m: T, p: T, t: T, x: T, te: TrailingEdge) -> Resu
 ///
 /// # See also
 ///
-/// - [`naca4_thickness`](crate::naca4_thickness) — half thickness at a specified position.
-/// - [`naca4_camber`](crate::naca4_camber) — mean-line height and slope.
+/// - [`crate::naca4_thickness`] — half thickness at a specified position.
+/// - [`crate::naca4_camber`] — mean-line height and slope.
 pub fn naca4_thickness_max<T: Float>(t: T, te: TrailingEdge) -> Result<[T; 2], Error> {
     check_t(t)?;
     let d4 = te.d4::<T>();

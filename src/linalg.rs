@@ -44,9 +44,9 @@ use crate::float::Float;
 ///
 /// # See also
 ///
-/// - [`hess_smith`](crate::hess_smith) — assembles a section panel system.
-/// - [`lifting_line`](crate::lifting_line) — assembles a lifting-line system.
-/// - [`vlm`](crate::vlm) — assembles a vortex lattice.
+/// - [`crate::hess_smith`] — assembles a section panel system.
+/// - [`crate::lifting_line()`] — assembles a lifting-line system.
+/// - [`crate::vlm()`] — assembles a vortex lattice.
 pub fn solve_dense<T: Float>(a: &mut [T], n: usize) -> Result<(), Error> {
     if n == 0 {
         return Err(invalid("n", "must be at least 1"));
