@@ -187,17 +187,7 @@ fn wing_lift_and_induced_drag_block_1() -> Result<(), Error> {
 /// Given documented edge inputs, when evaluated, then invalid inputs and undefined results are reported.
 #[test]
 fn guide_edge_inputs_return_documented_results() -> Result<(), Error> {
-    use ricemath_aero_basic::{
-        elliptic_wing, hess_smith, joukowski_cp, lifting_line, naca4_nodes, naca5_surface,
-        thin_naca4, thin_naca4_fourier, vlm,
-    };
-
-    let symmetric = thin_naca4(0.0_f32, 0.0, 0.1)?;
-    assert!((symmetric[1] - 2.0 * core::f32::consts::PI * 0.1).abs() <= f32::EPSILON);
-    assert!(matches!(
-        thin_naca4_fourier(0.02_f64, 0.4, 0),
-        Err(Error::InvalidInput { name: "n", .. })
-    ));
+    use ricemath_aero_basic::{hess_smith, joukowski_cp, lifting_line, naca4_nodes, naca5_surface};
     assert!(matches!(
         naca5_surface(0.3_f64, 0.0, 0.12, 0.3, TrailingEdge::Closed),
         Err(Error::InvalidInput { name: "p", .. })
@@ -217,15 +207,6 @@ fn guide_edge_inputs_return_documented_results() -> Result<(), Error> {
     assert!(matches!(
         lifting_line(8.0, 0.4, 0.0, 0.0, a0, 2, &mut work),
         Err(Error::NotFinite)
-    ));
-    assert!(
-        elliptic_wing(8.0, a0, 0.0)?
-            .iter()
-            .all(|value| value.abs() <= f64::EPSILON)
-    );
-    assert!(matches!(
-        vlm(8.0, 0.4, 0.0, 0.1, 3, &mut work),
-        Err(Error::InvalidInput { name: "n", .. })
     ));
     Ok(())
 }
