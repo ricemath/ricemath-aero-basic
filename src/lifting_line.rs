@@ -49,27 +49,36 @@ use crate::float::Float;
 
 /// Returns `[CL, CDi, e]` for a symmetric trapezoidal wing with linear washout.
 ///
-/// Collocates `n` odd Fourier terms: `CL = pi AR A_1`,
-/// `CDi = pi AR sum k A_k^2`, `e = A_1^2 / sum k A_k^2`.
-/// Angles are radians; positive washout reduces the tip angle. `aspect_ratio` and `a0`
-/// must be finite and positive, taper finite in `[0, 10]`, and both angles finite.
-/// `n` must be in `1..=500`; `work` needs at least `n * (n + 1)` elements.
-/// Its first `n * (n + 1)` elements are overwritten by the solve.
+/// # Usage
+///
+/// Use for `[CL, CDi, e]` of a straight symmetric trapezoidal wing with linear twist;
+/// use `vlm` for sweep or `elliptic_wing` for the elliptic closed form.
+/// All scalar inputs are finite: `aspect_ratio > 0`, tip/root chord ratio `taper`
+/// in `[0, 10]`, section lift slope `a0 > 0` per radian, and `alpha_root`, `washout`
+/// in radians. Positive washout reduces the tip angle. `n` is in `1..=500`;
+/// the first `n * (n + 1)` entries of `work` are overwritten.
+/// Do not pass degrees; zero loading makes the efficiency undefined.
 ///
 /// # Errors
 ///
 /// `InvalidInput` names the first invalid argument in signature order. The solve may
 /// return `Singular`; nonfinite results give `NotFinite`, including efficiency at zero lift.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_aero_basic::lifting_line::lifting_line;
+/// use ricemath_aero_basic::lifting_line;
 /// let mut work = [0.0_f64; 72];
 /// let [cl, cdi, e] = lifting_line(8.0, 0.4, 0.1, 0.0,
 ///     2.0 * core::f64::consts::PI, 8, &mut work).unwrap();
 /// assert!(cl > 0.0 && cdi > 0.0 && e > 0.98 && e <= 1.0);
 /// ```
+///
+/// # See also
+///
+/// - [`elliptic_wing`](crate::elliptic_wing) — closed form with unit efficiency.
+/// - [`vlm`](crate::vlm) — flat swept wing.
+/// - [`solve_dense`](crate::solve_dense) — underlying linear solve.
 pub fn lifting_line<T: Float>(
     aspect_ratio: T,
     taper: T,
@@ -139,20 +148,31 @@ fn fill_matrix<T: Float>(inputs: [T; 5], n: usize, matrix: &mut [T]) -> Result<(
 /// Returns `[CL, CDi]` for an elliptic wing: `CL = a0 alpha / (1 + a0 / (pi AR))`
 /// and `CDi = CL^2 / (pi AR)`. Span efficiency is exactly one.
 ///
-/// `aspect_ratio` and `a0` must be finite and positive; `alpha` must be finite (radians).
+/// # Usage
+///
+/// Use for dimensionless lift and induced drag of an elliptically loaded wing;
+/// use `lifting_line` for trapezoidal geometry and twist.
+/// `aspect_ratio` and the section lift slope `a0` are finite and positive;
+/// `a0` is per radian and `alpha` is finite, in radians. No work buffer is needed.
+/// Do not pass degrees or use this unit-efficiency model for a general planform.
 ///
 /// # Errors
 ///
 /// `InvalidInput` names the first invalid argument, checked in signature order.
 /// Nonfinite output gives `NotFinite`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_aero_basic::lifting_line::elliptic_wing;
+/// use ricemath_aero_basic::elliptic_wing;
 /// let [cl, cdi] = elliptic_wing(8.0_f64, 2.0 * core::f64::consts::PI, 0.1).unwrap();
 /// assert!(cl > 0.0 && cdi > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`lifting_line`](crate::lifting_line) — trapezoidal wing with twist and computed efficiency.
+/// - [`vlm`](crate::vlm) — flat swept wing.
 pub fn elliptic_wing<T: Float>(aspect_ratio: T, a0: T, alpha: T) -> Result<[T; 2], Error> {
     check_positive("aspect_ratio", aspect_ratio)?;
     check_positive("a0", a0)?;

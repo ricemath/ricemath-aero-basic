@@ -123,10 +123,15 @@ fn mean_line<T: Float>(m: T, k1: T, x: T) -> [T; 2] {
 
 /// The constants `[m, k1]` of the NACA 5-digit standard mean line.
 ///
-/// `design_cl` is the ideal lift coefficient of thin-airfoil theory and `p` is the chord
-/// position of the largest camber. `m` is the root of `m (1 - sqrt(m / 3)) = p` (the slope
-/// is 0 at `x = p`), and `k1 = design_cl / (2 I_1)` with
-/// `I_1 = int_0^pi (dyc/dx) cos(theta) d theta` of the mean line for `k1 = 1`.
+/// # Usage
+///
+/// Use for the standard, non-reflexed mean-line parameters `[m, k1]`;
+/// use `naca5_camber` to evaluate the geometry directly.
+/// Finite `design_cl` is the dimensionless ideal lift in `(0, 2]`; finite `p` is
+/// the maximum camber position in `[0.05, 0.4]` chord units.
+/// `m` solves `m (1 - sqrt(m / 3)) = p`; it is not the maximum camber height.
+/// Values are computed from the defining conditions, not rounded tables;
+/// do not use a reflexed section designation or a `p` below the supported range.
 ///
 /// # Errors
 ///
@@ -134,14 +139,20 @@ fn mean_line<T: Float>(m: T, k1: T, x: T) -> [T; 2] {
 /// when `p` is not finite or not in `[0.05, 0.4]`. `NotFinite` when a result is not finite.
 /// `NotConverged` cannot happen for a valid `p` (the bracket is `[p, 4/3]`).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_aero_basic::naca5::naca5_constants;
+/// use ricemath_aero_basic::naca5_constants;
 /// let [m, k1] = naca5_constants(0.3_f64, 0.15).unwrap();
 /// assert!((m - 0.202_682).abs() < 1e-6);
 /// assert!((k1 - 15.919_65).abs() < 1e-4);
 /// ```
+///
+/// # See also
+///
+/// - [`naca5_camber`](crate::naca5_camber) — mean-line height and slope.
+/// - [`naca5_surface`](crate::naca5_surface) — mean line with thickness.
+/// - [`naca4_camber`](crate::naca4_camber) — 4-digit family parameterized by camber height.
 pub fn naca5_constants<T: Float>(design_cl: T, p: T) -> Result<[T; 2], Error> {
     check_design_cl(design_cl)?;
     check_p(p)?;
@@ -151,9 +162,14 @@ pub fn naca5_constants<T: Float>(design_cl: T, p: T) -> Result<[T; 2], Error> {
 
 /// The mean line `[yc, dyc/dx]` of the NACA 5-digit standard section at `x` (chord units).
 ///
-/// For `x < m`, `yc = (k1 / 6) (x^3 - 3 m x^2 + m^2 (3 - m) x)` and the slope is the
-/// derivative of that polynomial. For `x >= m`, `yc = (k1 m^3 / 6) (1 - x)` and the slope
-/// is `-k1 m^3 / 6`. `m` and `k1` are [`naca5_constants`].
+/// # Usage
+///
+/// Use for the standard, non-reflexed mean-line height and slope;
+/// use `naca5_surface` when thickness is needed. All inputs are finite:
+/// ideal lift `design_cl` in `(0, 2]`, maximum camber position `p` in `[0.05, 0.4]`,
+/// and `x` in `[0, 1]`. Positions and height are in chord units; slope is dimensionless.
+/// Do not interpret `p` as the polynomial branch point `m` or the slope as an angle.
+/// Reflexed sections are outside this model.
 ///
 /// # Errors
 ///
@@ -161,13 +177,19 @@ pub fn naca5_constants<T: Float>(design_cl: T, p: T) -> Result<[T; 2], Error> {
 /// finite or not in `[0, 1]`. Checked in the order of the arguments. `NotFinite` when a
 /// result is not finite. `NotConverged` cannot happen for a valid `p`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_aero_basic::naca5::naca5_camber;
+/// use ricemath_aero_basic::naca5_camber;
 /// let [yc, slope] = naca5_camber(0.3_f64, 0.15, 0.15).unwrap();
 /// assert!(yc > 0.01 && yc < 0.03 && slope.abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`naca5_constants`](crate::naca5_constants) — computed branch point and scale.
+/// - [`naca5_surface`](crate::naca5_surface) — upper and lower points.
+/// - [`naca4_camber`](crate::naca4_camber) — 4-digit mean line.
 pub fn naca5_camber<T: Float>(design_cl: T, p: T, x: T) -> Result<[T; 2], Error> {
     check_design_cl(design_cl)?;
     check_p(p)?;
@@ -180,14 +202,14 @@ pub fn naca5_camber<T: Float>(design_cl: T, p: T, x: T) -> Result<[T; 2], Error>
 /// The surface points `[xu, yu, xl, yl]` of the NACA 5-digit section at the mean-line
 /// position `x`: the NACA 4-digit half thickness is laid off normal to the 5-digit mean line.
 ///
-/// `t` is the thickness as a fraction of the chord and `te` the trailing edge, as in
-/// [`crate::naca4_thickness`]. With `h = hypot(1, slope)`, `yt` the half thickness and
-/// `[yc, slope]` the mean line:
+/// # Usage
 ///
-/// ```text
-/// xu = x - yt slope / h,  yu = yc + yt / h
-/// xl = x + yt slope / h,  yl = yc - yt / h
-/// ```
+/// Use for standard, non-reflexed 5-digit surface points; use `naca5_camber`
+/// for the mean line alone. All inputs are finite: ideal lift `design_cl` in `(0, 2]`,
+/// maximum camber position `p` in `[0.05, 0.4]`, thickness/chord `t` in `(0, 1]`,
+/// and mean-line position `x` in `[0, 1]`. `te` selects the NACA 4-digit thickness edge.
+/// Returned coordinates are in chord units. Normal offsets mean `xu` and `xl` can
+/// differ from `x`; do not substitute a reflexed designation or a thickness percentage.
 ///
 /// # Errors
 ///
@@ -196,14 +218,20 @@ pub fn naca5_camber<T: Float>(design_cl: T, p: T, x: T) -> Result<[T; 2], Error>
 /// the order of the arguments. `NotFinite` when a result is not finite. `NotConverged`
 /// cannot happen for a valid `p`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_aero_basic::TrailingEdge;
-/// use ricemath_aero_basic::naca5::naca5_surface;
+/// use ricemath_aero_basic::naca5_surface;
 /// let [_, yu, _, yl] = naca5_surface(0.3_f64, 0.15, 0.12, 0.3, TrailingEdge::Open).unwrap();
 /// assert!(yu > 0.04 && yl < 0.0 && yu > yl);
 /// ```
+///
+/// # See also
+///
+/// - [`naca5_camber`](crate::naca5_camber) — mean line without thickness.
+/// - [`naca5_constants`](crate::naca5_constants) — computed mean-line parameters.
+/// - [`naca4_surface`](crate::naca4_surface) — 4-digit camber with the same thickness law.
 pub fn naca5_surface<T: Float>(
     design_cl: T,
     p: T,

@@ -114,15 +114,20 @@ pub(crate) fn surface_from<T: Float>(yt: T, yc: T, slope: T, x: T) -> [T; 4] {
 
 /// The half thickness `yt` of the NACA 4-digit section at `x` (chord units).
 ///
-/// `t` is the thickness as a fraction of the chord (0.12 for `NACA 0012`), `x` the chord
-/// position, `te` the form of the trailing edge.
+/// # Usage
+///
+/// Use for half thickness alone; use `naca4_surface` for upper and lower points.
+/// Finite `t` is the full thickness/chord ratio in `(0, 1]` (0.12 for NACA 0012);
+/// finite `x` is in `[0, 1]` chord units. `te` chooses an open or closed trailing edge.
+/// The result is in chord units. Do not pass a percentage or double it when placing
+/// each surface. An open trailing edge retains nonzero thickness at `x = 1`.
 ///
 /// # Errors
 ///
 /// `InvalidInput` `"t"` when `t` is not finite or not in `(0, 1]`; `"x"` when `x` is not
 /// finite or not in `[0, 1]`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_aero_basic::{TrailingEdge, naca4_thickness};
@@ -131,6 +136,11 @@ pub(crate) fn surface_from<T: Float>(yt: T, yc: T, slope: T, x: T) -> [T; 4] {
 /// let te = naca4_thickness(0.12_f64, 1.0, TrailingEdge::Closed).unwrap();
 /// assert!(te.abs() < 1e-16);
 /// ```
+///
+/// # See also
+///
+/// - [`naca4_surface`](crate::naca4_surface) — thickness placed normal to the mean line.
+/// - [`naca4_thickness_max`](crate::naca4_thickness_max) — location and value of maximum half thickness.
 pub fn naca4_thickness<T: Float>(t: T, x: T, te: TrailingEdge) -> Result<T, Error> {
     check_t(t)?;
     check_in("x", x, T::ZERO, T::ONE)?;
@@ -139,21 +149,33 @@ pub fn naca4_thickness<T: Float>(t: T, x: T, te: TrailingEdge) -> Result<T, Erro
 
 /// The mean line `[yc, dyc/dx]` of the NACA 4-digit section at `x` (chord units).
 ///
-/// `m` is the largest camber (0.02 for `NACA 2412`), `p` its chord position (0.4). For
-/// `m = 0` the result is `[0, 0]` for every `p` in `[0, 1)`.
+/// # Usage
+///
+/// Use for mean-line height and dimensionless slope; use `naca4_surface` to add thickness.
+/// All inputs are finite: maximum camber/chord `m` is in `[0, 0.5]`, its chord position
+/// `p` in `[0, 1)`, and `x` in `[0, 1]` chord units. `p` must be positive if `m > 0`.
+/// For `m = 0` the result is `[0, 0]`, including at `p = 0`.
+/// Do not pass NACA digit values directly: NACA 2412 has `m = 0.02`, `p = 0.4`.
+/// The returned slope is not an angle in radians.
 ///
 /// # Errors
 ///
 /// `InvalidInput` `"m"` when `m` is not finite or not in `[0, 0.5]`; `"p"` when `p` is not
 /// finite, not in `[0, 1)`, or 0 with `m > 0`; `"x"` when `x` is not in `[0, 1]`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_aero_basic::naca4_camber;
 /// let [yc, slope] = naca4_camber(0.02_f64, 0.4, 0.4).unwrap();
 /// assert!((yc - 0.02).abs() < 1e-17 && slope.abs() < 1e-17);
 /// ```
+///
+/// # See also
+///
+/// - [`naca4_surface`](crate::naca4_surface) — upper and lower surface points.
+/// - [`naca5_camber`](crate::naca5_camber) — standard 5-digit mean line.
+/// - [`thin_naca4`](crate::thin_naca4) — thin-airfoil coefficients from this mean line.
 pub fn naca4_camber<T: Float>(m: T, p: T, x: T) -> Result<[T; 2], Error> {
     check_mp(m, p)?;
     check_in("x", x, T::ZERO, T::ONE)?;
@@ -163,18 +185,34 @@ pub fn naca4_camber<T: Float>(m: T, p: T, x: T) -> Result<[T; 2], Error> {
 /// The surface points `[xu, yu, xl, yl]` of the NACA 4-digit section at the mean-line
 /// position `x`: the thickness is laid off normal to the mean line.
 ///
+/// # Usage
+///
+/// Use for individual upper and lower points; use `naca4_nodes` for a panel node list.
+/// All inputs are finite: camber/chord `m` in `[0, 0.5]`, camber position `p` in `[0, 1)`
+/// (positive if `m > 0`), thickness/chord `t` in `(0, 1]`, and `x` in `[0, 1]`.
+/// `te` selects the trailing edge; returned coordinates are in chord units.
+/// `x` is the mean-line position: normal offsets can give `xu != x` and `xl != x`.
+/// Use chord fractions rather than NACA digit values or percentages.
+///
 /// # Errors
 ///
 /// `InvalidInput` `"m"`, `"p"`, `"t"` or `"x"` as in [`naca4_camber`] and
 /// [`naca4_thickness`], checked in the order of the arguments.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_aero_basic::{TrailingEdge, naca4_surface};
 /// let [xu, yu, xl, yl] = naca4_surface(0.0_f64, 0.0, 0.12, 0.3, TrailingEdge::Open).unwrap();
 /// assert!(xu == 0.3 && xl == 0.3 && (yu + yl).abs() < 1e-17);
 /// ```
+///
+/// # See also
+///
+/// - [`naca4_camber`](crate::naca4_camber) — mean line without thickness.
+/// - [`naca4_thickness`](crate::naca4_thickness) — half thickness alone.
+/// - [`naca4_nodes`](crate::naca4_nodes) — cosine-spaced panel nodes.
+/// - [`naca5_surface`](crate::naca5_surface) — standard 5-digit camber.
 pub fn naca4_surface<T: Float>(m: T, p: T, t: T, x: T, te: TrailingEdge) -> Result<[T; 4], Error> {
     check_mp(m, p)?;
     check_t(t)?;
@@ -186,12 +224,20 @@ pub fn naca4_surface<T: Float>(m: T, p: T, t: T, x: T, te: TrailingEdge) -> Resu
 /// The point of largest thickness `[x_max, yt_max]` of the NACA 4-digit thickness
 /// distribution (about `x = 0.2998`, `yt = 0.5001 t`).
 ///
+/// # Usage
+///
+/// Use to locate maximum half thickness; use `naca4_thickness` to sample at a known `x`.
+/// Finite `t` is the full thickness/chord ratio in `(0, 1]` and `te` selects the edge.
+/// Both returned coordinates are in chord units. The position depends on `te`,
+/// not on `t`. Do not mistake the returned half thickness for full thickness,
+/// or the maximum thickness position for the maximum camber position `p`.
+///
 /// # Errors
 ///
 /// `InvalidInput` `"t"` when `t` is not finite or not in `(0, 1]`; `NotConverged` cannot
 /// happen for valid input (the bracket is fixed).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_aero_basic::{TrailingEdge, naca4_thickness_max};
@@ -199,6 +245,11 @@ pub fn naca4_surface<T: Float>(m: T, p: T, t: T, x: T, te: TrailingEdge) -> Resu
 /// assert!((x - 0.299_827_878_070_144_4).abs() < 1e-15);
 /// assert!((yt - 0.060_017_273_087_986_81).abs() < 1e-16);
 /// ```
+///
+/// # See also
+///
+/// - [`naca4_thickness`](crate::naca4_thickness) — half thickness at a specified position.
+/// - [`naca4_camber`](crate::naca4_camber) — mean-line height and slope.
 pub fn naca4_thickness_max<T: Float>(t: T, te: TrailingEdge) -> Result<[T; 2], Error> {
     check_t(t)?;
     let d4 = te.d4::<T>();
