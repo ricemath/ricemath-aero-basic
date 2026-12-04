@@ -148,7 +148,10 @@ fn loading<T: Float>(alpha: T, mean: T, first: T, second: T) -> [T; 4] {
 /// the module doc. A flat plate (`m = 0`) has `alpha_l0 = 0`, `cl = 2 pi alpha`,
 /// `cm_le = -(pi / 2) alpha` and `cm_c4 = 0`.
 ///
-/// `m` lies in `[0, 0.5]`. `p` lies in `[0, 1)` and is greater than 0 when `m` is greater
+/// # Usage
+///
+/// Call it for the ideal section loading of a cambered NACA 4-digit airfoil. `m` lies in
+/// `[0, 0.5]`. `p` lies in `[0, 1)` and is greater than 0 when `m` is greater
 /// than 0. `alpha` is a finite angle in radians.
 ///
 /// # Errors
@@ -157,7 +160,7 @@ fn loading<T: Float>(alpha: T, mean: T, first: T, second: T) -> [T; 4] {
 /// finite, not below 1, or 0 while `m > 0`; `"alpha"` when `alpha` is not finite.
 /// `NotFinite` when a coefficient is not finite in `T`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_aero_basic::thin_airfoil::thin_naca4;
@@ -165,6 +168,11 @@ fn loading<T: Float>(alpha: T, mean: T, first: T, second: T) -> [T; 4] {
 /// assert!(alpha_l0.abs() < 1e-15 && cm_c4.abs() < 1e-15);
 /// assert!((cl - 2.0 * core::f64::consts::PI * 0.1).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`thin_naca4_fourier`]: the Fourier coefficient behind these values.
+/// - [`crate::naca4_camber`]: the mean-line height and slope.
 pub fn thin_naca4<T: Float>(m: T, p: T, alpha: T) -> Result<[T; 4], Error> {
     check_mp(m, p)?;
     check_finite("alpha", alpha)?;
@@ -190,7 +198,10 @@ pub fn thin_naca4<T: Float>(m: T, p: T, alpha: T) -> Result<[T; 4], Error> {
 /// Intermediates use `f64` precision before rounding to `T`, preserving the phase
 /// accuracy of `n * theta_break` for high orders with `f32` inputs.
 ///
-/// `m` lies in `[0, 0.5]`. `p` lies in `[0, 1)` and is greater than 0 when `m` is greater
+/// # Usage
+///
+/// Call it for one Fourier mode of the camber slope. `m` lies in `[0, 0.5]`. `p` lies in
+/// `[0, 1)` and is greater than 0 when `m` is greater
 /// than 0. `n` is an integer in `1..=100_000`.
 ///
 /// # Errors
@@ -198,13 +209,18 @@ pub fn thin_naca4<T: Float>(m: T, p: T, alpha: T) -> Result<[T; 4], Error> {
 /// `InvalidInput` `"m"` or `"p"` as in [`thin_naca4`]; `"n"` when `n` is 0 or greater than
 /// `100_000`. `NotFinite` when `A_n` is not finite in `T`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_aero_basic::thin_airfoil::thin_naca4_fourier;
 /// let a1 = thin_naca4_fourier(0.0_f64, 0.0, 1).unwrap();
 /// assert!(a1.abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`thin_naca4`]: the section coefficients built from these modes.
+/// - [`crate::naca4_camber`]: the mean-line height and slope.
 pub fn thin_naca4_fourier<T: Float>(m: T, p: T, n: u32) -> Result<T, Error> {
     check_mp(m, p)?;
     check_order(n)?;
