@@ -241,7 +241,7 @@ def check_r5(root: pathlib.Path) -> list[str]:
         return []
     run = subprocess.run([ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format",
                           "json", "--exit-zero", *py], cwd=root, capture_output=True, text=True,
-                         check=False)
+                         shell=False, check=False)
     try:
         found = {(str(pathlib.Path(d["filename"]).resolve().relative_to(root.resolve())), d["code"])
                  for d in json.loads(run.stdout or "[]")}
