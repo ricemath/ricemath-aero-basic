@@ -25,7 +25,13 @@ fn readme_indexes_every_root_function() {
             count += 1;
         }
     }
-    assert_eq!(readme.lines().filter(|line| line.starts_with("| `")).count(), count);
+    assert_eq!(
+        readme
+            .lines()
+            .filter(|line| line.starts_with("| `"))
+            .count(),
+        count
+    );
 }
 
 /// Given README Rust blocks, when examples change, then their bodies still match these tests.
