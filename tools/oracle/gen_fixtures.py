@@ -76,9 +76,8 @@ class Writer:
             msg = f"routes O and S differ: {o} {s} (relative {d:.3e})"
             raise ValueError(msg)
 
-    def value(self, key: tuple, args: list[float], o: mp.mpf, mirror: object,
-              x: float | None = None, s: mp.mpf | None = None, floor: float = 0.0,
-              kmin: float = 16.0) -> None:
+    def value(self, key: tuple, args: list[float], routes: tuple,
+              bounds: tuple[float, float] = (0.0, 16.0)) -> None:
         """Add one value row (or a NotFinite row when o overflows the type).
 
         key = (function, method, case, index). The scale is max(|o|, floor) (1 for o = 0 and
@@ -87,6 +86,8 @@ class Writer:
         coordinate in chord units, a pressure coefficient). Route X is kept when
         |x - o| <= 1e-6 (scale + |o|).
         """
+        o, mirror, x, s = routes
+        floor, kmin = bounds
         function, method, case, index = key
         if abs(o) < mp.mpf(10) ** -45:
             o = mp.mpf(0)
@@ -116,13 +117,14 @@ class Writer:
         self.rows.append([function, method, case, ",".join(text(a) for a in args), str(index),
                           "-", text(of), text(scale), text(k), xs])
 
-    def values(self, key: tuple, args: list[float], o: list, mirror: list, x: list | None,
-               s: list | None, which: list[int] | None = None, floor: float = 0.0,
-               kmin: float = 16.0) -> None:
-        """Add the rows of several components of one result; key = (function, method, case)."""
+    def values(self, key: tuple, args: list[float], routes: tuple,
+               which: list[int] | None = None,
+               bounds: tuple[float, float] = (0.0, 16.0)) -> None:
+        """Add components with routes (O, mirror, X, S) and bounds (floor, minimum k)."""
+        o, mirror, x, s = routes
         for i in which if which is not None else range(len(o)):
-            self.value((*key, i), args, o[i], mirror[i], None if x is None else x[i],
-                       None if s is None else s[i], floor, kmin)
+            self.value((*key, i), args, (o[i], mirror[i], None if x is None else x[i],
+                                        None if s is None else s[i]), bounds)
 
     def error_row(self, key: tuple, args: list[float], error: str) -> None:
         """Add one error row; key = (function, method, case)."""
@@ -182,8 +184,7 @@ def gen_naca4(w: Writer) -> None:
                 m = mpa(args)
                 o = fo.thickness(*m, te)
                 s = fo.thickness_s(*m, te) if x0 > 0 else None
-                w.value(("naca4_thickness", te, f"t{n}", 0), args, o,
-                        w.m.thickness(*args, te), x_thickness(*args, te), s, args[0])
+                w.value(("naca4_thickness", te, f"t{n}", 0), args, (o, w.m.thickness(*args, te), x_thickness(*args, te), s), bounds=(args[0], 16.0))
                 n += 1
         w.errors("naca4_thickness", [([0.0, 0.5], "t"), ([1.5, 0.5], "t"),
                                      ([math.nan, 0.5], "t"), ([0.12, -1e-9], "x"),
@@ -196,8 +197,7 @@ def gen_naca4(w: Writer) -> None:
             m = mpa(args)
             o = fo.camber(*m)
             s = fo.camber_s(*m) if 0 < x0 < 1 and x0 != p0 else None
-            w.values(("naca4_camber", "-", f"c{n}"), args, list(o), w.m.camber(*args),
-                     x_camber(*args), s, None, args[0])
+            w.values(("naca4_camber", "-", f"c{n}"), args, (list(o), w.m.camber(*args), x_camber(*args), s), which=None, bounds=(args[0], 16.0))
             n += 1
     w.errors("naca4_camber", [([-0.01, 0.4, 0.5], "m"), ([0.6, 0.4, 0.5], "m"),
                               ([0.02, 0.0, 0.5], "p"), ([0.02, 1.0, 0.5], "p"),
@@ -210,16 +210,20 @@ def gen_naca4(w: Writer) -> None:
             for x0 in [0.0, 1e-6, 0.01, 0.1, 0.2, 0.4, 0.6, 0.95, 1.0]:
                 args = [w.r(m0), w.r(p0), w.r(t0), w.r(x0)]
                 m = mpa(args)
-                o = fo.surface(*m, te)
-                s = fo.surface_s(*m, te) if 0 < x0 < 1 and x0 != p0 else None
+                o = fo.surface(m[:2], *m[2:], te)
+                s = fo.surface_s(m[:2], *m[2:], te) if 0 < x0 < 1 and x0 != p0 else None
                 yt = x_thickness(args[2], args[3], te)
                 yc, sl = x_camber(args[0], args[1], args[3])
-                w.values(("naca4_surface", te, f"s{n}"), args, o,
-                         w.m.surface(*args, te), x_surface(yt, yc, sl, args[3]), s, None, 1.0)
+                w.values(("naca4_surface", te, f"s{n}"), args, (o, w.m.surface(*args, te), x_surface(yt, yc, sl, args[3]), s), which=None, bounds=(1.0, 16.0))
                 n += 1
         w.errors("naca4_surface", [([0.02, 0.0, 0.12, 0.5], "p"), ([0.02, 0.4, 0.0, 0.5], "t"),
                                    ([0.02, 0.4, 0.12, -0.5], "x"),
                                    ([math.inf, 0.4, 0.12, 0.5], "m")], te)
+    gen_naca4_thickness_max(w)
+
+
+def gen_naca4_thickness_max(w: Writer) -> None:
+    """Rows of naca4_thickness_max, after the other NACA 4-digit rows."""
     n = 0
     for te in TES:
         for t0 in [0.12, 0.01, 0.3, 1.0, 1e-6]:
@@ -231,8 +235,7 @@ def gen_naca4(w: Writer) -> None:
             xo = optimize.brentq(lambda x, a=a: (a[0] / (2 * np.sqrt(x)) + a[1] + 2 * a[2] * x
                                                  + 3 * a[3] * x**2 + 4 * a[4] * x**3), 0.1, 0.5,
                                  xtol=1e-300, rtol=4 * np.finfo(float).eps)
-            w.values(("naca4_thickness_max", te, f"m{n}"), args, o,
-                     w.m.thickness_max(*args, te), [xo, x_thickness(args[0], xo, te)], s)
+            w.values(("naca4_thickness_max", te, f"m{n}"), args, (o, w.m.thickness_max(*args, te), [xo, x_thickness(args[0], xo, te)], s))
             n += 1
         w.errors("naca4_thickness_max", [([0.0], "t"), ([math.nan], "t")], te)
 
@@ -257,8 +260,7 @@ def gen_solve(w: Writer) -> None:
         o = fo.solve([mpa(r) for r in rows])
         s = fo.solve_s([mpa(r) for r in rows])
         x = np.linalg.solve(np.array([r[:n] for r in rows]), np.array([r[n] for r in rows]))
-        w.values(("solve_dense", "-", f"a{i}"), args, o,
-                 w.m.solve([[w.dtype(v) for v in r] for r in rows]), [float(v) for v in x], s)
+        w.values(("solve_dense", "-", f"a{i}"), args, (o, w.m.solve([[w.dtype(v) for v in r] for r in rows]), [float(v) for v in x], s))
     w.errors("solve_dense", [([1.0, 2.0, 1.0, 2.0, 4.0, 1.0], "Singular"),
                              ([0.0, 0.0, 1.0, 0.0, 0.0, 1.0], "Singular"),
                              ([1.0, math.nan, 1.0, 1.0, 2.0, 3.0], "a"),
@@ -294,8 +296,7 @@ def gen_thin(w: Writer) -> None:
             s = fo.thin(*m, fo.thin_integrals_s)
             which = [i for i in range(4) if not (a0 == 0 and m0 == 0)]
             kmin = 128.0 if w.dtype is np.float32 else 16.0
-            w.values(("thin_naca4", "-", f"t{n}"), args, o, w.m.thin(*args), x_thin(*args), s,
-                     which, kmin=kmin if 7 <= n <= 15 and p0 == 0.05 else 16.0)
+            w.values(("thin_naca4", "-", f"t{n}"), args, (o, w.m.thin(*args), x_thin(*args), s), which=which, bounds=(0.0, kmin if 7 <= n <= 15 and p0 == 0.05 else 16.0))
             n += 1
     w.errors("thin_naca4", [([0.02, 0.0, 0.1], "p"), ([-0.02, 0.4, 0.1], "m"),
                             ([0.02, 0.4, math.nan], "alpha")])
@@ -306,8 +307,7 @@ def gen_thin(w: Writer) -> None:
             m = mpa(args)
             o = 2 * fo.thin_integrals(*m, k) / mp.pi
             s = 2 * fo.thin_integrals_s(*m, k) / mp.pi if k <= 37 else None
-            w.value(("thin_naca4_fourier", f"n:{k}", f"f{n}", 0), args, o,
-                    w.m.fourier(*args, k), None, s)
+            w.value(("thin_naca4_fourier", f"n:{k}", f"f{n}", 0), args, (o, w.m.fourier(*args, k), None, s))
             n += 1
     w.errors("thin_naca4_fourier", [([0.02, 0.4], "n")], "n:0")
 
@@ -337,8 +337,7 @@ def gen_naca5(w: Writer) -> None:
         m = mpa(args)
         o = fo.naca5_constants(*m)
         s = fo.naca5_constants(*m, s=True)
-        w.values(("naca5_constants", "-", f"k{i}"), args, o, w.m.naca5_constants(*args),
-                 x_naca5(*args), s)
+        w.values(("naca5_constants", "-", f"k{i}"), args, (o, w.m.naca5_constants(*args), x_naca5(*args), s))
     w.errors("naca5_constants", [([0.0, 0.15], "design_cl"), ([0.3, 0.049], "p"),
                                  ([0.3, 0.41], "p"), ([math.nan, 0.15], "design_cl"),
                                  ([2.1, 0.15], "design_cl")])
@@ -350,8 +349,7 @@ def gen_naca5(w: Writer) -> None:
             o = fo.naca5_camber(*m)
             mm = o and fo.naca5_constants(m[0], m[1])[0]
             s = fo.naca5_camber(*m, s=True) if 0 < x0 < 1 and abs(m[2] - mm) > 1e-6 else None
-            w.values(("naca5_camber", "-", f"c{n}"), args, o, w.m.naca5_camber(*args), None, s,
-                     None, args[0] / 10)
+            w.values(("naca5_camber", "-", f"c{n}"), args, (o, w.m.naca5_camber(*args), None, s), which=None, bounds=(args[0] / 10, 16.0))
             n += 1
     w.errors("naca5_camber", [([0.3, 0.15, -0.1], "x"), ([-0.3, 0.15, 0.5], "design_cl")])
     n = 0
@@ -361,13 +359,12 @@ def gen_naca5(w: Writer) -> None:
                 args = [w.r(c0), w.r(p0), w.r(t0), w.r(x0)]
                 m = mpa(args)
                 yc_sl = fo.naca5_camber(m[0], m[1], m[3])
-                o = fo.surface(None, None, m[2], m[3], te, yc_sl)
+                o = fo.surface((None, None), m[2], m[3], te, yc_sl)
                 s = None
                 if 0 < x0 < 1:
-                    s = fo.surface_s(None, None, m[2], m[3], te,
+                    s = fo.surface_s((None, None), m[2], m[3], te,
                                      fo.naca5_camber(m[0], m[1], m[3], s=True))
-                w.values(("naca5_surface", te, f"s{n}"), args, o, w.m.naca5_surface(*args, te),
-                         None, s, None, 1.0)
+                w.values(("naca5_surface", te, f"s{n}"), args, (o, w.m.naca5_surface(*args, te), None, s), which=None, bounds=(1.0, 16.0))
                 n += 1
         w.errors("naca5_surface", [([0.3, 0.15, 0.0, 0.5], "t"), ([0.3, 0.5, 0.12, 0.5], "p")],
                  te)
@@ -399,9 +396,7 @@ def gen_joukowski(w: Writer) -> None:
         for th in [0.0, 0.5, 1.5, 3.0, math.pi, 4.0, -1.0]:
             args = [w.r(mux), w.r(muy), w.r(th)]
             m = mpa(args)
-            w.values(("joukowski_point", "-", f"p{n}"), args, fo.jk_point(*m),
-                     w.m.jk_point(*args), x_jk(args[0], args[1], 0.0, args[2])[0],
-                     fo.jk_point_s(*m), None, 1.0)
+            w.values(("joukowski_point", "-", f"p{n}"), args, (fo.jk_point(*m), w.m.jk_point(*args), x_jk(args[0], args[1], 0.0, args[2])[0], fo.jk_point_s(*m)), which=None, bounds=(1.0, 16.0))
             n += 1
     w.errors("joukowski_point", [([-0.1, 0.0, 1.0], "mux"), ([0.1, 0.6, 1.0], "muy"),
                                  ([0.1, 0.1, math.inf], "theta")])
@@ -413,8 +408,7 @@ def gen_joukowski(w: Writer) -> None:
             o = fo.jk_lift(*m)
             which = [1] if o[2] == 0 else [0, 1, 2]
             s = fo.jk_lift_s(*m) if mux in (0.1, 0.3) and al in (0.1, -0.05) else None
-            w.values(("joukowski_lift", "-", f"l{n}"), args, o, w.m.jk_lift(*args), None, s,
-                     which)
+            w.values(("joukowski_lift", "-", f"l{n}"), args, (o, w.m.jk_lift(*args), None, s), which=which)
             n += 1
     w.errors("joukowski_lift", [([0.1, -0.1, 0.1], "muy"), ([0.1, 0.1, math.nan], "alpha")])
     n = 0
@@ -425,8 +419,7 @@ def gen_joukowski(w: Writer) -> None:
                 th = dth - beta
                 args = [w.r(mux), w.r(muy), w.r(al), w.r(th)]
                 m = mpa(args)
-                w.value(("joukowski_cp", "-", f"c{n}", 0), args, fo.jk_cp(*m), w.m.jk_cp(*args),
-                        x_jk(*args)[1], fo.jk_cp_s(*m), 1.0)
+                w.value(("joukowski_cp", "-", f"c{n}", 0), args, (fo.jk_cp(*m), w.m.jk_cp(*args), x_jk(*args)[1], fo.jk_cp_s(*m)), bounds=(1.0, 16.0))
                 n += 1
     w.errors("joukowski_cp", [([0.1, 0.1, 0.1, math.nan], "theta"),
                               ([0.7, 0.1, 0.1, 1.0], "mux")])
@@ -480,7 +473,7 @@ def gen_hess_smith(w: Writer) -> None:
               ((0.06, 0.3, 0.06), "closed", 12, [0.1])]
     n = 0
     for (m0, p0, t0), te, npan, alphas in shapes:
-        nd = fo.nodes4(fo.mpf(m0), fo.mpf(p0), fo.mpf(t0), te, npan)
+        nd = fo.nodes4((fo.mpf(m0), fo.mpf(p0), fo.mpf(t0)), te, npan)
         flat = [w.r(float(v)) for pt in nd for v in pt]
         for al in alphas:
             args = [w.r(al), *flat]
@@ -490,8 +483,7 @@ def gen_hess_smith(w: Writer) -> None:
             s = fo.hess_smith(nodes, m[0], s=True)
             fl = [[flat[2 * i], flat[2 * i + 1]] for i in range(npan + 1)]
             which = [0, 1, 2, 3, 3 + npan // 4, 3 + npan // 2, 2 + npan]
-            w.values(("hess_smith", "-", f"h{n}"), args, o, w.m.hess_smith(fl, args[0]),
-                     x_hess_smith(fl, args[0]), s, which, 1.0)
+            w.values(("hess_smith", "-", f"h{n}"), args, (o, w.m.hess_smith(fl, args[0]), x_hess_smith(fl, args[0]), s), which=which, bounds=(1.0, 16.0))
             n += 1
     poly = [12, *[v for k in range(13) for v in (math.cos(-2 * math.pi * k / 12),
                                                   math.sin(-2 * math.pi * k / 12))]]
@@ -500,9 +492,7 @@ def gen_hess_smith(w: Writer) -> None:
         m = mpa(args)
         nodes = [[m[1 + 2 * i], m[2 + 2 * i]] for i in range(13)]
         fl = [[args[1 + 2 * i], args[2 + 2 * i]] for i in range(13)]
-        w.values(("hess_smith", "-", f"h{n}"), args, fo.hess_smith(nodes, m[0]),
-                 w.m.hess_smith(fl, args[0]), x_hess_smith(fl, args[0]),
-                 fo.hess_smith(nodes, m[0], s=True), [0, 1, 3, 6, 9], 1.0)
+        w.values(("hess_smith", "-", f"h{n}"), args, (fo.hess_smith(nodes, m[0]), w.m.hess_smith(fl, args[0]), x_hess_smith(fl, args[0]), fo.hess_smith(nodes, m[0], s=True)), which=[0, 1, 3, 6, 9], bounds=(1.0, 16.0))
         n += 1
     sq = [1.0, 0.0, 0.0, -0.1, -1.0, 0.0, 0.0, 0.1, 1.0, 0.0]
     w.errors("hess_smith", [([0.1, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0], "nodes"),
@@ -522,8 +512,8 @@ def gen_nodes(w: Writer) -> None:
     for n, ((m0, p0, t0), te, npan) in enumerate(shapes):
         args = [w.r(m0), w.r(p0), w.r(t0)]
         m = mpa(args)
-        o = [v for pt in fo.nodes4(*m, te, npan) for v in pt]
-        s = [v for pt in fo.nodes4(*m, te, npan, s=True) for v in pt]
+        o = [v for pt in fo.nodes4(m, te, npan) for v in pt]
+        s = [v for pt in fo.nodes4(m, te, npan, s=True) for v in pt]
         xs = []
         for i in range(npan + 1):
             half = npan // 2
@@ -535,8 +525,7 @@ def gen_nodes(w: Writer) -> None:
             xs += sf[2:] if i <= half else sf[:2]
         which = sorted({0, 1, 2, 3, npan - 1, npan, npan + 1, npan + 2, 2 * npan - 2,
                         2 * npan - 1, 2 * npan, 2 * npan + 1, npan // 2 + 1})
-        w.values(("naca4_nodes", f"{te}:{npan}", f"n{n}"), args, o, w.m.nodes4(*args, te, npan),
-                 xs, s, which, 1.0)
+        w.values(("naca4_nodes", f"{te}:{npan}", f"n{n}"), args, (o, w.m.nodes4(*args, te, npan), xs, s), which=which, bounds=(1.0, 16.0))
     w.errors("naca4_nodes", [([0.02, 0.4, 0.12], "out")], "open:7")
     w.errors("naca4_nodes", [([0.02, 0.4, 0.12], "out")], "open:2")
     w.errors("naca4_nodes", [([0.02, 0.4, -0.12], "t")], "closed:8")
@@ -545,9 +534,9 @@ def gen_nodes(w: Writer) -> None:
 # ---- lifting line and elliptic wing --------------------------------------------------------
 
 
-def x_lifting_line(ar: float, taper: float, a_r: float, wash: float, a0: float,
-                   n: int) -> list[float]:
+def x_lifting_line(wing: list[float], n: int) -> list[float]:
     """Route X: numpy float64 of the monoplane equation and numpy.linalg.solve."""
+    ar, taper, a_r, wash, a0 = wing
     th = np.pi * np.arange(1, n + 1) / (2 * n)
     k = 2 * np.arange(1, n + 1) - 1
     mu = a0 / 4 * 2 / (ar * (1 + taper)) * (1 - (1 - taper) * np.cos(th))
@@ -566,10 +555,9 @@ def gen_lifting_line(w: Writer) -> None:
     for i, (raw, nt) in enumerate(cases):
         args = [w.r(a) for a in raw]
         m = mpa(args)
-        o = fo.lifting_line(*m, nt)
-        s = fo.lifting_line(*m, nt, s=True)
-        w.values(("lifting_line", f"n:{nt}", f"w{i}"), args, o, w.m.lifting_line(*args, nt),
-                 x_lifting_line(*args, nt), s)
+        o = fo.lifting_line(m, nt)
+        s = fo.lifting_line(m, nt, s=True)
+        w.values(("lifting_line", f"n:{nt}", f"w{i}"), args, (o, w.m.lifting_line(args, nt), x_lifting_line(args, nt), s))
     w.errors("lifting_line", [([0.0, 1.0, 0.1, 0.0, 6.0], "aspect_ratio"),
                               ([6.0, -0.1, 0.1, 0.0, 6.0], "taper"),
                               ([6.0, 1.0, math.nan, 0.0, 6.0], "alpha_root"),
@@ -585,8 +573,7 @@ def gen_lifting_line(w: Writer) -> None:
         s = fo.elliptic_s(*m) if raw[0] < 1e3 else None
         ar, a0, al = args
         cl = a0 * al / (1 + a0 / (math.pi * ar))
-        w.values(("elliptic_wing", "-", f"e{i}"), args, o, w.m.elliptic(*args),
-                 [cl, cl * cl / (math.pi * ar)], s, [0] if raw[2] == 0 else [0, 1])
+        w.values(("elliptic_wing", "-", f"e{i}"), args, (o, w.m.elliptic(*args), [cl, cl * cl / (math.pi * ar)], s), which=[0] if raw[2] == 0 else [0, 1])
     w.errors("elliptic_wing", [([0.0, 6.0, 0.1], "aspect_ratio"), ([6.0, -1.0, 0.1], "a0"),
                                ([6.0, 6.0, math.nan], "alpha")])
 
@@ -628,9 +615,9 @@ def gen_vlm(w: Writer) -> None:
     for i, (raw, ns) in enumerate(cases):
         args = [w.r(a) for a in raw]
         m = mpa(args)
-        o = fo.vlm(*m, ns)
-        s = fo.vlm(*m, ns, s=True)
-        w.values(("vlm", f"n:{ns}", f"v{i}"), args, o, w.m.vlm(*args, ns), x_vlm(*args, ns), s)
+        o = fo.vlm(m[:3], m[3], ns)
+        s = fo.vlm(m[:3], m[3], ns, s=True)
+        w.values(("vlm", f"n:{ns}", f"v{i}"), args, (o, w.m.vlm(*args, ns), x_vlm(*args, ns), s))
     w.errors("vlm", [([0.0, 1.0, 0.0, 0.1], "aspect_ratio"), ([6.0, -1.0, 0.0, 0.1], "taper"),
                      ([6.0, 1.0, 1.5, 0.1], "sweep"), ([6.0, 1.0, 0.0, math.inf], "alpha")],
              "n:10")
