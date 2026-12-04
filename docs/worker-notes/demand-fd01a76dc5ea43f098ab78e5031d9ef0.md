@@ -6,3 +6,4 @@ Added metadata, CI, runner setup, and isolated standard-library release checks; 
 The packet omitted the Rust action hash; used a known full stable action pin with the explicit requested toolchain.
 All 31 initial focused tests passed in under one second; full gate started and passed metadata, fixtures, and spec checks.
 Added edge cases for nested author ORCID, empty owner fields, invalid metadata, and CI/setup wiring before final gate verification.
+First full gate exited zero with GATE GREEN. Review found the optional C API manifest absent; setup now fetches it only when present, with stubbed execution tests for both cases.
