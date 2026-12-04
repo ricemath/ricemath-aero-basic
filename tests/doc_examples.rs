@@ -43,10 +43,9 @@ fn readme_rust_blocks_match_tests() {
         .collect::<String>();
     let mut count = 0;
     for block in readme.split("```rust\n").skip(1) {
-        let Some((body, _)) = block.split_once("```") else {
-            assert!(false, "Rust block must close");
-            continue;
-        };
+        let closed = block.split_once("```");
+        assert!(closed.is_some(), "Rust block must close");
+        let (body, _) = closed.unwrap_or_default();
         assert!(tests.contains(&body.split_whitespace().collect::<String>()));
         count += 1;
     }
