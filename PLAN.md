@@ -1,8 +1,9 @@
 # PLAN: ricemath-aero-basic
 
-Status 2026-12-01: repository seeded (shared API, private bisection, dense solve, NACA 4-digit geometry
-complete, the oracle and fixtures of every planned item, stubs and specs, gate with lint standard v1).
-The rows below are drafted for the SkyBuild project of this repository; a row key is written here by its
+Status 2026-12-04: all rows of release 0.1 are done; the owner publishes (steps in
+`docs/release-checklist-0.1.md`). Seed status of 2026-12-01: repository seeded (shared API, private
+bisection, dense solve, NACA 4-digit geometry complete, the oracle and fixtures of every planned item,
+stubs and specs, gate with lint standard v1). The rows below are drafted for the SkyBuild project of this repository; a row key is written here by its
 tail (the service adds the project prefix `AERO-`). Nothing is published. Plan source: the owner's
 `ricemathplan` directory (domains/fluid-fluids-aero.md row FLUID-7, size L, "Education + early design").
 
