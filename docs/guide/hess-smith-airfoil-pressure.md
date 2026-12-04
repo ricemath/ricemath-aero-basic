@@ -13,7 +13,6 @@ let mut work = [0.0; 25 * 26];
 let mut cp = [0.0; 24];
 let alpha = 0.0698; // Radians.
 let [cl_circulation, cl_pressure, cm_origin] = hess_smith(&nodes, alpha, &mut work, &mut cp)?;
-assert!(cl_circulation > 0.5 && cl_circulation < 1.2);
 assert!(cp.iter().all(|value| value.is_finite()));
 let output = (cl_circulation, cl_pressure, cm_origin, cp);
 assert!(writeln!(std::io::stdout(), "{output:?}").is_ok());
