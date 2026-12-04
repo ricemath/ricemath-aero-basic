@@ -1,4 +1,4 @@
-//! Executable README examples and checks that documentation covers the crate root.
+//! Executable README and guide examples, checked against their published Rust blocks.
 
 mod common;
 
@@ -84,4 +84,30 @@ fn surface<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
 fn readme_surface_fixture_routes() {
     common::replay::<f64, _>("naca4_surface", surface);
     common::replay::<f32, _>("naca4_surface", surface);
+}
+
+/// Given the five task guides, when Rust blocks are read, then each body runs below.
+#[test]
+fn guide_rust_blocks_match_tests() {
+    let guides = [
+        include_str!("../docs/guide/naca-airfoil-coordinates.md"),
+        include_str!("../docs/guide/thin-airfoil-lift-and-moment.md"),
+        include_str!("../docs/guide/joukowski-airfoil-lift-and-pressure.md"),
+        include_str!("../docs/guide/hess-smith-airfoil-pressure.md"),
+        include_str!("../docs/guide/wing-lift-and-induced-drag.md"),
+    ];
+    let tests = include_str!("doc_examples.rs")
+        .split_whitespace()
+        .collect::<String>();
+    for guide in guides {
+        let mut count = 0;
+        for block in guide.split("```rust\n").skip(1) {
+            let closed = block.split_once("```");
+            assert!(closed.is_some(), "Rust block must close");
+            let (body, _) = closed.unwrap_or_default();
+            assert!(tests.contains(&body.split_whitespace().collect::<String>()));
+            count += 1;
+        }
+        assert_eq!(count, 1, "each guide has one executable example");
+    }
 }
