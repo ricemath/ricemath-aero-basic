@@ -2,13 +2,13 @@
 mod common;
 
 use common::{Case, Report};
-use ricemath_aero_basic::{
-    Error, Float, TrailingEdge, naca4_thickness, naca4_camber, naca4_surface,
-    naca4_thickness_max, solve_dense, thin_naca4, thin_naca4_fourier, naca5_constants,
-    naca5_camber, naca5_surface, joukowski_point, joukowski_lift, joukowski_cp,
-    hess_smith, naca4_nodes, lifting_line, elliptic_wing, vlm,
-};
 use core::fmt::Write;
+use ricemath_aero_basic::{
+    Error, Float, TrailingEdge, elliptic_wing, hess_smith, joukowski_cp, joukowski_lift,
+    joukowski_point, lifting_line, naca4_camber, naca4_nodes, naca4_surface, naca4_thickness,
+    naca4_thickness_max, naca5_camber, naca5_constants, naca5_surface, solve_dense, thin_naca4,
+    thin_naca4_fourier, vlm,
+};
 use std::{fs, path::Path};
 
 /// The trailing edge of a fixture row.
@@ -166,7 +166,9 @@ fn reports<T: Float>() -> Vec<Report> {
         replay_elliptic_wing,
         replay_vlm,
     ];
-    common::PLAN.into_iter().zip(functions)
+    common::PLAN
+        .into_iter()
+        .zip(functions)
         .map(|(name, run)| common::replay(name, run))
         .collect()
 }
@@ -179,9 +181,11 @@ fn validation_report_matches_committed_output() -> Result<(), Box<dyn core::erro
     let mut report = String::new();
     for ((function, a), b) in common::PLAN.into_iter().zip(f64_reports).zip(f32_reports) {
         for (kind, r) in [("f64", a), ("f32", b)] {
-            writeln!(report,
+            writeln!(
+                report,
                 "{{\"function\":\"{function}\",\"type\":\"{kind}\",\"rows\":{},\"error_rows\":{},\"x_rows\":{},\"worst\":{:.3e}}}",
-                r.rows, r.error_rows, r.x_rows, r.worst)?;
+                r.rows, r.error_rows, r.x_rows, r.worst
+            )?;
         }
     }
     assert_eq!(report.lines().count(), common::PLAN.len() * 2);
@@ -189,6 +193,10 @@ fn validation_report_matches_committed_output() -> Result<(), Box<dyn core::erro
     if std::env::var("AERO_WRITE_REPORT").as_deref() == Ok("1") {
         fs::write(&path, &report)?;
     }
-    assert_eq!(report, fs::read_to_string(path)?, "validation report changed");
+    assert_eq!(
+        report,
+        fs::read_to_string(path)?,
+        "validation report changed"
+    );
     Ok(())
 }

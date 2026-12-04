@@ -2,3 +2,5 @@ Will add the crate-root exports and a deterministic validation report test withi
 Will reuse the existing replay closures and generate the committed report from fixture replay results.
 Will verify the report comparison, deliberately test a changed number, restore it, and run the project gate.
 No plan, fixture, shared helper, or lint-rule changes are planned; launcher handles commits.
+The new test failed before implementation on missing root imports; added all 13 exports and generated the report from all 18 function replays for both types. Next verify deliberate report mismatch and the gate.
+Commit-message evidence: deliberately changed the first report rows count from 114 to 115; validation_report_matches_committed_output failed with exit 101 and "validation report changed". Restored the generated report byte for byte. Focused replay passed in under one second.
