@@ -239,3 +239,58 @@ for (const field of ['doi', 'publication_date', 'orcid', 'title', 'license']) {
     assert.equal(result.status, 1, `${result.stdout ?? ''}${result.stderr ?? ''}`);
   });
 }
+
+test('release check: explicit empty citation owner fields pass', () => {
+  const citation = readFileSync(join(root, 'CITATION.cff'), 'utf8');
+  const zenodo = readFileSync(join(root, '.zenodo.json'), 'utf8');
+  const result = runRelease(`${citation}\norcid: ""\ndoi: ""\ndate-released: ""\n`, zenodo);
+  assert.equal(result.status, 0, `${result.stdout ?? ''}${result.stderr ?? ''}`);
+});
+
+test('release check: nested author ORCID fails', () => {
+  const citation = readFileSync(join(root, 'CITATION.cff'), 'utf8');
+  const zenodo = readFileSync(join(root, '.zenodo.json'), 'utf8');
+  const result = runRelease(citation.replace('authors:', 'authors:\n  - orcid: "filled"'), zenodo);
+  assert.equal(result.status, 1, `${result.stdout ?? ''}${result.stderr ?? ''}`);
+});
+
+for (const [field, value] of [['cff-version', '1.1.0'], ['title', '""'], ['license', '"MIT"']]) {
+  test(`release check: incorrect citation ${field} fails`, () => {
+    const citation = readFileSync(join(root, 'CITATION.cff'), 'utf8');
+    const zenodo = readFileSync(join(root, '.zenodo.json'), 'utf8');
+    const changed = citation.replace(new RegExp(`^${field}:.*$`, 'm'), `${field}: ${value}`);
+    assert.equal(runRelease(changed, zenodo).status, 1);
+  });
+}
+
+test('release check: malformed Zenodo JSON fails', () => {
+  const citation = readFileSync(join(root, 'CITATION.cff'), 'utf8');
+  assert.equal(runRelease(citation, '{').status, 1);
+});
+
+test('CI runs setup, prerequisite tests, and the offline gate in order', () => {
+  const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
+  for (const line of [
+    'name: gate', 'on: [push, pull_request]', '  contents: read', '  gate:',
+    '    runs-on: ubuntu-24.04', '          toolchain: 1.100.1',
+    '          components: clippy, rustfmt', '          node-version: 22',
+  ]) assert.ok(workflow.split('\n').includes(line), line);
+  const runs = workflow.split('\n').filter((line) => line.trim().startsWith('- run:'));
+  assert.deepEqual(runs.map((line) => line.trim()), [
+    '- run: bash .github/workflows/gate-setup.sh',
+    '- run: node --test .github/workflows/gate-prerequisites.mjs',
+    '- run: nice -n 10 tools/gate.sh',
+  ]);
+});
+
+test('CI setup installs the gate prerequisites and fetches both locked manifests', () => {
+  const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
+  for (const line of [
+    'set -euo pipefail',
+    'sudo apt-get install -y build-essential clang-tidy cppcheck',
+    'rustup target add thumbv7em-none-eabihf',
+    'sudo npm install --global typescript@5.9.3',
+    'python3 -m pip install --user --break-system-packages ruff==0.17.6',
+    'cargo fetch --locked', 'cargo fetch --locked --manifest-path capi/Cargo.toml',
+  ]) assert.ok(setup.split('\n').includes(line), line);
+});

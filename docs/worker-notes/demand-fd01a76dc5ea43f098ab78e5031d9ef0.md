@@ -4,3 +4,5 @@ Will keep citation owner fields blank and verify focused tests plus tools/gate.s
 Existing 22 prerequisite tests passed; nine new release tests failed before implementation because Zenodo metadata was absent.
 Added metadata, CI, runner setup, and isolated standard-library release checks; citation text stays unchanged.
 The packet omitted the Rust action hash; used a known full stable action pin with the explicit requested toolchain.
+All 31 initial focused tests passed in under one second; full gate started and passed metadata, fixtures, and spec checks.
+Added edge cases for nested author ORCID, empty owner fields, invalid metadata, and CI/setup wiring before final gate verification.
