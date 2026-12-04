@@ -265,10 +265,9 @@ class Mirror:
 
     # ---- Hess-Smith ------------------------------------------------------------------------
 
-    def hess_smith(self, nodes: list[list[float]], alpha: float) -> list[np.floating]:
-        """Return [cl_circulation, cl_pressure, cm_origin, cp...] by the method of src/panel.rs."""
+    def hess_smith_panels(self, nd: list[tuple]) -> list[tuple]:
+        """Return panel lengths, tangents, normals and midpoints in node order."""
         f = self.f
-        nd = [(f(x), f(y)) for x, y in nodes]
         pan = []
         for (x1, y1), (x2, y2) in itertools.pairwise(nd):
             dx, dy = x2 - x1, y2 - y1
@@ -276,6 +275,13 @@ class Mirror:
             tx, ty = dx / ln, dy / ln
             pan.append(((x1, y1), (x2, y2), ln, (tx, ty), (-ty, tx),
                         ((x1 + x2) * f(0.5), (y1 + y2) * f(0.5))))
+        return pan
+
+    def hess_smith(self, nodes: list[list[float]], alpha: float) -> list[np.floating]:
+        """Return [cl_circulation, cl_pressure, cm_origin, cp...] by the method of src/panel.rs."""
+        f = self.f
+        nd = [(f(x), f(y)) for x, y in nodes]
+        pan = self.hess_smith_panels(nd)
         n = len(pan)
         tw = self.pi + self.pi
         al = f(alpha)
@@ -354,10 +360,10 @@ class Mirror:
 
     # ---- lifting line ----------------------------------------------------------------------
 
-    def lifting_line(self, ar: float, taper: float, a_root: float, wash: float, a0: float,
-                     n: int) -> list[np.floating]:
+    def lifting_line(self, wing: list[float], n: int) -> list[np.floating]:
         """Return [cl, cdi, e] by the method of src/lifting_line.rs."""
         f = self.f
+        ar, taper, a_root, wash, a0 = wing
         ar, taper, a_root, wash, a0 = f(ar), f(taper), f(a_root), f(wash), f(a0)
         one = f(1)
         cr_b = f(2) / (ar * (one + taper))
