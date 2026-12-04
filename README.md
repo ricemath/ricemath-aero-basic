@@ -10,7 +10,7 @@ publishes; the steps are in `docs/release-checklist-0.1.md`. Nothing is on crate
 
 ## What you can compute
 
-These guide paths are reserved for the next documentation rows; the pages are not present yet.
+The [guide index](docs/guide/index.md) maps common questions to functions and task pages.
 
 - [Compute NACA 4-digit and 5-digit airfoil coordinates](docs/guide/naca-airfoil-coordinates.md): thickness, camber, surface points and cosine-spaced nodes.
 - [Compute lift and moment with thin-airfoil theory](docs/guide/thin-airfoil-lift-and-moment.md): zero-lift angle, lift, pitching moment and Fourier coefficients.
