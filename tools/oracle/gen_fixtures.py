@@ -80,7 +80,8 @@ class Writer:
               bounds: tuple[float, float] = (0.0, 16.0)) -> None:
         """Add one value row (or a NotFinite row when o overflows the type).
 
-        key = (function, method, case, index). The scale is max(|o|, floor) (1 for o = 0 and
+        key = (function, method, case, index); routes = (O, mirror, X, S);
+        bounds = (floor, minimum k). The scale is max(|o|, floor) (1 for o = 0 and
         no floor; an oracle value below 1e-45 in magnitude is a value 0 of the exact formula).
         A floor is the natural size of a result that can be near 0 by cancellation (a
         coordinate in chord units, a pressure coefficient). Route X is kept when
@@ -338,7 +339,11 @@ def gen_thin(w: Writer) -> None:
             m = mpa(args)
             o = 2 * fo.thin_integrals(*m, k) / mp.pi
             s = 2 * fo.thin_integrals_s(*m, k) / mp.pi if k <= 37 else None
-            w.value(("thin_naca4_fourier", f"n:{k}", f"f{n}", 0), args, (o, w.m.fourier(*args, k), None, s))
+            w.value(
+                ("thin_naca4_fourier", f"n:{k}", f"f{n}", 0),
+                args,
+                (o, w.m.fourier(*args, k), None, s),
+            )
             n += 1
     w.errors("thin_naca4_fourier", [([0.02, 0.4], "n")], "n:0")
 
@@ -369,7 +374,9 @@ def gen_naca5(w: Writer) -> None:
         o = fo.naca5_constants(*m)
         s = fo.naca5_constants(*m, s=True)
         w.values(
-            ("naca5_constants", "-", f"k{i}"), args, (o, w.m.naca5_constants(*args), x_naca5(*args), s)
+            ("naca5_constants", "-", f"k{i}"),
+            args,
+            (o, w.m.naca5_constants(*args), x_naca5(*args), s),
         )
     w.errors("naca5_constants", [([0.0, 0.15], "design_cl"), ([0.3, 0.049], "p"),
                                  ([0.3, 0.41], "p"), ([math.nan, 0.15], "design_cl"),
@@ -464,7 +471,12 @@ def gen_joukowski(w: Writer) -> None:
             o = fo.jk_lift(*m)
             which = [1] if o[2] == 0 else [0, 1, 2]
             s = fo.jk_lift_s(*m) if mux in (0.1, 0.3) and al in (0.1, -0.05) else None
-            w.values(("joukowski_lift", "-", f"l{n}"), args, (o, w.m.jk_lift(*args), None, s), which=which)
+            w.values(
+                ("joukowski_lift", "-", f"l{n}"),
+                args,
+                (o, w.m.jk_lift(*args), None, s),
+                which=which,
+            )
             n += 1
     w.errors("joukowski_lift", [([0.1, -0.1, 0.1], "muy"), ([0.1, 0.1, math.nan], "alpha")])
     n = 0
