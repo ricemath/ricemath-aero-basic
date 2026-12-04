@@ -71,6 +71,46 @@ node --test .github/workflows/gate-prerequisites.mjs
 step "workflow actions are pinned by full commit hash"
 check_workflow_pins .github/workflows
 
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I - <<'PY'
+import json
+import re
+from pathlib import Path
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit(f"gate: ERROR: release files: {message}")
+
+
+citation = Path("CITATION.cff").read_text(encoding="utf-8")
+fields = dict(re.findall(r"^([a-z-]+):[ \t]*(.*)$", citation, re.MULTILINE))
+require(fields.get("cff-version") == "1.2.0", "CFF version must be 1.2.0")
+require(fields.get("license") == '"MIT OR Apache-2.0"', "CFF license differs")
+title = fields.get("title", "").strip()
+if title.startswith('"'):
+    title = json.loads(title)
+elif title.startswith("'") and title.endswith("'"):
+    title = title[1:-1].replace("''", "'")
+require(isinstance(title, str) and bool(title.strip()), "CFF title is required")
+for field, value in re.findall(
+    r"^[ \t]*(?:-[ \t]*)?(orcid|doi|date-released):[ \t]*(.*)$",
+    citation,
+    re.MULTILINE,
+):
+    require(value.strip() == '""', f"CFF {field} must be absent or an empty string")
+zenodo = json.loads(Path(".zenodo.json").read_text(encoding="utf-8"))
+require(zenodo.get("title") == title, "titles differ")
+require(zenodo.get("license") == "MIT OR Apache-2.0", "Zenodo license differs")
+for field in ("doi", "publication_date"):
+    require(zenodo.get(field) == "", f"Zenodo {field} must be an empty string")
+creators = zenodo.get("creators")
+require(isinstance(creators, list) and bool(creators), "Zenodo creators are required")
+for creator in creators:
+    require(isinstance(creator, dict) and creator.get("orcid") == "",
+            "each creator ORCID must be an empty string")
+PY
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 

@@ -1,3 +1,6 @@
 Will restore release metadata and CI workflow within the authorized paths.
 Will add failing release checks first, then implement the gate step and runner setup.
 Will keep citation owner fields blank and verify focused tests plus tools/gate.sh.
+Existing 22 prerequisite tests passed; nine new release tests failed before implementation because Zenodo metadata was absent.
+Added metadata, CI, runner setup, and isolated standard-library release checks; citation text stays unchanged.
+The packet omitted the Rust action hash; used a known full stable action pin with the explicit requested toolchain.
