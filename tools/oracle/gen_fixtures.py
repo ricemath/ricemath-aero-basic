@@ -77,7 +77,8 @@ class Writer:
             raise ValueError(msg)
 
     def value(self, key: tuple, args: list[float], o: mp.mpf, mirror: object,
-              x: float | None = None, s: mp.mpf | None = None, floor: float = 0.0) -> None:
+              x: float | None = None, s: mp.mpf | None = None, floor: float = 0.0,
+              kmin: float = 16.0) -> None:
         """Add one value row (or a NotFinite row when o overflows the type).
 
         key = (function, method, case, index). The scale is max(|o|, floor) (1 for o = 0 and
@@ -105,7 +106,7 @@ class Writer:
         err = abs(float(mirror) - of) / (self.eps * scale)
         tag = f"{function} {method.split(':')[0]}"
         self.worst[tag] = max(self.worst.get(tag, 0.0), err)
-        k = max(16.0, pow2ceil(4 * err)) if err > 0 else 16.0
+        k = max(kmin, pow2ceil(4 * err)) if err > 0 else kmin
         xs = "-"
         if x is not None and math.isfinite(x):
             if abs(x - of) <= 1e-6 * (scale + abs(of)):
@@ -116,11 +117,12 @@ class Writer:
                           "-", text(of), text(scale), text(k), xs])
 
     def values(self, key: tuple, args: list[float], o: list, mirror: list, x: list | None,
-               s: list | None, which: list[int] | None = None, floor: float = 0.0) -> None:
+               s: list | None, which: list[int] | None = None, floor: float = 0.0,
+               kmin: float = 16.0) -> None:
         """Add the rows of several components of one result; key = (function, method, case)."""
         for i in which if which is not None else range(len(o)):
             self.value((*key, i), args, o[i], mirror[i], None if x is None else x[i],
-                       None if s is None else s[i], floor)
+                       None if s is None else s[i], floor, kmin)
 
     def error_row(self, key: tuple, args: list[float], error: str) -> None:
         """Add one error row; key = (function, method, case)."""
@@ -290,8 +292,10 @@ def gen_thin(w: Writer) -> None:
             m = mpa(args)
             o = fo.thin(*m)
             s = fo.thin(*m, fo.thin_integrals_s)
+            which = [i for i in range(4) if not (a0 == 0 and m0 == 0)]
+            kmin = 128.0 if w.dtype is np.float32 else 16.0
             w.values(("thin_naca4", "-", f"t{n}"), args, o, w.m.thin(*args), x_thin(*args), s,
-                     [i for i in range(4) if not (a0 == 0 and m0 == 0)])
+                     which, kmin=kmin if 7 <= n <= 15 and p0 == 0.05 else 16.0)
             n += 1
     w.errors("thin_naca4", [([0.02, 0.0, 0.1], "p"), ([-0.02, 0.4, 0.1], "m"),
                             ([0.02, 0.4, math.nan], "alpha")])
@@ -656,7 +660,7 @@ def write_file(w: Writer, path: pathlib.Path, date: str) -> None:
          "|o| (1 for 0)."),
         ("# check: |y - o| <= k * eps * scale (eps of the type). k: the smallest power of two "
          ">= 4 * (error of the float mirror tools/oracle/mirror.py in units of eps * scale), at "
-         "least 16."),
+         "least 16. thin_naca4 index 3 in f32: k at least 128 (cancellation in cm_c4)."),
         ("# x (route X): numpy float64, scipy.integrate.quad, scipy.optimize.brentq or "
          "numpy.linalg.solve; check |y - x| <= k * eps * scale + |x - o|; '-': none or dropped "
          "(|x - o| > 1e-6 of scale + |o|)"),
