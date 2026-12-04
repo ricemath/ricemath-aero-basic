@@ -79,9 +79,9 @@ use crate::float::Float;
 ///
 /// # See also
 ///
-/// - [`elliptic_wing`](crate::elliptic_wing) — closed form with unit efficiency.
-/// - [`vlm`](crate::vlm) — flat swept wing.
-/// - [`solve_dense`](crate::solve_dense) — underlying linear solve.
+/// - [`crate::elliptic_wing`] — closed form with unit efficiency.
+/// - [`crate::vlm()`] — flat swept wing.
+/// - [`crate::solve_dense`] — underlying linear solve.
 pub fn lifting_line<T: Float>(
     aspect_ratio: T,
     taper: T,
@@ -175,8 +175,8 @@ fn fill_matrix<T: Float>(inputs: [T; 5], n: usize, matrix: &mut [T]) -> Result<(
 ///
 /// # See also
 ///
-/// - [`lifting_line`](crate::lifting_line) — trapezoidal wing with twist and computed efficiency.
-/// - [`vlm`](crate::vlm) — flat swept wing.
+/// - [`crate::lifting_line()`] — trapezoidal wing with twist and computed efficiency.
+/// - [`crate::vlm()`] — flat swept wing.
 pub fn elliptic_wing<T: Float>(aspect_ratio: T, a0: T, alpha: T) -> Result<[T; 2], Error> {
     check_positive("aspect_ratio", aspect_ratio)?;
     check_positive("a0", a0)?;

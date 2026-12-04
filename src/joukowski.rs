@@ -106,9 +106,9 @@ fn dx<T: Float>(mux: T, muy: T, r: T, theta: T) -> T {
 ///
 /// # See also
 ///
-/// - [`joukowski_lift`](crate::joukowski_lift) — chord and integrated lift.
-/// - [`joukowski_cp`](crate::joukowski_cp) — pressure at the same circle angle.
-/// - [`naca4_surface`](crate::naca4_surface) — NACA geometry in chord units.
+/// - [`crate::joukowski_lift`] — chord and integrated lift.
+/// - [`crate::joukowski_cp`] — pressure at the same circle angle.
+/// - [`crate::naca4_surface`] — NACA geometry in chord units.
 pub fn joukowski_point<T: Float>(mux: T, muy: T, theta: T) -> Result<[T; 2], Error> {
     check_offsets(mux, muy)?;
     check_finite("theta", theta)?;
@@ -143,9 +143,9 @@ pub fn joukowski_point<T: Float>(mux: T, muy: T, theta: T) -> Result<[T; 2], Err
 ///
 /// # See also
 ///
-/// - [`joukowski_point`](crate::joukowski_point) — surface geometry.
-/// - [`joukowski_cp`](crate::joukowski_cp) — local pressure.
-/// - [`hess_smith`](crate::hess_smith) — numerical lift for caller nodes.
+/// - [`crate::joukowski_point`] — surface geometry.
+/// - [`crate::joukowski_cp`] — local pressure.
+/// - [`crate::hess_smith`] — numerical lift for caller nodes.
 pub fn joukowski_lift<T: Float>(mux: T, muy: T, alpha: T) -> Result<[T; 3], Error> {
     check_offsets(mux, muy)?;
     check_finite("alpha", alpha)?;
@@ -193,9 +193,9 @@ pub fn joukowski_lift<T: Float>(mux: T, muy: T, alpha: T) -> Result<[T; 3], Erro
 ///
 /// # See also
 ///
-/// - [`joukowski_point`](crate::joukowski_point) — coordinates at the same circle angle.
-/// - [`joukowski_lift`](crate::joukowski_lift) — integrated lift.
-/// - [`hess_smith`](crate::hess_smith) — panel pressures for arbitrary sections.
+/// - [`crate::joukowski_point`] — coordinates at the same circle angle.
+/// - [`crate::joukowski_lift`] — integrated lift.
+/// - [`crate::hess_smith`] — panel pressures for arbitrary sections.
 pub fn joukowski_cp<T: Float>(mux: T, muy: T, alpha: T, theta: T) -> Result<T, Error> {
     check_offsets(mux, muy)?;
     check_finite("alpha", alpha)?;

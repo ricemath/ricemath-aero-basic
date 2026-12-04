@@ -150,9 +150,9 @@ fn mean_line<T: Float>(m: T, k1: T, x: T) -> [T; 2] {
 ///
 /// # See also
 ///
-/// - [`naca5_camber`](crate::naca5_camber) — mean-line height and slope.
-/// - [`naca5_surface`](crate::naca5_surface) — mean line with thickness.
-/// - [`naca4_camber`](crate::naca4_camber) — 4-digit family parameterized by camber height.
+/// - [`crate::naca5_camber`] — mean-line height and slope.
+/// - [`crate::naca5_surface`] — mean line with thickness.
+/// - [`crate::naca4_camber`] — 4-digit family parameterized by camber height.
 pub fn naca5_constants<T: Float>(design_cl: T, p: T) -> Result<[T; 2], Error> {
     check_design_cl(design_cl)?;
     check_p(p)?;
@@ -187,9 +187,9 @@ pub fn naca5_constants<T: Float>(design_cl: T, p: T) -> Result<[T; 2], Error> {
 ///
 /// # See also
 ///
-/// - [`naca5_constants`](crate::naca5_constants) — computed branch point and scale.
-/// - [`naca5_surface`](crate::naca5_surface) — upper and lower points.
-/// - [`naca4_camber`](crate::naca4_camber) — 4-digit mean line.
+/// - [`crate::naca5_constants`] — computed branch point and scale.
+/// - [`crate::naca5_surface`] — upper and lower points.
+/// - [`crate::naca4_camber`] — 4-digit mean line.
 pub fn naca5_camber<T: Float>(design_cl: T, p: T, x: T) -> Result<[T; 2], Error> {
     check_design_cl(design_cl)?;
     check_p(p)?;
@@ -229,9 +229,9 @@ pub fn naca5_camber<T: Float>(design_cl: T, p: T, x: T) -> Result<[T; 2], Error>
 ///
 /// # See also
 ///
-/// - [`naca5_camber`](crate::naca5_camber) — mean line without thickness.
-/// - [`naca5_constants`](crate::naca5_constants) — computed mean-line parameters.
-/// - [`naca4_surface`](crate::naca4_surface) — 4-digit camber with the same thickness law.
+/// - [`crate::naca5_camber`] — mean line without thickness.
+/// - [`crate::naca5_constants`] — computed mean-line parameters.
+/// - [`crate::naca4_surface`] — 4-digit camber with the same thickness law.
 pub fn naca5_surface<T: Float>(
     design_cl: T,
     p: T,

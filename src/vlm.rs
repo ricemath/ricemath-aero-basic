@@ -197,9 +197,9 @@ fn check<T: Float>(
 ///
 /// # See also
 ///
-/// - [`lifting_line`](crate::lifting_line) — unswept wing with twist.
-/// - [`elliptic_wing`](crate::elliptic_wing) — closed form for elliptic loading.
-/// - [`solve_dense`](crate::solve_dense) — underlying linear solve.
+/// - [`crate::lifting_line()`] — unswept wing with twist.
+/// - [`crate::elliptic_wing`] — closed form for elliptic loading.
+/// - [`crate::solve_dense`] — underlying linear solve.
 pub fn vlm<T: Float>(
     aspect_ratio: T,
     taper: T,

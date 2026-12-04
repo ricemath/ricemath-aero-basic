@@ -249,9 +249,9 @@ fn coefficients<T: Float>(nodes: &[[T; 2]], u: [T; 2], g: T, cp: &[T]) -> Result
 ///
 /// # See also
 ///
-/// - [`naca4_nodes`](crate::naca4_nodes) — generates nodes in the required order.
-/// - [`joukowski_lift`](crate::joukowski_lift) — exact section lift.
-/// - [`joukowski_cp`](crate::joukowski_cp) — exact surface pressure.
+/// - [`crate::naca4_nodes`] — generates nodes in the required order.
+/// - [`crate::joukowski_lift`] — exact section lift.
+/// - [`crate::joukowski_cp`] — exact surface pressure.
 pub fn hess_smith<T: Float>(
     nodes: &[[T; 2]],
     alpha: T,
