@@ -2,17 +2,15 @@
 
 Compute airfoil coordinates, lift, pressure and induced drag in Rust for engineers and scientists using NACA geometry, thin-airfoil theory, Joukowski flow, Hess-Smith panels, Prandtl lifting-line theory and a horseshoe vortex lattice.
 
-<<<<<<< HEAD
-## What you can compute
-
-These guide paths are reserved for the next documentation rows; the pages are not present yet.
-=======
 ## Status: release 0.1 is ready for the owner
 
 All items of release 0.1 are written and checked (`PLAN.md`, `docs/validation-report.json`). The owner
 publishes; the steps are in `docs/release-checklist-0.1.md`. Nothing is on crates.io yet; the crate has
 `publish = false` until then.
->>>>>>> origin/dev-001
+
+## What you can compute
+
+These guide paths are reserved for the next documentation rows; the pages are not present yet.
 
 - [Compute NACA 4-digit and 5-digit airfoil coordinates](docs/guide/naca-airfoil-coordinates.md): thickness, camber, surface points and cosine-spaced nodes.
 - [Compute lift and moment with thin-airfoil theory](docs/guide/thin-airfoil-lift-and-moment.md): zero-lift angle, lift, pitching moment and Fourier coefficients.
@@ -48,45 +46,13 @@ assert!(xu < xl && yu > yl);
 Ok::<(), Error>(())
 ```
 
-<<<<<<< HEAD
 The same body runs in [tests/doc_examples.rs](tests/doc_examples.rs).
-=======
-Each row: the item, what it gives, the stated range (short form; full text in `spec/`), and the largest
-route O error of the fixture replay (`worst` in `docs/validation-report.json`, f64 / f32).
 
-| Item | Gives | Stated range | Worst O error f64 / f32 |
-|---|---|---|---|
-| `naca4_thickness` | half thickness of the NACA 4-digit airfoil | `t` in (0, 1], `x` in [0, 1] | 3.060e0 / 1.250e0 |
-| `naca4_camber` | mean line and slope | `m` in [0, 0.5], `p` in [0, 1) | 9.375e-1 / 1.229e0 |
-| `naca4_surface` | upper and lower surface points | as above | 5.000e-1 / 4.157e-1 |
-| `naca4_thickness_max` | point of largest thickness | `t` in (0, 1] | 1.669e0 / 1.239e0 |
-| `solve_dense` | dense linear solve in a caller buffer | `n >= 1`, finite; zero pivot gives `Singular` | 2.499e1 / 9.397e1 |
-| `thin_naca4` | zero-lift angle, `cl`, moments of the mean line | `m`, `p` as the mean line | 4.482e1 / 1.700e2 |
-| `thin_naca4_fourier` | Fourier coefficients `A_n` | `n` in 1..=100000 | 3.935e1 / 4.621e-1 |
-| `naca5_constants` | `m` and `k1` of the 5-digit mean line | `design_cl` in (0, 2], `p` in [0.05, 0.4] | 1.030e2 / 5.616e1 |
-| `naca5_camber` | 5-digit mean line and slope | as above | 1.056e2 / 5.561e1 |
-| `naca5_surface` | 5-digit surface points | as above, `t` in (0, 1] | 2.627e-1 / 4.437e-1 |
-| `joukowski_point` | Joukowski surface points | `mux`, `muy` in [0, 0.5] | 2.000e0 / 1.610e0 |
-| `joukowski_lift` | circulation, chord, lift coefficient | as above | 4.976e0 / 3.568e0 |
-| `joukowski_cp` | surface pressure coefficient | as above | 3.312e1 / 1.760e1 |
-| `hess_smith` | panel lift (circulation, pressure), moment, `cp` | 4 or more finite nodes | 2.992e1 / 1.929e1 |
-| `naca4_nodes` | cosine-spaced panel nodes | `out.len() - 1` even, 4..=100000 | 5.000e-1 / 6.951e-1 |
-| `lifting_line` | `CL`, `CDi`, span efficiency of a tapered wing | taper in [0, 10], `n` in 1..=500 | 2.054e0 / 1.505e0 |
-| `elliptic_wing` | the elliptic wing in closed form | aspect ratio > 0 | 1.194e0 / 7.998e-1 |
-| `vlm` | `CL` and `CDi` of a swept, tapered wing | `\|sweep\| <= 1.4`, `n` even in 2..=500 | 3.327e0 / 6.323e0 |
-
-```rust
-use ricemath_aero_basic::{TrailingEdge, hess_smith, naca4_nodes};
-
-// NACA 2412 with 24 panels at 4 degrees: Hess-Smith lift.
-let mut nodes = [[0.0_f64; 2]; 25];
-naca4_nodes(0.02, 0.4, 0.12, TrailingEdge::Closed, &mut nodes).unwrap();
-let mut work = [0.0; 25 * 26];
-let mut cp = [0.0; 24];
-let [cl, _, _] = hess_smith(&nodes, 0.0698, &mut work, &mut cp).unwrap();
-assert!(cl > 0.5 && cl < 1.2);
-```
->>>>>>> origin/dev-001
+For a Hess-Smith lift calculation, generate NACA 2412 nodes with `naca4_nodes`,
+using `TrailingEdge::Closed` and a 25-point output buffer for 24 panels. Pass those
+nodes to `hess_smith` at `alpha = 0.0698` radians (about 4 degrees), with a
+`25 * 26` work buffer and a 24-value pressure buffer. The first returned value is
+the circulation lift coefficient; for this example it lies between 0.5 and 1.2.
 
 ## Find a function by result and inputs
 
@@ -96,26 +62,30 @@ Airfoil lengths use chord units, except the Joukowski map, whose lengths use its
 (`z = zeta + 1/zeta`). Wing geometry uses span units. Free-stream speed is 1.
 `cl`/`CL`, `cm`, `cp` and `CDi` are lift, moment, pressure and induced-drag coefficients.
 
-| Function | Returns (units) | Main inputs (units) | Note |
-|---|---|---|---|
-| `naca4_thickness` | Half thickness `yt` (chord) | Thickness ratio `t` (1), `x` (chord), trailing edge | NACA 4-digit thickness polynomial; double `yt` for full thickness. |
-| `naca4_camber` | `[yc, slope]` (chord, 1) | Maximum camber `m`, its position `p`, `x` (chord) | Piecewise NACA 4-digit mean line. |
-| `naca4_surface` | `[xu, yu, xl, yl]` (chord) | `m`, `p`, `t` (1), `x` (chord), trailing edge | Thickness measured normal to the mean line. |
-| `naca4_thickness_max` | `[x, yt]` (chord) | `t` (1), trailing edge | Bisection of the thickness derivative; returns half thickness. |
-| `solve_dense` | `()`; solution in the matrix's last column (caller units) | Mutable row-major augmented matrix `a` (caller units), dimension `n` (count) | Gaussian elimination with partial pivoting overwrites `a`. |
-| `thin_naca4` | `[alpha_l0, cl, cm_le, cm_c4]` (rad, 1, 1, 1) | `m`, `p` (1), incidence `alpha` (rad) | Thin-airfoil theory; moments about leading edge and quarter chord. |
-| `thin_naca4_fourier` | Camber-slope coefficient `A_n` (1) | `m`, `p` (1), order `n` (count) | Fourier orders start at 1; independent of incidence. |
-| `naca5_constants` | `[m, k1]` (1, 1) | Design lift `design_cl` (1), maximum-camber position `p` (chord) | Standard, non-reflexed mean line; constants solved from defining conditions. |
-| `naca5_camber` | `[yc, slope]` (chord, 1) | `design_cl` (1), `p`, `x` (chord) | Uses computed constants rather than a printed table. |
-| `naca5_surface` | `[xu, yu, xl, yl]` (chord) | `design_cl`, `t` (1), `p`, `x` (chord), trailing edge | Standard 5-digit mean line with 4-digit thickness. |
-| `joukowski_point` | `[x, y]` (map length) | Circle offsets `mux`, `muy` (map length), `theta` (rad) | Maps a circle centred at `(-mux, muy)` through `zeta = 1`. |
-| `joukowski_lift` | `[cl, chord, gamma]` (1, map length, map length × unit speed) | `mux`, `muy` (map length), `alpha` (rad) | Kutta condition; clockwise circulation `gamma`. |
-| `joukowski_cp` | Surface `cp` (1) | `mux`, `muy` (map length), `alpha`, `theta` (rad) | Exact potential flow; no limiting value at the trailing-edge singularity. |
-| `hess_smith` | `[cl_circulation, cl_pressure, cm_origin]` (1); writes `cp` (1) | Clockwise nodes (chord), `alpha` (rad), mutable `work`, `cp` buffers | Constant sources and one vortex strength; moment about coordinate origin, positive nose up. |
-| `naca4_nodes` | `()`; writes `[x, y]` nodes (chord) | `m`, `p`, `t` (1), trailing edge, mutable `out` | Cosine spacing, lower trailing edge to leading edge to upper trailing edge. |
-| `lifting_line` | `[CL, CDi, e]` (1) | Aspect ratio, taper (1), `alpha_root`, washout (rad), section slope `a0` (rad⁻¹), `n`, `work` | Prandtl theory for an unswept symmetric trapezoidal wing; `e` is span efficiency. |
-| `elliptic_wing` | `[CL, CDi]` (1) | Aspect ratio (1), `a0` (rad⁻¹), `alpha` (rad) | Closed form for an elliptic wing. |
-| `vlm` | `[CL, CDi]` (1) | Aspect ratio, taper (1), leading-edge sweep, `alpha` (rad), `n`, `work` | Falkner vortex-lattice method: flat wing, one chordwise row, equal-width strips and planar wake. |
+The table also gives abbreviated input ranges (full contracts are in [spec/](spec/))
+and the largest route O error in the fixture replay (`worst` in
+[the validation report](docs/validation-report.json), f64 / f32).
+
+| Function | Returns (units) | Main inputs (units) | Note | Stated range | Worst O error f64 / f32 |
+|---|---|---|---|---|---|
+| `naca4_thickness` | Half thickness `yt` (chord) | Thickness ratio `t` (1), `x` (chord), trailing edge | NACA 4-digit thickness polynomial; double `yt` for full thickness. | `t` in (0, 1], `x` in [0, 1] | 3.060e0 / 1.250e0 |
+| `naca4_camber` | `[yc, slope]` (chord, 1) | Maximum camber `m`, its position `p`, `x` (chord) | Piecewise NACA 4-digit mean line. | `m` in [0, 0.5], `p` in [0, 1) | 9.375e-1 / 1.229e0 |
+| `naca4_surface` | `[xu, yu, xl, yl]` (chord) | `m`, `p`, `t` (1), `x` (chord), trailing edge | Thickness measured normal to the mean line. | `m`, `p`, `t`, `x` as above | 5.000e-1 / 4.157e-1 |
+| `naca4_thickness_max` | `[x, yt]` (chord) | `t` (1), trailing edge | Bisection of the thickness derivative; returns half thickness. | `t` in (0, 1] | 1.669e0 / 1.239e0 |
+| `solve_dense` | `()`; solution in the matrix's last column (caller units) | Mutable row-major augmented matrix `a` (caller units), dimension `n` (count) | Gaussian elimination with partial pivoting overwrites `a`. | `n >= 1`, finite; zero pivot gives `Singular` | 2.499e1 / 9.397e1 |
+| `thin_naca4` | `[alpha_l0, cl, cm_le, cm_c4]` (rad, 1, 1, 1) | `m`, `p` (1), incidence `alpha` (rad) | Thin-airfoil theory; moments about leading edge and quarter chord. | `m`, `p` as the mean line | 4.482e1 / 1.700e2 |
+| `thin_naca4_fourier` | Camber-slope coefficient `A_n` (1) | `m`, `p` (1), order `n` (count) | Fourier orders start at 1; independent of incidence. | `n` in 1..=100000 | 3.935e1 / 4.621e-1 |
+| `naca5_constants` | `[m, k1]` (1, 1) | Design lift `design_cl` (1), maximum-camber position `p` (chord) | Standard, non-reflexed mean line; constants solved from defining conditions. | `design_cl` in (0, 2], `p` in [0.05, 0.4] | 1.030e2 / 5.616e1 |
+| `naca5_camber` | `[yc, slope]` (chord, 1) | `design_cl` (1), `p`, `x` (chord) | Uses computed constants rather than a printed table. | as above | 1.056e2 / 5.561e1 |
+| `naca5_surface` | `[xu, yu, xl, yl]` (chord) | `design_cl`, `t` (1), `p`, `x` (chord), trailing edge | Standard 5-digit mean line with 4-digit thickness. | `design_cl`, `p` as above; `t` in (0, 1], `x` in [0, 1] | 2.627e-1 / 4.437e-1 |
+| `joukowski_point` | `[x, y]` (map length) | Circle offsets `mux`, `muy` (map length), `theta` (rad) | Maps a circle centred at `(-mux, muy)` through `zeta = 1`. | `mux`, `muy` in [0, 0.5] | 2.000e0 / 1.610e0 |
+| `joukowski_lift` | `[cl, chord, gamma]` (1, map length, map length × unit speed) | `mux`, `muy` (map length), `alpha` (rad) | Kutta condition; clockwise circulation `gamma`. | as above | 4.976e0 / 3.568e0 |
+| `joukowski_cp` | Surface `cp` (1) | `mux`, `muy` (map length), `alpha`, `theta` (rad) | Exact potential flow; no limiting value at the trailing-edge singularity. | as above | 3.312e1 / 1.760e1 |
+| `hess_smith` | `[cl_circulation, cl_pressure, cm_origin]` (1); writes `cp` (1) | Clockwise nodes (chord), `alpha` (rad), mutable `work`, `cp` buffers | Constant sources and one vortex strength; moment about coordinate origin, positive nose up. | 4 or more finite nodes | 2.992e1 / 1.929e1 |
+| `naca4_nodes` | `()`; writes `[x, y]` nodes (chord) | `m`, `p`, `t` (1), trailing edge, mutable `out` | Cosine spacing, lower trailing edge to leading edge to upper trailing edge. | `out.len() - 1` even, 4..=100000 | 5.000e-1 / 6.951e-1 |
+| `lifting_line` | `[CL, CDi, e]` (1) | Aspect ratio, taper (1), `alpha_root`, washout (rad), section slope `a0` (rad⁻¹), `n`, `work` | Prandtl theory for an unswept symmetric trapezoidal wing; `e` is span efficiency. | taper in [0, 10], `n` in 1..=500 | 2.054e0 / 1.505e0 |
+| `elliptic_wing` | `[CL, CDi]` (1) | Aspect ratio (1), `a0` (rad⁻¹), `alpha` (rad) | Closed form for an elliptic wing. | aspect ratio > 0 | 1.194e0 / 7.998e-1 |
+| `vlm` | `[CL, CDi]` (1) | Aspect ratio, taper (1), leading-edge sweep, `alpha` (rad), `n`, `work` | Falkner vortex-lattice method: flat wing, one chordwise row, equal-width strips and planar wake. | `\|sweep\| <= 1.4`, `n` even in 2..=500 | 3.327e0 / 6.323e0 |
 
 ## Handle errors and choose float and buffer types
 
