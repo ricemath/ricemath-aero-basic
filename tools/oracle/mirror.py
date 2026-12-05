@@ -265,18 +265,6 @@ class Mirror:
 
     # ---- Hess-Smith ------------------------------------------------------------------------
 
-    def hess_smith_panels(self, nd: list[tuple]) -> list[tuple]:
-        """Return panel lengths, tangents, normals and midpoints in node order."""
-        f = self.f
-        pan = []
-        for (x1, y1), (x2, y2) in itertools.pairwise(nd):
-            dx, dy = x2 - x1, y2 - y1
-            ln = np.hypot(dx, dy)
-            tx, ty = dx / ln, dy / ln
-            pan.append(((x1, y1), (x2, y2), ln, (tx, ty), (-ty, tx),
-                        ((x1 + x2) * f(0.5), (y1 + y2) * f(0.5))))
-        return pan
-
     def hess_smith_influence(self, pan: list[tuple], tw: np.floating,
                              i: int, j: int) -> tuple:
         """Return source and vortex influence of panel j at panel i's midpoint."""
@@ -297,7 +285,13 @@ class Mirror:
         """Return [cl_circulation, cl_pressure, cm_origin, cp...] by the method of src/panel.rs."""
         f = self.f
         nd = [(f(x), f(y)) for x, y in nodes]
-        pan = self.hess_smith_panels(nd)
+        pan = []
+        for (x1, y1), (x2, y2) in itertools.pairwise(nd):
+            dx, dy = x2 - x1, y2 - y1
+            ln = np.hypot(dx, dy)
+            tx, ty = dx / ln, dy / ln
+            pan.append(((x1, y1), (x2, y2), ln, (tx, ty), (-ty, tx),
+                        ((x1 + x2) * f(0.5), (y1 + y2) * f(0.5))))
         n = len(pan)
         tw = self.pi + self.pi
         al = f(alpha)
