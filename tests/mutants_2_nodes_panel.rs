@@ -71,13 +71,8 @@ fn vertical_translation<T: Float>() {
         // then both lift coefficients and all pressures retain their exact values.
         let translated = nodes.map(|[x, y]| [x, y + T::from_f64(offset)]);
         let mut translated_cp = [T::ZERO; 4];
-        let result = hess_smith(
-            &translated,
-            T::from_f64(0.2),
-            &mut work,
-            &mut translated_cp,
-        )
-        .unwrap();
+        let result =
+            hess_smith(&translated, T::from_f64(0.2), &mut work, &mut translated_cp).unwrap();
         assert_eq!(translated_cp, cp);
         assert_eq!(result[0], reference[0]);
         assert_eq!(result[1], reference[1]);
