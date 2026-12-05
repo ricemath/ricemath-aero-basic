@@ -244,7 +244,7 @@ def check_r5(root: pathlib.Path) -> list[str]:
     run = subprocess.run(
         ["/usr/bin/env", "ruff", "check", "--config", "tools/lint/ruff.toml",
          "--output-format", "json", "--exit-zero", "--no-respect-gitignore",
-         "--include", "*.py", "--exclude", "target,.git,node_modules", "tools", "tests"],
+         '--config', 'include = ["*.py"]', "--exclude", "target,.git,node_modules", "tools", "tests"],
         cwd=root, capture_output=True, text=True, check=False,
     )
     try:
