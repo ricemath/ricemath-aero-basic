@@ -89,18 +89,20 @@ def camber_s(m: mp.mpf, p: mp.mpf, x: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
     return y, s
 
 
-def surface(m: mp.mpf, p: mp.mpf, t: mp.mpf, x: mp.mpf, te: str,
+def surface(mean_line: tuple, t: mp.mpf, x: mp.mpf, te: str,
             yc_s: object = None) -> list[mp.mpf]:
     """Route O (algebraic) of the surface points [xu, yu, xl, yl]."""
+    m, p = mean_line
     yt = thickness(t, x, te)
     yc, s = camber(m, p, x) if yc_s is None else yc_s
     h = mp.sqrt(1 + s * s)
     return [x - yt * s / h, yc + yt / h, x + yt * s / h, yc - yt / h]
 
 
-def surface_s(m: mp.mpf, p: mp.mpf, t: mp.mpf, x: mp.mpf, te: str,
+def surface_s(mean_line: tuple, t: mp.mpf, x: mp.mpf, te: str,
               yc_s: object = None) -> list[mp.mpf]:
     """Route S of the surface points: the angle theta = atan(slope) with sin and cos."""
+    m, p = mean_line
     yt = thickness_s(t, x, te)
     yc, s = camber_s(m, p, x) if yc_s is None else yc_s
     th = mp.atan(s)
@@ -437,14 +439,15 @@ def hess_smith(nodes: list[list[mp.mpf]], alpha: mp.mpf, *, s: bool = False) -> 
 # ---- naca4 panel nodes ---------------------------------------------------------------------
 
 
-def nodes4(m: mp.mpf, p: mp.mpf, t: mp.mpf, te: str, n: int, *, s: bool = False) -> list:
+def nodes4(section: tuple, te: str, n: int, *, s: bool = False) -> list:
     """Return the n + 1 cosine-spaced nodes: lower surface from the trailing edge, then upper."""
+    m, p, t = section
     half = n // 2
     out = []
     for i in range(n + 1):
         k = half - i if i <= half else i - half
         x = mp.sin(mp.pi * k / n) ** 2 if not s else (1 - mp.cos(2 * mp.pi * k / n)) / 2
-        sf = surface_s(m, p, t, x, te) if s else surface(m, p, t, x, te)
+        sf = surface_s((m, p), t, x, te) if s else surface((m, p), t, x, te)
         out.append([sf[2], sf[3]] if i <= half else [sf[0], sf[1]])
     return out
 
@@ -452,9 +455,9 @@ def nodes4(m: mp.mpf, p: mp.mpf, t: mp.mpf, te: str, n: int, *, s: bool = False)
 # ---- lifting line --------------------------------------------------------------------------
 
 
-def lifting_line(ar: mp.mpf, taper: mp.mpf, a_root: mp.mpf, wash: mp.mpf, a0: mp.mpf,
-                 n: int, *, s: bool = False) -> list[mp.mpf]:
+def lifting_line(wing: list[mp.mpf], n: int, *, s: bool = False) -> list[mp.mpf]:
     """Return [cl, cdi, e] of the symmetric monoplane equation, n odd terms, n stations."""
+    ar, taper, a_root, wash, a0 = wing
     cr_b = 2 / (ar * (1 + taper))
     rows = []
     for j in range(1, n + 1):
@@ -545,9 +548,9 @@ def vlm_w(px: mp.mpf, py: mp.mpf, a: tuple, b: tuple, *, s: bool) -> mp.mpf:
     return -leg(*a) + bound + leg(*b)
 
 
-def vlm(ar: mp.mpf, taper: mp.mpf, sweep: mp.mpf, alpha: mp.mpf, n: int,
-        *, s: bool = False) -> list[mp.mpf]:
+def vlm(wing: list[mp.mpf], alpha: mp.mpf, n: int, *, s: bool = False) -> list[mp.mpf]:
     """Return [cl, cdi] of the horseshoe lattice (one chordwise row, n strips, span 2)."""
+    ar, taper, sweep = wing
     edges, cps, area = vlm_geom(ar, taper, sweep, n)
     rows = []
     for px, py in cps:

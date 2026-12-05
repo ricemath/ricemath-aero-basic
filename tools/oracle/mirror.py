@@ -265,6 +265,22 @@ class Mirror:
 
     # ---- Hess-Smith ------------------------------------------------------------------------
 
+    def hess_smith_influence(self, pan: list[tuple], tw: np.floating,
+                             i: int, j: int) -> tuple:
+        """Return source and vortex influence of panel j at panel i's midpoint."""
+        f = self.f
+        if i == j:
+            lr, beta = f(0), self.pi
+        else:
+            mx, my = pan[i][5]
+            (ax, ay), (bx, by) = pan[j][0], pan[j][1]
+            r1x, r1y, r2x, r2y = mx - ax, my - ay, mx - bx, my - by
+            lr = np.log(np.hypot(r1x, r1y) / np.hypot(r2x, r2y))
+            beta = np.arctan2(r1x * r2y - r1y * r2x, r1x * r2x + r1y * r2y)
+        us, vs = lr / tw, beta / tw
+        (tx, ty), (nx, ny) = pan[j][3], pan[j][4]
+        return ((us * tx + vs * nx, us * ty + vs * ny), (vs * tx - us * nx, vs * ty - us * ny))
+
     def hess_smith(self, nodes: list[list[float]], alpha: float) -> list[np.floating]:
         """Return [cl_circulation, cl_pressure, cm_origin, cp...] by the method of src/panel.rs."""
         f = self.f
@@ -281,22 +297,9 @@ class Mirror:
         al = f(alpha)
         ca, sa = np.cos(al), np.sin(al)
 
-        def infl(i: int, j: int) -> tuple:
-            if i == j:
-                lr, beta = f(0), self.pi
-            else:
-                mx, my = pan[i][5]
-                (ax, ay), (bx, by) = pan[j][0], pan[j][1]
-                r1x, r1y, r2x, r2y = mx - ax, my - ay, mx - bx, my - by
-                lr = np.log(np.hypot(r1x, r1y) / np.hypot(r2x, r2y))
-                beta = np.arctan2(r1x * r2y - r1y * r2x, r1x * r2x + r1y * r2y)
-            us, vs = lr / tw, beta / tw
-            (tx, ty), (nx, ny) = pan[j][3], pan[j][4]
-            return ((us * tx + vs * nx, us * ty + vs * ny), (vs * tx - us * nx, vs * ty - us * ny))
-
         def dot(a: tuple, b: tuple) -> np.floating:
             return a[0] * b[0] + a[1] * b[1]
-        vel = [[infl(i, j) for j in range(n)] for i in range(n)]
+        vel = [[self.hess_smith_influence(pan, tw, i, j) for j in range(n)] for i in range(n)]
         rows = []
         for i in range(n):
             ni = pan[i][4]
@@ -354,10 +357,10 @@ class Mirror:
 
     # ---- lifting line ----------------------------------------------------------------------
 
-    def lifting_line(self, ar: float, taper: float, a_root: float, wash: float, a0: float,
-                     n: int) -> list[np.floating]:
+    def lifting_line(self, wing: list[float], n: int) -> list[np.floating]:
         """Return [cl, cdi, e] by the method of src/lifting_line.rs."""
         f = self.f
+        ar, taper, a_root, wash, a0 = wing
         ar, taper, a_root, wash, a0 = f(ar), f(taper), f(a_root), f(wash), f(a0)
         one = f(1)
         cr_b = f(2) / (ar * (one + taper))
