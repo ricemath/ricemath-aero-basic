@@ -29,3 +29,15 @@ Integration tests are in `tests/mutants_1_solve_vlm.rs`; private-function tests
 are inside the `#[cfg(test)]` modules of `src/solve.rs` and `src/vlm.rs`.
 The VLM helper tests check its own validation contract: the public solver also
 has a checked slice access that independently rejects insufficient workspace.
+
+Validation: cargo-mutants 27.1.0, filtered to the exact 14 listed mutations,
+reported **11 caught, 3 missed, no timeouts**; the three missed mutations are
+listed in the equivalence table above. The focused run used the full Rust test
+suite, including doctests. `tools/gate.sh` exited 0 with `GATE GREEN`; the five
+new integration tests together took 0.10 seconds in the focused cargo test run.
+
+The unfiltered 631-mutation sweep was started but has not completed. Its command
+wrapper exited on interruption while the mutation worker retained its output
+lock, so the subsequent `--iterate --cargo-test-arg=--tests` run is waiting for
+that lock. A completed unfiltered rerun remains outstanding; no claim of full
+631-mutation verification is made here.
