@@ -277,10 +277,9 @@ class Mirror:
                         ((x1 + x2) * f(0.5), (y1 + y2) * f(0.5))))
         return pan
 
-    def hess_smith_influence(self, pan: list[tuple]) -> object:
+    def hess_smith_influence(self, pan: list[tuple], tw: np.floating) -> object:
         """Return the source and vortex influence at each panel midpoint."""
         f = self.f
-        tw = self.pi + self.pi
 
         def infl(i: int, j: int) -> tuple:
             if i == j:
@@ -303,9 +302,10 @@ class Mirror:
         nd = [(f(x), f(y)) for x, y in nodes]
         pan = self.hess_smith_panels(nd)
         n = len(pan)
+        tw = self.pi + self.pi
         al = f(alpha)
         ca, sa = np.cos(al), np.sin(al)
-        infl = self.hess_smith_influence(pan)
+        infl = self.hess_smith_influence(pan, tw)
 
         def dot(a: tuple, b: tuple) -> np.floating:
             return a[0] * b[0] + a[1] * b[1]
