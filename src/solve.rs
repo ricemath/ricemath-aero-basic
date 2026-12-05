@@ -119,4 +119,44 @@ mod tests {
         assert!(bisect(|x: f64| x - 0.5, f64::NAN, 1.0).is_err());
         assert!(Float::is_nan(f64::NAN));
     }
+
+    #[test]
+    fn exact_midpoint_stops_after_three_evaluations() {
+        // Given a root at the first midpoint, when bisecting, then no further call is made.
+        let mut calls = 0;
+        let root = bisect(
+            |x: f64| {
+                calls += 1;
+                x - 2.0
+            },
+            1.0,
+            3.0,
+        )
+        .unwrap();
+        assert_eq!(root.to_bits(), 2.0_f64.to_bits());
+        assert_eq!(calls, 3);
+    }
+
+    #[test]
+    fn adjacent_endpoints_with_equal_residuals_choose_low() {
+        // Given adjacent endpoints and a residual tie, then the lower endpoint wins.
+        let lo = 1.0_f64;
+        let hi = f64::from_bits(lo.to_bits() + 1);
+        let mut calls = 0;
+        let root = bisect(
+            |x: f64| {
+                calls += 1;
+                if x.to_bits() == lo.to_bits() {
+                    -1.0
+                } else {
+                    1.0
+                }
+            },
+            lo,
+            hi,
+        )
+        .unwrap();
+        assert_eq!(root.to_bits(), lo.to_bits());
+        assert_eq!(calls, 2);
+    }
 }
