@@ -97,12 +97,48 @@ pub trait Float:
     fn is_finite(self) -> bool;
 }
 
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "the rounding of f64 to f32 is the purpose of this function"
-)]
 fn f64_to_f32(v: f64) -> f32 {
-    v as f32
+    let bits = v.to_bits();
+    let sign = (bits >> 32) & 0x8000_0000;
+    let exponent = (bits >> 52) & 0x7ff;
+    let fraction = bits & 0x000f_ffff_ffff_ffff;
+    let magnitude = f32_magnitude(exponent, fraction);
+    // The constructed encoding has exactly 32 bits; take its four low bytes.
+    let [a, b, c, d, _, _, _, _] = (sign | magnitude).to_le_bytes();
+    f32::from_bits(u32::from_le_bytes([a, b, c, d]))
+}
+
+/// Narrow the magnitude with round-to-nearest, ties-to-even, using integer bits only.
+fn f32_magnitude(exponent: u64, fraction: u64) -> u64 {
+    if exponent == 0x7ff {
+        // Preserve the high payload bits and quiet NaNs, as in primitive narrowing.
+        return 0x7f80_0000
+            | if fraction == 0 {
+                0
+            } else {
+                (fraction >> 29) | 0x0040_0000
+            };
+    }
+    if exponent > 1150 {
+        return 0x7f80_0000;
+    }
+    if exponent < 873 {
+        return 0;
+    }
+    let significand = fraction | (1 << 52);
+    // Normal results discard 29 bits; subnormal results discard additional bits.
+    let shift = if exponent < 897 { 926 - exponent } else { 29 };
+    let retained = significand >> shift;
+    let discarded = significand & ((1 << shift) - 1);
+    let halfway = 1 << (shift - 1);
+    let rounded = retained
+        + u64::from(discarded > halfway || (discarded == halfway && retained & 1 != 0));
+    // Addition carries a rounded significand into the next binade, including infinity.
+    if exponent < 897 {
+        rounded
+    } else {
+        ((exponent - 897) << 23) + rounded
+    }
 }
 
 fn f64_to_f64(v: f64) -> f64 {
