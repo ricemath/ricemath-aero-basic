@@ -229,3 +229,20 @@ pub fn vlm<T: Float>(
     let cdi = -trefftz(sys, n, dy)? / area;
     Ok([finite(cl)?, finite(cdi)?])
 }
+
+#[cfg(test)]
+mod tests {
+    use super::check;
+    use crate::Error;
+
+    #[test]
+    fn workspace_validation_at_the_exact_limit() {
+        // Given two strips, when checking five, six and seven slots, then only five fails.
+        assert!(matches!(
+            check(6.0_f64, 1.0, 0.0, 0.1, 2, 5),
+            Err(Error::InvalidInput { name: "work", .. })
+        ));
+        assert_eq!(check(6.0_f64, 1.0, 0.0, 0.1, 2, 6), Ok(()));
+        assert_eq!(check(6.0_f64, 1.0, 0.0, 0.1, 2, 7), Ok(()));
+    }
+}
