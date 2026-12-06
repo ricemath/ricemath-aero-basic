@@ -41,7 +41,7 @@ They are not in `spec/`, so `tools/check_specs.py` does not read them.
 3. `lifting_line_planform` (`proposed/lifting_line_planform.yaml`): decide the name and whether the mean chord and area are also returned.
 4. `thin_naca4_alpha_for_cl` (`proposed/thin_naca4_alpha_for_cl.yaml`): decide the sign and the name (`_for_cl` or `_inverse`).
 5. `naca5_from_digits` (`proposed/naca5_from_digits.yaml`): decide the set of valid first digits (210 to 250 only, or also 6-series).
-6. `isa_atmosphere` (`proposed/isa_atmosphere.yaml`): the owner must decide the licence note, the height range and whether the crate owns it.
+6. `isa_atmosphere` (no draft spec, to keep the file budget): the owner must decide the licence note, the height range and whether the crate owns it.
 7. Candidates 5, 6, 7: decide the API shape first (D-points of `PLAN.md`).
 8. Candidates 10, 16: decide the owner crate (FLUID-3, `std` module).
 9. Candidates 11 to 15: research rows before any size is firm.
