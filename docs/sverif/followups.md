@@ -57,3 +57,15 @@ Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
 1. Given every scalar/slice input and both float types, when generated special-value, adjacent-boundary, count, error-order and buffer checks run, then all D3 protocols have independent expectations or explicit justified unavailability (tests/sverif.rs).
 2. Given the skipped D4 protocols, when independent residuals, pressure integration and three-level convergence checks run, then each statement has observable evidence within independently justified bounds; each new test takes under five seconds (tests/sverif.rs).
+
+KEY_TAIL: SVERIF-FIX-6-THIN-F64-BOUND
+TITLE: Resolve fresh thin-airfoil bound misses
+SIZE: m
+DEPENDS_ON: none
+TEXT:
+F7; turn on tests/sverif.rs::thin_f64_fresh_bound. May change src/thin_airfoil.rs, tests/thin_airfoil.rs and tests/sverif.rs only. Investigate the closed-form and libm rounding difference without widening bounds or altering protected fixtures/helpers/oracle. If the correct method cannot meet the bound, escalate the function, cases h70/h71 index 0, measured error/bound ratio and method under PLAN fixture rules.
+Keep tests under one minute; no whole-board reads; no Petri change.
+Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+CRITERIA:
+1. Given the two fresh p=0.06 f64 alpha_l0 references, when thin_naca4 runs, then the enabled ignored witness meets unchanged O/X bounds (tests/sverif.rs::thin_f64_fresh_bound).
+2. Given all retained f32/f64 thin-airfoil rows and high Fourier orders, when tests run, then all existing checks pass and no protected reference changes (tests/thin_airfoil.rs).

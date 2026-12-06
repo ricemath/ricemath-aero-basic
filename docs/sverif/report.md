@@ -1,14 +1,14 @@
 # SVERIF release 0.1 assessment
 
 Assessment date: 2026-12-06. Base: `321a0d9fc665a7c956a4a7d61979c29bb6b5cb67`.
-Grade **C**: three reproduced edge/precision contract defects; no demonstrated main-range failure.
+Grade **D**: a reproduced main-range numerical bound miss, plus three edge/precision contract defects.
 Production code, specs, shared test helpers and committed fixtures are unchanged.
 The base has `tools/sverif/fresh_points.py` but lacks `tests/sverif.rs` and its generated TSV;
 this assessment adds the missing test harness and generated references.
 
 Evidence keys: R = existing module test replays (both types, all O/X fixture rows) plus
 `tests/sverif.rs::{fresh_f64,fresh_f32}` against independently generated 60-digit O values.
-The new reader applies exactly the common replay O/X inequalities; common's reader is private,
+910 generated component rows (455 per type) cover all 18 functions; 908 remain enabled and two form F7. The new reader applies exactly the common replay O/X inequalities; common's reader is private,
 so retained fixture checks call `common::replay` and fresh rows use the same inequalities locally.
 A yes records the finite cases actually checked, not a proof over the real domain.
 SKIPPED records any incomplete part of a statement; all such gaps belong to F6 (B).
@@ -36,7 +36,7 @@ SKIPPED records any incomplete part of a statement; all such gaps belong to F6 (
 | D2.3 | yes | R: `naca4_surface` rows; oracle formulas and target-rounded inputs, independently measured mirror k. Existing fixtures additionally carry S agreement metadata; fresh S recomputation is limited (F6). |
 | D2.4 | yes | R: `naca4_thickness_max` rows; oracle formulas and target-rounded inputs, independently measured mirror k. Existing fixtures additionally carry S agreement metadata; fresh S recomputation is limited (F6). |
 | D2.5 | yes | R: `solve_dense` rows; oracle formulas and target-rounded inputs, independently measured mirror k. Existing fixtures additionally carry S agreement metadata; fresh S recomputation is limited (F6). |
-| D2.6 | yes | R: `thin_naca4` rows; oracle formulas and target-rounded inputs, independently measured mirror k. Existing fixtures additionally carry S agreement metadata; fresh S recomputation is limited (F6). |
+| D2.6 | no | F7 (D): fresh alpha_l0 misses the unchanged independent bound;  R: `thin_naca4` rows; oracle formulas and target-rounded inputs, independently measured mirror k. Existing fixtures additionally carry S agreement metadata; fresh S recomputation is limited (F6). |
 | D2.7 | yes | R: `thin_naca4_fourier` rows; oracle formulas and target-rounded inputs, independently measured mirror k. Existing fixtures additionally carry S agreement metadata; fresh S recomputation is limited (F6). |
 | D2.8 | yes | R: `naca5_constants` rows; oracle formulas and target-rounded inputs, independently measured mirror k. Existing fixtures additionally carry S agreement metadata; fresh S recomputation is limited (F6). |
 | D2.9 | yes | R: `naca5_camber` rows; oracle formulas and target-rounded inputs, independently measured mirror k. Existing fixtures additionally carry S agreement metadata; fresh S recomputation is limited (F6). |
@@ -111,7 +111,7 @@ SKIPPED records any incomplete part of a statement; all such gaps belong to F6 (
 | D7.2 | yes | Oracle imports mpmath/numpy/scipy only, DPS=60; local approved versions 1.4.1/2.5.5/1.18.1; no Rust/binding subprocess in routes. |
 | D7.3 | yes | Read nine module replay tests: all 18 functions, both types, common::replay; validation_report_matches_committed_output verifies row totals. |
 | D7.4 | yes | common::replay checks abs(y-o)<=k*eps*scale and X triangle bound, rejects NaN; fresh reader additionally requires finite output; mirror alone sets k. |
-| D7.5 | yes | Module properties have assertions, error rows compare variant/name through common; three new ignored tests each name demonstrated C finding. |
+| D7.5 | yes | Module properties have assertions, error rows compare variant/name through common; four new ignored tests each name demonstrated C finding. |
 | D7.6 | SKIPPED | F6: fresh O cases span all 18 functions/both types, but full D3 special-value and D4 independent property protocols remain incomplete. |
 | D7.7 | SKIPPED | Gate running; replace with final exit and last line before handoff. |
 
@@ -124,6 +124,8 @@ SKIPPED records any incomplete part of a statement; all such gaps belong to F6 (
 - **F5 — B; D5.1/D5.6:** the DOD's historical no-C inventory is stale, not a missing-function defect. `capi/src/lib.rs` exports all 18 numerical functions with f64/f32 twins plus error-kind/name/version. Its `boundary_test!`/`pair!` tests cover every numerical export, output ordering and InvalidInput/null details. They select one success/error fixture and compare success to core Rust calls, not independent O/X values. NotFinite, NotConverged and Singular mappings are implemented but have no boundary-call assertion; kind/name/version exports lack direct behavior tests. No missing binding function is alleged, and absent future surfaces are excluded.
 - **F6 — B; all SKIPPED rows:** incomplete independent protocols are listed individually in the table. In particular, no external aerodynamics upstream crosswalk; no exhaustive special-value/neighbor matrix, complete public NotConverged reachability result, fresh high-precision near-cusp sweep, three-level Joukowski panel convergence envelope, or full independently reconstructed panel/VLM residual/property suite. Existing passing fixture/property tests remain enabled. Numerical replay alone does not establish these statements.
 
+- **F7 — D; D2.6:** fresh f64 thin_naca4 inputs `(0.01, 0.06, 0.03)` and `(0.01, 0.06, -0.07)`, component 0: O `-0.014778714081012568`, X scipy quadrature `-0.014778714081012565`, actual `-0.014778714081012634`; absolute error about 6.6e-17 exceeds the independently measured bound `5.2504539670694926e-17` (k=16, scale=abs(O)). Classified conservatively D because these are ordinary in-domain inputs, despite the very small absolute error. The mirror and Rust operation/libm differences need investigation; this assessment does not establish the cause or widen a tolerance. Ignored witness: `thin_f64_fresh_bound` retains exactly these two component rows; all other fresh rows stay enabled. Fixture-rule escalation evidence: fresh cases h70/h71, index 0, about 1.26 times bound, closed-form thin-airfoil integral method; committed fixtures are unchanged.
+
 ## Commands and tools
 
 `cargo public-api` is not installed: API inventory used the permitted `pub use` fallback and all nine specs. `cargo llvm-cov --offline --locked -j 2 --summary-only --workspace` exited 0: workspace lines 95.13%, regions 94.04%, functions 95.59%; coverage is not correctness evidence and predates the completed fresh harness.
@@ -133,16 +135,18 @@ The generator imports the unchanged oracle/formula/mirror modules; references ar
 `nice -n 10 cargo test --offline --locked -j 2 --test sverif -- --ignored` exits 101, intentionally:
 
 ```text
-running 3 tests
+running 4 tests
 dense_dimension_does_not_panic ... FAILED
 thickness_f32_rounds_once ... FAILED
 tiny_camber_does_not_return_nonfinite_ok ... FAILED
+thin_f64_fresh_bound ... FAILED
 src/linalg.rs:54: attempt to add with overflow
 thickness_f32_rounds_once: left: 1034206418; right: 1034206419
 tiny_camber_does_not_return_nonfinite_ok: assertion failed: result.is_err() || result.unwrap().iter().all(|v| v.is_finite())
-test result: FAILED. 0 passed; 3 failed
+thin_f64_fresh_bound: h70/h71 component 0 exceeds O and X bounds as detailed in F7
+test result: FAILED. 0 passed; 4 failed
 ```
 
 The ignored tests are demonstrations of existing defects, not gate failures. They must be enabled by their follow-ups after fixes; no source fix belongs to this assessment.
 
-SVERIF: C 2026-12-06 321a0d9fc665a7c956a4a7d61979c29bb6b5cb67
+SVERIF: D 2026-12-06 321a0d9fc665a7c956a4a7d61979c29bb6b5cb67
