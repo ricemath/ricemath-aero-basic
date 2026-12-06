@@ -34,3 +34,9 @@ reused those 206 caught or unviable results and tested all nine previous
 survivors with the new tests: 8 missed (the table above) and 1 caught (the NaN
 payload shift), with no timeouts. The mutation tool exits 2 because equivalent
 mutants remain; this is separate from the successful project gate.
+
+Post-check verification: the reported Clippy report timeout did not recur.
+The configured `nice -n 10 tools/gate.sh` completed with exit status 0 and
+`GATE GREEN`; its workspace, all-targets Clippy check with warnings denied
+finished in 0.54 seconds. The focused offline mutation regression test file
+also passed both tests in 0.02 seconds. No code correction was needed.
