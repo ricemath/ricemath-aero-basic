@@ -1,3 +1,5 @@
-# Worker notes: demand-eaffd923f5a54227a1e54b57bdfe7a68
-
-- 2026-12-06T23:15:41Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
+Plan: add 17 `export!` lines (f64 + f32) to capi/src/lib.rs, using closure bodies and the helpers `edge`, `ret`, `view`, `view_mut`.
+New kinds for `abi!`: real, code, count, size, input, buffer, output. The ABI rules go in the doc comment of `abi`.
+Tests read their inputs from tests/fixtures/cases.tsv rows (no typed fixture values) and compare `to_bits` with the core.
+Each module has one error case from a fixture row. Null `out` and null `detail` are tested too.
+Then run tools/gate.sh.
