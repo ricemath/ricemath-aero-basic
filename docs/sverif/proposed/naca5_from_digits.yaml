@@ -1,0 +1,21 @@
+# Draft spec; not in spec/. status: proposed.
+name: naca5_from_digits
+module: naca5_from_digits
+status: proposed
+row: PROPOSED-naca5_from_digits
+items: [naca5_from_digits]
+signatures: |
+pub fn naca5_from_digits<T: Float>(code: u32) -> Result<[T; 3], Error>
+summary: "the NACA 5-digit code as design_cl, p, t"
+fixture: none yet (made by tools/oracle when a row starts)
+formula: "design_cl = 3 d1 / 20, p = d2 d3 / 200 for standard lines, t = (d4 d5)/100"
+range_note: "code in 10000..=99999; standard camber lines only"
+citations:
+- source: "NACA Report 537 (public domain)"
+locator: "missing"
+read: none
+validation:
+- route: P
+what: "round trip with naca5_constants; invalid codes give errors"
+test: tests/naca5_from_digits.rs
+types: [f32, f64]
