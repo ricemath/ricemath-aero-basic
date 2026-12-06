@@ -15,8 +15,8 @@ import pathlib
 import sys
 from itertools import chain
 
-import mpmath as mp
-import numpy as np
+mp = importlib.import_module("mpmath")
+np = importlib.import_module("numpy")
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 AP = argparse.ArgumentParser()
