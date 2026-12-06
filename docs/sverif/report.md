@@ -114,3 +114,35 @@ SKIPPED records any incomplete part of a statement; all such gaps belong to F6 (
 | D7.5 | yes | Module properties have assertions, error rows compare variant/name through common; three new ignored tests each name demonstrated C finding. |
 | D7.6 | SKIPPED | F6: fresh O cases span all 18 functions/both types, but full D3 special-value and D4 independent property protocols remain incomplete. |
 | D7.7 | SKIPPED | Gate running; replace with final exit and last line before handoff. |
+
+## Findings and reproductions
+
+- **F1 — C; D3.10:** `solve_dense::<f64>(&mut [], usize::MAX)` must return InvalidInput without panic. `src/linalg.rs:54` computes `n + 1` before checked multiplication. Debug execution panics: `attempt to add with overflow`. Ignored witness: `dense_dimension_does_not_panic`.
+- **F2 — C; D3.3/D3.18:** `naca4_camber(0.1_f64, 1e-200, 0.0)` accepts its documented domain but returns `Ok([NaN, inf])`. The defining formula at x=0 has yc=0 and slope=2*m/p (about 2e199, representable in f64); p*p underflows in the implementation. At `p=f32::from_bits(1)`, the slope cannot fit f32 and must produce NotFinite rather than nonfinite Ok. Ignored witness: `tiny_camber_does_not_return_nonfinite_ok`. Surface/node callers reuse this mean-line arithmetic and require follow-up checks.
+- **F3 — C; D2.19:** for f32 t=0.17, x=0.43, Open, the public thickness result has bits `1034206418`, whereas evaluating the published polynomial with f64 intermediates on the exactly widened inputs and rounding once gives bits `1034206419`. This is a D45 contract failure, within the ordinary numerical tolerance; it is not evidence of a main-range bound failure. Ignored witness: `thickness_f32_rounds_once`. Other coefficient formulas need classification before changing algorithms.
+- **F4 — B; D6.2–D6.4:** public Float/Error/TrailingEdge/VERSION lack item examples; most function docs omit f32 policy (the Fourier function is an explicit exception). Specs honestly record unread citations and missing locators, but shared items lack corresponding provenance classification. `python3 -I tools/lint/check_fn_docs.py` exits 0: its section-presence check does not establish these stronger requirements.
+- **F5 — B; D5.1/D5.6:** the DOD's historical no-C inventory is stale, not a missing-function defect. `capi/src/lib.rs` exports all 18 numerical functions with f64/f32 twins plus error-kind/name/version. Its `boundary_test!`/`pair!` tests cover every numerical export, output ordering and InvalidInput/null details. They select one success/error fixture and compare success to core Rust calls, not independent O/X values. NotFinite, NotConverged and Singular mappings are implemented but have no boundary-call assertion; kind/name/version exports lack direct behavior tests. No missing binding function is alleged, and absent future surfaces are excluded.
+- **F6 — B; all SKIPPED rows:** incomplete independent protocols are listed individually in the table. In particular, no external aerodynamics upstream crosswalk; no exhaustive special-value/neighbor matrix, complete public NotConverged reachability result, fresh high-precision near-cusp sweep, three-level Joukowski panel convergence envelope, or full independently reconstructed panel/VLM residual/property suite. Existing passing fixture/property tests remain enabled. Numerical replay alone does not establish these statements.
+
+## Commands and tools
+
+`cargo public-api` is not installed: API inventory used the permitted `pub use` fallback and all nine specs. `cargo llvm-cov --offline --locked -j 2 --summary-only --workspace` exited 0: workspace lines 95.13%, regions 94.04%, functions 95.59%; coverage is not correctness evidence and predates the completed fresh harness.
+The initial system Python lacked mpmath/scipy; local cached approved packages were copied into the disposable target venv. An incompatible cached numpy build was replaced by its locally available compatible build. Versions: mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1. No network/download was needed. No upstream source code was read; provenance restricts these packages to value calls/documentation.
+The generator imports the unchanged oracle/formula/mirror modules; references are never taken from Rust. Its last column records available numpy/scipy X values, with `-` for unsupported routes. The first line records their actual versions. Fresh S routes are not recomputed for every tuple; retained fixtures carry S validation metadata.
+
+`nice -n 10 cargo test --offline --locked -j 2 --test sverif -- --ignored` exits 101, intentionally:
+
+```text
+running 3 tests
+dense_dimension_does_not_panic ... FAILED
+thickness_f32_rounds_once ... FAILED
+tiny_camber_does_not_return_nonfinite_ok ... FAILED
+src/linalg.rs:54: attempt to add with overflow
+thickness_f32_rounds_once: left: 1034206418; right: 1034206419
+tiny_camber_does_not_return_nonfinite_ok: assertion failed: result.is_err() || result.unwrap().iter().all(|v| v.is_finite())
+test result: FAILED. 0 passed; 3 failed
+```
+
+The ignored tests are demonstrations of existing defects, not gate failures. They must be enabled by their follow-ups after fixes; no source fix belongs to this assessment.
+
+SVERIF: C 2026-12-06 321a0d9fc665a7c956a4a7d61979c29bb6b5cb67
