@@ -371,13 +371,13 @@ mod tests {
         }
         let d = fault_of(&Error::NotConverged { steps: 17 }, &[]).detail();
         assert_eq!((d.set, d.index), (RM_AEROBASIC_DETAIL_INDEX, 17));
-        // SAFETY: the fixed functions return static zero-terminated strings.
         assert_eq!(
+            // SAFETY: the fixed functions return static zero-terminated strings.
             unsafe { CStr::from_ptr(rm_aerobasic_version()) }.to_bytes(),
             env!("CARGO_PKG_VERSION").as_bytes()
         );
-        // SAFETY: every kind, including unknown, returns a static C string.
         assert_eq!(
+            // SAFETY: every kind, including unknown, returns a static C string.
             unsafe { CStr::from_ptr(rm_aerobasic_error_kind_name(255)) }.to_bytes(),
             b"unknown"
         );
@@ -389,19 +389,9 @@ mod tests {
     fn detail_layout() {
         type D = RmAerobasicErrorDetail;
         assert_eq!(size_of::<D>(), 208);
-        assert_eq!(
-            [
-                offset_of!(D, code),
-                offset_of!(D, set),
-                offset_of!(D, expected),
-                offset_of!(D, found),
-                offset_of!(D, index),
-                offset_of!(D, expected_value),
-                offset_of!(D, found_value),
-                offset_of!(D, field),
-                offset_of!(D, reason)
-            ],
-            [0, 4, 8, 16, 24, 32, 40, 48, 80]
-        );
+        macro_rules! offsets {
+            ($($field:ident: $offset:literal),*) => { $(assert_eq!(offset_of!(D, $field), $offset);)* };
+        }
+        offsets!(code: 0, set: 4, expected: 8, found: 16, index: 24, expected_value: 32, found_value: 40, field: 48, reason: 80);
     }
 }
