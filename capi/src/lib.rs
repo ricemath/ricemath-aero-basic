@@ -1,7 +1,8 @@
 //! Stateless C boundary for basic aerodynamics.
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
-use ricemath_aero_basic::{Error, Float};
+use ricemath_aero_basic as aero;
+use ricemath_aero_basic::{Error, Float, TrailingEdge};
 type Outcome = Result<(), Fault>;
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
@@ -181,16 +182,29 @@ unsafe fn finish(result: Outcome, detail: *mut RmAerobasicErrorDetail) -> i32 {
     }
     d.code
 }
+/// C types of the argument kinds; the rules of every C function.
+/// `f64` is `double`; the float type `T` gives an f64 function and an `_f32` twin with `float`.
+/// Integers keep their width; `bool` is `int32_t` 0 or 1; an enum without data is an `int32_t`
+/// code (`code`: trailing edge 0 open, 1 closed). A slice is a pointer and a `size_t` length;
+/// an empty slice is a non-null pointer with length 0. A node slice is interleaved x, y pairs and
+/// its length counts nodes. A result is written to `out` (fixed count, in the order of the core
+/// array) and the `Vec`, `Option` and struct forms follow the same pointer-and-length rule. A
+/// callback is a C function pointer with a `void *ctx`. The last argument is the error detail.
 macro_rules! abi {
+    (real, $t:ty) => { $t };
+    (code, $t:ty) => { i32 };
+    (count, $t:ty) => { u32 };
+    (input, $t:ty) => { *const $t };
     (buffer, $t:ty) => { *mut $t };
     (output, $t:ty) => { *mut $t };
     (size, $t:ty) => { usize };
 }
 #[rustfmt::skip]
 macro_rules! null {
+    ($p:ident, input) => { $p.is_null() };
     ($p:ident, buffer) => { $p.is_null() };
     ($p:ident, output) => { $p.is_null() };
-    ($p:ident, size) => { false };
+    ($p:ident, $kind:ident) => { false };
 }
 #[rustfmt::skip]
 macro_rules! names {
@@ -201,7 +215,7 @@ macro_rules! export {
         #[doc = $doc]
         /// # Safety
         /// Non-null buffers must be aligned, valid for their stated lengths and disjoint.
-        /// The matrix has `a_len` entries; output has `n` entries; detail is writable or null.
+        /// Each slice has its stated length; `out` has the documented count; detail is writable or null.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $f($($p: abi!($kind, f64),)* detail: *mut RmAerobasicErrorDetail) -> i32 {
             let result = run(&[$((null!($p, $kind), stringify!($p))),*], || $body($($p,)* &[$(names!($p)),*]));
@@ -211,7 +225,7 @@ macro_rules! export {
         #[doc = $doc]
         /// # Safety
         /// Non-null buffers must be aligned, valid for their stated lengths and disjoint.
-        /// The matrix has `a_len` entries; output has `n` entries; detail is writable or null.
+        /// Each slice has its stated length; `out` has the documented count; detail is writable or null.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $f32($($p: abi!($kind, f32),)* detail: *mut RmAerobasicErrorDetail) -> i32 {
             let result = run(&[$((null!($p, $kind), stringify!($p))),*], || $body($($p,)* &[$(names!($p)),*]));
@@ -247,6 +261,75 @@ fn solve<T: Float>(a: *mut T, len: usize, n: usize, out: *mut T, p: &[&[&str]]) 
     Ok(())
 }
 export!("Solves a dense system in caller equation units; overwrites a and writes n solution values to out.", rm_aerobasic_solve_dense, rm_aerobasic_solve_dense_f32, (a: buffer, a_len: size, n: size, out: output), solve);
+fn edge(code: i32) -> Result<TrailingEdge, Error> {
+    match code {
+        0 => Ok(TrailingEdge::Open),
+        1 => Ok(TrailingEdge::Closed),
+        _ => Err(Error::InvalidInput {
+            name: "te",
+            reason: "must be 0 (open) or 1 (closed)",
+        }),
+    }
+}
+fn ret<T: Float, const N: usize>(r: Result<[T; N], Error>, out: *mut T, p: &[&[&str]]) -> Outcome {
+    for (i, v) in r.map_err(|e| fault_of(&e, p))?.iter().enumerate() {
+        // SAFETY: the caller guarantees `out` holds the documented count of values.
+        let dest = unsafe { out.add(i) };
+        // SAFETY: the caller guarantees writable output disjoint from every input and detail.
+        unsafe { put(dest, *v) }
+    }
+    Ok(())
+}
+fn pairs<T>(ptr: *const T) -> *const [T; 2] {
+    ptr.cast()
+}
+fn pairs_mut<T>(ptr: *mut T) -> *mut [T; 2] {
+    ptr.cast()
+}
+fn fits<T>(len: usize, name: &'static str, p: &[&[&str]]) -> Outcome {
+    if len > isize::MAX.unsigned_abs() / size_of::<T>() {
+        let reason = "length overflows";
+        return Err(fault_of(&Error::InvalidInput { name, reason }, p));
+    }
+    Ok(())
+}
+fn view<'a, T>(
+    ptr: *const T,
+    len: usize,
+    name: &'static str,
+    p: &[&[&str]],
+) -> Result<&'a [T], Fault> {
+    fits::<T>(len, name, p)?;
+    // SAFETY: the export has checked null; the caller guarantees `len` readable elements.
+    Ok(unsafe { core::slice::from_raw_parts(ptr, len) })
+}
+fn view_mut<'a, T>(
+    ptr: *mut T,
+    len: usize,
+    name: &'static str,
+    p: &[&[&str]],
+) -> Result<&'a mut [T], Fault> {
+    fits::<T>(len, name, p)?;
+    // SAFETY: the export has checked null; the caller guarantees `len` writable, exclusive elements.
+    Ok(unsafe { core::slice::from_raw_parts_mut(ptr, len) })
+}
+export!("Writes the half thickness at x to out (1 value).", rm_aerobasic_naca4_thickness, rm_aerobasic_naca4_thickness_f32, (t: real, x: real, te: code, out: output), |t, x, te, out, ps| ret(edge(te).and_then(|e| aero::naca4_thickness(t, x, e)).map(|v| [v]), out, ps));
+export!("Writes camber and slope at x to out (2 values).", rm_aerobasic_naca4_camber, rm_aerobasic_naca4_camber_f32, (m: real, p: real, x: real, out: output), |m, p, x, out, ps| ret(aero::naca4_camber(m, p, x), out, ps));
+export!("Writes xu, yu, xl, yl at x to out (4 values).", rm_aerobasic_naca4_surface, rm_aerobasic_naca4_surface_f32, (m: real, p: real, t: real, x: real, te: code, out: output), |m, p, t, x, te, out, ps| ret(edge(te).and_then(|e| aero::naca4_surface(m, p, t, x, e)), out, ps));
+export!("Writes the x and value of the maximum thickness to out (2 values).", rm_aerobasic_naca4_thickness_max, rm_aerobasic_naca4_thickness_max_f32, (t: real, te: code, out: output), |t, te, out, ps| ret(edge(te).and_then(|e| aero::naca4_thickness_max(t, e)), out, ps));
+export!("Writes the x and y of the mapped point to out (2 values).", rm_aerobasic_joukowski_point, rm_aerobasic_joukowski_point_f32, (mux: real, muy: real, theta: real, out: output), |mux, muy, theta, out, ps| ret(aero::joukowski_point(mux, muy, theta), out, ps));
+export!("Writes the lift values to out (3 values).", rm_aerobasic_joukowski_lift, rm_aerobasic_joukowski_lift_f32, (mux: real, muy: real, alpha: real, out: output), |mux, muy, alpha, out, ps| ret(aero::joukowski_lift(mux, muy, alpha), out, ps));
+export!("Writes the pressure coefficient to out (1 value).", rm_aerobasic_joukowski_cp, rm_aerobasic_joukowski_cp_f32, (mux: real, muy: real, alpha: real, theta: real, out: output), |mux, muy, alpha, theta, out, ps| ret(aero::joukowski_cp(mux, muy, alpha, theta).map(|v| [v]), out, ps));
+export!("Writes the three lifting-line results to out (3 values); work has `work_len` entries.", rm_aerobasic_lifting_line, rm_aerobasic_lifting_line_f32, (aspect_ratio: real, taper: real, alpha_root: real, washout: real, a0: real, n: size, work: buffer, work_len: size, out: output), |ar, taper, root, washout, a0, n, work, work_len, out, ps| -> Outcome { let w = view_mut(work, work_len, "work", ps)?; ret(aero::lifting_line(ar, taper, root, washout, a0, n, w), out, ps) });
+export!("Writes the elliptic-wing results to out (2 values).", rm_aerobasic_elliptic_wing, rm_aerobasic_elliptic_wing_f32, (aspect_ratio: real, a0: real, alpha: real, out: output), |ar, a0, alpha, out, ps| ret(aero::elliptic_wing(ar, a0, alpha), out, ps));
+export!("Writes the two NACA 5-digit constants to out (2 values).", rm_aerobasic_naca5_constants, rm_aerobasic_naca5_constants_f32, (design_cl: real, p: real, out: output), |cl, p, out, ps| ret(aero::naca5_constants(cl, p), out, ps));
+export!("Writes camber and slope at x to out (2 values).", rm_aerobasic_naca5_camber, rm_aerobasic_naca5_camber_f32, (design_cl: real, p: real, x: real, out: output), |cl, p, x, out, ps| ret(aero::naca5_camber(cl, p, x), out, ps));
+export!("Writes xu, yu, xl, yl at x to out (4 values).", rm_aerobasic_naca5_surface, rm_aerobasic_naca5_surface_f32, (design_cl: real, p: real, t: real, x: real, te: code, out: output), |cl, p, t, x, te, out, ps| ret(edge(te).and_then(|e| aero::naca5_surface(cl, p, t, x, e)), out, ps));
+export!("Writes `out_len` nodes as x, y pairs (`2 * out_len` values) to out.", rm_aerobasic_naca4_nodes, rm_aerobasic_naca4_nodes_f32, (m: real, p: real, t: real, te: code, out: buffer, out_len: size), |m, p, t, te, out, out_len, ps| -> Outcome { let e = edge(te).map_err(|e| fault_of(&e, ps))?; let o = view_mut(pairs_mut(out), out_len, "out", ps)?; aero::naca4_nodes(m, p, t, e, o).map_err(|e| fault_of(&e, ps)) });
+export!("Solves the panel flow; nodes are x, y pairs, cp has `nodes_len - 1` entries; writes 3 values to out.", rm_aerobasic_hess_smith, rm_aerobasic_hess_smith_f32, (nodes: input, nodes_len: size, alpha: real, work: buffer, work_len: size, cp: buffer, cp_len: size, out: output), |nodes, nodes_len, alpha, work, work_len, cp, cp_len, out, ps| -> Outcome { let nd = view(pairs(nodes), nodes_len, "nodes", ps)?; let w = view_mut(work, work_len, "work", ps)?; let c = view_mut(cp, cp_len, "cp", ps)?; ret(aero::hess_smith(nd, alpha, w, c), out, ps) });
+export!("Writes the thin-airfoil results to out (4 values).", rm_aerobasic_thin_naca4, rm_aerobasic_thin_naca4_f32, (m: real, p: real, alpha: real, out: output), |m, p, alpha, out, ps| ret(aero::thin_naca4(m, p, alpha), out, ps));
+export!("Writes Fourier coefficient n to out (1 value).", rm_aerobasic_thin_naca4_fourier, rm_aerobasic_thin_naca4_fourier_f32, (m: real, p: real, n: count, out: output), |m, p, n, out, ps| ret(aero::thin_naca4_fourier(m, p, n).map(|v| [v]), out, ps));
+export!("Writes the vortex-lattice lift and induced drag to out (2 values); work has `work_len` entries.", rm_aerobasic_vlm, rm_aerobasic_vlm_f32, (aspect_ratio: real, taper: real, sweep: real, alpha: real, n: size, work: buffer, work_len: size, out: output), |ar, taper, sweep, alpha, n, work, work_len, out, ps| -> Outcome { let w = view_mut(work, work_len, "work", ps)?; ret(aero::vlm(ar, taper, sweep, alpha, n, w), out, ps) });
 /// Extracts the low-byte error kind from a packed code.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_aerobasic_error_kind(code: i32) -> i32 {
@@ -335,6 +418,334 @@ mod tests {
     }
     boundary_test!(double_boundary, f64, rm_aerobasic_solve_dense);
     boundary_test!(single_boundary, f32, rm_aerobasic_solve_dense_f32);
+    fn fixture<T: core::str::FromStr>(func: &str, bad: Option<&str>) -> (String, Vec<T>) {
+        let want = bad.map_or_else(|| "-".to_string(), |n| format!("InvalidInput:{n}"));
+        let text = include_str!("../../tests/fixtures/cases.tsv");
+        let row = text.lines().map(|l| l.split('\t').collect::<Vec<_>>());
+        let row = row
+            .into_iter()
+            .find(|f| f[0] == func && f[5] == want)
+            .unwrap();
+        (
+            row[1].to_string(),
+            row[3].split(',').map(|s| s.parse().ok().unwrap()).collect(),
+        )
+    }
+    fn used<X>(_: X) {}
+    fn te_of(m: &str) -> TrailingEdge {
+        edge(i32::from(m.starts_with("closed"))).unwrap()
+    }
+    fn te_code(m: &str) -> i32 {
+        i32::from(m.starts_with("closed"))
+    }
+    fn count(m: &str) -> usize {
+        m.split(':').nth(1).and_then(|s| s.parse().ok()).unwrap()
+    }
+    macro_rules! case {
+        ($name:ident, $t:ty, $e:ident, $func:literal, $bad:literal, $pos:literal, $outpos:literal,
+         |$m:ident, $a:ident| $core:expr, |$f:ident, $o:ident, $d:ident, $w:ident, $c:ident| $call:expr) => {
+            #[test]
+            fn $name() {
+                let run =
+                    |$m: &str, $a: &[$t], $o: *mut $t, $d: *mut RmAerobasicErrorDetail| -> i32 {
+                        let $f = $e;
+                        let (mut wv, mut cv) =
+                            (vec![<$t>::default(); 4096], vec![<$t>::default(); 4096]);
+                        let ($w, $c) = (wv.as_mut_ptr(), cv.as_mut_ptr());
+                        used(($m, $w, $c));
+                        // SAFETY: every pointer is valid for its stated length and the buffers are disjoint.
+                        unsafe { $call }
+                    };
+                let core = |$m: &str, $a: &[$t]| -> Result<Vec<$t>, Error> {
+                    used($m);
+                    $core
+                };
+                let bits = |v: &[$t]| v.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
+                let (m, a) = fixture::<$t>($func, None);
+                let want = core(&m, &a).unwrap();
+                let mut out = vec![<$t>::from(99u8); 128];
+                let mut detail = RmAerobasicErrorDetail::default();
+                assert_eq!(run(&m, &a, out.as_mut_ptr(), &raw mut detail), 0);
+                assert_eq!(bits(out.get(..want.len()).unwrap()), bits(&want));
+                assert_eq!(detail, RmAerobasicErrorDetail::default());
+                let (bm, ba) = fixture::<$t>($func, Some($bad));
+                let Err(Error::InvalidInput { name, reason }) = core(&bm, &ba) else {
+                    panic!()
+                };
+                let mut out = vec![<$t>::from(99u8); 128];
+                let code = run(&bm, &ba, out.as_mut_ptr(), &raw mut detail);
+                assert_eq!(code, 1 + 256 * ($pos + 1));
+                assert_eq!(detail.code, code);
+                assert_eq!(cstr(&detail.field).to_str().unwrap(), name);
+                assert_eq!(cstr(&detail.reason).to_str().unwrap(), reason);
+                assert!(
+                    out.iter()
+                        .all(|v| v.to_bits() == <$t>::from(99u8).to_bits())
+                );
+                assert_eq!(run(&bm, &ba, out.as_mut_ptr(), ptr::null_mut()), code);
+                assert_eq!(
+                    run(&m, &a, ptr::null_mut(), &raw mut detail),
+                    5 + 256 * ($outpos + 1)
+                );
+                assert_eq!(cstr(&detail.field).to_bytes(), b"out");
+                assert_eq!(cstr(&detail.reason).to_bytes(), b"the pointer is null");
+                assert_eq!(
+                    run(&m, &a, ptr::null_mut(), ptr::null_mut()),
+                    5 + 256 * ($outpos + 1)
+                );
+            }
+        };
+    }
+    macro_rules! pair {
+        ($n64:ident, $n32:ident, $e64:ident, $e32:ident, $($rest:tt)*) => {
+            case!($n64, f64, $e64, $($rest)*);
+            case!($n32, f32, $e32, $($rest)*);
+        };
+    }
+    pair!(
+        thickness64,
+        thickness32,
+        rm_aerobasic_naca4_thickness,
+        rm_aerobasic_naca4_thickness_f32,
+        "naca4_thickness",
+        "t",
+        0,
+        3,
+        |m, a| aero::naca4_thickness(a[0], a[1], te_of(m)).map(|v| vec![v]),
+        |f, o, d, w, c| f(a[0], a[1], te_code(m), o, d)
+    );
+    pair!(
+        camber64,
+        camber32,
+        rm_aerobasic_naca4_camber,
+        rm_aerobasic_naca4_camber_f32,
+        "naca4_camber",
+        "x",
+        2,
+        3,
+        |m, a| aero::naca4_camber(a[0], a[1], a[2]).map(|v| v.to_vec()),
+        |f, o, d, w, c| f(a[0], a[1], a[2], o, d)
+    );
+    pair!(
+        surface64,
+        surface32,
+        rm_aerobasic_naca4_surface,
+        rm_aerobasic_naca4_surface_f32,
+        "naca4_surface",
+        "x",
+        3,
+        5,
+        |m, a| aero::naca4_surface(a[0], a[1], a[2], a[3], te_of(m)).map(|v| v.to_vec()),
+        |f, o, d, w, c| f(a[0], a[1], a[2], a[3], te_code(m), o, d)
+    );
+    pair!(
+        max64,
+        max32,
+        rm_aerobasic_naca4_thickness_max,
+        rm_aerobasic_naca4_thickness_max_f32,
+        "naca4_thickness_max",
+        "t",
+        0,
+        2,
+        |m, a| aero::naca4_thickness_max(a[0], te_of(m)).map(|v| v.to_vec()),
+        |f, o, d, w, c| f(a[0], te_code(m), o, d)
+    );
+    pair!(
+        jpoint64,
+        jpoint32,
+        rm_aerobasic_joukowski_point,
+        rm_aerobasic_joukowski_point_f32,
+        "joukowski_point",
+        "theta",
+        2,
+        3,
+        |m, a| aero::joukowski_point(a[0], a[1], a[2]).map(|v| v.to_vec()),
+        |f, o, d, w, c| f(a[0], a[1], a[2], o, d)
+    );
+    pair!(
+        jlift64,
+        jlift32,
+        rm_aerobasic_joukowski_lift,
+        rm_aerobasic_joukowski_lift_f32,
+        "joukowski_lift",
+        "alpha",
+        2,
+        3,
+        |m, a| aero::joukowski_lift(a[0], a[1], a[2]).map(|v| v.to_vec()),
+        |f, o, d, w, c| f(a[0], a[1], a[2], o, d)
+    );
+    pair!(
+        jcp64,
+        jcp32,
+        rm_aerobasic_joukowski_cp,
+        rm_aerobasic_joukowski_cp_f32,
+        "joukowski_cp",
+        "theta",
+        3,
+        4,
+        |m, a| aero::joukowski_cp(a[0], a[1], a[2], a[3]).map(|v| vec![v]),
+        |f, o, d, w, c| f(a[0], a[1], a[2], a[3], o, d)
+    );
+    pair!(
+        ll64,
+        ll32,
+        rm_aerobasic_lifting_line,
+        rm_aerobasic_lifting_line_f32,
+        "lifting_line",
+        "aspect_ratio",
+        0,
+        8,
+        |m, a| aero::lifting_line(
+            a[0],
+            a[1],
+            a[2],
+            a[3],
+            a[4],
+            count(m),
+            &mut vec![Default::default(); 4096]
+        )
+        .map(|v| v.to_vec()),
+        |f, o, d, w, c| f(a[0], a[1], a[2], a[3], a[4], count(m), w, 4096, o, d)
+    );
+    pair!(
+        ew64,
+        ew32,
+        rm_aerobasic_elliptic_wing,
+        rm_aerobasic_elliptic_wing_f32,
+        "elliptic_wing",
+        "a0",
+        1,
+        3,
+        |m, a| aero::elliptic_wing(a[0], a[1], a[2]).map(|v| v.to_vec()),
+        |f, o, d, w, c| f(a[0], a[1], a[2], o, d)
+    );
+    pair!(
+        n5k64,
+        n5k32,
+        rm_aerobasic_naca5_constants,
+        rm_aerobasic_naca5_constants_f32,
+        "naca5_constants",
+        "p",
+        1,
+        2,
+        |m, a| aero::naca5_constants(a[0], a[1]).map(|v| v.to_vec()),
+        |f, o, d, w, c| f(a[0], a[1], o, d)
+    );
+    pair!(
+        n5c64,
+        n5c32,
+        rm_aerobasic_naca5_camber,
+        rm_aerobasic_naca5_camber_f32,
+        "naca5_camber",
+        "x",
+        2,
+        3,
+        |m, a| aero::naca5_camber(a[0], a[1], a[2]).map(|v| v.to_vec()),
+        |f, o, d, w, c| f(a[0], a[1], a[2], o, d)
+    );
+    pair!(
+        n5s64,
+        n5s32,
+        rm_aerobasic_naca5_surface,
+        rm_aerobasic_naca5_surface_f32,
+        "naca5_surface",
+        "t",
+        2,
+        5,
+        |m, a| aero::naca5_surface(a[0], a[1], a[2], a[3], te_of(m)).map(|v| v.to_vec()),
+        |f, o, d, w, c| f(a[0], a[1], a[2], a[3], te_code(m), o, d)
+    );
+    pair!(
+        nodes64,
+        nodes32,
+        rm_aerobasic_naca4_nodes,
+        rm_aerobasic_naca4_nodes_f32,
+        "naca4_nodes",
+        "t",
+        2,
+        4,
+        |m, a| {
+            let mut o = vec![[Default::default(); 2]; count(m) + 1];
+            aero::naca4_nodes(a[0], a[1], a[2], te_of(m), &mut o).map(|()| o.concat())
+        },
+        |f, o, d, w, c| f(a[0], a[1], a[2], te_code(m), o, count(m) + 1, d)
+    );
+    pair!(
+        hess64,
+        hess32,
+        rm_aerobasic_hess_smith,
+        rm_aerobasic_hess_smith_f32,
+        "hess_smith",
+        "nodes",
+        0,
+        7,
+        |m, a| {
+            let n = a.chunks_exact(2).map(|p| [p[0], p[1]]).collect::<Vec<_>>();
+            aero::hess_smith(
+                &n,
+                Default::default(),
+                &mut vec![Default::default(); 4096],
+                &mut vec![Default::default(); n.len() - 1],
+            )
+            .map(|v| v.to_vec())
+        },
+        |f, o, d, w, c| f(
+            a.as_ptr(),
+            a.len() / 2,
+            0.0,
+            w,
+            4096,
+            c,
+            a.len() / 2 - 1,
+            o,
+            d
+        )
+    );
+    pair!(
+        thin64,
+        thin32,
+        rm_aerobasic_thin_naca4,
+        rm_aerobasic_thin_naca4_f32,
+        "thin_naca4",
+        "alpha",
+        2,
+        3,
+        |m, a| aero::thin_naca4(a[0], a[1], a[2]).map(|v| v.to_vec()),
+        |f, o, d, w, c| f(a[0], a[1], a[2], o, d)
+    );
+    pair!(
+        four64,
+        four32,
+        rm_aerobasic_thin_naca4_fourier,
+        rm_aerobasic_thin_naca4_fourier_f32,
+        "thin_naca4_fourier",
+        "n",
+        2,
+        3,
+        |m, a| aero::thin_naca4_fourier(a[0], a[1], u32::try_from(count(m)).unwrap())
+            .map(|v| vec![v]),
+        |f, o, d, w, c| f(a[0], a[1], u32::try_from(count(m)).unwrap(), o, d)
+    );
+    pair!(
+        vlm64,
+        vlm32,
+        rm_aerobasic_vlm,
+        rm_aerobasic_vlm_f32,
+        "vlm",
+        "aspect_ratio",
+        0,
+        7,
+        |m, a| aero::vlm(
+            a[0],
+            a[1],
+            a[2],
+            a[3],
+            count(m),
+            &mut vec![Default::default(); 4096]
+        )
+        .map(|v| v.to_vec()),
+        |f, o, d, w, c| f(a[0], a[1], a[2], a[3], count(m), w, 4096, o, d)
+    );
     #[test]
     fn detail_layout() {
         type D = RmAerobasicErrorDetail;
