@@ -155,7 +155,7 @@ pub fn joukowski_lift<T: Float>(mux: T, muy: T, alpha: T) -> Result<[T; 3], Erro
     let theta = bisect(
         |th| dx(mux, muy, r, th),
         T::FRAC_PI_2,
-        T::from_f64(3.0) * T::FRAC_PI_2,
+        T::from_f64(3.0) + T::FRAC_PI_2,
     )?;
     let [xi, eta] = circle(mux, muy, r, theta);
     let [x, _] = map(xi, eta);
