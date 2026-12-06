@@ -408,6 +408,121 @@ mod tests {
     }
     boundary_test!(double_boundary, f64, rm_aerobasic_solve_dense);
     boundary_test!(single_boundary, f32, rm_aerobasic_solve_dense_f32);
+    fn fixture<T: core::str::FromStr>(func: &str, bad: Option<&str>) -> (String, Vec<T>) {
+        let want = bad.map_or_else(|| "-".to_string(), |n| format!("InvalidInput:{n}"));
+        let text = include_str!("../../tests/fixtures/cases.tsv");
+        let row = text.lines().map(|l| l.split('\t').collect::<Vec<_>>());
+        let row = row.into_iter().find(|f| f[0] == func && f[5] == want).unwrap();
+        (row[1].to_string(), row[3].split(',').map(|s| s.parse().ok().unwrap()).collect())
+    }
+    fn te_of(m: &str) -> TrailingEdge {
+        edge(i32::from(m.starts_with("closed"))).unwrap()
+    }
+    fn te_code(m: &str) -> i32 {
+        i32::from(m.starts_with("closed"))
+    }
+    fn count(m: &str) -> usize {
+        m.split(':').nth(1).and_then(|s| s.parse().ok()).unwrap()
+    }
+    macro_rules! case {
+        ($name:ident, $t:ty, $e:ident, $func:literal, $bad:literal, $pos:literal, $outpos:literal,
+         |$m:ident, $a:ident| $core:expr, |$f:ident, $o:ident, $d:ident, $w:ident, $c:ident| $call:expr) => {
+            #[test]
+            fn $name() {
+                let run = |$m: &str, $a: &[$t], $o: *mut $t, $d: *mut RmAerobasicErrorDetail| -> i32 {
+                    let $f = $e;
+                    let (mut wv, mut cv) = (vec![<$t>::default(); 4096], vec![<$t>::default(); 4096]);
+                    let ($w, $c) = (wv.as_mut_ptr(), cv.as_mut_ptr());
+                    drop(($w, $c));
+                    // SAFETY: every pointer is valid for its stated length and the buffers are disjoint.
+                    unsafe { $call }
+                };
+                let core = |$m: &str, $a: &[$t]| -> Result<Vec<$t>, Error> {
+                    drop($m);
+                    $core
+                };
+                let bits = |v: &[$t]| v.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
+                let (m, a) = fixture::<$t>($func, None);
+                let want = core(&m, &a).unwrap();
+                let mut out = vec![<$t>::from(99u8); 128];
+                let mut detail = RmAerobasicErrorDetail::default();
+                assert_eq!(run(&m, &a, out.as_mut_ptr(), &raw mut detail), 0);
+                assert_eq!(bits(out.get(..want.len()).unwrap()), bits(&want));
+                assert_eq!(detail, RmAerobasicErrorDetail::default());
+                let (bm, ba) = fixture::<$t>($func, Some($bad));
+                let Err(Error::InvalidInput { name, reason }) = core(&bm, &ba) else { panic!() };
+                let mut out = vec![<$t>::from(99u8); 128];
+                let code = run(&bm, &ba, out.as_mut_ptr(), &raw mut detail);
+                assert_eq!(code, 1 + 256 * ($pos + 1));
+                assert_eq!(detail.code, code);
+                assert_eq!(cstr(&detail.field).to_str().unwrap(), name);
+                assert_eq!(cstr(&detail.reason).to_str().unwrap(), reason);
+                assert!(out.iter().all(|v| v.to_bits() == <$t>::from(99u8).to_bits()));
+                assert_eq!(run(&bm, &ba, out.as_mut_ptr(), ptr::null_mut()), code);
+                assert_eq!(run(&m, &a, ptr::null_mut(), &raw mut detail), 5 + 256 * ($outpos + 1));
+                assert_eq!(cstr(&detail.field).to_bytes(), b"out");
+                assert_eq!(cstr(&detail.reason).to_bytes(), b"the pointer is null");
+                assert_eq!(run(&m, &a, ptr::null_mut(), ptr::null_mut()), 5 + 256 * ($outpos + 1));
+            }
+        };
+    }
+    macro_rules! pair {
+        ($n64:ident, $n32:ident, $e64:ident, $e32:ident, $($rest:tt)*) => {
+            case!($n64, f64, $e64, $($rest)*);
+            case!($n32, f32, $e32, $($rest)*);
+        };
+    }
+    pair!(thickness64, thickness32, rm_aerobasic_naca4_thickness, rm_aerobasic_naca4_thickness_f32, "naca4_thickness", "t", 0, 3,
+        |m, a| aero::naca4_thickness(a[0], a[1], te_of(m)).map(|v| vec![v]),
+        |f, o, d, w, c| f(a[0], a[1], te_code(m), o, d));
+    pair!(camber64, camber32, rm_aerobasic_naca4_camber, rm_aerobasic_naca4_camber_f32, "naca4_camber", "x", 2, 3,
+        |m, a| aero::naca4_camber(a[0], a[1], a[2]).map(|v| v.to_vec()),
+        |f, o, d, w, c| f(a[0], a[1], a[2], o, d));
+    pair!(surface64, surface32, rm_aerobasic_naca4_surface, rm_aerobasic_naca4_surface_f32, "naca4_surface", "x", 3, 5,
+        |m, a| aero::naca4_surface(a[0], a[1], a[2], a[3], te_of(m)).map(|v| v.to_vec()),
+        |f, o, d, w, c| f(a[0], a[1], a[2], a[3], te_code(m), o, d));
+    pair!(max64, max32, rm_aerobasic_naca4_thickness_max, rm_aerobasic_naca4_thickness_max_f32, "naca4_thickness_max", "t", 0, 2,
+        |m, a| aero::naca4_thickness_max(a[0], te_of(m)).map(|v| v.to_vec()),
+        |f, o, d, w, c| f(a[0], te_code(m), o, d));
+    pair!(jpoint64, jpoint32, rm_aerobasic_joukowski_point, rm_aerobasic_joukowski_point_f32, "joukowski_point", "theta", 2, 3,
+        |m, a| aero::joukowski_point(a[0], a[1], a[2]).map(|v| v.to_vec()),
+        |f, o, d, w, c| f(a[0], a[1], a[2], o, d));
+    pair!(jlift64, jlift32, rm_aerobasic_joukowski_lift, rm_aerobasic_joukowski_lift_f32, "joukowski_lift", "alpha", 2, 3,
+        |m, a| aero::joukowski_lift(a[0], a[1], a[2]).map(|v| v.to_vec()),
+        |f, o, d, w, c| f(a[0], a[1], a[2], o, d));
+    pair!(jcp64, jcp32, rm_aerobasic_joukowski_cp, rm_aerobasic_joukowski_cp_f32, "joukowski_cp", "theta", 3, 4,
+        |m, a| aero::joukowski_cp(a[0], a[1], a[2], a[3]).map(|v| vec![v]),
+        |f, o, d, w, c| f(a[0], a[1], a[2], a[3], o, d));
+    pair!(ll64, ll32, rm_aerobasic_lifting_line, rm_aerobasic_lifting_line_f32, "lifting_line", "aspect_ratio", 0, 8,
+        |m, a| aero::lifting_line(a[0], a[1], a[2], a[3], a[4], count(m), &mut vec![Default::default(); 4096]).map(|v| v.to_vec()),
+        |f, o, d, w, c| f(a[0], a[1], a[2], a[3], a[4], count(m), w, 4096, o, d));
+    pair!(ew64, ew32, rm_aerobasic_elliptic_wing, rm_aerobasic_elliptic_wing_f32, "elliptic_wing", "a0", 1, 3,
+        |m, a| aero::elliptic_wing(a[0], a[1], a[2]).map(|v| v.to_vec()),
+        |f, o, d, w, c| f(a[0], a[1], a[2], o, d));
+    pair!(n5k64, n5k32, rm_aerobasic_naca5_constants, rm_aerobasic_naca5_constants_f32, "naca5_constants", "p", 1, 2,
+        |m, a| aero::naca5_constants(a[0], a[1]).map(|v| v.to_vec()),
+        |f, o, d, w, c| f(a[0], a[1], o, d));
+    pair!(n5c64, n5c32, rm_aerobasic_naca5_camber, rm_aerobasic_naca5_camber_f32, "naca5_camber", "x", 2, 3,
+        |m, a| aero::naca5_camber(a[0], a[1], a[2]).map(|v| v.to_vec()),
+        |f, o, d, w, c| f(a[0], a[1], a[2], o, d));
+    pair!(n5s64, n5s32, rm_aerobasic_naca5_surface, rm_aerobasic_naca5_surface_f32, "naca5_surface", "t", 2, 5,
+        |m, a| aero::naca5_surface(a[0], a[1], a[2], a[3], te_of(m)).map(|v| v.to_vec()),
+        |f, o, d, w, c| f(a[0], a[1], a[2], a[3], te_code(m), o, d));
+    pair!(nodes64, nodes32, rm_aerobasic_naca4_nodes, rm_aerobasic_naca4_nodes_f32, "naca4_nodes", "t", 2, 4,
+        |m, a| { let mut o = vec![[Default::default(); 2]; count(m) + 1]; aero::naca4_nodes(a[0], a[1], a[2], te_of(m), &mut o).map(|()| o.concat()) },
+        |f, o, d, w, c| f(a[0], a[1], a[2], te_code(m), o, count(m) + 1, d));
+    pair!(hess64, hess32, rm_aerobasic_hess_smith, rm_aerobasic_hess_smith_f32, "hess_smith", "nodes", 0, 7,
+        |m, a| { let n = a.chunks_exact(2).map(|p| [p[0], p[1]]).collect::<Vec<_>>(); aero::hess_smith(&n, Default::default(), &mut vec![Default::default(); 4096], &mut vec![Default::default(); n.len() - 1]).map(|v| v.to_vec()) },
+        |f, o, d, w, c| f(a.as_ptr(), a.len() / 2, 0.0, w, 4096, c, a.len() / 2 - 1, o, d));
+    pair!(thin64, thin32, rm_aerobasic_thin_naca4, rm_aerobasic_thin_naca4_f32, "thin_naca4", "alpha", 2, 3,
+        |m, a| aero::thin_naca4(a[0], a[1], a[2]).map(|v| v.to_vec()),
+        |f, o, d, w, c| f(a[0], a[1], a[2], o, d));
+    pair!(four64, four32, rm_aerobasic_thin_naca4_fourier, rm_aerobasic_thin_naca4_fourier_f32, "thin_naca4_fourier", "n", 2, 3,
+        |m, a| aero::thin_naca4_fourier(a[0], a[1], u32::try_from(count(m)).unwrap()).map(|v| vec![v]),
+        |f, o, d, w, c| f(a[0], a[1], u32::try_from(count(m)).unwrap(), o, d));
+    pair!(vlm64, vlm32, rm_aerobasic_vlm, rm_aerobasic_vlm_f32, "vlm", "aspect_ratio", 0, 7,
+        |m, a| aero::vlm(a[0], a[1], a[2], a[3], count(m), &mut vec![Default::default(); 4096]).map(|v| v.to_vec()),
+        |f, o, d, w, c| f(a[0], a[1], a[2], a[3], count(m), w, 4096, o, d));
     #[test]
     fn detail_layout() {
         type D = RmAerobasicErrorDetail;
