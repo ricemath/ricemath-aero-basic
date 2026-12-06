@@ -53,7 +53,7 @@
 3. When the items of a spec exist, set `status: implemented` in it. `tools/check_specs.py` checks this.
 4. A row adds at most 800 lines outside `tests/fixtures/` and at most 3 new files. No `unsafe`, no
    `allow` of a lint, no new `expect` of a lint, no `todo!()`, no `unimplemented!()`, no allocation in
-   `src/` (a method with a linear system uses the caller's `work` slice).
+   `src/` (a method with a linear system uses the caller's `work` slice). Exception: the crate `capi/` (the C library) uses `unsafe` only at the C boundary, each time with a `// SAFETY:` comment; the core crate keeps `#![forbid(unsafe_code)]`.
 5. A row puts each new file in a folder (`src/`, `tests/`, `spec/`, `docs/`, `examples/`). A new file in
    the repository root is not saved by the factory. Every root file of release 0.1 is in the seed.
 6. A file that `tools/gate.sh` compares (for example `docs/validation-report.json`) is committed by the
@@ -114,3 +114,12 @@
 | `tools/lint/` | Lint standard v1 files and `check_lints.py` |
 | `spec/` | One spec per module |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+
+The last argument is caller-owned error detail storage; null is allowed.
+The fixed kind, kind-name and version functions have no detail argument.
+`Fault` describes an error; `finish` writes the complete detail once.
+Outputs are written on success before detail; failures leave outputs unchanged.
+The field names the C argument; texts are UTF-8 truncated and zero terminated.
+There is no stored error state.
