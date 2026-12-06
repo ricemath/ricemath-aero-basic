@@ -26,3 +26,11 @@ For the bracket mutation, temporary comparisons found identical returned bits
 on a 101 by 101 grid in f64 and on 200,000 sampled offset pairs in both f32 and
 f64; these checks support the bracket argument but are not an exhaustive proof
 over all floating-point inputs.
+
+Verification used cargo-mutants 27.1.0, offline, with two jobs to respect the
+repository CPU limit. The initial complete scan tested 215 mutants: 9 missed,
+193 caught and 13 unviable, with no timeouts. A second pass using `--iterate`
+reused those 206 caught or unviable results and tested all nine previous
+survivors with the new tests: 8 missed (the table above) and 1 caught (the NaN
+payload shift), with no timeouts. The mutation tool exits 2 because equivalent
+mutants remain; this is separate from the successful project gate.
