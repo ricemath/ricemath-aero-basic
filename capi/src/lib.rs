@@ -181,16 +181,29 @@ unsafe fn finish(result: Outcome, detail: *mut RmAerobasicErrorDetail) -> i32 {
     }
     d.code
 }
+/// C types of the argument kinds; the rules of every C function.
+/// `f64` is `double`; the float type `T` gives an f64 function and an `_f32` twin with `float`.
+/// Integers keep their width; `bool` is `int32_t` 0 or 1; an enum without data is an `int32_t`
+/// code (`code`: trailing edge 0 open, 1 closed). A slice is a pointer and a `size_t` length;
+/// an empty slice is a non-null pointer with length 0. A node slice is interleaved x, y pairs and
+/// its length counts nodes. A result is written to `out` (fixed count, in the order of the core
+/// array) and the `Vec`, `Option` and struct forms follow the same pointer-and-length rule. A
+/// callback is a C function pointer with a `void *ctx`. The last argument is the error detail.
 macro_rules! abi {
+    (real, $t:ty) => { $t };
+    (code, $t:ty) => { i32 };
+    (count, $t:ty) => { u32 };
+    (input, $t:ty) => { *const $t };
     (buffer, $t:ty) => { *mut $t };
     (output, $t:ty) => { *mut $t };
     (size, $t:ty) => { usize };
 }
 #[rustfmt::skip]
 macro_rules! null {
+    ($p:ident, input) => { $p.is_null() };
     ($p:ident, buffer) => { $p.is_null() };
     ($p:ident, output) => { $p.is_null() };
-    ($p:ident, size) => { false };
+    ($p:ident, $kind:ident) => { false };
 }
 #[rustfmt::skip]
 macro_rules! names {
