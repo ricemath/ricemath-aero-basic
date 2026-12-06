@@ -19,6 +19,8 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from tools.oracle.gen_fixtures import Writer
+
 mp = importlib.import_module("mpmath")
 np = importlib.import_module("numpy")
 
@@ -46,7 +48,7 @@ def seen(name: str) -> set[tuple[str, tuple[float, ...]]]:
     return out
 
 
-def _thickness(put: Callable, w: gf.Writer, n: int) -> int:
+def _thickness(put: Callable, w: Writer, n: int) -> int:
     """Thickness, surface and maximum thickness rows of the four-digit family."""
     r, mpa = w.r, gf.mpa
     for te in TES:
@@ -72,7 +74,7 @@ def _thickness(put: Callable, w: gf.Writer, n: int) -> int:
     return n
 
 
-def _camber4(put: Callable, w: gf.Writer, n: int) -> int:
+def _camber4(put: Callable, w: Writer, n: int) -> int:
     """Camber rows of the four-digit family."""
     r, mpa = w.r, gf.mpa
     for m0, p0 in ((0.035, 0.37), (0.08, 0.71), (0.011, 0.02), (0.45, 0.6)):
@@ -84,7 +86,7 @@ def _camber4(put: Callable, w: gf.Writer, n: int) -> int:
     return n
 
 
-def _solve(put: Callable, w: gf.Writer) -> None:
+def _solve(put: Callable, w: Writer) -> None:
     """Dense linear solves."""
     r, mpa = w.r, gf.mpa
     rng = np.random.default_rng(7)
@@ -103,7 +105,7 @@ def _solve(put: Callable, w: gf.Writer) -> None:
         put(("solve_dense", "-", f"a{i}"), a, (o, mirror, [float(v) for v in x], None))
 
 
-def _thin(put: Callable, w: gf.Writer, n: int) -> int:
+def _thin(put: Callable, w: Writer, n: int) -> int:
     """Thin-airfoil rows."""
     r, mpa = w.r, gf.mpa
     kmin = 128.0 if w.dtype is np.float32 else 16.0
@@ -121,7 +123,7 @@ def _thin(put: Callable, w: gf.Writer, n: int) -> int:
     return n
 
 
-def _naca5(put: Callable, w: gf.Writer, n: int) -> int:
+def _naca5(put: Callable, w: Writer, n: int) -> int:
     """Five-digit constants, camber and surface rows."""
     r, mpa = w.r, gf.mpa
     for c0, p0 in ((0.2, 0.08), (0.55, 0.33), (1.2, 0.22), (1.9, 0.4), (0.05, 0.051)):
@@ -145,7 +147,7 @@ def _naca5(put: Callable, w: gf.Writer, n: int) -> int:
     return n
 
 
-def _joukowski(put: Callable, w: gf.Writer, n: int) -> int:
+def _joukowski(put: Callable, w: Writer, n: int) -> int:
     """Joukowski point, lift and pressure rows."""
     r, mpa = w.r, gf.mpa
     for mux, muy in ((0.03, 0.0), (0.2, 0.12), (0.07, 0.31)):
@@ -167,7 +169,7 @@ def _joukowski(put: Callable, w: gf.Writer, n: int) -> int:
     return n
 
 
-def _wings(put: Callable, w: gf.Writer, n: int) -> int:
+def _wings(put: Callable, w: Writer, n: int) -> int:
     """Elliptic wing, lifting line and vortex lattice rows."""
     r, mpa = w.r, gf.mpa
     for ar, a0, al in ((4.0, 5.8, 0.08), (12.0, 2 * math.pi, -0.03), (2.5, 6.1, 0.15)):
@@ -192,7 +194,7 @@ def _wings(put: Callable, w: gf.Writer, n: int) -> int:
     return n
 
 
-def _panel(put: Callable, w: gf.Writer, n: int) -> int:
+def _panel(put: Callable, w: Writer, n: int) -> int:
     """Node and Hess-Smith panel rows."""
     r, mpa = w.r, gf.mpa
     cases = (((0.03, 0.35, 0.1), "open", 10), ((0.06, 0.55, 0.2), "closed", 18))
@@ -214,7 +216,7 @@ def _panel(put: Callable, w: gf.Writer, n: int) -> int:
     return n
 
 
-def gen(w: gf.Writer, used: set[tuple[str, tuple[float, ...]]]) -> None:
+def gen(w: Writer, used: set[tuple[str, tuple[float, ...]]]) -> None:
     """Add the fresh rows for the type of w (inputs rounded to the type, fixture inputs skipped)."""
 
     def put(
