@@ -415,6 +415,7 @@ mod tests {
         let row = row.into_iter().find(|f| f[0] == func && f[5] == want).unwrap();
         (row[1].to_string(), row[3].split(',').map(|s| s.parse().ok().unwrap()).collect())
     }
+    fn used<X>(_: X) {}
     fn te_of(m: &str) -> TrailingEdge {
         edge(i32::from(m.starts_with("closed"))).unwrap()
     }
@@ -433,12 +434,12 @@ mod tests {
                     let $f = $e;
                     let (mut wv, mut cv) = (vec![<$t>::default(); 4096], vec![<$t>::default(); 4096]);
                     let ($w, $c) = (wv.as_mut_ptr(), cv.as_mut_ptr());
-                    drop(($w, $c));
+                    used(($m, $w, $c));
                     // SAFETY: every pointer is valid for its stated length and the buffers are disjoint.
                     unsafe { $call }
                 };
                 let core = |$m: &str, $a: &[$t]| -> Result<Vec<$t>, Error> {
-                    drop($m);
+                    used($m);
                     $core
                 };
                 let bits = |v: &[$t]| v.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
