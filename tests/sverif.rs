@@ -137,6 +137,7 @@ fn fresh<T: Float>(kind: &str) {
         include_str!("fixtures/cases_f32.tsv")
     };
     let mut covered = std::collections::BTreeSet::new();
+    let mut failures = Vec::new();
     for line in text.lines().filter(|l| !l.starts_with('#')) {
         let f: Vec<_> = line.split('\t').collect();
         assert_eq!(f.len(), 10);
@@ -165,17 +166,19 @@ fn fresh<T: Float>(kind: &str) {
         assert!(oracle.is_finite() && scale > 0.0 && k >= 16.0);
         let y = got[index].to_f64();
         let bound = k * T::EPSILON.to_f64() * scale;
-        assert!(
-            y.is_finite() && (y - oracle).abs() <= bound,
-            "{line}: got {y}, bound {bound}"
-        );
+        if !(y.is_finite() && (y - oracle).abs() <= bound) {
+            failures.push(format!("{line}: got {y}, bound {bound}"));
+        }
         if f[9] != "-" {
             let x: f64 = f[9].parse().unwrap();
-            assert!((y - x).abs() <= bound + (x - oracle).abs());
+            if (y - x).abs() > bound + (x - oracle).abs() {
+                failures.push(format!("X: {line}: got {y}"));
+            }
         }
         covered.insert(f[1]);
     }
     assert_eq!(covered, common::PLAN.into_iter().collect());
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
 #[test]
