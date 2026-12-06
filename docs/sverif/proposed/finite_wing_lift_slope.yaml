@@ -1,0 +1,21 @@
+# Draft spec; not in spec/. status: proposed.
+name: finite_wing_lift_slope
+module: finite_wing_lift_slope
+status: proposed
+row: PROPOSED-finite_wing_lift_slope
+items: [finite_wing_lift_slope]
+signatures: |
+pub fn finite_wing_lift_slope<T: Float>(a0: T, aspect_ratio: T, e: T) -> Result<T, Error>
+summary: "the lift-curve slope per radian of a finite wing from the section slope"
+fixture: none yet (made by tools/oracle when a row starts)
+formula: "a = a0 / (1 + a0 / (pi AR e))"
+range_note: "a0 > 0; aspect_ratio > 0; e in (0, 1.5]"
+citations:
+- source: "Katz and Plotkin, Low-Speed Aerodynamics (book; not read)"
+locator: "missing"
+read: none
+validation:
+- route: O
+what: "mpmath at 60 digits; route P: e = 1 and the elliptic wing equals elliptic_wing CL per radian"
+test: tests/finite_wing_lift_slope.rs
+types: [f32, f64]
