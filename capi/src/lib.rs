@@ -298,7 +298,7 @@ pub extern "C" fn rm_aerobasic_version() -> *const c_char {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use core::{mem::offset_of, ptr};
+    use core::{ffi::CStr, mem::offset_of, ptr};
     macro_rules! boundary_test {
         ($test:ident, $float:ty, $export:ident) => {
             #[test]
@@ -358,6 +358,33 @@ mod tests {
     }
     boundary_test!(double_boundary, f64, rm_aerobasic_solve_dense);
     boundary_test!(single_boundary, f32, rm_aerobasic_solve_dense_f32);
+    #[test]
+    fn error_metadata() {
+        for (error, kind) in [
+            (Error::NotFinite, 2),
+            (Error::Singular, 4),
+            (Error::NotConverged { steps: 17 }, 3),
+        ] {
+            let d = fault_of(&error, &[]).detail();
+            assert_eq!(d.code, kind);
+            assert_eq!(rm_aerobasic_error_kind(kind + 256), kind);
+        }
+        let d = fault_of(&Error::NotConverged { steps: 17 }, &[]).detail();
+        assert_eq!((d.set, d.index), (RM_AEROBASIC_DETAIL_INDEX, 17));
+        // SAFETY: the fixed functions return static zero-terminated strings.
+        assert_eq!(
+            unsafe { CStr::from_ptr(rm_aerobasic_version()) }.to_bytes(),
+            env!("CARGO_PKG_VERSION").as_bytes()
+        );
+        // SAFETY: every kind, including unknown, returns a static C string.
+        assert_eq!(
+            unsafe { CStr::from_ptr(rm_aerobasic_error_kind_name(255)) }.to_bytes(),
+            b"unknown"
+        );
+        let mut bytes = [0; 4];
+        text("éé", &mut bytes);
+        assert_eq!(bytes.map(c_char::to_ne_bytes), [[0xc3], [0xa9], [0], [0]]);
+    }
     #[test]
     fn detail_layout() {
         type D = RmAerobasicErrorDetail;
