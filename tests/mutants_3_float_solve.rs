@@ -31,17 +31,3 @@ fn narrowing_preserves_nan_payload_bits() {
         );
     }
 }
-
-#[test]
-fn probe_lift_bits() {
-    let mut state = 1_u64;
-    for _ in 0..200_000 {
-        state = state.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1);
-        let mux = f64::from(u32::try_from(state >> 32).unwrap()) / 8_589_934_592.0;
-        state = state.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1);
-        let muy = f64::from(u32::try_from(state >> 32).unwrap()) / 8_589_934_592.0;
-        let double = joukowski_lift(mux, muy, 0.125).unwrap();
-        let single = joukowski_lift(<f32 as Float>::from_f64(mux), <f32 as Float>::from_f64(muy), 0.125).unwrap();
-        println!("{mux:?} {muy:?} {:?} {:?}", double.map(f64::to_bits), single.map(f32::to_bits));
-    }
-}
