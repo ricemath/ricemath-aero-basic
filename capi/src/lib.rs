@@ -156,13 +156,11 @@ fn run(checks: &[(bool, &'static str)], call: impl FnOnce() -> Outcome) -> Outco
     }
     #[cfg(feature = "std")]
     {
-        std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)).unwrap_or({
-            Err(Fault {
-                code: RM_AEROBASIC_PANIC,
-                field: "",
-                reason: ("the library had an internal error", None),
-            })
-        })
+        std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)).unwrap_or(Err(Fault {
+            code: RM_AEROBASIC_PANIC,
+            field: "",
+            reason: ("the library had an internal error", None),
+        }))
     }
     #[cfg(not(feature = "std"))]
     {
@@ -171,9 +169,7 @@ fn run(checks: &[(bool, &'static str)], call: impl FnOnce() -> Outcome) -> Outco
 }
 unsafe fn put<T>(out: *mut T, value: T) {
     // SAFETY: the export's caller supplies writable, aligned output storage.
-    unsafe {
-        out.write(value);
-    }
+    unsafe { out.write(value) }
 }
 unsafe fn finish(result: Outcome, detail: *mut RmAerobasicErrorDetail) -> i32 {
     let d = result
@@ -181,9 +177,7 @@ unsafe fn finish(result: Outcome, detail: *mut RmAerobasicErrorDetail) -> i32 {
         .map_or_else(RmAerobasicErrorDetail::default, |f| f.detail());
     if !detail.is_null() {
         // SAFETY: the export's caller supplies writable, aligned detail storage or null.
-        unsafe {
-            detail.write(d);
-        }
+        unsafe { detail.write(d) }
     }
     d.code
 }
@@ -192,21 +186,15 @@ macro_rules! abi {
     (output, $t:ty) => { *mut $t };
     (size, $t:ty) => { usize };
 }
+#[rustfmt::skip]
 macro_rules! null {
-    ($p:ident, buffer) => {
-        $p.is_null()
-    };
-    ($p:ident, output) => {
-        $p.is_null()
-    };
-    ($p:ident, size) => {
-        false
-    };
+    ($p:ident, buffer) => { $p.is_null() };
+    ($p:ident, output) => { $p.is_null() };
+    ($p:ident, size) => { false };
 }
+#[rustfmt::skip]
 macro_rules! names {
-    ($p:ident) => {
-        &[stringify!($p)]
-    };
+    ($p:ident) => { &[stringify!($p)] };
 }
 macro_rules! export {
     ($doc:literal, $f:ident, $f32:ident, ($($p:ident: $kind:ident),*), $body:expr) => {
@@ -253,9 +241,7 @@ fn solve<T: Float>(a: *mut T, len: usize, n: usize, out: *mut T, p: &[&[&str]]) 
             // SAFETY: output has n elements and i is less than n after a successful solve.
             let dest = unsafe { out.add(i) };
             // SAFETY: the caller guarantees writable output disjoint from matrix and detail.
-            unsafe {
-                put(dest, *value);
-            }
+            unsafe { put(dest, *value) }
         }
     }
     Ok(())
