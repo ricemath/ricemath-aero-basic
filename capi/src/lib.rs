@@ -163,7 +163,7 @@ fn run(
     }
     #[cfg(feature = "std")]
     {
-        std::panic::catch_unwind(std::panic::AssertUnwindSafe(call)).unwrap_or_else(|_| {
+        std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)).unwrap_or({
             Err(Fault {
                 code: RM_AEROBASIC_PANIC,
                 field: "",
@@ -327,34 +327,17 @@ mod tests {
                 ricemath_aero_basic::solve_dense(&mut expected, 2).unwrap();
                 let mut out: [$float; 2] = [99.0; 2];
                 let mut detail = RmAerobasicErrorDetail::default();
+                let (a_ptr, len, out_ptr, d) =
+                    (a.as_mut_ptr(), a.len(), out.as_mut_ptr(), &raw mut detail);
                 // SAFETY: all buffers are valid, aligned, sized and disjoint.
-                assert_eq!(
-                    unsafe {
-                        $export(
-                            a.as_mut_ptr(),
-                            a.len(),
-                            2,
-                            out.as_mut_ptr(),
-                            &raw mut detail,
-                        )
-                    },
-                    0
-                );
+                assert_eq!(unsafe { $export(a_ptr, len, 2, out_ptr, d) }, 0);
                 for (v, row) in out.iter().zip(expected.chunks_exact(3)) {
                     assert_eq!(v.to_bits(), row[2].to_bits());
                 }
                 assert_eq!(detail, RmAerobasicErrorDetail::default());
                 let saved = out;
                 // SAFETY: buffers remain valid; invalid n does not access output.
-                let code = unsafe {
-                    $export(
-                        a.as_mut_ptr(),
-                        a.len(),
-                        0,
-                        out.as_mut_ptr(),
-                        &raw mut detail,
-                    )
-                };
+                let code = unsafe { $export(a_ptr, len, 0, out_ptr, d) };
                 assert_eq!(code, 1 + 256 * 3);
                 assert_eq!(detail.code, code);
                 // SAFETY: detail texts have a terminating zero.
@@ -370,27 +353,17 @@ mod tests {
                 assert_eq!(out.map(<$float>::to_bits), saved.map(<$float>::to_bits));
                 // SAFETY: null detail is permitted; other buffers are valid.
                 assert_eq!(
-                    unsafe {
-                        $export(
-                            a.as_mut_ptr(),
-                            a.len(),
-                            0,
-                            out.as_mut_ptr(),
-                            ptr::null_mut(),
-                        )
-                    },
+                    unsafe { $export(a_ptr, len, 0, out_ptr, ptr::null_mut()) },
                     code
                 );
                 // SAFETY: null output is detected before the invalid n.
                 assert_eq!(
-                    unsafe {
-                        $export(a.as_mut_ptr(), a.len(), 0, ptr::null_mut(), &raw mut detail)
-                    },
+                    unsafe { $export(a_ptr, len, 0, ptr::null_mut(), d) },
                     5 + 256 * 4
                 );
                 // SAFETY: null pointers are checked before any buffer access.
                 assert_eq!(
-                    unsafe { $export(ptr::null_mut(), 0, 0, ptr::null_mut(), &raw mut detail) },
+                    unsafe { $export(ptr::null_mut(), 0, 0, ptr::null_mut(), d) },
                     5 + 256
                 );
             }
