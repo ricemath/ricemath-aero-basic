@@ -1,9 +1,7 @@
 //! Stateless C boundary for basic aerodynamics.
 #![cfg_attr(not(feature = "std"), no_std)]
-
 use core::ffi::c_char;
 use ricemath_aero_basic::Error;
-
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
 fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
@@ -11,7 +9,6 @@ fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
         core::hint::spin_loop();
     }
 }
-
 /// Success.
 pub const RM_AEROBASIC_OK: i32 = 0;
 /// Core `Error::InvalidInput`.
@@ -38,7 +35,6 @@ pub const RM_AEROBASIC_DETAIL_INDEX: u32 = 4;
 pub const RM_AEROBASIC_DETAIL_EXPECTED_VALUE: u32 = 8;
 /// The found real value is present.
 pub const RM_AEROBASIC_DETAIL_FOUND_VALUE: u32 = 16;
-
 /// Caller-owned error details; unset fields and success are zero.
 #[repr(C)]
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -77,7 +73,6 @@ impl Default for RmAerobasicErrorDetail {
         }
     }
 }
-
 /// Stateless failure with static text and optional iteration count.
 #[derive(Debug)]
 pub struct Fault {
@@ -274,7 +269,6 @@ fn solve<T: ricemath_aero_basic::Float>(
     Ok(())
 }
 export!("Solves a dense system in caller equation units; overwrites a and writes n solution values to out.", rm_aerobasic_solve_dense, rm_aerobasic_solve_dense_f32, (a: buffer, a_len: size, n: size, out: output), solve);
-
 /// Extracts the low-byte error kind from a packed code.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_aerobasic_error_kind(code: i32) -> i32 {
@@ -301,16 +295,10 @@ static VERSION: &str = concat!(env!("CARGO_PKG_VERSION"), "\0");
 pub extern "C" fn rm_aerobasic_version() -> *const c_char {
     VERSION.as_ptr().cast()
 }
-
 #[cfg(test)]
 mod tests {
     use super::*;
-    use core::{
-        ffi::CStr,
-        mem::{offset_of, size_of},
-        ptr,
-    };
-
+    use core::{mem::offset_of, ptr};
     macro_rules! boundary_test {
         ($test:ident, $float:ty, $export:ident) => {
             #[test]
@@ -340,29 +328,28 @@ mod tests {
                 let code = unsafe { $export(a_ptr, len, 0, out_ptr, d) };
                 assert_eq!(code, 1 + 256 * 3);
                 assert_eq!(detail.code, code);
-                // SAFETY: detail texts have a terminating zero.
-                assert_eq!(
-                    unsafe { CStr::from_ptr(detail.field.as_ptr()) }.to_bytes(),
-                    b"n"
-                );
-                // SAFETY: detail texts have a terminating zero.
-                assert_eq!(
-                    unsafe { CStr::from_ptr(detail.reason.as_ptr()) }.to_bytes(),
-                    b"must be at least 1"
-                );
+                let expected = fault_of(
+                    &Error::InvalidInput {
+                        name: "n",
+                        reason: "must be at least 1",
+                    },
+                    &[&["a"], &[], &["n"]],
+                )
+                .detail();
+                assert_eq!(detail, expected);
                 assert_eq!(out.map(<$float>::to_bits), saved.map(<$float>::to_bits));
-                // SAFETY: null detail is permitted; other buffers are valid.
                 assert_eq!(
+                    // SAFETY: null detail is permitted; other buffers are valid.
                     unsafe { $export(a_ptr, len, 0, out_ptr, ptr::null_mut()) },
                     code
                 );
-                // SAFETY: null output is detected before the invalid n.
                 assert_eq!(
+                    // SAFETY: null output is detected before the invalid n.
                     unsafe { $export(a_ptr, len, 0, ptr::null_mut(), d) },
                     5 + 256 * 4
                 );
-                // SAFETY: null pointers are checked before any buffer access.
                 assert_eq!(
+                    // SAFETY: null pointers are checked before any buffer access.
                     unsafe { $export(ptr::null_mut(), 0, 0, ptr::null_mut(), d) },
                     5 + 256
                 );
@@ -371,21 +358,21 @@ mod tests {
     }
     boundary_test!(double_boundary, f64, rm_aerobasic_solve_dense);
     boundary_test!(single_boundary, f32, rm_aerobasic_solve_dense_f32);
-
     #[test]
     fn detail_layout() {
-        assert_eq!(size_of::<RmAerobasicErrorDetail>(), 208);
+        type D = RmAerobasicErrorDetail;
+        assert_eq!(size_of::<D>(), 208);
         assert_eq!(
             [
-                offset_of!(RmAerobasicErrorDetail, code),
-                offset_of!(RmAerobasicErrorDetail, set),
-                offset_of!(RmAerobasicErrorDetail, expected),
-                offset_of!(RmAerobasicErrorDetail, found),
-                offset_of!(RmAerobasicErrorDetail, index),
-                offset_of!(RmAerobasicErrorDetail, expected_value),
-                offset_of!(RmAerobasicErrorDetail, found_value),
-                offset_of!(RmAerobasicErrorDetail, field),
-                offset_of!(RmAerobasicErrorDetail, reason)
+                offset_of!(D, code),
+                offset_of!(D, set),
+                offset_of!(D, expected),
+                offset_of!(D, found),
+                offset_of!(D, index),
+                offset_of!(D, expected_value),
+                offset_of!(D, found_value),
+                offset_of!(D, field),
+                offset_of!(D, reason)
             ],
             [0, 4, 8, 16, 24, 32, 40, 48, 80]
         );
