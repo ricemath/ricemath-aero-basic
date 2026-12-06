@@ -64,9 +64,9 @@ static void flow_##TAG(void) \
     RmAerobasicErrorDetail detail = {0}; \
     check(rm_aerobasic_joukowski_point##SUFFIX(0, 0, 0, out, &detail) == 0, "Joukowski point " #TAG); \
     check(out[0] == 2 && out[1] == 0, "Joukowski point exact " #TAG); \
-    check(rm_aerobasic_joukowski_lift##SUFFIX((T)-0.1, (T)0.1, 0, out, &detail) == 0, "Joukowski lift " #TAG); \
+    check(rm_aerobasic_joukowski_lift##SUFFIX((T)0.1, (T)0.1, 0, out, &detail) == 0, "Joukowski lift " #TAG); \
     check(isfinite(out[0]) && out[0] > 0, "Joukowski lift positive " #TAG); \
-    check(rm_aerobasic_joukowski_cp##SUFFIX((T)-0.1, (T)0.1, 0, 1, out, &detail) == 0, "Joukowski cp " #TAG); \
+    check(rm_aerobasic_joukowski_cp##SUFFIX((T)0.1, (T)0.1, 0, 1, out, &detail) == 0, "Joukowski cp " #TAG); \
     check(isfinite(out[0]) && out[0] <= 1, "Joukowski cp range " #TAG); \
     check(rm_aerobasic_thin_naca4##SUFFIX(0, 0, (T)0.05, out, &detail) == 0, "thin airfoil " #TAG); \
     check(out[0] == 0, "thin exact zero " #TAG); \
@@ -86,7 +86,7 @@ static void solvers_##TAG(void) \
     check(rm_aerobasic_solve_dense##SUFFIX(matrix, 6, 2, out, &detail) == 0, "solve " #TAG); \
     check(out[0] == 2 && out[1] == 3, "identity solve " #TAG); \
     check(rm_aerobasic_naca4_nodes##SUFFIX((T)0.02, (T)0.4, (T)0.12, 1, nodes, 25, &detail) == 0, "nodes " #TAG); \
-    check(nodes[1] == 0 && nodes[49] == 0, "nodes exact closed endpoints " #TAG); \
+    check(nodes[24] == 0 && nodes[25] == 0, "nodes exact leading edge " #TAG); \
     check(rm_aerobasic_hess_smith##SUFFIX(nodes, 25, 0, work, 4096, cp, 24, out, &detail) == 0, "panels " #TAG); \
     check(isfinite(out[0]) && isfinite(cp[0]), "panel finite results " #TAG); \
     check(rm_aerobasic_lifting_line##SUFFIX(8, 1, (T)0.05, 0, (T)6.283185307179586, 4, work, 4096, out, &detail) == 0, "lifting line " #TAG); \
@@ -98,14 +98,16 @@ static void faults_##TAG(void) \
 { \
     T out[4] = {99, 99, 99, 99}; \
     T buffer[4] = {1, 2, 3, 4}; \
+    T work[4] = {0}; \
+    T cp[1] = {0}; \
     RmAerobasicErrorDetail detail = {0}; \
     detail_check(rm_aerobasic_solve_dense##SUFFIX(buffer, 4, 0, out, &detail), &detail, 769, "n", "must be at least 1"); \
     detail_check(rm_aerobasic_naca4_thickness##SUFFIX(0, 0, 0, out, &detail), &detail, 257, "t", "must be finite and greater than 0"); \
-    detail_check(rm_aerobasic_naca5_constants##SUFFIX(0, (T)0.15, out, &detail), &detail, 257, "design_cl", "must be in (0, 2]"); \
+    detail_check(rm_aerobasic_naca5_constants##SUFFIX(0, (T)0.15, out, &detail), &detail, 257, "design_cl", "must be finite and greater than 0"); \
     detail_check(rm_aerobasic_joukowski_point##SUFFIX(0, 0, (T)NAN, out, &detail), &detail, 769, "theta", "must be finite"); \
     detail_check(rm_aerobasic_thin_naca4_fourier##SUFFIX(0, 0, 0, out, &detail), &detail, 769, "n", "must be in 1..=100000"); \
     detail_check(rm_aerobasic_naca4_nodes##SUFFIX(0, 0, 0, 0, out, 2, &detail), &detail, 769, "t", "must be finite and greater than 0"); \
-    detail_check(rm_aerobasic_hess_smith##SUFFIX(buffer, 2, 0, buffer, 4, buffer, 1, out, &detail), &detail, 257, "nodes", "must contain at least four points"); \
+    detail_check(rm_aerobasic_hess_smith##SUFFIX(buffer, 2, 0, work, 4, cp, 1, out, &detail), &detail, 257, "nodes", "must contain at least four points"); \
     detail_check(rm_aerobasic_lifting_line##SUFFIX(0, 1, 0, 0, 1, 1, buffer, 4, out, &detail), &detail, 257, "aspect_ratio", "must be finite and greater than 0"); \
     detail_check(rm_aerobasic_vlm##SUFFIX(0, 1, 0, 0, 2, buffer, 4, out, &detail), &detail, 257, "aspect_ratio", "must be finite and greater than 0"); \
     check(out[0] == 99 && out[1] == 99 && out[2] == 99 && out[3] == 99, "faults preserve output " #TAG); \

@@ -129,6 +129,17 @@ python3 -I tools/lint/check_lints.py --self-test
 step "public function docs have Usage, Examples, See also (and Errors)"
 python3 -I tools/lint/check_fn_docs.py
 python3 -I tools/lint/check_fn_docs.py --self-test
+step "C library: generated header is current"
+python3 -I tools/gen_capi.py --check
+step "C library: header is valid C99 and C++11"
+printf '#include "ricemath_aerobasic.h"\n' | gcc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -fsyntax-only -x c -
+printf '#include "ricemath_aerobasic.h"\n' | g++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -fsyntax-only -x c++ -
+step "C library: C99 smoke test"
+require_tool cc
+cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
+mkdir -p target/capi
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_aero_basic_capi.a -ldl -lpthread -lm -o target/capi/smoke && target/capi/smoke
+
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
 if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
