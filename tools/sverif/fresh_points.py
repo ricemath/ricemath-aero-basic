@@ -8,12 +8,16 @@ Run: python3 -I tools/sverif/fresh_points.py [--upstream-src PATH]
 from __future__ import annotations
 
 import argparse
-import datetime
+import datetime as dt
 import importlib
 import math
 import pathlib
 import sys
 from itertools import chain
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 mp = importlib.import_module("mpmath")
 np = importlib.import_module("numpy")
@@ -32,8 +36,8 @@ TES = gf.TES
 UP = OPT.upstream_src is not None
 
 
-def seen(name: str) -> set:
-    """The (function, inputs) pairs of one fixture file."""
+def seen(name: str) -> set[tuple[str, tuple[float, ...]]]:
+    """Return the (function, inputs) pairs of one fixture file."""
     out = set()
     for line in (ROOT / "tests" / "fixtures" / name).read_text().splitlines():
         f = line.split("\t")
@@ -42,7 +46,7 @@ def seen(name: str) -> set:
     return out
 
 
-def _thickness(put, w, n: int) -> int:
+def _thickness(put: Callable, w: gf.Writer, n: int) -> int:
     """Thickness, surface and maximum thickness rows of the four-digit family."""
     r, mpa = w.r, gf.mpa
     for te in TES:
@@ -68,7 +72,7 @@ def _thickness(put, w, n: int) -> int:
     return n
 
 
-def _camber4(put, w, n: int) -> int:
+def _camber4(put: Callable, w: gf.Writer, n: int) -> int:
     """Camber rows of the four-digit family."""
     r, mpa = w.r, gf.mpa
     for m0, p0 in ((0.035, 0.37), (0.08, 0.71), (0.011, 0.02), (0.45, 0.6)):
@@ -80,7 +84,7 @@ def _camber4(put, w, n: int) -> int:
     return n
 
 
-def _solve(put, w) -> None:
+def _solve(put: Callable, w: gf.Writer) -> None:
     """Dense linear solves."""
     r, mpa = w.r, gf.mpa
     rng = np.random.default_rng(7)
@@ -99,7 +103,7 @@ def _solve(put, w) -> None:
             [float(v) for v in x], None))
 
 
-def _thin(put, w, n: int) -> int:
+def _thin(put: Callable, w: gf.Writer, n: int) -> int:
     """Thin-airfoil rows."""
     r, mpa = w.r, gf.mpa
     kmin = 128.0 if w.dtype is np.float32 else 16.0
@@ -117,7 +121,7 @@ def _thin(put, w, n: int) -> int:
     return n
 
 
-def _naca5(put, w, n: int) -> int:
+def _naca5(put: Callable, w: gf.Writer, n: int) -> int:
     """Five-digit constants, camber and surface rows."""
     r, mpa = w.r, gf.mpa
     for c0, p0 in ((0.2, 0.08), (0.55, 0.33), (1.2, 0.22), (1.9, 0.4), (0.05, 0.051)):
@@ -141,7 +145,7 @@ def _naca5(put, w, n: int) -> int:
     return n
 
 
-def _joukowski(put, w, n: int) -> int:
+def _joukowski(put: Callable, w: gf.Writer, n: int) -> int:
     """Joukowski point, lift and pressure rows."""
     r, mpa = w.r, gf.mpa
     for mux, muy in ((0.03, 0.0), (0.2, 0.12), (0.07, 0.31)):
@@ -163,7 +167,7 @@ def _joukowski(put, w, n: int) -> int:
     return n
 
 
-def _wings(put, w, n: int) -> int:
+def _wings(put: Callable, w: gf.Writer, n: int) -> int:
     """Elliptic wing, lifting line and vortex lattice rows."""
     r, mpa = w.r, gf.mpa
     for ar, a0, al in ((4.0, 5.8, 0.08), (12.0, 2 * math.pi, -0.03), (2.5, 6.1, 0.15)):
@@ -188,10 +192,11 @@ def _wings(put, w, n: int) -> int:
     return n
 
 
-def _panel(put, w, n: int) -> int:
+def _panel(put: Callable, w: gf.Writer, n: int) -> int:
     """Node and Hess-Smith panel rows."""
     r, mpa = w.r, gf.mpa
-    for (m0, p0, t0), te, npan in (((0.03, 0.35, 0.1), "open", 10), ((0.06, 0.55, 0.2), "closed", 18)):
+    cases = (((0.03, 0.35, 0.1), "open", 10), ((0.06, 0.55, 0.2), "closed", 18))
+    for (m0, p0, t0), te, npan in cases:
         a = [r(m0), r(p0), r(t0)]
         nd = fo.nodes4(mpa(a), te, npan)
         o = list(chain.from_iterable(nd))
@@ -209,10 +214,13 @@ def _panel(put, w, n: int) -> int:
     return n
 
 
-def gen(w, used: set) -> None:
+def gen(w: gf.Writer, used: set[tuple[str, tuple[float, ...]]]) -> None:
     """Add the fresh rows for the type of w (inputs rounded to the type, fixture inputs skipped)."""
 
-    def put(fn, method, case, args, routes, which=None, bounds=(0.0, 16.0)):
+    def put(
+        fn: str, method: str, case: str, args: list[float], routes: tuple,
+        *, which: list[int] | None = None, bounds: tuple[float, float] = (0.0, 16.0),
+    ) -> None:
         if (fn, tuple(args)) not in used:
             w.values((fn, method, case), args, routes, which=which, bounds=bounds)
 
@@ -225,7 +233,7 @@ def gen(w, used: set) -> None:
 
 def main() -> None:
     """Write tests/sverif/generated/fresh_points.tsv."""
-    date = datetime.date.today().isoformat()
+    date = dt.datetime.now(dt.UTC).date().isoformat()
     up = "numpy+scipy via --upstream-src" if UP else "none"
     lines = [
         f"# generator: tools/sverif/fresh_points.py {date} mpmath {mp.__version__} upstream {up}",
