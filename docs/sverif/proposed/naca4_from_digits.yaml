@@ -1,0 +1,21 @@
+# Draft spec; not in spec/. status: proposed.
+name: naca4_from_digits
+module: naca4_from_digits
+status: proposed
+row: PROPOSED-naca4_from_digits
+items: [naca4_from_digits]
+signatures: |
+pub fn naca4_from_digits<T: Float>(code: u32) -> Result<[T; 3], Error>
+summary: "the NACA 4-digit code as m, p, t"
+fixture: none yet (made by tools/oracle when a row starts)
+formula: "m = d1/100, p = d2/10, t = (d3 d4)/100"
+range_note: "code in 0..=9999; p digit 0 only with m digit 0"
+citations:
+- source: "NACA Report 460 (public domain)"
+locator: "missing"
+read: none
+validation:
+- route: P
+what: "digits of the examples give the exact decimal parts; invalid codes give errors"
+test: tests/naca4_from_digits.rs
+types: [f32, f64]

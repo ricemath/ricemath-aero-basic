@@ -1,0 +1,21 @@
+# Draft spec; not in spec/. status: proposed.
+name: lifting_line_planform
+module: lifting_line_planform
+status: proposed
+row: PROPOSED-lifting_line_planform
+items: [lifting_line_planform]
+signatures: |
+pub fn lifting_line_planform<T: Float>(span: T, root_chord: T, tip_chord: T) -> Result<[T; 2], Error>
+summary: "aspect ratio and taper from the wing dimensions"
+fixture: none yet (made by tools/oracle when a row starts)
+formula: "AR = b^2 / S with S = b (c_r + c_t)/2; taper = c_t / c_r"
+range_note: "span > 0; root_chord > 0; tip_chord >= 0"
+citations:
+- source: "textbook wing geometry (no source read)"
+locator: "missing"
+read: none
+validation:
+- route: P
+what: "a rectangular wing gives taper 1 and AR = b / c; scaling all lengths keeps both outputs"
+test: tests/lifting_line_planform.rs
+types: [f32, f64]
