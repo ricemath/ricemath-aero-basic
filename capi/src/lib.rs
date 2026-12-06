@@ -280,6 +280,12 @@ fn ret<T: Float, const N: usize>(r: Result<[T; N], Error>, out: *mut T, p: &[&[&
     }
     Ok(())
 }
+fn pairs<T>(ptr: *const T) -> *const [T; 2] {
+    ptr.cast()
+}
+fn pairs_mut<T>(ptr: *mut T) -> *mut [T; 2] {
+    ptr.cast()
+}
 fn fits<T>(len: usize, name: &'static str, p: &[&[&str]]) -> Outcome {
     if len > isize::MAX.unsigned_abs() / size_of::<T>() {
         let reason = "length overflows";
@@ -309,8 +315,8 @@ export!("Writes the elliptic-wing results to out (2 values).", rm_aerobasic_elli
 export!("Writes the two NACA 5-digit constants to out (2 values).", rm_aerobasic_naca5_constants, rm_aerobasic_naca5_constants_f32, (design_cl: real, p: real, out: output), |cl, p, out, ps| ret(aero::naca5_constants(cl, p), out, ps));
 export!("Writes camber and slope at x to out (2 values).", rm_aerobasic_naca5_camber, rm_aerobasic_naca5_camber_f32, (design_cl: real, p: real, x: real, out: output), |cl, p, x, out, ps| ret(aero::naca5_camber(cl, p, x), out, ps));
 export!("Writes xu, yu, xl, yl at x to out (4 values).", rm_aerobasic_naca5_surface, rm_aerobasic_naca5_surface_f32, (design_cl: real, p: real, t: real, x: real, te: code, out: output), |cl, p, t, x, te, out, ps| ret(edge(te).and_then(|e| aero::naca5_surface(cl, p, t, x, e)), out, ps));
-export!("Writes out_len nodes as x, y pairs (2 * out_len values) to out.", rm_aerobasic_naca4_nodes, rm_aerobasic_naca4_nodes_f32, (m: real, p: real, t: real, te: code, out: buffer, out_len: size), |m, p, t, te, out, out_len, ps| -> Outcome { let e = edge(te).map_err(|e| fault_of(&e, ps))?; let o = view_mut(out.cast::<[_; 2]>(), out_len, "out", ps)?; aero::naca4_nodes(m, p, t, e, o).map_err(|e| fault_of(&e, ps)) });
-export!("Solves the panel flow; nodes are x, y pairs, cp has nodes_len - 1 entries; writes 3 values to out.", rm_aerobasic_hess_smith, rm_aerobasic_hess_smith_f32, (nodes: input, nodes_len: size, alpha: real, work: buffer, work_len: size, cp: buffer, cp_len: size, out: output), |nodes, nodes_len, alpha, work, work_len, cp, cp_len, out, ps| -> Outcome { let nd = view(nodes.cast::<[_; 2]>(), nodes_len, "nodes", ps)?; let w = view_mut(work, work_len, "work", ps)?; let c = view_mut(cp, cp_len, "cp", ps)?; ret(aero::hess_smith(nd, alpha, w, c), out, ps) });
+export!("Writes out_len nodes as x, y pairs (2 * out_len values) to out.", rm_aerobasic_naca4_nodes, rm_aerobasic_naca4_nodes_f32, (m: real, p: real, t: real, te: code, out: buffer, out_len: size), |m, p, t, te, out, out_len, ps| -> Outcome { let e = edge(te).map_err(|e| fault_of(&e, ps))?; let o = view_mut(pairs_mut(out), out_len, "out", ps)?; aero::naca4_nodes(m, p, t, e, o).map_err(|e| fault_of(&e, ps)) });
+export!("Solves the panel flow; nodes are x, y pairs, cp has nodes_len - 1 entries; writes 3 values to out.", rm_aerobasic_hess_smith, rm_aerobasic_hess_smith_f32, (nodes: input, nodes_len: size, alpha: real, work: buffer, work_len: size, cp: buffer, cp_len: size, out: output), |nodes, nodes_len, alpha, work, work_len, cp, cp_len, out, ps| -> Outcome { let nd = view(pairs(nodes), nodes_len, "nodes", ps)?; let w = view_mut(work, work_len, "work", ps)?; let c = view_mut(cp, cp_len, "cp", ps)?; ret(aero::hess_smith(nd, alpha, w, c), out, ps) });
 export!("Writes the thin-airfoil results to out (4 values).", rm_aerobasic_thin_naca4, rm_aerobasic_thin_naca4_f32, (m: real, p: real, alpha: real, out: output), |m, p, alpha, out, ps| ret(aero::thin_naca4(m, p, alpha), out, ps));
 export!("Writes Fourier coefficient n to out (1 value).", rm_aerobasic_thin_naca4_fourier, rm_aerobasic_thin_naca4_fourier_f32, (m: real, p: real, n: count, out: output), |m, p, n, out, ps| ret(aero::thin_naca4_fourier(m, p, n).map(|v| [v]), out, ps));
 export!("Writes the vortex-lattice lift and induced drag to out (2 values); work has work_len entries.", rm_aerobasic_vlm, rm_aerobasic_vlm_f32, (aspect_ratio: real, taper: real, sweep: real, alpha: real, n: size, work: buffer, work_len: size, out: output), |ar, taper, sweep, alpha, n, work, work_len, out, ps| -> Outcome { let w = view_mut(work, work_len, "work", ps)?; ret(aero::vlm(ar, taper, sweep, alpha, n, w), out, ps) });
