@@ -193,8 +193,9 @@ def read_exports(text: str, arms: dict[str, str]) -> tuple[list[str], list[str]]
                 sep = "" if ctype.endswith("*") else " "
                 args.append(f"{ctype}{sep}{pname}")
             args.append(f"{DETAIL_TYPE} *detail")
-            out.append(f"/* {doc} */")
-            out.append(f"int32_t {name}({', '.join(args)});")
+            out.extend(
+                (f"/* {doc} */", f"int32_t {name}({', '.join(args)});")
+            )
     if not names:
         msg = "no export gives a declaration"
         raise GenError(msg)
@@ -233,8 +234,12 @@ def read_fixed(text: str) -> tuple[list[str], list[str]]:
         sentence = " ".join(part.strip()[3:].strip() for part in doc.splitlines())
         ctype = FIXED_RET[ret.strip()]
         sep = "" if ctype.endswith("*") else " "
-        out.append(f"/* {sentence} */")
-        out.append(f"{ctype}{sep}{name}({', '.join(args) or 'void'});")
+        out.extend(
+            (
+                f"/* {sentence} */",
+                f"{ctype}{sep}{name}({', '.join(args) or 'void'});",
+            )
+        )
     return out, names
 
 
