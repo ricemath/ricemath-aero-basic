@@ -1,0 +1,21 @@
+# Draft spec; not in spec/. status: proposed.
+name: thin_naca4_alpha_for_cl
+module: thin_naca4_alpha_for_cl
+status: proposed
+row: PROPOSED-thin_naca4_alpha_for_cl
+items: [thin_naca4_alpha_for_cl]
+signatures: |
+pub fn thin_naca4_alpha_for_cl<T: Float>(m: T, p: T, cl: T) -> Result<T, Error>
+summary: "the angle of attack that gives a target lift coefficient in thin-airfoil theory"
+fixture: none yet (made by tools/oracle when a row starts)
+formula: "alpha = cl / (2 pi) + alpha_l0 with alpha_l0 = (I_0 - I_1)/pi"
+range_note: "m, p as naca4_camber; cl finite"
+citations:
+- source: "Katz and Plotkin, Low-Speed Aerodynamics (book; not read)"
+locator: "missing"
+read: none
+validation:
+- route: O
+what: "mpmath quad of the mean-line integrals; route P: thin_naca4 at the result returns cl"
+test: tests/thin_naca4_alpha_for_cl.rs
+types: [f32, f64]
