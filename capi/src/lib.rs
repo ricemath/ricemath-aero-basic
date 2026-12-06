@@ -1,7 +1,8 @@
 //! Stateless C boundary for basic aerodynamics.
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
-use ricemath_aero_basic::Error;
+use ricemath_aero_basic::{Error, Float};
+type Outcome = Result<(), Fault>;
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
 fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
@@ -145,10 +146,7 @@ pub fn fault_of(e: &Error, params: &[&[&str]]) -> Fault {
         reason: (reason, steps),
     }
 }
-fn run(
-    checks: &[(bool, &'static str)],
-    call: impl FnOnce() -> Result<(), Fault>,
-) -> Result<(), Fault> {
+fn run(checks: &[(bool, &'static str)], call: impl FnOnce() -> Outcome) -> Outcome {
     if let Some((position, (_, field))) = checks.iter().enumerate().find(|(_, (null, _))| *null) {
         return Err(Fault {
             code: positioned(RM_AEROBASIC_NULL_POINTER, Some(position)),
@@ -177,7 +175,7 @@ unsafe fn put<T>(out: *mut T, value: T) {
         out.write(value);
     }
 }
-unsafe fn finish(result: Result<(), Fault>, detail: *mut RmAerobasicErrorDetail) -> i32 {
+unsafe fn finish(result: Outcome, detail: *mut RmAerobasicErrorDetail) -> i32 {
     let d = result
         .err()
         .map_or_else(RmAerobasicErrorDetail::default, |f| f.detail());
@@ -234,28 +232,22 @@ macro_rules! export {
         }
     };
 }
-fn solve<T: ricemath_aero_basic::Float>(
-    a: *mut T,
-    a_len: usize,
-    n: usize,
-    out: *mut T,
-    params: &[&[&str]],
-) -> Result<(), Fault> {
+fn solve<T: Float>(a: *mut T, len: usize, n: usize, out: *mut T, p: &[&[&str]]) -> Outcome {
     // Reject overflow before constructing a slice or entering the core's n + 1.
     if n.checked_add(1).and_then(|w| n.checked_mul(w)).is_none()
-        || a_len > (isize::MAX.unsigned_abs() / size_of::<T>())
+        || len > (isize::MAX.unsigned_abs() / size_of::<T>())
     {
         return Err(fault_of(
             &Error::InvalidInput {
                 name: "n",
                 reason: "matrix size overflows",
             },
-            params,
+            p,
         ));
     }
     // SAFETY: the export has checked null; caller guarantees the matrix's validity and exclusivity.
-    let a = unsafe { core::slice::from_raw_parts_mut(a, a_len) };
-    ricemath_aero_basic::solve_dense(a, n).map_err(|e| fault_of(&e, params))?;
+    let a = unsafe { core::slice::from_raw_parts_mut(a, len) };
+    ricemath_aero_basic::solve_dense(a, n).map_err(|e| fault_of(&e, p))?;
     for (i, row) in a.chunks_exact(n + 1).enumerate() {
         if let Some(value) = row.last() {
             // SAFETY: output has n elements and i is less than n after a successful solve.
@@ -299,6 +291,10 @@ pub extern "C" fn rm_aerobasic_version() -> *const c_char {
 mod tests {
     use super::*;
     use core::{ffi::CStr, mem::offset_of, ptr};
+    fn cstr(s: &[c_char]) -> &CStr {
+        // SAFETY: only complete zero-terminated detail fields are passed here.
+        unsafe { CStr::from_ptr(s.as_ptr()) }
+    }
     macro_rules! boundary_test {
         ($test:ident, $float:ty, $export:ident) => {
             #[test]
@@ -328,15 +324,8 @@ mod tests {
                 let code = unsafe { $export(a_ptr, len, 0, out_ptr, d) };
                 assert_eq!(code, 1 + 256 * 3);
                 assert_eq!(detail.code, code);
-                let expected = fault_of(
-                    &Error::InvalidInput {
-                        name: "n",
-                        reason: "must be at least 1",
-                    },
-                    &[&["a"], &[], &["n"]],
-                )
-                .detail();
-                assert_eq!(detail, expected);
+                assert_eq!(cstr(&detail.field).to_bytes(), b"n");
+                assert_eq!(cstr(&detail.reason).to_bytes(), b"must be at least 1");
                 assert_eq!(out.map(<$float>::to_bits), saved.map(<$float>::to_bits));
                 assert_eq!(
                     // SAFETY: null detail is permitted; other buffers are valid.
@@ -348,6 +337,8 @@ mod tests {
                     unsafe { $export(a_ptr, len, 0, ptr::null_mut(), d) },
                     5 + 256 * 4
                 );
+                assert_eq!(cstr(&detail.field).to_bytes(), b"out");
+                assert_eq!(cstr(&detail.reason).to_bytes(), b"the pointer is null");
                 assert_eq!(
                     // SAFETY: null pointers are checked before any buffer access.
                     unsafe { $export(ptr::null_mut(), 0, 0, ptr::null_mut(), d) },
