@@ -1,7 +1,8 @@
 //! Stateless C boundary for basic aerodynamics.
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
-use ricemath_aero_basic::{Error, Float};
+use ricemath_aero_basic as aero;
+use ricemath_aero_basic::{Error, Float, TrailingEdge};
 type Outcome = Result<(), Fault>;
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
@@ -214,7 +215,7 @@ macro_rules! export {
         #[doc = $doc]
         /// # Safety
         /// Non-null buffers must be aligned, valid for their stated lengths and disjoint.
-        /// The matrix has `a_len` entries; output has `n` entries; detail is writable or null.
+        /// Each slice has its stated length; `out` has the documented count; detail is writable or null.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $f($($p: abi!($kind, f64),)* detail: *mut RmAerobasicErrorDetail) -> i32 {
             let result = run(&[$((null!($p, $kind), stringify!($p))),*], || $body($($p,)* &[$(names!($p)),*]));
@@ -224,7 +225,7 @@ macro_rules! export {
         #[doc = $doc]
         /// # Safety
         /// Non-null buffers must be aligned, valid for their stated lengths and disjoint.
-        /// The matrix has `a_len` entries; output has `n` entries; detail is writable or null.
+        /// Each slice has its stated length; `out` has the documented count; detail is writable or null.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $f32($($p: abi!($kind, f32),)* detail: *mut RmAerobasicErrorDetail) -> i32 {
             let result = run(&[$((null!($p, $kind), stringify!($p))),*], || $body($($p,)* &[$(names!($p)),*]));
@@ -260,6 +261,59 @@ fn solve<T: Float>(a: *mut T, len: usize, n: usize, out: *mut T, p: &[&[&str]]) 
     Ok(())
 }
 export!("Solves a dense system in caller equation units; overwrites a and writes n solution values to out.", rm_aerobasic_solve_dense, rm_aerobasic_solve_dense_f32, (a: buffer, a_len: size, n: size, out: output), solve);
+fn edge(code: i32) -> Result<TrailingEdge, Error> {
+    match code {
+        0 => Ok(TrailingEdge::Open),
+        1 => Ok(TrailingEdge::Closed),
+        _ => Err(Error::InvalidInput {
+            name: "te",
+            reason: "must be 0 (open) or 1 (closed)",
+        }),
+    }
+}
+fn ret<T: Float, const N: usize>(r: Result<[T; N], Error>, out: *mut T, p: &[&[&str]]) -> Outcome {
+    for (i, v) in r.map_err(|e| fault_of(&e, p))?.iter().enumerate() {
+        // SAFETY: the caller guarantees `out` holds the documented count of values.
+        let dest = unsafe { out.add(i) };
+        // SAFETY: the caller guarantees writable output disjoint from every input and detail.
+        unsafe { put(dest, *v) }
+    }
+    Ok(())
+}
+fn fits<T>(len: usize, name: &'static str, p: &[&[&str]]) -> Outcome {
+    if len > isize::MAX.unsigned_abs() / size_of::<T>() {
+        let reason = "length overflows";
+        return Err(fault_of(&Error::InvalidInput { name, reason }, p));
+    }
+    Ok(())
+}
+fn view<'a, T>(ptr: *const T, len: usize, name: &'static str, p: &[&[&str]]) -> Result<&'a [T], Fault> {
+    fits::<T>(len, name, p)?;
+    // SAFETY: the export has checked null; the caller guarantees `len` readable elements.
+    Ok(unsafe { core::slice::from_raw_parts(ptr, len) })
+}
+fn view_mut<'a, T>(ptr: *mut T, len: usize, name: &'static str, p: &[&[&str]]) -> Result<&'a mut [T], Fault> {
+    fits::<T>(len, name, p)?;
+    // SAFETY: the export has checked null; the caller guarantees `len` writable, exclusive elements.
+    Ok(unsafe { core::slice::from_raw_parts_mut(ptr, len) })
+}
+export!("Writes the half thickness at x to out (1 value).", rm_aerobasic_naca4_thickness, rm_aerobasic_naca4_thickness_f32, (t: real, x: real, te: code, out: output), |t, x, te, out, ps| ret(edge(te).and_then(|e| aero::naca4_thickness(t, x, e)).map(|v| [v]), out, ps));
+export!("Writes camber and slope at x to out (2 values).", rm_aerobasic_naca4_camber, rm_aerobasic_naca4_camber_f32, (m: real, p: real, x: real, out: output), |m, p, x, out, ps| ret(aero::naca4_camber(m, p, x), out, ps));
+export!("Writes xu, yu, xl, yl at x to out (4 values).", rm_aerobasic_naca4_surface, rm_aerobasic_naca4_surface_f32, (m: real, p: real, t: real, x: real, te: code, out: output), |m, p, t, x, te, out, ps| ret(edge(te).and_then(|e| aero::naca4_surface(m, p, t, x, e)), out, ps));
+export!("Writes the x and value of the maximum thickness to out (2 values).", rm_aerobasic_naca4_thickness_max, rm_aerobasic_naca4_thickness_max_f32, (t: real, te: code, out: output), |t, te, out, ps| ret(edge(te).and_then(|e| aero::naca4_thickness_max(t, e)), out, ps));
+export!("Writes the x and y of the mapped point to out (2 values).", rm_aerobasic_joukowski_point, rm_aerobasic_joukowski_point_f32, (mux: real, muy: real, theta: real, out: output), |mux, muy, theta, out, ps| ret(aero::joukowski_point(mux, muy, theta), out, ps));
+export!("Writes the lift values to out (3 values).", rm_aerobasic_joukowski_lift, rm_aerobasic_joukowski_lift_f32, (mux: real, muy: real, alpha: real, out: output), |mux, muy, alpha, out, ps| ret(aero::joukowski_lift(mux, muy, alpha), out, ps));
+export!("Writes the pressure coefficient to out (1 value).", rm_aerobasic_joukowski_cp, rm_aerobasic_joukowski_cp_f32, (mux: real, muy: real, alpha: real, theta: real, out: output), |mux, muy, alpha, theta, out, ps| ret(aero::joukowski_cp(mux, muy, alpha, theta).map(|v| [v]), out, ps));
+export!("Writes the three lifting-line results to out (3 values); work has work_len entries.", rm_aerobasic_lifting_line, rm_aerobasic_lifting_line_f32, (aspect_ratio: real, taper: real, alpha_root: real, washout: real, a0: real, n: size, work: buffer, work_len: size, out: output), |ar, taper, root, washout, a0, n, work, work_len, out, ps| -> Outcome { let w = view_mut(work, work_len, "work", ps)?; ret(aero::lifting_line(ar, taper, root, washout, a0, n, w), out, ps) });
+export!("Writes the elliptic-wing results to out (2 values).", rm_aerobasic_elliptic_wing, rm_aerobasic_elliptic_wing_f32, (aspect_ratio: real, a0: real, alpha: real, out: output), |ar, a0, alpha, out, ps| ret(aero::elliptic_wing(ar, a0, alpha), out, ps));
+export!("Writes the two NACA 5-digit constants to out (2 values).", rm_aerobasic_naca5_constants, rm_aerobasic_naca5_constants_f32, (design_cl: real, p: real, out: output), |cl, p, out, ps| ret(aero::naca5_constants(cl, p), out, ps));
+export!("Writes camber and slope at x to out (2 values).", rm_aerobasic_naca5_camber, rm_aerobasic_naca5_camber_f32, (design_cl: real, p: real, x: real, out: output), |cl, p, x, out, ps| ret(aero::naca5_camber(cl, p, x), out, ps));
+export!("Writes xu, yu, xl, yl at x to out (4 values).", rm_aerobasic_naca5_surface, rm_aerobasic_naca5_surface_f32, (design_cl: real, p: real, t: real, x: real, te: code, out: output), |cl, p, t, x, te, out, ps| ret(edge(te).and_then(|e| aero::naca5_surface(cl, p, t, x, e)), out, ps));
+export!("Writes out_len nodes as x, y pairs (2 * out_len values) to out.", rm_aerobasic_naca4_nodes, rm_aerobasic_naca4_nodes_f32, (m: real, p: real, t: real, te: code, out: buffer, out_len: size), |m, p, t, te, out, out_len, ps| -> Outcome { let e = edge(te).map_err(|e| fault_of(&e, ps))?; let o = view_mut(out.cast::<[_; 2]>(), out_len, "out", ps)?; aero::naca4_nodes(m, p, t, e, o).map_err(|e| fault_of(&e, ps)) });
+export!("Solves the panel flow; nodes are x, y pairs, cp has nodes_len - 1 entries; writes 3 values to out.", rm_aerobasic_hess_smith, rm_aerobasic_hess_smith_f32, (nodes: input, nodes_len: size, alpha: real, work: buffer, work_len: size, cp: buffer, cp_len: size, out: output), |nodes, nodes_len, alpha, work, work_len, cp, cp_len, out, ps| -> Outcome { let nd = view(nodes.cast::<[_; 2]>(), nodes_len, "nodes", ps)?; let w = view_mut(work, work_len, "work", ps)?; let c = view_mut(cp, cp_len, "cp", ps)?; ret(aero::hess_smith(nd, alpha, w, c), out, ps) });
+export!("Writes the thin-airfoil results to out (4 values).", rm_aerobasic_thin_naca4, rm_aerobasic_thin_naca4_f32, (m: real, p: real, alpha: real, out: output), |m, p, alpha, out, ps| ret(aero::thin_naca4(m, p, alpha), out, ps));
+export!("Writes Fourier coefficient n to out (1 value).", rm_aerobasic_thin_naca4_fourier, rm_aerobasic_thin_naca4_fourier_f32, (m: real, p: real, n: count, out: output), |m, p, n, out, ps| ret(aero::thin_naca4_fourier(m, p, n).map(|v| [v]), out, ps));
+export!("Writes the vortex-lattice lift and induced drag to out (2 values); work has work_len entries.", rm_aerobasic_vlm, rm_aerobasic_vlm_f32, (aspect_ratio: real, taper: real, sweep: real, alpha: real, n: size, work: buffer, work_len: size, out: output), |ar, taper, sweep, alpha, n, work, work_len, out, ps| -> Outcome { let w = view_mut(work, work_len, "work", ps)?; ret(aero::vlm(ar, taper, sweep, alpha, n, w), out, ps) });
 /// Extracts the low-byte error kind from a packed code.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_aerobasic_error_kind(code: i32) -> i32 {
