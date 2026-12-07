@@ -110,3 +110,29 @@ try {
   if (e instanceof AeroBasicError) console.log(e.status, e.code, e.input, e.reason);
 }
 ```
+
+## Tests and proof of equal bits
+
+The gate step "WebAssembly: module builds; types check and fixture replay under Node, same bits as
+the native build" needs `node` and the Rust target `wasm32-unknown-unknown`; when one is missing, the
+step fails and names it (gate tools are required). The step:
+
+1. builds the module (`--release --target wasm32-unknown-unknown`) and copies it to `target/wasm/`;
+2. runs `node wasm/tests/check-types.mjs <module>`: the value exports of `aero-basic.js` (no
+   `export {`, no `export default`) equal the keys of the imported module, each has a declaration in
+   `aero-basic.d.ts` and each declaration an export; the members of the interface `Functions` equal
+   `Object.keys(m.f64)`; `package.json` is private and has no dependencies. It prints `types check:`;
+3. runs the native example `wasm/examples/fixture_results.rs`. It reads `tests/fixtures/cases.tsv` and
+   `cases_f32.tsv` (by `include_str!`), calls `call` for each row (the trailing edge of the method
+   column as 0 open or 1 closed, then its count, after the row arguments) and writes one line per row:
+   `R`, the type, the function number, the case, the arguments and the results as the 16 hex digits of
+   `f64::to_bits` (comma separated, `-` for none), the status and the detail field (`-` for none). The
+   last line is `END <count>`. A row without an error must give `Ok`, a row with an error the C kind
+   and field of its column; anything else, and a bad call, stops it with exit 1. Output:
+   `target/wasm/fixture_results.tsv`;
+4. runs `node wasm/tests/replay.mjs <module> target/wasm/fixture_results.tsv`: the module has no
+   import; each `R` line is called through `call` in its type and the status, the detail field and
+   the bits of each result (NaN by bits) must equal the native line. It fails on any difference (at
+   most 20 printed), when the count differs from `END` or when a function number has no line in a
+   type, and when the members `thinNaca4`, `naca4Nodes` (f32) and `hessSmith` differ from `call`. It
+   prints `wasm replay: <n> fixture rows with equal bits` (2896 rows: 1448 per type).
