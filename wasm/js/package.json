@@ -1,7 +1,6 @@
 {
   "name": "@ricemath/aero-basic",
   "version": "0.1.0",
-  "private": true,
   "description": "JavaScript wrapper of the WebAssembly module of ricemath-aero-basic",
   "type": "module",
   "main": "./aero-basic.js",
@@ -11,6 +10,26 @@
       "types": "./aero-basic.d.ts",
       "default": "./aero-basic.js"
     }
+  },
+  "files": [
+    "aero-basic.js",
+    "aero-basic.d.ts",
+    "aero-basic.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-aero-basic-rust.git",
+    "directory": "wasm/js"
+  },
+  "engines": {
+    "node": ">=22"
   },
   "license": "MIT OR Apache-2.0"
 }
