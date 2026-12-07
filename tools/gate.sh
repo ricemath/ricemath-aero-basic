@@ -173,4 +173,20 @@ RUSTDOCFLAGS="-D warnings" cargo doc --offline --locked $J --workspace --no-deps
 step "no_std build for a microcontroller target (thumbv7em-none-eabihf)"
 cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
 
+step "C library: example of docs/c-api.md, static and shared library, output as in the document"
+require_tool cc
+cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
+mkdir -p target/capi
+awk '/^<!-- expected output of capi\/examples\/example.c -->$/ { m = 1; next }
+  m == 1 && /^```text$/ { m = 2; next }
+  m == 2 && /^```$/ { exit }
+  m == 2 { print }' docs/c-api.md > target/capi/example.expected
+test -s target/capi/example.expected || fail "docs/c-api.md has no expected output block after its marker line"
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_aero_basic_capi.a -ldl -lpthread -lm -o target/capi/example-static
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -l:libricemath_aero_basic_capi.so -Wl,-rpath,"$PWD/target/release" -o target/capi/example-shared
+target/capi/example-static > target/capi/example-static.out
+target/capi/example-shared > target/capi/example-shared.out
+diff -u target/capi/example.expected target/capi/example-static.out
+diff -u target/capi/example.expected target/capi/example-shared.out
+
 printf '\nGATE GREEN\n'
