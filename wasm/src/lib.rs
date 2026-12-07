@@ -372,18 +372,18 @@ mod tests {
         let vl = v(aero::vlm(g(6.0), g(h), g(0.2), g(0.1), 6, &mut w).unwrap());
         let (m, p, t, x) = (g::<T>(0.02), g::<T>(0.4), g::<T>(0.12), g::<T>(0.3));
         let (cl, p5) = (g::<T>(0.3), g::<T>(0.15));
-        let (mx, my) = (g::<T>(-0.1), g::<T>(0.05));
+        let (mx, my) = (g::<T>(0.1), g::<T>(0.05));
         vec![
             (0, a, s.chunks_exact(3).map(|r| r[2].to_f64()).collect()),
             (1, vec![0.12, 0.3, 1.0], v([aero::naca4_thickness(t, x, TrailingEdge::Closed).unwrap()])),
             (2, vec![0.02, 0.4, 0.3], v(aero::naca4_camber(m, p, x).unwrap())),
             (3, vec![0.02, 0.4, 0.12, 0.3, 0.0], v(aero::naca4_surface(m, p, t, x, TrailingEdge::Open).unwrap())),
             (4, vec![0.12, 0.0], v(aero::naca4_thickness_max(t, TrailingEdge::Open).unwrap())),
-            (5, vec![-0.1, 0.05, 0.3], v(aero::joukowski_point(mx, my, x).unwrap())),
-            (6, vec![-0.1, 0.05, 0.1], v(aero::joukowski_lift(mx, my, g(0.1)).unwrap())),
-            (7, vec![-0.1, 0.05, 0.1, 0.3], v([aero::joukowski_cp(mx, my, g(0.1), x).unwrap()])),
+            (5, vec![0.1, 0.05, 0.3], v(aero::joukowski_point(mx, my, x).unwrap())),
+            (6, vec![0.1, 0.05, 0.1], v(aero::joukowski_lift(mx, my, g(0.1)).unwrap())),
+            (7, vec![0.1, 0.05, 0.1, 0.3], v([aero::joukowski_cp(mx, my, g(0.1), x).unwrap()])),
             (8, vec![6.0, h, 0.1, 0.02, 6.2, 6.0], ll),
-            (9, vec![6.0, 6.2, 0.1], v(aero::elliptic_wing(g(6.0), g(6.2), g(0.1)).unwrap())),
+            (9, vec![6.0, 6.2, 0.1], v(aero::elliptic_wing::<T>(g(6.0), g(6.2), g(0.1)).unwrap())),
             (10, vec![0.3, 0.15], v(aero::naca5_constants(cl, p5).unwrap())),
             (11, vec![0.3, 0.15, 0.3], v(aero::naca5_camber(cl, p5, x).unwrap())),
             (12, vec![0.3, 0.15, 0.12, 0.3, 1.0], v(aero::naca5_surface(cl, p5, t, x, TrailingEdge::Closed).unwrap())),
