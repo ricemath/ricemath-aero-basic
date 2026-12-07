@@ -5,7 +5,8 @@
 | Part | Content | Status |
 |---|---|---|
 | 1 | `wasm/`: plain C ABI module, call of the 18 functions, this ABI section | done |
-| 2, 3, 4 | JavaScript wrapper (`BigInt` above 53 bits); gate step (types check, fixture replay); document and example | not yet |
+| 2 | `wasm/js/`: JavaScript wrapper, hand-written declarations, `package.json`; the section [JavaScript wrapper](#javascript-wrapper) | done |
+| 3, 4 | gate step (types check, fixture replay; `BigInt` above 53 bits); document and example | not yet |
 
 ## Module ABI
 
@@ -55,3 +56,57 @@ a whole number from 0 to 16777216, or a list above 16777216 values). `te` is 0 (
 | 15 | `thin_naca4` | `m, p, alpha` | the 4 thin-airfoil values |
 | 16 | `thin_naca4_fourier` | `m, p, n` | coefficient `n` |
 | 17 | `vlm` | `aspect_ratio, taper, sweep, alpha, n` | `CL, CDi` |
+
+## JavaScript wrapper
+
+`wasm/js/aero-basic.js` is an ES module for Node 22 and browsers (JSDoc types, no import, no
+network); `wasm/js/aero-basic.d.ts` holds its hand-written declarations and `wasm/js/package.json`
+names it `@ricemath/aero-basic` (private, no dependencies). The wrapper computes nothing: every
+number comes from the module.
+
+| Export | Content |
+|---|---|
+| `STATUS` | frozen status codes: `OK` 0 to `UNKNOWN_ERROR` 7 (the C kinds) and `BAD_CALL: 100` |
+| `AeroBasicError` | `extends Error`; `status` (the C code, or 100), `code` (status name, for example `invalid_input`), `input` (the `field` of the detail record), `reason` |
+| `load(source)` | `source`: an `ArrayBuffer`, a typed array or a `WebAssembly.Module`; gives a frozen object with exactly `version`, `exports`, `functionNames`, `f64`, `f32` |
+
+`f64` and `f32` have `call(name, args)` and one member per function. `call` finds the function
+number by its name in `functionNames`, flattens `args` (numbers and lists of them), writes them to
+the argument list, calls the module and gives the frozen result list. It makes new memory views
+after each export call (the memory can grow). An unknown name throws status 100 with no call. A
+member checks its argument count, then calls `call` and shapes the result (frozen objects; field
+names of the Rust documentation):
+
+| Member | Function | Arguments | Result |
+|---|---|---|---|
+| `solveDense` | `solve_dense` | `a` | list |
+| `naca4Thickness` | `naca4_thickness` | `t, x, te` | number |
+| `naca4Camber`, `naca5Camber` | `naca4_camber`, `naca5_camber` | `m, p, x`; `design_cl, p, x` | `{yc, slope}` |
+| `naca4Surface`, `naca5Surface` | `naca4_surface`, `naca5_surface` | `m, p, t, x, te`; `design_cl, p, t, x, te` | `{xu, yu, xl, yl}` |
+| `naca4ThicknessMax` | `naca4_thickness_max` | `t, te` | `{x, value}` |
+| `joukowskiPoint` | `joukowski_point` | `mux, muy, theta` | `{x, y}` |
+| `joukowskiLift` | `joukowski_lift` | `mux, muy, alpha` | `{cl, chord, gamma}` |
+| `joukowskiCp` | `joukowski_cp` | `mux, muy, alpha, theta` | number |
+| `liftingLine` | `lifting_line` | `aspect_ratio, taper, alpha_root, washout, a0, n` | `{CL, CDi, e}` |
+| `ellipticWing` | `elliptic_wing` | `aspect_ratio, a0, alpha` | `{CL, CDi}` |
+| `naca5Constants` | `naca5_constants` | `design_cl, p` | `{m, k1}` |
+| `naca4Nodes` | `naca4_nodes` | `m, p, t, te, n` | list of `n + 1` `[x, y]` pairs |
+| `hessSmith` | `hess_smith` | `alpha, nodes` (pairs or a flat list) | `{cl_circulation, cl_pressure, cm_origin, cp}` |
+| `thinNaca4` | `thin_naca4` | `m, p, alpha` | `{alpha_l0, cl, cm_le, cm_c4}` |
+| `thinNaca4Fourier` | `thin_naca4_fourier` | `m, p, n` | number |
+| `vlm` | `vlm` | `aspect_ratio, taper, sweep, alpha, n` | `{CL, CDi}` |
+
+The interface `Functions` of the declarations lists exactly these members and `call`.
+
+```js
+import { readFile } from 'node:fs/promises';
+import { load, AeroBasicError } from './wasm/js/aero-basic.js';
+
+const m = await load(await readFile('target/wasm32-unknown-unknown/release/ricemath_aero_basic_wasm.wasm'));
+console.log(m.f64.naca4Camber(0.02, 0.4, 0.3)); // { yc, slope }
+try {
+  m.f64.naca4Thickness(-0.1, 0.3, 0);
+} catch (e) {
+  if (e instanceof AeroBasicError) console.log(e.status, e.code, e.input, e.reason);
+}
+```
