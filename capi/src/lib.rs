@@ -523,6 +523,15 @@ mod tests {
     fn count(m: &str) -> usize {
         m.split(':').nth(1).and_then(|s| s.parse().ok()).unwrap()
     }
+    fn unchanged_on_failure<T: Float>(code: i32, values: &[T]) -> i32 {
+        if code != 0 {
+            assert!(
+                values.iter().all(|v| *v == T::from_f64(99.0)),
+                "failure changed pressure output"
+            );
+        }
+        code
+    }
     fn output_len(function: &str, method: &str) -> usize {
         match function {
             "naca4_thickness" | "thin_naca4_fourier" | "joukowski_cp" => 1,
@@ -541,11 +550,12 @@ mod tests {
                     |$m: &str, $a: &[$t], $o: *mut $t, $d: *mut RmAerobasicErrorDetail| -> i32 {
                         let $f = $e;
                         let (mut wv, mut cv) =
-                            (vec![<$t>::default(); 4096], vec![<$t>::default(); 4096]);
+                            (vec![<$t>::default(); 4096], vec![<$t>::from(99u8); 4096]);
                         let ($w, $c) = (wv.as_mut_ptr(), cv.as_mut_ptr());
                         used(($m, $w, $c));
                         // SAFETY: every pointer is valid for its stated length and the buffers are disjoint.
-                        unsafe { $call }
+                        let code = unsafe { $call };
+                        unchanged_on_failure(code, &cv)
                     };
                 independent_routes::<$t>($func, |$m, $a| {
                     let $f = $e;
