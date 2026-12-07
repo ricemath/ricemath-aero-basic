@@ -1267,10 +1267,10 @@ fn precision_docs_match_f64_intermediates() {
     let thin = include_str!("../src/thin_airfoil.rs");
     let mut wrong = Vec::new();
     for (source, item) in [
-        (naca4, "pub fn naca4_thickness<"),
-        (naca4, "pub fn naca4_surface<"),
-        (naca4, "pub fn naca4_thickness_max<"),
-        (thin, "pub fn thin_naca4_fourier<"),
+        (naca4, "\npub fn naca4_thickness<"),
+        (naca4, "\npub fn naca4_surface<"),
+        (naca4, "\npub fn naca4_thickness_max<"),
+        (thin, "\npub fn thin_naca4_fourier<"),
     ] {
         let (head, _) = source.split_once(item).expect("item is present");
         let doc = head
@@ -1283,5 +1283,8 @@ fn precision_docs_match_f64_intermediates() {
             wrong.push(item);
         }
     }
-    assert!(wrong.is_empty(), "precision docs deny f64 intermediates: {wrong:?}");
+    assert!(
+        wrong.is_empty(),
+        "precision docs deny f64 intermediates: {wrong:?}"
+    );
 }
