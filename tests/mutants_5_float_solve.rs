@@ -11,7 +11,11 @@ fn same_as_cast(v: f64) {
     let ours = <f32 as Float>::from_f64(v);
     if v.is_nan() {
         assert!(ours.is_nan(), "{v:e}: NaN expected");
-        assert_eq!(u64::from(ours.to_bits() >> 31), v.to_bits() >> 63, "sign of NaN");
+        assert_eq!(
+            u64::from(ours.to_bits() >> 31),
+            v.to_bits() >> 63,
+            "sign of NaN"
+        );
         // A NaN stays quiet after narrowing.
         assert_ne!(ours.to_bits() & 0x0040_0000, 0, "quiet bit");
     } else {
