@@ -35,7 +35,6 @@ fo = importlib.import_module("formulas")
 gf = importlib.import_module("gen_fixtures")
 
 TES = gf.TES
-UP = OPT.upstream_src is not None
 
 
 def seen(name: str) -> set[tuple[str, tuple[float, ...]]]:
@@ -197,13 +196,14 @@ def _wings(put: Callable, w: Writer, n: int) -> int:
 def _panel(put: Callable, w: Writer, n: int) -> int:
     """Node and Hess-Smith panel rows."""
     r, mpa = w.r, gf.mpa
-    cases = (((0.03, 0.35, 0.1), "open", 10), ((0.06, 0.55, 0.2), "closed", 18))
+    cases = (((0.03, 0.35, 0.1), "open", 10), ((0.06, 0.55, 0.2), "closed", 18),
+             ((0.015, 0.63, 0.16), "open", 14))
     for (m0, p0, t0), te, npan in cases:
         a = [r(m0), r(p0), r(t0)]
         nd = fo.nodes4(mpa(a), te, npan)
         o = list(chain.from_iterable(nd))
         put(("naca4_nodes", f"{te}:{npan}", f"n{n}"), a, (o, w.m.nodes4(*a, te, npan), None, None),
-            which=[0, 1, npan, npan + 1, 2 * npan, 2 * npan + 1], bounds=(1.0, 16.0))
+            bounds=(1.0, 16.0))
         flat = [r(float(v)) for v in o]
         h = [r(0.05), *flat]
         m = mpa(h)
@@ -236,7 +236,7 @@ def gen(w: Writer, used: set[tuple[str, tuple[float, ...]]]) -> None:
 def main() -> None:
     """Write tests/sverif/generated/fresh_points.tsv."""
     date = dt.datetime.now(dt.UTC).date().isoformat()
-    up = "numpy+scipy via --upstream-src" if UP else "none"
+    up = f"numpy {np.__version__} scipy {gf.scipy.__version__}"
     lines = [
         f"# generator: tools/sverif/fresh_points.py {date} mpmath {mp.__version__} upstream {up}",
         (
@@ -252,7 +252,7 @@ def main() -> None:
         for row in w.rows:
             if row[5] != "-":
                 continue
-            up_v = f"{float(row[9]):.17g}" if UP and row[9] != "-" else "-"
+            up_v = f"{float(row[9]):.17g}" if row[9] != "-" else "-"
             lines.append("\t".join([name, row[0], row[1], row[2], row[3], row[4],
                                     f"{float(row[6]):.17g}", row[7], row[8], up_v]))
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
