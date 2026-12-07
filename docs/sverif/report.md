@@ -83,15 +83,15 @@ Evidence R: existing two-type O/X module replays plus `tests/sverif.rs::{fresh_f
 | D4.22 | yes | `tests/sverif.rs`: wing_three_level_common_limit tests rectangular unswept wings at AR=32/64/128 and n=12/24/48 with alpha=0.007. VLM/LL slope differences strictly decrease within 2*pi*(1/AR+1/n+alpha^2/6), separating finite-span, mesh and small-angle effects. This is a finite tested common-limit envelope, not equality of discretizations. |
 | D4.23 | yes | `tests/sverif.rs`: panel_independent_residual_and_force independently sums pressure force and origin moment; panel_units_and_origin_translation checks scale/translation covariance. wing_modes_force_and_limits independently integrates strip circulation and Trefftz drag with S=4/AR and dy=2/n. |
 | D5.1 | yes | Recheck 1: F5 closed. The C library is classified as present; `capi/src/lib.rs` tests `independent_routes` replay generated O/X rows for all 18 export pairs (`cargo test --offline --locked --lib` in capi: 43 passed). |
-| D5.2 | yes | Base tracked inventory has no wasm/, go/ or python/ binding surface; absent surfaces excluded, no defect assigned. |
-| D5.3 | yes | Base tracked inventory has no wasm/, go/ or python/ binding surface; absent surfaces excluded, no defect assigned. |
-| D5.4 | yes | Base tracked inventory has no wasm/, go/ or python/ binding surface; absent surfaces excluded, no defect assigned. |
-| D5.5 | yes | Base tracked inventory has no wasm/, go/ or python/ binding surface; absent surfaces excluded, no defect assigned. |
+| D5.2 | yes | Recheck 2: wasm/ is now tracked (AERO-WASM-1 to 3). `wasm/src/lib.rs` names all 18 functions in `FUNCTION_NAMES` in C export order (`function_names_count_the_c_export_lines`), maps core errors through `capi::fault_of` (InvalidInput, NotFinite, NotConverged, Singular; `one_core_error_per_module_gives_its_c_code_and_field`), and `each_function_gives_the_core_bits_f64_and_f32` checks both types: `cargo test --offline --locked -p ricemath-aero-basic-wasm` gives 4 passed. tools/gate.sh replays every fixture row in f64 and f32 through the built module under Node (`wasm/tests/replay.mjs`). |
+| D5.3 | yes | Recheck 2: the base still has no go/ or python/ folder; the absent surface is excluded, no defect assigned. |
+| D5.4 | yes | Recheck 2: the base still has no go/ or python/ folder; the absent surface is excluded, no defect assigned. |
+| D5.5 | yes | Recheck 2: the base still has no go/ or python/ folder; the absent surface is excluded, no defect assigned. |
 | D5.6 | yes | Recheck 1: F5 closed. capi tests replay independent O/X rows in both types and assert error kind/name/version, `nonconvergence_mapping` and `detail_layout`; 43 passed, 0 ignored. |
-| D5.7 | yes | Only present capi assessed. No absent binding or pending binding function graded as missing. |
+| D5.7 | yes | Recheck 2: the present capi and wasm surfaces are assessed (D5.1, D5.2, D5.6). No absent binding or pending binding function graded as missing. |
 | D6.1 | yes | Recheck 1: all 18 numerical functions have Usage with valid ranges, radians for angles and chord-fraction or dimensionless outputs (read: thin_airfoil, lifting_line, vlm, nodes; keyword check of the other 14 for range/unit/order). |
 | D6.2 | yes | Recheck 1: F4 part closed. Float, Error, TrailingEdge and VERSION have item examples; `tests/doc_examples.rs::shared_items_record_provenance` passes (17 passed). |
-| D6.3 | no | Recheck 1: F8 (B): every numerical function now has `# Precision` (`numerical_public_docs_state_precision` passes), but for naca4_thickness, naca4_surface, naca4_thickness_max and thin_naca4_fourier the section says "no promotion to `f64`" while the bodies use f64 intermediates. Ignored witness `precision_docs_match_f64_intermediates`. |
+| D6.3 | yes | Recheck 2: F8 closed. The `# Precision` sections of naca4_thickness, naca4_surface, naca4_thickness_max and thin_naca4_fourier now state f64 intermediates rounded once to T; `tests/sverif.rs::precision_docs_match_f64_intermediates` has no `#[ignore]` and passes, and `tests/doc_examples.rs::numerical_public_docs_state_precision` passes (17 passed). |
 | D6.4 | yes | Recheck 1: F4 part closed. Shared items record provenance (`shared_items_record_provenance`); specs keep the honest read:none/locator:missing classification. |
 | D6.5 | yes | Public Errors/Usage sections document buffers/order, zero-lift efficiency and singular cusp; Error is non_exhaustive; fn-doc checker exits 0. |
 | D6.6 | yes | Crate and module docs distinguish inviscid models and standard computed five-digit constants; PLAN/PROVENANCE state exclusions and unread sources. |
@@ -99,8 +99,8 @@ Evidence R: existing two-type O/X module replays plus `tests/sverif.rs::{fresh_f
 | D7.2 | yes | Oracle imports mpmath/numpy/scipy only, DPS=60; local approved versions 1.4.1/2.5.5/1.18.1; no Rust/binding subprocess in routes. |
 | D7.3 | yes | Read nine module replay tests: all 18 functions, both types, common::replay; validation_report_matches_committed_output verifies row totals. |
 | D7.4 | yes | common::replay checks abs(y-o)<=k*eps*scale and X triangle bound, rejects NaN; fresh reader additionally requires finite output; mirror alone sets k. |
-| D7.5 | yes | Recheck 1: the only ignored test, `precision_docs_match_f64_intermediates`, names open finding F8 and fails on the base as shown. |
-| D7.6 | yes with limits | Recheck 1: 22 enabled sverif tests pass; the upstream limit of D1.14 stays explicit. |
+| D7.5 | yes | Recheck 2: `tests/sverif.rs` has no ignored test; no finding is open. |
+| D7.6 | yes with limits | Recheck 2: 23 sverif tests pass, 0 ignored; the upstream limit of D1.14 stays explicit. |
 | D7.7 | yes | `TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" nice -n 10 bash tools/gate.sh` exited 0; last line `GATE GREEN`. Std/no_std tests, 19 doctests in each mode, rustdoc warnings and embedded build passed. |
 - **F1 — C; D3.10:** `solve_dense::<f64>(&mut [], usize::MAX)` must return InvalidInput without panic. `src/linalg.rs:54` computes `n + 1` before checked multiplication. Debug execution panics: `attempt to add with overflow`. Ignored witness: `dense_dimension_does_not_panic`.
 - **F2 — C; D3.3/D3.18:** `naca4_camber(0.1_f64, 1e-200, 0.0)` accepts its documented domain but returns `Ok([NaN, inf])`. The defining formula at x=0 has yc=0 and slope=2*m/p (about 2e199, representable in f64); p*p underflows in the implementation. At `p=f32::from_bits(1)`, the slope cannot fit f32 and must produce NotFinite rather than nonfinite Ok. Ignored witness: `tiny_camber_does_not_return_nonfinite_ok`. Surface/node callers reuse this mean-line arithmetic and require follow-up checks.
@@ -132,3 +132,12 @@ The findings above are the record of the first check. State after the fix rows A
 - **F8 — B; D6.3 (new, open):** `src/naca4.rs` private `thickness` (used by naca4_thickness, naca4_surface and naca4_thickness_max) and `src/thin_airfoil.rs` `thin_naca4_fourier` compute with f64 intermediates and round once to T, but their `# Precision` sections say "`f32` inputs use `f32` arithmetic ... with no promotion to `f64`". thin_naca4_fourier also states the f64 rule in its summary, so its doc contradicts itself. The code is not wrong; the documentation is. Ignored witness: `precision_docs_match_f64_intermediates`.
 Commands: `cargo test --offline --locked -j 2 --test sverif` gives 22 passed, 1 ignored, 5.60 s. With `-- --ignored` it gives 1 failed: `precision docs deny f64 intermediates: ["\npub fn naca4_thickness<", "\npub fn naca4_surface<", "\npub fn naca4_thickness_max<", "\npub fn thin_naca4_fourier<"]`. The new test takes 0.00 s.
 SVERIF: B 2026-12-07 e62565db7046a79d65435179ee7a1ad5c1da4873
+
+## Recheck 2 (2026-12-07, base `b80591ca1ba06822524dc6bfc293f689607fda16`)
+State after the fix row AERO-SVERIF-FIX-R2-1-PRECISION-DOC-TRUTH:
+- **F1 to F7 — closed** (Recheck 1); their tests still have no `#[ignore]` and pass.
+- **F8 — closed.** The fix row changed only `///` lines of `src/naca4.rs` and `src/thin_airfoil.rs`. `precision_docs_match_f64_intermediates` has no `#[ignore]` and passes.
+- **SKIPPED statements:** none in the statement table; no retry was necessary. D1.14 keeps its upstream limit.
+- **New surface:** wasm/ was added after Recheck 1. D5.2 is checked again with the wasm crate tests and the gate replay; no new finding.
+Commands: `cargo test --offline --test sverif` gives 23 passed, 0 ignored, 4.09 s. `cargo test --offline --test doc_examples` gives 17 passed. `cargo test --offline --locked -p ricemath-aero-basic-wasm` gives 4 passed. `bash tools/gate.sh` ends with `GATE GREEN`.
+SVERIF: A 2026-12-07 b80591ca1ba06822524dc6bfc293f689607fda16
