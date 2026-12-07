@@ -65,6 +65,14 @@ pub use thin_airfoil::{thin_naca4, thin_naca4_fourier};
 pub use vlm::vlm;
 
 /// The crate version, from `Cargo.toml`.
+///
+/// Provenance: not applicable; the value is set at build time from the manifest.
+///
+/// # Examples
+///
+/// ```
+/// assert!(ricemath_aero_basic::VERSION.starts_with("0."));
+/// ```
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 #[cfg(test)]

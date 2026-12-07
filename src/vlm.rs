@@ -179,6 +179,14 @@ fn check<T: Float>(
 /// `n` is even in `2..=500`; the first `n * (n + 1)` entries of `work` are overwritten.
 /// Do not pass sweep in degrees or use an odd strip count; this model has no camber.
 ///
+/// # Precision
+///
+/// Evaluated entirely in `T`: `f32` inputs use `f32` arithmetic and the `f32` `libm` functions,
+/// with no promotion to `f64`; constants are rounded once from `f64`. The method is the same for
+/// both types. This documentation states no error bound: the measured differences from the
+/// reference values are those of the replay tests in `tests/`. Inputs outside the valid range
+/// given in Usage return `Error`, and a result that overflows `T` returns `Error::NotFinite`.
+///
 /// # Errors
 ///
 /// `InvalidInput` names the first argument outside the Usage ranges, including `"work"`

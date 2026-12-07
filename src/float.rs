@@ -16,6 +16,20 @@ mod private {
 /// A binary floating-point type that the functions accept: `f32` or `f64`.
 ///
 /// The trait is sealed: other crates cannot implement it.
+///
+/// Precision: `f32` and `f64` each evaluate in their own arithmetic; `from_f64` rounds to the
+/// nearest value of the type. Provenance: the trait is crate design (design point D1); no
+/// external source was read for it.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_aero_basic::Float;
+/// fn half<T: Float>() -> T { T::from_f64(0.5) }
+/// assert_eq!(half::<f32>(), 0.5_f32);
+/// assert_eq!(half::<f64>(), 0.5_f64);
+/// assert_eq!(<f32 as Float>::MANTISSA_DIGITS, 24);
+/// ```
 pub trait Float:
     Copy
     + Debug
