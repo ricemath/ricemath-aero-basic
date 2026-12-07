@@ -1069,4 +1069,25 @@ mod tests {
         }
         offsets!(code: 0, set: 4, expected: 8, found: 16, index: 24, expected_value: 32, found_value: 40, field: 48, reason: 80);
     }
+    /// Given a length exactly at the byte limit of `isize`, when `fits` checks it, then it is accepted;
+    /// one more element is rejected with the invalid-input code of the named parameter.
+    /// No slice is made here, so the boundary length needs no real buffer.
+    fn fits_boundary<T>() {
+        let bound = isize::MAX.unsigned_abs() / size_of::<T>();
+        let ps: &[&[&str]] = &[&["nodes"], &["work"]];
+        assert!(fits::<T>(bound, "work", ps).is_ok());
+        assert!(fits::<T>(0, "work", ps).is_ok());
+        let d = fits::<T>(bound + 1, "work", ps).unwrap_err().detail();
+        assert_eq!(d.code, 2 * 256 + RM_AEROBASIC_INVALID_INPUT);
+        assert_eq!(rm_aerobasic_error_kind(d.code), RM_AEROBASIC_INVALID_INPUT);
+        assert_eq!(cstr(&d.field), c"work");
+        assert_eq!(cstr(&d.reason), c"length overflows");
+    }
+    #[test]
+    fn fits_accepts_the_exact_byte_limit() {
+        fits_boundary::<f64>();
+        fits_boundary::<f32>();
+        fits_boundary::<[f64; 2]>();
+        fits_boundary::<[f32; 2]>();
+    }
 }
