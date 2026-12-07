@@ -296,3 +296,121 @@ fn every_scalar_special_and_invalid_pair() {
     scalar_validation::<f32>(f64::from(f32::from_bits(1)), f64::from(f32::MAX));
     scalar_validation::<f64>(f64::from_bits(1), f64::MAX);
 }
+
+fn neighbor(value: f64, up: bool, single: bool) -> f64 {
+    if single {
+        let v = f32::from_f64(value);
+        let bits = v.to_bits();
+        f64::from(f32::from_bits(if up == v.is_sign_positive() { bits + 1 } else { bits - 1 }))
+    } else {
+        let bits = value.to_bits();
+        f64::from_bits(if up == value.is_sign_positive() { bits + 1 } else { bits - 1 })
+    }
+}
+
+/// Given range endpoints, when their adjacent target floats run, then domain errors
+/// are determined by the spec table, including signed-zero open lower bounds.
+fn adjacent_domains<T: Float>(single: bool) {
+    for (name, method, base, fields) in scalar_cases() {
+        for (i, field) in fields.iter().enumerate() {
+            let (lo, hi, closed_lo, closed_hi) = domain(name, field);
+            for (endpoint, closed, lower) in [(lo, closed_lo, true), (hi, closed_hi, false)] {
+                if !endpoint.is_finite() { continue; }
+                let end = T::from_f64(endpoint).to_f64();
+                let tiny = if single { f64::from(f32::from_bits(1)) } else { f64::from_bits(1) };
+                let values = if end == 0.0 { [-tiny, 0.0, tiny] }
+                    else { [neighbor(end, false, single), end, neighbor(end, true, single)] };
+                for value in values {
+                    let valid = if lower { value > end || closed && value == end }
+                        else { value < end || closed && value == end };
+                    let mut args: Vec<T> = base.iter().copied().map(T::from_f64).collect();
+                    args[i] = T::from_f64(value);
+                    let result = evaluate(name, &args, method);
+                    if valid {
+                        assert!(!matches!(result, Err(Error::InvalidInput { name, .. }) if name != "a"), "{name} {field} {value}: {result:?}");
+                    } else { invalid_name(result, field); }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn every_scalar_adjacent_domain() {
+    adjacent_domains::<f32>(true);
+    adjacent_domains::<f64>(false);
+}
+
+/// Given every matrix/node component, when special values replace it, then finite
+/// data pass validation and nonfinite data report the slice before later inputs.
+fn slice_validation<T: Float>(tiny: T, big: T) {
+    let shape = [[T::ONE, T::ZERO], [T::ZERO, -T::ONE], [-T::ONE, T::ZERO], [T::ONE, T::ZERO]];
+    for v in [T::ZERO, -T::ZERO, -T::ONE, T::NAN, T::INFINITY, -T::INFINITY, tiny, big] {
+        for i in 0..6 {
+            let mut matrix = [T::TWO, T::ONE, T::ONE, T::ONE, T::TWO, T::ONE];
+            matrix[i] = v;
+            let result = solve_dense(&mut matrix, 2);
+            if v.is_finite() { assert!(!matches!(result, Err(Error::InvalidInput { .. }))); }
+            else { invalid_name(result, "a"); }
+        }
+        for i in 0..shape.len() * 2 {
+            let mut nodes = shape;
+            nodes[i / 2][i % 2] = v;
+            let result = aero::hess_smith(&nodes, T::NAN, &mut [], &mut []);
+            invalid_name(result, if v.is_finite() && nodes.windows(2).all(|p| p[0] != p[1]) { "alpha" } else { "nodes" });
+        }
+    }
+    invalid_name(solve_dense(&mut [T::NAN], 0), "n"); // Count precedes contents by the dense API contract.
+    assert_eq!(solve_dense(&mut [T::ZERO, T::ONE], 1), Err(Error::Singular));
+    assert_eq!(aero::elliptic_wing(T::ONE, big, big), Err(Error::NotFinite));
+}
+
+#[test]
+fn every_slice_special_and_error_witnesses() {
+    slice_validation(f32::from_bits(1), f32::MAX);
+    slice_validation(f64::from_bits(1), f64::MAX);
+}
+
+fn buffer_checks<T: Float>() {
+    let sentinel = T::from_f64(987.0);
+    let mut nodes = vec![[sentinel; 2]; 9];
+    aero::naca4_nodes(T::ZERO, T::ZERO, T::from_f64(0.12), TrailingEdge::Closed, &mut nodes[2..7]).unwrap();
+    assert_eq!(nodes[..2], [[sentinel; 2]; 2]);
+    assert_eq!(nodes[7..], [[sentinel; 2]; 2]);
+    for length in [0, 1, 4, 6, 100_002] {
+        let mut out = vec![[sentinel; 2]; length];
+        invalid_name(aero::naca4_nodes(T::ZERO, T::ZERO, T::ONE, TrailingEdge::Open, &mut out), "out");
+        assert!(out.iter().all(|v| *v == [sentinel; 2]));
+    }
+    let shape = &nodes[2..7];
+    let mut exact = vec![T::ZERO; 30];
+    let mut cp = vec![T::ZERO; 4];
+    let result = aero::hess_smith(shape, T::from_f64(0.1), &mut exact, &mut cp).unwrap();
+    let mut work = vec![sentinel; 36];
+    let mut pressure = vec![sentinel; 8];
+    let padded = aero::hess_smith(shape, T::from_f64(0.1), &mut work[2..34], &mut pressure[2..6]).unwrap();
+    assert_eq!(result, padded);
+    assert_eq!(cp, pressure[2..6]);
+    assert!(work[..2].iter().chain(&work[32..]).all(|v| *v == sentinel));
+    assert!(pressure[..2].iter().chain(&pressure[6..]).all(|v| *v == sentinel));
+    invalid_name(aero::hess_smith(shape, T::ZERO, &mut [], &mut []), "work");
+    invalid_name(aero::hess_smith(shape, T::ZERO, &mut exact, &mut []), "cp");
+    for name in ["lifting_line", "vlm"] {
+        let mut minimum = vec![T::ZERO; 6];
+        let mut padded = vec![sentinel; 12];
+        let call = |w: &mut [T]| if name == "vlm" {
+            aero::vlm(T::from_f64(8.0), T::ONE, T::ZERO, T::from_f64(0.1), 2, w).map(|v| v.to_vec())
+        } else {
+            aero::lifting_line(T::from_f64(8.0), T::ONE, T::from_f64(0.1), T::ZERO, T::from_f64(6.0), 2, w).map(|v| v.to_vec())
+        };
+        invalid_name(call(&mut minimum[..5]), "work");
+        assert_eq!(call(&mut minimum), call(&mut padded[2..10]));
+        assert!(padded[..2].iter().chain(&padded[8..]).all(|v| *v == sentinel));
+    }
+}
+
+#[test]
+fn caller_buffers_and_subslices() {
+    buffer_checks::<f32>();
+    buffer_checks::<f64>();
+}
