@@ -84,10 +84,7 @@ pub(crate) fn check_mp<T: Float>(m: T, p: T) -> Result<(), Error> {
 fn thickness<T: Float>(t: T, x: T, te: TrailingEdge) -> T {
     // Published decimal coefficients: evaluate in f64 and round once to the caller type.
     let (t, x) = (t.to_f64(), x.to_f64());
-    let a4 = match te {
-        TrailingEdge::Open => -0.1015_f64,
-        TrailingEdge::Closed => -0.1036_f64,
-    };
+    let a4 = te.a4::<f64>();
     let y = 5.0 * t * (0.2969 * x.sqrt() + x * (-0.1260 + x * (-0.3516 + x * (0.2843 + x * a4))));
     T::from_f64(y)
 }
