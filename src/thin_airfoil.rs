@@ -134,7 +134,7 @@ fn integral_gap<T: Float>(s: Factors<T>) -> T {
     let fore_part = (s.sin_break - s.cos_break * s.theta_break) * T::HALF;
     let shared = (s.theta_break - s.sin_break * s.cos_break) * quarter;
     let aft_part = -((s.cos_break * (T::PI - s.theta_break) + s.sin_break) * T::HALF);
-    let fore_gap = if s.theta_break < T::ONE {
+    let fore_gap = if s.theta_break <= T::ONE {
         fore_gap_series(s.theta_break)
     } else {
         fore_part - shared

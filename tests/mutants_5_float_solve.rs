@@ -10,25 +10,21 @@ fn break_angle<T: Float>(p: T) -> T {
 
 #[test]
 fn explore() {
-    let mut p = 0.229_f64;
-    let mut found = 0;
-    while p < 0.231 && found < 3 {
+    let p0 = (1.0 - 1.0_f64.cos()) / 2.0;
+    for k in 0..400_u64 {
+        let p = f64::from_bits(p0.to_bits() - 200 + k);
         if break_angle(p) == 1.0 {
-            found += 1;
             let r = thin_naca4(0.02_f64, p, 0.0).unwrap();
             println!("F64 p={:?} {:?}", p, r.map(f64::to_bits));
         }
-        p = f64::from_bits(p.to_bits() + 1);
     }
-    let mut q = 0.229_f32;
-    let mut found = 0;
-    while q < 0.231 && found < 3 {
+    let q0 = p0 as f32;
+    for k in 0..400_u32 {
+        let q = f32::from_bits(q0.to_bits() - 200 + k);
         if break_angle(q) == 1.0 {
-            found += 1;
             let r = thin_naca4(0.02_f32, q, 0.0).unwrap();
             println!("F32 p={:?} {:?}", q, r.map(f32::to_bits));
         }
-        q = f32::from_bits(q.to_bits() + 1);
     }
     let mut h = 0_u64;
     for i in 0..=50 {
