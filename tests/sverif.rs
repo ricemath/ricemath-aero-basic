@@ -18,11 +18,28 @@ fn retained_oracle_routes() {
     common::replay::<f64, _>("naca4_thickness", run);
     common::replay::<f32, _>("naca4_thickness", run);
 }
-/// Given an unrepresentable dimension, when solving, then validation returns an error.
+/// Given boundary dimensions and empty buffers, when solving, then input is rejected without panic.
 #[test]
-#[ignore = "SVERIF F1: dense dimension addition can panic"]
 fn dense_dimension_does_not_panic() {
-    assert!(solve_dense::<f64>(&mut [], usize::MAX).is_err());
+    let square_boundary = 1_usize << (usize::BITS / 2);
+    for n in [
+        0,
+        square_boundary - 1,
+        square_boundary,
+        square_boundary + 1,
+        usize::MAX / 2,
+        usize::MAX - 1,
+        usize::MAX,
+    ] {
+        assert!(matches!(
+            solve_dense::<f32>(&mut [], n),
+            Err(Error::InvalidInput { .. })
+        ));
+        assert!(matches!(
+            solve_dense::<f64>(&mut [], n),
+            Err(Error::InvalidInput { .. })
+        ));
+    }
 }
 /// Given valid tiny p, when evaluating the nose, then camber and slope stay finite.
 #[test]
