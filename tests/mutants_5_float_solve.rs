@@ -1,19 +1,22 @@
 //! Boundary tests for the mutation sites of `src/float.rs`, `src/joukowski.rs` and
 //! `src/thin_airfoil.rs` (see `docs/mutants/5-float-solve.md`).
 //!
-//! The reference for the `f64` to `f32` narrowing is the primitive cast `as f32`, which rounds
-//! to nearest, ties to even, as the crate's integer narrowing does.
+//! The reference for the `f64` to `f32` narrowing is the exact decimal expansion of the `f64`
+//! value parsed as `f32`: the standard parser rounds to nearest, ties to even.
 
 use ricemath_aero_basic::{Float, joukowski_lift, thin_naca4};
 
 /// Asserts that the crate narrowing gives the bits of the primitive cast.
 fn same_as_cast(v: f64) {
     let ours = <f32 as Float>::from_f64(v);
-    let cast = v as f32;
-    if cast.is_nan() {
+    if v.is_nan() {
         assert!(ours.is_nan(), "{v:e}: NaN expected");
-        assert_eq!(ours.to_bits() >> 31, cast.to_bits() >> 31, "{v:e}: sign of NaN");
+        assert_eq!(u64::from(ours.to_bits() >> 31), v.to_bits() >> 63, "sign of NaN");
+        // A NaN stays quiet after narrowing.
+        assert_ne!(ours.to_bits() & 0x0040_0000, 0, "quiet bit");
     } else {
+        // The exact decimal expansion of `v`, rounded once by the correctly rounded parser.
+        let cast: f32 = format!("{v:.800e}").parse().unwrap();
         assert_eq!(ours.to_bits(), cast.to_bits(), "{v:e}");
     }
 }
@@ -101,7 +104,7 @@ fn thin_airfoil_at_a_break_angle_of_exactly_one() {
     for k in 0..400_u64 {
         let p = f64::from_bits(p0.to_bits() - 200 + k);
         let s = 2.0 * (p * (1.0 - p)).sqrt();
-        if Float::atan2(s, 1.0 - (p + p)) != 1.0 {
+        if Float::atan2(s, 1.0 - (p + p)).to_bits() != 1.0_f64.to_bits() {
             continue;
         }
         hits += 1;
