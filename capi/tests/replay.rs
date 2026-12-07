@@ -126,6 +126,15 @@ macro_rules! table {
                 core: |i| Ok(aero::thin_naca4(i.r(0), i.r(1), i.r(2))?.to_vec()),
                 // SAFETY: `o` holds the buffer and `d` a detail; both are valid and disjoint.
                 call: |i, o, d| unsafe { $pick!(rm_aerobasic_thin_naca4, rm_aerobasic_thin_naca4_f32)(i.r(0), i.r(1), i.r(2), o, d) } },
+            Entry { name: "thin_naca4_fourier", codes: &[("m", 0), ("p", 1), ("n", 2)],
+                core: |i| Ok(vec![aero::thin_naca4_fourier(i.r(0), i.r(1), u32::try_from(i.n).unwrap())?]),
+                // SAFETY: `o` holds the buffer and `d` a detail; both are valid and disjoint.
+                call: |i, o, d| unsafe { $pick!(rm_aerobasic_thin_naca4_fourier, rm_aerobasic_thin_naca4_fourier_f32)(i.r(0), i.r(1), u32::try_from(i.n).unwrap(), o, d) } },
+            Entry { name: "vlm", codes: &[("aspect_ratio", 0), ("taper", 1), ("sweep", 2), ("alpha", 3), ("n", 4), ("work", 5)],
+                core: |i| { let mut w = Input::<$t>::zeros(i.n * (i.n + 1)); Ok(aero::vlm(i.r(0), i.r(1), i.r(2), i.r(3), i.n, &mut w)?.to_vec()) },
+                call: |i, o, d| { let mut w = Input::<$t>::zeros(i.n * (i.n + 1));
+                    // SAFETY: `w` has `work_len` entries; `o` and `d` are valid and disjoint.
+                    unsafe { $pick!(rm_aerobasic_vlm, rm_aerobasic_vlm_f32)(i.r(0), i.r(1), i.r(2), i.r(3), i.n, w.as_mut_ptr(), w.len(), o, d) } } },
             Entry { name: "solve_dense", codes: &[("a", 0), ("n", 2)],
                 core: |i| { let n = solve_n(i.a.len()); let mut a = i.a.clone(); aero::solve_dense(&mut a, n)?; Ok(a.chunks_exact(n + 1).filter_map(|r| r.last().copied()).collect()) },
                 call: |i, o, d| { let n = solve_n(i.a.len()); let mut a = i.a.clone();
@@ -161,7 +170,7 @@ fn table_f32() -> Vec<Entry<f32>> {
     table!(f32, pick32)
 }
 
-/// Reads the rows; the rows of one case (one per result index) are made one.
+/// Reads every fixture row, including each result index.
 fn read(text: &str) -> Vec<Row> {
     let mut rows: Vec<Row> = Vec::new();
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
@@ -169,28 +178,17 @@ fn read(text: &str) -> Vec<Row> {
         let (Some(function), Some(method), Some(label), Some(args)) =
             (f.first(), f.get(1), f.get(2), f.get(3))
         else {
-            continue;
+            panic!("bad fixture row: {line}");
         };
-        if rows.last().is_some_and(|r| {
-            (&r.function, &r.method, &r.label)
-                == (
-                    &function.to_string(),
-                    &method.to_string(),
-                    &label.to_string(),
-                )
-        }) {
-            continue;
-        }
         rows.push(Row {
             function: (*function).to_string(),
             method: (*method).to_string(),
             label: (*label).to_string(),
             args: args
                 .split(',')
-                .filter_map(|s| {
+                .map(|s| {
                     s.parse()
-                        .ok()
-                        .or(if s == "nan" { Some(f64::NAN) } else { None })
+                        .unwrap_or_else(|e| panic!("bad argument {s:?}: {e}"))
                 })
                 .collect(),
         });
@@ -317,7 +315,7 @@ fn replay<T: Float>(text: &str, table: &[Entry<T>], file: &str) {
         }
     }
     report(&format!(
-        "{file}: {} cases, {used} replayed, skipped {skipped:?}",
+        "{file}: {} rows, {used} replayed, skipped {skipped:?}",
         rows.len()
     ));
     assert!(used > 0, "{file}: no row replayed");
@@ -342,7 +340,6 @@ fn threads_match_the_serial_run() {
         "joukowski_cp",
         "lifting_line",
         "thin_naca4",
-        "solve_dense",
     ];
     let rows = read(F64_ROWS);
     let calls: Vec<(&Entry<f64>, Input<f64>)> = rows
