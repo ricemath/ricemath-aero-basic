@@ -6,10 +6,11 @@
 //! status and the detail field (`-` for none). The last line is `END <count>`. A row without an
 //! error must give `Ok`, a row with an error the error of its column; any other result, and a
 //! bad call, is a failure (stderr, exit 1). The Python and Perl replays read this output too.
+use core::fmt::Write as _;
 use ricemath_aero_basic::Float;
 use ricemath_aero_basic_capi::rm_aerobasic_error_kind;
 use ricemath_aero_basic_wasm::{FUNCTION_NAMES, Fault, call};
-use std::fmt::Write as _;
+use std::io::Write as _;
 use std::process::ExitCode;
 
 const CASES: &str = include_str!("../../tests/fixtures/cases.tsv");
@@ -138,11 +139,14 @@ fn main() -> ExitCode {
         .and_then(|a| rows::<f32>("f32", CASES_F32, &mut out).map(|b| a + b));
     match counted {
         Ok(count) => {
-            println!("{out}END {count}");
+            if writeln!(std::io::stdout().lock(), "{out}END {count}").is_err() {
+                return ExitCode::FAILURE;
+            }
             ExitCode::SUCCESS
         }
         Err(e) => {
-            eprintln!("fixture_results: {e}");
+            // Nothing more can be reported when stderr fails.
+            let _ = writeln!(std::io::stderr().lock(), "fixture_results: {e}");
             ExitCode::FAILURE
         }
     }
