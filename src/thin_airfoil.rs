@@ -134,7 +134,34 @@ fn integral_gap<T: Float>(s: Factors<T>) -> T {
     let fore_part = (s.sin_break - s.cos_break * s.theta_break) * T::HALF;
     let shared = (s.theta_break - s.sin_break * s.cos_break) * quarter;
     let aft_part = -((s.cos_break * (T::PI - s.theta_break) + s.sin_break) * T::HALF);
-    s.fore * (fore_part - shared) + s.aft * ((aft_part + shared) - T::FRAC_PI_4)
+    let fore_gap = if s.theta_break < T::ONE {
+        fore_gap_series(s.theta_break)
+    } else {
+        fore_part - shared
+    };
+    s.fore * fore_gap + s.aft * ((aft_part + shared) - T::FRAC_PI_4)
+}
+
+/// `(sin t (2 + cos t) - t (1 + 2 cos t)) / 4` by its Taylor series (the direct form cancels
+/// for a small break angle `t`): the coefficient of `t^(2k+1)` is
+/// `(-1)^k ((2 + 4^k) / (2k+1)! - 2 / (2k)!) / 4`, zero for `k` = 0 and 1.
+fn fore_gap_series<T: Float>(t: T) -> T {
+    let t2 = t * t;
+    let mut power = t * t2 * t2;
+    let mut even = T::from_u32(24);
+    let mut four = T::from_u32(16);
+    let mut sign = T::ONE;
+    let mut sum = T::ZERO;
+    for k in 2_u32..16 {
+        let odd = even * T::from_u32(2 * k + 1);
+        let coef = (T::TWO + four) / odd - T::TWO / even;
+        sum = sum + sign * coef * power;
+        power = power * t2;
+        even = odd * T::from_u32(2 * k + 2);
+        four = four * T::from_u32(4);
+        sign = -sign;
+    }
+    sum * T::HALF * T::HALF
 }
 
 /// `[alpha_l0, cl, cm_le, cm_c4]` from `I_0`, `I_1` and `I_2`.
