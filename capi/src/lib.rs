@@ -523,6 +523,15 @@ mod tests {
     fn count(m: &str) -> usize {
         m.split(':').nth(1).and_then(|s| s.parse().ok()).unwrap()
     }
+    fn output_len(function: &str, method: &str) -> usize {
+        match function {
+            "naca4_thickness" | "thin_naca4_fourier" | "joukowski_cp" => 1,
+            "naca4_surface" | "naca5_surface" | "thin_naca4" => 4,
+            "joukowski_lift" | "lifting_line" | "hess_smith" => 3,
+            "naca4_nodes" => 2 * (count(method) + 1),
+            _ => 2,
+        }
+    }
     macro_rules! case {
         ($name:ident, $t:ty, $e:ident, $func:literal, $bad:literal, $pos:literal, $outpos:literal,
          |$m:ident, $a:ident| $core:expr, |$f:ident, $o:ident, $d:ident, $w:ident, $c:ident| $call:expr) => {
@@ -553,13 +562,7 @@ mod tests {
                     used(($m, $w, $c));
                     // SAFETY: generated cases fit all buffers, which are aligned and disjoint.
                     let code = unsafe { $call };
-                    let len = match $func {
-                        "naca4_thickness" | "thin_naca4_fourier" | "joukowski_cp" => 1,
-                        "naca4_surface" | "naca5_surface" | "thin_naca4" => 4,
-                        "joukowski_lift" | "lifting_line" | "hess_smith" => 3,
-                        "naca4_nodes" => 2 * (count($m) + 1),
-                        _ => 2,
-                    };
+                    let len = output_len($func, $m);
                     assert!(
                         out[len..]
                             .iter()
@@ -598,9 +601,7 @@ mod tests {
                 let mut out = vec![<$t>::from(99u8); 128];
                 let code = run(&bm, &ba, out.as_mut_ptr(), &raw mut detail);
                 assert_eq!(code, 1 + 256 * ($pos + 1));
-                assert_eq!(detail.code, code);
-                assert_eq!(cstr(&detail.field).to_str().unwrap(), name);
-                assert_eq!(cstr(&detail.reason).to_str().unwrap(), reason);
+                assert_detail(detail, code, name, reason, None);
                 assert!(
                     out.iter()
                         .all(|v| v.to_bits() == <$t>::from(99u8).to_bits())
@@ -1015,8 +1016,8 @@ mod tests {
                 "the root search did not converge",
                 Some(steps),
             );
-            // SAFETY: null detail storage is explicitly supported by finish.
             assert_eq!(
+                // SAFETY: null detail storage is explicitly supported by finish.
                 unsafe { finish(Err(fault_of(&error, &[])), ptr::null_mut()) },
                 code
             );
