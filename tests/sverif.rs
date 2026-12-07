@@ -1030,7 +1030,11 @@ fn panel_three_level_convergence() {
                 (result[0].to_f64() - exact).abs(),
                 (result[1] - result[0]).abs().to_f64(),
             ];
-            for (error, old) in errors.into_iter().zip(previous) {
+            for ((error, old), bound) in errors
+                .into_iter()
+                .zip(previous)
+                .zip(mesh_envelope::<T>(n, exact))
+            {
                 assert!(error < old, "n={n} errors={errors:?} previous={previous:?}");
             }
             previous = errors;
@@ -1136,4 +1140,115 @@ fn wing_force<T: Float>(aspect: T, ar: f64) {
         close(paired[0], -vlm[0].to_f64(), 1.0, 64.0);
         close(paired[1], vlm[1].to_f64(), 1.0, 64.0);
     }
+}
+
+fn mesh_envelope<T: Float>(n: usize, exact: f64) -> [f64; 2] {
+    let kind = if T::EPSILON.to_f64() > 1e-10 {
+        "f32"
+    } else {
+        "f64"
+    };
+    let case = format!("convergence{n}");
+    let mut oracle = [0.0; 2];
+    let mut bound = [0.0; 2];
+    for line in include_str!("sverif/generated/fresh_points.tsv")
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+    {
+        let row: Vec<_> = line.split('\t').collect();
+        if row[0] == kind && row[3] == case {
+            let i: usize = row[5].parse().unwrap();
+            if i < 2 {
+                oracle[i] = row[6].parse().unwrap();
+                bound[i] = row[7].parse::<f64>().unwrap()
+                    * row[8].parse::<f64>().unwrap()
+                    * T::EPSILON.to_f64();
+            }
+        }
+    }
+    assert!(bound.iter().all(|b| *b > 0.0));
+    [
+        (oracle[0] - exact).abs() + bound[0],
+        (oracle[1] - oracle[0]).abs() + bound[0] + bound[1],
+    ]
+}
+
+/// Given a small-angle unswept rectangular wing, when mesh and aspect ratio
+/// grow through three levels, then the VLM/LL difference decreases within the
+/// shared-model O(1/AR + 1/n) envelope (plus the sin(alpha)-alpha remainder).
+#[test]
+fn wing_three_level_common_limit() {
+    fn run<T: Float>() {
+        let mut previous = f64::INFINITY;
+        for (ar, n) in [(32.0, 12), (64.0, 24), (128.0, 48)] {
+            let mut work = vec![T::ZERO; n * (n + 1)];
+            let a = T::from_f64(0.007);
+            let ll = aero::lifting_line(
+                T::from_f64(ar),
+                T::ONE,
+                a,
+                T::ZERO,
+                T::from_f64(core::f64::consts::TAU),
+                n,
+                &mut work,
+            )
+            .unwrap();
+            let vlm = aero::vlm(T::from_f64(ar), T::ONE, T::ZERO, a, n, &mut work).unwrap();
+            let difference = (ll[0] - vlm[0]).abs().to_f64() / a.to_f64();
+            let envelope = core::f64::consts::TAU
+                * (1.0 / ar
+                    + 1.0 / f64::from(u32::try_from(n).unwrap())
+                    + a.to_f64().powi(2) / 6.0);
+            assert!(
+                difference < previous && difference <= envelope,
+                "AR={ar} difference={difference} bound={envelope}"
+            );
+            previous = difference;
+        }
+    }
+    run::<f32>();
+    run::<f64>();
+}
+
+/// Given a target-subnormal x/t, when thickness and symmetric surfaces run,
+/// then independent polynomial and normal geometry agree with roundoff plus
+/// an explicit absolute output-quantization allowance.
+#[test]
+fn subnormal_thickness_and_surfaces() {
+    fn run<T: Float>(tiny: f64) {
+        for (t, x) in [
+            (0.13, tiny),
+            (tiny, 0.19),
+            (tiny, tiny),
+            (0.13, 0.0),
+            (0.13, 1.0),
+        ] {
+            let (t, x) = (T::from_f64(t), T::from_f64(x));
+            for edge in [TrailingEdge::Open, TrailingEdge::Closed] {
+                let xx = x.to_f64();
+                let coefficient = if edge == TrailingEdge::Open {
+                    0.1015
+                } else {
+                    0.1036
+                };
+                let want = t.to_f64()
+                    * 5.0
+                    * (0.2969 * xx.sqrt() - 0.1260 * xx - 0.3516 * xx.powi(2)
+                        + 0.2843 * xx.powi(3)
+                        - coefficient * xx.powi(4));
+                let y = naca4_thickness(t, x, edge).unwrap().to_f64();
+                let scale = if xx > 0.99 { t.to_f64() } else { want.abs() };
+                let bound = 32.0 * T::EPSILON.to_f64() * scale + 4.0 * tiny;
+                assert!((y - want).abs() <= bound);
+                let surface = aero::naca4_surface(T::ZERO, T::ZERO, t, x, edge)
+                    .unwrap()
+                    .map(Float::to_f64);
+                assert_eq!(surface[0].to_bits(), xx.to_bits());
+                assert_eq!(surface[2].to_bits(), xx.to_bits());
+                assert!((surface[1] - want).abs() <= bound && (surface[3] + want).abs() <= bound);
+            }
+        }
+    }
+    run::<f32>(f64::from(f32::from_bits(1)));
+    run::<f64>(f64::from_bits(1));
 }
