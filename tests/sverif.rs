@@ -541,3 +541,192 @@ fn dense_residual_and_equation_invariance() {
     }
     run::<f32>(); run::<f64>();
 }
+
+/// Exact real form of the map, independent of the crate's geometry functions.
+fn mapped(theta: f64) -> ([f64; 2], [f64; 2]) {
+    let (s, c) = theta.sin_cos();
+    let (x, y) = (1.13 * c - 0.13, 1.13 * s);
+    let (dx, dy) = (-1.13 * s, 1.13 * c);
+    let d = x * x + y * y;
+    let dd = 2.0 * (x * dx + y * dy);
+    ([x + x / d, y - y / d], [dx + dx / d - x * dd / (d * d), dy - dy / d + y * dd / (d * d)])
+}
+
+fn mapped_nodes<T: Float>(n: u32) -> Vec<[T; 2]> {
+    (0..=n).map(|i| mapped(-core::f64::consts::TAU * f64::from(i) / f64::from(n)).0.map(T::from_f64)).collect()
+}
+
+/// Given exact mapped geometry, when midpoint pressure integration is doubled
+/// twice, then it recovers Kutta-Joukowski lift without a crate geometry call.
+#[test]
+fn joukowski_pressure_integration() {
+    fn run<T: Float>() {
+        let alpha = T::from_f64(0.083).to_f64();
+        let chord = 2.0 + 1.26 + 1.0 / 1.26;
+        let analytic = 8.0 * core::f64::consts::PI * 1.13 * alpha.sin() / chord;
+        let mut errors = Vec::new();
+        for n in [128, 256, 512] {
+            let h = core::f64::consts::TAU / f64::from(n);
+            let mut force = [0.0; 2];
+            for i in 0..n {
+                let th = -(f64::from(i) + 0.5) * h;
+                let (_, derivative) = mapped(th);
+                let cp = aero::joukowski_cp(T::from_f64(0.13), T::ZERO, T::from_f64(alpha), T::from_f64(th)).unwrap().to_f64();
+                assert!(cp <= 1.0 + 16.0 * T::EPSILON.to_f64());
+                // Stable analytic speed using sin(th-alpha)+sin(alpha) factored at cusp.
+                let z = 2.0 * (th / 2.0).sin() * (th / 2.0 - alpha).cos();
+                let (_, d) = mapped(th);
+                let speed = 2.0 * z * 1.13 / d[0].hypot(d[1]);
+                assert!((cp - (1.0 - speed * speed)).abs() <= 4096.0 * T::EPSILON.to_f64());
+                force[0] -= cp * derivative[1] * h;
+                force[1] += cp * derivative[0] * h;
+            }
+            let lift = (alpha.cos() * force[1] - alpha.sin() * force[0]) / chord;
+            errors.push((lift - analytic).abs());
+        }
+        // Midpoint O(h^2); 0.01/n^2 is a conservative resolved-envelope floor,
+        // with summed target cp roundoff explicitly added.
+        assert!(errors[2] <= 2.0 * errors[1] + 8192.0 * T::EPSILON.to_f64());
+        assert!(errors[2] <= 0.01 / 512.0_f64.powi(2) + 8192.0 * T::EPSILON.to_f64(), "{errors:?}");
+    }
+    run::<f32>(); run::<f64>();
+}
+
+fn pressure_force(nodes: &[[f64; 2]], cp: &[f64]) -> [f64; 3] {
+    let (mut fx, mut fy, mut moment) = (0.0, 0.0, 0.0);
+    for (ends, &pressure) in nodes.windows(2).zip(cp) {
+        let dx = ends[1][0] - ends[0][0];
+        let dy = ends[1][1] - ends[0][1];
+        let (px, py) = (pressure * dy, -pressure * dx);
+        fx += px; fy += py;
+        moment += ends[0][0].midpoint(ends[1][0]) * py - ends[0][1].midpoint(ends[1][1]) * px;
+    }
+    [fx, fy, moment]
+}
+
+/// Numeric line-source velocity integral, with analytic self jump; no panel
+/// logarithm, atan2 influence formula or crate matrix assembly is used here.
+fn panel_velocity(nodes: &[[f64; 2]], q: &[f64], i: usize, steps: u32) -> [f64; 2] {
+    let mid = [nodes[i][0].midpoint(nodes[i + 1][0]), nodes[i][1].midpoint(nodes[i + 1][1])];
+    let mut velocity = [0.083_f64.cos(), 0.083_f64.sin()];
+    let gamma = q[nodes.len() - 1];
+    for (j, ends) in nodes.windows(2).enumerate() {
+        let delta = [ends[1][0] - ends[0][0], ends[1][1] - ends[0][1]];
+        let length = delta[0].hypot(delta[1]);
+        let source = if i == j { [-delta[1] / (2.0 * length), delta[0] / (2.0 * length)] }
+        else {
+            [0, 1].map(|axis| simpson(|t| {
+                let rx = mid[0] - ends[0][0] - t * delta[0];
+                let ry = mid[1] - ends[0][1] - t * delta[1];
+                [rx, ry][axis] * length / (core::f64::consts::TAU * (rx * rx + ry * ry))
+            }, 0.0, 1.0, steps))
+        };
+        velocity[0] += q[j] * source[0] + gamma * source[1];
+        velocity[1] += q[j] * source[1] - gamma * source[0];
+    }
+    velocity
+}
+
+/// Given the solved unknowns, when independent line integrals reconstruct flow,
+/// then impermeability, Kutta, pressure, lift and origin moment all agree.
+#[test]
+fn panel_independent_residual_and_force() {
+    fn run<T: Float>() {
+        let nodes = mapped_nodes::<T>(12);
+        let real: Vec<_> = nodes.iter().map(|v| v.map(Float::to_f64)).collect();
+        let mut work = vec![T::ZERO; 13 * 14];
+        let mut cp = [T::ZERO; 12];
+        let result = aero::hess_smith(&nodes, T::from_f64(0.083), &mut work, &mut cp).unwrap();
+        let q: Vec<_> = work.chunks_exact(14).map(|r| r[13].to_f64()).collect();
+        let mut tangents = Vec::new();
+        for i in 0..12 {
+            let coarse = panel_velocity(&real, &q, i, 128);
+            let fine = panel_velocity(&real, &q, i, 256);
+            let dx = real[i + 1][0] - real[i][0];
+            let dy = real[i + 1][1] - real[i][1];
+            let length = dx.hypot(dy);
+            let discretization = 2.0 * (fine[0] - coarse[0]).hypot(fine[1] - coarse[1]) / 15.0;
+            let bound = discretization + 8192.0 * T::EPSILON.to_f64();
+            assert!((-dy * fine[0] + dx * fine[1]).abs() / length <= bound);
+            let vt = (dx * fine[0] + dy * fine[1]) / length;
+            assert!((cp[i].to_f64() - (1.0 - vt * vt)).abs() <= bound * (1.0 + 2.0 * vt.abs()));
+            tangents.push(vt);
+        }
+        assert!((tangents[0] + tangents[11]).abs() <= 16384.0 * T::EPSILON.to_f64() + 1e-9);
+        let pressures: Vec<_> = cp.map(Float::to_f64).to_vec();
+        let [fx, fy, moment] = pressure_force(&real, &pressures);
+        let chord = real.iter().map(|p| (p[0] - real[0][0]).hypot(p[1] - real[0][1])).fold(0.0, f64::max);
+        close(result[1], (0.083_f64.cos() * fy - 0.083_f64.sin() * fx) / chord, 1.0, 256.0);
+        close(result[2], -moment / chord.powi(2), 1.0, 256.0);
+    }
+    run::<f32>(); run::<f64>();
+}
+
+/// Given a smooth symmetric mapped section, when 24/48/96-panel meshes run,
+/// then both lift errors shrink inside the a-priori first-order envelope 2/n.
+#[test]
+fn panel_three_level_convergence() {
+    fn run<T: Float>() {
+        let alpha = T::from_f64(0.083).to_f64();
+        let chord = 2.0 + 1.26 + 1.0 / 1.26;
+        let exact = 8.0 * core::f64::consts::PI * 1.13 * alpha.sin() / chord;
+        let mut previous = [f64::INFINITY; 2];
+        for n in [24, 48, 96] {
+            let nodes = mapped_nodes::<T>(n);
+            let n = usize::try_from(n).unwrap();
+            let mut cp = vec![T::ZERO; n];
+            let result = aero::hess_smith(&nodes, T::from_f64(alpha), &mut vec![T::ZERO; (n + 1) * (n + 2)], &mut cp).unwrap();
+            let errors = [(result[0].to_f64() - exact).abs(), (result[1] - result[0]).abs().to_f64()];
+            for (error, old) in errors.into_iter().zip(previous) {
+                assert!(error < old && error <= 2.0 / f64::from(u32::try_from(n).unwrap()) + 8192.0 * T::EPSILON.to_f64(), "n={n} errors={errors:?} previous={previous:?}");
+            }
+            previous = errors;
+        }
+    }
+    run::<f32>(); run::<f64>();
+}
+
+/// Given independent circulation modes, when force and drag are integrated,
+/// then symmetry, angle parity, normalization and the high-AR limit agree.
+#[test]
+fn wing_modes_force_and_limits() {
+    fn run<T: Float>() {
+        for ar in [8.0, 32.0, 128.0] {
+            let aspect = T::from_f64(ar);
+            let mut work = [T::ZERO; 12 * 13];
+            let ll = aero::lifting_line(aspect, T::from_f64(0.4), T::from_f64(0.01), T::ZERO, T::from_f64(6.0), 12, &mut work).unwrap();
+            let modes: Vec<_> = work.chunks_exact(13).map(|r| r[12].to_f64()).collect();
+            let energy: f64 = modes.iter().zip((1..24).step_by(2)).map(|(a, k)| f64::from(k) * a * a).sum();
+            close(ll[0], core::f64::consts::PI * ar * modes[0], 1.0, 64.0);
+            close(ll[1], core::f64::consts::PI * ar * energy, 1.0, 64.0);
+            close(ll[2], modes[0].powi(2) / energy, 1.0, 128.0);
+            assert!(ll[2] > T::ZERO && ll[2].to_f64() <= 1.0 + 64.0 * T::EPSILON.to_f64());
+            if ar < 10.0 { assert!(ll[2].to_f64() > 0.98); }
+            let elliptic = aero::elliptic_wing(aspect, T::from_f64(6.0), T::from_f64(0.01)).unwrap();
+            let slope = elliptic[0].to_f64() / T::from_f64(0.01).to_f64();
+            assert!(slope < 6.0 && slope > 6.0 * (1.0 - 6.0 / (core::f64::consts::PI * ar)));
+            close(elliptic[1], elliptic[0].to_f64().powi(2) / (core::f64::consts::PI * ar), 1.0, 32.0);
+            for alpha in [0.01, -0.01, 0.02] {
+                let mut gamma = [T::ZERO; 12 * 13];
+                let vlm = aero::vlm(aspect, T::from_f64(0.4), T::ZERO, T::from_f64(alpha), 12, &mut gamma).unwrap();
+                let g: Vec<_> = gamma.chunks_exact(13).map(|r| r[12].to_f64()).collect();
+                for (a, b) in g.iter().zip(g.iter().rev()) { assert!((a - b).abs() <= 256.0 * T::EPSILON.to_f64()); }
+                let force = ar * g.iter().sum::<f64>() / 12.0;
+                close(vlm[0], force, 1.0, 64.0);
+                let drag: f64 = g.iter().enumerate().map(|(i, gi)| {
+                    let y = -1.0 + (2.0 * f64::from(u32::try_from(i).unwrap()) + 1.0) / 12.0;
+                    let w: f64 = g.iter().enumerate().map(|(j, gj)| {
+                        let left = -1.0 + 2.0 * f64::from(u32::try_from(j).unwrap()) / 12.0;
+                        gj * (1.0 / (y - left - 2.0 / 12.0) - 1.0 / (y - left)) / core::f64::consts::TAU
+                    }).sum();
+                    -gi * w * ar / 24.0
+                }).sum();
+                close(vlm[1], drag, 1.0, 128.0);
+                let paired = aero::vlm(aspect, T::from_f64(0.4), T::ZERO, -T::from_f64(alpha), 12, &mut gamma).unwrap();
+                close(paired[0], -vlm[0].to_f64(), 1.0, 64.0);
+                close(paired[1], vlm[1].to_f64(), 1.0, 64.0);
+            }
+        }
+    }
+    run::<f32>(); run::<f64>();
+}
