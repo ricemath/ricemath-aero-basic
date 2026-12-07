@@ -132,7 +132,6 @@ fn fresh<T: Float>(kind: &str, regression: bool) {
         include_str!("fixtures/cases_f32.tsv")
     };
     let mut covered = std::collections::BTreeSet::new();
-    let mut failures = Vec::new();
     let mut checked = 0;
     for line in text.lines().filter(|l| !l.starts_with('#')) {
         let f: Vec<_> = line.split('\t').collect();
@@ -162,20 +161,20 @@ fn fresh<T: Float>(kind: &str, regression: bool) {
         }
         let got = evaluate(f[1], &args, f[2]).unwrap();
         let index: usize = f[5].parse().unwrap();
-        let oracle: f64 = f[6].parse().unwrap();
-        let scale: f64 = f[7].parse().unwrap();
-        let k: f64 = f[8].parse().unwrap();
+        let [oracle, scale, k] = [f[6], f[7], f[8]].map(|v| v.parse::<f64>().unwrap());
         assert!(oracle.is_finite() && scale > 0.0 && k >= 16.0);
         let y = got[index].to_f64();
         let bound = k * T::EPSILON.to_f64() * scale;
-        if !(y.is_finite() && (y - oracle).abs() <= bound) {
-            failures.push(format!("{line}: got {y}, bound {bound}"));
-        }
+        assert!(
+            y.is_finite() && (y - oracle).abs() <= bound,
+            "{line}: got {y}, bound {bound}"
+        );
         if f[9] != "-" {
             let x: f64 = f[9].parse().unwrap();
-            if (y - x).abs() > bound + (x - oracle).abs() {
-                failures.push(format!("X: {line}: got {y}"));
-            }
+            assert!(
+                (y - x).abs() <= bound + (x - oracle).abs(),
+                "X: {line}: got {y}"
+            );
         }
         covered.insert(f[1]);
     }
@@ -184,7 +183,6 @@ fn fresh<T: Float>(kind: &str, regression: bool) {
     } else {
         assert_eq!(covered, common::PLAN.into_iter().collect());
     }
-    assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 #[test]
 fn fresh_f64() {
