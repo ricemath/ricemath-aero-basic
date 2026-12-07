@@ -141,6 +141,12 @@ Route X uses numpy/scipy float64 as a coarse check; route P tests properties suc
 The report's `worst` is the largest absolute route O error divided by `eps * scale`; each fixture row supplies its own bound `k * eps * scale`, as [the replay helper](tests/common/mod.rs) defines.
 These checks measure agreement with the mathematical models, not agreement with measured airfoil data or a uniform accuracy guarantee; see [the specifications](spec/) for each method's routes.
 
+## C library
+
+The crate `capi/` gives a C library of 39 functions: 18 calculation functions in a `double` and a
+`float` form, and three functions for error kinds and the version. It is a thin layer over the Rust
+functions, is not published, and [docs/c-api.md](docs/c-api.md) tells how to build, link and call it.
+
 ## Trace citations and licence
 
 The [specifications](spec/) record the following method citations with `read: none`
