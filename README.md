@@ -73,7 +73,7 @@ and the largest route O error in the fixture replay (`worst` in
 | `naca4_surface` | `[xu, yu, xl, yl]` (chord) | `m`, `p`, `t` (1), `x` (chord), trailing edge | Thickness measured normal to the mean line. | `m`, `p`, `t`, `x` as above | 5.000e-1 / 4.157e-1 |
 | `naca4_thickness_max` | `[x, yt]` (chord) | `t` (1), trailing edge | Bisection of the thickness derivative; returns half thickness. | `t` in (0, 1] | 1.669e0 / 1.239e0 |
 | `solve_dense` | `()`; solution in the matrix's last column (caller units) | Mutable row-major augmented matrix `a` (caller units), dimension `n` (count) | Gaussian elimination with partial pivoting overwrites `a`. | `n >= 1`, finite; zero pivot gives `Singular` | 2.499e1 / 9.397e1 |
-| `thin_naca4` | `[alpha_l0, cl, cm_le, cm_c4]` (rad, 1, 1, 1) | `m`, `p` (1), incidence `alpha` (rad) | Thin-airfoil theory; moments about leading edge and quarter chord. | `m`, `p` as the mean line | 4.482e1 / 1.700e2 |
+| `thin_naca4` | `[alpha_l0, cl, cm_le, cm_c4]` (rad, 1, 1, 1) | `m`, `p` (1), incidence `alpha` (rad) | Thin-airfoil theory; moments about leading edge and quarter chord. | `m`, `p` as the mean line | 3.188e1 / 1.700e2 |
 | `thin_naca4_fourier` | Camber-slope coefficient `A_n` (1) | `m`, `p` (1), order `n` (count) | Fourier orders start at 1; independent of incidence. | `n` in 1..=100000 | 3.935e1 / 4.621e-1 |
 | `naca5_constants` | `[m, k1]` (1, 1) | Design lift `design_cl` (1), maximum-camber position `p` (chord) | Standard, non-reflexed mean line; constants solved from defining conditions. | `design_cl` in (0, 2], `p` in [0.05, 0.4] | 1.030e2 / 5.616e1 |
 | `naca5_camber` | `[yc, slope]` (chord, 1) | `design_cl` (1), `p`, `x` (chord) | Uses computed constants rather than a printed table. | as above | 1.056e2 / 5.561e1 |
