@@ -364,6 +364,88 @@ mod tests {
         // SAFETY: only complete zero-terminated detail fields are passed here.
         unsafe { CStr::from_ptr(s.as_ptr()) }
     }
+    /// Given generated O/X rows, when C exports run, then bounds and component order hold.
+    fn independent_routes<T: Float>(
+        function: &str,
+        mut call: impl FnMut(&str, &[T]) -> (i32, Vec<T>, RmAerobasicErrorDetail),
+    ) {
+        let text = if T::MANTISSA_DIGITS == 53 {
+            include_str!("../../tests/fixtures/cases.tsv")
+        } else {
+            include_str!("../../tests/fixtures/cases_f32.tsv")
+        };
+        let mut checked = 0;
+        let mut x_checked = 0;
+        for line in text.lines().filter(|line| !line.starts_with('#')) {
+            let f: Vec<_> = line.split('\t').collect();
+            if f[0] != function || f[5] != "-" {
+                continue;
+            }
+            let args: Vec<T> = f[3]
+                .split(',')
+                .map(|v| T::from_f64(v.parse().unwrap()))
+                .collect();
+            let (code, values, detail) = call(f[1], &args);
+            assert_eq!(code, 0, "{line}");
+            assert_eq!(detail, RmAerobasicErrorDetail::default(), "{line}");
+            let index: usize = f[4].parse().unwrap();
+            let y = values[index].to_f64();
+            let [oracle, scale, k] = [f[6], f[7], f[8]].map(|v| v.parse::<f64>().unwrap());
+            let bound = k * T::EPSILON.to_f64() * scale;
+            assert!(
+                y.is_finite() && (y - oracle).abs() <= bound,
+                "route O: {line}: got {y}, bound {bound}"
+            );
+            if f[9] != "-" {
+                let x: f64 = f[9].parse().unwrap();
+                assert!(
+                    (y - x).abs() <= bound + (x - oracle).abs(),
+                    "route X: {line}: got {y}"
+                );
+                x_checked += 1;
+            }
+            checked += 1;
+        }
+        assert!(checked > 0, "missing O rows for {function}");
+        // These generated functions have no X column; every available X row is checked above.
+        let o_only = matches!(
+            function,
+            "thin_naca4_fourier" | "joukowski_lift" | "naca5_camber" | "naca5_surface"
+        );
+        assert_eq!(
+            x_checked == 0,
+            o_only,
+            "unexpected X coverage for {function}"
+        );
+    }
+    macro_rules! dense_routes {
+        ($test:ident, $t:ty, $export:ident) => {
+            #[test]
+            fn $test() {
+                independent_routes::<$t>("solve_dense", |_method, args| {
+                    let n = (1..args.len()).find(|n| n * (n + 1) == args.len()).unwrap();
+                    let mut matrix = args.to_vec();
+                    let mut out = vec![99.0; n + 1];
+                    let mut detail = dirty_detail();
+                    // SAFETY: matrix, output and detail are sized, aligned and disjoint.
+                    let code = unsafe {
+                        $export(
+                            matrix.as_mut_ptr(),
+                            matrix.len(),
+                            n,
+                            out.as_mut_ptr(),
+                            &raw mut detail,
+                        )
+                    };
+                    assert_eq!(out[n].to_bits(), <$t>::from(99u8).to_bits());
+                    out.truncate(n);
+                    (code, out, detail)
+                });
+            }
+        };
+    }
+    dense_routes!(dense_routes64, f64, rm_aerobasic_solve_dense);
+    dense_routes!(dense_routes32, f32, rm_aerobasic_solve_dense_f32);
     macro_rules! boundary_test {
         ($test:ident, $float:ty, $export:ident) => {
             #[test]
@@ -379,7 +461,7 @@ mod tests {
                 let mut expected = a;
                 ricemath_aero_basic::solve_dense(&mut expected, 2).unwrap();
                 let mut out: [$float; 2] = [99.0; 2];
-                let mut detail = RmAerobasicErrorDetail::default();
+                let mut detail = dirty_detail();
                 let (a_ptr, len, out_ptr, d) =
                     (a.as_mut_ptr(), a.len(), out.as_mut_ptr(), &raw mut detail);
                 // SAFETY: all buffers are valid, aligned, sized and disjoint.
@@ -441,6 +523,24 @@ mod tests {
     fn count(m: &str) -> usize {
         m.split(':').nth(1).and_then(|s| s.parse().ok()).unwrap()
     }
+    fn unchanged_on_failure<T: Float>(code: i32, values: &[T]) -> i32 {
+        if code != 0 {
+            assert!(
+                values.iter().all(|v| *v == T::from_f64(99.0)),
+                "failure changed pressure output"
+            );
+        }
+        code
+    }
+    fn output_len(function: &str, method: &str) -> usize {
+        match function {
+            "naca4_thickness" | "thin_naca4_fourier" | "joukowski_cp" => 1,
+            "naca4_surface" | "naca5_surface" | "thin_naca4" => 4,
+            "joukowski_lift" | "lifting_line" | "hess_smith" => 3,
+            "naca4_nodes" => 2 * (count(method) + 1),
+            _ => 2,
+        }
+    }
     macro_rules! case {
         ($name:ident, $t:ty, $e:ident, $func:literal, $bad:literal, $pos:literal, $outpos:literal,
          |$m:ident, $a:ident| $core:expr, |$f:ident, $o:ident, $d:ident, $w:ident, $c:ident| $call:expr) => {
@@ -450,12 +550,48 @@ mod tests {
                     |$m: &str, $a: &[$t], $o: *mut $t, $d: *mut RmAerobasicErrorDetail| -> i32 {
                         let $f = $e;
                         let (mut wv, mut cv) =
-                            (vec![<$t>::default(); 4096], vec![<$t>::default(); 4096]);
+                            (vec![<$t>::default(); 4096], vec![<$t>::from(99u8); 4096]);
                         let ($w, $c) = (wv.as_mut_ptr(), cv.as_mut_ptr());
                         used(($m, $w, $c));
                         // SAFETY: every pointer is valid for its stated length and the buffers are disjoint.
-                        unsafe { $call }
+                        let code = unsafe { $call };
+                        unchanged_on_failure(code, &cv)
                     };
+                independent_routes::<$t>($func, |$m, $a| {
+                    let $f = $e;
+                    let mut wv = vec![<$t>::default(); 4096];
+                    let mut cv = vec![<$t>::from(99u8); 4096];
+                    let mut out = vec![<$t>::from(99u8); 4096];
+                    let mut detail = dirty_detail();
+                    let ($w, $c, $o, $d) = (
+                        wv.as_mut_ptr(),
+                        cv.as_mut_ptr(),
+                        out.as_mut_ptr(),
+                        &raw mut detail,
+                    );
+                    used(($m, $w, $c));
+                    // SAFETY: generated cases fit all buffers, which are aligned and disjoint.
+                    let code = unsafe { $call };
+                    let len = output_len($func, $m);
+                    assert!(
+                        out[len..]
+                            .iter()
+                            .all(|v| v.to_bits() == <$t>::from(99u8).to_bits()),
+                        "output overwrite: {}",
+                        $func
+                    );
+                    out.truncate(len);
+                    if $func == "hess_smith" {
+                        let panels = ($a.len() - 1) / 2 - 1;
+                        assert!(
+                            cv[panels..]
+                                .iter()
+                                .all(|v| v.to_bits() == <$t>::from(99u8).to_bits())
+                        );
+                        out.extend_from_slice(&cv[..panels]);
+                    }
+                    (code, out, detail)
+                });
                 let core = |$m: &str, $a: &[$t]| -> Result<Vec<$t>, Error> {
                     used($m);
                     $core
@@ -464,7 +600,7 @@ mod tests {
                 let (m, a) = fixture::<$t>($func, None);
                 let want = core(&m, &a).unwrap();
                 let mut out = vec![<$t>::from(99u8); 128];
-                let mut detail = RmAerobasicErrorDetail::default();
+                let mut detail = dirty_detail();
                 assert_eq!(run(&m, &a, out.as_mut_ptr(), &raw mut detail), 0);
                 assert_eq!(bits(out.get(..want.len()).unwrap()), bits(&want));
                 assert_eq!(detail, RmAerobasicErrorDetail::default());
@@ -475,9 +611,7 @@ mod tests {
                 let mut out = vec![<$t>::from(99u8); 128];
                 let code = run(&bm, &ba, out.as_mut_ptr(), &raw mut detail);
                 assert_eq!(code, 1 + 256 * ($pos + 1));
-                assert_eq!(detail.code, code);
-                assert_eq!(cstr(&detail.field).to_str().unwrap(), name);
-                assert_eq!(cstr(&detail.reason).to_str().unwrap(), reason);
+                assert_detail(detail, code, name, reason, None);
                 assert!(
                     out.iter()
                         .all(|v| v.to_bits() == <$t>::from(99u8).to_bits())
@@ -680,23 +814,26 @@ mod tests {
         0,
         7,
         |m, a| {
-            let n = a.chunks_exact(2).map(|p| [p[0], p[1]]).collect::<Vec<_>>();
+            let n = a[1..]
+                .chunks_exact(2)
+                .map(|p| [p[0], p[1]])
+                .collect::<Vec<_>>();
             aero::hess_smith(
                 &n,
-                Default::default(),
+                a[0],
                 &mut vec![Default::default(); 4096],
                 &mut vec![Default::default(); n.len() - 1],
             )
             .map(|v| v.to_vec())
         },
         |f, o, d, w, c| f(
-            a.as_ptr(),
-            a.len() / 2,
-            0.0,
+            a[1..].as_ptr(),
+            (a.len() - 1) / 2,
+            a[0],
             w,
             4096,
             c,
-            a.len() / 2 - 1,
+            (a.len() - 1) / 2 - 1,
             o,
             d
         )
@@ -746,6 +883,183 @@ mod tests {
         .map(|v| v.to_vec()),
         |f, o, d, w, c| f(a[0], a[1], a[2], a[3], count(m), w, 4096, o, d)
     );
+    /// Nonzero caller storage proves that a call replaces the complete detail.
+    fn dirty_detail() -> RmAerobasicErrorDetail {
+        RmAerobasicErrorDetail {
+            code: -1,
+            set: u32::MAX,
+            expected: 99,
+            found: 99,
+            index: 99,
+            expected_value: 99.0,
+            found_value: 99.0,
+            field: [1; 32],
+            reason: [1; 128],
+        }
+    }
+    /// Check complete details, including zeroed unused fields, against explicit ABI expectations.
+    fn assert_detail(
+        detail: RmAerobasicErrorDetail,
+        code: i32,
+        field: &str,
+        reason: &str,
+        steps: Option<u32>,
+    ) {
+        let mut expected = RmAerobasicErrorDetail {
+            code,
+            ..Default::default()
+        };
+        for (out, byte) in expected.field.iter_mut().zip(field.bytes()) {
+            *out = c_char::from_ne_bytes([byte]);
+        }
+        for (out, byte) in expected.reason.iter_mut().zip(reason.bytes()) {
+            *out = c_char::from_ne_bytes([byte]);
+        }
+        if let Some(steps) = steps {
+            expected.set = RM_AEROBASIC_DETAIL_INDEX;
+            expected.index = u64::from(steps);
+        }
+        assert_eq!(detail, expected);
+    }
+    macro_rules! error_witnesses {
+        ($name:ident, $t:ty, $dense:ident, $ll:ident) => {
+            /// Given core error witnesses, when C calls fail, then details map and outputs stay intact.
+            #[test]
+            fn $name() {
+                let text = if <$t>::MANTISSA_DIGITS == 53 {
+                    include_str!("../../tests/fixtures/cases.tsv")
+                } else {
+                    include_str!("../../tests/fixtures/cases_f32.tsv")
+                };
+                for row in text
+                    .lines()
+                    .map(|line| line.split('\t').collect::<Vec<_>>())
+                    .filter(|f| f[0] == "solve_dense" && f[5] == "Singular")
+                {
+                    let a: Vec<$t> = row[3].split(',').map(|s| s.parse().unwrap()).collect();
+                    let n = (1..a.len()).find(|n| n * (n + 1) == a.len()).unwrap();
+                    assert_eq!(aero::solve_dense(&mut a.clone(), n), Err(Error::Singular));
+                    let mut a = a;
+                    let mut out = vec![99.0; n + 1];
+                    let mut detail = dirty_detail();
+                    // SAFETY: all buffers have sufficient lengths and are disjoint.
+                    let code = unsafe {
+                        $dense(
+                            a.as_mut_ptr(),
+                            a.len(),
+                            n,
+                            out.as_mut_ptr(),
+                            &raw mut detail,
+                        )
+                    };
+                    assert_eq!(code, RM_AEROBASIC_SINGULAR);
+                    assert_detail(detail, code, "", "the linear system is singular", None);
+                    assert!(
+                        out.iter()
+                            .all(|v| v.to_bits() == <$t>::from(99u8).to_bits())
+                    );
+                }
+                let mut work = [0.0; 20];
+                let mut out = [99.0; 3];
+                assert_eq!(
+                    aero::lifting_line(<$t>::from(6u8), 1.0, 0.0, 0.0, 6.0, 4, &mut work),
+                    Err(Error::NotFinite)
+                );
+                let mut detail = dirty_detail();
+                // SAFETY: the work, output and detail are sized, aligned and disjoint.
+                let code = unsafe {
+                    $ll(
+                        6.0,
+                        1.0,
+                        0.0,
+                        0.0,
+                        6.0,
+                        4,
+                        work.as_mut_ptr(),
+                        work.len(),
+                        out.as_mut_ptr(),
+                        &raw mut detail,
+                    )
+                };
+                assert_eq!(code, RM_AEROBASIC_NOT_FINITE);
+                assert_detail(
+                    detail,
+                    code,
+                    "",
+                    "the result is not finite in the type",
+                    None,
+                );
+                assert_eq!(out.map(<$t>::to_bits), [<$t>::from(99u8).to_bits(); 3]);
+            }
+        };
+    }
+    error_witnesses!(
+        error_witnesses64,
+        f64,
+        rm_aerobasic_solve_dense,
+        rm_aerobasic_lifting_line
+    );
+    error_witnesses!(
+        error_witnesses32,
+        f32,
+        rm_aerobasic_solve_dense_f32,
+        rm_aerobasic_lifting_line_f32
+    );
+
+    /// Given a root-search failure, when finishing its fault, then steps survive the ABI mapping.
+    #[test]
+    fn nonconvergence_mapping() {
+        // Public root searches have fixed valid brackets; no generated export witness exists.
+        // Inject at the shared mapping boundary instead of claiming a reachable numerical failure.
+        for steps in [0, 17, 2200, u32::MAX] {
+            let error = Error::NotConverged { steps };
+            let mut detail = dirty_detail();
+            let result = run(&[], || Err(fault_of(&error, &[])));
+            assert_eq!(error_code(&error, &[]), RM_AEROBASIC_NOT_CONVERGED);
+            // SAFETY: detail is writable, aligned caller-owned storage.
+            let code = unsafe { finish(result, &raw mut detail) };
+            assert_eq!(code, RM_AEROBASIC_NOT_CONVERGED);
+            assert_detail(
+                detail,
+                code,
+                "",
+                "the root search did not converge",
+                Some(steps),
+            );
+            assert_eq!(
+                // SAFETY: null detail storage is explicitly supported by finish.
+                unsafe { finish(Err(fault_of(&error, &[])), ptr::null_mut()) },
+                code
+            );
+        }
+    }
+    /// Given fixed exports, when queried with packed kinds, then names and version are static C strings.
+    #[test]
+    fn fixed_exports() {
+        for (kind, name) in [
+            (RM_AEROBASIC_OK, c"ok"),
+            (RM_AEROBASIC_INVALID_INPUT, c"invalid_input"),
+            (RM_AEROBASIC_NOT_FINITE, c"not_finite"),
+            (RM_AEROBASIC_NOT_CONVERGED, c"not_converged"),
+            (RM_AEROBASIC_SINGULAR, c"singular"),
+            (RM_AEROBASIC_NULL_POINTER, c"null_pointer"),
+            (RM_AEROBASIC_PANIC, c"panic"),
+            (RM_AEROBASIC_UNKNOWN_ERROR, c"unknown"),
+            (255, c"unknown"),
+        ] {
+            for code in [kind, kind + 256, kind + 256 * 19] {
+                assert_eq!(rm_aerobasic_error_kind(code), kind);
+                let ptr = rm_aerobasic_error_kind_name(code);
+                // SAFETY: the fixed export returns a static zero-terminated string.
+                assert_eq!(unsafe { CStr::from_ptr(ptr) }, name);
+                assert_eq!(ptr, rm_aerobasic_error_kind_name(code));
+            }
+        }
+        // SAFETY: version returns a static zero-terminated string.
+        let version = unsafe { CStr::from_ptr(rm_aerobasic_version()) };
+        assert_eq!(version.to_bytes(), env!("CARGO_PKG_VERSION").as_bytes());
+        assert_eq!(rm_aerobasic_version(), rm_aerobasic_version());
+    }
     #[test]
     fn detail_layout() {
         type D = RmAerobasicErrorDetail;
