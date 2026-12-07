@@ -265,6 +265,31 @@ def _edges(put: Callable, w: Writer, n: int) -> int:
     return n + 1
 
 
+def _convergence(put: Callable, w: Writer, n: int) -> int:
+    """Independent discrete mesh evidence; bounds are fixed before running Rust."""
+    r, mpa = w.r, gf.mpa
+    for count in (24, 48, 96):
+        points = []
+        for i in range(count + 1):
+            theta = -2 * mp.pi * i / count
+            zeta = mp.mpf("1.13") * mp.exp(1j * theta) - mp.mpf("0.13")
+            z = zeta + 1 / zeta
+            points.extend([r(float(z.real)), r(float(z.imag))])
+        a = [r(0.083), *points]
+        nodes = [mpa(a)[1 + 2 * i:3 + 2 * i] for i in range(count + 1)]
+        fl = [[points[2 * i], points[2 * i + 1]] for i in range(count + 1)]
+        put(("hess_smith", "-", f"convergence{count}"), a,
+            (fo.hess_smith(nodes, mpa(a)[0]), w.m.hess_smith(fl, a[0]),
+             gf.x_hess_smith(fl, a[0]), None), which=[0, 1, 2], bounds=(1.0, 16.0))
+    for ar in (8.0, 32.0, 128.0):
+        a = [r(ar), r(0.4), r(0.01), r(0), r(6)]
+        put(("lifting_line", "n:12", f"efficiency{n}"), a,
+            (fo.lifting_line(mpa(a), 12), w.m.lifting_line(a, 12),
+             gf.x_lifting_line(a, 12), None))
+        n += 1
+    return n
+
+
 def gen(w: Writer, used: set[tuple[str, tuple[float, ...]]]) -> None:
     """Add the fresh rows for the type of w (inputs rounded to the type, fixture inputs skipped)."""
 
@@ -278,7 +303,7 @@ def gen(w: Writer, used: set[tuple[str, tuple[float, ...]]]) -> None:
     n = _thickness(put, w, 0)
     n = _camber4(put, w, n)
     _solve(put, w)
-    for step in (_thin, _naca5, _joukowski, _wings, _panel, _edges):
+    for step in (_thin, _naca5, _joukowski, _wings, _panel, _edges, _convergence):
         n = step(put, w, n)
 
 
