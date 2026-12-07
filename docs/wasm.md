@@ -174,7 +174,7 @@ output with the block below, so this block stays current.
 <!-- expected output of wasm/js/example.mjs -->
 ```text
 version 0.1.0
-naca4Thickness t=0.12 x=0.3: 0.06001726639397029
+naca4Thickness t=0.12 x=0.3: 0.06001726639397028
 naca5Camber cl=0.3 p=0.15 x=0.25: 0.01656872137395988 -0.02209162849861317
 joukowskiLift mu=(0.1,0.1) alpha=0.05: 0.9648586919904191 4.033604192910891 1.9459290327895362
 liftingLine AR=8 taper=0.5 n=4: 0.24954377346831438 0.0025142066717584476 0.9854909530368217
