@@ -128,9 +128,19 @@ fn integral<T: Float>(m: T, p: T, n: u32) -> T {
     integral_n(s, n)
 }
 
+/// `I_0 - I_1` with the common terms grouped per branch to limit cancellation.
+fn integral_gap<T: Float>(s: Factors<T>) -> T {
+    let quarter = T::HALF * T::HALF;
+    let fore_part = (s.sin_break - s.cos_break * s.theta_break) * T::HALF;
+    let shared = (s.theta_break - s.sin_break * s.cos_break) * quarter;
+    let aft_part = -((s.cos_break * (T::PI - s.theta_break) + s.sin_break) * T::HALF);
+    s.fore * (fore_part - shared) + s.aft * ((aft_part + shared) - T::FRAC_PI_4)
+}
+
 /// `[alpha_l0, cl, cm_le, cm_c4]` from `I_0`, `I_1` and `I_2`.
-fn loading<T: Float>(alpha: T, mean: T, first: T, second: T) -> [T; 4] {
-    let alpha_l0 = (mean - first) / T::PI;
+fn loading<T: Float>(alpha: T, mean: T, first: T, second: T, gap: T) -> [T; 4] {
+    let _ = (mean, first);
+    let alpha_l0 = gap / T::PI;
     let mode_0 = alpha - mean / T::PI;
     let mode_1 = (first + first) / T::PI;
     let mode_2 = (second + second) / T::PI;
@@ -189,6 +199,11 @@ pub fn thin_naca4<T: Float>(m: T, p: T, alpha: T) -> Result<[T; 4], Error> {
         integral(m, p, 0),
         integral(m, p, 1),
         integral(m, p, 2),
+        if m <= T::ZERO {
+            T::ZERO
+        } else {
+            integral_gap(factors(m, p))
+        },
     );
     Ok([
         finite(alpha_l0)?,

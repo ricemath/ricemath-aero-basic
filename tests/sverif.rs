@@ -209,7 +209,6 @@ fn fresh_f32() {
 }
 /// Given fresh thin-airfoil references, when evaluated, then the unchanged O/X bounds hold.
 #[test]
-#[ignore = "SVERIF F7: thin-airfoil fresh f64 alpha_l0 exceeds oracle bound"]
 fn thin_f64_fresh_bound() {
     fresh::<f64>("f64", true);
 }
