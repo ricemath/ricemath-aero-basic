@@ -26,6 +26,14 @@ use crate::float::Float;
 /// Store each row's right-hand side after its coefficients, not in a separate block.
 /// The buffer is overwritten; save it first if you need the original equations.
 ///
+/// # Precision
+///
+/// Evaluated entirely in `T`: `f32` inputs use `f32` arithmetic and the `f32` `libm` functions,
+/// with no promotion to `f64`; constants are rounded once from `f64`. The method is the same for
+/// both types. This documentation states no error bound: the measured differences from the
+/// reference values are those of the replay tests in `tests/`. Inputs outside the valid range
+/// given in Usage return `Error`, and a result that overflows `T` returns `Error::NotFinite`.
+///
 /// # Errors
 ///
 /// `InvalidInput` `"n"` when `n` is 0 or `n + 1` overflows `usize`; `"a"` when

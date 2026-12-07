@@ -34,6 +34,19 @@ use crate::float::Float;
 use crate::solve::bisect;
 
 /// The form of the trailing edge of the NACA 4-digit thickness distribution.
+///
+/// Provenance: the two `x^4` coefficients are the section-family definitions (NACA public
+/// domain reports). No text of those reports was read for this crate (`read: none` in
+/// `PROVENANCE.md`), so no locator is given.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_aero_basic::{TrailingEdge, naca4_thickness};
+/// let open = naca4_thickness(0.12_f64, 1.0, TrailingEdge::Open).unwrap();
+/// let closed = naca4_thickness(0.12_f64, 1.0, TrailingEdge::Closed).unwrap();
+/// assert!(open > 0.0 && closed.abs() < 1e-16);
+/// ```
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum TrailingEdge {
     /// The original definition: the last coefficient is -0.1015, so the half thickness at
@@ -122,6 +135,14 @@ pub(crate) fn surface_from<T: Float>(yt: T, yc: T, slope: T, x: T) -> [T; 4] {
 /// The result is in chord units. Do not pass a percentage or double it when placing
 /// each surface. An open trailing edge retains nonzero thickness at `x = 1`.
 ///
+/// # Precision
+///
+/// Evaluated entirely in `T`: `f32` inputs use `f32` arithmetic and the `f32` `libm` functions,
+/// with no promotion to `f64`; constants are rounded once from `f64`. The method is the same for
+/// both types. This documentation states no error bound: the measured differences from the
+/// reference values are those of the replay tests in `tests/`. Inputs outside the valid range
+/// given in Usage return `Error`, and a result that overflows `T` returns `Error::NotFinite`.
+///
 /// # Errors
 ///
 /// `InvalidInput` `"t"` when `t` is not finite or not in `(0, 1]`; `"x"` when `x` is not
@@ -158,6 +179,14 @@ pub fn naca4_thickness<T: Float>(t: T, x: T, te: TrailingEdge) -> Result<T, Erro
 /// Do not pass NACA digit values directly: NACA 2412 has `m = 0.02`, `p = 0.4`.
 /// The returned slope is not an angle in radians.
 ///
+/// # Precision
+///
+/// Evaluated entirely in `T`: `f32` inputs use `f32` arithmetic and the `f32` `libm` functions,
+/// with no promotion to `f64`; constants are rounded once from `f64`. The method is the same for
+/// both types. This documentation states no error bound: the measured differences from the
+/// reference values are those of the replay tests in `tests/`. Inputs outside the valid range
+/// given in Usage return `Error`, and a result that overflows `T` returns `Error::NotFinite`.
+///
 /// # Errors
 ///
 /// `InvalidInput` `"m"` when `m` is not finite or not in `[0, 0.5]`; `"p"` when `p` is not
@@ -193,6 +222,14 @@ pub fn naca4_camber<T: Float>(m: T, p: T, x: T) -> Result<[T; 2], Error> {
 /// `te` selects the trailing edge; returned coordinates are in chord units.
 /// `x` is the mean-line position: normal offsets can give `xu != x` and `xl != x`.
 /// Use chord fractions rather than NACA digit values or percentages.
+///
+/// # Precision
+///
+/// Evaluated entirely in `T`: `f32` inputs use `f32` arithmetic and the `f32` `libm` functions,
+/// with no promotion to `f64`; constants are rounded once from `f64`. The method is the same for
+/// both types. This documentation states no error bound: the measured differences from the
+/// reference values are those of the replay tests in `tests/`. Inputs outside the valid range
+/// given in Usage return `Error`, and a result that overflows `T` returns `Error::NotFinite`.
 ///
 /// # Errors
 ///
@@ -231,6 +268,14 @@ pub fn naca4_surface<T: Float>(m: T, p: T, t: T, x: T, te: TrailingEdge) -> Resu
 /// Both returned coordinates are in chord units. The position depends on `te`,
 /// not on `t`. Do not mistake the returned half thickness for full thickness,
 /// or the maximum thickness position for the maximum camber position `p`.
+///
+/// # Precision
+///
+/// Evaluated entirely in `T`: `f32` inputs use `f32` arithmetic and the `f32` `libm` functions,
+/// with no promotion to `f64`; constants are rounded once from `f64`. The method is the same for
+/// both types. This documentation states no error bound: the measured differences from the
+/// reference values are those of the replay tests in `tests/`. Inputs outside the valid range
+/// given in Usage return `Error`, and a result that overflows `T` returns `Error::NotFinite`.
 ///
 /// # Errors
 ///
