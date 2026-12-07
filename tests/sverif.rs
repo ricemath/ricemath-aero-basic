@@ -18,14 +18,12 @@ fn retained_oracle_routes() {
     common::replay::<f64, _>("naca4_thickness", run);
     common::replay::<f32, _>("naca4_thickness", run);
 }
-
 /// Given an unrepresentable dimension, when solving, then validation returns an error.
 #[test]
 #[ignore = "SVERIF F1: dense dimension addition can panic"]
 fn dense_dimension_does_not_panic() {
     assert!(solve_dense::<f64>(&mut [], usize::MAX).is_err());
 }
-
 /// Given valid tiny p, when evaluating the nose, then camber and slope stay finite.
 #[test]
 #[ignore = "SVERIF F2: tiny positive p returns nonfinite Ok camber"]
@@ -37,7 +35,6 @@ fn tiny_camber_does_not_return_nonfinite_ok() {
         assert!(result.is_err() || result.unwrap().iter().all(|v| v.is_finite()));
     }
 }
-
 /// Given published decimal coefficients, when evaluating f32, then rounding occurs once.
 #[test]
 #[ignore = "SVERIF F3: published thickness coefficients evaluate in f32"]
@@ -53,7 +50,6 @@ fn thickness_f32_rounds_once() {
         f32::from_f64(y).to_bits()
     );
 }
-
 /// Evaluate a fresh input tuple without using any oracle implementation.
 fn evaluate<T: Float>(name: &str, args: &[T], method: &str) -> Result<Vec<T>, Error> {
     let a = |i| args[i];
@@ -121,7 +117,6 @@ fn evaluate<T: Float>(name: &str, args: &[T], method: &str) -> Result<Vec<T>, Er
         _ => panic!("unknown fresh function {name}"),
     }
 }
-
 /// Given independent fresh rows, when evaluated, then O/X bounds and input novelty hold.
 fn fresh<T: Float>(kind: &str, regression: bool) {
     let text = include_str!("sverif/generated/fresh_points.tsv");
@@ -191,7 +186,6 @@ fn fresh<T: Float>(kind: &str, regression: bool) {
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
-
 #[test]
 fn fresh_f64() {
     fresh::<f64>("f64", false);
@@ -200,7 +194,6 @@ fn fresh_f64() {
 fn fresh_f32() {
     fresh::<f32>("f32", false);
 }
-
 /// Given fresh thin-airfoil references, when evaluated, then the unchanged O/X bounds hold.
 #[test]
 #[ignore = "SVERIF F7: thin-airfoil fresh f64 alpha_l0 exceeds oracle bound"]
