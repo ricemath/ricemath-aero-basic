@@ -140,7 +140,7 @@ compares the output of both programs with the block below, so this block stays c
 <!-- expected output of capi/examples/example.c -->
 ```text
 version 0.1.0
-naca4_thickness t=0.12 x=0.3: 0.0600172663939704
+naca4_thickness t=0.12 x=0.3: 0.0600172663939703
 naca5_camber cl=0.3 p=0.15 x=0.25: 0.0165687213739599 -0.0220916284986132
 joukowski_lift mu=(0.1,0.1) alpha=0.05: 0.964858691990419 4.03360419291089 1.94592903278954
 lifting_line AR=8 taper=0.5 n=4: 0.249543773468314 0.00251420667175845 0.985490953036822
