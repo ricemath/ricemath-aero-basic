@@ -319,8 +319,9 @@ fn invalid_name<R: core::fmt::Debug>(r: &Result<R, Error>, expected: &str) {
 /// Given every scalar position, when invalid specials and every invalid pair run,
 /// then the independently declared domain and argument order determine the error.
 fn scalar_validation<T: Float>(tiny: f64, big: f64) {
+    let f = T::from_f64;
     for (name, method, base, fields) in scalar_cases() {
-        let baseline: Vec<T> = base.into_iter().map(T::from_f64).collect();
+        let baseline: Vec<T> = base.into_iter().map(f).collect();
         for (i, field) in fields.iter().enumerate() {
             let (lo, hi, closed_lo, closed_hi) = domain(name, field);
             for value in [
@@ -333,10 +334,10 @@ fn scalar_validation<T: Float>(tiny: f64, big: f64) {
                 tiny,
                 big,
             ] {
-                let value = T::from_f64(value);
+                let value = f(value);
                 let v = value.to_f64();
-                let lower = T::from_f64(lo).to_f64();
-                let upper = T::from_f64(hi).to_f64();
+                let lower = f(lo).to_f64();
+                let upper = f(hi).to_f64();
                 let valid = v.is_finite()
                     && (if closed_lo { v >= lower } else { v > lower })
                     && (if closed_hi { v <= upper } else { v < upper });
@@ -391,6 +392,7 @@ fn neighbor(value: f64, up: bool, single: bool) -> f64 {
 /// Given range endpoints, when their adjacent target floats run, then domain errors
 /// are determined by the spec table, including signed-zero open lower bounds.
 fn adjacent_domains<T: Float>(single: bool) {
+    let f = T::from_f64;
     for (name, method, base, fields) in scalar_cases() {
         for (i, field) in fields.iter().enumerate() {
             let (lo, hi, closed_lo, closed_hi) = domain(name, field);
@@ -398,7 +400,7 @@ fn adjacent_domains<T: Float>(single: bool) {
                 if !endpoint.is_finite() {
                     continue;
                 }
-                let end = T::from_f64(endpoint).to_f64();
+                let end = f(endpoint).to_f64();
                 let tiny = if single {
                     f64::from(f32::from_bits(1))
                 } else {
@@ -419,8 +421,8 @@ fn adjacent_domains<T: Float>(single: bool) {
                     } else {
                         if closed { value <= end } else { value < end }
                     };
-                    let mut args: Vec<T> = base.iter().copied().map(T::from_f64).collect();
-                    args[i] = T::from_f64(value);
+                    let mut args: Vec<T> = base.iter().copied().map(f).collect();
+                    args[i] = f(value);
                     let result = evaluate(name, &args, method);
                     if valid {
                         assert!(
@@ -497,12 +499,13 @@ fn every_slice_special_and_error_witnesses() {
 }
 
 fn buffer_checks<T: Float>() {
-    let sentinel = T::from_f64(987.0);
+    let f = T::from_f64;
+    let sentinel = f(987.0);
     let mut nodes = [[sentinel; 2]; 9];
     aero::naca4_nodes(
         T::ZERO,
         T::ZERO,
-        T::from_f64(0.12),
+        f(0.12),
         TrailingEdge::Closed,
         &mut nodes[2..7],
     )
@@ -520,16 +523,10 @@ fn buffer_checks<T: Float>() {
     let shape = &nodes[2..7];
     let mut exact = vec![T::ZERO; 30];
     let mut cp = vec![T::ZERO; 4];
-    let result = aero::hess_smith(shape, T::from_f64(0.1), &mut exact, &mut cp).unwrap();
+    let result = aero::hess_smith(shape, f(0.1), &mut exact, &mut cp).unwrap();
     let mut work = [sentinel; 36];
     let mut pressure = [sentinel; 8];
-    let padded = aero::hess_smith(
-        shape,
-        T::from_f64(0.1),
-        &mut work[2..34],
-        &mut pressure[2..6],
-    )
-    .unwrap();
+    let padded = aero::hess_smith(shape, f(0.1), &mut work[2..34], &mut pressure[2..6]).unwrap();
     assert_eq!(result, padded);
     assert_eq!(cp, pressure[2..6]);
     assert!(work[..2].iter().chain(&work[32..]).all(|v| *v == sentinel));
@@ -546,19 +543,10 @@ fn buffer_checks<T: Float>() {
         let mut padded = [sentinel; 12];
         let call = |w: &mut [T]| {
             if name == "vlm" {
-                aero::vlm(T::from_f64(8.0), T::ONE, T::ZERO, T::from_f64(0.1), 2, w)
-                    .map(|v| v.to_vec())
+                aero::vlm(f(8.0), T::ONE, T::ZERO, f(0.1), 2, w).map(|v| v.to_vec())
             } else {
-                aero::lifting_line(
-                    T::from_f64(8.0),
-                    T::ONE,
-                    T::from_f64(0.1),
-                    T::ZERO,
-                    T::from_f64(6.0),
-                    2,
-                    w,
-                )
-                .map(|v| v.to_vec())
+                aero::lifting_line(f(8.0), T::ONE, f(0.1), T::ZERO, f(6.0), 2, w)
+                    .map(|v| v.to_vec())
             }
         };
         invalid_name(&call(&mut minimum[..5]), "work");
@@ -589,6 +577,7 @@ fn close<T: Float>(got: T, want: f64, scale: f64, k: f64) {
 /// Given count endpoints and adjacent rejected counts, when called in both types,
 /// then each public count/buffer contract is enforced before assembly.
 fn counts<T: Float>() {
+    let f = T::from_f64;
     for n in [0, 501, usize::MAX] {
         invalid_name(
             &aero::lifting_line(T::ONE, T::ONE, T::ONE, T::ZERO, T::ONE, n, &mut []),
@@ -611,46 +600,24 @@ fn counts<T: Float>() {
         );
     }
     let mut maximum = vec![[T::ZERO; 2]; 100_001];
-    aero::naca4_nodes(
-        T::ZERO,
-        T::ZERO,
-        T::from_f64(0.12),
-        TrailingEdge::Open,
-        &mut maximum,
-    )
-    .unwrap();
+    aero::naca4_nodes(T::ZERO, T::ZERO, f(0.12), TrailingEdge::Open, &mut maximum).unwrap();
     assert!(maximum.iter().flatten().all(|v| v.is_finite()));
     for n in [1, 500] {
         let mut work = vec![T::ZERO; n * (n + 1)];
         assert!(
-            aero::lifting_line(
-                T::from_f64(8.0),
-                T::from_f64(0.4),
-                T::from_f64(0.1),
-                T::ZERO,
-                T::from_f64(6.0),
-                n,
-                &mut work
-            )
-            .unwrap()
-            .iter()
-            .all(|v| v.is_finite())
+            aero::lifting_line(f(8.0), f(0.4), f(0.1), T::ZERO, f(6.0), n, &mut work)
+                .unwrap()
+                .iter()
+                .all(|v| v.is_finite())
         );
     }
     for n in [2, 500] {
         let mut work = vec![T::ZERO; n * (n + 1)];
         assert!(
-            aero::vlm(
-                T::from_f64(8.0),
-                T::ZERO,
-                T::from_f64(-1.4),
-                T::from_f64(0.1),
-                n,
-                &mut work
-            )
-            .unwrap()
-            .iter()
-            .all(|v| v.is_finite())
+            aero::vlm(f(8.0), T::ZERO, f(-1.4), f(0.1), n, &mut work)
+                .unwrap()
+                .iter()
+                .all(|v| v.is_finite())
         );
     }
 }
@@ -667,19 +634,20 @@ fn counts_f64() {
 /// Given fresh four/five-digit shapes, when branches, maxima and scaling run,
 /// then analytic identities and independent split quadrature hold.
 fn geometry_properties<T: Float>(single: bool) {
+    let f = T::from_f64;
     for p in [0.05, 0.23, 0.71, 0.95] {
-        let p = T::from_f64(p);
-        let m = T::from_f64(0.037);
+        let p = f(p);
+        let m = f(0.037);
         for x in [
             neighbor(p.to_f64(), false, single),
             p.to_f64(),
             neighbor(p.to_f64(), true, single),
         ] {
-            let [y, slope] = naca4_camber(m, p, T::from_f64(x)).unwrap();
+            let [y, slope] = naca4_camber(m, p, f(x)).unwrap();
             close(y, m.to_f64(), 1.0, 16.0);
             close(slope, 0.0, 1.0, 128.0);
         }
-        for x in [T::ZERO, T::from_f64(0.19), T::ONE] {
+        for x in [T::ZERO, f(0.19), T::ONE] {
             let low = naca4_camber(m, p, x).unwrap();
             let high = naca4_camber(m + m, p, x).unwrap();
             for i in 0..2 {
@@ -688,7 +656,7 @@ fn geometry_properties<T: Float>(single: bool) {
         }
     }
     for edge in [TrailingEdge::Open, TrailingEdge::Closed] {
-        let [x, y] = aero::naca4_thickness_max(T::from_f64(0.13), edge).unwrap();
+        let [x, y] = aero::naca4_thickness_max(f(0.13), edge).unwrap();
         let coefficient = if edge == TrailingEdge::Open {
             -0.1015
         } else {
@@ -699,20 +667,19 @@ fn geometry_properties<T: Float>(single: bool) {
             + 0.8529 * xx * xx
             + 4.0 * coefficient * xx.powi(3);
         assert!(derivative.abs() <= 32.0 * T::EPSILON.to_f64());
-        let high = aero::naca4_thickness_max(T::from_f64(0.26), edge).unwrap();
+        let high = aero::naca4_thickness_max(f(0.26), edge).unwrap();
         close(high[0], xx, 1.0, 4.0);
         close(high[1], 2.0 * y.to_f64(), 1.0, 8.0);
         for offset in [-0.01, 0.01] {
-            assert!(
-                naca4_thickness(T::from_f64(0.13), T::from_f64(xx + offset), edge).unwrap() < y
-            );
+            assert!(naca4_thickness(f(0.13), f(xx + offset), edge).unwrap() < y);
         }
     }
 }
 
 fn geometry5_properties<T: Float>(single: bool) {
+    let f = T::from_f64;
     for raw in [0.05, 0.17, 0.4] {
-        let p = T::from_f64(raw);
+        let p = f(raw);
         // Independent monotone root solve in f64, not the public constants solver.
         let (mut lo, mut hi) = (p.to_f64(), 1.0);
         for _ in 0..60 {
@@ -723,20 +690,20 @@ fn geometry5_properties<T: Float>(single: bool) {
                 hi = mid;
             }
         }
-        let branch = T::from_f64(lo.midpoint(hi)).to_f64();
-        let c = T::from_f64(0.37);
-        let at = aero::naca5_camber(c, p, T::from_f64(branch)).unwrap();
+        let branch = f(lo.midpoint(hi)).to_f64();
+        let c = f(0.37);
+        let at = aero::naca5_camber(c, p, f(branch)).unwrap();
         for x in [
             neighbor(branch, false, single),
             neighbor(branch, true, single),
         ] {
-            let v = aero::naca5_camber(c, p, T::from_f64(x)).unwrap();
+            let v = aero::naca5_camber(c, p, f(x)).unwrap();
             for i in 0..2 {
                 close(v[i], at[i].to_f64(), 1.0, 256.0);
             }
         }
         close(aero::naca5_camber(c, p, p).unwrap()[1], 0.0, 1.0, 256.0);
-        for x in [T::ZERO, T::from_f64(0.31), T::ONE] {
+        for x in [T::ZERO, f(0.31), T::ONE] {
             let low = aero::naca5_camber(c, p, x).unwrap();
             let high = aero::naca5_camber(c + c, p, x).unwrap();
             for i in 0..2 {
@@ -797,6 +764,7 @@ fn independent_geometry_properties() {
 #[test]
 fn dense_residual_and_equation_invariance() {
     fn run<T: Float>() {
+        let f = T::from_f64;
         for permutation in [[0, 1, 2], [2, 0, 1], [1, 2, 0]] {
             let rows = [
                 [4.0, 1.0, -1.0, 0.0],
@@ -806,7 +774,7 @@ fn dense_residual_and_equation_invariance() {
             let mut matrix: Vec<T> = permutation
                 .into_iter()
                 .zip([0.5, -2.0, 4.0])
-                .flat_map(|(i, scale)| rows[i].map(|v| T::from_f64(v * scale)))
+                .flat_map(|(i, scale)| rows[i].map(|v| f(v * scale)))
                 .collect();
             solve_dense(&mut matrix, 3).unwrap();
             let x = [matrix[3], matrix[7], matrix[11]].map(Float::to_f64);
@@ -840,11 +808,12 @@ fn mapped(theta: f64) -> ([f64; 2], [f64; 2]) {
 }
 
 fn mapped_nodes<T: Float>(n: u32) -> Vec<[T; 2]> {
+    let f = T::from_f64;
     (0..=n)
         .map(|i| {
             mapped(-core::f64::consts::TAU * f64::from(i) / f64::from(n))
                 .0
-                .map(T::from_f64)
+                .map(f)
         })
         .collect()
 }
@@ -854,7 +823,8 @@ fn mapped_nodes<T: Float>(n: u32) -> Vec<[T; 2]> {
 #[test]
 fn joukowski_pressure_integration() {
     fn run<T: Float>() {
-        let alpha = T::from_f64(0.083).to_f64();
+        let f = T::from_f64;
+        let alpha = f(0.083).to_f64();
         let chord = 2.0 + 1.26 + 1.0 / 1.26;
         let analytic = 8.0 * core::f64::consts::PI * 1.13 * alpha.sin() / chord;
         let mut errors = Vec::new();
@@ -864,14 +834,9 @@ fn joukowski_pressure_integration() {
             for i in 0..n {
                 let th = -(f64::from(i) + 0.5) * h;
                 let (_, derivative) = mapped(th);
-                let cp = aero::joukowski_cp(
-                    T::from_f64(0.13),
-                    T::ZERO,
-                    T::from_f64(alpha),
-                    T::from_f64(th),
-                )
-                .unwrap()
-                .to_f64();
+                let cp = aero::joukowski_cp(f(0.13), T::ZERO, f(alpha), f(th))
+                    .unwrap()
+                    .to_f64();
                 assert!(cp <= 1.0 + 16.0 * T::EPSILON.to_f64());
                 // Stable analytic speed using sin(th-alpha)+sin(alpha) factored at cusp.
                 let z = 2.0 * (th / 2.0).sin() * (th / 2.0 - alpha).cos();
@@ -948,11 +913,12 @@ fn panel_velocity(nodes: &[[f64; 2]], q: &[f64], i: usize, steps: u32) -> [f64; 
 #[test]
 fn panel_independent_residual_and_force() {
     fn run<T: Float>() {
+        let f = T::from_f64;
         let nodes = mapped_nodes::<T>(12);
         let real: Vec<_> = nodes.iter().map(|v| v.map(Float::to_f64)).collect();
         let mut work = vec![T::ZERO; 13 * 14];
         let mut cp = [T::ZERO; 12];
-        let result = aero::hess_smith(&nodes, T::from_f64(0.083), &mut work, &mut cp).unwrap();
+        let result = aero::hess_smith(&nodes, f(0.083), &mut work, &mut cp).unwrap();
         let q: Vec<_> = work.chunks_exact(14).map(|r| r[13].to_f64()).collect();
         let mut tangents = Vec::new();
         for i in 0..12 {
@@ -992,7 +958,8 @@ fn panel_independent_residual_and_force() {
 #[test]
 fn panel_three_level_convergence() {
     fn run<T: Float>() {
-        let alpha = T::from_f64(0.083).to_f64();
+        let f = T::from_f64;
+        let alpha = f(0.083).to_f64();
         let chord = 2.0 + 1.26 + 1.0 / 1.26;
         let exact = 8.0 * core::f64::consts::PI * 1.13 * alpha.sin() / chord;
         let mut previous = [f64::INFINITY; 2];
@@ -1002,11 +969,20 @@ fn panel_three_level_convergence() {
             let mut cp = vec![T::ZERO; n];
             let result = aero::hess_smith(
                 &nodes,
-                T::from_f64(alpha),
+                f(alpha),
                 &mut vec![T::ZERO; (n + 1) * (n + 2)],
                 &mut cp,
             )
             .unwrap();
+            if n == 24 {
+                let mut w = vec![T::ZERO; (n + 1) * (n + 2)];
+                let zero = aero::hess_smith(&nodes, T::ZERO, &mut w, &mut cp).unwrap();
+                let higher = aero::hess_smith(&nodes, f(0.12), &mut w, &mut cp).unwrap();
+                for i in 0..2 {
+                    close(zero[i], 0.0, 1.0, 4096.0);
+                    assert!(zero[i] < result[i] && result[i] < higher[i]);
+                }
+            }
             let errors = [
                 (result[0].to_f64() - exact).abs(),
                 (result[1] - result[0]).abs().to_f64(),
@@ -1033,19 +1009,12 @@ fn panel_three_level_convergence() {
 #[test]
 fn wing_modes_force_and_limits() {
     fn run<T: Float>() {
+        let f = T::from_f64;
         for ar in [8.0, 32.0, 128.0] {
-            let aspect = T::from_f64(ar);
+            let aspect = f(ar);
             let mut work = [T::ZERO; 12 * 13];
-            let ll = aero::lifting_line(
-                aspect,
-                T::from_f64(0.4),
-                T::from_f64(0.01),
-                T::ZERO,
-                T::from_f64(6.0),
-                12,
-                &mut work,
-            )
-            .unwrap();
+            let ll = aero::lifting_line(aspect, f(0.4), f(0.01), T::ZERO, f(6.0), 12, &mut work)
+                .unwrap();
             let modes: Vec<_> = work.chunks_exact(13).map(|r| r[12].to_f64()).collect();
             let energy: f64 = modes
                 .iter()
@@ -1059,9 +1028,8 @@ fn wing_modes_force_and_limits() {
             if ar < 10.0 {
                 assert!(ll[2].to_f64() > 0.98);
             }
-            let elliptic =
-                aero::elliptic_wing(aspect, T::from_f64(6.0), T::from_f64(0.01)).unwrap();
-            let slope = elliptic[0].to_f64() / T::from_f64(0.01).to_f64();
+            let elliptic = aero::elliptic_wing(aspect, f(6.0), f(0.01)).unwrap();
+            let slope = elliptic[0].to_f64() / f(0.01).to_f64();
             assert!(slope < 6.0 && slope > 6.0 * (1.0 - 6.0 / (core::f64::consts::PI * ar)));
             close(
                 elliptic[1],
@@ -1077,17 +1045,10 @@ fn wing_modes_force_and_limits() {
 }
 
 fn wing_force<T: Float>(aspect: T, ar: f64) {
+    let f = T::from_f64;
     for alpha in [0.01, -0.01, 0.02] {
         let mut gamma = [T::ZERO; 12 * 13];
-        let vlm = aero::vlm(
-            aspect,
-            T::from_f64(0.4),
-            T::ZERO,
-            T::from_f64(alpha),
-            12,
-            &mut gamma,
-        )
-        .unwrap();
+        let vlm = aero::vlm(aspect, f(0.4), T::ZERO, f(alpha), 12, &mut gamma).unwrap();
         let g: Vec<_> = gamma.chunks_exact(13).map(|r| r[12].to_f64()).collect();
         for (a, b) in g.iter().zip(g.iter().rev()) {
             assert!((a - b).abs() <= 256.0 * T::EPSILON.to_f64());
@@ -1112,27 +1073,11 @@ fn wing_force<T: Float>(aspect: T, ar: f64) {
             })
             .sum();
         close(vlm[1], drag, 1.0, 128.0);
-        let base = aero::vlm(
-            aspect,
-            T::from_f64(0.4),
-            T::ZERO,
-            T::from_f64(0.01),
-            12,
-            &mut gamma,
-        )
-        .unwrap();
-        let ratio = T::from_f64(alpha).to_f64().sin() / T::from_f64(0.01).to_f64().sin();
+        let base = aero::vlm(aspect, f(0.4), T::ZERO, f(0.01), 12, &mut gamma).unwrap();
+        let ratio = f(alpha).to_f64().sin() / f(0.01).to_f64().sin();
         close(vlm[0], base[0].to_f64() * ratio, 1.0, 256.0);
         close(vlm[1], base[1].to_f64() * ratio * ratio, 1.0, 256.0);
-        let paired = aero::vlm(
-            aspect,
-            T::from_f64(0.4),
-            T::ZERO,
-            -T::from_f64(alpha),
-            12,
-            &mut gamma,
-        )
-        .unwrap();
+        let paired = aero::vlm(aspect, f(0.4), T::ZERO, -f(alpha), 12, &mut gamma).unwrap();
         close(paired[0], -vlm[0].to_f64(), 1.0, 64.0);
         close(paired[1], vlm[1].to_f64(), 1.0, 64.0);
     }
@@ -1175,21 +1120,22 @@ fn mesh_envelope<T: Float>(n: usize, exact: f64) -> [f64; 2] {
 #[test]
 fn wing_three_level_common_limit() {
     fn run<T: Float>() {
+        let f = T::from_f64;
         let mut previous = f64::INFINITY;
         for (ar, n) in [(32.0, 12), (64.0, 24), (128.0, 48)] {
             let mut work = vec![T::ZERO; n * (n + 1)];
-            let a = T::from_f64(0.007);
+            let a = f(0.007);
             let ll = aero::lifting_line(
-                T::from_f64(ar),
+                f(ar),
                 T::ONE,
                 a,
                 T::ZERO,
-                T::from_f64(core::f64::consts::TAU),
+                f(core::f64::consts::TAU),
                 n,
                 &mut work,
             )
             .unwrap();
-            let vlm = aero::vlm(T::from_f64(ar), T::ONE, T::ZERO, a, n, &mut work).unwrap();
+            let vlm = aero::vlm(f(ar), T::ONE, T::ZERO, a, n, &mut work).unwrap();
             let difference = (ll[0] - vlm[0]).abs().to_f64() / a.to_f64();
             let envelope = core::f64::consts::TAU
                 * (1.0 / ar
@@ -1212,6 +1158,7 @@ fn wing_three_level_common_limit() {
 #[test]
 fn subnormal_thickness_and_surfaces() {
     fn run<T: Float>(tiny: f64) {
+        let f = T::from_f64;
         for (t, x) in [
             (0.13, tiny),
             (tiny, 0.19),
@@ -1219,7 +1166,7 @@ fn subnormal_thickness_and_surfaces() {
             (0.13, 0.0),
             (0.13, 1.0),
         ] {
-            let (t, x) = (T::from_f64(t), T::from_f64(x));
+            let (t, x) = (f(t), f(x));
             for edge in [TrailingEdge::Open, TrailingEdge::Closed] {
                 let xx = x.to_f64();
                 let coefficient = if edge == TrailingEdge::Open {
@@ -1254,19 +1201,15 @@ fn subnormal_thickness_and_surfaces() {
 #[test]
 fn panel_units_and_origin_translation() {
     fn run<T: Float>() {
+        let f = T::from_f64;
         let base = mapped_nodes::<T>(12);
         let shifted: Vec<_> = base
             .iter()
-            .map(|p| {
-                [
-                    T::TWO * p[0] + T::from_f64(0.3),
-                    T::TWO * p[1] - T::from_f64(0.2),
-                ]
-            })
+            .map(|p| [T::TWO * p[0] + f(0.3), T::TWO * p[1] - f(0.2)])
             .collect();
         let mut cp = [T::ZERO; 12];
         let mut work = [T::ZERO; 182];
-        let result = aero::hess_smith(&base, T::from_f64(0.083), &mut work, &mut cp).unwrap();
+        let result = aero::hess_smith(&base, f(0.083), &mut work, &mut cp).unwrap();
         let real: Vec<_> = base.iter().map(|p| p.map(Float::to_f64)).collect();
         let pressures: Vec<_> = cp.map(Float::to_f64).to_vec();
         let [fx, fy, moment] = pressure_force(&real, &pressures);
@@ -1274,7 +1217,7 @@ fn panel_units_and_origin_translation() {
             .iter()
             .map(|p| (p[0] - real[0][0]).hypot(p[1] - real[0][1]))
             .fold(0.0, f64::max);
-        let moved = aero::hess_smith(&shifted, T::from_f64(0.083), &mut work, &mut cp).unwrap();
+        let moved = aero::hess_smith(&shifted, f(0.083), &mut work, &mut cp).unwrap();
         for i in 0..2 {
             close(moved[i], result[i].to_f64(), 1.0, 4096.0);
         }
@@ -1293,6 +1236,7 @@ fn panel_units_and_origin_translation() {
 }
 
 fn mesh_nodes<T: Float>(n: usize) -> Vec<[T; 2]> {
+    let f = T::from_f64;
     let kind = if T::EPSILON.to_f64() > 1e-10 {
         "f32"
     } else {
@@ -1308,7 +1252,7 @@ fn mesh_nodes<T: Float>(n: usize) -> Vec<[T; 2]> {
             let args: Vec<T> = row[4]
                 .split(',')
                 .skip(1)
-                .map(|v| T::from_f64(v.parse().unwrap()))
+                .map(|v| f(v.parse().unwrap()))
                 .collect();
             return args.chunks_exact(2).map(|p| [p[0], p[1]]).collect();
         }
