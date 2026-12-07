@@ -216,6 +216,55 @@ def _panel(put: Callable, w: Writer, n: int) -> int:
     return n
 
 
+def _edges(put: Callable, w: Writer, n: int) -> int:
+    """Target neighbors, branch ends, high modes and regular near-cusp points.
+
+    Bounds still come solely from the independent target-type mirror, never Rust.
+    """
+    r, mpa = w.r, gf.mpa
+    def neighbors(x: float) -> list[float]:
+        value = w.dtype(x)
+        return [float(np.nextafter(value, w.dtype(-np.inf))), float(value),
+                float(np.nextafter(value, w.dtype(np.inf)))]
+
+    for p0 in (0.023, 0.37, 0.71, 0.977):
+        p = r(p0)
+        for x in neighbors(p):
+            a = [r(0.037), p, x]
+            put(("naca4_camber", "-", f"edge{n}"), a,
+                (list(fo.camber(*mpa(a))), w.m.camber(*a), gf.x_camber(*a), None),
+                bounds=(a[0], 16.0))
+            n += 1
+    for p0 in (0.05, 0.17, 0.4):
+        a = [r(0.37), r(p0)]
+        branch = r(float(fo.naca5_constants(*mpa(a))[0]))
+        for x in neighbors(branch):
+            b = [*a, x]
+            put(("naca5_camber", "-", f"edge{n}"), b,
+                (fo.naca5_camber(*mpa(b)), w.m.naca5_camber(*b), None, None),
+                bounds=(b[0] / 10, 16.0))
+            n += 1
+    for p0 in (0.0001, 0.9999):
+        for order in (1, 100000):
+            a = [r(0.017), r(p0)]
+            put(("thin_naca4_fourier", f"n:{order}", f"edge{n}"), a,
+                ([2 * fo.thin_integrals(*mpa(a), order) / mp.pi],
+                 [w.m.fourier(*a, order)], None, None))
+            n += 1
+    for delta in (-0.01, -0.0001, -0.000001, 0.000001, 0.0001, 0.01):
+        a = [r(0.13), r(0.07), r(0.08), r(delta - math.atan2(0.07, 1.13))]
+        put(("joukowski_cp", "-", f"edge{n}"), a,
+            ([fo.jk_cp(*mpa(a))], [w.m.jk_cp(*a)], [gf.x_jk(*a)[1]], None),
+            bounds=(1.0, 16.0))
+        n += 1
+    # Exact target inputs need more than 309 decimal digits before huge-angle reduction.
+    with mp.workdps(400):
+        a = [r(0.13), r(0.07), float(np.finfo(w.dtype).max)]
+        put(("joukowski_point", "-", f"edge{n}"), a,
+            (fo.jk_point(*mpa(a)), w.m.jk_point(*a), None, None), bounds=(1.0, 16.0))
+    return n + 1
+
+
 def gen(w: Writer, used: set[tuple[str, tuple[float, ...]]]) -> None:
     """Add the fresh rows for the type of w (inputs rounded to the type, fixture inputs skipped)."""
 
@@ -229,7 +278,7 @@ def gen(w: Writer, used: set[tuple[str, tuple[float, ...]]]) -> None:
     n = _thickness(put, w, 0)
     n = _camber4(put, w, n)
     _solve(put, w)
-    for step in (_thin, _naca5, _joukowski, _wings, _panel):
+    for step in (_thin, _naca5, _joukowski, _wings, _panel, _edges):
         n = step(put, w, n)
 
 
