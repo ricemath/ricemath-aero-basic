@@ -1,8 +1,6 @@
-//! WebAssembly module of `ricemath-aero-basic`: a plain C ABI with one numbered call export for
-//! `f64` and one for `f32`, and no import. The host writes an argument list of `f64` values,
-//! calls a function by number and reads the result list of `f64` values. Errors use the codes
-//! and the detail struct of the C library `ricemath-aero-basic-capi`; status 100 is a bad call.
-//! See `docs/wasm.md`.
+//! WebAssembly module of `ricemath-aero-basic`: a plain C ABI, one numbered call export for `f64`
+//! and one for `f32`, no import. Errors use the codes and detail struct of the C library; status
+//! 100 is a bad call. See `docs/wasm.md`.
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_aero_basic as aero;
@@ -61,30 +59,21 @@ fn whole(v: f64) -> Option<usize> {
     let (shift, mant) = (1075 - exp, (bits & ((1 << 52) - 1)) | (1 << 52));
     if mant & ((1 << shift) - 1) == 0 { usize::try_from(mant >> shift).ok() } else { None }
 }
+#[rustfmt::skip]
 fn count(v: f64) -> Result<usize, Inner> {
-    let bad = Inner::Bad("a count must be a whole number from 0 to 16777216");
-    whole(v).filter(|n| *n <= MAX_VALUES).ok_or(bad)
+    whole(v).filter(|n| *n <= MAX_VALUES).ok_or(Inner::Bad("a count must be a whole number from 0 to 16777216"))
 }
-fn sized(len: Option<usize>) -> Result<usize, Inner> {
-    let bad = Inner::Bad("a list is above 16777216 values");
-    len.filter(|n| *n <= MAX_VALUES).ok_or(bad)
-}
-fn work_of<T: Float>(n: usize) -> Result<Vec<T>, Inner> {
-    let len = sized(n.checked_add(1).and_then(|w| w.checked_mul(n)))?.max(1);
-    Ok(vec![T::ZERO; len])
-}
+#[rustfmt::skip]
+fn sized(len: Option<usize>) -> Result<usize, Inner> { len.filter(|n| *n <= MAX_VALUES).ok_or(Inner::Bad("a list is above 16777216 values")) }
+#[rustfmt::skip]
+fn work_of<T: Float>(n: usize) -> Result<Vec<T>, Inner> { Ok(vec![T::ZERO; sized(n.checked_add(1).and_then(|w| w.checked_mul(n)))?.max(1)]) }
 #[rustfmt::skip]
 fn edge(v: f64) -> Result<TrailingEdge, Error> {
-    match whole(v) {
-        Some(0) => Ok(TrailingEdge::Open),
-        Some(1) => Ok(TrailingEdge::Closed),
-        _ => Err(Error::InvalidInput { name: "te", reason: "must be 0 (open) or 1 (closed)" }),
-    }
+    let bad = Error::InvalidInput { name: "te", reason: "must be 0 (open) or 1 (closed)" };
+    [TrailingEdge::Open, TrailingEdge::Closed].get(whole(v).unwrap_or(2)).copied().ok_or(bad)
 }
 #[rustfmt::skip]
-fn fixed<const N: usize>(args: &[f64]) -> Result<[f64; N], Inner> {
-    <[f64; N]>::try_from(args).map_err(|_| Inner::Bad("wrong argument count"))
-}
+fn fixed<const N: usize>(args: &[f64]) -> Result<[f64; N], Inner> { args.try_into().map_err(|_| Inner::Bad("wrong argument count")) }
 #[rustfmt::skip]
 fn g<T: Float>(v: f64) -> T { T::from_f64(v) }
 #[rustfmt::skip]
@@ -95,16 +84,14 @@ fn put<T: Float>(out: &mut Vec<f64>, values: impl IntoIterator<Item = T>) { out.
 /// # Errors
 /// [`Fault::BadCall`] for a wrong count, an unknown number or a list above 16777216 values;
 /// [`Fault::Core`] with the C library code and detail for an error of the core function.
+#[rustfmt::skip]
 pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     out.clear();
     let f = usize::try_from(function).unwrap_or(usize::MAX);
     let result = sized(Some(args.len())).and_then(|_| body::<T>(f, args, out));
     result.map_err(|e| {
         out.clear();
-        match e {
-            Inner::Bad(reason) => Fault::BadCall(reason),
-            Inner::Core(e) => Fault::Core(fault_of(f, &e)),
-        }
+        match e { Inner::Bad(reason) => Fault::BadCall(reason), Inner::Core(e) => Fault::Core(fault_of(f, &e)) }
     })
 }
 /// The C library form of the core error `e` of function number `f`.
@@ -116,10 +103,7 @@ fn fault_of(f: usize, e: &Error) -> capi::Fault {
 
 /// One call of a function whose arguments are all scalars: `[names] => core expression`.
 macro_rules! scalar {
-    ($args:ident, $out:ident, [$($a:ident),*] => $e:expr) => {{
-        let [$($a),*] = fixed($args)?;
-        put($out, $e);
-    }};
+    ($args:ident, $out:ident, [$($a:ident),*] => $e:expr) => {{ let [$($a),*] = fixed($args)?; put($out, $e); }};
 }
 #[rustfmt::skip]
 fn body<T: Float>(f: usize, args: &[f64], out: &mut Vec<f64>) -> Result<(), Inner> {

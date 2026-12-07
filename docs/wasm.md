@@ -5,43 +5,35 @@
 | Part | Content | Status |
 |---|---|---|
 | 1 | `wasm/`: plain C ABI module, call of the 18 functions, this ABI section | done |
-| 2 | JavaScript wrapper (`BigInt` for integers wider than 53 bits) | not yet |
-| 3 | Gate step: types check and fixture replay in Node | not yet |
-| 4 | Document and example | not yet |
+| 2, 3, 4 | JavaScript wrapper (`BigInt` above 53 bits); gate step (types check, fixture replay); document and example | not yet |
 
 ## Module ABI
 
-Build: `cargo build --release --target wasm32-unknown-unknown -p ricemath-aero-basic-wasm`.
-The module has no import (`WebAssembly.Module.imports` is `[]`) and no wasm-bindgen. An address
-is a `u32` offset in the exported `memory`.
+Build: `cargo build --release --target wasm32-unknown-unknown -p ricemath-aero-basic-wasm`. The
+module has no import (`WebAssembly.Module.imports` is `[]`) and no wasm-bindgen. An address is a
+`u32` offset in the exported `memory`. Exports (prefix `rm_aerobasic_wasm_`):
 
 | Export | Result |
 |---|---|
-| `rm_aerobasic_wasm_args(count: u32)` | address of an argument list of `count` f64 zeros (0 above 16777216) |
-| `rm_aerobasic_wasm_call(function: u32)` | status; calls in `f64` |
-| `rm_aerobasic_wasm_call_f32(function: u32)` | status; each float argument rounded to `f32` |
-| `rm_aerobasic_wasm_result_ptr()`, `rm_aerobasic_wasm_result_len()` | address and count of the f64 result list |
-| `rm_aerobasic_wasm_error_ptr()` | address of the detail record of the last call |
-| `rm_aerobasic_wasm_function_count()` | 18 |
-| `rm_aerobasic_wasm_function_name(function: u32)` | address of a zero-terminated name, 0 if unknown |
-| `rm_aerobasic_wasm_status_name(status: i32)` | address of a zero-terminated status name |
-| `rm_aerobasic_wasm_version()` | address of the zero-terminated version |
+| `args(count: u32)` | address of an argument list of `count` f64 zeros (0 above 16777216) |
+| `call(function: u32)`, `call_f32(function: u32)` | status; `call_f32` rounds each float argument to `f32` |
+| `result_ptr()`, `result_len()`, `error_ptr()` | address and count of the f64 result list; address of the detail record |
+| `function_count()`, `function_name(function: u32)` | 18; address of a zero-terminated name, 0 if unknown |
+| `status_name(status: i32)`, `version()` | address of a zero-terminated status name or version |
 
-Call order: `args(count)`, write `count` f64 values at the address, `call` or `call_f32`, read
-the status, then the result list (empty on an error) or the detail record. The next `args`
-call can move the lists; read the addresses again after each call.
+Call order: `args(count)`, write `count` f64 values at the address, `call` or `call_f32`, read the
+status, then the result list (empty on an error) or the detail record. Read the addresses again
+after each call.
 
-Record layout (the C library `RmAerobasicErrorDetail`, see [c-api.md](c-api.md)): `code` i32
-at 0, `set` u32 at 4, `expected` u64 at 8, `found` u64 at 16, `index` u64 at 24,
-`expected_value` f64 at 32, `found_value` f64 at 40, `field` 32 bytes at 48, `reason` 128 bytes
-at 80; 208 bytes. Text fields are zero-terminated UTF-8.
+Record layout (`RmAerobasicErrorDetail` of [c-api.md](c-api.md)): `code` i32 at 0, `set` u32 at
+4, `expected` u64 at 8, `found` u64 at 16, `index` u64 at 24, `expected_value` f64 at 32,
+`found_value` f64 at 40, `field` 32 bytes at 48, `reason` 128 bytes at 80; 208 bytes.
 
-Status codes: 0 ok; a core error gives the C library code (kind in the low byte, see
-c-api.md: 1 `invalid_input`, 2 `not_finite`, 3 `not_converged`, 4 `singular`); 100
-`bad_call` (`RM_AEROBASIC_WASM_BAD_CALL`: wrong argument count, unknown function number, a
-count that is not a whole number from 0 to 16777216, or a list above 16777216 values). `te` is
-0 (open) or 1 (closed). An integer wider than 53 bits travels as its bit pattern in an f64
-slot (`f64::from_bits`); no function of part 1 has one.
+Status codes: 0 ok; a core error gives the C library code (see c-api.md); 100 `bad_call`
+(`RM_AEROBASIC_WASM_BAD_CALL`: wrong argument count, unknown function number, a count that is not
+a whole number from 0 to 16777216, or a list above 16777216 values). `te` is 0 (open) or 1
+(closed). An integer wider than 53 bits travels as its bit pattern in an f64 slot
+(`f64::from_bits`); no function of part 1 has one. The module allocates `work` and `cp` itself.
 
 | No. | Function | Arguments | Results |
 |---|---|---|---|
@@ -63,5 +55,3 @@ slot (`f64::from_bits`); no function of part 1 has one.
 | 15 | `thin_naca4` | `m, p, alpha` | the 4 thin-airfoil values |
 | 16 | `thin_naca4_fourier` | `m, p, n` | coefficient `n` |
 | 17 | `vlm` | `aspect_ratio, taper, sweep, alpha, n` | `CL, CDi` |
-
-The module allocates the `work` and `cp` slices of the core functions itself.
