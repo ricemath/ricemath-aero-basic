@@ -6,7 +6,35 @@
 |---|---|---|
 | 1 | `wasm/`: plain C ABI module, call of the 18 functions, this ABI section | done |
 | 2 | `wasm/js/`: JavaScript wrapper, hand-written declarations, `package.json`; the section [JavaScript wrapper](#javascript-wrapper) | done |
-| 3, 4 | gate step (types check, fixture replay; `BigInt` above 53 bits); document and example | not yet |
+| 3 | gate step: types check, fixture replay with the bits of the native build | done |
+| 4 | the sections Build, Use from Node, Rules and Example; `wasm/js/example.mjs` and its gate step | done |
+
+## Build
+
+1. Owner step, once per machine: `rustup target add wasm32-unknown-unknown`.
+2. `cargo build --release --target wasm32-unknown-unknown -p ricemath-aero-basic-wasm`.
+3. The module is `target/wasm32-unknown-unknown/release/ricemath_aero_basic_wasm.wasm`. Copy it
+   next to `wasm/js/aero-basic.js` or give its path to your program.
+
+## Use from Node
+
+Node 22 or later. Read the module file, give its bytes to `load` of `wasm/js/aero-basic.js`, then
+call the members of `f64` (double) or `f32` (each float argument rounded to `f32`). A failed call
+throws an `AeroBasicError` with `status`, `code`, `input` and `reason`. The section
+[JavaScript wrapper](#javascript-wrapper) lists the members, and [Example](#example) is a complete
+program. Run it with `node wasm/js/example.mjs <path of the module>`.
+
+## Rules
+
+- One instance per thread: an instance keeps its argument list, result list and detail record in its
+  own memory, and a call overwrites them. In a worker, call `load` again.
+- The module imports nothing (`WebAssembly.Module.imports` is `[]`); the wrapper imports nothing.
+- `f32` rounds each float argument to `f32` before the call; the results are `f32` values in an f64.
+- An argument list holds at most 16777216 values; above it, or with a wrong count, the call gives
+  status 100 `bad_call`.
+- A panic in the module is a `WebAssembly.RuntimeError` (a trap), not an `AeroBasicError`; after it,
+  make a new instance with `load`.
+- The package `@ricemath/aero-basic` is private and is not published.
 
 ## Module ABI
 
@@ -136,3 +164,20 @@ step fails and names it (gate tools are required). The step:
    most 20 printed), when the count differs from `END` or when a function number has no line in a
    type, and when the members `thinNaca4`, `naca4Nodes` (f32) and `hessSmith` differ from `call`. It
    prints `wasm replay: <n> fixture rows with equal bits` (2896 rows: 1448 per type).
+
+## Example
+
+[`wasm/js/example.mjs`](../wasm/js/example.mjs) makes typical calls of different modules and one
+failed call. A step of `tools/gate.sh` runs it with the module of the gate build and compares its
+output with the block below, so this block stays current.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+version 0.1.0
+naca4Thickness t=0.12 x=0.3: 0.06001726639397028
+naca5Camber cl=0.3 p=0.15 x=0.25: 0.01656872137395988 -0.02209162849861317
+joukowskiLift mu=(0.1,0.1) alpha=0.05: 0.9648586919904191 4.033604192910891 1.9459290327895362
+liftingLine AR=8 taper=0.5 n=4: 0.24954377346831438 0.0025142066717584476 0.9854909530368217
+thinNaca4 f32 m=0.02 p=0.4 alpha=0.05: -0.036254677921533585 0.5419541597366333 -0.18860803544521332 -0.05311950668692589
+failed call naca4Thickness t=0: status 257 code invalid_input input "t" reason "must be finite and greater than 0"
+```
