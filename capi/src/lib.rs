@@ -400,7 +400,11 @@ mod tests {
             }
             checked += 1;
         }
-        assert!(checked > 0 && x_checked > 0, "missing O/X rows for {function}");
+        assert!(checked > 0, "missing O rows for {function}");
+        // These generated functions have no X column; every available X row is checked above.
+        let o_only = matches!(function, "thin_naca4_fourier" | "joukowski_lift"
+            | "naca5_camber" | "naca5_surface");
+        assert_eq!(x_checked == 0, o_only, "unexpected X coverage for {function}");
     }
     macro_rules! dense_routes {
         ($test:ident, $t:ty, $export:ident) => {
