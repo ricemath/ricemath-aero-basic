@@ -17,6 +17,13 @@ fn leaked(prefix: usize, mid: &str) -> &'static str {
     Box::leak(s.into_boxed_str())
 }
 
+/// The bytes a C caller should see: the first `keep` bytes of `s`, then nul up to `size`.
+fn padded(s: &str, keep: usize, size: usize) -> Vec<u8> {
+    let mut v: Vec<u8> = s.bytes().take(keep).collect();
+    v.resize(size, 0);
+    v
+}
+
 /// A multibyte character that straddles the last free byte must be dropped whole, and the
 /// copy must keep a nul terminator at the exact buffer length.
 fn check_cut(field_prefix: usize, reason_prefix: usize, mid: &str) {
@@ -24,16 +31,9 @@ fn check_cut(field_prefix: usize, reason_prefix: usize, mid: &str) {
     let reason = leaked(reason_prefix, mid);
     let e = Error::InvalidInput { name, reason };
     let d = fault_of(&e, &[]).detail();
-    let field = bytes(&d.field);
-    let text = bytes(&d.reason);
-    // The real code stops at the last char boundary at or before the final byte - 1.
-    assert_eq!(&field[..field_prefix], name[..field_prefix].as_bytes());
-    assert!(field[field_prefix..].iter().all(|&b| b == 0), "{field:?}");
-    assert_eq!(&text[..reason_prefix], reason[..reason_prefix].as_bytes());
-    assert!(text[reason_prefix..].iter().all(|&b| b == 0), "{text:?}");
-    assert_eq!(field[31], 0);
-    assert_eq!(text[127], 0);
-    assert!(core::str::from_utf8(&field[..field_prefix]).is_ok());
+    // The real code stops at the last char boundary before the final byte of each buffer.
+    assert_eq!(bytes(&d.field), padded(name, field_prefix, 32));
+    assert_eq!(bytes(&d.reason), padded(reason, reason_prefix, 128));
     assert_eq!(d.code, error_code(&e, &[]));
     assert_eq!(d.code & 255, RM_AEROBASIC_INVALID_INPUT);
 }
@@ -58,10 +58,8 @@ fn text_keeps_a_char_that_ends_at_the_last_byte() {
     let name = leaked(29, "\u{e9}");
     let reason = leaked(125, "\u{e9}");
     let d = fault_of(&Error::InvalidInput { name, reason }, &[]).detail();
-    assert_eq!(&bytes(&d.field)[..31], &name.as_bytes()[..31]);
-    assert_eq!(d.field[31], 0);
-    assert_eq!(&bytes(&d.reason)[..127], &reason.as_bytes()[..127]);
-    assert_eq!(d.reason[127], 0);
+    assert_eq!(bytes(&d.field), padded(name, 31, 32));
+    assert_eq!(bytes(&d.reason), padded(reason, 127, 128));
 }
 
 #[test]
@@ -73,17 +71,15 @@ fn not_finite_has_its_own_code_and_text() {
     assert_eq!(d.code, RM_AEROBASIC_NOT_FINITE);
     assert_eq!(d.code & 255, 2);
     assert_eq!(d.set, 0);
-    let text = bytes(&d.reason);
     let core_text = e.to_string();
-    assert_eq!(&text[..core_text.len()], core_text.as_bytes());
-    assert_eq!(text[core_text.len()], 0);
+    assert_eq!(bytes(&d.reason), padded(&core_text, core_text.len(), 128));
     assert!(bytes(&d.field).iter().all(|&b| b == 0));
 }
 
 fn field_and_reason(d: &ricemath_aero_basic_capi::RmAerobasicErrorDetail) -> (String, String) {
     let cut = |b: Vec<u8>| {
-        let end = b.iter().position(|&c| c == 0).unwrap_or(b.len());
-        String::from_utf8_lossy(&b[..end]).into_owned()
+        let head = b.split(|&c| c == 0).next().unwrap_or_default();
+        String::from_utf8_lossy(head).into_owned()
     };
     (cut(bytes(&d.field)), cut(bytes(&d.reason)))
 }
@@ -106,7 +102,7 @@ fn solve_dense_rejects_overflowing_n_and_length_before_the_core() {
                 len,
                 n,
                 out.as_mut_ptr(),
-                &mut d,
+                &raw mut d,
             )
         };
         assert_eq!(code, d.code);
@@ -136,7 +132,7 @@ fn work_length_one_past_the_byte_limit_is_rejected() {
             work.as_mut_ptr(),
             over::<f64>(),
             out.as_mut_ptr(),
-            &mut d,
+            &raw mut d,
         )
     };
     assert_eq!(code, d.code);
