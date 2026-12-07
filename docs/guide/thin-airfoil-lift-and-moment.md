@@ -37,7 +37,7 @@ A symmetric section (`m = 0`) gives `2 * pi * alpha`. This inviscid, incompressi
 ## Assess numerical agreement
 
 [Validation report](../validation-report.json): worst route O error / (`eps * scale`), f64 / f32.
-`thin_naca4`: 4.482e1 / 1.700e2; `thin_naca4_fourier`: 3.935e1 / 4.621e-1.
+`thin_naca4`: 3.188e1 / 1.700e2; `thin_naca4_fourier`: 3.935e1 / 4.621e-1.
 Route O uses 60-digit mpmath; route X checks defining integrals with scipy. Fourier coefficients have no route X rows.
 These are fixture maxima with per-row bounds, not uniform accuracy guarantees or agreement with measured data.
 
