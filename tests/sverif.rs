@@ -217,7 +217,13 @@ fn thin_f64_fresh_bound() {
 }
 
 // The domain table below is transcribed from spec ranges, not from validation helpers.
-fn scalar_cases() -> Vec<(&'static str, &'static str, Vec<f64>, Vec<&'static str>)> {
+type ScalarCase = (&'static str, &'static str, Vec<f64>, Vec<&'static str>);
+fn scalar_cases() -> Vec<ScalarCase> {
+    let mut cases = scalar_geometry_cases();
+    cases.extend(scalar_flow_cases());
+    cases
+}
+fn scalar_geometry_cases() -> Vec<ScalarCase> {
     vec![
         ("naca4_thickness", "open", vec![0.12, 0.3], vec!["t", "x"]),
         (
@@ -258,6 +264,10 @@ fn scalar_cases() -> Vec<(&'static str, &'static str, Vec<f64>, Vec<&'static str
             vec![0.3, 0.15, 0.12, 0.3],
             vec!["design_cl", "p", "t", "x"],
         ),
+    ]
+}
+fn scalar_flow_cases() -> Vec<ScalarCase> {
+    vec![
         (
             "joukowski_point",
             "-",
@@ -717,6 +727,9 @@ fn geometry_properties<T: Float>(single: bool) {
             );
         }
     }
+}
+
+fn geometry5_properties<T: Float>(single: bool) {
     for raw in [0.05, 0.17, 0.4] {
         let p = T::from_f64(raw);
         // Independent monotone root solve in f64, not the public constants solver.
@@ -794,6 +807,8 @@ fn simpson(f: impl Fn(f64) -> f64, a: f64, b: f64, n: u32) -> f64 {
 fn independent_geometry_properties() {
     geometry_properties::<f32>(true);
     geometry_properties::<f64>(false);
+    geometry5_properties::<f32>(true);
+    geometry5_properties::<f64>(false);
 }
 
 /// Given a diagonally dominant system (infinity condition bound <= 3), when row
@@ -1066,55 +1081,59 @@ fn wing_modes_force_and_limits() {
                 1.0,
                 32.0,
             );
-            for alpha in [0.01, -0.01, 0.02] {
-                let mut gamma = [T::ZERO; 12 * 13];
-                let vlm = aero::vlm(
-                    aspect,
-                    T::from_f64(0.4),
-                    T::ZERO,
-                    T::from_f64(alpha),
-                    12,
-                    &mut gamma,
-                )
-                .unwrap();
-                let g: Vec<_> = gamma.chunks_exact(13).map(|r| r[12].to_f64()).collect();
-                for (a, b) in g.iter().zip(g.iter().rev()) {
-                    assert!((a - b).abs() <= 256.0 * T::EPSILON.to_f64());
-                }
-                let force = ar * g.iter().sum::<f64>() / 12.0;
-                close(vlm[0], force, 1.0, 64.0);
-                let drag: f64 = g
-                    .iter()
-                    .enumerate()
-                    .map(|(i, gi)| {
-                        let y = -1.0 + (2.0 * f64::from(u32::try_from(i).unwrap()) + 1.0) / 12.0;
-                        let w: f64 = g
-                            .iter()
-                            .enumerate()
-                            .map(|(j, gj)| {
-                                let left = -1.0 + 2.0 * f64::from(u32::try_from(j).unwrap()) / 12.0;
-                                gj * (1.0 / (y - left - 2.0 / 12.0) - 1.0 / (y - left))
-                                    / core::f64::consts::TAU
-                            })
-                            .sum();
-                        -gi * w * ar / 24.0
-                    })
-                    .sum();
-                close(vlm[1], drag, 1.0, 128.0);
-                let paired = aero::vlm(
-                    aspect,
-                    T::from_f64(0.4),
-                    T::ZERO,
-                    -T::from_f64(alpha),
-                    12,
-                    &mut gamma,
-                )
-                .unwrap();
-                close(paired[0], -vlm[0].to_f64(), 1.0, 64.0);
-                close(paired[1], vlm[1].to_f64(), 1.0, 64.0);
-            }
+            wing_force::<T>(aspect, ar);
         }
     }
     run::<f32>();
     run::<f64>();
+}
+
+fn wing_force<T: Float>(aspect: T, ar: f64) {
+    for alpha in [0.01, -0.01, 0.02] {
+        let mut gamma = [T::ZERO; 12 * 13];
+        let vlm = aero::vlm(
+            aspect,
+            T::from_f64(0.4),
+            T::ZERO,
+            T::from_f64(alpha),
+            12,
+            &mut gamma,
+        )
+        .unwrap();
+        let g: Vec<_> = gamma.chunks_exact(13).map(|r| r[12].to_f64()).collect();
+        for (a, b) in g.iter().zip(g.iter().rev()) {
+            assert!((a - b).abs() <= 256.0 * T::EPSILON.to_f64());
+        }
+        let force = ar * g.iter().sum::<f64>() / 12.0;
+        close(vlm[0], force, 1.0, 64.0);
+        let drag: f64 = g
+            .iter()
+            .enumerate()
+            .map(|(i, gi)| {
+                let y = -1.0 + (2.0 * f64::from(u32::try_from(i).unwrap()) + 1.0) / 12.0;
+                let w: f64 = g
+                    .iter()
+                    .enumerate()
+                    .map(|(j, gj)| {
+                        let left = -1.0 + 2.0 * f64::from(u32::try_from(j).unwrap()) / 12.0;
+                        gj * (1.0 / (y - left - 2.0 / 12.0) - 1.0 / (y - left))
+                            / core::f64::consts::TAU
+                    })
+                    .sum();
+                -gi * w * ar / 24.0
+            })
+            .sum();
+        close(vlm[1], drag, 1.0, 128.0);
+        let paired = aero::vlm(
+            aspect,
+            T::from_f64(0.4),
+            T::ZERO,
+            -T::from_f64(alpha),
+            12,
+            &mut gamma,
+        )
+        .unwrap();
+        close(paired[0], -vlm[0].to_f64(), 1.0, 64.0);
+        close(paired[1], vlm[1].to_f64(), 1.0, 64.0);
+    }
 }
