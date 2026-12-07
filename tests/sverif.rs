@@ -1248,3 +1248,46 @@ fn subnormal_thickness_and_surfaces() {
     run::<f32>(f64::from(f32::from_bits(1)));
     run::<f64>(f64::from_bits(1));
 }
+
+/// Given scaled and translated node coordinates, when solved, then pressure and
+/// lift stay invariant and origin moment follows the independently summed force.
+#[test]
+fn panel_units_and_origin_translation() {
+    fn run<T: Float>() {
+        let base = mapped_nodes::<T>(12);
+        let shifted: Vec<_> = base
+            .iter()
+            .map(|p| {
+                [
+                    T::TWO * p[0] + T::from_f64(0.3),
+                    T::TWO * p[1] - T::from_f64(0.2),
+                ]
+            })
+            .collect();
+        let mut cp = [T::ZERO; 12];
+        let mut work = [T::ZERO; 182];
+        let result = aero::hess_smith(&base, T::from_f64(0.083), &mut work, &mut cp).unwrap();
+        let real: Vec<_> = base.iter().map(|p| p.map(Float::to_f64)).collect();
+        let pressures: Vec<_> = cp.map(Float::to_f64).to_vec();
+        let [fx, fy, moment] = pressure_force(&real, &pressures);
+        let chord = real
+            .iter()
+            .map(|p| (p[0] - real[0][0]).hypot(p[1] - real[0][1]))
+            .fold(0.0, f64::max);
+        let moved = aero::hess_smith(&shifted, T::from_f64(0.083), &mut work, &mut cp).unwrap();
+        for i in 0..2 {
+            close(moved[i], result[i].to_f64(), 1.0, 4096.0);
+        }
+        for (value, expected) in cp.into_iter().zip(pressures) {
+            close(value, expected, 1.0, 4096.0);
+        }
+        close(
+            moved[2],
+            -(4.0 * moment + 0.6 * fy + 0.4 * fx) / (4.0 * chord * chord),
+            1.0,
+            4096.0,
+        );
+    }
+    run::<f32>();
+    run::<f64>();
+}
