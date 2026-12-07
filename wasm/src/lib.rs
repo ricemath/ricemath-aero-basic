@@ -15,25 +15,12 @@ pub const RM_AEROBASIC_WASM_BAD_CALL: i32 = 100;
 pub const MAX_VALUES: usize = 16_777_216;
 
 /// Function names; the index is the function number (the order of the C export lines).
+#[rustfmt::skip]
 pub const FUNCTION_NAMES: [&CStr; 18] = [
-    c"solve_dense",
-    c"naca4_thickness",
-    c"naca4_camber",
-    c"naca4_surface",
-    c"naca4_thickness_max",
-    c"joukowski_point",
-    c"joukowski_lift",
-    c"joukowski_cp",
-    c"lifting_line",
-    c"elliptic_wing",
-    c"naca5_constants",
-    c"naca5_camber",
-    c"naca5_surface",
-    c"naca4_nodes",
-    c"hess_smith",
-    c"thin_naca4",
-    c"thin_naca4_fourier",
-    c"vlm",
+    c"solve_dense", c"naca4_thickness", c"naca4_camber", c"naca4_surface", c"naca4_thickness_max",
+    c"joukowski_point", c"joukowski_lift", c"joukowski_cp", c"lifting_line", c"elliptic_wing",
+    c"naca5_constants", c"naca5_camber", c"naca5_surface", c"naca4_nodes", c"hess_smith",
+    c"thin_naca4", c"thin_naca4_fourier", c"vlm",
 ];
 
 /// C parameter names per function number; a core error gets the C code of its parameter.
@@ -237,11 +224,17 @@ fn body<T: Float>(f: usize, args: &[f64], out: &mut Vec<f64>) -> Result<(), Inne
 /// `solve_dense`: the list is the matrix of `n` rows of `n + 1` values; the result the solution.
 fn solve<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Inner> {
     let len = args.len();
-    let n = (1..=len).take_while(|n| n * n <= len).find(|n| n * (n + 1) == len);
+    let n = (1..=len)
+        .take_while(|n| n * n <= len)
+        .find(|n| n * (n + 1) == len);
     let n = n.unwrap_or(0);
     let mut a: Vec<T> = args.iter().map(|v| g(*v)).collect();
     aero::solve_dense(&mut a, n)?;
-    out.extend(a.chunks_exact(n + 1).filter_map(|r| r.last()).map(|v| v.to_f64()));
+    out.extend(
+        a.chunks_exact(n + 1)
+            .filter_map(|r| r.last())
+            .map(|v| v.to_f64()),
+    );
     Ok(())
 }
 /// `hess_smith`: `alpha`, then the nodes as x, y pairs; the result the 3 values, then `cp`.
@@ -258,7 +251,10 @@ fn panel<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Inner> {
     let nodes: Vec<[T; 2]> = rest.chunks_exact(2).filter_map(pair).collect();
     let n = nodes.len().saturating_sub(1);
     let mut cp = vec![T::ZERO; n];
-    put(out, aero::hess_smith(&nodes, g(*alpha), &mut work_of(n + 1)?, &mut cp)?);
+    put(
+        out,
+        aero::hess_smith(&nodes, g(*alpha), &mut work_of(n + 1)?, &mut cp)?,
+    );
     out.extend(cp.iter().map(|v| v.to_f64()));
     Ok(())
 }
@@ -373,115 +369,70 @@ pub extern "C" fn rm_aerobasic_wasm_version() -> u32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use TrailingEdge::{Closed, Open};
     fn v<T: Float>(r: impl IntoIterator<Item = T>) -> Vec<f64> {
         r.into_iter().map(Float::to_f64).collect()
     }
-    /// One valid call per function and the core called directly in `T`.
-    fn cases<T: Float>() -> Vec<(u32, Vec<f64>, Vec<f64>)> {
-        let h = 0.5;
+    type Case = (u32, Vec<f64>, Vec<f64>);
+    /// The functions with a slice: one valid call each and the core called directly in `T`.
+    fn slice_cases<T: Float>() -> Vec<Case> {
         let a = vec![2.0, 1.0, 3.0, 1.0, 3.0, 5.0];
         let mut s: Vec<T> = a.iter().map(|x| g(*x)).collect();
         aero::solve_dense(&mut s, 2).unwrap();
         let mut nodes = vec![[T::ZERO; 2]; 9];
-        aero::naca4_nodes(g(0.02), g(0.4), g(0.12), TrailingEdge::Closed, &mut nodes).unwrap();
+        aero::naca4_nodes(g(0.02), g(0.4), g(0.12), Closed, &mut nodes).unwrap();
         let mut hs = vec![0.05];
         hs.extend(v(nodes.iter().flatten().copied()));
         let (mut work, mut cp) = (vec![T::ZERO; 90], vec![T::ZERO; 8]);
-        let flat: Vec<[T; 2]> = nodes.clone();
-        let mut panel = v(aero::hess_smith(&flat, g(0.05), &mut work, &mut cp).unwrap());
+        let mut panel = v(aero::hess_smith(&nodes, g(0.05), &mut work, &mut cp).unwrap());
         panel.extend(v(cp));
-        let mut w = vec![T::ZERO; 42];
-        let ll = v(aero::lifting_line(g(6.0), g(h), g(0.1), g(0.02), g(6.2), 6, &mut w).unwrap());
-        let vl = v(aero::vlm(g(6.0), g(h), g(0.2), g(0.1), 6, &mut w).unwrap());
-        let (m, p, t, x) = (g::<T>(0.02), g::<T>(0.4), g::<T>(0.12), g::<T>(0.3));
-        let (cl, p5) = (g::<T>(0.3), g::<T>(0.15));
-        let (mx, my) = (g::<T>(0.1), g::<T>(0.05));
+        let w = &mut [T::ZERO; 42];
+        let ll = aero::lifting_line(g(6.0), g(0.5), g(0.1), g(0.02), g(6.2), 6, w).unwrap();
+        let vl = aero::vlm(g(6.0), g(0.5), g(0.2), g(0.1), 6, w).unwrap();
         vec![
             (0, a, s.chunks_exact(3).map(|r| r[2].to_f64()).collect()),
-            (
-                1,
-                vec![0.12, 0.3, 1.0],
-                v([aero::naca4_thickness(t, x, TrailingEdge::Closed).unwrap()]),
-            ),
-            (
-                2,
-                vec![0.02, 0.4, 0.3],
-                v(aero::naca4_camber(m, p, x).unwrap()),
-            ),
-            (
-                3,
-                vec![0.02, 0.4, 0.12, 0.3, 0.0],
-                v(aero::naca4_surface(m, p, t, x, TrailingEdge::Open).unwrap()),
-            ),
-            (
-                4,
-                vec![0.12, 0.0],
-                v(aero::naca4_thickness_max(t, TrailingEdge::Open).unwrap()),
-            ),
-            (
-                5,
-                vec![0.1, 0.05, 0.3],
-                v(aero::joukowski_point(mx, my, x).unwrap()),
-            ),
-            (
-                6,
-                vec![0.1, 0.05, 0.1],
-                v(aero::joukowski_lift(mx, my, g(0.1)).unwrap()),
-            ),
-            (
-                7,
-                vec![0.1, 0.05, 0.1, 0.3],
-                v([aero::joukowski_cp(mx, my, g(0.1), x).unwrap()]),
-            ),
-            (8, vec![6.0, h, 0.1, 0.02, 6.2, 6.0], ll),
-            (
-                9,
-                vec![6.0, 6.2, 0.1],
-                v(aero::elliptic_wing::<T>(g(6.0), g(6.2), g(0.1)).unwrap()),
-            ),
-            (
-                10,
-                vec![0.3, 0.15],
-                v(aero::naca5_constants(cl, p5).unwrap()),
-            ),
-            (
-                11,
-                vec![0.3, 0.15, 0.3],
-                v(aero::naca5_camber(cl, p5, x).unwrap()),
-            ),
-            (
-                12,
-                vec![0.3, 0.15, 0.12, 0.3, 1.0],
-                v(aero::naca5_surface(cl, p5, t, x, TrailingEdge::Closed).unwrap()),
-            ),
+            (8, vec![6.0, 0.5, 0.1, 0.02, 6.2, 6.0], v(ll)),
             (
                 13,
                 vec![0.02, 0.4, 0.12, 1.0, 8.0],
                 v(nodes.iter().flatten().copied()),
             ),
             (14, hs, panel),
-            (
-                15,
-                vec![0.02, 0.4, 0.1],
-                v(aero::thin_naca4(m, p, g(0.1)).unwrap()),
-            ),
-            (
-                16,
-                vec![0.02, 0.4, 2.0],
-                v([aero::thin_naca4_fourier(m, p, 2).unwrap()]),
-            ),
-            (17, vec![6.0, h, 0.2, 0.1, 6.0], vl),
+            (17, vec![6.0, 0.5, 0.2, 0.1, 6.0], v(vl)),
+        ]
+    }
+    /// The functions with scalar arguments: one valid call each and the core in `T`.
+    #[rustfmt::skip]
+    fn scalar_cases<T: Float>() -> Vec<Case> {
+        let (m, p, t, x, a) = (g::<T>(0.02), g::<T>(0.4), g::<T>(0.12), g::<T>(0.3), g::<T>(0.1));
+        let (cl, p5, mx, my) = (g::<T>(0.3), g::<T>(0.15), g::<T>(0.1), g::<T>(0.05));
+        vec![
+            (1, vec![0.12, 0.3, 1.0], v([aero::naca4_thickness(t, x, Closed).unwrap()])),
+            (2, vec![0.02, 0.4, 0.3], v(aero::naca4_camber(m, p, x).unwrap())),
+            (3, vec![0.02, 0.4, 0.12, 0.3, 0.0], v(aero::naca4_surface(m, p, t, x, Open).unwrap())),
+            (4, vec![0.12, 0.0], v(aero::naca4_thickness_max(t, Open).unwrap())),
+            (5, vec![0.1, 0.05, 0.3], v(aero::joukowski_point(mx, my, x).unwrap())),
+            (6, vec![0.1, 0.05, 0.1], v(aero::joukowski_lift(mx, my, a).unwrap())),
+            (7, vec![0.1, 0.05, 0.1, 0.3], v([aero::joukowski_cp(mx, my, a, x).unwrap()])),
+            (9, vec![6.0, 6.2, 0.1], v(aero::elliptic_wing::<T>(g(6.0), g(6.2), a).unwrap())),
+            (10, vec![0.3, 0.15], v(aero::naca5_constants(cl, p5).unwrap())),
+            (11, vec![0.3, 0.15, 0.3], v(aero::naca5_camber(cl, p5, x).unwrap())),
+            (12, vec![0.3, 0.15, 0.12, 0.3, 1.0], v(aero::naca5_surface(cl, p5, t, x, Closed).unwrap())),
+            (15, vec![0.02, 0.4, 0.1], v(aero::thin_naca4(m, p, a).unwrap())),
+            (16, vec![0.02, 0.4, 2.0], v([aero::thin_naca4_fourier(m, p, 2).unwrap()])),
         ]
     }
     fn core_bits<T: Float>() {
-        let all = cases::<T>();
-        assert_eq!(all.len(), FUNCTION_NAMES.len());
+        let mut all = slice_cases::<T>();
+        all.extend(scalar_cases::<T>());
+        all.sort_by_key(|c| c.0);
+        assert!(all.iter().map(|c| c.0).eq(0..18));
+        let bits = |l: &[f64]| l.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
         for (f, args, want) in all {
             let mut out = Vec::new();
             call::<T>(f, &args, &mut out).unwrap();
-            let bits = |l: &[f64]| l.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
+            assert_ne!(want, []);
             assert_eq!(bits(&out), bits(&want), "function {f}");
-            assert!(!out.is_empty(), "function {f}");
         }
     }
     #[test]
@@ -500,84 +451,42 @@ mod tests {
         STATE.with_borrow(|s| (status, s.out.clone(), *s.detail))
     }
     #[test]
+    #[rustfmt::skip]
     fn one_core_error_per_module_gives_its_c_code_and_field() {
         let nan = f64::NAN;
-        let te = || TrailingEdge::Open;
-        let mut w = vec![0.0; 2];
+        let w = &mut [0.0; 2];
         let cases: Vec<(u32, Vec<f64>, Error)> = vec![
-            (
-                0,
-                vec![0.0, 1.0],
-                aero::solve_dense(&mut [0.0, 1.0], 1).unwrap_err(),
-            ),
-            (
-                1,
-                vec![-0.1, 0.3, 0.0],
-                aero::naca4_thickness(-0.1, 0.3, te()).unwrap_err(),
-            ),
-            (
-                5,
-                vec![nan, 0.0, 0.3],
-                aero::joukowski_point(nan, 0.0, 0.3).unwrap_err(),
-            ),
-            (
-                8,
-                vec![-6.0, 0.5, 0.1, 0.0, 6.2, 1.0],
-                aero::lifting_line(-6.0, 0.5, 0.1, 0.0, 6.2, 1, &mut w).unwrap_err(),
-            ),
-            (
-                10,
-                vec![0.3, -0.15],
-                aero::naca5_constants(0.3, -0.15).unwrap_err(),
-            ),
-            (
-                13,
-                vec![0.02, 0.4, 0.12, 0.0, 0.0],
-                aero::naca4_nodes(0.02, 0.4, 0.12, te(), &mut [[0.0; 2]]).unwrap_err(),
-            ),
-            (
-                14,
-                vec![0.1, 1.0, 0.0],
-                aero::hess_smith(&[[1.0, 0.0]], 0.1, &mut w, &mut []).unwrap_err(),
-            ),
-            (
-                15,
-                vec![0.02, nan, 0.1],
-                aero::thin_naca4(0.02, nan, 0.1).unwrap_err(),
-            ),
-            (
-                17,
-                vec![-6.0, 0.5, 0.2, 0.1, 1.0],
-                aero::vlm(-6.0, 0.5, 0.2, 0.1, 1, &mut w).unwrap_err(),
-            ),
+            (0, vec![0.0, 1.0], aero::solve_dense(&mut [0.0, 1.0], 1).unwrap_err()),
+            (1, vec![-0.1, 0.3, 0.0], aero::naca4_thickness(-0.1, 0.3, Open).unwrap_err()),
+            (5, vec![nan, 0.0, 0.3], aero::joukowski_point(nan, 0.0, 0.3).unwrap_err()),
+            (8, vec![-6.0, 0.5, 0.1, 0.0, 6.2, 1.0], aero::lifting_line(-6.0, 0.5, 0.1, 0.0, 6.2, 1, w).unwrap_err()),
+            (10, vec![0.3, -0.15], aero::naca5_constants(0.3, -0.15).unwrap_err()),
+            (13, vec![0.02, 0.4, 0.12, 0.0, 0.0], aero::naca4_nodes(0.02, 0.4, 0.12, Open, &mut [[0.0; 2]]).unwrap_err()),
+            (14, vec![0.1, 1.0, 0.0], aero::hess_smith(&[[1.0, 0.0]], 0.1, w, &mut []).unwrap_err()),
+            (15, vec![0.02, nan, 0.1], aero::thin_naca4(0.02, nan, 0.1).unwrap_err()),
+            (17, vec![-6.0, 0.5, 0.2, 0.1, 1.0], aero::vlm(-6.0, 0.5, 0.2, 0.1, 1, w).unwrap_err()),
         ];
         for (f, args, e) in cases {
-            let p: Vec<&[&str]> = PARAMS[f as usize]
-                .iter()
-                .map(core::slice::from_ref)
-                .collect();
+            let p: Vec<&[&str]> = PARAMS[f as usize].iter().map(core::slice::from_ref).collect();
             let want = capi::fault_of(&e, &p).detail();
             let (status, out, detail) = stored(f, &args, false);
-            assert_eq!(
-                (status, detail.code),
-                (want.code, want.code),
-                "function {f}"
-            );
+            assert_eq!((status, detail), (want.code, want), "function {f}");
             assert!(status != 0 && status != RM_AEROBASIC_WASM_BAD_CALL && out.is_empty());
-            assert_eq!(detail.field, want.field, "function {f}");
-            assert_eq!(detail.reason, want.reason, "function {f}");
         }
     }
     #[test]
     fn a_wrong_count_or_unknown_number_gives_100_and_an_empty_result() {
         assert_eq!(stored(15, &[0.02, 0.4, 0.1], false).0, 0);
-        for (f, args) in [
-            (15, vec![0.02, 0.4]),
+        let calls = [
+            (15, vec![0.0; 2]),
             (1, vec![0.1; 4]),
             (14, vec![0.1, 1.0]),
             (18, vec![]),
-            (17, vec![6.0, 0.5, 0.2, 0.1, 0.5]),
-        ] {
+        ];
+        for (f, args) in calls
+            .into_iter()
+            .chain([(17, vec![6.0, 0.5, 0.2, 0.1, 0.5])])
+        {
             for f32 in [false, true] {
                 let (status, out, detail) = stored(f, &args, f32);
                 assert_eq!(
@@ -593,7 +502,7 @@ mod tests {
             call::<f64>(0, &big, &mut out),
             Err(Fault::BadCall(_))
         ));
-        assert!(out.is_empty());
+        assert_eq!(out, []);
         assert_eq!(
             rm_aerobasic_wasm_args(u32::try_from(MAX_VALUES + 1).unwrap()),
             0
@@ -603,15 +512,11 @@ mod tests {
     #[test]
     fn function_names_count_the_c_export_lines() {
         let lines = include_str!("../../capi/src/lib.rs").lines();
-        let exports = lines.filter(|l| l.starts_with("export!(")).count();
-        // All 18 core functions of this row have a C export line; none is added after them.
-        assert_eq!(FUNCTION_NAMES.len(), exports);
+        let exports: Vec<&str> = lines.filter(|l| l.starts_with("export!(")).collect();
+        // Every core function of this row has a C export line, so no core function follows them.
+        assert_eq!(FUNCTION_NAMES.len(), exports.len());
         assert_eq!(rm_aerobasic_wasm_function_count(), 18);
-        for (name, line) in FUNCTION_NAMES.iter().zip(
-            include_str!("../../capi/src/lib.rs")
-                .lines()
-                .filter(|l| l.starts_with("export!(")),
-        ) {
+        for (name, line) in FUNCTION_NAMES.iter().zip(exports) {
             let c = format!(" rm_aerobasic_{},", name.to_str().unwrap());
             assert!(line.contains(&c), "{line}");
         }
