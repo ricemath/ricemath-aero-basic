@@ -1,5 +1,5 @@
 {"function":"naca4_thickness","type":"f64","rows":114,"error_rows":12,"x_rows":102,"worst":3.060e0}
-{"function":"naca4_thickness","type":"f32","rows":114,"error_rows":12,"x_rows":102,"worst":1.250e0}
+{"function":"naca4_thickness","type":"f32","rows":114,"error_rows":12,"x_rows":102,"worst":1.185e-1}
 {"function":"naca4_camber","type":"f64","rows":245,"error_rows":7,"x_rows":238,"worst":9.375e-1}
 {"function":"naca4_camber","type":"f32","rows":245,"error_rows":7,"x_rows":238,"worst":1.229e0}
 {"function":"naca4_surface","type":"f64","rows":296,"error_rows":8,"x_rows":288,"worst":5.000e-1}
