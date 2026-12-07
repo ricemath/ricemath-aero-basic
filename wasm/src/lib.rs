@@ -16,10 +16,24 @@ pub const MAX_VALUES: usize = 16_777_216;
 
 /// Function names; the index is the function number (the order of the C export lines).
 pub const FUNCTION_NAMES: [&CStr; 18] = [
-    c"solve_dense", c"naca4_thickness", c"naca4_camber", c"naca4_surface",
-    c"naca4_thickness_max", c"joukowski_point", c"joukowski_lift", c"joukowski_cp",
-    c"lifting_line", c"elliptic_wing", c"naca5_constants", c"naca5_camber", c"naca5_surface",
-    c"naca4_nodes", c"hess_smith", c"thin_naca4", c"thin_naca4_fourier", c"vlm",
+    c"solve_dense",
+    c"naca4_thickness",
+    c"naca4_camber",
+    c"naca4_surface",
+    c"naca4_thickness_max",
+    c"joukowski_point",
+    c"joukowski_lift",
+    c"joukowski_cp",
+    c"lifting_line",
+    c"elliptic_wing",
+    c"naca5_constants",
+    c"naca5_camber",
+    c"naca5_surface",
+    c"naca4_nodes",
+    c"hess_smith",
+    c"thin_naca4",
+    c"thin_naca4_fourier",
+    c"vlm",
 ];
 
 /// C parameter names per function number; a core error gets the C code of its parameter.
@@ -32,16 +46,44 @@ const PARAMS: [&[&str]; 18] = [
     &["mux", "muy", "theta", "out"],
     &["mux", "muy", "alpha", "out"],
     &["mux", "muy", "alpha", "theta", "out"],
-    &["aspect_ratio", "taper", "alpha_root", "washout", "a0", "n", "work", "work_len", "out"],
+    &[
+        "aspect_ratio",
+        "taper",
+        "alpha_root",
+        "washout",
+        "a0",
+        "n",
+        "work",
+        "work_len",
+        "out",
+    ],
     &["aspect_ratio", "a0", "alpha", "out"],
     &["design_cl", "p", "out"],
     &["design_cl", "p", "x", "out"],
     &["design_cl", "p", "t", "x", "te", "out"],
     &["m", "p", "t", "te", "out", "out_len"],
-    &["nodes", "nodes_len", "alpha", "work", "work_len", "cp", "cp_len", "out"],
+    &[
+        "nodes",
+        "nodes_len",
+        "alpha",
+        "work",
+        "work_len",
+        "cp",
+        "cp_len",
+        "out",
+    ],
     &["m", "p", "alpha", "out"],
     &["m", "p", "n", "out"],
-    &["aspect_ratio", "taper", "sweep", "alpha", "n", "work", "work_len", "out"],
+    &[
+        "aspect_ratio",
+        "taper",
+        "sweep",
+        "alpha",
+        "n",
+        "work",
+        "work_len",
+        "out",
+    ],
 ];
 
 /// Failure of [`call`].
@@ -81,9 +123,9 @@ fn whole(v: f64) -> Option<usize> {
     usize::try_from(mant >> shift).ok()
 }
 fn count(v: f64) -> Result<usize, Inner> {
-    whole(v)
-        .filter(|n| *n <= MAX_VALUES)
-        .ok_or(Inner::Bad("a count must be a whole number from 0 to 16777216"))
+    whole(v).filter(|n| *n <= MAX_VALUES).ok_or(Inner::Bad(
+        "a count must be a whole number from 0 to 16777216",
+    ))
 }
 fn sized(len: Option<usize>) -> Result<usize, Inner> {
     len.filter(|n| *n <= MAX_VALUES)
@@ -145,10 +187,17 @@ fn body<T: Float>(f: usize, args: &[f64], out: &mut Vec<f64>) -> Result<(), Inne
     match f {
         0 => {
             let len = args.len();
-            let n = (1..=len).take_while(|n| n * n <= len).find(|n| n * (n + 1) == len).unwrap_or(0);
+            let n = (1..=len)
+                .take_while(|n| n * n <= len)
+                .find(|n| n * (n + 1) == len)
+                .unwrap_or(0);
             let mut a: Vec<T> = args.iter().map(|v| g(*v)).collect();
             aero::solve_dense(&mut a, n)?;
-            out.extend(a.chunks_exact(n + 1).filter_map(|r| r.last()).map(|v| v.to_f64()));
+            out.extend(
+                a.chunks_exact(n + 1)
+                    .filter_map(|r| r.last())
+                    .map(|v| v.to_f64()),
+            );
         }
         1 => {
             let [t, x, te] = fixed(args)?;
@@ -160,7 +209,10 @@ fn body<T: Float>(f: usize, args: &[f64], out: &mut Vec<f64>) -> Result<(), Inne
         }
         3 => {
             let [m, p, t, x, te] = fixed(args)?;
-            put(out, aero::naca4_surface::<T>(g(m), g(p), g(t), g(x), edge(te)?)?);
+            put(
+                out,
+                aero::naca4_surface::<T>(g(m), g(p), g(t), g(x), edge(te)?)?,
+            );
         }
         4 => {
             let [t, te] = fixed(args)?;
@@ -176,13 +228,19 @@ fn body<T: Float>(f: usize, args: &[f64], out: &mut Vec<f64>) -> Result<(), Inne
         }
         7 => {
             let [mux, muy, alpha, theta] = fixed(args)?;
-            put(out, [aero::joukowski_cp::<T>(g(mux), g(muy), g(alpha), g(theta))?]);
+            put(
+                out,
+                [aero::joukowski_cp::<T>(g(mux), g(muy), g(alpha), g(theta))?],
+            );
         }
         8 => {
             let [ar, taper, root, washout, a0, n] = fixed(args)?;
             let n = count(n)?;
             let mut work = work_of::<T>(n)?;
-            put(out, aero::lifting_line(g(ar), g(taper), g(root), g(washout), g(a0), n, &mut work)?);
+            put(
+                out,
+                aero::lifting_line(g(ar), g(taper), g(root), g(washout), g(a0), n, &mut work)?,
+            );
         }
         9 => {
             let [ar, a0, alpha] = fixed(args)?;
@@ -198,7 +256,10 @@ fn body<T: Float>(f: usize, args: &[f64], out: &mut Vec<f64>) -> Result<(), Inne
         }
         12 => {
             let [cl, p, t, x, te] = fixed(args)?;
-            put(out, aero::naca5_surface::<T>(g(cl), g(p), g(t), g(x), edge(te)?)?);
+            put(
+                out,
+                aero::naca5_surface::<T>(g(cl), g(p), g(t), g(x), edge(te)?)?,
+            );
         }
         13 => {
             let [m, p, t, te, n] = fixed(args)?;
@@ -209,18 +270,26 @@ fn body<T: Float>(f: usize, args: &[f64], out: &mut Vec<f64>) -> Result<(), Inne
             out.extend(o.iter().flatten().map(|v| v.to_f64()));
         }
         14 => {
-            let (alpha, rest) = args.split_first().ok_or(Inner::Bad("wrong argument count"))?;
+            let (alpha, rest) = args
+                .split_first()
+                .ok_or(Inner::Bad("wrong argument count"))?;
             if rest.len() % 2 != 0 {
                 return Err(Inner::Bad("wrong argument count"));
             }
-            let nodes: Vec<[T; 2]> = rest.chunks_exact(2).filter_map(|c| match c {
-                [x, y] => Some([g(*x), g(*y)]),
-                _ => None,
-            }).collect();
+            let nodes: Vec<[T; 2]> = rest
+                .chunks_exact(2)
+                .filter_map(|c| match c {
+                    [x, y] => Some([g(*x), g(*y)]),
+                    _ => None,
+                })
+                .collect();
             let n = nodes.len().saturating_sub(1);
             let mut work = work_of::<T>(n + 1)?;
             let mut cp = vec![T::ZERO; n];
-            put(out, aero::hess_smith(&nodes, g(*alpha), &mut work, &mut cp)?);
+            put(
+                out,
+                aero::hess_smith(&nodes, g(*alpha), &mut work, &mut cp)?,
+            );
             out.extend(cp.iter().map(|v| v.to_f64()));
         }
         15 => {
@@ -236,7 +305,10 @@ fn body<T: Float>(f: usize, args: &[f64], out: &mut Vec<f64>) -> Result<(), Inne
             let [ar, taper, sweep, alpha, n] = fixed(args)?;
             let n = count(n)?;
             let mut work = work_of::<T>(n)?;
-            put(out, aero::vlm(g(ar), g(taper), g(sweep), g(alpha), n, &mut work)?);
+            put(
+                out,
+                aero::vlm(g(ar), g(taper), g(sweep), g(alpha), n, &mut work)?,
+            );
         }
         _ => return Err(Inner::Bad("unknown function number")),
     }
@@ -267,7 +339,10 @@ fn run<T: Float>(function: u32) -> i32 {
             Ok(()) => RmAerobasicErrorDetail::default(),
             Err(Fault::Core(f)) => f.detail(),
             Err(Fault::BadCall(reason)) => {
-                let mut d = RmAerobasicErrorDetail { code: RM_AEROBASIC_WASM_BAD_CALL, ..Default::default() };
+                let mut d = RmAerobasicErrorDetail {
+                    code: RM_AEROBASIC_WASM_BAD_CALL,
+                    ..Default::default()
+                };
                 let room = d.reason.len() - 1;
                 for (dest, byte) in d.reason.iter_mut().zip(reason.bytes().take(room)) {
                     *dest = c_char::from_ne_bytes([byte]);
@@ -375,22 +450,78 @@ mod tests {
         let (mx, my) = (g::<T>(0.1), g::<T>(0.05));
         vec![
             (0, a, s.chunks_exact(3).map(|r| r[2].to_f64()).collect()),
-            (1, vec![0.12, 0.3, 1.0], v([aero::naca4_thickness(t, x, TrailingEdge::Closed).unwrap()])),
-            (2, vec![0.02, 0.4, 0.3], v(aero::naca4_camber(m, p, x).unwrap())),
-            (3, vec![0.02, 0.4, 0.12, 0.3, 0.0], v(aero::naca4_surface(m, p, t, x, TrailingEdge::Open).unwrap())),
-            (4, vec![0.12, 0.0], v(aero::naca4_thickness_max(t, TrailingEdge::Open).unwrap())),
-            (5, vec![0.1, 0.05, 0.3], v(aero::joukowski_point(mx, my, x).unwrap())),
-            (6, vec![0.1, 0.05, 0.1], v(aero::joukowski_lift(mx, my, g(0.1)).unwrap())),
-            (7, vec![0.1, 0.05, 0.1, 0.3], v([aero::joukowski_cp(mx, my, g(0.1), x).unwrap()])),
+            (
+                1,
+                vec![0.12, 0.3, 1.0],
+                v([aero::naca4_thickness(t, x, TrailingEdge::Closed).unwrap()]),
+            ),
+            (
+                2,
+                vec![0.02, 0.4, 0.3],
+                v(aero::naca4_camber(m, p, x).unwrap()),
+            ),
+            (
+                3,
+                vec![0.02, 0.4, 0.12, 0.3, 0.0],
+                v(aero::naca4_surface(m, p, t, x, TrailingEdge::Open).unwrap()),
+            ),
+            (
+                4,
+                vec![0.12, 0.0],
+                v(aero::naca4_thickness_max(t, TrailingEdge::Open).unwrap()),
+            ),
+            (
+                5,
+                vec![0.1, 0.05, 0.3],
+                v(aero::joukowski_point(mx, my, x).unwrap()),
+            ),
+            (
+                6,
+                vec![0.1, 0.05, 0.1],
+                v(aero::joukowski_lift(mx, my, g(0.1)).unwrap()),
+            ),
+            (
+                7,
+                vec![0.1, 0.05, 0.1, 0.3],
+                v([aero::joukowski_cp(mx, my, g(0.1), x).unwrap()]),
+            ),
             (8, vec![6.0, h, 0.1, 0.02, 6.2, 6.0], ll),
-            (9, vec![6.0, 6.2, 0.1], v(aero::elliptic_wing::<T>(g(6.0), g(6.2), g(0.1)).unwrap())),
-            (10, vec![0.3, 0.15], v(aero::naca5_constants(cl, p5).unwrap())),
-            (11, vec![0.3, 0.15, 0.3], v(aero::naca5_camber(cl, p5, x).unwrap())),
-            (12, vec![0.3, 0.15, 0.12, 0.3, 1.0], v(aero::naca5_surface(cl, p5, t, x, TrailingEdge::Closed).unwrap())),
-            (13, vec![0.02, 0.4, 0.12, 1.0, 8.0], v(nodes.iter().flatten().copied())),
+            (
+                9,
+                vec![6.0, 6.2, 0.1],
+                v(aero::elliptic_wing::<T>(g(6.0), g(6.2), g(0.1)).unwrap()),
+            ),
+            (
+                10,
+                vec![0.3, 0.15],
+                v(aero::naca5_constants(cl, p5).unwrap()),
+            ),
+            (
+                11,
+                vec![0.3, 0.15, 0.3],
+                v(aero::naca5_camber(cl, p5, x).unwrap()),
+            ),
+            (
+                12,
+                vec![0.3, 0.15, 0.12, 0.3, 1.0],
+                v(aero::naca5_surface(cl, p5, t, x, TrailingEdge::Closed).unwrap()),
+            ),
+            (
+                13,
+                vec![0.02, 0.4, 0.12, 1.0, 8.0],
+                v(nodes.iter().flatten().copied()),
+            ),
             (14, hs, panel),
-            (15, vec![0.02, 0.4, 0.1], v(aero::thin_naca4(m, p, g(0.1)).unwrap())),
-            (16, vec![0.02, 0.4, 2.0], v([aero::thin_naca4_fourier(m, p, 2).unwrap()])),
+            (
+                15,
+                vec![0.02, 0.4, 0.1],
+                v(aero::thin_naca4(m, p, g(0.1)).unwrap()),
+            ),
+            (
+                16,
+                vec![0.02, 0.4, 2.0],
+                v([aero::thin_naca4_fourier(m, p, 2).unwrap()]),
+            ),
             (17, vec![6.0, h, 0.2, 0.1, 6.0], vl),
         ]
     }
@@ -413,7 +544,11 @@ mod tests {
     fn stored(function: u32, args: &[f64], f32: bool) -> (i32, Vec<f64>, RmAerobasicErrorDetail) {
         set_args(args.len());
         STATE.with_borrow_mut(|s| s.args.copy_from_slice(args));
-        let status = if f32 { run::<f32>(function) } else { run::<f64>(function) };
+        let status = if f32 {
+            run::<f32>(function)
+        } else {
+            run::<f64>(function)
+        };
         STATE.with_borrow(|s| (status, s.out.clone(), *s.detail))
     }
     #[test]
@@ -422,21 +557,64 @@ mod tests {
         let te = || TrailingEdge::Open;
         let mut w = vec![0.0; 2];
         let cases: Vec<(u32, Vec<f64>, Error)> = vec![
-            (0, vec![0.0, 1.0], aero::solve_dense(&mut [0.0, 1.0], 1).unwrap_err()),
-            (1, vec![-0.1, 0.3, 0.0], aero::naca4_thickness(-0.1, 0.3, te()).unwrap_err()),
-            (5, vec![nan, 0.0, 0.3], aero::joukowski_point(nan, 0.0, 0.3).unwrap_err()),
-            (8, vec![-6.0, 0.5, 0.1, 0.0, 6.2, 1.0], aero::lifting_line(-6.0, 0.5, 0.1, 0.0, 6.2, 1, &mut w).unwrap_err()),
-            (10, vec![0.3, -0.15], aero::naca5_constants(0.3, -0.15).unwrap_err()),
-            (13, vec![0.02, 0.4, 0.12, 0.0, 0.0], aero::naca4_nodes(0.02, 0.4, 0.12, te(), &mut [[0.0; 2]]).unwrap_err()),
-            (14, vec![0.1, 1.0, 0.0], aero::hess_smith(&[[1.0, 0.0]], 0.1, &mut w, &mut []).unwrap_err()),
-            (15, vec![0.02, nan, 0.1], aero::thin_naca4(0.02, nan, 0.1).unwrap_err()),
-            (17, vec![-6.0, 0.5, 0.2, 0.1, 1.0], aero::vlm(-6.0, 0.5, 0.2, 0.1, 1, &mut w).unwrap_err()),
+            (
+                0,
+                vec![0.0, 1.0],
+                aero::solve_dense(&mut [0.0, 1.0], 1).unwrap_err(),
+            ),
+            (
+                1,
+                vec![-0.1, 0.3, 0.0],
+                aero::naca4_thickness(-0.1, 0.3, te()).unwrap_err(),
+            ),
+            (
+                5,
+                vec![nan, 0.0, 0.3],
+                aero::joukowski_point(nan, 0.0, 0.3).unwrap_err(),
+            ),
+            (
+                8,
+                vec![-6.0, 0.5, 0.1, 0.0, 6.2, 1.0],
+                aero::lifting_line(-6.0, 0.5, 0.1, 0.0, 6.2, 1, &mut w).unwrap_err(),
+            ),
+            (
+                10,
+                vec![0.3, -0.15],
+                aero::naca5_constants(0.3, -0.15).unwrap_err(),
+            ),
+            (
+                13,
+                vec![0.02, 0.4, 0.12, 0.0, 0.0],
+                aero::naca4_nodes(0.02, 0.4, 0.12, te(), &mut [[0.0; 2]]).unwrap_err(),
+            ),
+            (
+                14,
+                vec![0.1, 1.0, 0.0],
+                aero::hess_smith(&[[1.0, 0.0]], 0.1, &mut w, &mut []).unwrap_err(),
+            ),
+            (
+                15,
+                vec![0.02, nan, 0.1],
+                aero::thin_naca4(0.02, nan, 0.1).unwrap_err(),
+            ),
+            (
+                17,
+                vec![-6.0, 0.5, 0.2, 0.1, 1.0],
+                aero::vlm(-6.0, 0.5, 0.2, 0.1, 1, &mut w).unwrap_err(),
+            ),
         ];
         for (f, args, e) in cases {
-            let p: Vec<&[&str]> = PARAMS[f as usize].iter().map(core::slice::from_ref).collect();
+            let p: Vec<&[&str]> = PARAMS[f as usize]
+                .iter()
+                .map(core::slice::from_ref)
+                .collect();
             let want = capi::fault_of(&e, &p).detail();
             let (status, out, detail) = stored(f, &args, false);
-            assert_eq!((status, detail.code), (want.code, want.code), "function {f}");
+            assert_eq!(
+                (status, detail.code),
+                (want.code, want.code),
+                "function {f}"
+            );
             assert!(status != 0 && status != RM_AEROBASIC_WASM_BAD_CALL && out.is_empty());
             assert_eq!(detail.field, want.field, "function {f}");
             assert_eq!(detail.reason, want.reason, "function {f}");
@@ -445,17 +623,33 @@ mod tests {
     #[test]
     fn a_wrong_count_or_unknown_number_gives_100_and_an_empty_result() {
         assert_eq!(stored(15, &[0.02, 0.4, 0.1], false).0, 0);
-        for (f, args) in [(15, vec![0.02, 0.4]), (1, vec![0.1; 4]), (14, vec![0.1, 1.0]), (18, vec![]), (17, vec![6.0, 0.5, 0.2, 0.1, 0.5])] {
+        for (f, args) in [
+            (15, vec![0.02, 0.4]),
+            (1, vec![0.1; 4]),
+            (14, vec![0.1, 1.0]),
+            (18, vec![]),
+            (17, vec![6.0, 0.5, 0.2, 0.1, 0.5]),
+        ] {
             for f32 in [false, true] {
                 let (status, out, detail) = stored(f, &args, f32);
-                assert_eq!((status, out.len(), detail.code), (100, 0, 100), "function {f}");
+                assert_eq!(
+                    (status, out.len(), detail.code),
+                    (100, 0, 100),
+                    "function {f}"
+                );
             }
         }
         let mut out = vec![1.0];
         let big = vec![0.0; MAX_VALUES + 1];
-        assert!(matches!(call::<f64>(0, &big, &mut out), Err(Fault::BadCall(_))));
+        assert!(matches!(
+            call::<f64>(0, &big, &mut out),
+            Err(Fault::BadCall(_))
+        ));
         assert!(out.is_empty());
-        assert_eq!(rm_aerobasic_wasm_args(u32::try_from(MAX_VALUES + 1).unwrap()), 0);
+        assert_eq!(
+            rm_aerobasic_wasm_args(u32::try_from(MAX_VALUES + 1).unwrap()),
+            0
+        );
         assert_eq!(rm_aerobasic_wasm_function_name(18), 0);
     }
     #[test]
@@ -465,7 +659,11 @@ mod tests {
         // All 18 core functions of this row have a C export line; none is added after them.
         assert_eq!(FUNCTION_NAMES.len(), exports);
         assert_eq!(rm_aerobasic_wasm_function_count(), 18);
-        for (name, line) in FUNCTION_NAMES.iter().zip(include_str!("../../capi/src/lib.rs").lines().filter(|l| l.starts_with("export!("))) {
+        for (name, line) in FUNCTION_NAMES.iter().zip(
+            include_str!("../../capi/src/lib.rs")
+                .lines()
+                .filter(|l| l.starts_with("export!(")),
+        ) {
             let c = format!(" rm_aerobasic_{},", name.to_str().unwrap());
             assert!(line.contains(&c), "{line}");
         }
