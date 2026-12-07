@@ -183,84 +183,33 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
     })
 }
 
+/// One call of a function whose arguments are all scalars: `[names] => core expression`.
+macro_rules! scalar {
+    ($args:ident, $out:ident, [$($a:ident),*] => $e:expr) => {{
+        let [$($a),*] = fixed($args)?;
+        put($out, $e);
+    }};
+}
+#[rustfmt::skip]
 fn body<T: Float>(f: usize, args: &[f64], out: &mut Vec<f64>) -> Result<(), Inner> {
     match f {
-        0 => {
-            let len = args.len();
-            let n = (1..=len)
-                .take_while(|n| n * n <= len)
-                .find(|n| n * (n + 1) == len)
-                .unwrap_or(0);
-            let mut a: Vec<T> = args.iter().map(|v| g(*v)).collect();
-            aero::solve_dense(&mut a, n)?;
-            out.extend(
-                a.chunks_exact(n + 1)
-                    .filter_map(|r| r.last())
-                    .map(|v| v.to_f64()),
-            );
-        }
-        1 => {
-            let [t, x, te] = fixed(args)?;
-            put(out, [aero::naca4_thickness::<T>(g(t), g(x), edge(te)?)?]);
-        }
-        2 => {
-            let [m, p, x] = fixed(args)?;
-            put(out, aero::naca4_camber::<T>(g(m), g(p), g(x))?);
-        }
-        3 => {
-            let [m, p, t, x, te] = fixed(args)?;
-            put(
-                out,
-                aero::naca4_surface::<T>(g(m), g(p), g(t), g(x), edge(te)?)?,
-            );
-        }
-        4 => {
-            let [t, te] = fixed(args)?;
-            put(out, aero::naca4_thickness_max::<T>(g(t), edge(te)?)?);
-        }
-        5 => {
-            let [mux, muy, theta] = fixed(args)?;
-            put(out, aero::joukowski_point::<T>(g(mux), g(muy), g(theta))?);
-        }
-        6 => {
-            let [mux, muy, alpha] = fixed(args)?;
-            put(out, aero::joukowski_lift::<T>(g(mux), g(muy), g(alpha))?);
-        }
-        7 => {
-            let [mux, muy, alpha, theta] = fixed(args)?;
-            put(
-                out,
-                [aero::joukowski_cp::<T>(g(mux), g(muy), g(alpha), g(theta))?],
-            );
-        }
+        0 => solve::<T>(args, out)?,
+        1 => scalar!(args, out, [t, x, te] => [aero::naca4_thickness::<T>(g(t), g(x), edge(te)?)?]),
+        2 => scalar!(args, out, [m, p, x] => aero::naca4_camber::<T>(g(m), g(p), g(x))?),
+        3 => scalar!(args, out, [m, p, t, x, te] => aero::naca4_surface::<T>(g(m), g(p), g(t), g(x), edge(te)?)?),
+        4 => scalar!(args, out, [t, te] => aero::naca4_thickness_max::<T>(g(t), edge(te)?)?),
+        5 => scalar!(args, out, [mux, muy, theta] => aero::joukowski_point::<T>(g(mux), g(muy), g(theta))?),
+        6 => scalar!(args, out, [mux, muy, alpha] => aero::joukowski_lift::<T>(g(mux), g(muy), g(alpha))?),
+        7 => scalar!(args, out, [mux, muy, alpha, theta] => [aero::joukowski_cp::<T>(g(mux), g(muy), g(alpha), g(theta))?]),
         8 => {
             let [ar, taper, root, washout, a0, n] = fixed(args)?;
             let n = count(n)?;
-            let mut work = work_of::<T>(n)?;
-            put(
-                out,
-                aero::lifting_line(g(ar), g(taper), g(root), g(washout), g(a0), n, &mut work)?,
-            );
+            put(out, aero::lifting_line::<T>(g(ar), g(taper), g(root), g(washout), g(a0), n, &mut work_of(n)?)?);
         }
-        9 => {
-            let [ar, a0, alpha] = fixed(args)?;
-            put(out, aero::elliptic_wing::<T>(g(ar), g(a0), g(alpha))?);
-        }
-        10 => {
-            let [cl, p] = fixed(args)?;
-            put(out, aero::naca5_constants::<T>(g(cl), g(p))?);
-        }
-        11 => {
-            let [cl, p, x] = fixed(args)?;
-            put(out, aero::naca5_camber::<T>(g(cl), g(p), g(x))?);
-        }
-        12 => {
-            let [cl, p, t, x, te] = fixed(args)?;
-            put(
-                out,
-                aero::naca5_surface::<T>(g(cl), g(p), g(t), g(x), edge(te)?)?,
-            );
-        }
+        9 => scalar!(args, out, [ar, a0, alpha] => aero::elliptic_wing::<T>(g(ar), g(a0), g(alpha))?),
+        10 => scalar!(args, out, [cl, p] => aero::naca5_constants::<T>(g(cl), g(p))?),
+        11 => scalar!(args, out, [cl, p, x] => aero::naca5_camber::<T>(g(cl), g(p), g(x))?),
+        12 => scalar!(args, out, [cl, p, t, x, te] => aero::naca5_surface::<T>(g(cl), g(p), g(t), g(x), edge(te)?)?),
         13 => {
             let [m, p, t, te, n] = fixed(args)?;
             let nodes = count(n)?.checked_add(1);
@@ -269,33 +218,8 @@ fn body<T: Float>(f: usize, args: &[f64], out: &mut Vec<f64>) -> Result<(), Inne
             aero::naca4_nodes::<T>(g(m), g(p), g(t), edge(te)?, &mut o)?;
             out.extend(o.iter().flatten().map(|v| v.to_f64()));
         }
-        14 => {
-            let (alpha, rest) = args
-                .split_first()
-                .ok_or(Inner::Bad("wrong argument count"))?;
-            if rest.len() % 2 != 0 {
-                return Err(Inner::Bad("wrong argument count"));
-            }
-            let nodes: Vec<[T; 2]> = rest
-                .chunks_exact(2)
-                .filter_map(|c| match c {
-                    [x, y] => Some([g(*x), g(*y)]),
-                    _ => None,
-                })
-                .collect();
-            let n = nodes.len().saturating_sub(1);
-            let mut work = work_of::<T>(n + 1)?;
-            let mut cp = vec![T::ZERO; n];
-            put(
-                out,
-                aero::hess_smith(&nodes, g(*alpha), &mut work, &mut cp)?,
-            );
-            out.extend(cp.iter().map(|v| v.to_f64()));
-        }
-        15 => {
-            let [m, p, alpha] = fixed(args)?;
-            put(out, aero::thin_naca4::<T>(g(m), g(p), g(alpha))?);
-        }
+        14 => panel::<T>(args, out)?,
+        15 => scalar!(args, out, [m, p, alpha] => aero::thin_naca4::<T>(g(m), g(p), g(alpha))?),
         16 => {
             let [m, p, n] = fixed(args)?;
             let n = u32::try_from(count(n)?).map_err(|_| Inner::Bad("count too large"))?;
@@ -304,14 +228,38 @@ fn body<T: Float>(f: usize, args: &[f64], out: &mut Vec<f64>) -> Result<(), Inne
         17 => {
             let [ar, taper, sweep, alpha, n] = fixed(args)?;
             let n = count(n)?;
-            let mut work = work_of::<T>(n)?;
-            put(
-                out,
-                aero::vlm(g(ar), g(taper), g(sweep), g(alpha), n, &mut work)?,
-            );
+            put(out, aero::vlm::<T>(g(ar), g(taper), g(sweep), g(alpha), n, &mut work_of(n)?)?);
         }
         _ => return Err(Inner::Bad("unknown function number")),
     }
+    Ok(())
+}
+/// `solve_dense`: the list is the matrix of `n` rows of `n + 1` values; the result the solution.
+fn solve<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Inner> {
+    let len = args.len();
+    let n = (1..=len).take_while(|n| n * n <= len).find(|n| n * (n + 1) == len);
+    let n = n.unwrap_or(0);
+    let mut a: Vec<T> = args.iter().map(|v| g(*v)).collect();
+    aero::solve_dense(&mut a, n)?;
+    out.extend(a.chunks_exact(n + 1).filter_map(|r| r.last()).map(|v| v.to_f64()));
+    Ok(())
+}
+/// `hess_smith`: `alpha`, then the nodes as x, y pairs; the result the 3 values, then `cp`.
+fn panel<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Inner> {
+    let bad = Inner::Bad("wrong argument count");
+    let (alpha, rest) = args.split_first().ok_or(bad)?;
+    if rest.len() % 2 != 0 {
+        return Err(Inner::Bad("wrong argument count"));
+    }
+    let pair = |c: &[f64]| match c {
+        [x, y] => Some([g(*x), g(*y)]),
+        _ => None,
+    };
+    let nodes: Vec<[T; 2]> = rest.chunks_exact(2).filter_map(pair).collect();
+    let n = nodes.len().saturating_sub(1);
+    let mut cp = vec![T::ZERO; n];
+    put(out, aero::hess_smith(&nodes, g(*alpha), &mut work_of(n + 1)?, &mut cp)?);
+    out.extend(cp.iter().map(|v| v.to_f64()));
     Ok(())
 }
 
