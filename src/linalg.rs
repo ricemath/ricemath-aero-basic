@@ -26,11 +26,19 @@ use crate::float::Float;
 /// Store each row's right-hand side after its coefficients, not in a separate block.
 /// The buffer is overwritten; save it first if you need the original equations.
 ///
+/// # Precision
+///
+/// Evaluated entirely in `T`: `f32` inputs use `f32` arithmetic and the `f32` `libm` functions,
+/// with no promotion to `f64`; constants are rounded once from `f64`. The method is the same for
+/// both types. This documentation states no error bound: the measured differences from the
+/// reference values are those of the replay tests in `tests/`. Inputs outside the valid range
+/// given in Usage return `Error`, and a result that overflows `T` returns `Error::NotFinite`.
+///
 /// # Errors
 ///
-/// `InvalidInput` `"n"` when `n` is 0; `"a"` when `a.len()` is not `n * (n + 1)` or a value
-/// is not finite; `Singular` when a pivot is 0; `NotFinite` when a value of the solution is
-/// not finite.
+/// `InvalidInput` `"n"` when `n` is 0 or `n + 1` overflows `usize`; `"a"` when
+/// `n * (n + 1)` overflows `usize`, `a.len()` differs from that product, or a value is not
+/// finite; `Singular` when a pivot is 0; `NotFinite` when a value of the solution is not finite.
 ///
 /// # Examples
 ///
@@ -51,7 +59,9 @@ pub fn solve_dense<T: Float>(a: &mut [T], n: usize) -> Result<(), Error> {
     if n == 0 {
         return Err(invalid("n", "must be at least 1"));
     }
-    let w = n + 1;
+    let w = n
+        .checked_add(1)
+        .ok_or_else(|| invalid("n", "n + 1 must fit in usize"))?;
     if n.checked_mul(w) != Some(a.len()) {
         return Err(invalid("a", "length must be n * (n + 1)"));
     }
