@@ -28,13 +28,15 @@ program. Run it with `node wasm/js/example.mjs <path of the module>`.
 
 - One instance per thread: an instance keeps its argument list, result list and detail record in its
   own memory, and a call overwrites them. In a worker, call `load` again.
-- The module imports nothing (`WebAssembly.Module.imports` is `[]`); the wrapper imports nothing.
+- The module imports nothing (`WebAssembly.Module.imports` is `[]`); the wrapper imports only
+  `node:fs/promises` and `node:url`, in Node, when `load()` has no argument.
 - `f32` rounds each float argument to `f32` before the call; the results are `f32` values in an f64.
 - An argument list holds at most 16777216 values; above it, or with a wrong count, the call gives
   status 100 `bad_call`.
 - A panic in the module is a `WebAssembly.RuntimeError` (a trap), not an `AeroBasicError`; after it,
   make a new instance with `load`.
-- The package `@ricemath/aero-basic` is private and is not published.
+- The npm package `@ricemath/aero-basic` holds the module as `aero-basic.wasm`; `wasm/build-npm.sh`
+  builds it into `wasm/js/`, and `.github/workflows/npm.yml` publishes it on a tag `npm-v*`.
 
 ## Module ABI
 
@@ -87,16 +89,16 @@ a whole number from 0 to 16777216, or a list above 16777216 values). `te` is 0 (
 
 ## JavaScript wrapper
 
-`wasm/js/aero-basic.js` is an ES module for Node 22 and browsers (JSDoc types, no import, no
-network); `wasm/js/aero-basic.d.ts` holds its hand-written declarations and `wasm/js/package.json`
-names it `@ricemath/aero-basic` (private, no dependencies). The wrapper computes nothing: every
+`wasm/js/aero-basic.js` is an ES module for Node 22 and browsers (JSDoc types; `load()` with no
+argument reads the packaged `aero-basic.wasm`: Node `node:fs/promises`, browser `fetch`); `wasm/js/aero-basic.d.ts` holds its hand-written declarations and `wasm/js/package.json`
+names it `@ricemath/aero-basic` (public, no dependencies). The wrapper computes nothing: every
 number comes from the module.
 
 | Export | Content |
 |---|---|
 | `STATUS` | frozen status codes: `OK` 0 to `UNKNOWN_ERROR` 7 (the C kinds) and `BAD_CALL: 100` |
 | `AeroBasicError` | `extends Error`; `status` (the C code, or 100), `code` (status name, for example `invalid_input`), `input` (the `field` of the detail record), `reason` |
-| `load(source)` | `source`: an `ArrayBuffer`, a typed array or a `WebAssembly.Module`; gives a frozen object with exactly `version`, `exports`, `functionNames`, `f64`, `f32` |
+| `load(source)` | `source`: an `ArrayBuffer`, a typed array or a `WebAssembly.Module`, or no argument for the packaged `aero-basic.wasm`; gives a frozen object with exactly `version`, `exports`, `functionNames`, `f64`, `f32` |
 
 `f64` and `f32` have `call(name, args)` and one member per function. `call` finds the function
 number by its name in `functionNames`, flattens `args` (numbers and lists of them), writes them to
@@ -149,7 +151,7 @@ step fails and names it (gate tools are required). The step:
 2. runs `node wasm/tests/check-types.mjs <module>`: the value exports of `aero-basic.js` (no
    `export {`, no `export default`) equal the keys of the imported module, each has a declaration in
    `aero-basic.d.ts` and each declaration an export; the members of the interface `Functions` equal
-   `Object.keys(m.f64)`; `package.json` is private and has no dependencies. It prints `types check:`;
+   `Object.keys(m.f64)`; `package.json` is public (no `private`) and has no dependencies. It prints `types check:`;
 3. runs the native example `wasm/examples/fixture_results.rs`. It reads `tests/fixtures/cases.tsv` and
    `cases_f32.tsv` (by `include_str!`), calls `call` for each row (the trailing edge of the method
    column as 0 open or 1 closed, then its count, after the row arguments) and writes one line per row:

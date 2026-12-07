@@ -75,5 +75,8 @@ export interface AeroBasic {
   readonly f32: Functions;
 }
 
-/** Instantiates the module (no import): the bytes or the compiled module. */
-export declare function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<AeroBasic>;
+/**
+ * Instantiates the module (no import): the bytes or the compiled module. With no argument, loads
+ * the packaged module `aero-basic.wasm` next to `aero-basic.js`.
+ */
+export declare function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<AeroBasic>;

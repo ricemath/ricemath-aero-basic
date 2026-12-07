@@ -1,5 +1,5 @@
 // Checks that wasm/js/aero-basic.d.ts declares exactly the exports of wasm/js/aero-basic.js and
-// the members of `load(...).f64`, and that wasm/js/package.json is private with no dependencies.
+// the members of `load(...).f64`, and that wasm/js/package.json is public with no dependencies.
 // Node standard library only. Usage: node wasm/tests/check-types.mjs <module.wasm>
 import { readFile } from 'node:fs/promises';
 
@@ -30,7 +30,8 @@ const keys = Object.keys(m.f64);
 if (!same(members, keys)) problem(`Functions [${members}] differs from Object.keys(m.f64) [${keys}]`);
 
 const pkg = JSON.parse(await readFile(new URL('package.json', dir), 'utf8'));
-if (pkg.private !== true) problem('package.json is not private');
+if ('private' in pkg) problem('package.json has "private"');
+if (pkg.publishConfig?.access !== 'public') problem('package.json has no publishConfig.access public');
 for (const key of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies', 'bundledDependencies']) {
   if (key in pkg) problem(`package.json has ${key}`);
 }
@@ -39,4 +40,4 @@ if (problems.length > 0) {
   for (const p of problems) console.error(`types check: ${p}`);
   process.exit(1);
 }
-console.log(`types check: ${runtime.length} exports and ${members.length} Functions members declared, package private`);
+console.log(`types check: ${runtime.length} exports and ${members.length} Functions members declared, package public`);
