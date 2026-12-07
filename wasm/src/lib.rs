@@ -53,21 +53,13 @@ enum Inner { Bad(&'static str), Core(Error) }
 impl From<Error> for Inner { fn from(e: Error) -> Self { Inner::Core(e) } }
 
 /// Decodes a whole, non-negative `f64` (at most 2^52) without a lossy cast.
+#[rustfmt::skip]
 fn whole(v: f64) -> Option<usize> {
-    let bits = v.to_bits();
-    if bits << 1 == 0 {
-        return Some(0);
-    }
-    let exp = (bits >> 52) & 0x7ff;
-    if bits >> 63 != 0 || !(1023..=1075).contains(&exp) {
-        return None;
-    }
-    let shift = 1075 - exp;
-    let mant = (bits & ((1 << 52) - 1)) | (1 << 52);
-    if mant & ((1 << shift) - 1) != 0 {
-        return None;
-    }
-    usize::try_from(mant >> shift).ok()
+    let (bits, exp) = (v.to_bits(), (v.to_bits() >> 52) & 0x7ff);
+    if bits << 1 == 0 { return Some(0); }
+    if bits >> 63 != 0 || !(1023..=1075).contains(&exp) { return None; }
+    let (shift, mant) = (1075 - exp, (bits & ((1 << 52) - 1)) | (1 << 52));
+    if mant & ((1 << shift) - 1) == 0 { usize::try_from(mant >> shift).ok() } else { None }
 }
 fn count(v: f64) -> Result<usize, Inner> {
     let bad = Inner::Bad("a count must be a whole number from 0 to 16777216");
@@ -89,19 +81,17 @@ fn edge(v: f64) -> Result<TrailingEdge, Error> {
         _ => Err(Error::InvalidInput { name: "te", reason: "must be 0 (open) or 1 (closed)" }),
     }
 }
+#[rustfmt::skip]
 fn fixed<const N: usize>(args: &[f64]) -> Result<[f64; N], Inner> {
     <[f64; N]>::try_from(args).map_err(|_| Inner::Bad("wrong argument count"))
 }
 #[rustfmt::skip]
 fn g<T: Float>(v: f64) -> T { T::from_f64(v) }
-fn put<T: Float, const N: usize>(out: &mut Vec<f64>, values: [T; N]) {
-    out.extend(values.iter().map(|v| v.to_f64()));
-}
+#[rustfmt::skip]
+fn put<T: Float>(out: &mut Vec<f64>, values: impl IntoIterator<Item = T>) { out.extend(values.into_iter().map(T::to_f64)); }
 
-/// Calls function number `function` with the argument list `args` in the float type `T` and
-/// writes the result list to `out`. It has no formula of its own: it calls the core function
-/// with the argument order of its test closure; integer and code arguments are whole numbers.
-///
+/// Calls function number `function` on `args` in the float type `T`; writes the results to `out`.
+/// No formula of its own: the core function with the argument order of its test closure.
 /// # Errors
 /// [`Fault::BadCall`] for a wrong count, an unknown number or a list above 16777216 values;
 /// [`Fault::Core`] with the C library code and detail for an error of the core function.
@@ -142,35 +132,21 @@ fn body<T: Float>(f: usize, args: &[f64], out: &mut Vec<f64>) -> Result<(), Inne
         5 => scalar!(args, out, [mux, muy, theta] => aero::joukowski_point::<T>(g(mux), g(muy), g(theta))?),
         6 => scalar!(args, out, [mux, muy, alpha] => aero::joukowski_lift::<T>(g(mux), g(muy), g(alpha))?),
         7 => scalar!(args, out, [mux, muy, alpha, theta] => [aero::joukowski_cp::<T>(g(mux), g(muy), g(alpha), g(theta))?]),
-        8 => {
-            let [ar, taper, root, washout, a0, n] = fixed(args)?;
-            let n = count(n)?;
-            put(out, aero::lifting_line::<T>(g(ar), g(taper), g(root), g(washout), g(a0), n, &mut work_of(n)?)?);
-        }
+        8 => { let [ar, taper, root, washout, a0, n] = fixed(args)?; let n = count(n)?;
+            put(out, aero::lifting_line::<T>(g(ar), g(taper), g(root), g(washout), g(a0), n, &mut work_of(n)?)?) }
         9 => scalar!(args, out, [ar, a0, alpha] => aero::elliptic_wing::<T>(g(ar), g(a0), g(alpha))?),
         10 => scalar!(args, out, [cl, p] => aero::naca5_constants::<T>(g(cl), g(p))?),
         11 => scalar!(args, out, [cl, p, x] => aero::naca5_camber::<T>(g(cl), g(p), g(x))?),
         12 => scalar!(args, out, [cl, p, t, x, te] => aero::naca5_surface::<T>(g(cl), g(p), g(t), g(x), edge(te)?)?),
-        13 => {
-            let [m, p, t, te, n] = fixed(args)?;
-            let nodes = count(n)?.checked_add(1);
-            sized(nodes.and_then(|k| k.checked_mul(2)))?;
-            let mut o = vec![[T::ZERO; 2]; nodes.unwrap_or(1)];
-            aero::naca4_nodes::<T>(g(m), g(p), g(t), edge(te)?, &mut o)?;
-            out.extend(o.iter().flatten().map(|v| v.to_f64()));
-        }
+        13 => { let [m, p, t, te, n] = fixed(args)?; let nodes = count(n)?.checked_add(1);
+            let mut o = vec![[T::ZERO; 2]; sized(nodes.and_then(|k| k.checked_mul(2)))? / 2];
+            aero::naca4_nodes::<T>(g(m), g(p), g(t), edge(te)?, &mut o)?; put(out, o.into_iter().flatten()) }
         14 => panel::<T>(args, out)?,
         15 => scalar!(args, out, [m, p, alpha] => aero::thin_naca4::<T>(g(m), g(p), g(alpha))?),
-        16 => {
-            let [m, p, n] = fixed(args)?;
-            let n = u32::try_from(count(n)?).map_err(|_| Inner::Bad("count too large"))?;
-            put(out, [aero::thin_naca4_fourier::<T>(g(m), g(p), n)?]);
-        }
-        17 => {
-            let [ar, taper, sweep, alpha, n] = fixed(args)?;
-            let n = count(n)?;
-            put(out, aero::vlm::<T>(g(ar), g(taper), g(sweep), g(alpha), n, &mut work_of(n)?)?);
-        }
+        16 => { let [m, p, n] = fixed(args)?; let n = u32::try_from(count(n)?).map_err(|_| Inner::Bad("count too large"))?;
+            put(out, [aero::thin_naca4_fourier::<T>(g(m), g(p), n)?]) }
+        17 => { let [ar, taper, sweep, alpha, n] = fixed(args)?; let n = count(n)?;
+            put(out, aero::vlm::<T>(g(ar), g(taper), g(sweep), g(alpha), n, &mut work_of(n)?)?) }
         _ => return Err(Inner::Bad("unknown function number")),
     }
     Ok(())
@@ -182,7 +158,7 @@ fn solve<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Inner> {
     let n = n.unwrap_or(0);
     let mut a: Vec<T> = args.iter().map(|v| g(*v)).collect();
     aero::solve_dense(&mut a, n)?;
-    out.extend(a.chunks_exact(n + 1).filter_map(|r| r.last()).map(|v| v.to_f64()));
+    put(out, a.chunks_exact(n + 1).filter_map(|r| r.last().copied()));
     Ok(())
 }
 /// `hess_smith`: `alpha`, then the nodes as x, y pairs; the result the 3 values, then `cp`.
@@ -193,7 +169,7 @@ fn panel<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Inner> {
     let n = nodes.len().saturating_sub(1);
     let mut cp = vec![T::ZERO; n];
     put(out, aero::hess_smith(&nodes, g(*alpha), &mut work_of(n + 1)?, &mut cp)?);
-    out.extend(cp.iter().map(|v| v.to_f64()));
+    put(out, cp);
     Ok(())
 }
 
@@ -225,11 +201,7 @@ fn run<T: Float>(function: u32) -> i32 {
     })
 }
 fn set_args(count: usize) -> u32 {
-    STATE.with_borrow_mut(|s| {
-        s.args.clear();
-        s.args.resize(count, 0.0);
-        addr(s.args.as_ptr())
-    })
+    STATE.with_borrow_mut(|s| addr(std::mem::replace(&mut s.args, vec![0.0; count]).as_ptr()))
 }
 
 /// Defines each `extern "C"` export with no mangled name.
