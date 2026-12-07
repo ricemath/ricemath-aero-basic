@@ -199,4 +199,15 @@ node wasm/tests/check-types.mjs target/wasm/ricemath_aero_basic_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-aero-basic-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_aero_basic_wasm.wasm target/wasm/fixture_results.tsv
 
+step "WebAssembly: example of docs/wasm.md, output as in the document"
+require_tool node
+require_target wasm32-unknown-unknown
+awk '/^<!-- expected output of wasm\/js\/example.mjs -->$/ { m = 1; next }
+  m == 1 && /^```text$/ { m = 2; next }
+  m == 2 && /^```$/ { exit }
+  m == 2 { print }' docs/wasm.md > target/wasm/example.expected
+test -s target/wasm/example.expected || fail "docs/wasm.md has no expected output block after its marker line"
+node wasm/js/example.mjs target/wasm/ricemath_aero_basic_wasm.wasm > target/wasm/example.out || fail "wasm/js/example.mjs returned an error code"
+diff -u target/wasm/example.expected target/wasm/example.out
+
 printf '\nGATE GREEN\n'
