@@ -30,7 +30,7 @@ int main(void)
     code = rm_aerobasic_naca4_thickness(0.0, 0.3, 0, out, &detail);
     (void)printf("failed call naca4_thickness t=0: code %d kind %d %s position %d\n",
                  (int)code, (int)rm_aerobasic_error_kind(code),
-                 rm_aerobasic_error_kind_name(code), (int)(code / 256 - 1));
+                 rm_aerobasic_error_kind_name(code), (int)code / 256 - 1);
     (void)printf("detail field \"%s\" reason \"%s\"\n", detail.field, detail.reason);
     return failed != 0 || code == 0;
 }
