@@ -29,7 +29,7 @@
 //!            (the slope of yt times sqrt(x) / (5 t), negated; d4 = 4 a4), then yt at the root
 //! ```
 
-use crate::error::{Error, check_in, check_positive, invalid};
+use crate::error::{Error, check_in, check_positive, finite, invalid};
 use crate::float::Float;
 use crate::solve::bisect;
 
@@ -82,10 +82,14 @@ pub(crate) fn check_mp<T: Float>(m: T, p: T) -> Result<(), Error> {
 
 /// The half thickness without input checks.
 fn thickness<T: Float>(t: T, x: T, te: TrailingEdge) -> T {
-    let poly =
-        T::from_f64(-0.1260) + x * (T::from_f64(-0.3516) + x * (T::from_f64(0.2843) + x * te.a4()));
-    let y = T::from_f64(0.2969) * x.sqrt() + x * poly;
-    T::from_f64(5.0) * t * y
+    // Published decimal coefficients: evaluate in f64 and round once to the caller type.
+    let (t, x) = (t.to_f64(), x.to_f64());
+    let a4 = match te {
+        TrailingEdge::Open => -0.1015_f64,
+        TrailingEdge::Closed => -0.1036_f64,
+    };
+    let y = 5.0 * t * (0.2969 * x.sqrt() + x * (-0.1260 + x * (-0.3516 + x * (0.2843 + x * a4))));
+    T::from_f64(y)
 }
 
 /// The mean line and its slope without input checks.
@@ -179,7 +183,8 @@ pub fn naca4_thickness<T: Float>(t: T, x: T, te: TrailingEdge) -> Result<T, Erro
 pub fn naca4_camber<T: Float>(m: T, p: T, x: T) -> Result<[T; 2], Error> {
     check_mp(m, p)?;
     check_in("x", x, T::ZERO, T::ONE)?;
-    Ok(camber(m, p, x))
+    let [yc, slope] = camber(m, p, x);
+    Ok([finite(yc)?, finite(slope)?])
 }
 
 /// The surface points `[xu, yu, xl, yl]` of the NACA 4-digit section at the mean-line
@@ -218,7 +223,13 @@ pub fn naca4_surface<T: Float>(m: T, p: T, t: T, x: T, te: TrailingEdge) -> Resu
     check_t(t)?;
     check_in("x", x, T::ZERO, T::ONE)?;
     let [yc, slope] = camber(m, p, x);
-    Ok(surface_from(thickness(t, x, te), yc, slope, x))
+    let pts = surface_from(thickness(t, x, te), finite(yc)?, finite(slope)?, x);
+    Ok([
+        finite(pts[0])?,
+        finite(pts[1])?,
+        finite(pts[2])?,
+        finite(pts[3])?,
+    ])
 }
 
 /// The point of largest thickness `[x_max, yt_max]` of the NACA 4-digit thickness
