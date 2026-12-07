@@ -146,7 +146,7 @@ fn f32_magnitude(exponent: u64, fraction: u64) -> u64 {
     let discarded = significand & ((1 << shift) - 1);
     let halfway = 1 << (shift - 1);
     let rounded =
-        retained + u64::from(discarded > halfway || (discarded == halfway && retained & 1 != 0));
+        retained + u64::from(discarded >= halfway || (discarded == halfway && retained & 1 != 0));
     // Addition carries a rounded significand into the next binade, including infinity.
     if exponent < 897 {
         rounded
