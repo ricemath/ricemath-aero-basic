@@ -28,9 +28,9 @@ use crate::float::Float;
 ///
 /// # Errors
 ///
-/// `InvalidInput` `"n"` when `n` is 0; `"a"` when `a.len()` is not `n * (n + 1)` or a value
-/// is not finite; `Singular` when a pivot is 0; `NotFinite` when a value of the solution is
-/// not finite.
+/// `InvalidInput` `"n"` when `n` is 0 or `n + 1` overflows `usize`; `"a"` when
+/// `n * (n + 1)` overflows `usize`, `a.len()` differs from that product, or a value is not
+/// finite; `Singular` when a pivot is 0; `NotFinite` when a value of the solution is not finite.
 ///
 /// # Examples
 ///
@@ -51,7 +51,9 @@ pub fn solve_dense<T: Float>(a: &mut [T], n: usize) -> Result<(), Error> {
     if n == 0 {
         return Err(invalid("n", "must be at least 1"));
     }
-    let w = n + 1;
+    let w = n
+        .checked_add(1)
+        .ok_or_else(|| invalid("n", "n + 1 must fit in usize"))?;
     if n.checked_mul(w) != Some(a.len()) {
         return Err(invalid("a", "length must be n * (n + 1)"));
     }
