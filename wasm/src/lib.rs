@@ -348,4 +348,126 @@ pub extern "C" fn rm_aerobasic_wasm_version() -> u32 {
 }
 
 #[cfg(test)]
-mod tests;
+mod tests {
+    use super::*;
+    fn v<T: Float>(r: impl IntoIterator<Item = T>) -> Vec<f64> {
+        r.into_iter().map(Float::to_f64).collect()
+    }
+    /// One valid call per function and the core called directly in `T`.
+    fn cases<T: Float>() -> Vec<(u32, Vec<f64>, Vec<f64>)> {
+        let h = 0.5;
+        let a = vec![2.0, 1.0, 3.0, 1.0, 3.0, 5.0];
+        let mut s: Vec<T> = a.iter().map(|x| g(*x)).collect();
+        aero::solve_dense(&mut s, 2).unwrap();
+        let mut nodes = vec![[T::ZERO; 2]; 9];
+        aero::naca4_nodes(g(0.02), g(0.4), g(0.12), TrailingEdge::Closed, &mut nodes).unwrap();
+        let mut hs = vec![0.05];
+        hs.extend(v(nodes.iter().flatten().copied()));
+        let (mut work, mut cp) = (vec![T::ZERO; 90], vec![T::ZERO; 8]);
+        let flat: Vec<[T; 2]> = nodes.clone();
+        let mut panel = v(aero::hess_smith(&flat, g(0.05), &mut work, &mut cp).unwrap());
+        panel.extend(v(cp));
+        let mut w = vec![T::ZERO; 42];
+        let ll = v(aero::lifting_line(g(6.0), g(h), g(0.1), g(0.02), g(6.2), 6, &mut w).unwrap());
+        let vl = v(aero::vlm(g(6.0), g(h), g(0.2), g(0.1), 6, &mut w).unwrap());
+        let (m, p, t, x) = (g::<T>(0.02), g::<T>(0.4), g::<T>(0.12), g::<T>(0.3));
+        let (cl, p5) = (g::<T>(0.3), g::<T>(0.15));
+        let (mx, my) = (g::<T>(-0.1), g::<T>(0.05));
+        vec![
+            (0, a, s.chunks_exact(3).map(|r| r[2].to_f64()).collect()),
+            (1, vec![0.12, 0.3, 1.0], v([aero::naca4_thickness(t, x, TrailingEdge::Closed).unwrap()])),
+            (2, vec![0.02, 0.4, 0.3], v(aero::naca4_camber(m, p, x).unwrap())),
+            (3, vec![0.02, 0.4, 0.12, 0.3, 0.0], v(aero::naca4_surface(m, p, t, x, TrailingEdge::Open).unwrap())),
+            (4, vec![0.12, 0.0], v(aero::naca4_thickness_max(t, TrailingEdge::Open).unwrap())),
+            (5, vec![-0.1, 0.05, 0.3], v(aero::joukowski_point(mx, my, x).unwrap())),
+            (6, vec![-0.1, 0.05, 0.1], v(aero::joukowski_lift(mx, my, g(0.1)).unwrap())),
+            (7, vec![-0.1, 0.05, 0.1, 0.3], v([aero::joukowski_cp(mx, my, g(0.1), x).unwrap()])),
+            (8, vec![6.0, h, 0.1, 0.02, 6.2, 6.0], ll),
+            (9, vec![6.0, 6.2, 0.1], v(aero::elliptic_wing(g(6.0), g(6.2), g(0.1)).unwrap())),
+            (10, vec![0.3, 0.15], v(aero::naca5_constants(cl, p5).unwrap())),
+            (11, vec![0.3, 0.15, 0.3], v(aero::naca5_camber(cl, p5, x).unwrap())),
+            (12, vec![0.3, 0.15, 0.12, 0.3, 1.0], v(aero::naca5_surface(cl, p5, t, x, TrailingEdge::Closed).unwrap())),
+            (13, vec![0.02, 0.4, 0.12, 1.0, 8.0], v(nodes.iter().flatten().copied())),
+            (14, hs, panel),
+            (15, vec![0.02, 0.4, 0.1], v(aero::thin_naca4(m, p, g(0.1)).unwrap())),
+            (16, vec![0.02, 0.4, 2.0], v([aero::thin_naca4_fourier(m, p, 2).unwrap()])),
+            (17, vec![6.0, h, 0.2, 0.1, 6.0], vl),
+        ]
+    }
+    fn core_bits<T: Float>() {
+        let all = cases::<T>();
+        assert_eq!(all.len(), FUNCTION_NAMES.len());
+        for (f, args, want) in all {
+            let mut out = Vec::new();
+            call::<T>(f, &args, &mut out).unwrap();
+            let bits = |l: &[f64]| l.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
+            assert_eq!(bits(&out), bits(&want), "function {f}");
+            assert!(!out.is_empty(), "function {f}");
+        }
+    }
+    #[test]
+    fn each_function_gives_the_core_bits_f64_and_f32() {
+        core_bits::<f64>();
+        core_bits::<f32>();
+    }
+    fn stored(function: u32, args: &[f64], f32: bool) -> (i32, Vec<f64>, RmAerobasicErrorDetail) {
+        set_args(args.len());
+        STATE.with_borrow_mut(|s| s.args.copy_from_slice(args));
+        let status = if f32 { run::<f32>(function) } else { run::<f64>(function) };
+        STATE.with_borrow(|s| (status, s.out.clone(), *s.detail))
+    }
+    #[test]
+    fn one_core_error_per_module_gives_its_c_code_and_field() {
+        let nan = f64::NAN;
+        let te = || TrailingEdge::Open;
+        let mut w = vec![0.0; 2];
+        let cases: Vec<(u32, Vec<f64>, Error)> = vec![
+            (0, vec![0.0, 1.0], aero::solve_dense(&mut [0.0, 1.0], 1).unwrap_err()),
+            (1, vec![-0.1, 0.3, 0.0], aero::naca4_thickness(-0.1, 0.3, te()).unwrap_err()),
+            (5, vec![nan, 0.0, 0.3], aero::joukowski_point(nan, 0.0, 0.3).unwrap_err()),
+            (8, vec![-6.0, 0.5, 0.1, 0.0, 6.2, 1.0], aero::lifting_line(-6.0, 0.5, 0.1, 0.0, 6.2, 1, &mut w).unwrap_err()),
+            (10, vec![0.3, -0.15], aero::naca5_constants(0.3, -0.15).unwrap_err()),
+            (13, vec![0.02, 0.4, 0.12, 0.0, 0.0], aero::naca4_nodes(0.02, 0.4, 0.12, te(), &mut [[0.0; 2]]).unwrap_err()),
+            (14, vec![0.1, 1.0, 0.0], aero::hess_smith(&[[1.0, 0.0]], 0.1, &mut w, &mut []).unwrap_err()),
+            (15, vec![0.02, nan, 0.1], aero::thin_naca4(0.02, nan, 0.1).unwrap_err()),
+            (17, vec![-6.0, 0.5, 0.2, 0.1, 1.0], aero::vlm(-6.0, 0.5, 0.2, 0.1, 1, &mut w).unwrap_err()),
+        ];
+        for (f, args, e) in cases {
+            let p: Vec<&[&str]> = PARAMS[f as usize].iter().map(core::slice::from_ref).collect();
+            let want = capi::fault_of(&e, &p).detail();
+            let (status, out, detail) = stored(f, &args, false);
+            assert_eq!((status, detail.code), (want.code, want.code), "function {f}");
+            assert!(status != 0 && status != RM_AEROBASIC_WASM_BAD_CALL && out.is_empty());
+            assert_eq!(detail.field, want.field, "function {f}");
+            assert_eq!(detail.reason, want.reason, "function {f}");
+        }
+    }
+    #[test]
+    fn a_wrong_count_or_unknown_number_gives_100_and_an_empty_result() {
+        assert_eq!(stored(15, &[0.02, 0.4, 0.1], false).0, 0);
+        for (f, args) in [(15, vec![0.02, 0.4]), (1, vec![0.1; 4]), (14, vec![0.1, 1.0]), (18, vec![]), (17, vec![6.0, 0.5, 0.2, 0.1, 0.5])] {
+            for f32 in [false, true] {
+                let (status, out, detail) = stored(f, &args, f32);
+                assert_eq!((status, out.len(), detail.code), (100, 0, 100), "function {f}");
+            }
+        }
+        let mut out = vec![1.0];
+        let big = vec![0.0; MAX_VALUES + 1];
+        assert!(matches!(call::<f64>(0, &big, &mut out), Err(Fault::BadCall(_))));
+        assert!(out.is_empty());
+        assert_eq!(rm_aerobasic_wasm_args(u32::try_from(MAX_VALUES + 1).unwrap()), 0);
+        assert_eq!(rm_aerobasic_wasm_function_name(18), 0);
+    }
+    #[test]
+    fn function_names_count_the_c_export_lines() {
+        let lines = include_str!("../../capi/src/lib.rs").lines();
+        let exports = lines.filter(|l| l.starts_with("export!(")).count();
+        // All 18 core functions of this row have a C export line; none is added after them.
+        assert_eq!(FUNCTION_NAMES.len(), exports);
+        assert_eq!(rm_aerobasic_wasm_function_count(), 18);
+        for (name, line) in FUNCTION_NAMES.iter().zip(include_str!("../../capi/src/lib.rs").lines().filter(|l| l.starts_with("export!("))) {
+            let c = format!(" rm_aerobasic_{},", name.to_str().unwrap());
+            assert!(line.contains(&c), "{line}");
+        }
+    }
+}
