@@ -309,3 +309,50 @@ fn dense_solve_guide_errors() {
         Err(Error::NotFinite)
     );
 }
+
+/// Given each numerical public function, when its docs are read, then the f32 policy is explicit.
+#[test]
+fn numerical_public_docs_state_precision() {
+    let sources = [
+        include_str!("../src/naca4.rs"),
+        include_str!("../src/naca5.rs"),
+        include_str!("../src/joukowski.rs"),
+        include_str!("../src/thin_airfoil.rs"),
+        include_str!("../src/nodes.rs"),
+        include_str!("../src/panel.rs"),
+        include_str!("../src/lifting_line.rs"),
+        include_str!("../src/vlm.rs"),
+        include_str!("../src/linalg.rs"),
+    ];
+    let mut functions = 0;
+    let mut sections = 0;
+    for source in sources {
+        functions += source
+            .lines()
+            .filter(|line| line.starts_with("pub fn ") && line.contains("<T: Float>"))
+            .count();
+        sections += source.matches("/// # Precision").count();
+    }
+    assert_eq!(functions, 18);
+    assert_eq!(sections, functions);
+}
+
+/// Given Float, Error, `TrailingEdge` and VERSION, when docs are read, then each records provenance.
+#[test]
+fn shared_items_record_provenance() {
+    for (source, item) in [
+        (include_str!("../src/float.rs"), "pub trait Float"),
+        (include_str!("../src/error.rs"), "pub enum Error"),
+        (include_str!("../src/naca4.rs"), "pub enum TrailingEdge"),
+        (include_str!("../src/lib.rs"), "pub const VERSION"),
+    ] {
+        let (head, _) = source.split_once(item).expect("item is present");
+        let doc = head
+            .lines()
+            .rev()
+            .take_while(|line| line.starts_with("///") || line.starts_with("#["))
+            .collect::<String>();
+        assert!(doc.contains("Provenance"), "{item}");
+        assert!(doc.contains("```"), "{item}");
+    }
+}

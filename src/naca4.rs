@@ -34,6 +34,19 @@ use crate::float::Float;
 use crate::solve::bisect;
 
 /// The form of the trailing edge of the NACA 4-digit thickness distribution.
+///
+/// Provenance: the two `x^4` coefficients are the section-family definitions (NACA public
+/// domain reports). No text of those reports was read for this crate (`read: none` in
+/// `PROVENANCE.md`), so no locator is given.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_aero_basic::{TrailingEdge, naca4_thickness};
+/// let open = naca4_thickness(0.12_f64, 1.0, TrailingEdge::Open).unwrap();
+/// let closed = naca4_thickness(0.12_f64, 1.0, TrailingEdge::Closed).unwrap();
+/// assert!(open > 0.0 && closed.abs() < 1e-16);
+/// ```
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum TrailingEdge {
     /// The original definition: the last coefficient is -0.1015, so the half thickness at

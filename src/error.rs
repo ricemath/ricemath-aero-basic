@@ -9,6 +9,16 @@ use core::fmt;
 use crate::float::Float;
 
 /// Why a function gave no result.
+///
+/// Provenance: crate design (design point D3); no external source applies to an error type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_aero_basic::{Error, naca4_thickness, TrailingEdge};
+/// let e = naca4_thickness(0.0_f64, 0.5, TrailingEdge::Open).unwrap_err();
+/// assert!(matches!(e, Error::InvalidInput { name: "t", .. }));
+/// ```
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Error {
