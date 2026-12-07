@@ -1,17 +1,8 @@
 # SVERIF release 0.1 assessment
 
-Assessment date: 2026-12-06. Base: `321a0d9fc665a7c956a4a7d61979c29bb6b5cb67`.
-Grade **D**: a reproduced main-range numerical bound miss, plus three edge/precision contract defects.
-Production code, specs, shared test helpers and committed fixtures are unchanged.
-The base has `tools/sverif/fresh_points.py` but lacks `tests/sverif.rs` and its generated TSV;
-this assessment adds the missing test harness and generated references.
+Assessment date: 2026-12-06. Base: `321a0d9fc665a7c956a4a7d61979c29bb6b5cb67`. Grade **D**: a reproduced main-range numerical bound miss, plus three edge/precision contract defects. Production code, specs, shared test helpers and committed fixtures are unchanged. The base has `tools/sverif/fresh_points.py` but lacks `tests/sverif.rs` and its generated TSV; this assessment adds the missing test harness and generated references.
 
-Evidence keys: R = existing module test replays (both types, all O/X fixture rows) plus
-`tests/sverif.rs::{fresh_f64,fresh_f32}` against independently generated 60-digit O values.
-910 generated component rows (455 per type) cover all 18 functions; 908 remain enabled and two form F7. The new reader applies exactly the common replay O/X inequalities; common's reader is private,
-so retained fixture checks call `common::replay` and fresh rows use the same inequalities locally.
-A yes records the finite cases actually checked, not a proof over the real domain.
-SKIPPED records any incomplete part of a statement; all such gaps belong to F6 (B).
+Evidence keys: R = existing module test replays (both types, all O/X fixture rows) plus `tests/sverif.rs::{fresh_f64,fresh_f32}` against independently generated 60-digit O values. 910 generated component rows (455 per type) cover all 18 functions; 908 remain enabled and two form F7. The new reader applies exactly the common replay O/X inequalities; common's reader is private, so retained fixture checks call `common::replay` and fresh rows use the same inequalities locally. A yes records the finite cases actually checked, not a proof over the real domain. SKIPPED records any incomplete part of a statement; all such gaps belong to F6 (B).
 
 | Statement | Result | Evidence |
 |---|---|---|
@@ -128,24 +119,11 @@ SKIPPED records any incomplete part of a statement; all such gaps belong to F6 (
 
 ## Commands and tools
 
-`cargo public-api` is not installed: API inventory used the permitted `pub use` fallback and all nine specs. `cargo llvm-cov --offline --locked -j 2 --summary-only --workspace` exited 0: workspace lines 95.13%, regions 94.04%, functions 95.59%; coverage is not correctness evidence and predates the completed fresh harness.
-The initial system Python lacked mpmath/scipy; local cached approved packages were copied into the disposable target venv. An incompatible cached numpy build was replaced by its locally available compatible build. Versions: mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1. No network/download was needed. No upstream source code was read; provenance restricts these packages to value calls/documentation.
-The generator imports the unchanged oracle/formula/mirror modules; references are never taken from Rust. Its last column records available numpy/scipy X values, with `-` for unsupported routes. The first line records their actual versions. Fresh S routes are not recomputed for every tuple; retained fixtures carry S validation metadata.
+`cargo public-api` is not installed: API inventory used the permitted `pub use` fallback and all nine specs. `cargo llvm-cov --offline --locked -j 2 --summary-only --workspace` exited 0: workspace lines 95.13%, regions 94.04%, functions 95.59%; coverage is not correctness evidence and predates the completed fresh harness. The initial system Python lacked mpmath/scipy; local cached approved packages were copied into the disposable target venv. An incompatible cached numpy build was replaced by its locally available compatible build. Versions: mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1. No network/download was needed. No upstream source code was read; provenance restricts these packages to value calls/documentation. The generator imports the unchanged oracle/formula/mirror modules; references are never taken from Rust. Its last column records available numpy/scipy X values, with `-` for unsupported routes. The first line records their actual versions. Fresh S routes are not recomputed for every tuple; retained fixtures carry S validation metadata.
 
 `nice -n 10 cargo test --offline --locked -j 2 --test sverif -- --ignored` exits 101, intentionally:
 
-```text
-running 4 tests
-dense_dimension_does_not_panic ... FAILED
-thickness_f32_rounds_once ... FAILED
-tiny_camber_does_not_return_nonfinite_ok ... FAILED
-thin_f64_fresh_bound ... FAILED
-src/linalg.rs:54: attempt to add with overflow
-thickness_f32_rounds_once: left: 1034206418; right: 1034206419
-tiny_camber_does_not_return_nonfinite_ok: assertion failed: result.is_err() || result.unwrap().iter().all(|v| v.is_finite())
-thin_f64_fresh_bound: h70/h71 component 0 exceeds O and X bounds as detailed in F7
-test result: FAILED. 0 passed; 4 failed
-```
+Command output (excerpt): `running 4 tests`; `dense_dimension_does_not_panic ... FAILED`; `thickness_f32_rounds_once ... FAILED`; `tiny_camber_does_not_return_nonfinite_ok ... FAILED`; `thin_f64_fresh_bound ... FAILED`; `attempt to add with overflow`; `left: 1034206418; right: 1034206419`; `test result: FAILED. 0 passed; 4 failed`. The F7 failure prints both unchanged TSV rows, actual values and bounds given above.
 
 The ignored tests are demonstrations of existing defects, not gate failures. They must be enabled by their follow-ups after fixes; no source fix belongs to this assessment.
 
