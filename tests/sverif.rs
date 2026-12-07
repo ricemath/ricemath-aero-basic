@@ -219,96 +219,77 @@ fn thin_f64_fresh_bound() {
 // The domain table below is transcribed from spec ranges, not from validation helpers.
 type ScalarCase = (&'static str, &'static str, Vec<f64>, Vec<&'static str>);
 fn scalar_cases() -> Vec<ScalarCase> {
-    let mut cases = scalar_geometry_cases();
-    cases.extend(scalar_flow_cases());
-    cases
-}
-fn scalar_geometry_cases() -> Vec<ScalarCase> {
-    vec![
-        ("naca4_thickness", "open", vec![0.12, 0.3], vec!["t", "x"]),
-        (
-            "naca4_camber",
-            "-",
-            vec![0.03, 0.4, 0.3],
-            vec!["m", "p", "x"],
-        ),
+    macro_rules! cases {
+        ($(($name:literal, $method:literal, [$($value:expr),*], [$($field:literal),*])),* $(,)?) => {
+            vec![$(($name, $method, vec![$($value),*], vec![$($field),*])),*]
+        };
+    }
+    cases![
+        ("naca4_thickness", "open", [0.12, 0.3], ["t", "x"]),
+        ("naca4_camber", "-", [0.03, 0.4, 0.3], ["m", "p", "x"]),
         (
             "naca4_surface",
             "open",
-            vec![0.03, 0.4, 0.12, 0.3],
-            vec!["m", "p", "t", "x"],
+            [0.03, 0.4, 0.12, 0.3],
+            ["m", "p", "t", "x"]
         ),
-        ("naca4_thickness_max", "closed", vec![0.12], vec!["t"]),
-        (
-            "thin_naca4",
-            "-",
-            vec![0.03, 0.4, 0.1],
-            vec!["m", "p", "alpha"],
-        ),
-        ("thin_naca4_fourier", "n:7", vec![0.03, 0.4], vec!["m", "p"]),
-        (
-            "naca5_constants",
-            "-",
-            vec![0.3, 0.15],
-            vec!["design_cl", "p"],
-        ),
+        ("naca4_thickness_max", "closed", [0.12], ["t"]),
+        ("thin_naca4", "-", [0.03, 0.4, 0.1], ["m", "p", "alpha"]),
+        ("thin_naca4_fourier", "n:7", [0.03, 0.4], ["m", "p"]),
+        ("naca5_constants", "-", [0.3, 0.15], ["design_cl", "p"]),
         (
             "naca5_camber",
             "-",
-            vec![0.3, 0.15, 0.3],
-            vec!["design_cl", "p", "x"],
+            [0.3, 0.15, 0.3],
+            ["design_cl", "p", "x"]
         ),
         (
             "naca5_surface",
             "open",
-            vec![0.3, 0.15, 0.12, 0.3],
-            vec!["design_cl", "p", "t", "x"],
+            [0.3, 0.15, 0.12, 0.3],
+            ["design_cl", "p", "t", "x"]
         ),
-    ]
-}
-fn scalar_flow_cases() -> Vec<ScalarCase> {
-    vec![
         (
             "joukowski_point",
             "-",
-            vec![0.1, 0.1, 0.7],
-            vec!["mux", "muy", "theta"],
+            [0.1, 0.1, 0.7],
+            ["mux", "muy", "theta"]
         ),
         (
             "joukowski_lift",
             "-",
-            vec![0.1, 0.1, 0.1],
-            vec!["mux", "muy", "alpha"],
+            [0.1, 0.1, 0.1],
+            ["mux", "muy", "alpha"]
         ),
         (
             "joukowski_cp",
             "-",
-            vec![0.1, 0.1, 0.1, 0.7],
-            vec!["mux", "muy", "alpha", "theta"],
+            [0.1, 0.1, 0.1, 0.7],
+            ["mux", "muy", "alpha", "theta"]
         ),
         (
             "naca4_nodes",
             "closed:4",
-            vec![0.03, 0.4, 0.12],
-            vec!["m", "p", "t"],
+            [0.03, 0.4, 0.12],
+            ["m", "p", "t"]
         ),
         (
             "lifting_line",
             "n:2",
-            vec![8.0, 0.4, 0.1, 0.01, 6.0],
-            vec!["aspect_ratio", "taper", "alpha_root", "washout", "a0"],
+            [8.0, 0.4, 0.1, 0.01, 6.0],
+            ["aspect_ratio", "taper", "alpha_root", "washout", "a0"]
         ),
         (
             "elliptic_wing",
             "-",
-            vec![8.0, 6.0, 0.1],
-            vec!["aspect_ratio", "a0", "alpha"],
+            [8.0, 6.0, 0.1],
+            ["aspect_ratio", "a0", "alpha"]
         ),
         (
             "vlm",
             "n:2",
-            vec![8.0, 0.4, 0.1, 0.1],
-            vec!["aspect_ratio", "taper", "sweep", "alpha"],
+            [8.0, 0.4, 0.1, 0.1],
+            ["aspect_ratio", "taper", "sweep", "alpha"]
         ),
     ]
 }
@@ -1035,7 +1016,10 @@ fn panel_three_level_convergence() {
                 .zip(previous)
                 .zip(mesh_envelope::<T>(n, exact))
             {
-                assert!(error < old, "n={n} errors={errors:?} previous={previous:?}");
+                assert!(
+                    error < old && error <= bound,
+                    "n={n} errors={errors:?} previous={previous:?} bound={bound}"
+                );
             }
             previous = errors;
         }
@@ -1128,6 +1112,18 @@ fn wing_force<T: Float>(aspect: T, ar: f64) {
             })
             .sum();
         close(vlm[1], drag, 1.0, 128.0);
+        let base = aero::vlm(
+            aspect,
+            T::from_f64(0.4),
+            T::ZERO,
+            T::from_f64(0.01),
+            12,
+            &mut gamma,
+        )
+        .unwrap();
+        let ratio = T::from_f64(alpha).to_f64().sin() / T::from_f64(0.01).to_f64().sin();
+        close(vlm[0], base[0].to_f64() * ratio, 1.0, 256.0);
+        close(vlm[1], base[1].to_f64() * ratio * ratio, 1.0, 256.0);
         let paired = aero::vlm(
             aspect,
             T::from_f64(0.4),
