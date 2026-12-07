@@ -8,7 +8,6 @@ Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
 1. Given usize boundary dimensions and empty f32/f64 buffers, when solve_dense runs in debug and release, then it returns InvalidInput without panic (tests/sverif.rs::dense_dimension_does_not_panic).
 2. Given valid one-equation and pivoted systems, when solve_dense runs, then retained independent replay bounds pass with no allocation (tests/linalg.rs).
-
 KEY_TAIL: SVERIF-FIX-2-NACA4-PRECISION
 TITLE: Make NACA geometry finite and honor f32 rounding
 SIZE: m
@@ -19,7 +18,6 @@ Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
 1. Given valid tiny positive p, when mean line and dependent geometry are evaluated, then representable outputs satisfy the defining formula and nonrepresentable results return NotFinite (tests/sverif.rs::tiny_camber_does_not_return_nonfinite_ok).
 2. Given target-rounded f32 inputs, when published NACA thickness coefficients are evaluated, then f64 intermediates round once and both ignored witnesses are enabled and pass (tests/sverif.rs::thickness_f32_rounds_once).
-
 KEY_TAIL: SVERIF-FIX-3-PUBLIC-DOCS
 TITLE: Document precision and shared public item examples
 SIZE: m
@@ -30,7 +28,6 @@ Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
 1. Given each numerical public function, when its docs are read, then the f32 evaluation policy, units and valid range are explicit (tests/doc_examples.rs).
 2. Given Float, Error, TrailingEdge and VERSION, when doctests run, then suitable examples compile and provenance either names a read source or explicitly records missing/inapplicable provenance (tests/doc_examples.rs).
-
 KEY_TAIL: SVERIF-FIX-4-C-ROUTE-TESTS
 TITLE: Check present C exports against independent routes
 SIZE: m
@@ -41,7 +38,6 @@ Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
 1. Given all 18 present C export pairs, when independent O/X rows are replayed, then both types satisfy route bounds and preserve output order (capi/src/lib.rs tests).
 2. Given core error witnesses and kind/name/version exports, when C calls run, then InvalidInput, NotFinite, Singular and justified NotConverged mappings, details and unchanged failure outputs are asserted (capi/src/lib.rs tests).
-
 KEY_TAIL: SVERIF-FIX-5-INDEPENDENT-EDGES
 TITLE: Complete skipped boundary and property evidence
 SIZE: m
@@ -52,7 +48,6 @@ Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
 1. Given every scalar/slice input and both float types, when generated special-value, adjacent-boundary, count, error-order and buffer checks run, then all D3 protocols have independent expectations or explicit justified unavailability (tests/sverif.rs).
 2. Given the skipped D4 protocols, when independent residuals, pressure integration and three-level convergence checks run, then each statement has observable evidence within independently justified bounds; each new test takes under five seconds (tests/sverif.rs).
-
 KEY_TAIL: SVERIF-FIX-6-THIN-F64-BOUND
 TITLE: Resolve fresh thin-airfoil bound misses
 SIZE: m
