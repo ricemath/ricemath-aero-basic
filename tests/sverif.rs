@@ -997,7 +997,7 @@ fn panel_three_level_convergence() {
         let exact = 8.0 * core::f64::consts::PI * 1.13 * alpha.sin() / chord;
         let mut previous = [f64::INFINITY; 2];
         for n in [24, 48, 96] {
-            let nodes = mapped_nodes::<T>(n);
+            let nodes = mesh_nodes::<T>(usize::try_from(n).unwrap());
             let n = usize::try_from(n).unwrap();
             let mut cp = vec![T::ZERO; n];
             let result = aero::hess_smith(
@@ -1290,4 +1290,28 @@ fn panel_units_and_origin_translation() {
     }
     run::<f32>();
     run::<f64>();
+}
+
+fn mesh_nodes<T: Float>(n: usize) -> Vec<[T; 2]> {
+    let kind = if T::EPSILON.to_f64() > 1e-10 {
+        "f32"
+    } else {
+        "f64"
+    };
+    let case = format!("convergence{n}");
+    for line in include_str!("sverif/generated/fresh_points.tsv")
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+    {
+        let row: Vec<_> = line.split('\t').collect();
+        if row[0] == kind && row[3] == case {
+            let args: Vec<T> = row[4]
+                .split(',')
+                .skip(1)
+                .map(|v| T::from_f64(v.parse().unwrap()))
+                .collect();
+            return args.chunks_exact(2).map(|p| [p[0], p[1]]).collect();
+        }
+    }
+    panic!("missing independent mesh {kind} {n}");
 }
