@@ -8,7 +8,7 @@
 {"function":"naca4_thickness_max","type":"f32","rows":24,"error_rows":4,"x_rows":20,"worst":1.239e0}
 {"function":"solve_dense","type":"f64","rows":31,"error_rows":4,"x_rows":27,"worst":2.499e1}
 {"function":"solve_dense","type":"f32","rows":31,"error_rows":4,"x_rows":27,"worst":9.397e1}
-{"function":"thin_naca4","type":"f64","rows":107,"error_rows":3,"x_rows":104,"worst":4.482e1}
+{"function":"thin_naca4","type":"f64","rows":107,"error_rows":3,"x_rows":104,"worst":3.188e1}
 {"function":"thin_naca4","type":"f32","rows":107,"error_rows":3,"x_rows":104,"worst":1.700e2}
 {"function":"thin_naca4_fourier","type":"f64","rows":29,"error_rows":1,"x_rows":0,"worst":3.935e1}
 {"function":"thin_naca4_fourier","type":"f32","rows":29,"error_rows":1,"x_rows":0,"worst":4.621e-1}
