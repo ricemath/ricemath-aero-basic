@@ -253,8 +253,8 @@ fn domain(name: &str, field: &str) -> (f64, f64, bool, bool) {
     }
 }
 
-fn invalid_name<R: core::fmt::Debug>(r: Result<R, Error>, expected: &str) {
-    assert!(matches!(r, Err(Error::InvalidInput { name, .. }) if name == expected), "{expected}: {r:?}");
+fn invalid_name<R: core::fmt::Debug>(r: &Result<R, Error>, expected: &str) {
+    assert!(matches!(r, Err(Error::InvalidInput { name, .. }) if *name == expected), "{expected}: {r:?}");
 }
 
 /// Given every scalar position, when invalid specials and every invalid pair run,
@@ -269,23 +269,21 @@ fn scalar_validation<T: Float>(tiny: f64, big: f64) {
                 let v = value.to_f64();
                 let lower = T::from_f64(lo).to_f64();
                 let upper = T::from_f64(hi).to_f64();
-                let valid = v.is_finite() && (v > lower || closed_lo && v == lower)
-                    && (v < upper || closed_hi && v == upper);
+                let valid = v.is_finite() && (if closed_lo { v >= lower } else { v > lower })
+                    && (if closed_hi { v <= upper } else { v < upper });
                 let mut args = baseline.clone();
                 args[i] = value;
                 let result = evaluate(name, &args, method);
-                if !valid {
-                    invalid_name(result, field);
-                } else {
+                if valid {
                     // Extreme valid arithmetic may fail after validation (D3.18/F2).
                     assert!(!matches!(result, Err(Error::InvalidInput { name, .. }) if name != "a"), "{name} {field} {v}: {result:?}");
-                }
+                } else { invalid_name(&result, field); }
             }
             for j in i + 1..fields.len() {
                 let mut args = baseline.clone();
                 args[i] = T::NAN;
                 args[j] = T::NAN;
-                invalid_name(evaluate(name, &args, method), field);
+                invalid_name(&evaluate(name, &args, method), field);
             }
         }
     }
@@ -321,14 +319,14 @@ fn adjacent_domains<T: Float>(single: bool) {
                 let values = if end == 0.0 { [-tiny, 0.0, tiny] }
                     else { [neighbor(end, false, single), end, neighbor(end, true, single)] };
                 for value in values {
-                    let valid = if lower { value > end || closed && value == end }
-                        else { value < end || closed && value == end };
+                    let valid = if lower { if closed { value >= end } else { value > end } }
+                        else { if closed { value <= end } else { value < end } };
                     let mut args: Vec<T> = base.iter().copied().map(T::from_f64).collect();
                     args[i] = T::from_f64(value);
                     let result = evaluate(name, &args, method);
                     if valid {
                         assert!(!matches!(result, Err(Error::InvalidInput { name, .. }) if name != "a"), "{name} {field} {value}: {result:?}");
-                    } else { invalid_name(result, field); }
+                    } else { invalid_name(&result, field); }
                 }
             }
         }
@@ -351,16 +349,16 @@ fn slice_validation<T: Float>(tiny: T, big: T) {
             matrix[i] = v;
             let result = solve_dense(&mut matrix, 2);
             if v.is_finite() { assert!(!matches!(result, Err(Error::InvalidInput { .. }))); }
-            else { invalid_name(result, "a"); }
+            else { invalid_name(&result, "a"); }
         }
         for i in 0..shape.len() * 2 {
             let mut nodes = shape;
             nodes[i / 2][i % 2] = v;
             let result = aero::hess_smith(&nodes, T::NAN, &mut [], &mut []);
-            invalid_name(result, if v.is_finite() && nodes.windows(2).all(|p| p[0] != p[1]) { "alpha" } else { "nodes" });
+            invalid_name(&result, if v.is_finite() && nodes.windows(2).all(|p| p[0] != p[1]) { "alpha" } else { "nodes" });
         }
     }
-    invalid_name(solve_dense(&mut [T::NAN], 0), "n"); // Count precedes contents by the dense API contract.
+    invalid_name(&solve_dense(&mut [T::NAN], 0), "n"); // Count precedes contents by the dense API contract.
     assert_eq!(solve_dense(&mut [T::ZERO, T::ONE], 1), Err(Error::Singular));
     assert_eq!(aero::elliptic_wing(T::ONE, big, big), Err(Error::NotFinite));
 }
@@ -373,37 +371,37 @@ fn every_slice_special_and_error_witnesses() {
 
 fn buffer_checks<T: Float>() {
     let sentinel = T::from_f64(987.0);
-    let mut nodes = vec![[sentinel; 2]; 9];
+    let mut nodes = [[sentinel; 2]; 9];
     aero::naca4_nodes(T::ZERO, T::ZERO, T::from_f64(0.12), TrailingEdge::Closed, &mut nodes[2..7]).unwrap();
     assert_eq!(nodes[..2], [[sentinel; 2]; 2]);
     assert_eq!(nodes[7..], [[sentinel; 2]; 2]);
     for length in [0, 1, 4, 6, 100_002] {
         let mut out = vec![[sentinel; 2]; length];
-        invalid_name(aero::naca4_nodes(T::ZERO, T::ZERO, T::ONE, TrailingEdge::Open, &mut out), "out");
+        invalid_name(&aero::naca4_nodes(T::ZERO, T::ZERO, T::ONE, TrailingEdge::Open, &mut out), "out");
         assert!(out.iter().all(|v| *v == [sentinel; 2]));
     }
     let shape = &nodes[2..7];
     let mut exact = vec![T::ZERO; 30];
     let mut cp = vec![T::ZERO; 4];
     let result = aero::hess_smith(shape, T::from_f64(0.1), &mut exact, &mut cp).unwrap();
-    let mut work = vec![sentinel; 36];
-    let mut pressure = vec![sentinel; 8];
+    let mut work = [sentinel; 36];
+    let mut pressure = [sentinel; 8];
     let padded = aero::hess_smith(shape, T::from_f64(0.1), &mut work[2..34], &mut pressure[2..6]).unwrap();
     assert_eq!(result, padded);
     assert_eq!(cp, pressure[2..6]);
     assert!(work[..2].iter().chain(&work[32..]).all(|v| *v == sentinel));
     assert!(pressure[..2].iter().chain(&pressure[6..]).all(|v| *v == sentinel));
-    invalid_name(aero::hess_smith(shape, T::ZERO, &mut [], &mut []), "work");
-    invalid_name(aero::hess_smith(shape, T::ZERO, &mut exact, &mut []), "cp");
+    invalid_name(&aero::hess_smith(shape, T::ZERO, &mut [], &mut []), "work");
+    invalid_name(&aero::hess_smith(shape, T::ZERO, &mut exact, &mut []), "cp");
     for name in ["lifting_line", "vlm"] {
         let mut minimum = vec![T::ZERO; 6];
-        let mut padded = vec![sentinel; 12];
+        let mut padded = [sentinel; 12];
         let call = |w: &mut [T]| if name == "vlm" {
             aero::vlm(T::from_f64(8.0), T::ONE, T::ZERO, T::from_f64(0.1), 2, w).map(|v| v.to_vec())
         } else {
             aero::lifting_line(T::from_f64(8.0), T::ONE, T::from_f64(0.1), T::ZERO, T::from_f64(6.0), 2, w).map(|v| v.to_vec())
         };
-        invalid_name(call(&mut minimum[..5]), "work");
+        invalid_name(&call(&mut minimum[..5]), "work");
         assert_eq!(call(&mut minimum), call(&mut padded[2..10]));
         assert!(padded[..2].iter().chain(&padded[8..]).all(|v| *v == sentinel));
     }
@@ -413,4 +411,133 @@ fn buffer_checks<T: Float>() {
 fn caller_buffers_and_subslices() {
     buffer_checks::<f32>();
     buffer_checks::<f64>();
+}
+
+fn close<T: Float>(got: T, want: f64, scale: f64, k: f64) {
+    let bound = k * T::EPSILON.to_f64() * scale;
+    assert!((got.to_f64() - want).abs() <= bound, "{got:?} expected {want} bound {bound}");
+}
+
+/// Given count endpoints and adjacent rejected counts, when called in both types,
+/// then each public count/buffer contract is enforced before assembly.
+fn counts<T: Float>() {
+    for n in [0, 501, usize::MAX] {
+        invalid_name(&aero::lifting_line(T::ONE, T::ONE, T::ONE, T::ZERO, T::ONE, n, &mut []), "n");
+        invalid_name(&aero::vlm(T::ONE, T::ONE, T::ZERO, T::ONE, n, &mut []), "n");
+    }
+    for n in [1, 3, 499] {
+        invalid_name(&aero::vlm(T::ONE, T::ONE, T::ZERO, T::ONE, n, &mut []), "n");
+    }
+    for n in [0, 100_001, u32::MAX] {
+        invalid_name(&aero::thin_naca4_fourier(T::ZERO, T::ZERO, n), "n");
+    }
+    for n in [1, 100_000] {
+        close(aero::thin_naca4_fourier(T::ZERO, T::ZERO, n).unwrap(), 0.0, 1.0, 1.0);
+    }
+    let mut maximum = vec![[T::ZERO; 2]; 100_001];
+    aero::naca4_nodes(T::ZERO, T::ZERO, T::from_f64(0.12), TrailingEdge::Open, &mut maximum).unwrap();
+    assert!(maximum.iter().flatten().all(|v| v.is_finite()));
+    for n in [1, 500] {
+        let mut work = vec![T::ZERO; n * (n + 1)];
+        assert!(aero::lifting_line(T::from_f64(8.0), T::from_f64(0.4), T::from_f64(0.1), T::ZERO, T::from_f64(6.0), n, &mut work).unwrap().iter().all(|v| v.is_finite()));
+    }
+    for n in [2, 500] {
+        let mut work = vec![T::ZERO; n * (n + 1)];
+        assert!(aero::vlm(T::from_f64(8.0), T::ZERO, T::from_f64(-1.4), T::from_f64(0.1), n, &mut work).unwrap().iter().all(|v| v.is_finite()));
+    }
+}
+
+#[test]
+fn counts_f32() { counts::<f32>(); }
+#[test]
+fn counts_f64() { counts::<f64>(); }
+
+/// Given fresh four/five-digit shapes, when branches, maxima and scaling run,
+/// then analytic identities and independent split quadrature hold.
+fn geometry_properties<T: Float>(single: bool) {
+    for p in [0.05, 0.23, 0.71, 0.95] {
+        let p = T::from_f64(p);
+        let m = T::from_f64(0.037);
+        for x in [neighbor(p.to_f64(), false, single), p.to_f64(), neighbor(p.to_f64(), true, single)] {
+            let [y, slope] = naca4_camber(m, p, T::from_f64(x)).unwrap();
+            close(y, m.to_f64(), 1.0, 16.0);
+            close(slope, 0.0, 1.0, 128.0);
+        }
+        for x in [T::ZERO, T::from_f64(0.19), T::ONE] {
+            let low = naca4_camber(m, p, x).unwrap();
+            let high = naca4_camber(m + m, p, x).unwrap();
+            for i in 0..2 { close(high[i], 2.0 * low[i].to_f64(), 1.0, 16.0); }
+        }
+    }
+    for edge in [TrailingEdge::Open, TrailingEdge::Closed] {
+        let [x, y] = aero::naca4_thickness_max(T::from_f64(0.13), edge).unwrap();
+        let coefficient = if edge == TrailingEdge::Open { -0.1015 } else { -0.1036 };
+        let xx = x.to_f64();
+        let derivative = 0.2969 / (2.0 * xx.sqrt()) - 0.1260 - 0.7032 * xx + 0.8529 * xx * xx + 4.0 * coefficient * xx.powi(3);
+        assert!(derivative.abs() <= 32.0 * T::EPSILON.to_f64());
+        let high = aero::naca4_thickness_max(T::from_f64(0.26), edge).unwrap();
+        close(high[0], xx, 1.0, 4.0);
+        close(high[1], 2.0 * y.to_f64(), 1.0, 8.0);
+        for offset in [-0.01, 0.01] { assert!(naca4_thickness(T::from_f64(0.13), T::from_f64(xx + offset), edge).unwrap() < y); }
+    }
+    for raw in [0.05, 0.17, 0.4] {
+        let p = T::from_f64(raw);
+        // Independent monotone root solve in f64, not the public constants solver.
+        let (mut lo, mut hi) = (p.to_f64(), 1.0);
+        for _ in 0..60 { let mid = (lo + hi) / 2.0; if mid * (1.0 - (mid / 3.0).sqrt()) < p.to_f64() { lo = mid; } else { hi = mid; } }
+        let branch = T::from_f64((lo + hi) / 2.0).to_f64();
+        let c = T::from_f64(0.37);
+        let at = aero::naca5_camber(c, p, T::from_f64(branch)).unwrap();
+        for x in [neighbor(branch, false, single), neighbor(branch, true, single)] {
+            let v = aero::naca5_camber(c, p, T::from_f64(x)).unwrap();
+            for i in 0..2 { close(v[i], at[i].to_f64(), 1.0, 256.0); }
+        }
+        close(aero::naca5_camber(c, p, p).unwrap()[1], 0.0, 1.0, 256.0);
+        for x in [T::ZERO, T::from_f64(0.31), T::ONE] {
+            let low = aero::naca5_camber(c, p, x).unwrap();
+            let high = aero::naca5_camber(c + c, p, x).unwrap();
+            for i in 0..2 { close(high[i], 2.0 * low[i].to_f64(), 1.0, 256.0); }
+            if x == T::ZERO || x == T::ONE { close(low[0], 0.0, 1.0, 32.0); }
+        }
+        let [_, k] = aero::naca5_constants(c, p).unwrap().map(Float::to_f64);
+        let theta = (1.0 - 2.0 * branch).acos();
+        let integral = |steps| simpson(|th| {
+            let x = (1.0 - th.cos()) / 2.0;
+            let slope = if x < branch { k / 6.0 * (3.0 * x * x - 6.0 * branch * x + branch * branch * (3.0 - branch)) }
+                else { -k * branch.powi(3) / 6.0 };
+            2.0 * slope * th.cos()
+        }, 0.0, theta, steps) + simpson(|th| -k * branch.powi(3) / 3.0 * th.cos(), theta, core::f64::consts::PI, steps);
+        let (coarse, fine) = (integral(128), integral(256));
+        let bound = 2.0 * (fine - coarse).abs() / 15.0 + 2048.0 * T::EPSILON.to_f64();
+        assert!((fine - c.to_f64()).abs() <= bound);
+    }
+}
+
+fn simpson(f: impl Fn(f64) -> f64, a: f64, b: f64, n: u32) -> f64 {
+    let h = (b - a) / f64::from(n);
+    let sum: f64 = (1..n).map(|i| f(a + h * f64::from(i)) * if i % 2 == 0 { 2.0 } else { 4.0 }).sum();
+    (f(a) + f(b) + sum) * h / 3.0
+}
+
+#[test]
+fn independent_geometry_properties() {
+    geometry_properties::<f32>(true);
+    geometry_properties::<f64>(false);
+}
+
+/// Given a diagonally dominant system (infinity condition bound <= 3), when row
+/// permutation/scaling changes, then known solution and independent residual hold.
+#[test]
+fn dense_residual_and_equation_invariance() {
+    fn run<T: Float>() {
+        for permutation in [[0, 1, 2], [2, 0, 1], [1, 2, 0]] {
+            let rows = [[4.0, 1.0, -1.0, -1.0], [1.0, 5.0, 1.0, 1.0], [-1.0, 1.0, 6.0, 15.0]];
+            let mut matrix: Vec<T> = permutation.into_iter().zip([0.5, -2.0, 4.0]).flat_map(|(i, scale)| rows[i].map(|v| T::from_f64(v * scale))).collect();
+            solve_dense(&mut matrix, 3).unwrap();
+            let x = [matrix[3], matrix[7], matrix[11]].map(Float::to_f64);
+            for (got, want) in x.into_iter().zip([1.0, -1.0, 3.0]) { assert!((got - want).abs() <= 32.0 * T::EPSILON.to_f64()); }
+            for row in rows { let residual = row[..3].iter().zip(x).map(|(a, b)| a * b).sum::<f64>() - row[3]; assert!(residual.abs() <= 128.0 * T::EPSILON.to_f64()); }
+        }
+    }
+    run::<f32>(); run::<f64>();
 }
