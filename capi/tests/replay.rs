@@ -292,6 +292,16 @@ fn report(line: &str) {
     out.write_all(b"\n").ok();
 }
 
+fn check(diffs: &[String]) {
+    let lines: Vec<&str> = diffs.iter().take(20).map(String::as_str).collect();
+    assert!(
+        diffs.is_empty(),
+        "{} differences:\n{}",
+        diffs.len(),
+        lines.join("\n")
+    );
+}
+
 fn replay<T: Float>(text: &str, table: &[Entry<T>], file: &str) {
     let rows = read(text);
     let mut diffs = Vec::new();
@@ -311,17 +321,7 @@ fn replay<T: Float>(text: &str, table: &[Entry<T>], file: &str) {
         rows.len()
     ));
     assert!(used > 0, "{file}: no row replayed");
-    assert!(
-        diffs.is_empty(),
-        "{} differences:\n{}",
-        diffs.len(),
-        diffs
-            .iter()
-            .take(20)
-            .cloned()
-            .collect::<Vec<_>>()
-            .join("\n")
-    );
+    check(&diffs);
 }
 
 #[test]
@@ -393,14 +393,5 @@ fn threads_match_the_serial_run() {
         "threads: {} calls, 4 threads, 3 passes",
         calls.len()
     ));
-    assert!(
-        diffs.is_empty(),
-        "{}",
-        diffs
-            .iter()
-            .take(20)
-            .cloned()
-            .collect::<Vec<_>>()
-            .join("\n")
-    );
+    check(&diffs);
 }
