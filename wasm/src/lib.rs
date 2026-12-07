@@ -6,12 +6,10 @@ use core::ffi::{CStr, c_char};
 use ricemath_aero_basic as aero;
 use ricemath_aero_basic::{Error, Float, TrailingEdge};
 use ricemath_aero_basic_capi::{self as capi, RmAerobasicErrorDetail};
-
 /// Status of a bad call: a wrong argument count, an unknown number or a list that is too long.
 pub const RM_AEROBASIC_WASM_BAD_CALL: i32 = 100;
 /// The largest count of values in an argument, result or work list.
 pub const MAX_VALUES: usize = 16_777_216;
-
 /// Function names; the index is the function number (the order of the C export lines).
 #[rustfmt::skip]
 pub const FUNCTION_NAMES: [&CStr; 18] = [
@@ -20,7 +18,6 @@ pub const FUNCTION_NAMES: [&CStr; 18] = [
     c"naca5_constants", c"naca5_camber", c"naca5_surface", c"naca4_nodes", c"hess_smith",
     c"thin_naca4", c"thin_naca4_fourier", c"vlm",
 ];
-
 /// C parameter names per function number; a core error gets the C code of its parameter.
 #[rustfmt::skip]
 const PARAMS: [&[&str]; 18] = [
@@ -35,7 +32,6 @@ const PARAMS: [&[&str]; 18] = [
     &["m", "p", "alpha", "out"], &["m", "p", "n", "out"],
     &["aspect_ratio", "taper", "sweep", "alpha", "n", "work", "work_len", "out"],
 ];
-
 /// Failure of [`call`].
 #[derive(Debug)]
 pub enum Fault {
@@ -44,12 +40,10 @@ pub enum Fault {
     /// The core function returned an error; the C library form of it.
     Core(capi::Fault),
 }
-
 #[rustfmt::skip]
 enum Inner { Bad(&'static str), Core(Error) }
 #[rustfmt::skip]
 impl From<Error> for Inner { fn from(e: Error) -> Self { Inner::Core(e) } }
-
 /// Decodes a whole, non-negative `f64` (at most 2^52) without a lossy cast.
 #[rustfmt::skip]
 fn whole(v: f64) -> Option<usize> {
@@ -78,7 +72,6 @@ fn fixed<const N: usize>(args: &[f64]) -> Result<[f64; N], Inner> { args.try_int
 fn g<T: Float>(v: f64) -> T { T::from_f64(v) }
 #[rustfmt::skip]
 fn put<T: Float>(out: &mut Vec<f64>, values: impl IntoIterator<Item = T>) { out.extend(values.into_iter().map(T::to_f64)); }
-
 /// Calls function number `function` on `args` in the float type `T`; writes the results to `out`.
 /// No formula of its own: the core function with the argument order of its test closure.
 /// # Errors
@@ -100,7 +93,6 @@ fn fault_of(f: usize, e: &Error) -> capi::Fault {
     let p: Vec<&[&str]> = names.iter().map(core::slice::from_ref).collect();
     capi::fault_of(e, &p)
 }
-
 /// One call of a function whose arguments are all scalars: `[names] => core expression`.
 macro_rules! scalar {
     ($args:ident, $out:ident, [$($a:ident),*] => $e:expr) => {{ let [$($a),*] = fixed($args)?; put($out, $e); }};
@@ -157,7 +149,6 @@ fn panel<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Inner> {
     put(out, cp);
     Ok(())
 }
-
 #[derive(Default)]
 #[rustfmt::skip]
 struct State { args: Vec<f64>, out: Vec<f64>, detail: Box<RmAerobasicErrorDetail> }
@@ -185,7 +176,6 @@ fn run<T: Float>(function: u32) -> i32 {
 }
 #[rustfmt::skip]
 fn set_args(count: usize) -> u32 { STATE.with_borrow_mut(|s| { s.args = vec![0.0; count]; addr(s.args.as_ptr()) }) }
-
 /// Defines each `extern "C"` export with no mangled name.
 macro_rules! exports {
     ($($(#[$m:meta])* fn $name:ident($($a:ident: $t:ty)?) -> $r:ty $b:block)*) => {
@@ -208,10 +198,7 @@ exports! {
     /// Gives the count of function numbers.
     fn rm_aerobasic_wasm_function_count() -> u32 { u32::try_from(FUNCTION_NAMES.len()).unwrap_or(0) }
     /// Gives the address of the zero-terminated name of function `function`, or 0 if unknown.
-    fn rm_aerobasic_wasm_function_name(function: u32) -> u32 {
-        let name = usize::try_from(function).ok().and_then(|f| FUNCTION_NAMES.get(f));
-        name.map_or(0, |n| addr(n.as_ptr()))
-    }
+    fn rm_aerobasic_wasm_function_name(function: u32) -> u32 { FUNCTION_NAMES.get(usize::try_from(function).unwrap_or(usize::MAX)).map_or(0, |n| addr(n.as_ptr())) }
     /// Gives the address of the zero-terminated name of a status (`bad_call` for 100).
     fn rm_aerobasic_wasm_status_name(status: i32) -> u32 {
         if status == RM_AEROBASIC_WASM_BAD_CALL { addr(c"bad_call".as_ptr()) }
@@ -220,7 +207,6 @@ exports! {
     /// Gives the address of the zero-terminated crate version.
     fn rm_aerobasic_wasm_version() -> u32 { addr(capi::rm_aerobasic_version()) }
 }
-
 #[cfg(test)]
 #[rustfmt::skip]
 mod tests {
@@ -236,8 +222,7 @@ mod tests {
         aero::solve_dense(&mut s, 2).unwrap();
         let mut nodes = vec![[T::ZERO; 2]; 9];
         aero::naca4_nodes(m, p, t, Closed, &mut nodes).unwrap();
-        let mut hs = vec![0.05];
-        hs.extend(v(nodes.iter().flatten().copied()));
+        let hs = [vec![0.05], v(nodes.iter().flatten().copied())].concat();
         let (w, mut cp) = (&mut [T::ZERO; 90], vec![T::ZERO; 8]);
         let mut panel = v(aero::hess_smith(&nodes, g(0.05), w, &mut cp).unwrap());
         panel.extend(v(cp));
@@ -265,16 +250,14 @@ mod tests {
     fn core_bits<T: Float>() {
         let bits = |l: &[f64]| l.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
         for (i, (f, args, want)) in cases::<T>().into_iter().enumerate() {
-            let mut out = Vec::new();
-            call::<T>(f, &args, &mut out).unwrap();
+            let mut out = Vec::new(); call::<T>(f, &args, &mut out).unwrap();
             assert!(f as usize == i && !want.is_empty() && bits(&out) == bits(&want), "function {f}");
         }
     }
     #[test]
     fn each_function_gives_the_core_bits_f64_and_f32() { core_bits::<f64>(); core_bits::<f32>(); }
     fn stored(function: u32, args: &[f64], f32: bool) -> (i32, Vec<f64>, RmAerobasicErrorDetail) {
-        set_args(args.len());
-        STATE.with_borrow_mut(|s| s.args.copy_from_slice(args));
+        set_args(args.len()); STATE.with_borrow_mut(|s| s.args.copy_from_slice(args));
         let status = if f32 { run::<f32>(function) } else { run::<f64>(function) };
         STATE.with_borrow(|s| (status, s.out.clone(), *s.detail))
     }
