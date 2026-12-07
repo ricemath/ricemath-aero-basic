@@ -215,3 +215,84 @@ fn fresh_f32() {
 fn thin_f64_fresh_bound() {
     fresh::<f64>("f64", true);
 }
+
+// The domain table below is transcribed from spec ranges, not from validation helpers.
+fn scalar_cases() -> Vec<(&'static str, &'static str, Vec<f64>, Vec<&'static str>)> {
+    vec![
+        ("naca4_thickness", "open", vec![0.12, 0.3], vec!["t", "x"]),
+        ("naca4_camber", "-", vec![0.03, 0.4, 0.3], vec!["m", "p", "x"]),
+        ("naca4_surface", "open", vec![0.03, 0.4, 0.12, 0.3], vec!["m", "p", "t", "x"]),
+        ("naca4_thickness_max", "closed", vec![0.12], vec!["t"]),
+        ("thin_naca4", "-", vec![0.03, 0.4, 0.1], vec!["m", "p", "alpha"]),
+        ("thin_naca4_fourier", "n:7", vec![0.03, 0.4], vec!["m", "p"]),
+        ("naca5_constants", "-", vec![0.3, 0.15], vec!["design_cl", "p"]),
+        ("naca5_camber", "-", vec![0.3, 0.15, 0.3], vec!["design_cl", "p", "x"]),
+        ("naca5_surface", "open", vec![0.3, 0.15, 0.12, 0.3], vec!["design_cl", "p", "t", "x"]),
+        ("joukowski_point", "-", vec![0.1, 0.1, 0.7], vec!["mux", "muy", "theta"]),
+        ("joukowski_lift", "-", vec![0.1, 0.1, 0.1], vec!["mux", "muy", "alpha"]),
+        ("joukowski_cp", "-", vec![0.1, 0.1, 0.1, 0.7], vec!["mux", "muy", "alpha", "theta"]),
+        ("naca4_nodes", "closed:4", vec![0.03, 0.4, 0.12], vec!["m", "p", "t"]),
+        ("lifting_line", "n:2", vec![8.0, 0.4, 0.1, 0.01, 6.0], vec!["aspect_ratio", "taper", "alpha_root", "washout", "a0"]),
+        ("elliptic_wing", "-", vec![8.0, 6.0, 0.1], vec!["aspect_ratio", "a0", "alpha"]),
+        ("vlm", "n:2", vec![8.0, 0.4, 0.1, 0.1], vec!["aspect_ratio", "taper", "sweep", "alpha"]),
+    ]
+}
+
+fn domain(name: &str, field: &str) -> (f64, f64, bool, bool) {
+    match field {
+        "t" => (0.0, 1.0, false, true),
+        "m" | "mux" | "muy" => (0.0, 0.5, true, true),
+        "p" if name.starts_with("naca5") => (0.05, 0.4, true, true),
+        "p" => (0.0, 1.0, false, false),
+        "x" => (0.0, 1.0, true, true),
+        "design_cl" => (0.0, 2.0, false, true),
+        "taper" => (0.0, 10.0, true, true),
+        "sweep" => (-1.4, 1.4, true, true),
+        "aspect_ratio" | "a0" => (0.0, f64::INFINITY, false, false),
+        _ => (f64::NEG_INFINITY, f64::INFINITY, false, false),
+    }
+}
+
+fn invalid_name<R: core::fmt::Debug>(r: Result<R, Error>, expected: &str) {
+    assert!(matches!(r, Err(Error::InvalidInput { name, .. }) if name == expected), "{expected}: {r:?}");
+}
+
+/// Given every scalar position, when invalid specials and every invalid pair run,
+/// then the independently declared domain and argument order determine the error.
+fn scalar_validation<T: Float>(tiny: f64, big: f64) {
+    for (name, method, base, fields) in scalar_cases() {
+        let baseline: Vec<T> = base.into_iter().map(T::from_f64).collect();
+        for (i, field) in fields.iter().enumerate() {
+            let (lo, hi, closed_lo, closed_hi) = domain(name, field);
+            for value in [0.0, -0.0, -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY, tiny, big] {
+                let value = T::from_f64(value);
+                let v = value.to_f64();
+                let lower = T::from_f64(lo).to_f64();
+                let upper = T::from_f64(hi).to_f64();
+                let valid = v.is_finite() && (v > lower || closed_lo && v == lower)
+                    && (v < upper || closed_hi && v == upper);
+                let mut args = baseline.clone();
+                args[i] = value;
+                let result = evaluate(name, &args, method);
+                if !valid {
+                    invalid_name(result, field);
+                } else {
+                    // Extreme valid arithmetic may fail after validation (D3.18/F2).
+                    assert!(!matches!(result, Err(Error::InvalidInput { name, .. }) if name != "a"), "{name} {field} {v}: {result:?}");
+                }
+            }
+            for j in i + 1..fields.len() {
+                let mut args = baseline.clone();
+                args[i] = T::NAN;
+                args[j] = T::NAN;
+                invalid_name(evaluate(name, &args, method), field);
+            }
+        }
+    }
+}
+
+#[test]
+fn every_scalar_special_and_invalid_pair() {
+    scalar_validation::<f32>(f64::from(f32::from_bits(1)), f64::from(f32::MAX));
+    scalar_validation::<f64>(f64::from_bits(1), f64::MAX);
+}
