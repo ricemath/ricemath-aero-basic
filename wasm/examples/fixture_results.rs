@@ -110,12 +110,23 @@ fn rows<T: Float>(ty: &str, text: &str, out: &mut String) -> Result<usize, Strin
                         d.code
                     ));
                 }
-                (d.code, if name.is_empty() { "-".to_string() } else { name })
+                (
+                    d.code,
+                    if name.is_empty() {
+                        "-".to_string()
+                    } else {
+                        name
+                    },
+                )
             }
         };
         let row = (hex(&all), hex(&results));
-        writeln!(out, "R\t{ty}\t{number}\t{case}\t{}\t{}\t{status}\t{field}", row.0, row.1)
-            .map_err(|e| e.to_string())?;
+        writeln!(
+            out,
+            "R\t{ty}\t{number}\t{case}\t{}\t{}\t{status}\t{field}",
+            row.0, row.1
+        )
+        .map_err(|e| e.to_string())?;
         count += 1;
     }
     Ok(count)
@@ -127,7 +138,7 @@ fn main() -> ExitCode {
         .and_then(|a| rows::<f32>("f32", CASES_F32, &mut out).map(|b| a + b));
     match counted {
         Ok(count) => {
-            print!("{out}END {count}\n");
+            println!("{out}END {count}");
             ExitCode::SUCCESS
         }
         Err(e) => {
