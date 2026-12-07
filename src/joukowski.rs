@@ -91,6 +91,14 @@ fn dx<T: Float>(mux: T, muy: T, r: T, theta: T) -> T {
 /// `theta` is a finite circle angle in radians. The mapped trailing edge is at `x = 2`,
 /// so coordinates are not normalized to a unit chord. Do not pass degrees.
 ///
+/// # Precision
+///
+/// Evaluated entirely in `T`: `f32` inputs use `f32` arithmetic and the `f32` `libm` functions,
+/// with no promotion to `f64`; constants are rounded once from `f64`. The method is the same for
+/// both types. This documentation states no error bound: the measured differences from the
+/// reference values are those of the replay tests in `tests/`. Inputs outside the valid range
+/// given in Usage return `Error`, and a result that overflows `T` returns `Error::NotFinite`.
+///
 /// # Errors
 ///
 /// `InvalidInput` names the first invalid argument (`"mux"`, `"muy"`, `"theta"`).
@@ -127,6 +135,14 @@ pub fn joukowski_point<T: Float>(mux: T, muy: T, theta: T) -> Result<[T; 2], Err
 /// offsets in `[0, 0.5]` in mapping units; `alpha` is finite, in radians.
 /// The returned chord is in mapping units and `cl = 2 gamma / chord` is dimensionless.
 /// Do not assume the mapped chord is one or supply an angle in degrees.
+///
+/// # Precision
+///
+/// Evaluated entirely in `T`: `f32` inputs use `f32` arithmetic and the `f32` `libm` functions,
+/// with no promotion to `f64`; constants are rounded once from `f64`. The method is the same for
+/// both types. This documentation states no error bound: the measured differences from the
+/// reference values are those of the replay tests in `tests/`. Inputs outside the valid range
+/// given in Usage return `Error`, and a result that overflows `T` returns `Error::NotFinite`.
 ///
 /// # Errors
 ///
@@ -177,6 +193,14 @@ pub fn joukowski_lift<T: Float>(mux: T, muy: T, alpha: T) -> Result<[T; 3], Erro
 /// The formula is singular at the trailing edge, `theta = -atan2(muy, 1 + mux)`;
 /// no limiting value is substituted. Fixtures stay at least 0.05 rad from that edge.
 /// Do not confuse the circle angle with the mapped surface tangent angle.
+///
+/// # Precision
+///
+/// Evaluated entirely in `T`: `f32` inputs use `f32` arithmetic and the `f32` `libm` functions,
+/// with no promotion to `f64`; constants are rounded once from `f64`. The method is the same for
+/// both types. This documentation states no error bound: the measured differences from the
+/// reference values are those of the replay tests in `tests/`. Inputs outside the valid range
+/// given in Usage return `Error`, and a result that overflows `T` returns `Error::NotFinite`.
 ///
 /// # Errors
 ///

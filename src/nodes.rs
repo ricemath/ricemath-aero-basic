@@ -51,6 +51,14 @@ use crate::{TrailingEdge, naca4_surface};
 /// Allocate one more node than panels. Nodes run from the trailing edge along the
 /// lower surface to the leading edge and back along the upper; do not reverse them.
 ///
+/// # Precision
+///
+/// Evaluated entirely in `T`: `f32` inputs use `f32` arithmetic and the `f32` `libm` functions,
+/// with no promotion to `f64`; constants are rounded once from `f64`. The method is the same for
+/// both types. This documentation states no error bound: the measured differences from the
+/// reference values are those of the replay tests in `tests/`. Inputs outside the valid range
+/// given in Usage return `Error`, and a result that overflows `T` returns `Error::NotFinite`.
+///
 /// # Errors
 ///
 /// Returns `InvalidInput` for `"m"`, `"p"`, `"t"`, or `"out"` when the

@@ -59,6 +59,14 @@ use crate::float::Float;
 /// the first `n * (n + 1)` entries of `work` are overwritten.
 /// Do not pass degrees; zero loading makes the efficiency undefined.
 ///
+/// # Precision
+///
+/// Evaluated entirely in `T`: `f32` inputs use `f32` arithmetic and the `f32` `libm` functions,
+/// with no promotion to `f64`; constants are rounded once from `f64`. The method is the same for
+/// both types. This documentation states no error bound: the measured differences from the
+/// reference values are those of the replay tests in `tests/`. Inputs outside the valid range
+/// given in Usage return `Error`, and a result that overflows `T` returns `Error::NotFinite`.
+///
 /// # Errors
 ///
 /// `InvalidInput` names the first argument outside the Usage ranges, including `"work"`
@@ -158,6 +166,14 @@ fn fill_matrix<T: Float>(inputs: [T; 5], n: usize, matrix: &mut [T]) -> Result<(
 /// `aspect_ratio` and the section lift slope `a0` are finite and positive;
 /// `a0` is per radian and `alpha` is finite, in radians. No work buffer is needed.
 /// Do not pass degrees or use this unit-efficiency model for a general planform.
+///
+/// # Precision
+///
+/// Evaluated entirely in `T`: `f32` inputs use `f32` arithmetic and the `f32` `libm` functions,
+/// with no promotion to `f64`; constants are rounded once from `f64`. The method is the same for
+/// both types. This documentation states no error bound: the measured differences from the
+/// reference values are those of the replay tests in `tests/`. Inputs outside the valid range
+/// given in Usage return `Error`, and a result that overflows `T` returns `Error::NotFinite`.
 ///
 /// # Errors
 ///
