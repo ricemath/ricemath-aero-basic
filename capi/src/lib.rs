@@ -364,6 +364,56 @@ mod tests {
         // SAFETY: only complete zero-terminated detail fields are passed here.
         unsafe { CStr::from_ptr(s.as_ptr()) }
     }
+    /// Given generated O/X rows, when C exports run, then bounds and component order hold.
+    fn independent_routes<T: Float>(
+        function: &str,
+        mut call: impl FnMut(&str, &[T]) -> (i32, Vec<T>, RmAerobasicErrorDetail),
+    ) {
+        let text = if T::MANTISSA_DIGITS == 53 {
+            include_str!("../../tests/fixtures/cases.tsv")
+        } else {
+            include_str!("../../tests/fixtures/cases_f32.tsv")
+        };
+        let mut checked = 0;
+        let mut x_checked = 0;
+        for line in text.lines().filter(|line| !line.starts_with('#')) {
+            let f: Vec<_> = line.split('\t').collect();
+            if f[0] != function || f[5] != "-" {
+                continue;
+            }
+            let args: Vec<T> = f[3].split(',')
+                .map(|v| T::from_f64(v.parse().unwrap())).collect();
+            let (code, values, detail) = call(f[1], &args);
+            assert_eq!(code, 0, "{line}");
+            assert_eq!(detail, RmAerobasicErrorDetail::default(), "{line}");
+            let index: usize = f[4].parse().unwrap();
+            let y = values[index].to_f64();
+            let [oracle, scale, k] = [f[6], f[7], f[8]].map(|v| v.parse::<f64>().unwrap());
+            let bound = k * T::EPSILON.to_f64() * scale;
+            assert!(y.is_finite() && (y - oracle).abs() <= bound,
+                "route O: {line}: got {y}, bound {bound}");
+            if f[9] != "-" {
+                let x: f64 = f[9].parse().unwrap();
+                assert!((y - x).abs() <= bound + (x - oracle).abs(),
+                    "route X: {line}: got {y}");
+                x_checked += 1;
+            }
+            checked += 1;
+        }
+        assert!(checked > 0 && x_checked > 0, "missing O/X rows for {function}");
+    }
+    macro_rules! dense_routes {
+        ($test:ident, $t:ty, $export:ident) => {
+            #[test]
+            fn $test() {
+                independent_routes::<$t>("solve_dense", |_method, _args| {
+                    (RM_AEROBASIC_UNKNOWN_ERROR, Vec::new(), Default::default())
+                });
+            }
+        };
+    }
+    dense_routes!(dense_routes64, f64, rm_aerobasic_solve_dense);
+    dense_routes!(dense_routes32, f32, rm_aerobasic_solve_dense_f32);
     macro_rules! boundary_test {
         ($test:ident, $float:ty, $export:ident) => {
             #[test]
