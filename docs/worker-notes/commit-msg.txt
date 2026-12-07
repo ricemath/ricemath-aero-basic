@@ -1,3 +1,3 @@
-AERO-CAPI-MUTANTS-2-FITS-SOLVE: test fits at the exact byte limit
+AERO-CAPI-MUTANTS-2-FITS-SOLVE: kill the fits boundary mutant, document solve and text
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
