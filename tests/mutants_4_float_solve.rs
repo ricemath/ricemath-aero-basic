@@ -41,7 +41,7 @@ fn narrowing_rounds_to_nearest_even_at_format_boundaries() {
         smallest_subnormal / 4.0, // below the tie (f64 exponent 872)
         largest_subnormal,
         // The midpoint between the largest subnormal and the smallest normal.
-        (largest_subnormal + f64::from(f32::MIN_POSITIVE)) / 2.0,
+        f64::midpoint(largest_subnormal, f64::from(f32::MIN_POSITIVE)),
         f64::from(f32::MIN_POSITIVE), // f64 exponent 897: the first normal binade
         f64::from(f32::MIN_POSITIVE) * 2.0,
         1.0,
