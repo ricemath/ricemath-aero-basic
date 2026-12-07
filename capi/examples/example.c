@@ -16,8 +16,8 @@ int main(void)
     (void)printf("naca4_thickness t=0.12 x=0.3: %.15g\n", out[0]);
     failed |= rm_aerobasic_naca5_camber(0.3, 0.15, 0.25, out, &detail);
     (void)printf("naca5_camber cl=0.3 p=0.15 x=0.25: %.15g %.15g\n", out[0], out[1]);
-    failed |= rm_aerobasic_joukowski_lift(-0.1, 0.1, 0.05, out, &detail);
-    (void)printf("joukowski_lift mu=(-0.1,0.1) alpha=0.05: %.15g %.15g %.15g\n",
+    failed |= rm_aerobasic_joukowski_lift(0.1, 0.1, 0.05, out, &detail);
+    (void)printf("joukowski_lift mu=(0.1,0.1) alpha=0.05: %.15g %.15g %.15g\n",
                  out[0], out[1], out[2]);
     failed |= rm_aerobasic_lifting_line(8, 0.5, 0.05, 0, 6.283185307179586, 4,
                                         work, 64, out, &detail);

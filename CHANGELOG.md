@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `capi/`: a C library of 39 functions (not published), its header, C smoke, replay and thread tests,
+  and `docs/c-api.md` with an example whose output the gate compares.
+
 ## 0.1.0 (not yet published)
 
 - Release 0.1 items: `thin_naca4`, `thin_naca4_fourier`, `naca5_constants`, `naca5_camber`,

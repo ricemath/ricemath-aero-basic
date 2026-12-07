@@ -184,8 +184,8 @@ awk '/^<!-- expected output of capi\/examples\/example.c -->$/ { m = 1; next }
 test -s target/capi/example.expected || fail "docs/c-api.md has no expected output block after its marker line"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_aero_basic_capi.a -ldl -lpthread -lm -o target/capi/example-static
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -l:libricemath_aero_basic_capi.so -Wl,-rpath,"$PWD/target/release" -o target/capi/example-shared
-target/capi/example-static > target/capi/example-static.out
-target/capi/example-shared > target/capi/example-shared.out
+target/capi/example-static > target/capi/example-static.out || fail "capi/examples/example.c (static) returned an error code"
+target/capi/example-shared > target/capi/example-shared.out || fail "capi/examples/example.c (shared) returned an error code"
 diff -u target/capi/example.expected target/capi/example-static.out
 diff -u target/capi/example.expected target/capi/example-shared.out
 
