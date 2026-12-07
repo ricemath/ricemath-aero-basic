@@ -27,7 +27,7 @@ leading-edge search on the corners of the valid offsets, a thin-airfoil break an
 |---|---|---|
 | `src/thin_airfoil.rs:137` (`integral_gap`) | `theta_break < T::ONE` to `<=` | Only inputs with a break angle of exactly 1 rad (for example `p` near `(1 - cos 1) / 2`) reach the other branch, and there the series and the direct form differ in the last bits only (a hand mutation changed `alpha_l0` and `cl` by up to 3 ulp in `f64` and 2 ulp in `f32`); the fixtures hold no reference at such a `p`, and pinning the bits of today's output would be a hand-typed fixture value. |
 
-The real code is not wrong at this site: both branches compute the same quantity; the series
-form is the more accurate one at exactly 1 rad (the direct form cancels), so the mutant is a
-small accuracy gain, not an error. A kill needs an oracle fixture row at a `p` whose break angle
+The real code is not shown wrong at this site: both branches compute the same quantity, and
+which one is closer to the exact value at 1 rad was not measured (the direct form loses a few
+bits to cancellation there; the series is truncated after 16 terms). A kill needs an oracle fixture row at a `p` whose break angle
 is exactly 1 rad, made by the generators in `tools/oracle` (outside the file set of this row).
