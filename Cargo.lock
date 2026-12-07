@@ -21,3 +21,11 @@ version = "0.1.0"
 dependencies = [
  "ricemath-aero-basic",
 ]
+
+[[package]]
+name = "ricemath-aero-basic-wasm"
+version = "0.1.0"
+dependencies = [
+ "ricemath-aero-basic",
+ "ricemath-aero-basic-capi",
+]
