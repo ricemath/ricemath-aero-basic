@@ -154,6 +154,14 @@ fn loading<T: Float>(alpha: T, mean: T, first: T, second: T) -> [T; 4] {
 /// `[0, 0.5]`. `p` lies in `[0, 1)` and is greater than 0 when `m` is greater
 /// than 0. `alpha` is a finite angle in radians.
 ///
+/// # Precision
+///
+/// Evaluated entirely in `T`: `f32` inputs use `f32` arithmetic and the `f32` `libm` functions,
+/// with no promotion to `f64`; constants are rounded once from `f64`. The method is the same for
+/// both types. This documentation states no error bound: the measured differences from the
+/// reference values are those of the replay tests in `tests/`. Inputs outside the valid range
+/// given in Usage return `Error`, and a result that overflows `T` returns `Error::NotFinite`.
+///
 /// # Errors
 ///
 /// `InvalidInput` `"m"` when `m` is not finite or not in `[0, 0.5]`; `"p"` when `p` is not
@@ -203,6 +211,14 @@ pub fn thin_naca4<T: Float>(m: T, p: T, alpha: T) -> Result<[T; 4], Error> {
 /// Call it for one Fourier mode of the camber slope. `m` lies in `[0, 0.5]`. `p` lies in
 /// `[0, 1)` and is greater than 0 when `m` is greater
 /// than 0. `n` is an integer in `1..=100_000`.
+///
+/// # Precision
+///
+/// Evaluated entirely in `T`: `f32` inputs use `f32` arithmetic and the `f32` `libm` functions,
+/// with no promotion to `f64`; constants are rounded once from `f64`. The method is the same for
+/// both types. This documentation states no error bound: the measured differences from the
+/// reference values are those of the replay tests in `tests/`. Inputs outside the valid range
+/// given in Usage return `Error`, and a result that overflows `T` returns `Error::NotFinite`.
 ///
 /// # Errors
 ///

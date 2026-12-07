@@ -133,6 +133,14 @@ fn mean_line<T: Float>(m: T, k1: T, x: T) -> [T; 2] {
 /// Values are computed from the defining conditions, not rounded tables;
 /// do not use a reflexed section designation or a `p` below the supported range.
 ///
+/// # Precision
+///
+/// Evaluated entirely in `T`: `f32` inputs use `f32` arithmetic and the `f32` `libm` functions,
+/// with no promotion to `f64`; constants are rounded once from `f64`. The method is the same for
+/// both types. This documentation states no error bound: the measured differences from the
+/// reference values are those of the replay tests in `tests/`. Inputs outside the valid range
+/// given in Usage return `Error`, and a result that overflows `T` returns `Error::NotFinite`.
+///
 /// # Errors
 ///
 /// `InvalidInput` `"design_cl"` when `design_cl` is not finite or not in `(0, 2]`; `"p"`
@@ -170,6 +178,14 @@ pub fn naca5_constants<T: Float>(design_cl: T, p: T) -> Result<[T; 2], Error> {
 /// and `x` in `[0, 1]`. Positions and height are in chord units; slope is dimensionless.
 /// Do not interpret `p` as the polynomial branch point `m` or the slope as an angle.
 /// Reflexed sections are outside this model.
+///
+/// # Precision
+///
+/// Evaluated entirely in `T`: `f32` inputs use `f32` arithmetic and the `f32` `libm` functions,
+/// with no promotion to `f64`; constants are rounded once from `f64`. The method is the same for
+/// both types. This documentation states no error bound: the measured differences from the
+/// reference values are those of the replay tests in `tests/`. Inputs outside the valid range
+/// given in Usage return `Error`, and a result that overflows `T` returns `Error::NotFinite`.
 ///
 /// # Errors
 ///
@@ -210,6 +226,14 @@ pub fn naca5_camber<T: Float>(design_cl: T, p: T, x: T) -> Result<[T; 2], Error>
 /// and mean-line position `x` in `[0, 1]`. `te` selects the NACA 4-digit thickness edge.
 /// Returned coordinates are in chord units. Normal offsets mean `xu` and `xl` can
 /// differ from `x`; do not substitute a reflexed designation or a thickness percentage.
+///
+/// # Precision
+///
+/// Evaluated entirely in `T`: `f32` inputs use `f32` arithmetic and the `f32` `libm` functions,
+/// with no promotion to `f64`; constants are rounded once from `f64`. The method is the same for
+/// both types. This documentation states no error bound: the measured differences from the
+/// reference values are those of the replay tests in `tests/`. Inputs outside the valid range
+/// given in Usage return `Error`, and a result that overflows `T` returns `Error::NotFinite`.
 ///
 /// # Errors
 ///
