@@ -147,6 +147,12 @@ The crate `capi/` gives a C library of 39 functions: 18 calculation functions in
 `float` form, and three functions for error kinds and the version. It is a thin layer over the Rust
 functions, is not published, and [docs/c-api.md](docs/c-api.md) tells how to build, link and call it.
 
+## JavaScript and WebAssembly
+
+The crate `wasm/` builds a WebAssembly module of the 18 calculation functions with no import, and
+`wasm/js/aero-basic.js` is a small JavaScript wrapper for Node and browsers. The package is private and
+not published; [docs/wasm.md](docs/wasm.md) tells how to build the module and call it from JavaScript.
+
 ## Trace citations and licence
 
 The [specifications](spec/) record the following method citations with `read: none`

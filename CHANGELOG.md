@@ -4,6 +4,8 @@
 
 - `capi/`: a C library of 39 functions (not published), its header, C smoke, replay and thread tests,
   and `docs/c-api.md` with an example whose output the gate compares.
+- `wasm/`: a WebAssembly module of 18 functions and a JavaScript wrapper (private, not published), a
+  fixture replay with the bits of the native build, and `docs/wasm.md` with an example the gate runs.
 
 ## 0.1.0 (not yet published)
 
