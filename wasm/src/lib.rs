@@ -133,50 +133,43 @@ fn body<T: Float>(f: usize, args: &[f64], out: &mut Vec<f64>) -> Result<(), Inne
         6 => scalar!(args, out, [mux, muy, alpha] => aero::joukowski_lift::<T>(g(mux), g(muy), g(alpha))?),
         7 => scalar!(args, out, [mux, muy, alpha, theta] => [aero::joukowski_cp::<T>(g(mux), g(muy), g(alpha), g(theta))?]),
         8 => { let [ar, taper, root, washout, a0, n] = fixed(args)?; let n = count(n)?;
-            put(out, aero::lifting_line::<T>(g(ar), g(taper), g(root), g(washout), g(a0), n, &mut work_of(n)?)?) }
+            put(out, aero::lifting_line::<T>(g(ar), g(taper), g(root), g(washout), g(a0), n, &mut work_of(n)?)?); }
         9 => scalar!(args, out, [ar, a0, alpha] => aero::elliptic_wing::<T>(g(ar), g(a0), g(alpha))?),
         10 => scalar!(args, out, [cl, p] => aero::naca5_constants::<T>(g(cl), g(p))?),
         11 => scalar!(args, out, [cl, p, x] => aero::naca5_camber::<T>(g(cl), g(p), g(x))?),
         12 => scalar!(args, out, [cl, p, t, x, te] => aero::naca5_surface::<T>(g(cl), g(p), g(t), g(x), edge(te)?)?),
         13 => { let [m, p, t, te, n] = fixed(args)?; let nodes = count(n)?.checked_add(1);
             let mut o = vec![[T::ZERO; 2]; sized(nodes.and_then(|k| k.checked_mul(2)))? / 2];
-            aero::naca4_nodes::<T>(g(m), g(p), g(t), edge(te)?, &mut o)?; put(out, o.into_iter().flatten()) }
+            aero::naca4_nodes::<T>(g(m), g(p), g(t), edge(te)?, &mut o)?; put(out, o.into_iter().flatten()); }
         14 => panel::<T>(args, out)?,
         15 => scalar!(args, out, [m, p, alpha] => aero::thin_naca4::<T>(g(m), g(p), g(alpha))?),
         16 => { let [m, p, n] = fixed(args)?; let n = u32::try_from(count(n)?).map_err(|_| Inner::Bad("count too large"))?;
-            put(out, [aero::thin_naca4_fourier::<T>(g(m), g(p), n)?]) }
+            put(out, [aero::thin_naca4_fourier::<T>(g(m), g(p), n)?]); }
         17 => { let [ar, taper, sweep, alpha, n] = fixed(args)?; let n = count(n)?;
-            put(out, aero::vlm::<T>(g(ar), g(taper), g(sweep), g(alpha), n, &mut work_of(n)?)?) }
+            put(out, aero::vlm::<T>(g(ar), g(taper), g(sweep), g(alpha), n, &mut work_of(n)?)?); }
         _ => return Err(Inner::Bad("unknown function number")),
     }
     Ok(())
 }
 /// `solve_dense`: the list is the matrix of `n` rows of `n + 1` values; the result the solution.
+#[rustfmt::skip]
 fn solve<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Inner> {
     let len = args.len();
-    let n = (1..=len)
-        .take_while(|n| n * n <= len)
-        .find(|n| n * (n + 1) == len);
-    let n = n.unwrap_or(0);
+    let n = (1..=len).take_while(|n| n * n <= len).find(|n| n * (n + 1) == len).unwrap_or(0);
     let mut a: Vec<T> = args.iter().map(|v| g(*v)).collect();
     aero::solve_dense(&mut a, n)?;
     put(out, a.chunks_exact(n + 1).filter_map(|r| r.last().copied()));
     Ok(())
 }
 /// `hess_smith`: `alpha`, then the nodes as x, y pairs; the result the 3 values, then `cp`.
+#[rustfmt::skip]
 fn panel<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Inner> {
     let bad = || Inner::Bad("wrong argument count");
-    let (alpha, rest) = args
-        .split_first()
-        .filter(|(_, r)| r.len() % 2 == 0)
-        .ok_or_else(bad)?;
-    let nodes: Vec<[T; 2]> = rest.chunks_exact(2).map(|c| [g(c[0]), g(c[1])]).collect();
-    let n = nodes.len().saturating_sub(1);
-    let mut cp = vec![T::ZERO; n];
-    put(
-        out,
-        aero::hess_smith(&nodes, g(*alpha), &mut work_of(n + 1)?, &mut cp)?,
-    );
+    let (alpha, rest) = args.split_first().filter(|(_, r)| r.len() % 2 == 0).ok_or_else(bad)?;
+    let pair = |c: &[f64]| <[f64; 2]>::try_from(c).ok().map(|[x, y]| [g(x), g(y)]);
+    let nodes: Vec<[T; 2]> = rest.chunks_exact(2).filter_map(pair).collect();
+    let mut cp = vec![T::ZERO; nodes.len().saturating_sub(1)];
+    put(out, aero::hess_smith(&nodes, g(*alpha), &mut work_of(nodes.len())?, &mut cp)?);
     put(out, cp);
     Ok(())
 }
@@ -189,6 +182,7 @@ std::thread_local! { static STATE: RefCell<State> = RefCell::default(); }
 fn addr<T: ?Sized>(p: *const T) -> u32 { u32::try_from(p.cast::<u8>().addr()).unwrap_or(0) }
 /// Runs function `function` on the stored argument list in the type `T`, stores the result
 /// list and the detail struct, and gives the status: 0, the C code of a core error, or 100.
+#[rustfmt::skip]
 fn run<T: Float>(function: u32) -> i32 {
     STATE.with_borrow_mut(|s| {
         let State { args, out, detail } = s;
@@ -196,15 +190,9 @@ fn run<T: Float>(function: u32) -> i32 {
             Ok(()) => RmAerobasicErrorDetail::default(),
             Err(Fault::Core(f)) => f.detail(),
             Err(Fault::BadCall(reason)) => {
-                let code = RM_AEROBASIC_WASM_BAD_CALL;
-                let mut d = RmAerobasicErrorDetail {
-                    code,
-                    ..Default::default()
-                };
+                let mut d = RmAerobasicErrorDetail { code: RM_AEROBASIC_WASM_BAD_CALL, ..Default::default() };
                 let room = d.reason.len() - 1;
-                for (dest, byte) in d.reason.iter_mut().zip(reason.bytes().take(room)) {
-                    *dest = c_char::from_ne_bytes([byte]);
-                }
+                d.reason.iter_mut().zip(reason.bytes().take(room)).for_each(|(c, b)| *c = c_char::from_ne_bytes([b]));
                 d
             }
         };
@@ -222,9 +210,7 @@ macro_rules! exports {
 }
 exports! {
     /// Makes the argument list `count` zeros and gives its address (0 above 16777216 values).
-    fn rm_aerobasic_wasm_args(count: u32) -> u32 {
-        usize::try_from(count).ok().filter(|n| *n <= MAX_VALUES).map_or(0, set_args)
-    }
+    fn rm_aerobasic_wasm_args(count: u32) -> u32 { usize::try_from(count).ok().filter(|n| *n <= MAX_VALUES).map_or(0, set_args) }
     /// Calls function `function` in `f64`; gives the status.
     fn rm_aerobasic_wasm_call(function: u32) -> i32 { run::<f64>(function) }
     /// Calls function `function` in `f32` (each float argument rounded to `f32`); gives the status.
@@ -232,13 +218,9 @@ exports! {
     /// Gives the address of the result list of the last call.
     fn rm_aerobasic_wasm_result_ptr() -> u32 { STATE.with_borrow(|s| addr(s.out.as_ptr())) }
     /// Gives the count of values in the result list of the last call.
-    fn rm_aerobasic_wasm_result_len() -> u32 {
-        STATE.with_borrow(|s| u32::try_from(s.out.len()).unwrap_or(0))
-    }
+    fn rm_aerobasic_wasm_result_len() -> u32 { STATE.with_borrow(|s| u32::try_from(s.out.len()).unwrap_or(0)) }
     /// Gives the address of the detail struct (C library layout) of the last call.
-    fn rm_aerobasic_wasm_error_ptr() -> u32 {
-        STATE.with_borrow(|s| addr(core::ptr::from_ref(&*s.detail)))
-    }
+    fn rm_aerobasic_wasm_error_ptr() -> u32 { STATE.with_borrow(|s| addr(core::ptr::from_ref(&*s.detail))) }
     /// Gives the count of function numbers.
     fn rm_aerobasic_wasm_function_count() -> u32 { u32::try_from(FUNCTION_NAMES.len()).unwrap_or(0) }
     /// Gives the address of the zero-terminated name of function `function`, or 0 if unknown.
