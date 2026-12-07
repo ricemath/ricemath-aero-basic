@@ -1261,7 +1261,6 @@ fn mesh_nodes<T: Float>(n: usize) -> Vec<[T; 2]> {
 /// `thickness`, `src/thin_airfoil.rs` `integral`), when their rustdoc is read, then the
 /// `# Precision` section does not claim `f32` evaluation with no promotion to `f64` (F8).
 #[test]
-#[ignore = "F8: Precision docs contradict f64 intermediates"]
 fn precision_docs_match_f64_intermediates() {
     let naca4 = include_str!("../src/naca4.rs");
     let thin = include_str!("../src/thin_airfoil.rs");

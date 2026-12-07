@@ -256,8 +256,8 @@ pub fn thin_naca4<T: Float>(m: T, p: T, alpha: T) -> Result<[T; 4], Error> {
 ///
 /// # Precision
 ///
-/// Evaluated entirely in `T`: `f32` inputs use `f32` arithmetic and the `f32` `libm` functions,
-/// with no promotion to `f64`; constants are rounded once from `f64`. The method is the same for
+/// The integral `I_n` is evaluated with `f64` intermediates for both `f32` and `f64` inputs, and
+/// `A_n` is rounded once to `T`. The method is the same for
 /// both types. This documentation states no error bound: the measured differences from the
 /// reference values are those of the replay tests in `tests/`. Inputs outside the valid range
 /// given in Usage return `Error`, and a result that overflows `T` returns `Error::NotFinite`.

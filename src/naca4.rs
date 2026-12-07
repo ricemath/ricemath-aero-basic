@@ -138,8 +138,8 @@ pub(crate) fn surface_from<T: Float>(yt: T, yc: T, slope: T, x: T) -> [T; 4] {
 ///
 /// # Precision
 ///
-/// Evaluated entirely in `T`: `f32` inputs use `f32` arithmetic and the `f32` `libm` functions,
-/// with no promotion to `f64`; constants are rounded once from `f64`. The method is the same for
+/// The published decimal coefficients are evaluated with `f64` intermediates for both `f32` and
+/// `f64` inputs, and the result is rounded once to `T`. The method is the same for
 /// both types. This documentation states no error bound: the measured differences from the
 /// reference values are those of the replay tests in `tests/`. Inputs outside the valid range
 /// given in Usage return `Error`, and a result that overflows `T` returns `Error::NotFinite`.
@@ -227,8 +227,9 @@ pub fn naca4_camber<T: Float>(m: T, p: T, x: T) -> Result<[T; 2], Error> {
 ///
 /// # Precision
 ///
-/// Evaluated entirely in `T`: `f32` inputs use `f32` arithmetic and the `f32` `libm` functions,
-/// with no promotion to `f64`; constants are rounded once from `f64`. The method is the same for
+/// The half thickness is evaluated from the published coefficients with `f64` intermediates and
+/// rounded once to `T`; the mean line and the surface offsets are then evaluated in `T`, with
+/// constants rounded once from `f64`. The method is the same for
 /// both types. This documentation states no error bound: the measured differences from the
 /// reference values are those of the replay tests in `tests/`. Inputs outside the valid range
 /// given in Usage return `Error`, and a result that overflows `T` returns `Error::NotFinite`.
@@ -279,8 +280,9 @@ pub fn naca4_surface<T: Float>(m: T, p: T, t: T, x: T, te: TrailingEdge) -> Resu
 ///
 /// # Precision
 ///
-/// Evaluated entirely in `T`: `f32` inputs use `f32` arithmetic and the `f32` `libm` functions,
-/// with no promotion to `f64`; constants are rounded once from `f64`. The method is the same for
+/// The position is found by bisection in `T`, with constants rounded once from `f64`; the half
+/// thickness at that position is evaluated from the published coefficients with `f64`
+/// intermediates and rounded once to `T`. The method is the same for
 /// both types. This documentation states no error bound: the measured differences from the
 /// reference values are those of the replay tests in `tests/`. Inputs outside the valid range
 /// given in Usage return `Error`, and a result that overflows `T` returns `Error::NotFinite`.
