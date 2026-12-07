@@ -406,8 +406,17 @@ mod tests {
         ($test:ident, $t:ty, $export:ident) => {
             #[test]
             fn $test() {
-                independent_routes::<$t>("solve_dense", |_method, _args| {
-                    (RM_AEROBASIC_UNKNOWN_ERROR, Vec::new(), Default::default())
+                independent_routes::<$t>("solve_dense", |_method, args| {
+                    let n = (1..args.len()).find(|n| n * (n + 1) == args.len()).unwrap();
+                    let mut matrix = args.to_vec();
+                    let mut out = vec![99.0; n + 1];
+                    let mut detail = RmAerobasicErrorDetail::default();
+                    // SAFETY: matrix, output and detail are sized, aligned and disjoint.
+                    let code = unsafe { $export(matrix.as_mut_ptr(), matrix.len(), n,
+                        out.as_mut_ptr(), &raw mut detail) };
+                    assert_eq!(out[n].to_bits(), <$t>::from(99u8).to_bits());
+                    out.truncate(n);
+                    (code, out, detail)
                 });
             }
         };
@@ -506,6 +515,34 @@ mod tests {
                         // SAFETY: every pointer is valid for its stated length and the buffers are disjoint.
                         unsafe { $call }
                     };
+                independent_routes::<$t>($func, |$m, $a| {
+                    let $f = $e;
+                    let mut wv = vec![<$t>::default(); 4096];
+                    let mut cv = vec![<$t>::from(99u8); 4096];
+                    let mut out = vec![<$t>::from(99u8); 4096];
+                    let mut detail = RmAerobasicErrorDetail::default();
+                    let ($w, $c, $o, $d) = (wv.as_mut_ptr(), cv.as_mut_ptr(),
+                        out.as_mut_ptr(), &raw mut detail);
+                    used(($m, $w, $c));
+                    // SAFETY: generated cases fit all buffers, which are aligned and disjoint.
+                    let code = unsafe { $call };
+                    let len = match $func {
+                        "naca4_thickness" | "thin_naca4_fourier" | "joukowski_cp" => 1,
+                        "naca4_surface" | "naca5_surface" | "thin_naca4" => 4,
+                        "joukowski_lift" | "lifting_line" | "hess_smith" => 3,
+                        "naca4_nodes" => 2 * (count($m) + 1),
+                        _ => 2,
+                    };
+                    assert!(out[len..].iter().all(|v| v.to_bits() == <$t>::from(99u8).to_bits()),
+                        "output overwrite: {}", $func);
+                    out.truncate(len);
+                    if $func == "hess_smith" {
+                        let panels = ($a.len() - 1) / 2 - 1;
+                        assert!(cv[panels..].iter().all(|v| v.to_bits() == <$t>::from(99u8).to_bits()));
+                        out.extend_from_slice(&cv[..panels]);
+                    }
+                    (code, out, detail)
+                });
                 let core = |$m: &str, $a: &[$t]| -> Result<Vec<$t>, Error> {
                     used($m);
                     $core
@@ -730,23 +767,23 @@ mod tests {
         0,
         7,
         |m, a| {
-            let n = a.chunks_exact(2).map(|p| [p[0], p[1]]).collect::<Vec<_>>();
+            let n = a[1..].chunks_exact(2).map(|p| [p[0], p[1]]).collect::<Vec<_>>();
             aero::hess_smith(
                 &n,
-                Default::default(),
+                a[0],
                 &mut vec![Default::default(); 4096],
                 &mut vec![Default::default(); n.len() - 1],
             )
             .map(|v| v.to_vec())
         },
         |f, o, d, w, c| f(
-            a.as_ptr(),
-            a.len() / 2,
-            0.0,
+            a[1..].as_ptr(),
+            (a.len() - 1) / 2,
+            a[0],
             w,
             4096,
             c,
-            a.len() / 2 - 1,
+            (a.len() - 1) / 2 - 1,
             o,
             d
         )
