@@ -154,7 +154,9 @@ fn body<T: Float>(f: usize, args: &[f64], out: &mut Vec<f64>) -> Result<(), Inne
 /// `solve_dense`: the list is the matrix of `n` rows of `n + 1` values; the result the solution.
 fn solve<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Inner> {
     let len = args.len();
-    let n = (1..=len).take_while(|n| n * n <= len).find(|n| n * (n + 1) == len);
+    let n = (1..=len)
+        .take_while(|n| n * n <= len)
+        .find(|n| n * (n + 1) == len);
     let n = n.unwrap_or(0);
     let mut a: Vec<T> = args.iter().map(|v| g(*v)).collect();
     aero::solve_dense(&mut a, n)?;
@@ -164,11 +166,17 @@ fn solve<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Inner> {
 /// `hess_smith`: `alpha`, then the nodes as x, y pairs; the result the 3 values, then `cp`.
 fn panel<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Inner> {
     let bad = || Inner::Bad("wrong argument count");
-    let (alpha, rest) = args.split_first().filter(|(_, r)| r.len() % 2 == 0).ok_or_else(bad)?;
+    let (alpha, rest) = args
+        .split_first()
+        .filter(|(_, r)| r.len() % 2 == 0)
+        .ok_or_else(bad)?;
     let nodes: Vec<[T; 2]> = rest.chunks_exact(2).map(|c| [g(c[0]), g(c[1])]).collect();
     let n = nodes.len().saturating_sub(1);
     let mut cp = vec![T::ZERO; n];
-    put(out, aero::hess_smith(&nodes, g(*alpha), &mut work_of(n + 1)?, &mut cp)?);
+    put(
+        out,
+        aero::hess_smith(&nodes, g(*alpha), &mut work_of(n + 1)?, &mut cp)?,
+    );
     put(out, cp);
     Ok(())
 }
@@ -189,7 +197,10 @@ fn run<T: Float>(function: u32) -> i32 {
             Err(Fault::Core(f)) => f.detail(),
             Err(Fault::BadCall(reason)) => {
                 let code = RM_AEROBASIC_WASM_BAD_CALL;
-                let mut d = RmAerobasicErrorDetail { code, ..Default::default() };
+                let mut d = RmAerobasicErrorDetail {
+                    code,
+                    ..Default::default()
+                };
                 let room = d.reason.len() - 1;
                 for (dest, byte) in d.reason.iter_mut().zip(reason.bytes().take(room)) {
                     *dest = c_char::from_ne_bytes([byte]);
@@ -243,7 +254,6 @@ exports! {
     /// Gives the address of the zero-terminated crate version.
     fn rm_aerobasic_wasm_version() -> u32 { addr(capi::rm_aerobasic_version()) }
 }
-
 
 #[cfg(test)]
 #[rustfmt::skip]
