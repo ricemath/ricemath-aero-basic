@@ -2,7 +2,7 @@
 use core::ffi::c_char;
 use ricemath_aero_basic::Error;
 use ricemath_aero_basic_capi::{
-    error_code, fault_of, RM_AEROBASIC_INVALID_INPUT, RM_AEROBASIC_NOT_FINITE,
+    RM_AEROBASIC_INVALID_INPUT, RM_AEROBASIC_NOT_FINITE, error_code, fault_of,
 };
 
 fn bytes(buf: &[c_char]) -> Vec<u8> {
@@ -78,4 +78,73 @@ fn not_finite_has_its_own_code_and_text() {
     assert_eq!(&text[..core_text.len()], core_text.as_bytes());
     assert_eq!(text[core_text.len()], 0);
     assert!(bytes(&d.field).iter().all(|&b| b == 0));
+}
+
+fn field_and_reason(d: &ricemath_aero_basic_capi::RmAerobasicErrorDetail) -> (String, String) {
+    let cut = |b: Vec<u8>| {
+        let end = b.iter().position(|&c| c == 0).unwrap_or(b.len());
+        String::from_utf8_lossy(&b[..end]).into_owned()
+    };
+    (cut(bytes(&d.field)), cut(bytes(&d.reason)))
+}
+
+/// The largest element count whose byte size fits in `isize`, plus one.
+fn over<T>() -> usize {
+    isize::MAX.unsigned_abs() / size_of::<T>() + 1
+}
+
+#[test]
+fn solve_dense_rejects_overflowing_n_and_length_before_the_core() {
+    let mut a = [0.0_f64; 2];
+    let mut out = [0.0_f64; 1];
+    for (len, n) in [(0, usize::MAX), (over::<f64>(), 1)] {
+        let mut d = ricemath_aero_basic_capi::RmAerobasicErrorDetail::default();
+        // SAFETY: the export rejects both sizes before it builds a slice; pointers are valid.
+        let code = unsafe {
+            ricemath_aero_basic_capi::rm_aerobasic_solve_dense(
+                a.as_mut_ptr(),
+                len,
+                n,
+                out.as_mut_ptr(),
+                &mut d,
+            )
+        };
+        assert_eq!(code, d.code);
+        assert_eq!(code & 255, RM_AEROBASIC_INVALID_INPUT);
+        let (field, reason) = field_and_reason(&d);
+        assert_eq!(
+            (field.as_str(), reason.as_str()),
+            ("n", "matrix size overflows")
+        );
+    }
+}
+
+#[test]
+fn work_length_one_past_the_byte_limit_is_rejected() {
+    let mut work = [0.0_f64; 4];
+    let mut out = [0.0_f64; 3];
+    let mut d = ricemath_aero_basic_capi::RmAerobasicErrorDetail::default();
+    // SAFETY: the export rejects the length before it builds a slice; pointers are valid.
+    let code = unsafe {
+        ricemath_aero_basic_capi::rm_aerobasic_lifting_line(
+            8.0,
+            1.0,
+            0.1,
+            0.0,
+            6.0,
+            4,
+            work.as_mut_ptr(),
+            over::<f64>(),
+            out.as_mut_ptr(),
+            &mut d,
+        )
+    };
+    assert_eq!(code, d.code);
+    assert_eq!(code & 255, RM_AEROBASIC_INVALID_INPUT);
+    let (field, reason) = field_and_reason(&d);
+    assert_eq!(
+        (field.as_str(), reason.as_str()),
+        ("work", "length overflows")
+    );
+    assert_eq!(out, [0.0; 3]);
 }
