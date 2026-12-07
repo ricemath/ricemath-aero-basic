@@ -35,7 +35,7 @@ let end = -1;
 const seen = { f64: new Set(), f32: new Set() };
 for (const line of lines) {
   const f = line.split('\t');
-  if (f[0] === 'END') { end = Number(f[1]); continue; }
+  if (line.startsWith('END ')) { end = Number(line.slice(4)); continue; }
   if (f[0] !== 'R' || f.length !== 8) { differ(`bad line: ${line}`); continue; }
   const [, type, number, label, args, want, status, field] = f;
   const fn = Number(number);

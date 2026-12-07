@@ -189,4 +189,14 @@ target/capi/example-shared > target/capi/example-shared.out || fail "capi/exampl
 diff -u target/capi/example.expected target/capi/example-static.out
 diff -u target/capi/example.expected target/capi/example-shared.out
 
+step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
+require_tool node
+require_target wasm32-unknown-unknown
+cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-aero-basic-wasm
+mkdir -p target/wasm
+cp target/wasm32-unknown-unknown/release/ricemath_aero_basic_wasm.wasm target/wasm/
+node wasm/tests/check-types.mjs target/wasm/ricemath_aero_basic_wasm.wasm
+cargo run --offline --locked $J --quiet -p ricemath-aero-basic-wasm --example fixture_results > target/wasm/fixture_results.tsv
+node wasm/tests/replay.mjs target/wasm/ricemath_aero_basic_wasm.wasm target/wasm/fixture_results.tsv
+
 printf '\nGATE GREEN\n'
