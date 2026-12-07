@@ -35,7 +35,6 @@ fo = importlib.import_module("formulas")
 gf = importlib.import_module("gen_fixtures")
 
 TES = gf.TES
-UP = OPT.upstream_src is not None
 
 
 def seen(name: str) -> set[tuple[str, tuple[float, ...]]]:
