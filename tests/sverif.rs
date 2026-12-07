@@ -484,8 +484,8 @@ fn geometry_properties<T: Float>(single: bool) {
         let p = T::from_f64(raw);
         // Independent monotone root solve in f64, not the public constants solver.
         let (mut lo, mut hi) = (p.to_f64(), 1.0);
-        for _ in 0..60 { let mid = (lo + hi) / 2.0; if mid * (1.0 - (mid / 3.0).sqrt()) < p.to_f64() { lo = mid; } else { hi = mid; } }
-        let branch = T::from_f64((lo + hi) / 2.0).to_f64();
+        for _ in 0..60 { let mid = lo.midpoint(hi); if mid * (1.0 - (mid / 3.0).sqrt()) < p.to_f64() { lo = mid; } else { hi = mid; } }
+        let branch = T::from_f64(lo.midpoint(hi)).to_f64();
         let c = T::from_f64(0.37);
         let at = aero::naca5_camber(c, p, T::from_f64(branch)).unwrap();
         for x in [neighbor(branch, false, single), neighbor(branch, true, single)] {
@@ -531,7 +531,7 @@ fn independent_geometry_properties() {
 fn dense_residual_and_equation_invariance() {
     fn run<T: Float>() {
         for permutation in [[0, 1, 2], [2, 0, 1], [1, 2, 0]] {
-            let rows = [[4.0, 1.0, -1.0, -1.0], [1.0, 5.0, 1.0, 1.0], [-1.0, 1.0, 6.0, 15.0]];
+            let rows = [[4.0, 1.0, -1.0, 0.0], [1.0, 5.0, 1.0, 1.0], [-1.0, 1.0, 6.0, 15.0]];
             let mut matrix: Vec<T> = permutation.into_iter().zip([0.5, -2.0, 4.0]).flat_map(|(i, scale)| rows[i].map(|v| T::from_f64(v * scale))).collect();
             solve_dense(&mut matrix, 3).unwrap();
             let x = [matrix[3], matrix[7], matrix[11]].map(Float::to_f64);
