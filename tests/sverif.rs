@@ -43,7 +43,6 @@ fn dense_dimension_does_not_panic() {
 }
 /// Given valid tiny p, when evaluating the nose, then camber and slope stay finite.
 #[test]
-#[ignore = "SVERIF F2: tiny positive p returns nonfinite Ok camber"]
 fn tiny_camber_does_not_return_nonfinite_ok() {
     for result in [
         naca4_camber(0.1_f64, 1e-200, 0.0),
@@ -54,7 +53,6 @@ fn tiny_camber_does_not_return_nonfinite_ok() {
 }
 /// Given published decimal coefficients, when evaluating f32, then rounding occurs once.
 #[test]
-#[ignore = "SVERIF F3: published thickness coefficients evaluate in f32"]
 fn thickness_f32_rounds_once() {
     let (t, x) = (0.17_f32, 0.43_f32);
     let t64 = f64::from(t);
