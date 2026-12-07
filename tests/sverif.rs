@@ -1256,3 +1256,32 @@ fn mesh_nodes<T: Float>(n: usize) -> Vec<[T; 2]> {
     }
     panic!("missing independent mesh {kind} {n}");
 }
+
+/// Given functions whose bodies evaluate with `f64` intermediates (`src/naca4.rs` private
+/// `thickness`, `src/thin_airfoil.rs` `integral`), when their rustdoc is read, then the
+/// `# Precision` section does not claim `f32` evaluation with no promotion to `f64` (F8).
+#[test]
+#[ignore = "F8: Precision docs contradict f64 intermediates"]
+fn precision_docs_match_f64_intermediates() {
+    let naca4 = include_str!("../src/naca4.rs");
+    let thin = include_str!("../src/thin_airfoil.rs");
+    let mut wrong = Vec::new();
+    for (source, item) in [
+        (naca4, "pub fn naca4_thickness<"),
+        (naca4, "pub fn naca4_surface<"),
+        (naca4, "pub fn naca4_thickness_max<"),
+        (thin, "pub fn thin_naca4_fourier<"),
+    ] {
+        let (head, _) = source.split_once(item).expect("item is present");
+        let doc = head
+            .lines()
+            .rev()
+            .take_while(|line| line.starts_with("///") || line.starts_with("#["))
+            .collect::<String>();
+        assert!(doc.contains("# Precision"), "{item}");
+        if doc.contains("with no promotion to `f64`") {
+            wrong.push(item);
+        }
+    }
+    assert!(wrong.is_empty(), "precision docs deny f64 intermediates: {wrong:?}");
+}
