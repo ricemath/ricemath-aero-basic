@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-aero-basic"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Rust aerodynamics: NACA airfoils, thin-airfoil theory, Joukowski flow, Hess-Smith panels, Prandtl lifting-line theory and vortex lattices; f32/f64, no allocation, no_std."
@@ -9,19 +9,14 @@ readme = "README.md"
 keywords = ["aerodynamics", "airfoil", "naca", "panel-method", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-aero-basic-rust"
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+# The files of the crates.io package. The paths after `/Cargo.toml` are files that a test reads
+# (tests/doc_examples.rs, tests/validation_report.rs): see docs/release-checklist-0.1.md.
 include = [
-    "/src/**",
-    "/tests/**",
-    "/examples/**",
-    "/README.md",
-    "/LICENSE-MIT",
-    "/LICENSE-APACHE",
-    "/NOTICE",
-    "/PROVENANCE.md",
-    "/CHANGELOG.md",
-    "/CITATION.cff",
-    "/Cargo.toml",
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    "/PLAN.md", "/docs/guide/**", "/docs/validation-report.json", "/docs/c-api.md",
+    "/docs/wasm.md", "/spec/**",
 ]
 [lib]
 name = "ricemath_aero_basic"

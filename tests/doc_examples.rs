@@ -221,7 +221,7 @@ fn guide_index_covers_readme_task_groups() -> Result<(), Box<dyn core::error::Er
         .ok_or("missing question map")?;
     let readme = include_str!("../README.md");
     let (_, tasks) = readme
-        .split_once("## What you can compute")
+        .split_once("## What you can calculate")
         .ok_or("missing task groups")?;
     let (tasks, _) = tasks.split_once("\n## ").ok_or("missing next section")?;
     for line in tasks.lines().filter(|line| line.starts_with("- [")) {

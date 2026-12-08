@@ -3,7 +3,8 @@
  * JavaScript wrapper of the WebAssembly module of `ricemath-aero-basic` (see docs/wasm.md).
  * The wrapper computes nothing: it finds each function number by its name, copies the
  * arguments into the module memory, calls the module and gives the result list a shape.
- * ES module for Node 22 and browsers; no import, no network.
+ * ES module for Node 22 and browsers. `load()` with no argument reads the packaged module
+ * `aero-basic.wasm` next to this file (Node: `node:fs/promises`; browser: `fetch`).
  * @module
  */
 
@@ -58,7 +59,7 @@ export class AeroBasicError extends Error {
  *   rm_aerobasic_wasm_version: () => number,
  * }} Raw
  */
-/** An argument: a number, or a list (of numbers or of lists) that is flattened in order. @typedef {number | ArrayLike<Arg>} Arg */
+/** An argument: a number, or a list (of numbers or of lists) that is flattened in order. @typedef {number | { readonly length: number, readonly [index: number]: Arg }} Arg */
 /** The shape of a result: field names, one value, the list, x, y pairs or the panel result. @typedef {readonly string[] | 'value' | 'list' | 'pairs' | 'panel'} Shape */
 
 /**
@@ -184,13 +185,39 @@ function precision(raw, names, run) {
   return Object.freeze(members);
 }
 
+/** The file name of the module in the npm package, next to this file. */
+const WASM_FILE = 'aero-basic.wasm';
+
+/**
+ * Reads the bytes of the packaged module `aero-basic.wasm` next to this file: in Node with
+ * `node:fs/promises` `readFile` and `node:url` `fileURLToPath`, in a browser with `fetch`.
+ * @returns {Promise<ArrayBuffer | ArrayBufferView>}
+ */
+async function packaged() {
+  const url = new URL(WASM_FILE, import.meta.url);
+  const proc = /** @type {{ versions?: { node?: string } } | undefined} */ (Reflect.get(globalThis, 'process'));
+  if (url.protocol === 'file:' && proc?.versions?.node !== undefined) {
+    // Variables as specifiers: the type check of this file has no Node declarations.
+    const fsName = 'node:fs/promises';
+    const urlName = 'node:url';
+    const fs = /** @type {{ readFile: (path: string) => Promise<ArrayBufferView> }} */ (await import(fsName));
+    const nodeUrl = /** @type {{ fileURLToPath: (url: URL) => string }} */ (await import(urlName));
+    return fs.readFile(nodeUrl.fileURLToPath(url));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`cannot load ${url.href}: HTTP ${response.status}`);
+  return response.arrayBuffer();
+}
+
 /**
  * Instantiates the module (no import) and gives its version, exports, function names and the
  * functions in `f64` and in `f32` (each float argument rounded to `f32` by the module).
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source the bytes or the compiled module
+ * With no argument, loads the packaged module `aero-basic.wasm` next to this file.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source] the bytes or the compiled module
  */
 export async function load(source) {
-  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(/** @type {BufferSource} */ (source));
+  const input = source === undefined ? await packaged() : source;
+  const module = input instanceof WebAssembly.Module ? input : await WebAssembly.compile(/** @type {BufferSource} */ (input));
   const instance = await WebAssembly.instantiate(module, {});
   const raw = /** @type {Raw} */ (/** @type {unknown} */ (instance.exports));
   const count = raw.rm_aerobasic_wasm_function_count();
