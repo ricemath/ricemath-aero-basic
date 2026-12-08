@@ -20,3 +20,9 @@ The one-past-the-bound case of `solve` stays covered by
 | Location | Mutation | Loop limit |
 |---|---|---|
 | `capi/src/lib.rs:105:13`, `text` | `end -= 1` to `end /= 1` | In the real code the `while !s.is_char_boundary(end)` loop has a limit: `end` gets smaller by 1 on each pass and a UTF-8 char has at most 4 bytes, so the loop stops after at most 3 passes. With the mutant, `end` does not change, so the loop runs with no limit when the cut falls inside a multibyte char; `text_drops_two_byte_char_at_the_last_byte` and `text_drops_three_byte_char_at_the_last_byte` in `capi/tests/mutants_1_text_error.rs` reach that case, so cargo-mutants reports TIMEOUT, which counts as detected. This row does not change the code. |
+
+## Run
+
+`cargo mutants` could not be run in this session (the command was not allowed), so step 1 of the
+row was done from the row list: each listed mutant was found by its function and operator at the
+named line and checked against the code.
