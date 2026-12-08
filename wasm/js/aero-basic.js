@@ -59,7 +59,7 @@ export class AeroBasicError extends Error {
  *   rm_aerobasic_wasm_version: () => number,
  * }} Raw
  */
-/** An argument: a number, or a list (of numbers or of lists) that is flattened in order. @typedef {number | ArrayLike<Arg>} Arg */
+/** An argument: a number, or a list (of numbers or of lists) that is flattened in order. @typedef {number | { readonly length: number, readonly [index: number]: Arg }} Arg */
 /** The shape of a result: field names, one value, the list, x, y pairs or the panel result. @typedef {readonly string[] | 'value' | 'list' | 'pairs' | 'panel'} Shape */
 
 /**
