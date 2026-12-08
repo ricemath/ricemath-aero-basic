@@ -1,37 +1,39 @@
 # ricemath-aero-basic
 
-Compute airfoil coordinates, lift, pressure and induced drag in Rust for engineers and scientists using NACA geometry, thin-airfoil theory, Joukowski flow, Hess-Smith panels, Prandtl lifting-line theory and a horseshoe vortex lattice.
+This Rust library calculates airfoil coordinates, lift, pressure and induced drag.
+It is for engineers and scientists.
+It uses NACA geometry, thin-airfoil theory, Joukowski flow, Hess-Smith panels, Prandtl lifting-line theory and a horseshoe vortex lattice.
+The methods assume incompressible, inviscid flow.
 
-## Status: release 0.1 is ready for the owner
+- `no_std`: disable the default `std` feature.
+- No allocation: the caller supplies the output and work buffers.
+- No unsafe code (`#![forbid(unsafe_code)]`).
+- Each function accepts `f32` or `f64`.
+- The same bits on every platform: all transcendental functions go through the sole dependency, `libm`.
 
-All items of release 0.1 are written and checked (`PLAN.md`, `docs/validation-report.json`). The owner
-publishes; the steps are in `docs/release-checklist-0.1.md`. Nothing is on crates.io yet; the crate has
-`publish = false` until then.
+## Install
 
-## What you can compute
-
-The [guide index](docs/guide/index.md) maps common questions to functions and task pages.
-
-- [Compute NACA 4-digit and 5-digit airfoil coordinates](docs/guide/naca-airfoil-coordinates.md): thickness, camber, surface points and cosine-spaced nodes.
-- [Compute lift and moment with thin-airfoil theory](docs/guide/thin-airfoil-lift-and-moment.md): zero-lift angle, lift, pitching moment and Fourier coefficients.
-- [Compute Joukowski airfoil lift and pressure](docs/guide/joukowski-airfoil-lift-and-pressure.md): mapped surface points and exact potential flow.
-- [Compute airfoil pressure with Hess-Smith panels](docs/guide/hess-smith-airfoil-pressure.md): circulation lift, pressure lift and moment from caller-supplied nodes.
-- [Compute wing lift and induced drag](docs/guide/wing-lift-and-induced-drag.md): Prandtl lifting-line theory, elliptic wings and swept-wing vortex lattices.
-- [Solve a dense linear system](docs/guide/solve-dense-linear-system.md): Gaussian elimination with partial pivoting in a caller buffer.
-
-## Install and compute NACA airfoil coordinates
-
-The package is unpublished (`publish = false`). With a sibling checkout named
-`ricemath-aero-basic`, add this dependency to your application's `Cargo.toml`:
-
-```toml
-[dependencies]
-ricemath-aero-basic = { path = "../ricemath-aero-basic" }
+```sh
+cargo add ricemath-aero-basic
 ```
 
-This quick start computes the upper and lower surface at a chord position on NACA 2412.
-Coordinates and the input lengths are fractions of the chord. The example body can go
-in a function returning `Result<(), ricemath_aero_basic::Error>`.
+Or add this line to the `[dependencies]` section of your `Cargo.toml`:
+
+```toml
+ricemath-aero-basic = "0.1"
+```
+
+For `no_std`, disable the default `std` feature:
+
+```toml
+ricemath-aero-basic = { version = "0.1", default-features = false }
+```
+
+## Example
+
+This example calculates the upper and lower surface of NACA 2412 at one chord position.
+Coordinates and input lengths are fractions of the chord.
+Put the body in a function that returns `Result<(), ricemath_aero_basic::Error>`.
 
 ```rust
 use ricemath_aero_basic::{Error, TrailingEdge, naca4_surface};
@@ -48,23 +50,39 @@ Ok::<(), Error>(())
 
 The same body runs in [tests/doc_examples.rs](tests/doc_examples.rs).
 
-For a Hess-Smith lift calculation, generate NACA 2412 nodes with `naca4_nodes`,
-using `TrailingEdge::Closed` and a 25-point output buffer for 24 panels. Pass those
-nodes to `hess_smith` at `alpha = 0.0698` radians (about 4 degrees), with a
-`25 * 26` work buffer and a 24-value pressure buffer. The first returned value is
-the circulation lift coefficient; for this example it lies between 0.5 and 1.2.
+A Hess-Smith lift calculation for NACA 2412 has these steps:
 
-## Find a function by result and inputs
+1. Make the nodes with `naca4_nodes`, `TrailingEdge::Closed` and a 25-point output buffer (24 panels).
+2. Give the nodes to `hess_smith` at `alpha = 0.0698` rad (about 4 degrees).
+3. Use a `25 * 26` work buffer and a 24-value pressure buffer.
 
-All 18 functions below are re-exported at the [crate root](src/lib.rs).
-Each returns a `Result<_, Error>`. Here, **1** means dimensionless and **rad** means radians.
-Airfoil lengths use chord units, except the Joukowski map, whose lengths use its map scale
-(`z = zeta + 1/zeta`). Wing geometry uses span units. Free-stream speed is 1.
-`cl`/`CL`, `cm`, `cp` and `CDi` are lift, moment, pressure and induced-drag coefficients.
+The first value that `hess_smith` returns is the circulation lift coefficient.
+For this example, it is between 0.5 and 1.2.
 
-The table also gives abbreviated input ranges (full contracts are in [spec/](spec/))
-and the largest route O error in the fixture replay (`worst` in
-[the validation report](docs/validation-report.json), f64 / f32).
+## What you can calculate
+
+The [guide index](docs/guide/index.md) maps common questions to functions and task pages.
+
+- [Compute NACA 4-digit and 5-digit airfoil coordinates](docs/guide/naca-airfoil-coordinates.md): thickness, camber, surface points and cosine-spaced nodes.
+- [Compute lift and moment with thin-airfoil theory](docs/guide/thin-airfoil-lift-and-moment.md): zero-lift angle, lift, pitching moment and Fourier coefficients.
+- [Compute Joukowski airfoil lift and pressure](docs/guide/joukowski-airfoil-lift-and-pressure.md): mapped surface points and exact potential flow.
+- [Compute airfoil pressure with Hess-Smith panels](docs/guide/hess-smith-airfoil-pressure.md): circulation lift, pressure lift and moment from caller-supplied nodes.
+- [Compute wing lift and induced drag](docs/guide/wing-lift-and-induced-drag.md): Prandtl lifting-line theory, elliptic wings and swept-wing vortex lattices.
+- [Solve a dense linear system](docs/guide/solve-dense-linear-system.md): Gaussian elimination with partial pivoting in a caller buffer.
+
+## Functions
+
+The [crate root](src/lib.rs) re-exports all 18 functions below.
+Each function returns a `Result<_, Error>`.
+In the table, **1** means dimensionless and **rad** means radians.
+Airfoil lengths are in chord units.
+The Joukowski map is the exception: its lengths are in map-scale units (`z = zeta + 1/zeta`).
+Wing geometry is in span units. The free-stream speed is 1.
+`cl`/`CL`, `cm`, `cp` and `CDi` are the lift, moment, pressure and induced-drag coefficients.
+
+The input ranges are short forms; the full contracts are in [spec/](spec/).
+The last column is the largest route O error in the fixture replay, f64 / f32
+(`worst` in [the validation report](docs/validation-report.json)).
 
 | Function | Returns (units) | Main inputs (units) | Note | Stated range | Worst O error f64 / f32 |
 |---|---|---|---|---|---|
@@ -87,76 +105,87 @@ and the largest route O error in the fixture replay (`worst` in
 | `elliptic_wing` | `[CL, CDi]` (1) | Aspect ratio (1), `a0` (rad⁻¹), `alpha` (rad) | Closed form for an elliptic wing. | aspect ratio > 0 | 1.194e0 / 7.998e-1 |
 | `vlm` | `[CL, CDi]` (1) | Aspect ratio, taper (1), leading-edge sweep, `alpha` (rad), `n`, `work` | Falkner vortex-lattice method: flat wing, one chordwise row, equal-width strips and planar wake. | `\|sweep\| <= 1.4`, `n` even in 2..=500 | 3.327e0 / 6.323e0 |
 
-## Handle errors and choose float and buffer types
+## Errors
 
-[`Error`](src/error.rs) is non-exhaustive; callers matching variants must include a fallback arm.
-`InvalidInput { name, reason }` identifies an invalid argument: NaN, infinity, an out-of-range
-value or a wrong buffer length. Inputs are checked in argument order, with `solve_dense`
-checking `n` before `a`. `NotFinite` means a computed result is not finite.
-`Singular` means a linear solve encountered a zero pivot. `NotConverged { steps }` reports
-a root search that did not finish; root searches occur in thickness maxima, NACA 5-digit
-constants and Joukowski lift. See each [module's contract](src/lib.rs) for details.
+[`Error`](src/error.rs) is non-exhaustive. A `match` on its variants must have a fallback arm.
+
+- `InvalidInput { name, reason }` identifies an invalid argument: NaN, infinity, an out-of-range value or a wrong buffer length.
+- `NotFinite`: a calculated result is not finite.
+- `Singular`: a linear solve found a zero pivot.
+- `NotConverged { steps }`: a root search did not finish. Root searches occur in thickness maxima, NACA 5-digit constants and Joukowski lift.
+
+The functions check inputs in argument order. `solve_dense` checks `n` before `a`.
+See the [contract of each module](src/lib.rs) for details.
 
 - NACA 4-digit inputs: `t` in `(0, 1]`, `m` in `[0, 0.5]`, `p` in `[0, 1)`
   (positive when `m > 0`), and `x` in `[0, 1]`. `TrailingEdge::Open` uses the
-  original thickness polynomial; `Closed` selects its closed-edge form.
+  original thickness polynomial. `Closed` selects its closed-edge form.
 - NACA 5-digit inputs: `design_cl` in `(0, 2]`, `p` in `[0.05, 0.4]`, and the
   same thickness and chord-position rules. Only standard, non-reflexed mean lines exist.
 - Joukowski offsets are in `[0, 0.5]`. Angles must be finite radians. The surface
   pressure expression is singular at the trailing edge (`theta = -beta`, with
-  `beta = atan2(muy, 1 + mux)`); a nonfinite evaluation returns `NotFinite`.
-- Wing aspect ratio and section lift slope must be positive; taper is in `[0, 10]`.
-  Vortex-lattice sweep satisfies `|sweep| <= 1.4` rad. These are API input limits,
-  not guarantees that the physical model suits every admitted input.
+  `beta = atan2(muy, 1 + mux)`). A nonfinite evaluation returns `NotFinite`.
+- Wing aspect ratio and section lift slope must be positive. Taper is in `[0, 10]`.
+  Vortex-lattice sweep satisfies `|sweep| <= 1.4` rad. These are API input limits.
+  They do not guarantee that the physical model suits every admitted input.
 - `solve_dense` needs exactly `n * (n + 1)` values with `n > 0`.
-  Hess-Smith needs `n + 1` clockwise nodes for `n >= 3` nonzero-length panels,
+- Hess-Smith needs `n + 1` clockwise nodes for `n >= 3` nonzero-length panels,
   at least `(n + 1) * (n + 2)` work values and exactly `n` pressure values.
 - NACA nodes need `n + 1` output points for an even `n` in `4..=100_000`.
-  Lifting line uses `n` in `1..=500`; the lattice uses even `n` in `2..=500`.
-  Both wing solvers need at least `n * (n + 1)` work values. Fourier order is
-  in `1..=100_000`. At zero loading, lifting-line efficiency is undefined and
-  returns `NotFinite`.
+- Lifting line uses `n` in `1..=500`. The lattice uses even `n` in `2..=500`.
+  Both wing solvers need at least `n * (n + 1)` work values.
+- Fourier order is in `1..=100_000`.
+- At zero loading, lifting-line efficiency is undefined and returns `NotFinite`.
 
-All functions accept `f32` or `f64` through the sealed `Float` trait. Change the example's
-`0.02_f64` to `0.02_f32` to select single precision. The crate allocates nothing;
-callers supply the output and work buffers. Solvers overwrite their working storage.
+## Number types and buffers
+
+All functions accept `f32` or `f64` through the sealed `Float` trait.
+To use single precision, change `0.02_f64` in the example to `0.02_f32`.
+The crate allocates nothing. The caller supplies the output and work buffers.
+Solvers overwrite their working storage.
 All transcendental functions go through the sole dependency, `libm`.
 
-For `no_std`, disable the default `std` feature:
+## Limits of the models
 
-```toml
-[dependencies]
-ricemath-aero-basic = { path = "../ricemath-aero-basic", default-features = false }
-```
+The methods assume incompressible, inviscid flow.
+They do not model viscosity, boundary layers, stall or compressibility.
+Density, speed and measured section data are caller inputs. The crate has no standard-atmosphere table.
+[PLAN.md](PLAN.md) gives the scope and the model restrictions.
 
-The methods assume incompressible, inviscid flow. They do not model viscosity, boundary
-layers, stall or compressibility. Density, speed and any measured section data are caller
-inputs; there is no standard-atmosphere table. Scope and model restrictions are in [PLAN.md](PLAN.md).
+## Accuracy and validation
 
-## Assess accuracy and validation
+[The validation report](docs/validation-report.json) covers 18 functions for `f64` and `f32`.
+Each type has 1,448 fixture rows: 79 error rows and 1,109 rows with route X values.
 
-[The validation report](docs/validation-report.json) covers 18 functions for both `f64` and `f32`: 1,448 fixture rows per type, including 79 error rows and 1,109 rows with route X values.
-Route O evaluates the stated formulas or discrete equations with mpmath at 60 digits; route S checks them independently with mpmath during fixture generation.
-Route X uses numpy/scipy float64 as a coarse check; route P tests properties such as symmetry, linearity and limiting cases in the Rust tests.
-The report's `worst` is the largest absolute route O error divided by `eps * scale`; each fixture row supplies its own bound `k * eps * scale`, as [the replay helper](tests/common/mod.rs) defines.
-These checks measure agreement with the mathematical models, not agreement with measured airfoil data or a uniform accuracy guarantee; see [the specifications](spec/) for each method's routes.
+- Route O evaluates the stated formulas or discrete equations with mpmath at 60 digits.
+- Route S checks them independently with mpmath during fixture generation.
+- Route X uses numpy/scipy float64 as a coarse check.
+- Route P tests properties such as symmetry, linearity and limit cases in the Rust tests.
 
-## C library
+The `worst` value of the report is the largest absolute route O error divided by `eps * scale`.
+Each fixture row supplies its own bound `k * eps * scale`, as [the replay helper](tests/common/mod.rs) defines.
+These checks measure agreement with the mathematical models.
+They do not measure agreement with measured airfoil data, and they are not a uniform accuracy guarantee.
+[The specifications](spec/) give the routes of each method.
 
-The crate `capi/` gives a C library of 39 functions: 18 calculation functions in a `double` and a
-`float` form, and three functions for error kinds and the version. It is a thin layer over the Rust
-functions, is not published, and [docs/c-api.md](docs/c-api.md) tells how to build, link and call it.
+## Other languages
 
-## JavaScript and WebAssembly
+### C
 
-The crate `wasm/` builds a WebAssembly module of the 18 calculation functions with no import, and
-`wasm/js/aero-basic.js` is a small JavaScript wrapper for Node and browsers. The package is private and
-not published; [docs/wasm.md](docs/wasm.md) tells how to build the module and call it from JavaScript.
+The repository of this crate also contains a C library (`capi/`) over the Rust functions: 39 functions, 18 in a `double` and a `float` form, and three for error kinds and the version.
+Status: complete, not yet published.
+See [docs/c-api.md](docs/c-api.md).
 
-## Trace citations and licence
+### WebAssembly and JavaScript
 
-The [specifications](spec/) record the following method citations with `read: none`
-and `locator: missing`. No source text was read; these are the recorded attributions.
+The repository of this crate also contains a WebAssembly module (`wasm/`) of the 18 functions, with no import, and a JavaScript wrapper (`wasm/js/aero-basic.js`) for Node and browsers.
+Status: complete, not yet published.
+See [docs/wasm.md](docs/wasm.md).
+
+## Citations and licence
+
+The [specifications](spec/) record these method citations with `read: none` and `locator: missing`.
+No source text was read. These are the recorded attributions.
 
 | Source | Method or quantity |
 |---|---|
@@ -170,10 +199,10 @@ and `locator: missing`. No source text was read; these are the recorded attribut
 | Prandtl, lifting-line theory | Finite-wing lift and induced drag |
 | Falkner, vortex-lattice method | Horseshoe vortex lattice |
 
-The specs also record mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause)
-with `read: none`; their locators say values only, called with source not read.
-They supply reference values, not library dependencies. See [PROVENANCE.md](PROVENANCE.md)
-and [NOTICE](NOTICE) for the source and licence records.
+The specs also record mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause) with `read: none`.
+Their locators say "values only, called with source not read".
+They supply reference values. They are not library dependencies.
+See [PROVENANCE.md](PROVENANCE.md) and [NOTICE](NOTICE) for the source and licence records.
 
 Licence: **MIT OR Apache-2.0**, as declared in [Cargo.toml](Cargo.toml).
 See [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
