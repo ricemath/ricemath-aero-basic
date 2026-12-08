@@ -237,7 +237,7 @@ macro_rules! export {
 fn solve<T: Float>(a: *mut T, len: usize, n: usize, out: *mut T, p: &[&[&str]]) -> Outcome {
     // Reject overflow before constructing a slice or entering the core's n + 1.
     if n.checked_add(1).and_then(|w| n.checked_mul(w)).is_none()
-        || len > (isize::MAX.unsigned_abs() / size_of::<T>())
+        || len >= (isize::MAX.unsigned_abs() / size_of::<T>())
     {
         return Err(fault_of(
             &Error::InvalidInput {
