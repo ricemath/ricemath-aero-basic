@@ -285,3 +285,43 @@ pub fn thin_naca4_fourier<T: Float>(m: T, p: T, n: u32) -> Result<T, Error> {
     let i_n = integral(m.to_f64(), p.to_f64(), n);
     finite(T::from_f64((i_n + i_n) / core::f64::consts::PI))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{Factors, fore_gap_series, integral_0, integral_1, integral_gap};
+    use crate::float::Float;
+
+    /// Fore-branch factors only (`aft` = 0) at the break angle `t`.
+    fn fore_only(t: f64) -> Factors<f64> {
+        Factors {
+            fore: 1.0,
+            aft: 0.0,
+            sin_break: Float::sin(t),
+            cos_break: Float::cos(t),
+            theta_break: t,
+        }
+    }
+
+    #[test]
+    fn gap_uses_the_direct_form_at_a_break_angle_of_exactly_one() {
+        // Given the fore branch only and a break angle exactly at the branch limit 1,
+        // when the gap is computed, then it is the direct form I_0 - I_1 to the bit,
+        // and not the Taylor series (the series is for angles below 1 only).
+        let s = fore_only(1.0);
+        let direct = integral_0(s) - integral_1(s);
+        let series = fore_gap_series(1.0_f64);
+        assert_ne!(direct.to_bits(), series.to_bits());
+        assert_eq!(integral_gap(s).to_bits(), direct.to_bits());
+    }
+
+    #[test]
+    fn gap_uses_the_series_just_below_one() {
+        // Given a break angle one ulp below 1, when the gap is computed, then it is the
+        // Taylor series value to the bit.
+        let t = f64::from_bits(1.0_f64.to_bits() - 1);
+        assert_eq!(
+            integral_gap(fore_only(t)).to_bits(),
+            fore_gap_series(t).to_bits()
+        );
+    }
+}
