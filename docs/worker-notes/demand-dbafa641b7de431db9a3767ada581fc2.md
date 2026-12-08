@@ -10,3 +10,4 @@ Plan: run cargo-mutants on float/solve/joukowski, add tests that kill the missed
 - 2026-12-08T21:17:53Z launcher: no commit for 60 s; 636 s elapsed. Files changed so far: docs/mutants/8-float-solve.md, docs/worker-notes/demand-dbafa641b7de431db9a3767ada581fc2.md, tests/mutants_8_float_solve.rs.
 - 2026-12-08T21:18:54Z launcher: no commit for 60 s; 697 s elapsed. Files changed so far: docs/mutants/8-float-solve.md, docs/worker-notes/demand-dbafa641b7de431db9a3767ada581fc2.md, tests/mutants_8_float_solve.rs.
 - 2026-12-08T21:19:54Z launcher: no commit for 60 s; 757 s elapsed. Files changed so far: docs/mutants/8-float-solve.md, docs/worker-notes/demand-dbafa641b7de431db9a3767ada581fc2.md, tests/mutants_8_float_solve.rs.
+- Done: joukowski mutant killed (one-ulp chord, input found by search); 7 equivalent, listed. Rerun: 7 missed. GATE GREEN. Snapshots hold temporary mutated src lines; the final tree matches the base in src/.
