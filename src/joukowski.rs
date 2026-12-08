@@ -232,3 +232,37 @@ pub fn joukowski_cp<T: Float>(mux: T, muy: T, alpha: T, theta: T) -> Result<T, E
     let v = q / d;
     finite(T::ONE - v * v)
 }
+
+#[cfg(test)]
+mod scan_tmp {
+    use super::dx;
+    use crate::float::Float;
+    use crate::solve::bisect;
+
+    fn diff<T: Float>() -> u32 {
+        let mut n = 0;
+        for i in 0..=100_u32 {
+            for j in 0..=100_u32 {
+                let mux = T::from_f64(f64::from(i) * 0.005);
+                let muy = T::from_f64(f64::from(j) * 0.005);
+                let r = (T::ONE + mux).hypot(muy);
+                let a = bisect(|th| dx(mux, muy, r, th), T::FRAC_PI_2, T::from_f64(3.0) * T::FRAC_PI_2);
+                let b = bisect(|th| dx(mux, muy, r, th), T::FRAC_PI_2, T::from_f64(3.0) + T::FRAC_PI_2);
+                if a.map(Float::to_f64) != b.map(Float::to_f64) {
+                    n += 1;
+                    let xa = super::map(super::circle(mux, muy, r, a.unwrap())[0], super::circle(mux, muy, r, a.unwrap())[1])[0];
+                    let xb = super::map(super::circle(mux, muy, r, b.unwrap())[0], super::circle(mux, muy, r, b.unwrap())[1])[0];
+                    std::println!("diff {} {} {:?} {:?} x {:e} {:e} {}", mux, muy, a, b, xa.to_f64(), xb.to_f64(), mux.to_f64().to_bits());
+                }
+            }
+        }
+        n
+    }
+
+    #[test]
+    fn scan() {
+        let a = diff::<f64>();
+        let b = diff::<f32>();
+        std::println!("f64 {a} f32 {b}");
+    }
+}
