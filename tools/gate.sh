@@ -71,6 +71,10 @@ node --test .github/workflows/gate-prerequisites.mjs
 step "workflow actions are pinned by full commit hash"
 check_workflow_pins .github/workflows
 
+step "npm workflow: publish only from tag npm-v*, dry run by hand (standard-library check)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
 import json
