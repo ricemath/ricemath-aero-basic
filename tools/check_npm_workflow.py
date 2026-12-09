@@ -67,21 +67,18 @@ def publish_is_tag_only(block: list[tuple[int, str]]) -> bool:
     )
 
 
-def check_text(text: str, name: str = "npm.yml") -> list[str]:
-    """Return 'name:line: rule' messages; an empty list means the file is good."""
+def pin_errors(lines: list[str], name: str) -> list[str]:
+    """Rule 5: every uses: line names a 40-character commit sha."""
+    return [
+        f"{name}:{number}: action is not pinned by a 40-character sha (rule 5)"
+        for number, line in enumerate(lines, start=1)
+        if ANY_USES.match(line) and not SHA_USES.match(line)
+    ]
+
+
+def publish_errors(lines: list[str], name: str) -> list[str]:
+    """Rules 1 and 2: a real npm publish needs environment npm and a tag-only job."""
     errors: list[str] = []
-    lines = text.splitlines()
-
-    if not any(TAG_PATTERN.match(line) for line in lines):
-        errors.append(f"{name}: tag pattern must be tags: ['npm-v*'] (rule 3)")
-
-    if not any("npm-v" in line and "package.json" in line for line in lines):
-        errors.append(f"{name}: tag/version check is missing (rule 4)")
-
-    for number, line in enumerate(lines, start=1):
-        if ANY_USES.match(line) and not SHA_USES.match(line):
-            errors.append(f"{name}:{number}: action is not pinned by a 40-character sha (rule 5)")
-
     for block in split_jobs(lines).values():
         tag_only = publish_is_tag_only(block)
         environment = job_value(block, "environment")
@@ -93,7 +90,22 @@ def check_text(text: str, name: str = "npm.yml") -> list[str]:
             if environment != "npm":
                 errors.append(f"{name}:{number}: real npm publish has no environment npm (rule 2)")
             if not tag_only:
-                errors.append(f"{name}:{number}: real npm publish can run on workflow_dispatch (rule 1)")
+                errors.append(
+                    f"{name}:{number}: real npm publish can run on workflow_dispatch (rule 1)"
+                )
+    return errors
+
+
+def check_text(text: str, name: str = "npm.yml") -> list[str]:
+    """Return 'name:line: rule' messages; an empty list means the file is good."""
+    lines = text.splitlines()
+    errors: list[str] = []
+    if not any(TAG_PATTERN.match(line) for line in lines):
+        errors.append(f"{name}: tag pattern must be tags: ['npm-v*'] (rule 3)")
+    if not any("npm-v" in line and "package.json" in line for line in lines):
+        errors.append(f"{name}: tag/version check is missing (rule 4)")
+    errors += pin_errors(lines, name)
+    errors += publish_errors(lines, name)
     return errors
 
 
