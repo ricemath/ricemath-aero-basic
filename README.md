@@ -29,6 +29,14 @@ For `no_std`, disable the default `std` feature:
 ricemath-aero-basic = { version = "0.1", default-features = false }
 ```
 
+For JavaScript, install the npm package. Use Node 22 or later, or a browser. The package is an ES module only:
+
+```sh
+npm install @ricemath/aero-basic
+```
+
+See [docs/wasm.md](docs/wasm.md).
+
 ## Example
 
 This example calculates the upper and lower surface of NACA 2412 at one chord position.
@@ -179,7 +187,8 @@ See [docs/c-api.md](docs/c-api.md).
 ### WebAssembly and JavaScript
 
 The repository of this crate also contains a WebAssembly module (`wasm/`) of the 18 functions, with no import, and a JavaScript wrapper (`wasm/js/aero-basic.js`) for Node and browsers.
-Status: complete, not yet published.
+The npm package `@ricemath/aero-basic` holds the module and the wrapper.
+The Rust crate in `wasm/` is not on crates.io. Status: complete, not yet published.
 See [docs/wasm.md](docs/wasm.md).
 
 ## Citations and licence

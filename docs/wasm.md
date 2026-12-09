@@ -9,6 +9,17 @@
 | 3 | gate step: types check, fixture replay with the bits of the native build | done |
 | 4 | the sections Build, Use from Node, Rules and Example; `wasm/js/example.mjs` and its gate step | done |
 
+## Install from npm
+
+Use Node 22 or later. The package is an ES module only. Run this command:
+
+```sh
+npm install @ricemath/aero-basic
+```
+
+The [npm page](https://www.npmjs.com/package/@ricemath/aero-basic) shows how to use the package.
+To build the module from source, use the section [Build](#build).
+
 ## Build
 
 1. Owner step, once per machine: `rustup target add wasm32-unknown-unknown`.
