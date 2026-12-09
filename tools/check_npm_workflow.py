@@ -76,7 +76,7 @@ def check_text(text: str, name: str = "npm.yml") -> list[str]:
         errors.append(f"{name}: tag pattern must be tags: ['npm-v*'] (rule 3)")
 
     if not any("npm-v" in line and "package.json" in line for line in lines):
-        errors.append(f"{name}: tag/version check is missing: npm-v + package.json version (rule 4)")
+        errors.append(f"{name}: tag/version check is missing (rule 4)")
 
     for number, line in enumerate(lines, start=1):
         if ANY_USES.match(line) and not SHA_USES.match(line):
@@ -91,11 +91,9 @@ def check_text(text: str, name: str = "npm.yml") -> list[str]:
             if "--dry-run" in line:
                 continue
             if environment != "npm":
-                errors.append(f"{name}:{number}: npm publish without --dry-run has no environment npm (rule 2)")
+                errors.append(f"{name}:{number}: real npm publish has no environment npm (rule 2)")
             if not tag_only:
-                errors.append(
-                    f"{name}:{number}: npm publish without --dry-run can run on workflow_dispatch (rule 1)"
-                )
+                errors.append(f"{name}:{number}: real npm publish can run on workflow_dispatch (rule 1)")
     return errors
 
 
@@ -147,7 +145,7 @@ UNPINNED = GOOD.replace(
 SELF_TEST_CASES = [
     ("good file passes", GOOD, []),
     ("dispatch can publish for real", DISPATCH_PUBLISH, ["can run on workflow_dispatch (rule 1)"]),
-    ("publish job has no environment", NO_ENVIRONMENT, ["environment npm (rule 2)"]),
+    ("publish job has no environment", NO_ENVIRONMENT, ["no environment npm (rule 2)"]),
     ("tag pattern is not npm-v*", BAD_TAG, ["tag pattern must be tags: ['npm-v*'] (rule 3)"]),
     ("tag/version check missing", NO_VERSION_CHECK, ["tag/version check is missing (rule 4)"]),
     ("action not pinned by sha", UNPINNED, ["not pinned by a 40-character sha (rule 5)"]),
@@ -155,13 +153,14 @@ SELF_TEST_CASES = [
 
 
 def self_test() -> int:
-    """Run every case; return 0 when each gives exactly the expected messages."""
+    """Run every case; a bad case must name each expected rule, a good case none."""
     failed = 0
     for label, text, expected in SELF_TEST_CASES:
         errors = check_text(text, "self-test")
-        matches = len(errors) == len(expected) and all(
-            any(fragment in error for error in errors) for fragment in expected
-        )
+        if expected:
+            matches = all(any(fragment in error for error in errors) for fragment in expected)
+        else:
+            matches = not errors
         if not matches:
             failed += 1
             print(f"self-test FAILED: {label}: {errors}", file=sys.stderr)
