@@ -8,7 +8,7 @@ license = "MIT OR Apache-2.0"
 readme = "README.md"
 keywords = ["aerodynamics", "airfoil", "naca", "panel-method", "no-std"]
 categories = ["science", "mathematics", "no-std"]
-repository = "https://github.com/ricemath/ricemath-aero-basic-rust"
+repository = "https://github.com/ricemath/ricemath-aero-basic"
 # The files of the crates.io package. The paths after `/Cargo.toml` are files that a test reads
 # (tests/doc_examples.rs, tests/validation_report.rs): see docs/release-checklist-0.1.md.
 include = [
