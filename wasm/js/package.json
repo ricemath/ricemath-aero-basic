@@ -25,9 +25,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ricemath/ricemath-aero-basic-rust.git",
+    "url": "git+https://github.com/ricemath/ricemath-aero-basic.git",
     "directory": "wasm/js"
   },
+  "homepage": "https://github.com/ricemath/ricemath-aero-basic/blob/HEAD/docs/wasm.md",
+  "bugs": {
+    "url": "https://github.com/ricemath/ricemath-aero-basic/issues"
+  },
+  "keywords": ["aerodynamics", "airfoil", "naca", "panel-method", "no-std", "webassembly", "wasm"],
   "engines": {
     "node": ">=22"
   },
