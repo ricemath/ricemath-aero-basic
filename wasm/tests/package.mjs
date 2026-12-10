@@ -39,6 +39,14 @@ test('npm pack tarball installs, load() and load(bytes) give the recorded result
     const cargo = await readFile(join(root, 'Cargo.toml'), 'utf8');
     assert.equal(pkg.version, /^version\s*=\s*"([^"]+)"/m.exec(cargo)?.[1], 'version differs from Cargo.toml');
 
+    // Repository fields: they must name the repository of the root Cargo.toml (npm checks it for provenance).
+    const repo = /^repository\s*=\s*"([^"]+)"/m.exec(cargo)?.[1];
+    assert.ok(repo, 'Cargo.toml has no "repository" field');
+    assert.equal(pkg.repository?.url, `git+${repo}.git`, 'package.json field "repository.url" differs from Cargo.toml "repository" + ".git"');
+    assert.ok(typeof pkg.homepage === 'string' && pkg.homepage.startsWith(repo), 'package.json field "homepage" does not start with the Cargo.toml "repository"');
+    assert.ok(typeof pkg.bugs?.url === 'string' && pkg.bugs.url.startsWith(repo), 'package.json field "bugs.url" does not start with the Cargo.toml "repository"');
+    assert.ok(Array.isArray(pkg.keywords) && pkg.keywords.length > 0, 'package.json field "keywords" is missing or empty');
+
     // The tarball lists the .wasm file and no file outside the "files" list (package.json is always packed).
     const packed = JSON.parse(run('npm', ['pack', '--json', '--pack-destination', tmp], pkgDir));
     const listed = packed[0].files.map((/** @type {{ path: string }} */ f) => f.path).sort();
@@ -56,6 +64,13 @@ test('npm pack tarball installs, load() and load(bytes) give the recorded result
       join(tmp, packed[0].filename)], app);
     const entry = join(app, 'node_modules', '@ricemath', 'aero-basic', 'aero-basic.js');
     const mod = await import(pathToFileURL(entry).href);
+
+    // No file of the packed tarball may name the old repository.
+    const installedDir = join(app, 'node_modules', '@ricemath', 'aero-basic');
+    for (const p of listed) {
+      const bytes = await readFile(join(installedDir, p));
+      assert.equal(bytes.includes('ricemath-aero-basic-rust'), false, `tarball file "${p}" contains the text "ricemath-aero-basic-rust"`);
+    }
 
     // One recorded value: the first ok f64 naca4_thickness row of the native results.
     const tsv = run('cargo', ['run', '--locked', '--release', '--quiet', '-p', 'ricemath-aero-basic-wasm',
