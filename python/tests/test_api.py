@@ -44,33 +44,22 @@ def test_every_c_function_has_a_python_function() -> None:
     """The names equal the exports of the C header, in the same order."""
     header = (ROOT / "capi/include/ricemath_aerobasic.h").read_text(encoding="utf-8")
     prefix = "int32_t rm_aerobasic_"
-    names = [
-        line[len(prefix) :].split("(")[0]
-        for line in header.splitlines()
-        if prefix in line
-    ]
+    names = [line[len(prefix) :].split("(")[0] for line in header.splitlines() if prefix in line]
     assert [n for n in names if n in _types.FORMS] == list(_types.FORMS)
     assert set(names) - set(_types.FORMS) == {"error_kind"}
 
 
 def test_layers_and_stub_have_equal_signatures() -> None:
     """The parameters of the pyo3 module, the ctypes layer and the stub file are the same."""
-    stub = ast.parse(
-        (Path(_types.__file__).parent / "__init__.pyi").read_text(encoding="utf-8")
-    )
+    stub = ast.parse((Path(_types.__file__).parent / "__init__.pyi").read_text(encoding="utf-8"))
     stubs = {
-        n.name: [a.arg for a in n.args.args]
-        for n in stub.body
-        if isinstance(n, ast.FunctionDef)
+        n.name: [a.arg for a in n.args.args] for n in stub.body if isinstance(n, ast.FunctionDef)
     }
     assert set(stubs) == set(_types.FORMS)
     for name in _types.FORMS:
         for module in map(layer, LAYERS):
             function = getattr(module, name)
-            assert list(inspect.signature(function).parameters) == stubs[name], (
-                module,
-                name,
-            )
+            assert list(inspect.signature(function).parameters) == stubs[name], (module, name)
             assert function.__doc__, (module, name)
 
 
@@ -87,9 +76,7 @@ def test_results_are_named(name: str) -> None:
     assert isinstance(panel, aero.Panel)
     assert len(panel.cp) == 24
     assert 0.5 < panel.cl_circulation < 1.2
-    assert isinstance(
-        module.vlm(aspect_ratio=8, taper=1, sweep=0, alpha=0.1, n=4), aero.WingLift
-    )
+    assert isinstance(module.vlm(aspect_ratio=8, taper=1, sweep=0, alpha=0.1, n=4), aero.WingLift)
     for call, kind in (
         (module.naca4_camber(0.02, 0.4, 0.3), aero.Camber),
         (module.naca4_surface(0.02, 0.4, 0.12, 0.3, edge), aero.Surface),
@@ -112,14 +99,7 @@ def test_arrays_come_as_rows_flat_lists_or_buffers(name: str) -> None:
     assert SYSTEM == [[2.0, 1.0, 3.0], [1.0, 3.0, 5.0]]
     buffer = array.array("d", FLAT)
     table = memoryview(buffer).cast("B").cast("d", (2, 3))
-    for matrix in (
-        FLAT,
-        tuple(FLAT),
-        buffer,
-        memoryview(buffer),
-        table,
-        array.array("f", FLAT),
-    ):
+    for matrix in (FLAT, tuple(FLAT), buffer, memoryview(buffer), table, array.array("f", FLAT)):
         assert module.solve_dense(matrix, 2) == want
     assert list(buffer) == FLAT
     single = module.solve_dense_f32(SYSTEM, 2)
@@ -183,9 +163,7 @@ REFUSED = [
 
 @pytest.mark.parametrize("layer_name", LAYERS)
 @pytest.mark.parametrize(("name", "args", "kind"), REFUSED)
-def test_wrong_python_arguments(
-    layer_name: str, name: str, args: tuple, kind: type
-) -> None:
+def test_wrong_python_arguments(layer_name: str, name: str, args: tuple, kind: type) -> None:
     """A wrong type, count or integer range raises the usual Python exception."""
     with pytest.raises(kind) as caught:
         getattr(layer(layer_name), name)(*args)
@@ -197,9 +175,7 @@ def test_error_kinds_have_the_numbers_of_the_c_library() -> None:
     header = (ROOT / "capi/include/ricemath_aerobasic.h").read_text(encoding="utf-8")
     for kind in aero.ErrorKind:
         assert f"#define RM_AEROBASIC_{kind.name} {kind.value}\n" in header
-    classes = [
-        type(_types.error_of(kind, "", "", None)) for kind in aero.ErrorKind if kind
-    ]
+    classes = [type(_types.error_of(kind, "", "", None)) for kind in aero.ErrorKind if kind]
     assert len(set(classes)) == len(aero.ErrorKind) - 1
     assert _types.error_of(3, "", "x", 9).steps == 9
 
@@ -210,10 +186,6 @@ def test_backend_selection() -> None:
     child = run(code, RICEMATH_AERO_BASIC_BACKEND="ctypes")
     version = aero.__version__
     assert child.stdout == f"ctypes pyrmathaerobasic._ctypes {version}\n", child.stderr
-    child = run(
-        code,
-        RICEMATH_AERO_BASIC_BACKEND="ctypes",
-        RICEMATH_AERO_BASIC_LIB="/no/library",
-    )
+    child = run(code, RICEMATH_AERO_BASIC_BACKEND="ctypes", RICEMATH_AERO_BASIC_LIB="/no/library")
     assert child.returncode == 1
     assert "LibraryNotFoundError: RICEMATH_AERO_BASIC_LIB='/no/library'" in child.stderr

@@ -15,12 +15,7 @@ def test_every_fixture_row_has_the_bits_of_the_core(name: str) -> None:
     lines = rows()
     assert {function_name(row) for row in lines} == set(_types.FORMS)
     differences = [
-        (
-            function_name(row),
-            row[3],
-            outcome(module, row),
-            (row[5], int(row[6]), row[7]),
-        )
+        (function_name(row), row[3], outcome(module, row), (row[5], int(row[6]), row[7]))
         for row in lines
         if outcome(module, row) != (row[5], int(row[6]), row[7])
     ]
