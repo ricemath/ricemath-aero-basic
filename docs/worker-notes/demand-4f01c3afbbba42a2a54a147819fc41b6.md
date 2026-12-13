@@ -9,3 +9,4 @@ The full gate is running. Final review clarified caller buffers and every return
 The gate found one test helper at 81 lines against the 80-line lint limit. I extracted parsing into a helper and added malformed-block checks; rerunning the gate.
 The parser now rejects unclosed Rust blocks, missing output blocks and unclosed output. The second full gate is checking the final page and tests.
 The second gate passed Rust clippy and lint standard v1 with zero exceptions; the remaining language, numerical and packaging checks are running.
+The full gate continues after the C smoke checks; README structure, generated output, provenance and lint checks are complete.
