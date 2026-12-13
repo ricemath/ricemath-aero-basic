@@ -12,17 +12,15 @@ from pathlib import Path
 BASE = "https://github.com/ricemath/ricemath-aero-basic/blob/main/"
 CONSTRUCTION = BASE + "docs/pages/under-construction.md#"
 MARK = "<!-- user-page -->"
-LATER = (
-    ("Go", "go"), ("R", "r"), ("Perl", "perl"), ("Java", "java"), ("Ada", "ada"),
-    ("Kotlin", "kotlin"), ("Fortran", "fortran"), ("MATLAB and Octave", "matlab"),
-    ("C# and .NET", "csharp"), ("Excel", "excel"), ("PHP", "php"), ("Swift", "swift"),
-    ("Visual Basic", "vb"),
-)  # fmt: skip
+LATER = {
+    "Go": "go", "R": "r", "Perl": "perl", "Java": "java", "Ada": "ada", "Kotlin": "kotlin",
+    "Fortran": "fortran", "MATLAB and Octave": "matlab", "C# and .NET": "csharp",
+    "Excel": "excel", "PHP": "php", "Swift": "swift", "Visual Basic": "vb",
+}  # fmt: skip
 
 
 def _later(label: str) -> str:
-    key = dict(LATER)[label]
-    return f"[{label} (under construction)]({CONSTRUCTION}{key})"
+    return f"[{label} (under construction)]({CONSTRUCTION}{LATER[label]})"
 
 
 LANGUAGES = "**Languages:** " + " | ".join(
@@ -32,7 +30,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
         f"[Python]({BASE}python/README.md)",
         f"[JavaScript and TypeScript]({BASE}wasm/js/README.md)",
         f"[C]({BASE}docs/c-api.md)",
-        *[_later(label) for label, _ in LATER[1:]],
+        *[_later(label) for label in list(LATER)[1:]],
     ]
 )
 FOOTER = (
@@ -72,8 +70,8 @@ def plain_words(lines: list[str]) -> str | None:
     """Return the paragraph that follows the plain-words label, or None."""
     for i, line in enumerate(lines):
         if line.startswith(PLAIN):
-            block = [line[len(PLAIN):].strip()]
-            for more in lines[i + 1:]:
+            block = [line[len(PLAIN) :].strip()]
+            for more in lines[i + 1 :]:
                 if not more.strip():
                     break
                 block.append(more.strip())
@@ -156,8 +154,7 @@ def self_test() -> list[str]:
     """Run the built-in cases and return the failures."""
     funcs = ["rafter_length", "roof_pitch"]
     ref = f"# lib\n\n{LANGUAGES}\n\n### rafter_length\n\n{PLAIN} Tells you a length.\n\n"
-    ref += f"### roof_pitch\n\n{PLAIN} Tells you a slope.\nIt is short.\n\n{FOOTER}\n"
-    page = (f"# Page\n\n{LANGUAGES}\n\n### RafterLength\n\n{PLAIN} Tells you a length.\n\n"
+    ref += f"### roof_pitch\n\n{PLAIN} Tells you a slope.\nIt is short.\n\n{FOOTER}\n"    page = (f"# Page\n\n{LANGUAGES}\n\n### RafterLength\n\n{PLAIN} Tells you a length.\n\n"
             f"### roofPitch\n\n{PLAIN} Tells you a slope. It is short.\n\n"
             f"## Release notes\n\nNew.\n\n{FOOTER}\n")  # fmt: skip
     hidden = page.replace("### roofPitch", "## x")
@@ -193,15 +190,11 @@ def main() -> None:
     """Run the check, or the self-test with --self-test."""
     if "--self-test" in sys.argv[1:]:
         failures = self_test()
-        print("check_pages: self-test " + ("FAILED" if failures else "ok"))
     else:
         root = Path(__file__).resolve().parent.parent
         failures = check_root(root, crate_functions(root))
-        print("check_pages: " + ("ERROR" if failures else "ok"))
-    for line in failures:
-        print(line)
-    if failures:
-        sys.exit(1)
+    print("\n".join(["check_pages: " + ("ERROR" if failures else "ok"), *failures]))
+    sys.exit(1 if failures else 0)
 
 
 if __name__ == "__main__":
