@@ -1,7 +1,7 @@
 """Check the user pages: plain words of every function, Languages line, footer, banned text.
 
-Standard library only. Run `python3 -I tools/check_pages.py` from the repository root, or with
-`--self-test` to run the built-in cases. Only a page with the line `<!-- user-page -->` is checked.
+Standard library only. Run it with `--self-test` for the built-in cases. A page is checked only
+when it has the line `<!-- user-page -->`.
 """
 
 import re
@@ -154,7 +154,8 @@ def self_test() -> list[str]:
     """Run the built-in cases and return the failures."""
     funcs = ["rafter_length", "roof_pitch"]
     ref = f"# lib\n\n{LANGUAGES}\n\n### rafter_length\n\n{PLAIN} Tells you a length.\n\n"
-    ref += f"### roof_pitch\n\n{PLAIN} Tells you a slope.\nIt is short.\n\n{FOOTER}\n"    page = (f"# Page\n\n{LANGUAGES}\n\n### RafterLength\n\n{PLAIN} Tells you a length.\n\n"
+    ref += f"### roof_pitch\n\n{PLAIN} Tells you a slope.\nIt is short.\n\n{FOOTER}\n"
+    page = (f"# Page\n\n{LANGUAGES}\n\n### RafterLength\n\n{PLAIN} Tells you a length.\n\n"
             f"### roofPitch\n\n{PLAIN} Tells you a slope. It is short.\n\n"
             f"## Release notes\n\nNew.\n\n{FOOTER}\n")  # fmt: skip
     hidden = page.replace("### roofPitch", "## x")
