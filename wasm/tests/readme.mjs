@@ -109,7 +109,7 @@ test('every function has its own section with an example', () => {
   }
 });
 
-test('the Quick start programs and the examples of the function sections print the page output', { timeout: 120_000 }, async () => {, { timeout: 60_000 }, async () => {
+test('the Quick start programs and the examples of the function sections print the page output', { timeout: 120_000 }, async () => {
   const programs = outputBlocks(readme, '## Quick start');
   assert.equal(programs.length, 2, 'Quick start needs one program with a result and one with an error');
   for (const program of programs) assert.match(program, /\bload\(\)/, 'the example does not call load() with no argument');
