@@ -20,3 +20,4 @@ The gate reached the Node README test but npm could not write its default cache 
 The full gate is rerunning with a writable npm cache. The prior run passed through no_std, documentation, microcontroller and WebAssembly numerical checks.
 The cache-adjusted gate again passes page checks, all lints and the README tests, including exact stdout comparisons for all 20 examples.
 The rerun again passed no_std and WebAssembly comparisons and reached the Node README example with the temporary npm cache.
+The Node README example now passes with the temporary npm cache. Python lint passes, and the gate is compiling its existing pyo3 binding.
