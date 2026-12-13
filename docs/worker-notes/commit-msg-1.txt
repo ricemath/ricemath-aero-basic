@@ -1,0 +1,3 @@
+AERO-PAGES-3-PYTHON: python/README.md with a section for every function
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

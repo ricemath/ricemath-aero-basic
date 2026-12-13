@@ -120,7 +120,7 @@ Words to know:
   ```
 
   ```text
-  @@OUT@@
+  half thickness = 0.06001
   ```
 
 - **Method:** it uses the polynomial that defines the NACA thickness.
@@ -151,7 +151,7 @@ Words to know:
   ```
 
   ```text
-  @@OUT@@
+  yc = 0.01500, slope = 0.05000
   ```
 
 - **Method:** it uses two parabolas that join at the place of the largest camber.
@@ -184,7 +184,7 @@ Words to know:
   ```
 
   ```text
-  @@OUT@@
+  top (0.5006, 0.0723), bottom (0.4994, -0.0334)
   ```
 
 - **Method:** it adds the half thickness to the mean line along the normal of the mean line.
@@ -214,7 +214,7 @@ Words to know:
   ```
 
   ```text
-  @@OUT@@
+  thickest at x = 0.2995, half thickness = 0.06001
   ```
 
 - **Method:** it finds the place where the slope of the thickness is zero, with a bisection search (it halves an interval again and again).
@@ -245,7 +245,7 @@ Words to know:
   ```
 
   ```text
-  @@OUT@@
+  m = 0.20268, k1 = 15.9197
   ```
 
 - **Method:** it solves the join condition with a bisection search and finds the scale from an integral in closed form.
@@ -277,7 +277,7 @@ Words to know:
   ```
 
   ```text
-  @@OUT@@
+  yc = 0.01105, slope = -0.02209
   ```
 
 - **Method:** it uses the two cubic parts of the standard mean line.
@@ -311,7 +311,7 @@ Words to know:
   ```
 
   ```text
-  @@OUT@@
+  top (0.5012, 0.0639), bottom (0.4988, -0.0418)
   ```
 
 - **Method:** it adds the NACA 4-digit half thickness to the 5-digit mean line along the normal of the mean line.
@@ -345,7 +345,7 @@ Words to know:
   ```
 
   ```text
-  @@OUT@@
+  alpha_l0 = -0.03625, cl = 0.6664, cm_c4 = -0.0531
   ```
 
 - **Method:** it uses closed-form integrals of the slope of the mean line from thin-airfoil theory.
@@ -376,7 +376,7 @@ Words to know:
   ```
 
   ```text
-  @@OUT@@
+  A1 = 0.08150
   ```
 
 - **Method:** it uses the closed form of the integral of the slope times the cosine of `n` times the angle.
@@ -408,7 +408,7 @@ Words to know:
   ```
 
   ```text
-  @@OUT@@
+  x = 0.9079, y = 0.1619
   ```
 
 - **Method:** it maps a point of a circle with the Joukowski map `z = zeta + 1/zeta`.
@@ -443,7 +443,7 @@ Words to know:
   ```
 
   ```text
-  @@OUT@@
+  cl = 0.7889, chord = 4.0334, gamma = 1.5910
   ```
 
 - **Method:** it uses the Kutta-Joukowski law with the circulation of the circle flow.
@@ -477,7 +477,7 @@ Words to know:
   ```
 
   ```text
-  @@OUT@@
+  cp = -0.2531
   ```
 
 - **Method:** it computes `1 - (q / d)^2` from the speed `q` on the circle and the stretch `d` of the map.
@@ -512,7 +512,8 @@ Words to know:
   ```
 
   ```text
-  @@OUT@@
+  5
+  front edge: (0.0000, 0.0000)
   ```
 
 - **Method:** it puts the points at cosine spacing and finds each point with the same rule as `naca4_surface`.
@@ -548,7 +549,8 @@ Words to know:
   ```
 
   ```text
-  @@OUT@@
+  cl_circulation = 0.7429, cl_pressure = 0.7071
+  cm_origin = -0.2273, panels = 24
   ```
 
 - **Method:** it puts a source and a vortex on each panel and solves the linear equations for the flow, with the Hess-Smith method.
@@ -586,7 +588,7 @@ Words to know:
   ```
 
   ```text
-  @@OUT@@
+  CL = 0.3466, CDi = 0.00486, e = 0.9831
   ```
 
 - **Method:** it solves the linear equations of Prandtl lifting-line theory with a Fourier series.
@@ -620,7 +622,7 @@ Words to know:
   ```
 
   ```text
-  @@OUT@@
+  CL = 0.3509, CDi = 0.00490
   ```
 
 - **Method:** it uses the closed form `CL = a0 alpha / (1 + a0 / (pi AR))` and `CDi = CL^2 / (pi AR)`.
@@ -657,7 +659,7 @@ Words to know:
   ```
 
   ```text
-  @@OUT@@
+  CL = 0.3311, CDi = 0.00428
   ```
 
 - **Method:** it puts one horseshoe vortex on each strip and solves the linear equations for the strength of each vortex.
@@ -689,7 +691,7 @@ Words to know:
   ```
 
   ```text
-  @@OUT@@
+  (1.0, 3.0)
   ```
 
 - **Method:** it uses Gaussian elimination with row swaps.
