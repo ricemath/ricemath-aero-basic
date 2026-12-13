@@ -108,7 +108,7 @@ fn every_function_has_a_contract() {
             .map(str::trim)
             .filter(|name| name.starts_with(char::is_lowercase))
         {
-            let title = format!("\n### {name}\n");
+            let title = format!("\n### `{name}`\n");
             assert_eq!(README.matches(&title).count(), 1, "section for {name}");
             let (_, body) = README.split_once(&title).expect("function section");
             let body = body.split("\n##").next().unwrap_or_default();

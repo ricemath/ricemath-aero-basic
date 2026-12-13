@@ -136,7 +136,7 @@ The [guide index](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs
 - [Compute wing lift and induced drag](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/guide/wing-lift-and-induced-drag.md): Prandtl lifting-line theory, elliptic wings and swept-wing vortex lattices.
 - [Solve a dense linear system](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/guide/solve-dense-linear-system.md): Gaussian elimination with partial pivoting in a caller buffer.
 
-### naca4_thickness
+### `naca4_thickness`
 
 **In plain words:** Tells you how thick a NACA 4-digit airfoil is at one place along the chord. You need it when you draw only the thickness of a wing section. The answer is half of the full thickness at that place.
 
@@ -190,7 +190,7 @@ fn main() -> Result<(), Error> {
 
 **Method:** It uses the polynomial that defines the NACA thickness.
 
-### naca4_camber
+### `naca4_camber`
 
 **In plain words:** Tells you the height and the slope of the curved centre line of a NACA 4-digit airfoil at one place along the chord. You need it when you want the curve without the thickness.
 
@@ -235,7 +235,7 @@ fn main() -> Result<(), Error> {
 
 **Method:** It uses two parabolas that join at the place of the largest camber.
 
-### naca4_surface
+### `naca4_surface`
 
 **In plain words:** Gives you one point on the top surface and one point on the bottom surface of a NACA 4-digit airfoil. You need it when you draw the outline of a wing section. The thickness is set at a right angle to the curved centre line.
 
@@ -282,7 +282,7 @@ fn main() -> Result<(), Error> {
 
 **Method:** It adds the half thickness to the mean line along the normal of the mean line.
 
-### naca4_thickness_max
+### `naca4_thickness_max`
 
 **In plain words:** Tells you where a NACA 4-digit airfoil is thickest and how thick it is there. You need it to check or to label a section.
 
@@ -326,7 +326,7 @@ fn main() -> Result<(), Error> {
 
 **Method:** It finds the place where the slope of the thickness is zero, with a bisection search.
 
-### solve_dense
+### `solve_dense`
 
 **In plain words:** Solves a set of linear equations. You need it when you have your own equations with `n` unknowns and you want the unknowns.
 
@@ -373,7 +373,7 @@ fn main() -> Result<(), Error> {
 
 **Method:** It uses Gaussian elimination with row swaps.
 
-### thin_naca4
+### `thin_naca4`
 
 **In plain words:** Gives you a fast estimate of the lift and the moment of a thin NACA 4-digit airfoil. You need it for a first design check, before you use a slower method.
 
@@ -418,7 +418,7 @@ fn main() -> Result<(), Error> {
 
 **Method:** It uses closed-form integrals of the slope of the mean line from thin airfoil theory.
 
-### thin_naca4_fourier
+### `thin_naca4_fourier`
 
 **In plain words:** Gives you one Fourier coefficient of the slope of the centre line of a NACA 4-digit airfoil. A Fourier coefficient is one term in a sum of cosine waves that describes the curve. You need it when you study the curve term by term.
 
@@ -463,7 +463,7 @@ fn main() -> Result<(), Error> {
 
 **Method:** It uses the closed form of the integral of the slope times the cosine of `n` times the angle.
 
-### naca5_constants
+### `naca5_constants`
 
 **In plain words:** Gives you the two numbers that set the curve of a standard NACA 5-digit airfoil. You need them when you want to build the curve yourself.
 
@@ -508,7 +508,7 @@ fn main() -> Result<(), Error> {
 
 **Method:** It solves the join condition with a bisection search and finds the scale from an integral in closed form.
 
-### naca5_camber
+### `naca5_camber`
 
 **In plain words:** Tells you the height and the slope of the centre line of a standard NACA 5-digit airfoil at one place along the chord. You need it when you want the curve without the thickness.
 
@@ -554,7 +554,7 @@ fn main() -> Result<(), Error> {
 
 **Method:** It uses the two cubic parts of the standard mean line.
 
-### naca5_surface
+### `naca5_surface`
 
 **In plain words:** Gives you one point on the top surface and one point on the bottom surface of a standard NACA 5-digit airfoil. You need it when you draw the outline of such a wing section.
 
@@ -608,7 +608,7 @@ fn main() -> Result<(), Error> {
 
 **Method:** It adds the NACA 4-digit half thickness to the 5-digit mean line along the normal of the mean line.
 
-### joukowski_point
+### `joukowski_point`
 
 **In plain words:** Gives you one point on the outline of a Joukowski airfoil. This is an airfoil shape from a simple map, and the flow around it is known exactly. You need it to draw the outline.
 
@@ -653,7 +653,7 @@ fn main() -> Result<(), Error> {
 
 **Method:** It maps a point of a circle with the Joukowski map `z = zeta + 1/zeta`.
 
-### joukowski_lift
+### `joukowski_lift`
 
 **In plain words:** Tells you the exact lift of a Joukowski airfoil at one angle of attack. You need it as a known true answer, for example to test a panel method.
 
@@ -699,7 +699,7 @@ fn main() -> Result<(), Error> {
 
 **Method:** It uses the Kutta-Joukowski law with the circulation of the circle flow.
 
-### joukowski_cp
+### `joukowski_cp`
 
 **In plain words:** Tells you the exact pressure on the surface of a Joukowski airfoil at one point. You need it to compare with a panel method or to plot the pressure.
 
@@ -748,7 +748,7 @@ fn main() -> Result<(), Error> {
 
 **Method:** It computes `1 - (q / d)^2` from the speed `q` on the circle and the stretch `d` of the map.
 
-### hess_smith
+### `hess_smith`
 
 **In plain words:** Finds the lift, the moment and the surface pressure of any airfoil that you describe with corner points. You need it when the airfoil is not a simple standard shape.
 
@@ -805,7 +805,7 @@ fn main() -> Result<(), Error> {
 
 **Method:** The Hess-Smith method solves linear equations with constant panel sources and one shared vortex strength.
 
-### naca4_nodes
+### `naca4_nodes`
 
 **In plain words:** Makes the list of corner points of a NACA 4-digit airfoil for a panel method. You need it before you call `hess_smith`. The points are close together near the front and the back edge, where the shape changes fast.
 
@@ -861,7 +861,7 @@ fn main() -> Result<(), Error> {
 
 **Method:** It puts the points at cosine spacing and finds each point with the same rule as `naca4_surface`.
 
-### lifting_line
+### `lifting_line`
 
 **In plain words:** Tells you the lift and the induced drag of a straight wing with a taper and a twist. You need it to size a wing for a given lift.
 
@@ -923,7 +923,7 @@ fn main() -> Result<(), Error> {
 
 **Method:** It solves the linear equations of Prandtl lifting-line theory with a Fourier series.
 
-### elliptic_wing
+### `elliptic_wing`
 
 **In plain words:** Tells you the lift and the induced drag of a wing that has an elliptic lift spread. This is the best case. You need it as a quick estimate or as a check of `lifting_line`.
 
@@ -968,7 +968,7 @@ fn main() -> Result<(), Error> {
 
 **Method:** It uses the closed form `CL = a0 alpha / (1 + a0 / (pi AR))` and `CDi = CL^2 / (pi AR)`.
 
-### vlm
+### `vlm`
 
 **In plain words:** Tells you the lift and the induced drag of a flat wing that can taper and sweep back. You need it when the wing leans back, so `lifting_line` does not fit.
 
