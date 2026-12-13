@@ -14,3 +14,4 @@ Language lint checks pass. The gate is now running the workspace numerical tests
 Workspace test compilation is still in progress with the required two-job CPU limit. No new failure has appeared.
 The workspace test step has not emitted a result yet. I am waiting for the gate rather than starting another build.
 Workspace tests passed the README, numerical replay and validation-report checks. The gate is continuing through binding tests and no_std validation.
+All workspace tests and Rust doctests pass. The no_std test build is still running; no additional edits are needed.
