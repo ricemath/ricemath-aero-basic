@@ -23,3 +23,4 @@ The rerun again passed no_std and WebAssembly comparisons and reached the Node R
 The Node README example now passes with the temporary npm cache. Python lint passes, and the gate is compiling its existing pyo3 binding.
 Python binding lint passed. Its release library is still compiling; all preceding gate checks remain green.
 All 100 Python layer and document tests pass. The gate is now building and testing the installed wheel.
+Complete: the full gate exited 0 and ended with GATE GREEN, using npm_config_cache=/tmp/aero-pages-rust-npm-cache. All 20 README programs match their generated output; source code and fixtures were unchanged.
