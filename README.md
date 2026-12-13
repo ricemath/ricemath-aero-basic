@@ -10,7 +10,6 @@ This library does basic math for the shape and the lift of wings. A wing, or an 
 - Each function accepts `f32` or `f64`.
 - The same bits on every platform: all transcendental functions go through the sole dependency, `libm`.
 
-
 ## Install
 
 ```sh
@@ -151,16 +150,23 @@ pub fn naca4_thickness<T: Float>(t: T, x: T, te: TrailingEdge) -> Result<T, Erro
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `t` | `T` | 1 | full thickness as a fraction of the chord, no unit. Use 0.12 for a NACA 0012. It must be above 0 and at most 1. | (0, 1] |
-| `x` | `T` | chord | place along the chord, no unit. It runs from 0 at the front to 1 at the back. It must be from 0 to 1. | [0, 1] |
-| `te` | `TrailingEdge` | — | `TrailingEdge::Open` keeps a small thickness at the back edge. `TrailingEdge::Closed` makes the back edge sharp. | Open or Closed |
+| `t` | `T` | 1 | Full thickness divided by chord. | (0, 1] |
+| `x` | `T` | chord | Position along the mean line. | [0, 1] |
+| `te` | `TrailingEdge` | — | Back-edge shape. | Open or Closed |
+
+`Error` is an enum that describes a failed call. It is non-exhaustive: a `match` needs a fallback arm.
+`InvalidInput` has `name` and `reason` fields of type `&'static str`.
+They name the argument and explain the problem.
+`NotFinite` and `Singular` have no fields.
+`NotConverged` has a `steps: u32` field that gives the search step count.
+These fields have no physical unit. See [Errors](#errors) for all variants.
 
 `TrailingEdge` is an enum with two choices. `Open` keeps the original back-edge thickness.
 `Closed` uses the closed-edge polynomial. It has no fields.
 
-All numeric inputs must be finite: no NaN or infinity.
+Scalar geometry inputs and input coordinates must be finite. NaN means “not a number.” Infinity is not finite.
 
-**Result:** `T` on success. the half thickness, as a fraction of the chord.
+**Result:** `T` on success. The half thickness, as a fraction of the chord.
 
 **Errors:**
 
@@ -198,13 +204,13 @@ pub fn naca4_camber<T: Float>(m: T, p: T, x: T) -> Result<[T; 2], Error>
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `m` | `T` | 1 | largest camber as a fraction of the chord, no unit. It must be from 0 to 0.5. Use 0.02 for a NACA 2412. | [0, 0.5] |
-| `p` | `T` | chord | place of the largest camber as a fraction of the chord. It must be from 0 up to but not including 1. It must be above 0 when `m` is above 0. | [0, 1); positive if m > 0 |
-| `x` | `T` | chord | place along the chord, from 0 to 1. | [0, 1] |
+| `m` | `T` | 1 | Maximum camber divided by chord. | [0, 0.5] |
+| `p` | `T` | chord | Position of maximum camber. | [0, 1); positive if m > 0 |
+| `x` | `T` | chord | Position along the mean line. | [0, 1] |
 
-All numeric inputs must be finite: no NaN or infinity.
+Scalar geometry inputs and input coordinates must be finite. NaN means “not a number.” Infinity is not finite.
 
-**Result:** `[T; 2]` on success. two numbers: the height of the mean line and its slope. The slope has no unit and is not an angle.
+**Result:** `[T; 2]` on success. `[yc, slope]`: mean-line height in chord units and slope with unit 1. The slope has no unit and is not an angle.
 
 **Errors:**
 
@@ -243,15 +249,15 @@ pub fn naca4_surface<T: Float>(m: T, p: T, t: T, x: T, te: TrailingEdge) -> Resu
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `m` | `T` | 1 | largest camber, fraction of the chord, from 0 to 0.5. | [0, 0.5] |
-| `p` | `T` | chord | place of the largest camber, fraction of the chord, from 0 up to but not including 1. It must be above 0 when `m` is above 0. | [0, 1); positive if m > 0 |
-| `t` | `T` | 1 | full thickness, fraction of the chord, above 0 and at most 1. | (0, 1] |
-| `x` | `T` | chord | place on the mean line, from 0 to 1. | [0, 1] |
-| `te` | `TrailingEdge` | — | open or closed back edge. | Open or Closed |
+| `m` | `T` | 1 | Maximum camber divided by chord. | [0, 0.5] |
+| `p` | `T` | chord | Position of maximum camber. | [0, 1); positive if m > 0 |
+| `t` | `T` | 1 | Full thickness divided by chord. | (0, 1] |
+| `x` | `T` | chord | Position along the mean line. | [0, 1] |
+| `te` | `TrailingEdge` | — | Back-edge shape. | Open or Closed |
 
-All numeric inputs must be finite: no NaN or infinity.
+Scalar geometry inputs and input coordinates must be finite. NaN means “not a number.” Infinity is not finite.
 
-**Result:** `[T; 4]` on success. four numbers in chord units: top x, top y, bottom x and bottom y.
+**Result:** `[T; 4]` on success. `[xu, yu, xl, yl]`: top x, top y, bottom x and bottom y. All four values use chord units.
 
 **Errors:**
 
@@ -290,12 +296,12 @@ pub fn naca4_thickness_max<T: Float>(t: T, te: TrailingEdge) -> Result<[T; 2], E
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `t` | `T` | 1 | full thickness, fraction of the chord, above 0 and at most 1. | (0, 1] |
-| `te` | `TrailingEdge` | — | open or closed back edge. | Open or Closed |
+| `t` | `T` | 1 | Full thickness divided by chord. | (0, 1] |
+| `te` | `TrailingEdge` | — | Back-edge shape. | Open or Closed |
 
-All numeric inputs must be finite: no NaN or infinity.
+Scalar geometry inputs and input coordinates must be finite. NaN means “not a number.” Infinity is not finite.
 
-**Result:** `[T; 2]` on success. two numbers: the place of the largest thickness (about 0.3 of the chord) and the half thickness at that place.
+**Result:** `[T; 2]` on success. `[x, yt]`: position of the largest thickness and half thickness there. Both use chord units. The position is about 0.3 of the chord.
 
 **Errors:**
 
@@ -334,12 +340,12 @@ pub fn solve_dense<T: Float>(a: &mut [T], n: usize) -> Result<(), Error>
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `&mut [T]` | caller units | the equations as one list of numbers. Each of the `n` rows holds the `n` coefficients and then the right-hand side, so the list has `n * (n + 1)` finite numbers. | exactly n * (n + 1) finite entries |
-| `n` | `usize` | count | the number of unknowns, 1 or more. | >= 1 |
+| `a` | `&mut [T]` | caller units | Row-major augmented matrix: n coefficients then right-hand side per row. | exactly n * (n + 1) finite entries |
+| `n` | `usize` | count | Number of unknowns. | >= 1 |
 
-All numeric inputs must be finite: no NaN or infinity.
+Scalar geometry inputs and input coordinates must be finite. NaN means “not a number.” Infinity is not finite.
 
-**Result:** `()` on success. nothing. On success, the last number of each row holds the answer for that row. The function overwrites the other numbers, so keep a copy if you need them. Matrix entries and solutions use caller-defined units.
+**Result:** `()` on success. No value is returned. the last number of each row holds the answer for that row. The function overwrites the other numbers, so keep a copy if you need them. Matrix entries and solutions use caller-defined units.
 
 **Errors:**
 
@@ -381,11 +387,11 @@ pub fn thin_naca4<T: Float>(m: T, p: T, alpha: T) -> Result<[T; 4], Error>
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `m` | `T` | 1 | largest camber, fraction of the chord, from 0 to 0.5. | [0, 0.5] |
-| `p` | `T` | chord | place of the largest camber, fraction of the chord, from 0 up to but not including 1. It must be above 0 when `m` is above 0. | [0, 1); positive if m > 0 |
-| `alpha` | `T` | rad | angle of attack in radians. It must be a finite number. | finite |
+| `m` | `T` | 1 | Maximum camber divided by chord. | [0, 0.5] |
+| `p` | `T` | chord | Position of maximum camber. | [0, 1); positive if m > 0 |
+| `alpha` | `T` | rad | Angle of attack. | finite |
 
-All numeric inputs must be finite: no NaN or infinity.
+Scalar geometry inputs and input coordinates must be finite. NaN means “not a number.” Infinity is not finite.
 
 **Result:** `[T; 4]` on success. `[alpha_l0, cl, cm_le, cm_c4]`: zero-lift angle in rad, lift coefficient, moment about the leading edge and moment about quarter chord. All coefficients have unit 1.
 
@@ -426,13 +432,13 @@ pub fn thin_naca4_fourier<T: Float>(m: T, p: T, n: u32) -> Result<T, Error>
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `m` | `T` | 1 | largest camber, fraction of the chord, from 0 to 0.5. | [0, 0.5] |
-| `p` | `T` | chord | place of the largest camber, fraction of the chord, from 0 up to but not including 1. It must be above 0 when `m` is above 0. | [0, 1); positive if m > 0 |
-| `n` | `u32` | count | the number of the term, a whole number from 1 to 100000. | 1..=100000 |
+| `m` | `T` | 1 | Maximum camber divided by chord. | [0, 0.5] |
+| `p` | `T` | chord | Position of maximum camber. | [0, 1); positive if m > 0 |
+| `n` | `u32` | count | Fourier term number; starts at 1. | 1..=100000 |
 
-All numeric inputs must be finite: no NaN or infinity.
+Scalar geometry inputs and input coordinates must be finite. NaN means “not a number.” Infinity is not finite.
 
-**Result:** `T` on success. the coefficient, with no unit. It is 0 for a flat plate.
+**Result:** `T` on success. The coefficient, with no unit. It is 0 for a flat plate.
 
 **Errors:**
 
@@ -471,12 +477,12 @@ pub fn naca5_constants<T: Float>(design_cl: T, p: T) -> Result<[T; 2], Error>
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `design_cl` | `T` | 1 | the lift coefficient that the curve is made for, no unit, above 0 and at most 2. | (0, 2] |
-| `p` | `T` | chord | place of the largest camber, fraction of the chord, from 0.05 to 0.4. | [0.05, 0.4] |
+| `design_cl` | `T` | 1 | Design lift coefficient. | (0, 2] |
+| `p` | `T` | chord | Position of maximum camber. | [0.05, 0.4] |
 
-All numeric inputs must be finite: no NaN or infinity.
+Scalar geometry inputs and input coordinates must be finite. NaN means “not a number.” Infinity is not finite.
 
-**Result:** `[T; 2]` on success. two numbers, `m` and `k1`. The number `m` is the place where the two parts of the curve join. It is not the camber height. `k1` sets the mean-line scale. Both values have unit 1.
+**Result:** `[T; 2]` on success. Two numbers, `m` and `k1`. The number `m` is the place where the two parts of the curve join. It is not the camber height. `k1` sets the mean-line scale. Both values have unit 1.
 
 **Errors:**
 
@@ -516,13 +522,13 @@ pub fn naca5_camber<T: Float>(design_cl: T, p: T, x: T) -> Result<[T; 2], Error>
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `design_cl` | `T` | 1 | design lift coefficient, above 0 and at most 2. | (0, 2] |
-| `p` | `T` | chord | place of the largest camber, fraction of the chord, from 0.05 to 0.4. | [0.05, 0.4] |
-| `x` | `T` | chord | place along the chord, from 0 to 1. | [0, 1] |
+| `design_cl` | `T` | 1 | Design lift coefficient. | (0, 2] |
+| `p` | `T` | chord | Position of maximum camber. | [0.05, 0.4] |
+| `x` | `T` | chord | Position along the mean line. | [0, 1] |
 
-All numeric inputs must be finite: no NaN or infinity.
+Scalar geometry inputs and input coordinates must be finite. NaN means “not a number.” Infinity is not finite.
 
-**Result:** `[T; 2]` on success. two numbers: the height of the mean line and its slope. The slope has no unit.
+**Result:** `[T; 2]` on success. `[yc, slope]`: mean-line height in chord units and slope with unit 1. The slope has no unit.
 
 **Errors:**
 
@@ -568,15 +574,15 @@ pub fn naca5_surface<T: Float>(
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `design_cl` | `T` | 1 | design lift coefficient, above 0 and at most 2. | (0, 2] |
-| `p` | `T` | chord | place of the largest camber, fraction of the chord, from 0.05 to 0.4. | [0.05, 0.4] |
-| `t` | `T` | 1 | full thickness, fraction of the chord, above 0 and at most 1. | (0, 1] |
-| `x` | `T` | chord | place on the mean line, from 0 to 1. | [0, 1] |
-| `te` | `TrailingEdge` | — | open or closed back edge. | Open or Closed |
+| `design_cl` | `T` | 1 | Design lift coefficient. | (0, 2] |
+| `p` | `T` | chord | Position of maximum camber. | [0.05, 0.4] |
+| `t` | `T` | 1 | Full thickness divided by chord. | (0, 1] |
+| `x` | `T` | chord | Position along the mean line. | [0, 1] |
+| `te` | `TrailingEdge` | — | Back-edge shape. | Open or Closed |
 
-All numeric inputs must be finite: no NaN or infinity.
+Scalar geometry inputs and input coordinates must be finite. NaN means “not a number.” Infinity is not finite.
 
-**Result:** `[T; 4]` on success. four numbers in chord units: top x, top y, bottom x and bottom y.
+**Result:** `[T; 4]` on success. `[xu, yu, xl, yl]`: top x, top y, bottom x and bottom y. All four values use chord units.
 
 **Errors:**
 
@@ -616,13 +622,13 @@ pub fn joukowski_point<T: Float>(mux: T, muy: T, theta: T) -> Result<[T; 2], Err
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `mux` | `T` | map length | the sideways offset of the circle, from 0 to 0.5. It sets the thickness. | [0, 0.5] |
-| `muy` | `T` | map length | the up offset of the circle, from 0 to 0.5. It sets the camber. | [0, 0.5] |
-| `theta` | `T` | rad | the angle round the circle, in radians. It must be a finite number. | finite |
+| `mux` | `T` | map length | Sideways offset of the circle. | [0, 0.5] |
+| `muy` | `T` | map length | Upward offset of the circle. | [0, 0.5] |
+| `theta` | `T` | rad | Angle around the circle. | finite |
 
-All numeric inputs must be finite: no NaN or infinity.
+Scalar geometry inputs and input coordinates must be finite. NaN means “not a number.” Infinity is not finite.
 
-**Result:** `[T; 2]` on success. two numbers, x and y. The back edge is at x = 2, so the chord is not 1.
+**Result:** `[T; 2]` on success. `[x, y]`: surface coordinates in map-length units. The back edge is at x = 2, so the chord is not 1.
 
 **Errors:**
 
@@ -661,13 +667,13 @@ pub fn joukowski_lift<T: Float>(mux: T, muy: T, alpha: T) -> Result<[T; 3], Erro
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `mux` | `T` | map length | sideways offset of the circle, from 0 to 0.5. | [0, 0.5] |
-| `muy` | `T` | map length | up offset of the circle, from 0 to 0.5. | [0, 0.5] |
-| `alpha` | `T` | rad | angle of attack in radians. It must be a finite number. | finite |
+| `mux` | `T` | map length | Sideways offset of the circle. | [0, 0.5] |
+| `muy` | `T` | map length | Upward offset of the circle. | [0, 0.5] |
+| `alpha` | `T` | rad | Angle of attack. | finite |
 
-All numeric inputs must be finite: no NaN or infinity.
+Scalar geometry inputs and input coordinates must be finite. NaN means “not a number.” Infinity is not finite.
 
-**Result:** `[T; 3]` on success. three numbers: the lift coefficient (no unit), the chord and the circulation. The circulation is the strength of the flow loop that makes the lift. The air speed is 1. The order is `[cl, chord, gamma]`. Circulation is positive clockwise. Its unit is map length times unit speed.
+**Result:** `[T; 3]` on success. Three numbers: the lift coefficient (no unit), the chord and the circulation. The circulation is the strength of the flow loop that makes the lift. The air speed is 1. The order is `[cl, chord, gamma]`. Circulation is positive clockwise. Its unit is map length times unit speed.
 
 **Errors:**
 
@@ -707,14 +713,14 @@ pub fn joukowski_cp<T: Float>(mux: T, muy: T, alpha: T, theta: T) -> Result<T, E
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `mux` | `T` | map length | sideways offset of the circle, from 0 to 0.5. | [0, 0.5] |
-| `muy` | `T` | map length | up offset of the circle, from 0 to 0.5. | [0, 0.5] |
-| `alpha` | `T` | rad | angle of attack in radians. It must be a finite number. | finite |
-| `theta` | `T` | rad | the angle round the circle, in radians. Do not use the back edge angle, where the formula has no value. | finite |
+| `mux` | `T` | map length | Sideways offset of the circle. | [0, 0.5] |
+| `muy` | `T` | map length | Upward offset of the circle. | [0, 0.5] |
+| `alpha` | `T` | rad | Angle of attack. | finite |
+| `theta` | `T` | rad | Angle around the circle. | finite |
 
-All numeric inputs must be finite: no NaN or infinity.
+Scalar geometry inputs and input coordinates must be finite. NaN means “not a number.” Infinity is not finite.
 
-**Result:** `T` on success. the pressure coefficient, with no unit. The air speed is 1.
+**Result:** `T` on success. The pressure coefficient, with no unit. The air speed is 1.
 
 **Errors:**
 
@@ -761,14 +767,15 @@ pub fn hess_smith<T: Float>(
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `nodes` | `&[[T; 2]]` | chord | the corner points as x and y pairs, in one length unit. You need at least 4 points. They run from the back edge along the bottom to the front edge and back along the top. No two next points may be the same. | n + 1 clockwise points; n >= 3; nonzero panel lengths |
-| `alpha` | `T` | rad | angle of attack in radians. It must be a finite number. | finite |
-| `work` | `&mut [T]` | internal | a work buffer. With `n` panels (the number of points minus 1), it needs at least `(n + 1) * (n + 2)` numbers. | at least (n + 1) * (n + 2) entries |
-| `cp` | `&mut [T]` | 1 | your list for the pressure coefficients. It must have exactly `n` entries. | exactly n entries |
+| `nodes` | `&[[T; 2]]` | chord | Input [x, y] points from lower back edge to front edge to upper back edge. | n + 1 clockwise points; n >= 3; nonzero panel lengths |
+| `alpha` | `T` | rad | Angle of attack. | finite |
+| `work` | `&mut [T]` | internal | Caller work storage; overwritten. | at least (n + 1) * (n + 2) entries |
+| `cp` | `&mut [T]` | 1 | Output pressure coefficient for each panel. | exactly n entries |
 
-All numeric inputs must be finite: no NaN or infinity.
+Scalar geometry inputs and input coordinates must be finite. NaN means “not a number.” Infinity is not finite.
+The initial contents of output and work buffers do not matter.
 
-**Result:** `[T; 3]` on success. three numbers with no unit: the lift coefficient from the circulation, the lift coefficient from the pressure and the moment coefficient about the origin. The function also fills `cp` with the pressure on each panel. The air speed is 1. The moment is positive nose-up. The chord is the x extent of the nodes.
+**Result:** `[T; 3]` on success. `[cl_circulation, cl_pressure, cm_origin]`: lift from circulation, lift from pressure and moment about the origin. All three coefficients have unit 1. The function also fills `cp` with the pressure on each panel. The air speed is 1. The moment is positive nose-up. The chord is the x extent of the nodes.
 
 **Errors:**
 
@@ -818,15 +825,16 @@ pub fn naca4_nodes<T: Float>(
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `m` | `T` | 1 | largest camber, fraction of the chord, from 0 to 0.5. | [0, 0.5] |
-| `p` | `T` | chord | place of the largest camber, fraction of the chord, from 0 up to but not including 1. It must be above 0 when `m` is above 0. | [0, 1); positive if m > 0 |
-| `t` | `T` | 1 | full thickness, fraction of the chord, above 0 and at most 1. | (0, 1] |
-| `te` | `TrailingEdge` | — | open or closed back edge. | Open or Closed |
-| `out` | `&mut [[T; 2]]` | chord | your list of points to fill. It needs one more point than the number of panels. The number of panels is the length of `out` minus 1. It must be even and from 4 to 100000. | n + 1 points; n even in 4..=100000 |
+| `m` | `T` | 1 | Maximum camber divided by chord. | [0, 0.5] |
+| `p` | `T` | chord | Position of maximum camber. | [0, 1); positive if m > 0 |
+| `t` | `T` | 1 | Full thickness divided by chord. | (0, 1] |
+| `te` | `TrailingEdge` | — | Back-edge shape. | Open or Closed |
+| `out` | `&mut [[T; 2]]` | chord | Output surface points. | n + 1 points; n even in 4..=100000 |
 
-All numeric inputs must be finite: no NaN or infinity.
+Scalar geometry inputs and input coordinates must be finite. NaN means “not a number.” Infinity is not finite.
+The initial contents of output and work buffers do not matter.
 
-**Result:** `()` on success. nothing. The function fills `out` with x and y pairs. They run from the back edge along the bottom to the front edge and back along the top.
+**Result:** `()` on success. The function fills `out` with `[x, y]` pairs in chord units. They run from the back edge along the bottom to the front edge and back along the top.
 
 **Errors:**
 
@@ -875,17 +883,18 @@ pub fn lifting_line<T: Float>(
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `aspect_ratio` | `T` | 1 | span squared divided by area, no unit, above 0. | > 0 |
-| `taper` | `T` | 1 | tip chord divided by root chord, from 0 to 10. | [0, 10] |
-| `alpha_root` | `T` | rad | angle of attack at the wing root, in radians. | finite |
-| `washout` | `T` | rad | twist that lowers the tip angle, in radians. A positive value lowers the tip. | finite |
-| `a0` | `T` | rad⁻¹ | lift slope of the wing section, per radian, above 0. A thin airfoil has about 6.28. | > 0 |
-| `n` | `usize` | count | the number of points along the half span, from 1 to 500. | 1..=500 |
-| `work` | `&mut [T]` | internal | a work buffer of at least `n * (n + 1)` numbers. | at least n * (n + 1) entries |
+| `aspect_ratio` | `T` | 1 | Span squared divided by wing area. | > 0 |
+| `taper` | `T` | 1 | Tip chord divided by root chord. | [0, 10] |
+| `alpha_root` | `T` | rad | Angle of attack at the root. | finite |
+| `washout` | `T` | rad | Twist; positive values lower the tip angle. | finite |
+| `a0` | `T` | rad⁻¹ | Section lift slope per radian. | > 0 |
+| `n` | `usize` | count | Collocation points along the half span. | 1..=500 |
+| `work` | `&mut [T]` | internal | Caller work storage; overwritten. | at least n * (n + 1) entries |
 
-All numeric inputs must be finite: no NaN or infinity.
+Scalar geometry inputs and input coordinates must be finite. NaN means “not a number.” Infinity is not finite.
+The initial contents of output and work buffers do not matter.
 
-**Result:** `[T; 3]` on success. three numbers with no unit: the lift coefficient, the induced drag coefficient and the span efficiency.
+**Result:** `[T; 3]` on success. `[CL, CDi, e]`: lift coefficient, induced drag coefficient and span efficiency. All three values have unit 1.
 
 **Errors:**
 
@@ -928,13 +937,13 @@ pub fn elliptic_wing<T: Float>(aspect_ratio: T, a0: T, alpha: T) -> Result<[T; 2
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `aspect_ratio` | `T` | 1 | span squared divided by area, no unit, above 0. | > 0 |
-| `a0` | `T` | rad⁻¹ | lift slope of the wing section, per radian, above 0. | > 0 |
-| `alpha` | `T` | rad | angle of attack in radians. It must be a finite number. | finite |
+| `aspect_ratio` | `T` | 1 | Span squared divided by wing area. | > 0 |
+| `a0` | `T` | rad⁻¹ | Section lift slope per radian. | > 0 |
+| `alpha` | `T` | rad | Angle of attack. | finite |
 
-All numeric inputs must be finite: no NaN or infinity.
+Scalar geometry inputs and input coordinates must be finite. NaN means “not a number.” Infinity is not finite.
 
-**Result:** `[T; 2]` on success. two numbers with no unit: the lift coefficient and the induced drag coefficient. The span efficiency is exactly 1.
+**Result:** `[T; 2]` on success. `[CL, CDi]`: lift coefficient and induced drag coefficient. Both values have unit 1. The span efficiency is exactly 1.
 
 **Errors:**
 
@@ -980,16 +989,17 @@ pub fn vlm<T: Float>(
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `aspect_ratio` | `T` | 1 | span squared divided by area, no unit, above 0. The span is 2. | > 0 |
-| `taper` | `T` | 1 | tip chord divided by root chord, from 0 to 10. | [0, 10] |
-| `sweep` | `T` | rad | the angle of lean, in radians, from -1.4 to 1.4. | [-1.4, 1.4] rad |
-| `alpha` | `T` | rad | angle of attack in radians. It must be a finite number. | finite |
-| `n` | `usize` | count | the number of strips along the span, an even number from 2 to 500. | even; 2..=500 |
-| `work` | `&mut [T]` | internal | a work buffer of at least `n * (n + 1)` numbers. | at least n * (n + 1) entries |
+| `aspect_ratio` | `T` | 1 | Span squared divided by wing area. | > 0 |
+| `taper` | `T` | 1 | Tip chord divided by root chord. | [0, 10] |
+| `sweep` | `T` | rad | Leading-edge sweep angle. | [-1.4, 1.4] rad |
+| `alpha` | `T` | rad | Angle of attack. | finite |
+| `n` | `usize` | count | Strips along the full span. | even; 2..=500 |
+| `work` | `&mut [T]` | internal | Caller work storage; overwritten. | at least n * (n + 1) entries |
 
-All numeric inputs must be finite: no NaN or infinity.
+Scalar geometry inputs and input coordinates must be finite. NaN means “not a number.” Infinity is not finite.
+The initial contents of output and work buffers do not matter.
 
-**Result:** `[T; 2]` on success. two numbers with no unit: the lift coefficient and the induced drag coefficient.
+**Result:** `[T; 2]` on success. `[CL, CDi]`: lift coefficient and induced drag coefficient. Both values have unit 1.
 
 **Errors:**
 
@@ -1055,7 +1065,6 @@ To use single precision, change `0.02_f64` in the example to `0.02_f32`.
 The crate allocates nothing. The caller supplies the output and work buffers.
 Solvers overwrite their working storage.
 All transcendental functions go through the sole dependency, `libm`.
-
 
 The methods assume incompressible, inviscid flow.
 They do not model viscosity, boundary layers, stall or compressibility.

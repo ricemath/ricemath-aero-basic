@@ -36,7 +36,6 @@ Numerical Recipes or of an aerodynamics program while writing this repository. N
 
 ## Recorded method attributions
 
-
 The [specifications](spec/) record these method citations with `read: none` and `locator: missing`.
 No source text was read. These are the recorded attributions.
 
@@ -59,7 +58,6 @@ See [PROVENANCE.md](PROVENANCE.md) and [NOTICE](NOTICE) for the source and licen
 
 ## Detailed Rust validation results
 
-
 [The validation report](docs/validation-report.json) covers 18 functions for `f64` and `f32`.
 Each type has 1,448 fixture rows: 79 error rows and 1,109 rows with route X values.
 
@@ -76,7 +74,7 @@ They do not measure agreement with measured airfoil data, and they are not a uni
 
 | Function | Returns (units) | Main inputs (units) | Note | Stated range | Worst O error f64 / f32 |
 |---|---|---|---|---|---|
-| `naca4_thickness` | Half thickness `yt` (chord) | Thickness ratio `t` (1), `x` (chord), trailing edge | NACA 4-digit thickness polynomial; double `yt` for full thickness. | `t` in (0, 1], `x` in [0, 1] | 3.060e0 / 1.250e0 |
+| `naca4_thickness` | Half thickness `yt` (chord) | Thickness ratio `t` (1), `x` (chord), trailing edge | NACA 4-digit thickness polynomial; double `yt` for full thickness. | `t` in (0, 1], `x` in [0, 1] | 3.060e0 / 1.185e-1 |
 | `naca4_camber` | `[yc, slope]` (chord, 1) | Maximum camber `m`, its position `p`, `x` (chord) | Piecewise NACA 4-digit mean line. | `m` in [0, 0.5], `p` in [0, 1) | 9.375e-1 / 1.229e0 |
 | `naca4_surface` | `[xu, yu, xl, yl]` (chord) | `m`, `p`, `t` (1), `x` (chord), trailing edge | Thickness measured normal to the mean line. | `m`, `p`, `t`, `x` as above | 5.000e-1 / 4.157e-1 |
 | `naca4_thickness_max` | `[x, yt]` (chord) | `t` (1), trailing edge | Bisection of the thickness derivative; returns half thickness. | `t` in (0, 1] | 1.669e0 / 1.239e0 |
