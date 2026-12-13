@@ -8,3 +8,4 @@ All 24 focused tests and the page check pass; 20 extracted programs match genera
 The full gate is running. Final review clarified caller buffers and every returned array; no source or fixture code changed.
 The gate found one test helper at 81 lines against the 80-line lint limit. I extracted parsing into a helper and added malformed-block checks; rerunning the gate.
 The parser now rejects unclosed Rust blocks, missing output blocks and unclosed output. The second full gate is checking the final page and tests.
+The second gate passed Rust clippy and lint standard v1 with zero exceptions; the remaining language, numerical and packaging checks are running.
