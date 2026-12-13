@@ -11,3 +11,4 @@ The parser now rejects unclosed Rust blocks, missing output blocks and unclosed 
 The second gate passed Rust clippy and lint standard v1 with zero exceptions; the remaining language, numerical and packaging checks are running.
 The full gate continues after the C smoke checks; README structure, generated output, provenance and lint checks are complete.
 Language lint checks pass. The gate is now running the workspace numerical tests and then no_std, documentation and binding checks.
+Workspace test compilation is still in progress with the required two-job CPU limit. No new failure has appeared.
