@@ -70,7 +70,7 @@ fn libraries(
 /// Given every README example, when compiled and run, then stdout equals its next output block.
 #[test]
 fn readme_examples_print_documented_results() -> Result<(), Box<dyn core::error::Error>> {
-    use std::fmt::Write;
+    use core::fmt::Write;
     use std::process::Command;
 
     let readme = include_str!("../README.md");

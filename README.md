@@ -345,7 +345,7 @@ pub fn solve_dense<T: Float>(a: &mut [T], n: usize) -> Result<(), Error>
 
 Scalar geometry inputs and input coordinates must be finite. NaN means “not a number.” Infinity is not finite.
 
-**Result:** `()` on success. No value is returned. the last number of each row holds the answer for that row. The function overwrites the other numbers, so keep a copy if you need them. Matrix entries and solutions use caller-defined units.
+**Result:** `()` on success. No value is returned. The last number of each row holds the answer for that row. The function overwrites the other numbers, so keep a copy if you need them. Matrix entries and solutions use caller-defined units.
 
 **Errors:**
 
@@ -1065,6 +1065,7 @@ To use single precision, change `0.02_f64` in the example to `0.02_f32`.
 The crate allocates nothing. The caller supplies the output and work buffers.
 Solvers overwrite their working storage.
 All transcendental functions go through the sole dependency, `libm`.
+These include square roots, trigonometric functions and logarithms.
 
 The methods assume incompressible, inviscid flow.
 They do not model viscosity, boundary layers, stall or compressibility.
@@ -1103,6 +1104,7 @@ Katz and Plotkin, Anderson, Joukowski, Hess and Smith, Prandtl and Falkner.
 No source text was read to write these methods. No upstream code was copied.
 mpmath, numpy and scipy supplied reference values only.
 They are not library dependencies.
+The code was written from the mathematics and independently checked values.
 See [PROVENANCE.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/PROVENANCE.md) for sources, licences and read status.
 See [NOTICE](https://github.com/ricemath/ricemath-aero-basic/blob/main/NOTICE) for attribution notices.
 
