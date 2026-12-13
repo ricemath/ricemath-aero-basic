@@ -22,3 +22,4 @@ The cache-adjusted gate again passes page checks, all lints and the README tests
 The rerun again passed no_std and WebAssembly comparisons and reached the Node README example with the temporary npm cache.
 The Node README example now passes with the temporary npm cache. Python lint passes, and the gate is compiling its existing pyo3 binding.
 Python binding lint passed. Its release library is still compiling; all preceding gate checks remain green.
+All 100 Python layer and document tests pass. The gate is now building and testing the installed wheel.
