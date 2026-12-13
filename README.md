@@ -803,7 +803,7 @@ fn main() -> Result<(), Error> {
 [0.742820, 0.706972, -0.227244]
 ```
 
-**Method:** It puts a source and a vortex on each panel and solves the linear equations for the flow, with the Hess-Smith method.
+**Method:** The Hess-Smith method solves linear equations with constant panel sources and one shared vortex strength.
 
 ### naca4_nodes
 
