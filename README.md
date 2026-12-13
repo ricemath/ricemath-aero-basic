@@ -37,6 +37,14 @@ npm install @ricemath/aero-basic
 
 See [docs/wasm.md](docs/wasm.md).
 
+For Python 3.11 or newer, install the PyPI package:
+
+```sh
+pip install pyrmathaerobasic
+```
+
+See [docs/python.md](docs/python.md).
+
 ## Example
 
 This example calculates the upper and lower surface of NACA 2412 at one chord position.
@@ -177,6 +185,12 @@ They do not measure agreement with measured airfoil data, and they are not a uni
 [The specifications](spec/) give the routes of each method.
 
 ## Other languages
+
+### Python
+
+The repository of this crate also contains the Python package `pyrmathaerobasic` (`python/`) with the 18 functions for f64 and f32.
+Install it with `pip install pyrmathaerobasic`.
+Status: complete. See [docs/python.md](docs/python.md).
 
 ### C
 

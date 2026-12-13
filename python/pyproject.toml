@@ -1,0 +1,50 @@
+# Copyright (c) 2026 Kevin J. Rice
+# Platform wheel built by maturin: the compiled pyo3 module pyrmathaerobasic._native_pyo3 (stable
+# ABI, abi3 from Python 3.11) and the ctypes layer with the C library of capi/ in _lib/. Copy the C
+# library into pyrmathaerobasic/_lib/ before the build (tools/gate.sh and the wheels workflow do it).
+[build-system]
+requires = ["maturin>=1.7,<2"]
+build-backend = "maturin"
+
+[project]
+name = "pyrmathaerobasic"
+version = "0.1.1"
+description = "Basic aerodynamics: NACA airfoils, thin-airfoil theory, panels, lifting line and vortex lattice."
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+requires-python = ">=3.11"
+readme = "README.md"
+dependencies = []
+keywords = ["aerodynamics", "airfoil", "naca", "panel-method", "lifting-line", "vortex-lattice"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/ricemath/ricemath-aero-basic"
+Documentation = "https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-aero-basic"
+Issues = "https://github.com/ricemath/ricemath-aero-basic/issues"
+Install = "https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/python-install.md"
+Wheels = "https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/python-wheels.md"
+"Python notes" = "https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/python-notes.md"
+Changelog = "https://github.com/ricemath/ricemath-aero-basic/blob/main/CHANGELOG.md"
+
+[tool.maturin]
+bindings = "pyo3"
+module-name = "pyrmathaerobasic._native_pyo3"
+manifest-path = "pyo3/Cargo.toml"
+python-source = "."
+# Stable ABI: one cp311-abi3 wheel per platform serves Python 3.11 and later.
+features = ["pyo3/abi3-py311", "pyo3/extension-module"]
+locked = true
+include = [{ path = "pyrmathaerobasic/_lib/*", format = "wheel" }]

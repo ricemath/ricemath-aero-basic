@@ -290,13 +290,14 @@ test('CI setup installs the gate prerequisites and fetches locked manifests', ()
     'sudo apt-get install -y build-essential clang-tidy cppcheck',
     'rustup target add thumbv7em-none-eabihf',
     'sudo npm install --global typescript@5.9.3',
-    'python3 -m pip install --user --break-system-packages ruff==0.17.6',
+    'python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0',
     'cargo fetch --locked', 'cargo fetch --locked --manifest-path capi/Cargo.toml',
+    'cargo fetch --locked --manifest-path python/pyo3/Cargo.toml',
   ]) assert.ok(setup.split('\n').map((item) => item.trim()).includes(line), line);
 });
 
-for (const withCapi of [false, true]) {
-  test(`CI setup fetches only present manifests (C API: ${withCapi})`, () => {
+for (const parts of [[], ['capi'], ['capi', 'python/pyo3']]) {
+  test(`CI setup fetches only present manifests (parts: ${parts.join(', ') || 'none'})`, () => {
     const base = mkdtempSync(join(tmpdir(), 'gate-setup-'));
     try {
       const workflows = join(base, '.github', 'workflows');
@@ -310,18 +311,19 @@ for (const withCapi of [false, true]) {
         'printf "%s\\n" "$*"',
         'if [ "$#" -gt 2 ]; then test -f "$4"; fi',
       ].join('\n'));
-      if (withCapi) {
-        mkdirSync(join(base, 'capi'));
-        writeFileSync(join(base, 'capi/Cargo.toml'), '');
+      for (const part of parts) {
+        mkdirSync(join(base, part), { recursive: true });
+        writeFileSync(join(base, part, 'Cargo.toml'), '');
       }
       const result = spawnSync('/bin/bash', [setup], {
         env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
         encoding: 'utf8', timeout: 5000,
       });
       assert.equal(result.status, 0, `${result.stdout ?? ''}${result.stderr ?? ''}`);
-      assert.deepEqual(result.stdout.trim().split('\n'), withCapi ? [
-        'fetch --locked', 'fetch --locked --manifest-path capi/Cargo.toml',
-      ] : ['fetch --locked']);
+      assert.deepEqual(result.stdout.trim().split('\n'), [
+        'fetch --locked',
+        ...parts.map((part) => `fetch --locked --manifest-path ${part}/Cargo.toml`),
+      ]);
     } finally {
       rmSync(base, { recursive: true, force: true });
     }

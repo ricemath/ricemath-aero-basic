@@ -1,0 +1,107 @@
+# Python
+
+The Python package `pyrmathaerobasic` gives each function of the crate to Python, for f64 and f32.
+Its source is in `python/`. See also [how to install it](python-install.md), [the wheels](python-wheels.md),
+[notes for Python users](python-notes.md) and [the release steps](python-release.md).
+
+## Install
+
+```sh
+pip install pyrmathaerobasic
+```
+
+```python
+import pyrmathaerobasic
+```
+
+The package needs Python 3.11 or newer. It has no runtime dependency.
+
+### Build from source
+
+[The install guide](python-install.md#build-from-source) gives the steps.
+
+## API
+
+Each function has an f64 form and an `_f32` form with the same arguments.
+All arguments are positional or keyword arguments, and none has a default value.
+The meaning, the units and the limits are those of the Rust function: see the table in the
+[README](../README.md#functions) and the specifications in [spec/](../spec/).
+Angles are in radians. `te` is a `TrailingEdge` value or its number.
+
+| Functions | Arguments | Result | Content |
+|---|---|---|---|
+| `solve_dense`, `solve_dense_f32` | `a, n` | `tuple[float, ...]` | Solution of `n` linear equations; `a` holds `n` rows of `n + 1` values |
+| `naca4_thickness`, `naca4_thickness_f32` | `t, x, te` | `float` | Half thickness at `x` |
+| `naca4_camber`, `naca4_camber_f32` | `m, p, x` | `Camber` | Mean line at `x`: ordinate and slope |
+| `naca4_surface`, `naca4_surface_f32` | `m, p, t, x, te` | `Surface` | Upper and lower surface point at `x` |
+| `naca4_thickness_max`, `naca4_thickness_max_f32` | `t, te` | `ThicknessMax` | Position and value of the maximum half thickness |
+| `joukowski_point`, `joukowski_point_f32` | `mux, muy, theta` | `Point` | Point of the mapped airfoil at the circle angle `theta` |
+| `joukowski_lift`, `joukowski_lift_f32` | `mux, muy, alpha` | `JoukowskiLift` | Lift coefficient, chord and circulation |
+| `joukowski_cp`, `joukowski_cp_f32` | `mux, muy, alpha, theta` | `float` | Surface pressure coefficient at the circle angle `theta` |
+| `lifting_line`, `lifting_line_f32` | `aspect_ratio, taper, alpha_root, washout, a0, n` | `LiftingLine` | Lift, induced drag and span efficiency of an unswept wing with `n` terms |
+| `elliptic_wing`, `elliptic_wing_f32` | `aspect_ratio, a0, alpha` | `WingLift` | Lift and induced drag of an elliptic wing |
+| `naca5_constants`, `naca5_constants_f32` | `design_cl, p` | `Naca5Constants` | Constants of the standard mean line |
+| `naca5_camber`, `naca5_camber_f32` | `design_cl, p, x` | `Camber` | Mean line at `x`: ordinate and slope |
+| `naca5_surface`, `naca5_surface_f32` | `design_cl, p, t, x, te` | `Surface` | Upper and lower surface point at `x` |
+| `naca4_nodes`, `naca4_nodes_f32` | `m, p, t, te, n` | `tuple[Point, ...]` | The `n + 1` nodes of `n` cosine-spaced panels |
+| `hess_smith`, `hess_smith_f32` | `nodes, alpha` | `Panel` | Lift, moment and pressure from clockwise nodes |
+| `thin_naca4`, `thin_naca4_f32` | `m, p, alpha` | `ThinAirfoil` | Zero-lift angle, lift and moments |
+| `thin_naca4_fourier`, `thin_naca4_fourier_f32` | `m, p, n` | `float` | Fourier coefficient `n` of the camber slope |
+| `vlm`, `vlm_f32` | `aspect_ratio, taper, sweep, alpha, n` | `WingLift` | Lift and induced drag of a swept wing with `n` strips |
+
+| Result type | Fields |
+|---|---|
+| `Camber` | `yc`, `slope` |
+| `Surface` | `xu`, `yu`, `xl`, `yl` |
+| `ThicknessMax` | `x`, `value` |
+| `Point` | `x`, `y` |
+| `JoukowskiLift` | `cl`, `chord`, `gamma` |
+| `LiftingLine` | `cl`, `cdi`, `e` |
+| `WingLift` | `cl`, `cdi` |
+| `Naca5Constants` | `m`, `k1` |
+| `ThinAirfoil` | `alpha_l0`, `cl`, `cm_le`, `cm_c4` |
+| `Panel` | `cl_circulation`, `cl_pressure`, `cm_origin`, `cp` (one value per panel) |
+
+| Other class | Content |
+|---|---|
+| `TrailingEdge` | `OPEN` (0), `CLOSED` (1) |
+| `ErrorKind` | The kinds of the C library, from `OK` (0) to `UNKNOWN_ERROR` (7) |
+| `AeroBasicError` | The base class of the calculation errors |
+| `InvalidInputError`, `NotFiniteError`, `NotConvergedError`, `SingularError` | The errors of the Rust core |
+| `NullPointerError`, `PanicError`, `UnknownError` | Internal errors of the C library |
+| `LibraryNotFoundError` | The import of the ctypes layer found no C library |
+
+`__version__` is the version of the crate. `BACKEND` is `"pyo3"` or `"ctypes"`.
+
+## Equal bits
+
+The package computes nothing itself. `python/tests/test_replay.py` replays each fixture row in both layers,
+in one thread and in eight threads, and compares the bits, the status and the argument name with the Rust
+core. The gate makes the expected lines with the Rust example `wasm/examples/fixture_results.rs`.
+
+## Run from a checkout
+
+```sh
+cargo build --release -p ricemath-aero-basic-capi
+PYTHONPATH=python python3 python/examples/example.py
+```
+
+Without the pyo3 module, the package uses the ctypes layer and the library in `target/release/`.
+`RICEMATH_AERO_BASIC_PYO3` can name a folder that holds a built `_native_pyo3` module. The gate uses it.
+
+## Example
+
+[`python/examples/example.py`](../python/examples/example.py) makes the calls of
+[`capi/examples/example.c`](../capi/examples/example.c) and prints the same text. The gate compares it.
+
+<!-- expected output of python/examples/example.py -->
+```text
+version 0.1.1
+naca4_thickness t=0.12 x=0.3: 0.0600172663939703
+naca5_camber cl=0.3 p=0.15 x=0.25: 0.0165687213739599 -0.0220916284986132
+joukowski_lift mu=(0.1,0.1) alpha=0.05: 0.964858691990419 4.03360419291089 1.94592903278954
+lifting_line AR=8 taper=0.5 n=4: 0.249543773468314 0.00251420667175845 0.985490953036822
+thin_naca4_f32 m=0.02 p=0.4 alpha=0.05: -0.0362547 0.541954 -0.188608 -0.0531195
+failed call naca4_thickness t=0: code 257 kind 1 invalid_input position 0
+detail field "t" reason "must be finite and greater than 0"
+```
