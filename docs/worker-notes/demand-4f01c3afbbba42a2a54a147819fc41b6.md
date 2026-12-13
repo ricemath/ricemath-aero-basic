@@ -6,3 +6,4 @@ I will run the declared project gate and record any remaining limitation.
 The structure tests fail on the original README; I am adding all 18 contracts and preserving source and validation facts.
 All 24 focused tests and the page check pass; 20 extracted programs match generated output. I clarified result units and enum fields before the gate.
 The full gate is running. Final review clarified caller buffers and every returned array; no source or fixture code changed.
+The gate found one test helper at 81 lines against the 80-line lint limit. I extracted parsing into a helper and added malformed-block checks; rerunning the gate.

@@ -67,13 +67,10 @@ fn libraries(
     Ok(())
 }
 
-/// Given every README example, when compiled and run, then stdout equals its next output block.
-#[test]
-fn readme_examples_print_documented_results() -> Result<(), Box<dyn core::error::Error>> {
+/// Extract complete programs and their adjacent output blocks into one compilation unit.
+fn readme_programs(readme: &str) -> Result<(String, Vec<&str>), Box<dyn core::error::Error>> {
     use core::fmt::Write;
-    use std::process::Command;
 
-    let readme = include_str!("../README.md");
     let mut source = String::new();
     let mut expected = Vec::new();
     for (index, block) in readme.split("```rust\n").skip(1).enumerate() {
@@ -90,12 +87,33 @@ fn readme_examples_print_documented_results() -> Result<(), Box<dyn core::error:
             body.replace("fn main()", "pub fn main()")
         )?;
     }
-    assert_eq!(expected.len(), 20, "two quick starts and 18 functions");
     source.push_str("fn main() -> Result<(), ricemath_aero_basic::Error> { match std::env::args().nth(1).as_deref() {");
     for index in 0..expected.len() {
         write!(source, "Some(\"{index}\") => example_{index}::main(),")?;
     }
     source.push_str("_ => Ok(()) } }");
+    Ok((source, expected))
+}
+
+/// Given incomplete example blocks, when extracting programs, then a missing output is rejected.
+#[test]
+fn readme_examples_require_closed_blocks_and_output() {
+    for page in [
+        "```rust\nfn main() {}",
+        "```rust\nfn main() {}\n```",
+        "```rust\nfn main() {}\n```\n\n```text\nmissing close",
+    ] {
+        assert!(readme_programs(page).is_err());
+    }
+}
+
+/// Given every README example, when compiled and run, then stdout equals its next output block.
+#[test]
+fn readme_examples_print_documented_results() -> Result<(), Box<dyn core::error::Error>> {
+    use std::process::Command;
+
+    let (source, expected) = readme_programs(include_str!("../README.md"))?;
+    assert_eq!(expected.len(), 20, "two quick starts and 18 functions");
     let executable = std::env::current_exe()?;
     let profile = executable
         .ancestors()
