@@ -22,9 +22,23 @@ ORDER = [
 ]
 
 
-def blocks(text: str, language: str) -> list[str]:
-    """Give the code blocks of a language."""
-    return re.findall(rf"^```{language}\n(.*?)^```", text, re.MULTILINE | re.DOTALL)
+def pairs(text: str) -> list[tuple[str, str]]:
+    """Give each Python block that a text block follows, with the text block (indent removed)."""
+    found = re.findall(
+        r"^( *)```(python|text)\n(.*?)^ *```$", text, re.MULTILINE | re.DOTALL
+    )
+    result: list[tuple[str, str]] = []
+    for (indent, kind, body), following in zip(
+        found, [*found[1:], ("", "", "")], strict=True
+    ):
+        if kind == "python" and following[1] == "text":
+            result.append((dedent(body, indent), dedent(following[2], following[0])))
+    return result
+
+
+def dedent(body: str, indent: str) -> str:
+    """Remove the indent of a block from each line."""
+    return "".join(line.removeprefix(indent) + "\n" for line in body.splitlines())
 
 
 def test_section_order() -> None:
@@ -37,11 +51,16 @@ def test_section_order() -> None:
 def test_examples_print_the_text_after_them() -> None:
     """Each Python example runs and prints the text block that follows it."""
     text = README.read_text(encoding="utf-8")
-    python, shown = blocks(text, "python"), blocks(text, "text")
-    assert len(python) == len(shown) > 1
-    for code, expected in zip(python, shown, strict=True):
+    found = pairs(text)
+    assert len(found) > 18
+    for code, expected in found:
         child = subprocess.run(
-            [sys.executable, "-"], input=code, cwd=ROOT, capture_output=True, text=True, check=False
+            [sys.executable, "-"],
+            input=code,
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
         )
         assert (child.returncode, child.stderr) == (0, "")
         assert child.stdout == expected
@@ -56,6 +75,8 @@ def test_links_are_absolute() -> None:
 
 def test_description_is_short() -> None:
     """The PyPI description is one sentence of at most 120 characters."""
-    project = tomllib.loads((ROOT / "python/pyproject.toml").read_text(encoding="utf-8"))["project"]
+    project = tomllib.loads(
+        (ROOT / "python/pyproject.toml").read_text(encoding="utf-8")
+    )["project"]
     assert len(project["description"]) <= 120
     assert project["urls"]["Changelog"] == MAIN + "CHANGELOG.md"
