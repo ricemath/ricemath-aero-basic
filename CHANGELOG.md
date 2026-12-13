@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `python/`: the Python package `pyrmathaerobasic` (pyo3 module and ctypes layer, abi3 wheels from Python
+  3.11), its tests and documents, and the workflow `wheels.yml`, which publishes to PyPI on a tag `py-v*`.
+- Version 0.1.1 in the whole tree, the version of the crate on crates.io.
 - `capi/`: a C library of 39 functions (not published), its header, C smoke, replay and thread tests,
   and `docs/c-api.md` with an example whose output the gate compares.
 - `wasm/`: a WebAssembly module of 18 functions and a JavaScript wrapper (private, not published), a

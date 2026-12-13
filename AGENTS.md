@@ -94,8 +94,8 @@
 3. Every public item has a spec in `spec/` with the routes O, X and P, all three tested through
    `tests/common/` and the test file of the spec.
 4. `tools/gate.sh` must end with the line `GATE GREEN` before you hand work in. It runs cargo `--offline
-   --locked` and needs only cargo and python3 (standard library); ruff, gcc and node steps print SKIPPED
-   when the tool is not installed.
+   --locked` and needs cargo, python3 with pytest, ruff, gcc, node and the other tools that it names at its start. A
+   missing tool is an error.
 5. Keep builds small and CPU-limited: `nice -n 10`, `-j 2` (the gate does this). Run no other project's
    tests.
 6. Do not publish, push, or create remote repositories. The owner does the first publish.
@@ -114,6 +114,8 @@
 | `tools/lint/` | Lint standard v1 files and `check_lints.py` |
 | `spec/` | One spec per module |
 | `docs/` | Generated reports (made by rows) |
+| `capi/`, `wasm/` | The C library and the WebAssembly module with its JavaScript wrapper |
+| `python/` | The Python package `pyrmathaerobasic`: `pyo3/` (the compiled module, its own cargo workspace), `pyrmathaerobasic/` (types and the ctypes layer), `tests/`; the release steps are in `docs/python-release.md` |
 
 ## C library error details
 

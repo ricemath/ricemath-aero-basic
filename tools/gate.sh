@@ -64,6 +64,7 @@ done
 require_target thumbv7em-none-eabihf
 cargo fmt --version >/dev/null || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null || fail "required Rust component clippy is not installed"
+python3 -c 'import pytest' 2>/dev/null || fail "required Python module pytest is not installed"
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
@@ -74,6 +75,14 @@ check_workflow_pins .github/workflows
 step "npm workflow: publish only from tag npm-v*, dry run by hand (standard-library check)"
 python3 -I tools/check_npm_workflow.py --self-test
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
+step "wheels workflow: publish only from tag py-v*, trusted publishing (standard-library check)"
+python3 -I tools/check_wheels_workflow.py --self-test
+python3 -I tools/check_wheels_workflow.py
+
+step "version: python/pyproject.toml equals the root Cargo.toml"
+python3 -I tools/check_versions.py --self-test
+python3 -I tools/check_versions.py
 
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
@@ -277,5 +286,42 @@ awk '/^<!-- expected output of wasm\/js\/example.mjs -->$/ { m = 1; next }
 test -s target/wasm/example.expected || fail "docs/wasm.md has no expected output block after its marker line"
 node wasm/js/example.mjs target/wasm/ricemath_aero_basic_wasm.wasm > target/wasm/example.out || fail "wasm/js/example.mjs returned an error code"
 diff -u target/wasm/example.expected target/wasm/example.out
+
+step "Python: ruff check and ruff format --check (python/)"
+ruff check --config tools/lint/ruff.toml python
+ruff format --config tools/lint/ruff.toml --check python
+
+step "Python: fmt, clippy and build of the pyo3 module (python/pyo3)"
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 --all-targets -- -D warnings
+cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3
+mkdir -p target/pyo3/module
+cp target/pyo3/release/lib_native_pyo3.so target/pyo3/module/_native_pyo3.abi3.so
+
+step "Python: tests of both layers, fixture replay with the bits of the native build, documents"
+# test_wheel.py needs an installed wheel: the next step runs it.
+RICEMATH_AERO_BASIC_PYO3="$PWD/target/pyo3/module" RICEMATH_AERO_BASIC_RESULTS="$PWD/target/wasm/fixture_results.tsv" \
+  PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 \
+  python3 -m pytest -q -p no:cacheprovider --ignore python/tests/test_wheel.py python/tests
+
+step "Python: wheel build, install and tests of the installed wheel"
+mkdir -p python/pyrmathaerobasic/_lib
+cp target/release/libricemath_aero_basic_capi.so python/pyrmathaerobasic/_lib/
+# A new folder for each run: one wheel and a new virtual environment.
+mkdir -p target/wheels
+wheel_dir=$(mktemp -d "$PWD/target/wheels/run-XXXXXX")
+if command -v maturin >/dev/null 2>&1; then
+  (cd python && CARGO_TARGET_DIR="$PWD/../target/pyo3" maturin build --release --offline --locked $J --compatibility linux --out "$wheel_dir")
+else
+  # The same wheel layout from the module of the step above, with the standard library.
+  python3 -I tools/wheel.py build python target/pyo3/module/_native_pyo3.abi3.so "$wheel_dir"
+fi
+python3 -m venv --without-pip --system-site-packages "$wheel_dir/venv"
+"$wheel_dir/venv/bin/python" -I tools/wheel.py install "$wheel_dir"/*.whl
+# Outside the repository folders, with no path variable: the wheel loads its own libraries.
+(cd "$wheel_dir" && env -u PYTHONPATH -u RICEMATH_AERO_BASIC_LIB -u RICEMATH_AERO_BASIC_PYO3 \
+  RICEMATH_AERO_BASIC_RESULTS="$OLDPWD/target/wasm/fixture_results.tsv" PYTHONDONTWRITEBYTECODE=1 \
+  venv/bin/python -m pytest -q -p no:cacheprovider --rootdir . \
+  "$OLDPWD"/python/tests/test_wheel.py "$OLDPWD"/python/tests/test_replay.py "$OLDPWD"/python/tests/test_api.py)
 
 printf '\nGATE GREEN\n'

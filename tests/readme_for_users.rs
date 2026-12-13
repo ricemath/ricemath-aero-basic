@@ -77,10 +77,11 @@ fn other_languages_have_status_and_link() {
     for section in languages.split("\n### ").skip(1) {
         let (name, body) = section.split_once('\n').unwrap_or_default();
         let has_status = body.contains("Status: complete, not yet published.")
+            || body.contains("Status: complete. ")
             || body.contains("Status: partial.");
         assert!(has_status, "no status for {name}");
         assert!(body.contains("See [docs/"), "no document link for {name}");
         found.push(name);
     }
-    assert_eq!(found, ["C", "WebAssembly and JavaScript"]);
+    assert_eq!(found, ["Python", "C", "WebAssembly and JavaScript"]);
 }

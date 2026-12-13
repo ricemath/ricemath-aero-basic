@@ -1,0 +1,175 @@
+//! The functions of the module. Each one converts its arguments, releases the GIL while the core
+//! calculates, and converts the result or the error. The order is the order of the C library.
+
+use pyo3::prelude::*;
+use ricemath_aero_basic as aero;
+
+use crate::convert::{self, edge};
+
+/// The largest panel count of `naca4_nodes` and station count of the wing methods in the core.
+const MAX_PANELS: usize = 100_000;
+const MAX_STATIONS: usize = 500;
+
+/// The length of the work buffer of `n` stations; 0 when the core refuses `n`.
+fn square(n: usize) -> usize {
+    if n <= MAX_STATIONS { n * (n + 1) } else { 0 }
+}
+
+/// The Python type of an argument: `real`, `code` (trailing edge), `order`, `size` or a list.
+macro_rules! kind {
+    (real) => { f64 };
+    (code) => { i32 };
+    (order) => { u32 };
+    (size) => { usize };
+    (list) => { &Bound<'_, PyAny> };
+}
+
+/// The core value of an argument: only a `real` changes its type.
+macro_rules! value {
+    (real, $t:ty, $x:ident) => {
+        <$t as aero::Float>::from_f64($x)
+    };
+    ($kind:ident, $t:ty, $x:ident) => {
+        $x
+    };
+}
+
+/// One form of a function. `[..]` holds the parameters of the C function. `let` gives values that
+/// need the interpreter. The last two parts are the core call and the conversion of its result.
+macro_rules! form {
+    ($doc:literal, $name:ident, $t:ty, ($($a:ident: $k:ident),*), [$($c:literal),*],
+     {$($v:ident = $from:ident($($p:expr),*)),*}, $call:expr, $finish:expr) => {
+        #[doc = $doc]
+        #[pyfunction]
+        fn $name(py: Python<'_>, $($a: kind!($k)),*) -> PyResult<Py<PyAny>> {
+            type Real = $t;
+            $(let $a = value!($k, Real, $a);)*
+            $(let $v = convert::$from::<Real>($($p),*)?;)*
+            let result = py.detach(move || $call);
+            result.map_err(|e| convert::raise(py, &e, &[$($c),*])).and_then(|v| ($finish)(py, v))
+        }
+    };
+}
+
+/// Both forms of each function, and `register`, which adds them to the module.
+macro_rules! functions {
+    ($($doc:literal $name:ident $name32:ident $args:tt $names:tt $lets:tt => $call:expr, $finish:expr;)*) => {
+        $(
+            form!($doc, $name, f64, $args, $names, $lets, $call, $finish);
+            form!($doc, $name32, f32, $args, $names, $lets, $call, $finish);
+        )*
+        /// Adds each function to the module `m`.
+        pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
+            $(
+                m.add_function(wrap_pyfunction!($name, m)?)?;
+                m.add_function(wrap_pyfunction!($name32, m)?)?;
+            )*
+            Ok(())
+        }
+    };
+}
+
+functions! {
+    "Solve a dense linear system.\n\n`a` holds `n` rows of `n + 1` values (the last one is the right side), as rows or flat. Returns the `n` solution values. `a` is not changed."
+    solve_dense solve_dense_f32 (a: list, n: size) ["a", "a_len", "n", "out"]
+    {matrix = flat(a, n.saturating_add(1))} => {
+        let mut matrix = matrix;
+        aero::solve_dense(&mut matrix, n)?;
+        Ok(matrix.chunks_exact(n + 1).filter_map(|row| row.last().copied()).collect())
+    }, convert::tuple;
+
+    "Half thickness (chord) of a NACA 4-digit section of thickness ratio `t` at the chord position `x`."
+    naca4_thickness naca4_thickness_f32 (t: real, x: real, te: code) ["t", "x", "te", "out"]
+    {} => aero::naca4_thickness(t, x, edge(te)?), convert::float;
+
+    "Mean line of a NACA 4-digit section (maximum camber `m` at `p`) at the chord position `x`."
+    naca4_camber naca4_camber_f32 (m: real, p: real, x: real) ["m", "p", "x", "out"]
+    {} => aero::naca4_camber(m, p, x), convert::named("Camber");
+
+    "Upper and lower surface point of a NACA 4-digit section at the chord position `x`."
+    naca4_surface naca4_surface_f32 (m: real, p: real, t: real, x: real, te: code)
+    ["m", "p", "t", "x", "te", "out"]
+    {} => aero::naca4_surface(m, p, t, x, edge(te)?), convert::named("Surface");
+
+    "Chord position and value of the maximum half thickness of a NACA 4-digit section."
+    naca4_thickness_max naca4_thickness_max_f32 (t: real, te: code) ["t", "te", "out"]
+    {} => aero::naca4_thickness_max(t, edge(te)?), convert::named("ThicknessMax");
+
+    "Point of a Joukowski airfoil: circle offsets `mux` and `muy`, circle angle `theta` (rad)."
+    joukowski_point joukowski_point_f32 (mux: real, muy: real, theta: real)
+    ["mux", "muy", "theta", "out"]
+    {} => aero::joukowski_point(mux, muy, theta), convert::named("Point");
+
+    "Lift coefficient, chord and circulation of a Joukowski airfoil at the incidence `alpha` (rad)."
+    joukowski_lift joukowski_lift_f32 (mux: real, muy: real, alpha: real)
+    ["mux", "muy", "alpha", "out"]
+    {} => aero::joukowski_lift(mux, muy, alpha), convert::named("JoukowskiLift");
+
+    "Surface pressure coefficient of a Joukowski airfoil at the circle angle `theta` (rad)."
+    joukowski_cp joukowski_cp_f32 (mux: real, muy: real, alpha: real, theta: real)
+    ["mux", "muy", "alpha", "theta", "out"]
+    {} => aero::joukowski_cp(mux, muy, alpha, theta), convert::float;
+
+    "Prandtl lifting line of an unswept trapezoidal wing with `n` terms.\n\n`alpha_root` and `washout` are in rad; `a0` is the section lift slope (1/rad)."
+    lifting_line lifting_line_f32
+    (aspect_ratio: real, taper: real, alpha_root: real, washout: real, a0: real, n: size)
+    ["aspect_ratio", "taper", "alpha_root", "washout", "a0", "n", "work", "work_len", "out"]
+    {} => {
+        let mut work = vec![0.0; square(n)];
+        aero::lifting_line(aspect_ratio, taper, alpha_root, washout, a0, n, &mut work)
+    }, convert::named("LiftingLine");
+
+    "Lift and induced drag coefficient of an elliptic wing at the incidence `alpha` (rad)."
+    elliptic_wing elliptic_wing_f32 (aspect_ratio: real, a0: real, alpha: real)
+    ["aspect_ratio", "a0", "alpha", "out"]
+    {} => aero::elliptic_wing(aspect_ratio, a0, alpha), convert::named("WingLift");
+
+    "Constants of the standard NACA 5-digit mean line for a design lift and a camber position `p`."
+    naca5_constants naca5_constants_f32 (design_cl: real, p: real) ["design_cl", "p", "out"]
+    {} => aero::naca5_constants(design_cl, p), convert::named("Naca5Constants");
+
+    "Mean line of a NACA 5-digit section at the chord position `x`."
+    naca5_camber naca5_camber_f32 (design_cl: real, p: real, x: real)
+    ["design_cl", "p", "x", "out"]
+    {} => aero::naca5_camber(design_cl, p, x), convert::named("Camber");
+
+    "Upper and lower surface point of a NACA 5-digit section at the chord position `x`."
+    naca5_surface naca5_surface_f32 (design_cl: real, p: real, t: real, x: real, te: code)
+    ["design_cl", "p", "t", "x", "te", "out"]
+    {} => aero::naca5_surface(design_cl, p, t, x, edge(te)?),
+    convert::named("Surface");
+
+    "The `n + 1` nodes of `n` cosine-spaced panels on a NACA 4-digit section.\n\nThe nodes go from the lower trailing edge to the leading edge to the upper trailing edge."
+    naca4_nodes naca4_nodes_f32 (m: real, p: real, t: real, te: code, n: size)
+    ["m", "p", "t", "te", "out", "out_len"]
+    {} => {
+        // The core refuses a count above the limit: one panel more is enough to get its error.
+        let mut out = vec![[0.0; 2]; n.min(MAX_PANELS + 1) + 1];
+        aero::naca4_nodes(m, p, t, edge(te)?, &mut out).map(|()| out)
+    }, convert::points;
+
+    "Hess-Smith panel method for clockwise `nodes` (x, y pairs) at the incidence `alpha` (rad)."
+    hess_smith hess_smith_f32 (nodes: list, alpha: real)
+    ["nodes", "nodes_len", "alpha", "work", "work_len", "cp", "cp_len", "out"]
+    {points = pairs(nodes)} => {
+        let mut work = vec![0.0; points.len() * (points.len() + 1)];
+        let mut cp = vec![0.0; points.len().saturating_sub(1)];
+        aero::hess_smith(&points, alpha, &mut work, &mut cp).map(|v| (v, cp))
+    }, convert::panel;
+
+    "Thin-airfoil theory of a NACA 4-digit mean line at the incidence `alpha` (rad)."
+    thin_naca4 thin_naca4_f32 (m: real, p: real, alpha: real) ["m", "p", "alpha", "out"]
+    {} => aero::thin_naca4(m, p, alpha), convert::named("ThinAirfoil");
+
+    "Fourier coefficient `n` (from 1) of the slope of a NACA 4-digit mean line."
+    thin_naca4_fourier thin_naca4_fourier_f32 (m: real, p: real, n: order) ["m", "p", "n", "out"]
+    {} => aero::thin_naca4_fourier(m, p, n), convert::float;
+
+    "Horseshoe vortex lattice of a flat swept tapered wing with `n` strips.\n\n`sweep` (leading edge) and `alpha` are in rad; `n` is even."
+    vlm vlm_f32 (aspect_ratio: real, taper: real, sweep: real, alpha: real, n: size)
+    ["aspect_ratio", "taper", "sweep", "alpha", "n", "work", "work_len", "out"]
+    {} => {
+        let mut work = vec![0.0; square(n)];
+        aero::vlm(aspect_ratio, taper, sweep, alpha, n, &mut work)
+    }, convert::named("WingLift");
+}
