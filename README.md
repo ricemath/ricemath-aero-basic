@@ -55,7 +55,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-OUTPUT
+[0.298500, 0.078749, 0.301500, -0.041249]
 ```
 
 This program shows an input error. Correct the thickness ratio before you call it again.
@@ -74,7 +74,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-OUTPUT
+invalid input t: must be finite and greater than 0
 ```
 
 ## Functions
@@ -179,7 +179,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-OUTPUT
+0.060017
 ```
 
 **Method:** It uses the polynomial that defines the NACA thickness.
@@ -224,7 +224,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-OUTPUT
+[0.018750, 0.025000]
 ```
 
 **Method:** It uses two parabolas that join at the place of the largest camber.
@@ -271,7 +271,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-OUTPUT
+[0.298500, 0.078749, 0.301500, -0.041249]
 ```
 
 **Method:** It adds the half thickness to the mean line along the normal of the mean line.
@@ -315,7 +315,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-OUTPUT
+[0.299828, 0.060017]
 ```
 
 **Method:** It finds the place where the slope of the thickness is zero, with a bisection search.
@@ -362,7 +362,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-OUTPUT
+[0.800000, 1.400000]
 ```
 
 **Method:** It uses Gaussian elimination with row swaps.
@@ -407,7 +407,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-OUTPUT
+[-0.036255, 0.666361, -0.219710, -0.053120]
 ```
 
 **Method:** It uses closed-form integrals of the slope of the mean line from thin airfoil theory.
@@ -452,7 +452,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-OUTPUT
+0.013861
 ```
 
 **Method:** It uses the closed form of the integral of the slope times the cosine of `n` times the angle.
@@ -497,7 +497,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-OUTPUT
+[0.202682, 15.919652]
 ```
 
 **Method:** It solves the join condition with a bisection search and finds the scale from an integral in closed form.
@@ -543,7 +543,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-OUTPUT
+[0.015464, -0.022092]
 ```
 
 **Method:** It uses the two cubic parts of the standard mean line.
@@ -597,7 +597,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-OUTPUT
+[0.301326, 0.075467, 0.298674, -0.044538]
 ```
 
 **Method:** It adds the NACA 4-digit half thickness to the 5-digit mean line along the normal of the mean line.
@@ -642,7 +642,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-OUTPUT
+[0.907860, 0.161858]
 ```
 
 **Method:** It maps a point of a circle with the Joukowski map `z = zeta + 1/zeta`.
@@ -688,7 +688,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-OUTPUT
+[0.788839, 4.033401, 1.590851]
 ```
 
 **Method:** It uses the Kutta-Joukowski law with the circulation of the circle flow.
@@ -737,7 +737,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-OUTPUT
+-0.253082
 ```
 
 **Method:** It computes `1 - (q / d)^2` from the speed `q` on the circle and the stretch `d` of the map.
@@ -793,7 +793,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-OUTPUT
+[0.742820, 0.706972, -0.227244]
 ```
 
 **Method:** It puts a source and a vortex on each panel and solves the linear equations for the flow, with the Hess-Smith method.
@@ -848,7 +848,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-OUTPUT
+[0.499413, -0.033414]
 ```
 
 **Method:** It puts the points at cosine spacing and finds each point with the same rule as `naca4_surface`.
@@ -909,7 +909,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-OUTPUT
+[0.325335, 0.004270, 0.986293]
 ```
 
 **Method:** It solves the linear equations of Prandtl lifting-line theory with a Fourier series.
@@ -954,7 +954,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-OUTPUT
+[0.350853, 0.004898]
 ```
 
 **Method:** It uses the closed form `CL = a0 alpha / (1 + a0 / (pi AR))` and `CDi = CL^2 / (pi AR)`.
@@ -1011,7 +1011,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-OUTPUT
+[0.333681, 0.004277]
 ```
 
 **Method:** It puts one horseshoe vortex on each strip and solves the linear equations for the strength of each vortex.

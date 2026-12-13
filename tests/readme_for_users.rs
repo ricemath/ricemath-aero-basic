@@ -23,7 +23,10 @@ fn introduction_describes_the_crate() {
         .find(|line| !line.trim().is_empty())
         .unwrap_or_default();
     assert!(!intro.starts_with('#'), "the introduction is missing");
-    assert!(intro.starts_with("**Languages:**"), "the introduction: {intro}");
+    assert!(
+        intro.starts_with("**Languages:**"),
+        "the introduction: {intro}"
+    );
     let install = heading("## Install").expect("Install heading");
     assert!(README[..install].contains("This library does basic math"));
 }
@@ -33,8 +36,15 @@ fn introduction_describes_the_crate() {
 fn main_headings_are_in_order() {
     let mut previous = 0;
     for title in [
-        "Install", "Quick start", "Functions", "Errors", "Number types",
-        "Accuracy", "Sources", "Release notes", "Help",
+        "Install",
+        "Quick start",
+        "Functions",
+        "Errors",
+        "Number types",
+        "Accuracy",
+        "Sources",
+        "Release notes",
+        "Help",
     ] {
         let position = heading(&format!("## {title}")).expect(title);
         assert!(position > previous, "heading out of order: {title}");
@@ -73,9 +83,14 @@ fn no_repository_work_text() {
 /// Given the page, when reading release notes and the footer, then dates and licence are present.
 #[test]
 fn releases_and_footer_are_present() {
-    for text in ["0.1.1 (2026-12-08)", "0.1.0 (2026-12-07)",
-        "https://justanyone.com", "Copyright (c) 2026 Kevin J. Rice.",
-        "MIT licence", "Apache Licence 2.0"] {
+    for text in [
+        "0.1.1 (2026-12-08)",
+        "0.1.0 (2026-12-07)",
+        "https://justanyone.com",
+        "Copyright (c) 2026 Kevin J. Rice.",
+        "MIT licence",
+        "Apache Licence 2.0",
+    ] {
         assert!(README.contains(text), "missing {text}");
     }
     assert!(README.trim_end().ends_with("<!-- user-page -->"));
@@ -87,13 +102,25 @@ fn every_function_has_a_contract() {
     let root = include_str!("../src/lib.rs");
     for line in root.lines().filter(|line| line.starts_with("pub use ")) {
         let (_, names) = line.split_once("::").expect("re-export");
-        for name in names.trim_matches(['{', '}', ';']).split(',').map(str::trim)
-            .filter(|name| name.starts_with(char::is_lowercase)) {
+        for name in names
+            .trim_matches(['{', '}', ';'])
+            .split(',')
+            .map(str::trim)
+            .filter(|name| name.starts_with(char::is_lowercase))
+        {
             let title = format!("\n### {name}\n");
             assert_eq!(README.matches(&title).count(), 1, "section for {name}");
             let (_, body) = README.split_once(&title).expect("function section");
             let body = body.split("\n##").next().unwrap_or_default();
-            for label in ["In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"] {
+            for label in [
+                "In plain words",
+                "Call",
+                "Inputs",
+                "Result",
+                "Errors",
+                "Example",
+                "Method",
+            ] {
                 assert!(body.contains(&format!("**{label}:**")), "{name}: {label}");
             }
             assert!(body.contains("| Name | Type | Unit | Meaning | Limits |"));
