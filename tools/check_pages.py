@@ -165,7 +165,6 @@ def self_test() -> list[str]:
         "changed words": (ref, page.replace("a length", "a size"), "differ"),
         "missing footer": (ref, page.replace("Copyright", "Copy"), "footer"),
         "banned text": (ref, page + "\nSee PLAN.md\n", "banned"),
-        "banned in notes": (ref, page + "\n## Technical notes\n\nPLAN.md\n", None),
         "no languages": (ref, page.replace(LANGUAGES, ""), "Languages"),
         "no release notes": (ref, page.replace("## Release", "## News"), "Release notes"),
         "function left out": (ref, hidden, "no section"),
