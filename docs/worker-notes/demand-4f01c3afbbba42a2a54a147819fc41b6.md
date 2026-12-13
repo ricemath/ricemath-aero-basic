@@ -13,3 +13,4 @@ The full gate continues after the C smoke checks; README structure, generated ou
 Language lint checks pass. The gate is now running the workspace numerical tests and then no_std, documentation and binding checks.
 Workspace test compilation is still in progress with the required two-job CPU limit. No new failure has appeared.
 The workspace test step has not emitted a result yet. I am waiting for the gate rather than starting another build.
+Workspace tests passed the README, numerical replay and validation-report checks. The gate is continuing through binding tests and no_std validation.
