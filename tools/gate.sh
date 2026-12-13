@@ -84,6 +84,10 @@ step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py --self-test
 python3 -I tools/check_versions.py
 
+step "user pages: plain words of every function, Languages line, footer (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
 import json
