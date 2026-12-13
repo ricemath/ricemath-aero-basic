@@ -12,3 +12,4 @@ The second gate passed Rust clippy and lint standard v1 with zero exceptions; th
 The full gate continues after the C smoke checks; README structure, generated output, provenance and lint checks are complete.
 Language lint checks pass. The gate is now running the workspace numerical tests and then no_std, documentation and binding checks.
 Workspace test compilation is still in progress with the required two-job CPU limit. No new failure has appeared.
+The workspace test step has not emitted a result yet. I am waiting for the gate rather than starting another build.
