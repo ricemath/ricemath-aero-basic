@@ -26,7 +26,7 @@ template = re.sub(
 env = dict(os.environ, PYTHONPATH=str(ROOT / "python"))
 out = []
 pos = 0
-pattern = re.compile(r"^( *)```python\n(.*?)^\1```\n(.*?)^\1```text\n@@OUT@@\n", re.M | re.S)
+pattern = re.compile(r"^( *)```python\n((?:(?!```).)*?)^\1```\n((?:(?!```).)*?)^\1```text\n\1@@OUT@@\n", re.M | re.S)
 while True:
     match = pattern.search(template, pos)
     if not match:
