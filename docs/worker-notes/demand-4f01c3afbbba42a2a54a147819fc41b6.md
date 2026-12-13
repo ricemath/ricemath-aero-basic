@@ -2,3 +2,4 @@ I will expand the existing Rust README from the approved plain-language catalogu
 I will preserve technical facts and use the existing source and page rules.
 I will test README structure and execute its examples against their displayed output.
 I will run the declared project gate and record any remaining limitation.
+- 2026-12-13T23:18:58Z launcher: no commit for 60 s; 153 s elapsed. Files changed so far: docs/worker-notes/demand-4f01c3afbbba42a2a54a147819fc41b6.md, tests/readme_for_users.rs.
