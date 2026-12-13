@@ -15,3 +15,5 @@ Workspace test compilation is still in progress with the required two-job CPU li
 The workspace test step has not emitted a result yet. I am waiting for the gate rather than starting another build.
 Workspace tests passed the README, numerical replay and validation-report checks. The gate is continuing through binding tests and no_std validation.
 All workspace tests and Rust doctests pass. The no_std test build is still running; no additional edits are needed.
+no_std tests, warnings-as-errors documentation and the microcontroller build pass. The gate is now checking WebAssembly and the remaining bindings.
+The gate reached the Node README test but npm could not write its default cache (EROFS). I will rerun the unchanged gate with npm_config_cache in /tmp.
