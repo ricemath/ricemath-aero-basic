@@ -25,11 +25,11 @@ ORDER = [
 def pairs(text: str) -> list[tuple[str, str]]:
     """Give each Python block that a text block follows, with the text block (indent removed)."""
     found = re.findall(r"^( *)```(python|text)\n(.*?)^ *```$", text, re.MULTILINE | re.DOTALL)
-    result: list[tuple[str, str]] = []
-    for (indent, kind, body), following in zip(found, [*found[1:], ("", "", "")], strict=True):
-        if kind == "python" and following[1] == "text":
-            result.append((dedent(body, indent), dedent(following[2], following[0])))
-    return result
+    return [
+        (dedent(body, indent), dedent(following[2], following[0]))
+        for (indent, kind, body), following in zip(found, [*found[1:], ("", "", "")], strict=True)
+        if kind == "python" and following[1] == "text"
+    ]
 
 
 def dedent(body: str, indent: str) -> str:
