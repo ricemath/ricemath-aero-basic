@@ -1,15 +1,15 @@
 # ricemath-aero-basic
 
-This Rust library calculates airfoil coordinates, lift, pressure and induced drag.
-It is for engineers and scientists.
-It uses NACA geometry, thin-airfoil theory, Joukowski flow, Hess-Smith panels, Prandtl lifting-line theory and a horseshoe vortex lattice.
-The methods assume incompressible, inviscid flow.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-aero-basic/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-aero-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-aero-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#r) | [Perl (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#perl) | [Java (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#vb)
+
+This library does basic math for the shape and the lift of wings. A wing, or an airfoil (the shape of a wing seen from the side), makes lift when air flows past it. Lift is the force that holds an aircraft up. A person who designs a model glider, a drone wing or a wind turbine blade needs to know the outline of the wing and how much lift it gives. This library gives you the outline and the lift from a few numbers. For example, you give the thickness and the curve of a standard wing shape, and the library gives you the points of its top and bottom surface. Then you give the angle of the wing to the air, and the library tells you the lift. All the functions run without a network and without extra packages.
 
 - `no_std`: disable the default `std` feature.
 - No allocation: the caller supplies the output and work buffers.
 - No unsafe code (`#![forbid(unsafe_code)]`).
 - Each function accepts `f32` or `f64`.
 - The same bits on every platform: all transcendental functions go through the sole dependency, `libm`.
+
 
 ## Install
 
@@ -29,101 +29,996 @@ For `no_std`, disable the default `std` feature:
 ricemath-aero-basic = { version = "0.1", default-features = false }
 ```
 
-For JavaScript, install the npm package. Use Node 22 or later, or a browser. The package is an ES module only:
+Rust 1.85 or later is required. The crate supports `no_std` targets.
+Checks include the host platform, WebAssembly and `thumbv7em-none-eabihf`.
+Use this import in your program:
 
-```sh
-npm install @ricemath/aero-basic
+```text
+use ricemath_aero_basic::{Error, Float, TrailingEdge};
 ```
 
-See [docs/wasm.md](docs/wasm.md).
+## Quick start
 
-For Python 3.11 or newer, install the PyPI package:
-
-```sh
-pip install pyrmathaerobasic
-```
-
-See [docs/python.md](docs/python.md).
-
-## Example
-
-This example calculates the upper and lower surface of NACA 2412 at one chord position.
-Coordinates and input lengths are fractions of the chord.
-Put the body in a function that returns `Result<(), ricemath_aero_basic::Error>`.
+This complete program finds two NACA 2412 surface points.
+Lengths are fractions of the chord.
 
 ```rust
 use ricemath_aero_basic::{Error, TrailingEdge, naca4_surface};
 
-// NACA 2412: camber, camber position, thickness and sample position in chord units.
-let m = 0.02_f64;
-let p = 0.4;
-let t = 0.12;
-let x = 0.3;
-let [xu, yu, xl, yl] = naca4_surface(m, p, t, x, TrailingEdge::Open)?;
-assert!(xu < xl && yu > yl);
-Ok::<(), Error>(())
+fn main() -> Result<(), Error> {
+    // NACA 2412 at 30 percent of the chord.
+    let [xu, yu, xl, yl] = naca4_surface(0.02_f64, 0.4, 0.12, 0.3, TrailingEdge::Open)?;
+    assert!(xu < xl && yu > yl);
+    println!("{:.6?}", [xu, yu, xl, yl]);
+    Ok(())
+}
 ```
 
-The same body runs in [tests/doc_examples.rs](tests/doc_examples.rs).
+```text
+OUTPUT
+```
 
-A Hess-Smith lift calculation for NACA 2412 has these steps:
+This program shows an input error. Correct the thickness ratio before you call it again.
 
-1. Make the nodes with `naca4_nodes`, `TrailingEdge::Closed` and a 25-point output buffer (24 panels).
-2. Give the nodes to `hess_smith` at `alpha = 0.0698` rad (about 4 degrees).
-3. Use a `25 * 26` work buffer and a 24-value pressure buffer.
+```rust
+use ricemath_aero_basic::{Error, TrailingEdge, naca4_thickness};
 
-The first value that `hess_smith` returns is the circulation lift coefficient.
-For this example, it is between 0.5 and 1.2.
+fn main() -> Result<(), Error> {
+    // A thickness ratio must be positive.
+    match naca4_thickness(-0.12_f64, 0.3, TrailingEdge::Open) {
+        Err(error) => println!("{error}"),
+        Ok(value) => println!("{value}"),
+    }
+    Ok(())
+}
+```
 
-## What you can calculate
-
-The [guide index](docs/guide/index.md) maps common questions to functions and task pages.
-
-- [Compute NACA 4-digit and 5-digit airfoil coordinates](docs/guide/naca-airfoil-coordinates.md): thickness, camber, surface points and cosine-spaced nodes.
-- [Compute lift and moment with thin-airfoil theory](docs/guide/thin-airfoil-lift-and-moment.md): zero-lift angle, lift, pitching moment and Fourier coefficients.
-- [Compute Joukowski airfoil lift and pressure](docs/guide/joukowski-airfoil-lift-and-pressure.md): mapped surface points and exact potential flow.
-- [Compute airfoil pressure with Hess-Smith panels](docs/guide/hess-smith-airfoil-pressure.md): circulation lift, pressure lift and moment from caller-supplied nodes.
-- [Compute wing lift and induced drag](docs/guide/wing-lift-and-induced-drag.md): Prandtl lifting-line theory, elliptic wings and swept-wing vortex lattices.
-- [Solve a dense linear system](docs/guide/solve-dense-linear-system.md): Gaussian elimination with partial pivoting in a caller buffer.
+```text
+OUTPUT
+```
 
 ## Functions
 
-The [crate root](src/lib.rs) re-exports all 18 functions below.
-Each function returns a `Result<_, Error>`.
-In the table, **1** means dimensionless and **rad** means radians.
-Airfoil lengths are in chord units.
-The Joukowski map is the exception: its lengths are in map-scale units (`z = zeta + 1/zeta`).
-Wing geometry is in span units. The free-stream speed is 1.
-`cl`/`CL`, `cm`, `cp` and `CDi` are the lift, moment, pressure and induced-drag coefficients.
+All 18 functions below are available at the crate root.
+Each function returns `Result<_, Error>`. `T` means either `f32` or `f64`.
+The unit `1` means no unit. `rad` means radians.
+The free-stream speed is 1. Wing geometry uses span units.
+The Joukowski map uses its own length scale: `z = zeta + 1/zeta`.
+Its chord is not 1.
 
-The input ranges are short forms; the full contracts are in [spec/](spec/).
-The last column is the largest route O error in the fixture replay, f64 / f32
-(`worst` in [the validation report](docs/validation-report.json)).
+- [`naca4_thickness`](#naca4_thickness)
+- [`naca4_camber`](#naca4_camber)
+- [`naca4_surface`](#naca4_surface)
+- [`naca4_thickness_max`](#naca4_thickness_max)
+- [`solve_dense`](#solve_dense)
+- [`thin_naca4`](#thin_naca4)
+- [`thin_naca4_fourier`](#thin_naca4_fourier)
+- [`naca5_constants`](#naca5_constants)
+- [`naca5_camber`](#naca5_camber)
+- [`naca5_surface`](#naca5_surface)
+- [`joukowski_point`](#joukowski_point)
+- [`joukowski_lift`](#joukowski_lift)
+- [`joukowski_cp`](#joukowski_cp)
+- [`hess_smith`](#hess_smith)
+- [`naca4_nodes`](#naca4_nodes)
+- [`lifting_line`](#lifting_line)
+- [`elliptic_wing`](#elliptic_wing)
+- [`vlm`](#vlm)
 
-| Function | Returns (units) | Main inputs (units) | Note | Stated range | Worst O error f64 / f32 |
-|---|---|---|---|---|---|
-| `naca4_thickness` | Half thickness `yt` (chord) | Thickness ratio `t` (1), `x` (chord), trailing edge | NACA 4-digit thickness polynomial; double `yt` for full thickness. | `t` in (0, 1], `x` in [0, 1] | 3.060e0 / 1.250e0 |
-| `naca4_camber` | `[yc, slope]` (chord, 1) | Maximum camber `m`, its position `p`, `x` (chord) | Piecewise NACA 4-digit mean line. | `m` in [0, 0.5], `p` in [0, 1) | 9.375e-1 / 1.229e0 |
-| `naca4_surface` | `[xu, yu, xl, yl]` (chord) | `m`, `p`, `t` (1), `x` (chord), trailing edge | Thickness measured normal to the mean line. | `m`, `p`, `t`, `x` as above | 5.000e-1 / 4.157e-1 |
-| `naca4_thickness_max` | `[x, yt]` (chord) | `t` (1), trailing edge | Bisection of the thickness derivative; returns half thickness. | `t` in (0, 1] | 1.669e0 / 1.239e0 |
-| `solve_dense` | `()`; solution in the matrix's last column (caller units) | Mutable row-major augmented matrix `a` (caller units), dimension `n` (count) | Gaussian elimination with partial pivoting overwrites `a`. | `n >= 1`, finite; zero pivot gives `Singular` | 2.499e1 / 9.397e1 |
-| `thin_naca4` | `[alpha_l0, cl, cm_le, cm_c4]` (rad, 1, 1, 1) | `m`, `p` (1), incidence `alpha` (rad) | Thin-airfoil theory; moments about leading edge and quarter chord. | `m`, `p` as the mean line | 3.188e1 / 1.700e2 |
-| `thin_naca4_fourier` | Camber-slope coefficient `A_n` (1) | `m`, `p` (1), order `n` (count) | Fourier orders start at 1; independent of incidence. | `n` in 1..=100000 | 3.935e1 / 4.621e-1 |
-| `naca5_constants` | `[m, k1]` (1, 1) | Design lift `design_cl` (1), maximum-camber position `p` (chord) | Standard, non-reflexed mean line; constants solved from defining conditions. | `design_cl` in (0, 2], `p` in [0.05, 0.4] | 1.030e2 / 5.616e1 |
-| `naca5_camber` | `[yc, slope]` (chord, 1) | `design_cl` (1), `p`, `x` (chord) | Uses computed constants rather than a printed table. | as above | 1.056e2 / 5.561e1 |
-| `naca5_surface` | `[xu, yu, xl, yl]` (chord) | `design_cl`, `t` (1), `p`, `x` (chord), trailing edge | Standard 5-digit mean line with 4-digit thickness. | `design_cl`, `p` as above; `t` in (0, 1], `x` in [0, 1] | 2.627e-1 / 4.437e-1 |
-| `joukowski_point` | `[x, y]` (map length) | Circle offsets `mux`, `muy` (map length), `theta` (rad) | Maps a circle centred at `(-mux, muy)` through `zeta = 1`. | `mux`, `muy` in [0, 0.5] | 2.000e0 / 1.610e0 |
-| `joukowski_lift` | `[cl, chord, gamma]` (1, map length, map length × unit speed) | `mux`, `muy` (map length), `alpha` (rad) | Kutta condition; clockwise circulation `gamma`. | as above | 4.976e0 / 3.568e0 |
-| `joukowski_cp` | Surface `cp` (1) | `mux`, `muy` (map length), `alpha`, `theta` (rad) | Exact potential flow; no limiting value at the trailing-edge singularity. | as above | 3.312e1 / 1.760e1 |
-| `hess_smith` | `[cl_circulation, cl_pressure, cm_origin]` (1); writes `cp` (1) | Clockwise nodes (chord), `alpha` (rad), mutable `work`, `cp` buffers | Constant sources and one vortex strength; moment about coordinate origin, positive nose up. | 4 or more finite nodes | 2.992e1 / 1.929e1 |
-| `naca4_nodes` | `()`; writes `[x, y]` nodes (chord) | `m`, `p`, `t` (1), trailing edge, mutable `out` | Cosine spacing, lower trailing edge to leading edge to upper trailing edge. | `out.len() - 1` even, 4..=100000 | 5.000e-1 / 6.951e-1 |
-| `lifting_line` | `[CL, CDi, e]` (1) | Aspect ratio, taper (1), `alpha_root`, washout (rad), section slope `a0` (rad⁻¹), `n`, `work` | Prandtl theory for an unswept symmetric trapezoidal wing; `e` is span efficiency. | taper in [0, 10], `n` in 1..=500 | 2.054e0 / 1.505e0 |
-| `elliptic_wing` | `[CL, CDi]` (1) | Aspect ratio (1), `a0` (rad⁻¹), `alpha` (rad) | Closed form for an elliptic wing. | aspect ratio > 0 | 1.194e0 / 7.998e-1 |
-| `vlm` | `[CL, CDi]` (1) | Aspect ratio, taper (1), leading-edge sweep, `alpha` (rad), `n`, `work` | Falkner vortex-lattice method: flat wing, one chordwise row, equal-width strips and planar wake. | `\|sweep\| <= 1.4`, `n` even in 2..=500 | 3.327e0 / 6.323e0 |
+- **Airfoil:** the shape of a wing, cut across and seen from the side.
+- **Chord:** the straight line from the front edge of an airfoil to the back edge. All lengths in the airfoil functions are fractions of the chord, so the chord is 1.
+- **Leading edge and trailing edge:** the front edge and the back edge of an airfoil.
+- **Camber:** how much the airfoil curves. A flat plate has no camber.
+- **Mean line:** the curved line half way between the top surface and the bottom surface.
+- **Half thickness:** the distance from the mean line to the top surface at one point.
+- **NACA airfoil:** a standard airfoil family from the old US research group NACA. The 4-digit and 5-digit families have simple rules for their shape.
+- **Angle of attack:** the angle between the chord and the direction of the air. This library takes it in radians.
+- **Radian:** a unit of angle. A half turn is about 3.14159 radians. To change degrees to radians, multiply by 0.0174533.
+- **Lift coefficient (CL):** lift as a number with no unit. It does not depend on the size of the wing or the speed of the air.
+- **Induced drag (CDi):** the drag that comes from making lift on a wing of finite span. It is also given as a number with no unit.
+- **Moment coefficient:** a number with no unit that tells how much the lift tries to turn the airfoil.
+- **Pressure coefficient (cp):** a number with no unit that tells how much the air pressure on the surface is above or below the pressure of the free air.
+- **Aspect ratio:** the span of a wing squared, divided by its area. A long thin wing has a high aspect ratio.
+- **Taper:** the tip chord divided by the root chord of a wing.
+- **Sweep:** the angle at which the wing leans back, in radians.
+- **Washout:** a twist that gives the wing tip a lower angle than the wing root.
+- **Span efficiency:** a number up to 1 that tells how close a wing is to the best possible induced drag. A value of 1 is the best.
+- **Panel method:** a way to find the flow around an airfoil. It cuts the outline into short straight panels.
+- **Work buffer:** a block of numbers that you give to a function so that it has room to do its work. The library never asks the system for memory.
+
+### What you can calculate
+
+The [guide index](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/guide/index.md) maps common questions to functions and task pages.
+
+- [Compute NACA 4-digit and 5-digit airfoil coordinates](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/guide/naca-airfoil-coordinates.md): thickness, camber, surface points and cosine-spaced nodes.
+- [Compute lift and moment with thin-airfoil theory](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/guide/thin-airfoil-lift-and-moment.md): zero-lift angle, lift, pitching moment and Fourier coefficients.
+- [Compute Joukowski airfoil lift and pressure](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/guide/joukowski-airfoil-lift-and-pressure.md): mapped surface points and exact potential flow.
+- [Compute airfoil pressure with Hess-Smith panels](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/guide/hess-smith-airfoil-pressure.md): circulation lift, pressure lift and moment from caller-supplied nodes.
+- [Compute wing lift and induced drag](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/guide/wing-lift-and-induced-drag.md): Prandtl lifting-line theory, elliptic wings and swept-wing vortex lattices.
+- [Solve a dense linear system](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/guide/solve-dense-linear-system.md): Gaussian elimination with partial pivoting in a caller buffer.
+
+### naca4_thickness
+
+**In plain words:** Tells you how thick a NACA 4-digit airfoil is at one place along the chord. You need it when you draw only the thickness of a wing section. The answer is half of the full thickness at that place.
+
+**Call:**
+
+```text
+pub fn naca4_thickness<T: Float>(t: T, x: T, te: TrailingEdge) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `t` | `T` | 1 | full thickness as a fraction of the chord, no unit. Use 0.12 for a NACA 0012. It must be above 0 and at most 1. | (0, 1] |
+| `x` | `T` | chord | place along the chord, no unit. It runs from 0 at the front to 1 at the back. It must be from 0 to 1. | [0, 1] |
+| `te` | `TrailingEdge` | — | `TrailingEdge::Open` keeps a small thickness at the back edge. `TrailingEdge::Closed` makes the back edge sharp. | Open or Closed |
+
+`TrailingEdge` is an enum with two choices. `Open` keeps the original back-edge thickness.
+`Closed` uses the closed-edge polynomial. It has no fields.
+
+All numeric inputs must be finite: no NaN or infinity.
+
+**Result:** `T` on success. the half thickness, as a fraction of the chord.
+
+**Errors:**
+
+- `InvalidInput { name, reason }`: an input breaks a limit in the table. Correct the named input or buffer size.
+
+**Example:**
+
+```rust
+use ricemath_aero_basic::{Error, naca4_thickness, TrailingEdge};
+
+fn main() -> Result<(), Error> {
+    let result = naca4_thickness(0.12_f64, 0.3, TrailingEdge::Open)?;
+    println!("{result:.6?}");
+    Ok(())
+}
+```
+
+```text
+OUTPUT
+```
+
+**Method:** It uses the polynomial that defines the NACA thickness.
+
+### naca4_camber
+
+**In plain words:** Tells you the height and the slope of the curved centre line of a NACA 4-digit airfoil at one place along the chord. You need it when you want the curve without the thickness.
+
+**Call:**
+
+```text
+pub fn naca4_camber<T: Float>(m: T, p: T, x: T) -> Result<[T; 2], Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `T` | 1 | largest camber as a fraction of the chord, no unit. It must be from 0 to 0.5. Use 0.02 for a NACA 2412. | [0, 0.5] |
+| `p` | `T` | chord | place of the largest camber as a fraction of the chord. It must be from 0 up to but not including 1. It must be above 0 when `m` is above 0. | [0, 1); positive if m > 0 |
+| `x` | `T` | chord | place along the chord, from 0 to 1. | [0, 1] |
+
+All numeric inputs must be finite: no NaN or infinity.
+
+**Result:** `[T; 2]` on success. two numbers: the height of the mean line and its slope. The slope has no unit and is not an angle.
+
+**Errors:**
+
+- `InvalidInput { name, reason }`: an input breaks a limit in the table. Correct the named input or buffer size.
+- `NotFinite`: a calculated value is NaN or infinity. Use less extreme inputs or a better-conditioned geometry or system.
+
+**Example:**
+
+```rust
+use ricemath_aero_basic::{Error, naca4_camber};
+
+fn main() -> Result<(), Error> {
+    let result = naca4_camber(0.02_f64, 0.4, 0.3)?;
+    println!("{result:.6?}");
+    Ok(())
+}
+```
+
+```text
+OUTPUT
+```
+
+**Method:** It uses two parabolas that join at the place of the largest camber.
+
+### naca4_surface
+
+**In plain words:** Gives you one point on the top surface and one point on the bottom surface of a NACA 4-digit airfoil. You need it when you draw the outline of a wing section. The thickness is set at a right angle to the curved centre line.
+
+**Call:**
+
+```text
+pub fn naca4_surface<T: Float>(m: T, p: T, t: T, x: T, te: TrailingEdge) -> Result<[T; 4], Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `T` | 1 | largest camber, fraction of the chord, from 0 to 0.5. | [0, 0.5] |
+| `p` | `T` | chord | place of the largest camber, fraction of the chord, from 0 up to but not including 1. It must be above 0 when `m` is above 0. | [0, 1); positive if m > 0 |
+| `t` | `T` | 1 | full thickness, fraction of the chord, above 0 and at most 1. | (0, 1] |
+| `x` | `T` | chord | place on the mean line, from 0 to 1. | [0, 1] |
+| `te` | `TrailingEdge` | — | open or closed back edge. | Open or Closed |
+
+All numeric inputs must be finite: no NaN or infinity.
+
+**Result:** `[T; 4]` on success. four numbers in chord units: top x, top y, bottom x and bottom y.
+
+**Errors:**
+
+- `InvalidInput { name, reason }`: an input breaks a limit in the table. Correct the named input or buffer size.
+- `NotFinite`: a calculated value is NaN or infinity. Use less extreme inputs or a better-conditioned geometry or system.
+
+**Example:**
+
+```rust
+use ricemath_aero_basic::{Error, naca4_surface, TrailingEdge};
+
+fn main() -> Result<(), Error> {
+    let result = naca4_surface(0.02_f64, 0.4, 0.12, 0.3, TrailingEdge::Open)?;
+    println!("{result:.6?}");
+    Ok(())
+}
+```
+
+```text
+OUTPUT
+```
+
+**Method:** It adds the half thickness to the mean line along the normal of the mean line.
+
+### naca4_thickness_max
+
+**In plain words:** Tells you where a NACA 4-digit airfoil is thickest and how thick it is there. You need it to check or to label a section.
+
+**Call:**
+
+```text
+pub fn naca4_thickness_max<T: Float>(t: T, te: TrailingEdge) -> Result<[T; 2], Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `t` | `T` | 1 | full thickness, fraction of the chord, above 0 and at most 1. | (0, 1] |
+| `te` | `TrailingEdge` | — | open or closed back edge. | Open or Closed |
+
+All numeric inputs must be finite: no NaN or infinity.
+
+**Result:** `[T; 2]` on success. two numbers: the place of the largest thickness (about 0.3 of the chord) and the half thickness at that place.
+
+**Errors:**
+
+- `InvalidInput { name, reason }`: an input breaks a limit in the table. Correct the named input or buffer size.
+- `NotConverged { steps }`: a root search did not finish. Recheck the input geometry. The fixed bracket guarantees convergence for valid inputs.
+
+**Example:**
+
+```rust
+use ricemath_aero_basic::{Error, naca4_thickness_max, TrailingEdge};
+
+fn main() -> Result<(), Error> {
+    let result = naca4_thickness_max(0.12_f64, TrailingEdge::Open)?;
+    println!("{result:.6?}");
+    Ok(())
+}
+```
+
+```text
+OUTPUT
+```
+
+**Method:** It finds the place where the slope of the thickness is zero, with a bisection search.
+
+### solve_dense
+
+**In plain words:** Solves a set of linear equations. You need it when you have your own equations with `n` unknowns and you want the unknowns.
+
+**Call:**
+
+```text
+pub fn solve_dense<T: Float>(a: &mut [T], n: usize) -> Result<(), Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `&mut [T]` | caller units | the equations as one list of numbers. Each of the `n` rows holds the `n` coefficients and then the right-hand side, so the list has `n * (n + 1)` finite numbers. | exactly n * (n + 1) finite entries |
+| `n` | `usize` | count | the number of unknowns, 1 or more. | >= 1 |
+
+All numeric inputs must be finite: no NaN or infinity.
+
+**Result:** `()` on success. nothing. On success, the last number of each row holds the answer for that row. The function overwrites the other numbers, so keep a copy if you need them. Matrix entries and solutions use caller-defined units.
+
+**Errors:**
+
+- `InvalidInput { name, reason }`: an input breaks a limit in the table. Correct the named input or buffer size.
+- `NotFinite`: a calculated value is NaN or infinity. Use less extreme inputs or a better-conditioned geometry or system.
+- `Singular`: the equations have a zero pivot and no unique computed solution. Change the equations or geometry.
+
+**Example:**
+
+```rust
+use ricemath_aero_basic::{Error, solve_dense};
+
+fn main() -> Result<(), Error> {
+    let mut a = [2.0_f64, 1.0, 3.0, 1.0, 3.0, 5.0];
+    solve_dense(&mut a, 2)?;
+    let result = [a[2], a[5]];
+    println!("{result:.6?}");
+    Ok(())
+}
+```
+
+```text
+OUTPUT
+```
+
+**Method:** It uses Gaussian elimination with row swaps.
+
+### thin_naca4
+
+**In plain words:** Gives you a fast estimate of the lift and the moment of a thin NACA 4-digit airfoil. You need it for a first design check, before you use a slower method.
+
+**Call:**
+
+```text
+pub fn thin_naca4<T: Float>(m: T, p: T, alpha: T) -> Result<[T; 4], Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `T` | 1 | largest camber, fraction of the chord, from 0 to 0.5. | [0, 0.5] |
+| `p` | `T` | chord | place of the largest camber, fraction of the chord, from 0 up to but not including 1. It must be above 0 when `m` is above 0. | [0, 1); positive if m > 0 |
+| `alpha` | `T` | rad | angle of attack in radians. It must be a finite number. | finite |
+
+All numeric inputs must be finite: no NaN or infinity.
+
+**Result:** `[T; 4]` on success. `[alpha_l0, cl, cm_le, cm_c4]`: zero-lift angle in rad, lift coefficient, moment about the leading edge and moment about quarter chord. All coefficients have unit 1.
+
+**Errors:**
+
+- `InvalidInput { name, reason }`: an input breaks a limit in the table. Correct the named input or buffer size.
+- `NotFinite`: a calculated value is NaN or infinity. Use less extreme inputs or a better-conditioned geometry or system.
+
+**Example:**
+
+```rust
+use ricemath_aero_basic::{Error, thin_naca4};
+
+fn main() -> Result<(), Error> {
+    let result = thin_naca4(0.02_f64, 0.4, 0.0698)?;
+    println!("{result:.6?}");
+    Ok(())
+}
+```
+
+```text
+OUTPUT
+```
+
+**Method:** It uses closed-form integrals of the slope of the mean line from thin airfoil theory.
+
+### thin_naca4_fourier
+
+**In plain words:** Gives you one Fourier coefficient of the slope of the centre line of a NACA 4-digit airfoil. A Fourier coefficient is one term in a sum of cosine waves that describes the curve. You need it when you study the curve term by term.
+
+**Call:**
+
+```text
+pub fn thin_naca4_fourier<T: Float>(m: T, p: T, n: u32) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `T` | 1 | largest camber, fraction of the chord, from 0 to 0.5. | [0, 0.5] |
+| `p` | `T` | chord | place of the largest camber, fraction of the chord, from 0 up to but not including 1. It must be above 0 when `m` is above 0. | [0, 1); positive if m > 0 |
+| `n` | `u32` | count | the number of the term, a whole number from 1 to 100000. | 1..=100000 |
+
+All numeric inputs must be finite: no NaN or infinity.
+
+**Result:** `T` on success. the coefficient, with no unit. It is 0 for a flat plate.
+
+**Errors:**
+
+- `InvalidInput { name, reason }`: an input breaks a limit in the table. Correct the named input or buffer size.
+- `NotFinite`: a calculated value is NaN or infinity. Use less extreme inputs or a better-conditioned geometry or system.
+
+**Example:**
+
+```rust
+use ricemath_aero_basic::{Error, thin_naca4_fourier};
+
+fn main() -> Result<(), Error> {
+    let result = thin_naca4_fourier(0.02_f64, 0.4, 2)?;
+    println!("{result:.6?}");
+    Ok(())
+}
+```
+
+```text
+OUTPUT
+```
+
+**Method:** It uses the closed form of the integral of the slope times the cosine of `n` times the angle.
+
+### naca5_constants
+
+**In plain words:** Gives you the two numbers that set the curve of a standard NACA 5-digit airfoil. You need them when you want to build the curve yourself.
+
+**Call:**
+
+```text
+pub fn naca5_constants<T: Float>(design_cl: T, p: T) -> Result<[T; 2], Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `design_cl` | `T` | 1 | the lift coefficient that the curve is made for, no unit, above 0 and at most 2. | (0, 2] |
+| `p` | `T` | chord | place of the largest camber, fraction of the chord, from 0.05 to 0.4. | [0.05, 0.4] |
+
+All numeric inputs must be finite: no NaN or infinity.
+
+**Result:** `[T; 2]` on success. two numbers, `m` and `k1`. The number `m` is the place where the two parts of the curve join. It is not the camber height. `k1` sets the mean-line scale. Both values have unit 1.
+
+**Errors:**
+
+- `InvalidInput { name, reason }`: an input breaks a limit in the table. Correct the named input or buffer size.
+- `NotFinite`: a calculated value is NaN or infinity. Use less extreme inputs or a better-conditioned geometry or system.
+- `NotConverged { steps }`: a root search did not finish. Recheck the input geometry. The fixed bracket guarantees convergence for valid inputs.
+
+**Example:**
+
+```rust
+use ricemath_aero_basic::{Error, naca5_constants};
+
+fn main() -> Result<(), Error> {
+    let result = naca5_constants(0.3_f64, 0.15)?;
+    println!("{result:.6?}");
+    Ok(())
+}
+```
+
+```text
+OUTPUT
+```
+
+**Method:** It solves the join condition with a bisection search and finds the scale from an integral in closed form.
+
+### naca5_camber
+
+**In plain words:** Tells you the height and the slope of the centre line of a standard NACA 5-digit airfoil at one place along the chord. You need it when you want the curve without the thickness.
+
+**Call:**
+
+```text
+pub fn naca5_camber<T: Float>(design_cl: T, p: T, x: T) -> Result<[T; 2], Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `design_cl` | `T` | 1 | design lift coefficient, above 0 and at most 2. | (0, 2] |
+| `p` | `T` | chord | place of the largest camber, fraction of the chord, from 0.05 to 0.4. | [0.05, 0.4] |
+| `x` | `T` | chord | place along the chord, from 0 to 1. | [0, 1] |
+
+All numeric inputs must be finite: no NaN or infinity.
+
+**Result:** `[T; 2]` on success. two numbers: the height of the mean line and its slope. The slope has no unit.
+
+**Errors:**
+
+- `InvalidInput { name, reason }`: an input breaks a limit in the table. Correct the named input or buffer size.
+- `NotFinite`: a calculated value is NaN or infinity. Use less extreme inputs or a better-conditioned geometry or system.
+- `NotConverged { steps }`: a root search did not finish. Recheck the input geometry. The fixed bracket guarantees convergence for valid inputs.
+
+**Example:**
+
+```rust
+use ricemath_aero_basic::{Error, naca5_camber};
+
+fn main() -> Result<(), Error> {
+    let result = naca5_camber(0.3_f64, 0.15, 0.3)?;
+    println!("{result:.6?}");
+    Ok(())
+}
+```
+
+```text
+OUTPUT
+```
+
+**Method:** It uses the two cubic parts of the standard mean line.
+
+### naca5_surface
+
+**In plain words:** Gives you one point on the top surface and one point on the bottom surface of a standard NACA 5-digit airfoil. You need it when you draw the outline of such a wing section.
+
+**Call:**
+
+```text
+pub fn naca5_surface<T: Float>(
+    design_cl: T,
+    p: T,
+    t: T,
+    x: T,
+    te: TrailingEdge,
+) -> Result<[T; 4], Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `design_cl` | `T` | 1 | design lift coefficient, above 0 and at most 2. | (0, 2] |
+| `p` | `T` | chord | place of the largest camber, fraction of the chord, from 0.05 to 0.4. | [0.05, 0.4] |
+| `t` | `T` | 1 | full thickness, fraction of the chord, above 0 and at most 1. | (0, 1] |
+| `x` | `T` | chord | place on the mean line, from 0 to 1. | [0, 1] |
+| `te` | `TrailingEdge` | — | open or closed back edge. | Open or Closed |
+
+All numeric inputs must be finite: no NaN or infinity.
+
+**Result:** `[T; 4]` on success. four numbers in chord units: top x, top y, bottom x and bottom y.
+
+**Errors:**
+
+- `InvalidInput { name, reason }`: an input breaks a limit in the table. Correct the named input or buffer size.
+- `NotFinite`: a calculated value is NaN or infinity. Use less extreme inputs or a better-conditioned geometry or system.
+- `NotConverged { steps }`: a root search did not finish. Recheck the input geometry. The fixed bracket guarantees convergence for valid inputs.
+
+**Example:**
+
+```rust
+use ricemath_aero_basic::{Error, naca5_surface, TrailingEdge};
+
+fn main() -> Result<(), Error> {
+    let result = naca5_surface(0.3_f64, 0.15, 0.12, 0.3, TrailingEdge::Open)?;
+    println!("{result:.6?}");
+    Ok(())
+}
+```
+
+```text
+OUTPUT
+```
+
+**Method:** It adds the NACA 4-digit half thickness to the 5-digit mean line along the normal of the mean line.
+
+### joukowski_point
+
+**In plain words:** Gives you one point on the outline of a Joukowski airfoil. This is an airfoil shape from a simple map, and the flow around it is known exactly. You need it to draw the outline.
+
+**Call:**
+
+```text
+pub fn joukowski_point<T: Float>(mux: T, muy: T, theta: T) -> Result<[T; 2], Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mux` | `T` | map length | the sideways offset of the circle, from 0 to 0.5. It sets the thickness. | [0, 0.5] |
+| `muy` | `T` | map length | the up offset of the circle, from 0 to 0.5. It sets the camber. | [0, 0.5] |
+| `theta` | `T` | rad | the angle round the circle, in radians. It must be a finite number. | finite |
+
+All numeric inputs must be finite: no NaN or infinity.
+
+**Result:** `[T; 2]` on success. two numbers, x and y. The back edge is at x = 2, so the chord is not 1.
+
+**Errors:**
+
+- `InvalidInput { name, reason }`: an input breaks a limit in the table. Correct the named input or buffer size.
+- `NotFinite`: a calculated value is NaN or infinity. Use less extreme inputs or a better-conditioned geometry or system.
+
+**Example:**
+
+```rust
+use ricemath_aero_basic::{Error, joukowski_point};
+
+fn main() -> Result<(), Error> {
+    let result = joukowski_point(0.1_f64, 0.05, 1.0)?;
+    println!("{result:.6?}");
+    Ok(())
+}
+```
+
+```text
+OUTPUT
+```
+
+**Method:** It maps a point of a circle with the Joukowski map `z = zeta + 1/zeta`.
+
+### joukowski_lift
+
+**In plain words:** Tells you the exact lift of a Joukowski airfoil at one angle of attack. You need it as a known true answer, for example to test a panel method.
+
+**Call:**
+
+```text
+pub fn joukowski_lift<T: Float>(mux: T, muy: T, alpha: T) -> Result<[T; 3], Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mux` | `T` | map length | sideways offset of the circle, from 0 to 0.5. | [0, 0.5] |
+| `muy` | `T` | map length | up offset of the circle, from 0 to 0.5. | [0, 0.5] |
+| `alpha` | `T` | rad | angle of attack in radians. It must be a finite number. | finite |
+
+All numeric inputs must be finite: no NaN or infinity.
+
+**Result:** `[T; 3]` on success. three numbers: the lift coefficient (no unit), the chord and the circulation. The circulation is the strength of the flow loop that makes the lift. The air speed is 1. The order is `[cl, chord, gamma]`. Circulation is positive clockwise. Its unit is map length times unit speed.
+
+**Errors:**
+
+- `InvalidInput { name, reason }`: an input breaks a limit in the table. Correct the named input or buffer size.
+- `NotFinite`: a calculated value is NaN or infinity. Use less extreme inputs or a better-conditioned geometry or system.
+- `NotConverged { steps }`: a root search did not finish. Recheck the input geometry. Try less extreme offsets.
+
+**Example:**
+
+```rust
+use ricemath_aero_basic::{Error, joukowski_lift};
+
+fn main() -> Result<(), Error> {
+    let result = joukowski_lift(0.1_f64, 0.05, 0.0698)?;
+    println!("{result:.6?}");
+    Ok(())
+}
+```
+
+```text
+OUTPUT
+```
+
+**Method:** It uses the Kutta-Joukowski law with the circulation of the circle flow.
+
+### joukowski_cp
+
+**In plain words:** Tells you the exact pressure on the surface of a Joukowski airfoil at one point. You need it to compare with a panel method or to plot the pressure.
+
+**Call:**
+
+```text
+pub fn joukowski_cp<T: Float>(mux: T, muy: T, alpha: T, theta: T) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mux` | `T` | map length | sideways offset of the circle, from 0 to 0.5. | [0, 0.5] |
+| `muy` | `T` | map length | up offset of the circle, from 0 to 0.5. | [0, 0.5] |
+| `alpha` | `T` | rad | angle of attack in radians. It must be a finite number. | finite |
+| `theta` | `T` | rad | the angle round the circle, in radians. Do not use the back edge angle, where the formula has no value. | finite |
+
+All numeric inputs must be finite: no NaN or infinity.
+
+**Result:** `T` on success. the pressure coefficient, with no unit. The air speed is 1.
+
+**Errors:**
+
+- `InvalidInput { name, reason }`: an input breaks a limit in the table. Correct the named input or buffer size.
+- `NotFinite`: a calculated value is NaN or infinity. Use less extreme inputs or a better-conditioned geometry or system.
+
+Do not use the trailing-edge angle `theta = -atan2(muy, 1 + mux)`.
+The formula has no limiting value there. A nonfinite evaluation returns `NotFinite`.
+
+**Example:**
+
+```rust
+use ricemath_aero_basic::{Error, joukowski_cp};
+
+fn main() -> Result<(), Error> {
+    let result = joukowski_cp(0.1_f64, 0.05, 0.0698, 1.0)?;
+    println!("{result:.6?}");
+    Ok(())
+}
+```
+
+```text
+OUTPUT
+```
+
+**Method:** It computes `1 - (q / d)^2` from the speed `q` on the circle and the stretch `d` of the map.
+
+### hess_smith
+
+**In plain words:** Finds the lift, the moment and the surface pressure of any airfoil that you describe with corner points. You need it when the airfoil is not a simple standard shape.
+
+**Call:**
+
+```text
+pub fn hess_smith<T: Float>(
+    nodes: &[[T; 2]],
+    alpha: T,
+    work: &mut [T],
+    cp: &mut [T],
+) -> Result<[T; 3], Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nodes` | `&[[T; 2]]` | chord | the corner points as x and y pairs, in one length unit. You need at least 4 points. They run from the back edge along the bottom to the front edge and back along the top. No two next points may be the same. | n + 1 clockwise points; n >= 3; nonzero panel lengths |
+| `alpha` | `T` | rad | angle of attack in radians. It must be a finite number. | finite |
+| `work` | `&mut [T]` | internal | a work buffer. With `n` panels (the number of points minus 1), it needs at least `(n + 1) * (n + 2)` numbers. | at least (n + 1) * (n + 2) entries |
+| `cp` | `&mut [T]` | 1 | your list for the pressure coefficients. It must have exactly `n` entries. | exactly n entries |
+
+All numeric inputs must be finite: no NaN or infinity.
+
+**Result:** `[T; 3]` on success. three numbers with no unit: the lift coefficient from the circulation, the lift coefficient from the pressure and the moment coefficient about the origin. The function also fills `cp` with the pressure on each panel. The air speed is 1. The moment is positive nose-up. The chord is the x extent of the nodes.
+
+**Errors:**
+
+- `InvalidInput { name, reason }`: an input breaks a limit in the table. Correct the named input or buffer size.
+- `NotFinite`: a calculated value is NaN or infinity. Use less extreme inputs or a better-conditioned geometry or system.
+- `Singular`: the equations have a zero pivot and no unique computed solution. Change the equations or geometry.
+
+**Example:**
+
+```rust
+use ricemath_aero_basic::{Error, hess_smith, TrailingEdge, naca4_nodes};
+
+fn main() -> Result<(), Error> {
+    let mut nodes = [[0.0_f64; 2]; 25];
+    naca4_nodes(0.02, 0.4, 0.12, TrailingEdge::Closed, &mut nodes)?;
+    let mut work = [0.0; 25 * 26];
+    let mut cp = [0.0; 24];
+    let result = hess_smith(&nodes, 0.0698, &mut work, &mut cp)?;
+    println!("{result:.6?}");
+    Ok(())
+}
+```
+
+```text
+OUTPUT
+```
+
+**Method:** It puts a source and a vortex on each panel and solves the linear equations for the flow, with the Hess-Smith method.
+
+### naca4_nodes
+
+**In plain words:** Makes the list of corner points of a NACA 4-digit airfoil for a panel method. You need it before you call `hess_smith`. The points are close together near the front and the back edge, where the shape changes fast.
+
+**Call:**
+
+```text
+pub fn naca4_nodes<T: Float>(
+    m: T,
+    p: T,
+    t: T,
+    te: TrailingEdge,
+    out: &mut [[T; 2]],
+) -> Result<(), Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `T` | 1 | largest camber, fraction of the chord, from 0 to 0.5. | [0, 0.5] |
+| `p` | `T` | chord | place of the largest camber, fraction of the chord, from 0 up to but not including 1. It must be above 0 when `m` is above 0. | [0, 1); positive if m > 0 |
+| `t` | `T` | 1 | full thickness, fraction of the chord, above 0 and at most 1. | (0, 1] |
+| `te` | `TrailingEdge` | — | open or closed back edge. | Open or Closed |
+| `out` | `&mut [[T; 2]]` | chord | your list of points to fill. It needs one more point than the number of panels. The number of panels is the length of `out` minus 1. It must be even and from 4 to 100000. | n + 1 points; n even in 4..=100000 |
+
+All numeric inputs must be finite: no NaN or infinity.
+
+**Result:** `()` on success. nothing. The function fills `out` with x and y pairs. They run from the back edge along the bottom to the front edge and back along the top.
+
+**Errors:**
+
+- `InvalidInput { name, reason }`: an input breaks a limit in the table. Correct the named input or buffer size.
+- `NotFinite`: a calculated value is NaN or infinity. Use less extreme inputs or a better-conditioned geometry or system.
+
+**Example:**
+
+```rust
+use ricemath_aero_basic::{Error, naca4_nodes, TrailingEdge};
+
+fn main() -> Result<(), Error> {
+    let mut out = [[0.0_f64; 2]; 25];
+    naca4_nodes(0.02, 0.4, 0.12, TrailingEdge::Closed, &mut out)?;
+    let result = out[6];
+    println!("{result:.6?}");
+    Ok(())
+}
+```
+
+```text
+OUTPUT
+```
+
+**Method:** It puts the points at cosine spacing and finds each point with the same rule as `naca4_surface`.
+
+### lifting_line
+
+**In plain words:** Tells you the lift and the induced drag of a straight wing with a taper and a twist. You need it to size a wing for a given lift.
+
+**Call:**
+
+```text
+pub fn lifting_line<T: Float>(
+    aspect_ratio: T,
+    taper: T,
+    alpha_root: T,
+    washout: T,
+    a0: T,
+    n: usize,
+    work: &mut [T],
+) -> Result<[T; 3], Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `aspect_ratio` | `T` | 1 | span squared divided by area, no unit, above 0. | > 0 |
+| `taper` | `T` | 1 | tip chord divided by root chord, from 0 to 10. | [0, 10] |
+| `alpha_root` | `T` | rad | angle of attack at the wing root, in radians. | finite |
+| `washout` | `T` | rad | twist that lowers the tip angle, in radians. A positive value lowers the tip. | finite |
+| `a0` | `T` | rad⁻¹ | lift slope of the wing section, per radian, above 0. A thin airfoil has about 6.28. | > 0 |
+| `n` | `usize` | count | the number of points along the half span, from 1 to 500. | 1..=500 |
+| `work` | `&mut [T]` | internal | a work buffer of at least `n * (n + 1)` numbers. | at least n * (n + 1) entries |
+
+All numeric inputs must be finite: no NaN or infinity.
+
+**Result:** `[T; 3]` on success. three numbers with no unit: the lift coefficient, the induced drag coefficient and the span efficiency.
+
+**Errors:**
+
+- `InvalidInput { name, reason }`: an input breaks a limit in the table. Correct the named input or buffer size.
+- `NotFinite`: a calculated value is NaN or infinity. Use less extreme inputs or a better-conditioned geometry or system.
+- `Singular`: the equations have a zero pivot and no unique computed solution. Change the equations or geometry.
+
+At zero loading, span efficiency has no value. The function returns `NotFinite`.
+
+**Example:**
+
+```rust
+use ricemath_aero_basic::{Error, lifting_line};
+
+fn main() -> Result<(), Error> {
+    let mut work = [0.0_f64; 12 * 13];
+    let result = lifting_line(8.0, 0.5, 0.0698, 0.01, core::f64::consts::TAU, 12, &mut work)?;
+    println!("{result:.6?}");
+    Ok(())
+}
+```
+
+```text
+OUTPUT
+```
+
+**Method:** It solves the linear equations of Prandtl lifting-line theory with a Fourier series.
+
+### elliptic_wing
+
+**In plain words:** Tells you the lift and the induced drag of a wing that has an elliptic lift spread. This is the best case. You need it as a quick estimate or as a check of `lifting_line`.
+
+**Call:**
+
+```text
+pub fn elliptic_wing<T: Float>(aspect_ratio: T, a0: T, alpha: T) -> Result<[T; 2], Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `aspect_ratio` | `T` | 1 | span squared divided by area, no unit, above 0. | > 0 |
+| `a0` | `T` | rad⁻¹ | lift slope of the wing section, per radian, above 0. | > 0 |
+| `alpha` | `T` | rad | angle of attack in radians. It must be a finite number. | finite |
+
+All numeric inputs must be finite: no NaN or infinity.
+
+**Result:** `[T; 2]` on success. two numbers with no unit: the lift coefficient and the induced drag coefficient. The span efficiency is exactly 1.
+
+**Errors:**
+
+- `InvalidInput { name, reason }`: an input breaks a limit in the table. Correct the named input or buffer size.
+- `NotFinite`: a calculated value is NaN or infinity. Use less extreme inputs or a better-conditioned geometry or system.
+
+**Example:**
+
+```rust
+use ricemath_aero_basic::{Error, elliptic_wing};
+
+fn main() -> Result<(), Error> {
+    let result = elliptic_wing(8.0_f64, core::f64::consts::TAU, 0.0698)?;
+    println!("{result:.6?}");
+    Ok(())
+}
+```
+
+```text
+OUTPUT
+```
+
+**Method:** It uses the closed form `CL = a0 alpha / (1 + a0 / (pi AR))` and `CDi = CL^2 / (pi AR)`.
+
+### vlm
+
+**In plain words:** Tells you the lift and the induced drag of a flat wing that can taper and sweep back. You need it when the wing leans back, so `lifting_line` does not fit.
+
+**Call:**
+
+```text
+pub fn vlm<T: Float>(
+    aspect_ratio: T,
+    taper: T,
+    sweep: T,
+    alpha: T,
+    n: usize,
+    work: &mut [T],
+) -> Result<[T; 2], Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `aspect_ratio` | `T` | 1 | span squared divided by area, no unit, above 0. The span is 2. | > 0 |
+| `taper` | `T` | 1 | tip chord divided by root chord, from 0 to 10. | [0, 10] |
+| `sweep` | `T` | rad | the angle of lean, in radians, from -1.4 to 1.4. | [-1.4, 1.4] rad |
+| `alpha` | `T` | rad | angle of attack in radians. It must be a finite number. | finite |
+| `n` | `usize` | count | the number of strips along the span, an even number from 2 to 500. | even; 2..=500 |
+| `work` | `&mut [T]` | internal | a work buffer of at least `n * (n + 1)` numbers. | at least n * (n + 1) entries |
+
+All numeric inputs must be finite: no NaN or infinity.
+
+**Result:** `[T; 2]` on success. two numbers with no unit: the lift coefficient and the induced drag coefficient.
+
+**Errors:**
+
+- `InvalidInput { name, reason }`: an input breaks a limit in the table. Correct the named input or buffer size.
+- `NotFinite`: a calculated value is NaN or infinity. Use less extreme inputs or a better-conditioned geometry or system.
+- `Singular`: the equations have a zero pivot and no unique computed solution. Change the equations or geometry.
+
+**Example:**
+
+```rust
+use ricemath_aero_basic::{Error, vlm};
+
+fn main() -> Result<(), Error> {
+    let mut work = [0.0_f64; 24 * 25];
+    let result = vlm(8.0, 0.5, 0.2, 0.0698, 24, &mut work)?;
+    println!("{result:.6?}");
+    Ok(())
+}
+```
+
+```text
+OUTPUT
+```
+
+**Method:** It puts one horseshoe vortex on each strip and solves the linear equations for the strength of each vortex.
 
 ## Errors
 
-[`Error`](src/error.rs) is non-exhaustive. A `match` on its variants must have a fallback arm.
+[`Error`](https://github.com/ricemath/ricemath-aero-basic/blob/main/src/error.rs) is non-exhaustive. A `match` on its variants must have a fallback arm.
 
 - `InvalidInput { name, reason }` identifies an invalid argument: NaN, infinity, an out-of-range value or a wrong buffer length.
 - `NotFinite`: a calculated result is not finite.
@@ -131,7 +1026,7 @@ The last column is the largest route O error in the fixture replay, f64 / f32
 - `NotConverged { steps }`: a root search did not finish. Root searches occur in thickness maxima, NACA 5-digit constants and Joukowski lift.
 
 The functions check inputs in argument order. `solve_dense` checks `n` before `a`.
-See the [contract of each module](src/lib.rs) for details.
+See the [contract of each module](https://github.com/ricemath/ricemath-aero-basic/blob/main/src/lib.rs) for details.
 
 - NACA 4-digit inputs: `t` in `(0, 1]`, `m` in `[0, 0.5]`, `p` in `[0, 1)`
   (positive when `m > 0`), and `x` in `[0, 1]`. `TrailingEdge::Open` uses the
@@ -153,7 +1048,7 @@ See the [contract of each module](src/lib.rs) for details.
 - Fourier order is in `1..=100_000`.
 - At zero loading, lifting-line efficiency is undefined and returns `NotFinite`.
 
-## Number types and buffers
+## Number types
 
 All functions accept `f32` or `f64` through the sealed `Float` trait.
 To use single precision, change `0.02_f64` in the example to `0.02_f32`.
@@ -161,71 +1056,69 @@ The crate allocates nothing. The caller supplies the output and work buffers.
 Solvers overwrite their working storage.
 All transcendental functions go through the sole dependency, `libm`.
 
-## Limits of the models
 
 The methods assume incompressible, inviscid flow.
 They do not model viscosity, boundary layers, stall or compressibility.
 Density, speed and measured section data are caller inputs. The crate has no standard-atmosphere table.
-[PLAN.md](PLAN.md) gives the scope and the model restrictions.
+Only standard, non-reflexed NACA 5-digit mean lines are supported.
+Lifting-line theory uses an unswept, symmetric trapezoidal wing with linear twist.
+The lattice uses a flat wing, one chordwise row, equal-width strips and a planar wake.
 
-## Accuracy and validation
+## Accuracy
 
-[The validation report](docs/validation-report.json) covers 18 functions for `f64` and `f32`.
-Each type has 1,448 fixture rows: 79 error rows and 1,109 rows with route X values.
+The tests compare all 18 functions with high-precision reference calculations.
+Each number type has 1,448 test cases, including 79 input-error cases.
+There are 1,109 comparisons per type with numpy and scipy calculations.
+The formulas and discrete equations were evaluated with mpmath at 60 decimal digits.
+A second independent mpmath calculation checked them before the Rust comparisons.
+Rust tests also check symmetry, linearity and limit cases.
 
-- Route O evaluates the stated formulas or discrete equations with mpmath at 60 digits.
-- Route S checks them independently with mpmath during fixture generation.
-- Route X uses numpy/scipy float64 as a coarse check.
-- Route P tests properties such as symmetry, linearity and limit cases in the Rust tests.
+The largest scaled error is 105.6 for `f64` and 170.0 for `f32`.
+It is the absolute error divided by the number type’s epsilon times the case scale.
+Epsilon is the gap from 1 to the next number that the type can store.
+The scale is the reference magnitude or a stated floor near zero.
+These numbers are not percentages. Each case has its own error bound.
+See the [validation report](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/validation-report.json) and [detailed comparisons](https://github.com/ricemath/ricemath-aero-basic/blob/main/PROVENANCE.md#detailed-rust-validation-results).
+The results measure agreement with the mathematical models.
+They do not measure agreement with measured airfoil data.
+They do not give one accuracy guarantee for all inputs.
 
-The `worst` value of the report is the largest absolute route O error divided by `eps * scale`.
-Each fixture row supplies its own bound `k * eps * scale`, as [the replay helper](tests/common/mod.rs) defines.
-These checks measure agreement with the mathematical models.
-They do not measure agreement with measured airfoil data, and they are not a uniform accuracy guarantee.
-[The specifications](spec/) give the routes of each method.
+## Sources
 
-## Other languages
+The methods use the defining NACA shape formulas, thin-airfoil integrals,
+the Joukowski map, Hess-Smith source panels, Prandtl lifting-line theory
+and the Biot-Savart law for the horseshoe vortex lattice.
+The dense solver uses Gaussian elimination with partial pivoting (row swaps).
+Recorded attributions include NACA reports, Abbott and von Doenhoff,
+Katz and Plotkin, Anderson, Joukowski, Hess and Smith, Prandtl and Falkner.
+No source text was read to write these methods. No upstream code was copied.
+mpmath, numpy and scipy supplied reference values only.
+They are not library dependencies.
+See [PROVENANCE.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/PROVENANCE.md) for sources, licences and read status.
+See [NOTICE](https://github.com/ricemath/ricemath-aero-basic/blob/main/NOTICE) for attribution notices.
 
-### Python
+## Release notes
 
-The repository of this crate also contains the Python package `pyrmathaerobasic` (`python/`) with the 18 functions for f64 and f32.
-Install it with `pip install pyrmathaerobasic`.
-Status: complete. See [docs/python.md](docs/python.md).
+### 0.1.1 (2026-12-08)
 
-### C
+- The Rust crate version is 0.1.1 on crates.io.
 
-The repository of this crate also contains a C library (`capi/`) over the Rust functions: 39 functions, 18 in a `double` and a `float` form, and three for error kinds and the version.
-Status: complete, not yet published.
-See [docs/c-api.md](docs/c-api.md).
+### 0.1.0 (2026-12-07)
 
-### WebAssembly and JavaScript
+- First Rust release on crates.io with all 18 functions listed above.
+- Both `f32` and `f64` are supported. `no_std` is supported.
+- Wrong inputs return an error. Functions do not panic.
+- The validation report gives the largest error of each function.
 
-The repository of this crate also contains a WebAssembly module (`wasm/`) of the 18 functions, with no import, and a JavaScript wrapper (`wasm/js/aero-basic.js`) for Node and browsers.
-The npm package `@ricemath/aero-basic` holds the module and the wrapper.
-The Rust crate in `wasm/` is not on crates.io. Status: complete, not yet published.
-See [docs/wasm.md](docs/wasm.md).
+See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/CHANGELOG.md).
 
-## Citations and licence
+## Help
 
-The [specifications](spec/) record these method citations with `read: none` and `locator: missing`.
-No source text was read. These are the recorded attributions.
+Report a problem on the [issues page](https://github.com/ricemath/ricemath-aero-basic/issues).
 
-| Source | Method or quantity |
-|---|---|
-| Jacobs, Ward and Pinkerton, NACA Report 460 (1933) | NACA 4-digit sections and panel nodes |
-| Jacobs and Pinkerton, NACA Report 537 (1935) | NACA 5-digit standard mean lines |
-| Abbott and von Doenhoff, *Theory of Wing Sections* | NACA geometry and thin-airfoil theory |
-| Katz and Plotkin, *Low-Speed Aerodynamics* | Joukowski flow, panels and vortex lattice |
-| Anderson, *Fundamentals of Aerodynamics* | Thin-airfoil and lifting-line theory |
-| Joukowski, conformal map of a circle to an airfoil | Joukowski airfoil |
-| Hess and Smith, source panel method | Hess-Smith panels |
-| Prandtl, lifting-line theory | Finite-wing lift and induced drag |
-| Falkner, vortex-lattice method | Horseshoe vortex lattice |
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-The specs also record mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause) with `read: none`.
-Their locators say "values only, called with source not read".
-They supply reference values. They are not library dependencies.
-See [PROVENANCE.md](PROVENANCE.md) and [NOTICE](NOTICE) for the source and licence records.
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-aero-basic/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-aero-basic/blob/main/LICENSE-APACHE), at your option.
 
-Licence: **MIT OR Apache-2.0**, as declared in [Cargo.toml](Cargo.toml).
-See [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
+<!-- user-page -->
