@@ -7,7 +7,7 @@ function varargout = ricemath_aerobasic_call(name, varargin)
     %   Copyright (c) 2026 Kevin J. Rice
     prefix = 'ricemath:aerobasic:';
     try
-        [first{1:max(nargout, 1)}] = ricemath_aerobasic_mex(name, varargin{:});
+        first = {ricemath_aerobasic_mex(name, varargin{:})};
     catch caught
         if ~strncmp(caught.identifier, prefix, numel(prefix))
             rethrow(caught);
