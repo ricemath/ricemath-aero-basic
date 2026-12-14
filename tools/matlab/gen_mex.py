@@ -74,7 +74,8 @@ def buffer_prelude(name: str) -> str:
     lines += [f"  const size_t n = {count};"]
     if name == "naca4_nodes":
         lines += ["  if (n > 100001) {",
-                  '    rm_fail("invalid_input", "naca4_nodes", "node count exceeds 100001");', "  }"]
+                  '    rm_fail("invalid_input", "naca4_nodes", "node count exceeds 100001");',
+                  "  }"]
     return "\n".join(lines)
 
 def buffer_calls(name: str, inputs: list[list[str]]) -> list[str]:

@@ -124,7 +124,10 @@ static int rm_buffer_call(const char *name, int nrhs, mxArray **result,
     const int32_t code = e->call(prhs, single, result, &d);
     if (code != 0) {
       mxDestroyArray(*result);
-      rm_fail(rm_aerobasic_error_kind_name(code), name, d.reason);
+      char text[RM_NAME_MAX + 200];
+      (void)snprintf(text, sizeof text, "argument %u (%s): %s",
+                     (unsigned)((uint32_t)code >> 8), d.field, d.reason);
+      rm_fail(rm_aerobasic_error_kind_name(code), name, text);
     }
     return 1;
   }
