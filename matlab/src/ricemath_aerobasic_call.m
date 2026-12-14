@@ -7,8 +7,5 @@ function varargout = ricemath_aerobasic_call(name, varargin)
     %   input shape and throws ricemath:aerobasic:<kind> for a C status.
     %
     %   Copyright (c) 2026 Kevin J. Rice
-    if ~ischar(name)
-        error('ricemath:aerobasic:usage', 'the function name must be char');
-    end
     [varargout{1:max(nargout, 1)}] = ricemath_aerobasic_mex(name, varargin{:});
 end

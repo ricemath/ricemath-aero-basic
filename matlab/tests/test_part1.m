@@ -6,6 +6,7 @@ function test_part1()
     %   Copyright (c) 2026 Kevin J. Rice
     error('test_part1 holds only %%! blocks; run it through test()');
 end
+
 %!function [args, expected] = fixture_row(type, number)
 %!  path = getenv('RICEMATH_AERO_BASIC_RESULTS');
 %!  assert(~isempty(path), 'RICEMATH_AERO_BASIC_RESULTS is not set');

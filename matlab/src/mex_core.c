@@ -1,7 +1,5 @@
 /* MEX gateway of ricemath.aerobasic: one entry point over the C library. */
 #include <math.h>
-#include <stddef.h>
-#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include "mex.h"
@@ -45,18 +43,6 @@ static const mxArray *rm_shape(const RmMexEntry *e, const mxArray *prhs[])
   }
   return (ref != NULL) ? ref : prhs[1];
 }
-static void rm_read_args(const RmMexEntry *e, const mxArray *prhs[], size_t k, double *a)
-{
-  for (int i = 0; i < e->nin; i++) {
-    const mxArray *x = prhs[i + 1];
-    a[i] = rm_element(x, (mxGetNumberOfElements(x) == 1) ? 0U : k);
-    const double lo = (e->kinds[i] == 'u') ? 0.0 : -2147483648.0;
-    const double hi = (e->kinds[i] == 'u') ? 4294967295.0 : 2147483647.0;
-    if (e->kinds[i] != 'd' && !(a[i] >= lo && a[i] <= hi && a[i] == floor(a[i]))) {
-      rm_fail("invalid_input", e->name, "an integer argument has no integer value in range");
-    }
-  }
-}
 static void rm_run(const RmMexEntry *e, const mxArray *prhs[], mxArray *outs[], int single,
                    size_t count)
 {
@@ -65,7 +51,15 @@ static void rm_run(const RmMexEntry *e, const mxArray *prhs[], mxArray *outs[], 
     double d64[RM_MEX_MAX_OUT];
     float d32[RM_MEX_MAX_OUT];
     RmAerobasicErrorDetail d;
-    rm_read_args(e, prhs, k, a);
+    for (int i = 0; i < e->nin; i++) {
+      const mxArray *x = prhs[i + 1];
+      a[i] = rm_element(x, (mxGetNumberOfElements(x) == 1) ? 0U : k);
+      const double lo = (e->kinds[i] == 'u') ? 0.0 : -2147483648.0;
+      const double hi = (e->kinds[i] == 'u') ? 4294967295.0 : 2147483647.0;
+      if (e->kinds[i] != 'd' && !(a[i] >= lo && a[i] <= hi && a[i] == floor(a[i]))) {
+        rm_fail("invalid_input", e->name, "an integer argument has no integer value in range");
+      }
+    }
     (void)memset(&d, 0, sizeof d);
     const int32_t code = single ? e->call32(a, d32, &d) : e->call64(a, d64, &d);
     if (code != 0) {
