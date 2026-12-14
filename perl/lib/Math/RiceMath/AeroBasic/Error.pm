@@ -1,7 +1,8 @@
 package Math::RiceMath::AeroBasic::Error;
 use strict;
 use warnings;
-use Carp qw(croak);
+use Carp   qw(croak);
+use Encode qw(decode);
 ## no critic (Modules::ProhibitMultiplePackages) -- ABI error subclasses share this implementation.
 use overload q{""} => sub { $_[0]->{message} }, fallback => 1;
 
@@ -19,6 +20,10 @@ sub throw {
         field     => $detail->field,
         reason    => $detail->reason
     );
+    for my $name (qw(field reason)) {
+        $error{$name} =~ s/\x00 .* \z//msx;
+        $error{$name} = decode( 'UTF-8', $error{$name} );
+    }
     my $bit = 1;
     for my $name (qw(expected found index expected_value found_value)) {
         $error{$name} = $detail->$name() if $detail->set & $bit;

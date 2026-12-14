@@ -16,6 +16,7 @@ my @fields = (
 );
 is( scalar @Math::RiceMath::AeroBasic::EXPORT_OK, 20, 'twenty public functions' );
 my %seen;
+my %inputs_seen;
 my $path = $ENV{RICEMATH_AERO_BASIC_RESULTS} // 'target/perl/fixture_results.tsv';
 open my $fh, '<', $path or croak "$path: $!";
 
@@ -27,6 +28,7 @@ while (my $line = shift @lines) {
     next if $tag ne 'R' || $number > 9 || $status;
     my $name = $names[$number] . ( $type eq 'f32' ? '_f32' : q{} );
     next if ( $seen{$name} // 0 ) >= 2;
+    next if $inputs_seen{"$name:$inputs"}++;
     $seen{$name}++;
     my @args = map { unpack 'd>', pack 'H*', $_ } split /,/msx, $inputs;
     if ( $number == 0 ) {
@@ -65,6 +67,23 @@ for my $case (
     is( $error->position, $position,     "$name position" );
     ok( length $error->reason, "$name reason" );
     ok( length "$error",       "$name stringifies" );
+}
+my $detail = Math::RiceMath::AeroBasic::FFI->new(code => 259, set => 31,
+    expected => 7, found => 6, index => 5, expected_value => 0.5, found_value => 0.25,
+    field => 'work', reason => 'test detail');
+my $typed = dies { Math::RiceMath::AeroBasic::Error->throw(259, $detail) };
+isa_ok($typed, ['Math::RiceMath::AeroBasic::Error::NotConverged']);
+is([$typed->expected, $typed->found, $typed->index, $typed->expected_value, $typed->found_value],
+    [7, 6, 5, 0.5, 0.25], 'all set-mask fields retained');
+{
+    local $ENV{RICEMATH_AERO_BASIC_LIB} = '/missing-aerobasic-library';
+    open my $child, '-|', $^X, '-Iperl/lib', '-e',
+        'use Math::RiceMath::AeroBasic; eval { Math::RiceMath::AeroBasic::naca4_thickness(0.12,0.3,0) }; print ref($@), qq(\n), $@'
+        or croak "child: $!";
+    my @message = <$child>;
+    close $child or croak "child close: $!";
+    like(join(q{}, @message), qr/LibraryNotFound.*RICEMATH_AERO_BASIC_LIB=.*missing-aerobasic-library.*repository=.*target/msx,
+        'missing library names both locations');
 }
 open my $pod, '<', 'perl/lib/Math/RiceMath/AeroBasic.pm' or croak "POD: $!";
 my $text = do { local $/ = undef; <$pod> };
