@@ -328,4 +328,40 @@ python3 -m venv --without-pip --system-site-packages "$wheel_dir/venv"
   venv/bin/python -m pytest -q -p no:cacheprovider --rootdir . \
   "$OLDPWD"/python/tests/test_wheel.py "$OLDPWD"/python/tests/test_replay.py "$OLDPWD"/python/tests/test_api.py)
 
+PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+
+need_tool() { command -v "$1" >/dev/null 2>&1 || { echo "FAILED: missing tool $1"; exit 1; }; }
+perl_files=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
+perl_pm=$(find perl -type f -name '*.pm' | sort)
+
+step "Perl: perl -c and podchecker (perl/)"
+need_tool perl; need_tool podchecker
+for f in $perl_files; do perl -Iperl/lib -c "$f"; done
+for f in $perl_pm; do
+  pod_out=$(podchecker -warnings -warnings "$f" 2>&1) || { echo "$pod_out"; exit 1; }
+  if printf '%s\n' "$pod_out" | grep -q '^\*\*\* \(ERROR\|WARNING\)'; then echo "$pod_out"; exit 1; fi
+done
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+need_tool perlcritic
+perlcritic --profile perl/.perlcriticrc $perl_files
+if grep -nE '##[[:space:]]*no[[:space:]]+critic' $perl_files \
+  | grep -vE '##[[:space:]]*no[[:space:]]+critic[[:space:]]*\([A-Za-z:]+\)[[:space:]]+--[[:space:]]+[^[:space:]]'; then
+  echo "FAILED: ## no critic needs a policy and a reason"; exit 1
+fi
+
+step "Perl: perltidy -st shows no change"
+need_tool perltidy
+for f in $perl_files; do perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -; done
+
+step "Perl: tests under prove"
+need_tool prove
+perl -MFFI::Platypus=2.00 -e1 || { echo "FAILED: missing module FFI::Platypus"; exit 1; }
+perl -MTest2::V0 -e1 || { echo "FAILED: missing module Test2::V0"; exit 1; }
+cargo build --offline --locked $J --release -p ricemath-aero-basic-capi
+mkdir -p target/perl
+cargo run --offline --locked $J --quiet -p ricemath-aero-basic-wasm --example fixture_results > target/perl/fixture_results.tsv
+RICEMATH_AERO_BASIC_LIB="$PWD/target/release/libricemath_aero_basic_capi.so" \
+  RICEMATH_AERO_BASIC_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
 printf '\nGATE GREEN\n'
