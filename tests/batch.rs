@@ -27,18 +27,21 @@ fn same<T: Float, const N: usize>(got: Result<[T; N], Error>, want: Result<[T; N
 fn thickness<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
     let edge = c.trailing_edge().unwrap();
     let want = naca4_thickness(c.arg::<T>(0), c.arg(1), edge);
+    let mut result = Err(Error::Singular);
     for n in [0, 1, 63, 64, 65, 200] {
         let mut out = vec![Err(Error::Singular); n];
         naca4_thickness_batch(&vec![c.arg(0); n], &vec![c.arg(1); n], edge, &mut out).unwrap();
         for got in out {
             same(got.map(|v| [v]), want.map(|v| [v]));
+            result = got;
         }
     }
-    Ok(vec![want?])
+    Ok(vec![result?])
 }
 
 fn camber<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
     let want = naca4_camber(c.arg::<T>(0), c.arg(1), c.arg(2));
+    let mut result = Err(Error::Singular);
     for n in [0, 1, 63, 64, 65, 200] {
         let mut out = vec![Err(Error::Singular); n];
         naca4_camber_batch(
@@ -50,13 +53,15 @@ fn camber<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
         .unwrap();
         for got in out {
             same(got, want);
+            result = got;
         }
     }
-    Ok(want?.to_vec())
+    Ok(result?.to_vec())
 }
 
 fn wing<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
     let want = elliptic_wing(c.arg::<T>(0), c.arg(1), c.arg(2));
+    let mut result = Err(Error::Singular);
     for n in [0, 1, 63, 64, 65, 200] {
         let mut out = vec![Err(Error::Singular); n];
         elliptic_wing_batch(
@@ -68,9 +73,10 @@ fn wing<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
         .unwrap();
         for got in out {
             same(got, want);
+            result = got;
         }
     }
-    Ok(want?.to_vec())
+    Ok(result?.to_vec())
 }
 
 /// Given fixture rows and boundary lengths, when batched, then scalar bits and errors match.
