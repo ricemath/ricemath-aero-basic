@@ -69,6 +69,9 @@ def buffer_adapter(name: str, inputs: list[list[str]]) -> str:
             lines.append(f"  a[{i}] = rm_scalar(p[{i + 1}], '{kind}');")
     if vector:
         lines.append("  const size_t len = rm_vector_length(p[1]);")
+    if name == "hess_smith":
+        lines += ['  if (len % 2 != 0) {',
+                  '    rm_fail("invalid_input", "hess_smith", "nodes must be x, y pairs");', '  }']
     count = "len / 2" if name == "hess_smith" else f"(size_t)a[{len(args) - 1}]"
     lines += [f"  const size_t n = {count};"]
     if vector:
@@ -125,12 +128,15 @@ def build() -> tuple[dict[str, str], dict[str, Any], dict[str, str]]:
     buffer_entries = []
     for name, inputs, output_ok in declarations():
         if name in BUFFERS:
-            args, _, _, _, _ = BUFFERS[name]
+            args, _, _, _, fields = BUFFERS[name]
             bound[name] = args
             table.append(buffer_adapter(name, inputs))
             buffer_entries.append(f'  {{"{name}", {len(args)}, rm_mex_buffer_{name}}},')
             files[WRAP + name + ".m"] = wrapper(name, args, [
-                info[name][2], "Slice inputs are real vectors; returned buffers are columns.",
+                *[f"{arg}: {info[name][0].get(arg, 'Unit: none.')}" for arg in args],
+                "Slice inputs are real vectors; returned buffers are columns.",
+                "Output: " + ("column vector." if len(fields) == 1 else
+                               f"struct with fields {', '.join(fields)}."),
                 "Scratch buffers are allocated by the gateway."])
             continue
         if not output_ok or any(ty not in SCALAR for ty, _ in inputs):

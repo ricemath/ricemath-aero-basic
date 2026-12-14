@@ -56,10 +56,13 @@ static size_t rm_vector_length(const mxArray *a)
 }
 static mxArray *rm_buffer(size_t n, int single)
 {
+  if (n > (size_t)PTRDIFF_MAX / sizeof(double)) {
+    rm_fail("invalid_input", "gateway", "buffer size overflows");
+  }
   /* Keep a non-null pointer for C's empty-slice convention. */
-  mxArray *a = mxCreateNumericMatrix(n > 0 ? n : 1, 1,
+  mxArray *a = mxCreateNumericMatrix((mwSize)(n > 0 ? n : 1), 1,
                                     single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
-  mxSetM(a, n);
+  mxSetM(a, (mwSize)n);
   return a;
 }
 static mxArray *rm_copy_vector(const mxArray *a, int single)

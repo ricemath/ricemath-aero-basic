@@ -1,8 +1,13 @@
 function result = naca4_nodes(m, p, t, te, out_len)
 %NACA4_NODES Calls the C library.
 %   result = ricemath.aerobasic.naca4_nodes(m, p, t, te, out_len)
-%   The call writes `2 * out_len` values to `out`: x, y pairs in chord units, from the back edge along the bottom to the front edge and back along the top.
+%   m: Largest camber (curve) of the mean line. Unit: fraction of chord.
+%   p: Place of the largest camber. Unit: fraction of chord.
+%   t: Full thickness of the airfoil. Unit: fraction of chord.
+%   te: Trailing edge: 0 is open, 1 is closed (sharp). Unit: none.
+%   out_len: Number of points that `out` can hold. Unit: none.
 %   Slice inputs are real vectors; returned buffers are columns.
+%   Output: column vector.
 %   Scratch buffers are allocated by the gateway.
 %   Single input calls the single precision C export and gives single.
 %   Errors: ricemath:aerobasic:<kind> with C error detail text.

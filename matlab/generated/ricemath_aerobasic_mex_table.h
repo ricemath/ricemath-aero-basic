@@ -209,6 +209,9 @@ static int32_t rm_mex_buffer_hess_smith(const mxArray *p[], int single,
   double a[2] = {0};
   a[1] = rm_scalar(p[2], 'd');
   const size_t len = rm_vector_length(p[1]);
+  if (len % 2 != 0) {
+    rm_fail("invalid_input", "hess_smith", "nodes must be x, y pairs");
+  }
   const size_t n = len / 2;
   mxArray *v = rm_copy_vector(p[1], single);
   mxArray *out = rm_buffer(3, single);
