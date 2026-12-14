@@ -95,6 +95,7 @@ macro_rules! lanes {
                     ) else {
                         continue;
                     };
+                    // SAFETY: NEON is part of every ARM64 processor.
                     let [cl, cd] = unsafe { wing_math(ar, a0, al) };
                     let lanes = o.iter_mut().zip(cl.into_iter().zip(cd));
                     for (k, (slot, (cl, cd))) in lanes.enumerate() {
@@ -141,6 +142,7 @@ macro_rules! lanes {
                     ) else {
                         continue;
                     };
+                    // SAFETY: NEON is part of every ARM64 processor.
                     let [yc, sl] = unsafe { camber_math(m, p, x) };
                     let lanes = o.iter_mut().zip(yc.into_iter().zip(sl));
                     for (k, (slot, (yc, sl))) in lanes.enumerate() {
@@ -198,7 +200,9 @@ lanes!(
 #[target_feature(enable = "neon")]
 fn thickness_math(t: &[f64; 2], x: &[f64; 2], a4: f64) -> [f64; 2] {
     // SAFETY: each array has exactly the 2 lanes that an unaligned load reads.
-    let (t, x) = unsafe { (vld1q_f64(t.as_ptr()), vld1q_f64(x.as_ptr())) };
+    let (t, x) = (unsafe { vld1q_f64(t.as_ptr()) }, unsafe {
+        vld1q_f64(x.as_ptr())
+    });
     let c = |v: f64| vdupq_n_f64(v);
     let mut r = vaddq_f64(c(0.2843), vmulq_f64(x, c(a4)));
     r = vaddq_f64(c(-0.3516), vmulq_f64(x, r));
@@ -229,6 +233,7 @@ fn thickness<T: Float>(t: &[T], x: &[T], te: TrailingEdge, out: &mut [Result<T, 
         let (Ok(tw), Ok(xw)) = (wide(t), wide(x)) else {
             continue;
         };
+        // SAFETY: NEON is part of every ARM64 processor.
         let y = unsafe { thickness_math(&tw, &xw, a4) };
         for (k, (slot, y)) in o.iter_mut().zip(y).enumerate() {
             let at = |v: &[T]| v.get(k).copied().unwrap_or(T::NAN);
