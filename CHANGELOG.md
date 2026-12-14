@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Add Rust batch thickness, camber and elliptic-wing functions with scalar results.
+- Add typed batch length errors and scalar kernel identification.
+
 All notable changes for users of ricemath-aero-basic. Each release has its own header with its date.
 
 ## Unreleased

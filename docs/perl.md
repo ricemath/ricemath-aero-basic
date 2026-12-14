@@ -1,5 +1,9 @@
 # Perl binding
 
+The batch functions and `batch_kernel` are available only in the Rust library.
+
+Not in this language: batch_kernel, elliptic_wing_batch, naca4_camber_batch, naca4_thickness_batch
+
 ## Status
 
 The Perl dist `Math::RiceMath::AeroBasic` is in `perl/`. It is not on CPAN and no upload is planned for

@@ -11,8 +11,13 @@ fn same<T: Float, const N: usize>(got: Result<[T; N], Error>, want: Result<[T; N
     match (got, want) {
         (Ok(g), Ok(w)) => {
             for (a, b) in g.into_iter().zip(w) {
-                // Conversion is exact for f32, including the sign of zero.
-                assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
+                if T::MANTISSA_DIGITS == 24 {
+                    let a32: f32 = Float::from_f64(a.to_f64());
+                    let b32: f32 = Float::from_f64(b.to_f64());
+                    assert_eq!(a32.to_bits(), b32.to_bits());
+                } else {
+                    assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
+                }
             }
         }
         (g, w) => assert_eq!(g, w),
@@ -82,7 +87,9 @@ fn fixture_lanes() {
 fn isolated<T: Float>() {
     for bad in [f64::NAN, f64::INFINITY, -1.0] {
         for at in [0, 63, 64, 199] {
-            let mut x = vec![T::from_f64(0.3); 200];
+            let mut x: Vec<T> = (1..=200)
+                .map(|i| T::from_u32(i) / T::from_f64(200.0))
+                .collect();
             x[at] = T::from_f64(bad);
             let mut yt = vec![Err(Error::Singular); 200];
             let mut yc = vec![Err(Error::Singular); 200];
