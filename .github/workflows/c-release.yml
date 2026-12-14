@@ -1,0 +1,215 @@
+name: C release archives
+
+on:
+  push:
+    tags: ['v*', 'c-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  RUSTUP_TOOLCHAIN: 1.100.1
+  MACOSX_DEPLOYMENT_TARGET: '11.0'
+
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            shared: libricemath_aero_basic_capi.so
+            static: libricemath_aero_basic_capi.a
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            shared: libricemath_aero_basic_capi.so
+            static: libricemath_aero_basic_capi.a
+          - target: x86_64-apple-darwin
+            os: macos-14
+            shared: libricemath_aero_basic_capi.dylib
+            static: libricemath_aero_basic_capi.a
+          - target: aarch64-apple-darwin
+            os: macos-14
+            shared: libricemath_aero_basic_capi.dylib
+            static: libricemath_aero_basic_capi.a
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+            shared: ricemath_aero_basic_capi.dll
+            static: ricemath_aero_basic_capi.dll.lib
+    defaults:
+      run:
+        shell: bash
+    env:
+      TARGET: ${{ matrix.target }}
+      SHARED: ${{ matrix.shared }}
+      STATIC: ${{ matrix.static }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+      - name: Prepare the toolchain and dependencies
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          rustup target add "$TARGET"
+          cargo fetch --locked --target "$TARGET"
+      - name: Build without network access
+        run: cargo build --offline --locked --release --target "$TARGET" -p ricemath-aero-basic-capi -j 2
+      - name: Stage the libraries, header and licences
+        run: |
+          python - <<'PY'
+          import os
+          import pathlib
+          import shutil
+          import tomllib
+
+          version = tomllib.loads(pathlib.Path('capi/Cargo.toml').read_text())['package']['version']
+          name = f"ricemath-aero-basic-capi-{version}-{os.environ['TARGET']}"
+          root = pathlib.Path('stage') / name
+          (root / 'include').mkdir(parents=True)
+          (root / 'lib').mkdir()
+          shutil.copy2('capi/include/ricemath_aerobasic.h', root / 'include')
+          for filename in 'LICENSE-MIT LICENSE-APACHE NOTICE'.split():
+              shutil.copy2(filename, root)
+          source = pathlib.Path('target') / os.environ['TARGET'] / 'release'
+          for filename in (os.environ['SHARED'], os.environ['STATIC']):
+              shutil.copy2(source / filename, root / 'lib')
+          if os.environ['RUNNER_OS'] == 'Windows':
+              filename = 'ricemath_aero_basic_capi.lib'
+              if (source / filename).is_file():
+                  shutil.copy2(source / filename, root / 'lib')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as output:
+              output.write(f'ARCHIVE_ROOT={root.as_posix()}\nARCHIVE_NAME={name}\n')
+          PY
+      - name: Compile and link the staged Unix libraries
+        if: runner.os != 'Windows'
+        run: |
+          flags=()
+          system=()
+          if [ "$RUNNER_OS" = macOS ]; then
+            case "$TARGET" in
+              x86_64-*) flags=(-arch x86_64) ;;
+              aarch64-*) flags=(-arch arm64) ;;
+            esac
+          else
+            system=(-ldl -lpthread -lm)
+          fi
+          cc "${flags[@]}" -std=c99 -Wall -Wextra -Werror -pedantic \
+            -I "$ARCHIVE_ROOT/include" capi/tests/smoke.c "$ARCHIVE_ROOT/lib/$STATIC" \
+            "${system[@]}" -o "$RUNNER_TEMP/smoke-static"
+          cc "${flags[@]}" -std=c99 -Wall -Wextra -Werror -pedantic \
+            -I "$ARCHIVE_ROOT/include" capi/tests/smoke.c -L "$ARCHIVE_ROOT/lib" \
+            -lricemath_aero_basic_capi -Wl,-rpath,"$PWD/$ARCHIVE_ROOT/lib" -o "$RUNNER_TEMP/smoke-shared"
+          host=$(rustc -vV | sed -n 's/^host: //p')
+          if [ "$host" = "$TARGET" ]; then
+            "$RUNNER_TEMP/smoke-static"
+            "$RUNNER_TEMP/smoke-shared"
+          fi
+      - name: Compile, link and run with the Windows import library
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (!$vs) { throw 'MSVC tools not found' }
+          $setup = Join-Path $vs 'Common7\Tools\VsDevCmd.bat'
+          & $env:ComSpec /c "`"$setup`" -arch=x64 -host_arch=x64 >nul && set" | ForEach-Object {
+            if ($_ -match '^([^=]+)=(.*)$') {
+              [Environment]::SetEnvironmentVariable($matches[1], $matches[2], 'Process')
+            }
+          }
+          if ($LASTEXITCODE -ne 0) { throw 'MSVC setup failed' }
+          $exe = Join-Path $env:RUNNER_TEMP 'smoke.exe'
+          & cl /nologo /std:c11 "/I$env:ARCHIVE_ROOT/include" capi/tests/smoke.c "$env:ARCHIVE_ROOT/lib/$env:STATIC" "/Fe:$exe"
+          if ($LASTEXITCODE -ne 0) { throw 'C link failed' }
+          Copy-Item "$env:ARCHIVE_ROOT/lib/$env:SHARED" $env:RUNNER_TEMP
+          & $exe
+          if ($LASTEXITCODE -ne 0) { throw 'C smoke failed' }
+      - name: Pack with stable archive metadata
+        run: |
+          python - <<'PY'
+          import gzip
+          import os
+          import pathlib
+          import tarfile
+          import zipfile
+
+          root = pathlib.Path(os.environ['ARCHIVE_ROOT'])
+          pathlib.Path('dist').mkdir()
+          paths = sorted(path for path in root.rglob('*') if path.is_file())
+          if os.environ['RUNNER_OS'] == 'Windows':
+              archive = pathlib.Path('dist') / (root.name + '.zip')
+              with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED) as output:
+                  for path in paths:
+                      info = zipfile.ZipInfo(path.relative_to(root.parent).as_posix())
+                      info.compress_type = zipfile.ZIP_DEFLATED
+                      info.external_attr = 0o100644 << 16
+                      output.writestr(info, path.read_bytes())
+          else:
+              archive = pathlib.Path('dist') / (root.name + '.tar.gz')
+              with archive.open('wb') as raw, gzip.GzipFile(filename='', mode='wb', fileobj=raw, mtime=0) as compressed:
+                  with tarfile.open(fileobj=compressed, mode='w') as output:
+                      for path in paths:
+                          info = output.gettarinfo(str(path), arcname=path.relative_to(root.parent).as_posix())
+                          info.uid = info.gid = info.mtime = 0
+                          info.uname = info.gname = ''
+                          info.mode = 0o644
+                          with path.open('rb') as source:
+                              output.addfile(info, source)
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: c-archive-${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/c-v'))
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: c-archive-*
+          merge-multiple: true
+          path: dist
+      - name: Check the tag and the complete archive set
+        shell: bash
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' capi/Cargo.toml)
+          tag="${GITHUB_REF_NAME#c-}"
+          test "${tag#v}" = "$version"
+          test "$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml)" = "$version"
+          for target in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu x86_64-apple-darwin aarch64-apple-darwin x86_64-pc-windows-msvc; do
+            extension=tar.gz
+            if [ "$target" = x86_64-pc-windows-msvc ]; then extension=zip; fi
+            test -s "dist/ricemath-aero-basic-capi-$version-$target.$extension"
+          done
+          test "$(find dist -type f | wc -l)" -eq 5
+      - name: Generate and verify checksums
+        working-directory: dist
+        shell: bash
+        run: |
+          sha256sum -- *.tar.gz *.zip > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+      - name: Attach the archives to the tag release
+        working-directory: dist
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
+          fi
+          gh release upload "$GITHUB_REF_NAME" --clobber -- *.tar.gz *.zip SHA256SUMS.txt
