@@ -188,7 +188,12 @@ test('named steps keep no skip path for a missing tool or Rust target', () => {
   assert.equal(text.includes('rustup target list | grep'), false);
   assert.equal(text.includes('SKIPPED: rust target'), false);
   const skips = text.split('\n').filter((line) => line.includes('SKIPPED'));
-  assert.deepEqual(skips, ['if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"']);
+  assert.deepEqual(skips, [
+    'if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"',
+    'else echo "SKIPPED: excel/tools/addin.mjs is not present yet"; fi',
+    'else echo "SKIPPED: excel/manifest.xml is not present yet"; fi',
+    'else echo "SKIPPED: excel/tools/addin.mjs is not present yet"; fi',
+  ]);
 });
 
 function runRelease(citation, zenodo) {

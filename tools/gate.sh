@@ -390,7 +390,7 @@ for path in sorted(Path("excel").rglob("*")):
     if path.suffix not in (".ts", ".js", ".mjs"):
         continue
     for line, text in enumerate(path.read_text().splitlines(), 1):
-        if "eslint-disable" in text and not re.fullmatch(
+        if re.search(r"(^|\s)(?://|/\*|\*)\s*eslint-disable\b", text) and not re.fullmatch(
             r"\s*// eslint-disable-next-line [@\w/-]+(?:,\s*[@\w/-]+)* -- \S.*", text
         ):
             raise SystemExit(f"{path}:{line}: eslint-disable needs a rule and -- <reason>")
