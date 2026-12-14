@@ -1,7 +1,7 @@
 package Replay;
 use strict;
 use warnings;
-use Carp qw(croak);
+use Carp                      qw(croak);
 use Math::RiceMath::AeroBasic ();
 
 our $VERSION = '0.1.1';
