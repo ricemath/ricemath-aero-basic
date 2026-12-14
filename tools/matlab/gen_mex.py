@@ -100,6 +100,8 @@ def main(argv: list[str]) -> int:
             actual.get(p, "").splitlines(keepends=True),
             files.get(p, "").splitlines(keepends=True), p, "generated"))
             for p in sorted(actual.keys() | files.keys()) if actual.get(p) != files.get(p))
+        for stale in actual.keys() - files.keys():
+            print(f"stale file {stale}")
         sys.stdout.write(diff)
         return int(actual != files)
     for rel, text in files.items():

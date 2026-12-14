@@ -68,10 +68,10 @@ end
 %! tok = regexp(text, '\nversion\s*=\s*"([^"]+)"', 'tokens', 'once');
 %! assert(ricemath.aerobasic.version(), tok{1});
 %!test
-%! % every bound function has a wrapper
 %! names = ricemath_aerobasic_mex('functions');
-%! assert(numel(names) > 0);
+%! [status, listed] = system('python3 -I tools/matlab/gen_mex.py --list');
+%! assert(status, 0);
+%! assert(names, strsplit(strtrim(listed), "\n")');
 %! for k = 1:numel(names)
-%!   assert(exist(['ricemath.aerobasic.' names{k}]) > 0 ...
-%!          || ~isempty(which(['ricemath.aerobasic.' names{k}])));
+%!   assert(~isempty(which(['ricemath.aerobasic.' names{k}])));
 %! end
