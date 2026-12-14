@@ -2,17 +2,11 @@
 
 ## Status
 
-The `ricemath.aerobasic` functions are not published. Build from this checkout.
-The Octave package contains a prebuilt MEX gateway, so its archive is specific to
-its operating system, architecture and Octave ABI. It is not a MATLAB binary.
-The wrappers call the C library for every numerical result.
-The models are incompressible and inviscid; they do not model viscosity or stall.
+The `ricemath.aerobasic` functions are not published; build from this checkout. The Octave package contains a prebuilt MEX gateway specific to its OS, architecture and Octave ABI. Every numerical result comes from the C library. Models are incompressible and inviscid, without stall.
 
 ## Build with Octave
 
-Use Octave 8.0.0 or later, its development tools (`mkoctfile`), a C compiler,
-Python 3 for the wrapper list, and an offline-ready Rust toolchain. From the repository root,
-the Linux commands used by the gate are:
+Use Octave >= 8.0.0, `mkoctfile`, a C compiler, Python 3 and an offline-ready Rust toolchain. From the repository root, the gate uses these Linux commands:
 
 ```sh
 nice -n 10 cargo build --offline --locked --release -j 2 -p ricemath-aero-basic-capi
@@ -31,11 +25,7 @@ addpath(fullfile(pwd(), 'matlab', 'src'), ...
 run('matlab/examples/example.m');
 ```
 
-To build and install a package instead, use an output directory outside the checkout.
-Its parent must already exist. The builder stages and archives only under that directory;
-it does not compile the gateway or change the checkout. `DESCRIPTION` must match the
-crate version. `INDEX` is written from `tools/matlab/gen_mex.py --list`, plus `version`.
-Both licences are included, with the MIT text also supplied as Octave's `COPYING`.
+For a package, use an output directory outside the checkout whose parent exists. The builder stages and archives there, using the prebuilt gateway and checking `DESCRIPTION` against the crate version. It writes `INDEX` from `tools/matlab/gen_mex.py --list` plus `version`, and includes both licences (MIT also as `COPYING`).
 
 ```matlab
 addpath(fullfile(pwd(), 'matlab', 'pkg'));
@@ -49,15 +39,11 @@ pkg('load', 'ricemath-aerobasic');
 r = ricemath.aerobasic.naca4_thickness(0.12, 0.3, 0);
 ```
 
-The archive is named `ricemath-aerobasic-<version>.tar.gz`. A normal `pkg install -local`
-uses your Octave package prefix and registry. The package test uses temporary locations for both,
-loads the installed functions without the checkout paths, and uninstalls on cleanup.
-Use `pkg('uninstall', '-local', 'ricemath-aerobasic')` to remove your installation.
+The archive is `ricemath-aerobasic-<version>.tar.gz`; `pkg install -local` uses your package prefix and registry. The test isolates both in temporary directories, loads without checkout paths and uninstalls on cleanup. To uninstall: `pkg('uninstall', '-local', 'ricemath-aerobasic')`.
 
 ## Build with MATLAB
 
-Build the C static library with the cargo command above. On Linux, from the repository root,
-run this in MATLAB with a configured C compiler:
+Build the C static library with the cargo command above. On Linux, from the repository root, run this in MATLAB with a configured C compiler:
 
 ```matlab
 mex('-R2018a', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
@@ -68,29 +54,15 @@ addpath(fullfile(pwd(), 'matlab', 'src'), ...
         fullfile(pwd(), 'matlab', 'generated'), fullfile(pwd(), 'target', 'matlab'));
 ```
 
-Use the compiler and library format of your platform; the system libraries above are for Linux.
-An Octave MEX must be rebuilt for MATLAB. MATLAB does not install Octave packages.
-The gate has no MATLAB licence, so the MATLAB build and `checkcode` are not run by it.
-`checkcode` is an owner validation step (D54), including the example and generated wrappers.
+Use your platform's compiler and library format; the system libraries above are for Linux. Rebuild the MEX for MATLAB, which does not install Octave packages. The gate has no MATLAB licence; the MATLAB build and `checkcode` (D54, including examples and wrappers) are owner steps.
 
 ## API
 
-The [C API](c-api.md) defines the argument units, limits, status codes and algorithms.
-The [Rust function guide](../README.md#functions) explains the physical quantities.
-Angles are radians, airfoil lengths are chord fractions, wing geometry uses span units,
-and free-stream speed is 1. Joukowski coordinates use the map's own length scale.
-`te` is numeric: 0 for open, 1 for closed. Counts must be finite integers within the C limits.
+See the [C API](c-api.md) for units, limits, status codes and algorithms, and the [function guide](../README.md#functions) for physical quantities. Angles are radians; airfoil lengths are chord fractions; wing geometry uses span units; free-stream speed is 1. Joukowski coordinates use the map's length scale. `te`: 0 open, 1 closed. Counts are finite integers within C limits.
 
-Use real, full `double` or `single` inputs. If any input is `single`, the gateway calls the
-`_f32` C export and returns `single` numerical fields; otherwise it calls the double export.
-For scalar functions, inputs may be scalars or arrays of one common size. Scalars broadcast;
-each numerical field has the input shape. Complex, sparse and mismatched arrays are rejected.
-The five buffer functions accept scalar parameters and real row or column vectors, not matrices.
-The gateway copies inputs, allocates scratch buffers and returns column vectors.
+Use real, full `double` or `single` inputs. If any input is `single`, the gateway calls the `_f32` C export and returns `single` numerical fields; otherwise it calls the double export. For scalar functions, inputs may be scalars or arrays of one common size. Scalars broadcast; each numerical field has the input shape. Complex, sparse and mismatched arrays are rejected. The five buffer functions accept scalar parameters and real row or column vectors, not matrices. The gateway copies inputs, allocates scratch buffers and returns column vectors.
 
-In the table, each numerical C export also has an `_f32` variant. The C buffer, length and
-error-detail arguments are managed by the gateway rather than passed by MATLAB callers.
-Struct fields have the spelling and case shown below.
+Each numerical C export also has an `_f32` variant. The gateway manages C buffers, lengths and error details. Struct field spelling and case follow the table.
 
 | C export | MATLAB call (arguments in order) | Result or result fields |
 |---|---|---|
@@ -114,13 +86,7 @@ Struct fields have the spelling and case shown below.
 | `rm_aerobasic_vlm` | `ricemath.aerobasic.vlm(aspect_ratio, taper, sweep, alpha, n)` | struct with fields CL, CDi. |
 | `rm_aerobasic_version` | `ricemath.aerobasic.version()` | version text. Errors: none. |
 
-`solve_dense(a, n)` reads an augmented matrix flattened in row order: each of the `n` rows
-has `n` coefficients followed by its right-hand side. It returns just the `n` solution values.
-It does not modify `a`. `naca4_nodes(..., out_len)` takes the number of points, not panels:
-`out_len - 1` must be even and at least 4. It returns interleaved `[x1; y1; x2; y2; ...]`,
-from lower trailing edge through leading edge to upper trailing edge.
-`hess_smith(nodes, alpha)` takes that same interleaved clockwise representation;
-`cp` is a column with one value per panel. `lifting_line` and `vlm` allocate their own work arrays.
+`solve_dense(a, n)` reads an augmented matrix flattened in row order: each of the `n` rows has `n` coefficients followed by its right-hand side. It returns just the `n` solution values. It does not modify `a`. `naca4_nodes(..., out_len)` takes the number of points, not panels: `out_len - 1` must be even and at least 4. It returns interleaved `[x1; y1; x2; y2; ...]`, from lower trailing edge through leading edge to upper trailing edge. `hess_smith(nodes, alpha)` takes that same interleaved clockwise representation; `cp` is a column with one value per panel. `lifting_line` and `vlm` allocate their own work arrays.
 
 Every wrapper supports these two forms:
 
@@ -129,26 +95,13 @@ result = ricemath.aerobasic.naca4_thickness(0.12, 0.3, 0);
 [result, err] = ricemath.aerobasic.naca4_thickness(0, 0.3, 0);
 ```
 
-The one-output form throws an exception with identifier `ricemath:aerobasic:<kind>`.
-C kinds are `invalid_input`, `not_finite`, `not_converged`, `singular`, `null_pointer`,
-`panic` and `unknown_error`. Gateway misuse can also throw `ricemath:aerobasic:usage`.
-In the two-output form a C failure returns `result = []` and an `err` struct; success returns
-`err = []`. Gateway input validation also gives an `invalid_input` struct, but argument-count
-or gateway usage errors can still throw. The struct contains the full C `status`, `kind_name`,
-`message`, and whichever detail fields the C record sets: `argument`, `index`, `field`, `reason`.
-Do not assume optional fields are present. The low eight status bits are the kind; higher bits
-encode the argument position. `argument` is one-based when set. An array call stops on its
-first error and returns no partial result. `version()` returns version text.
-The C helpers `rm_aerobasic_error_kind` and `rm_aerobasic_error_kind_name` are represented by
-these error fields, with no separate MATLAB wrapper.
+The one-output form throws an exception with identifier `ricemath:aerobasic:<kind>`. C kinds are `invalid_input`, `not_finite`, `not_converged`, `singular`, `null_pointer`, `panic` and `unknown_error`. Gateway misuse can also throw `ricemath:aerobasic:usage`. In the two-output form a C failure returns `result = []` and an `err` struct; success returns `err = []`. Gateway input validation also gives an `invalid_input` struct, but argument-count or gateway usage errors can still throw. The struct contains the full C `status`, `kind_name`, `message`, and whichever detail fields the C record sets: `argument`, `index`, `field`, `reason`. Do not assume optional fields are present. The low eight status bits are the kind; higher bits encode the argument position. `argument` is one-based when set. An array call stops on its first error and returns no partial result. `version()` returns version text. The C helpers `rm_aerobasic_error_kind` and `rm_aerobasic_error_kind_name` are represented by these error fields, with no separate MATLAB wrapper.
 
 ## Bits
 
-All numerical results come from the C library and Rust core. The wrappers do no numerical
-approximation. Transcendental functions use the core's `libm` dependency. Fixture replay checks
-f64 and f32 result bits against native Rust results and checks full status codes, error fields
-and messages. Printed decimal examples show only 12 significant digits; use replay for bit checks.
-Agreement with the mathematical models does not imply agreement with measured airfoil data.
+Numerical results come from the C library and Rust core; transcendental functions use `libm`.
+Replay checks f64/f32 bits against native Rust, plus full status codes, error fields and messages.
+Printed examples show 12 significant digits; replay checks bits. Model agreement does not imply measured-data agreement.
 
 ## Lint and tests
 
@@ -179,9 +132,8 @@ No exception is needed for the example or package builder.
 
 ## Example
 
-The script [`matlab/examples/example.m`](../matlab/examples/example.m) calls five modules
-and reports one input error using the two-output form. `test_docs.m` compares the script and
-its captured output line by line; a changed output line is reported by number.
+The [script](../matlab/examples/example.m) calls five modules and reports one error using two outputs.
+`test_docs.m` compares script and output line by line and reports changed line numbers.
 
 ```matlab
 % Example calls through the C library, with both error forms available.
