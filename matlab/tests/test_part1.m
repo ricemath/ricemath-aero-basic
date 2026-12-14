@@ -79,7 +79,7 @@ end
 
 %!test
 %! % the version equals the version of Cargo.toml
-%! here = fileparts(mfilename('fullpath'));
+%! here = fileparts(which('test_part1'));
 %! text = fileread(fullfile(here, '..', '..', 'Cargo.toml'));
 %! tok = regexp(text, '\nversion\s*=\s*"([^"]+)"', 'tokens', 'once');
 %! assert(ricemath.aerobasic.version(), tok{1});
