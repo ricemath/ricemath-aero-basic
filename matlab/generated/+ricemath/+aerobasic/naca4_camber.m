@@ -1,6 +1,7 @@
-function result = naca4_camber(m, p, x)
+function varargout = naca4_camber(m, p, x)
 %NACA4_CAMBER Calls the C library.
 %   result = ricemath.aerobasic.naca4_camber(m, p, x)
+%   [result, err] = ricemath.aerobasic.naca4_camber(m, p, x)
 %   m: Largest camber (curve) of the mean line. Unit: fraction of chord.
 %   p: Place of the largest camber. Unit: fraction of chord.
 %   x: Place along the chord. Unit: fraction of chord.
@@ -8,7 +9,8 @@ function result = naca4_camber(m, p, x)
 %   Output fields: yc, slope.
 %   Real arrays of one size or scalars broadcast; input shape is kept.
 %   Single input calls the single precision C export and gives single.
-%   Errors: ricemath:aerobasic:<kind> with C error detail text.
+%   Errors: result = f(...) throws ricemath:aerobasic:<kind>; [result, err] = f(...) gives
+%   result = [] and err with status, kind_name, message and detail fields.
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_aerobasic_call('naca4_camber', m, p, x);
+  [varargout{1:max(nargout, 1)}] = ricemath_aerobasic_call('naca4_camber', m, p, x);
 end

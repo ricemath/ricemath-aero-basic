@@ -183,15 +183,16 @@ def build() -> tuple[dict[str, str], dict[str, Any], dict[str, str]]:
 def wrapper(name: str, args: list[str], help_lines: list[str]) -> str:
     """Generate a wrapper with usage, units, outputs and error help."""
     usage = f"ricemath.aerobasic.{name}({', '.join(args)})"
-    help_lines = [f"result = {usage}", *help_lines,
+    help_lines = [f"result = {usage}", f"[result, err] = {usage}", *help_lines,
                   *([] if name in BUFFERS else [
                       "Real arrays of one size or scalars broadcast; input shape is kept."]),
                   "Single input calls the single precision C export and gives single.",
-                  "Errors: ricemath:aerobasic:<kind> with C error detail text.", COPYRIGHT]
+                  "Errors: result = f(...) throws ricemath:aerobasic:<kind>; [result, err] = f(...) gives",
+                  "result = [] and err with status, kind_name, message and detail fields.", COPYRIGHT]
     call = ", ".join([f"'{name}'", *args])
-    return (f"function result = {name}({', '.join(args)})\n%{name.upper()} Calls the C library.\n"
+    return (f"function varargout = {name}({', '.join(args)})\n%{name.upper()} Calls the C library.\n"
             + "".join(f"%   {line}\n" for line in help_lines)
-            + f"  result = ricemath_aerobasic_call({call});\nend\n")
+            + f"  [varargout{{1:max(nargout, 1)}}] = ricemath_aerobasic_call({call});\nend\n")
 
 def main(argv: list[str]) -> int:
     """Write generated files or report names and reproducibility differences."""

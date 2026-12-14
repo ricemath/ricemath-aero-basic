@@ -1,6 +1,7 @@
-function result = thin_naca4(m, p, alpha)
+function varargout = thin_naca4(m, p, alpha)
 %THIN_NACA4 Calls the C library.
 %   result = ricemath.aerobasic.thin_naca4(m, p, alpha)
+%   [result, err] = ricemath.aerobasic.thin_naca4(m, p, alpha)
 %   m: Largest camber (curve) of the mean line. Unit: fraction of chord.
 %   p: Place of the largest camber. Unit: fraction of chord.
 %   alpha: Angle of attack. Unit: radian.
@@ -8,7 +9,8 @@ function result = thin_naca4(m, p, alpha)
 %   Output fields: alpha_l0, cl, cm_le, cm_c4.
 %   Real arrays of one size or scalars broadcast; input shape is kept.
 %   Single input calls the single precision C export and gives single.
-%   Errors: ricemath:aerobasic:<kind> with C error detail text.
+%   Errors: result = f(...) throws ricemath:aerobasic:<kind>; [result, err] = f(...) gives
+%   result = [] and err with status, kind_name, message and detail fields.
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_aerobasic_call('thin_naca4', m, p, alpha);
+  [varargout{1:max(nargout, 1)}] = ricemath_aerobasic_call('thin_naca4', m, p, alpha);
 end
