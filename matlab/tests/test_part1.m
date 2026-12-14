@@ -1,10 +1,10 @@
 function test_part1()
-  %TEST_PART1 Tests of the gateway and the wrappers; run by run_tests with test().
-  %   Expected bits come from the native fixture results (RICEMATH_AERO_BASIC_RESULTS),
-  %   written by one run of the Rust example fixture_results.
-  %
-  %   Copyright (c) 2026 Kevin J. Rice
-  error('test_part1 holds only %%! blocks; run it through test()');
+    % TEST_PART1 Tests of the gateway and the wrappers; run by run_tests with test().
+    %   Expected bits come from the native fixture results (RICEMATH_AERO_BASIC_RESULTS),
+    %   written by one run of the Rust example fixture_results.
+    %
+    %   Copyright (c) 2026 Kevin J. Rice
+    error('test_part1 holds only %%! blocks; run it through test()');
 end
 
 %!function [args, expected] = fixture_row(type, number)

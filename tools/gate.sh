@@ -370,7 +370,8 @@ python3 -I tools/matlab/gen_mex.py --check
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
 M_T0=$SECONDS
 for t in mh_style mh_lint mh_metric; do
-  if command -v "$t" >/dev/null 2>&1; then "$t" --ci matlab; else echo "FAILED: missing tool $t"; exit 1; fi
+  need_tool "$t"
+  if [ "$t" = mh_metric ]; then "$t" --ci matlab; else "$t" matlab; fi
 done
 if grep -rnE 'mh:ignore_style' matlab --include='*.m' | grep -vE 'mh:ignore_style[[:space:]]+--[[:space:]]+[^[:space:]]'; then
   echo "FAILED: mh:ignore_style needs a reason after --"; exit 1
