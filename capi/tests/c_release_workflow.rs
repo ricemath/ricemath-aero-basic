@@ -12,8 +12,10 @@ const TARGETS: [&str; 5] = [
 ];
 
 fn workflow() -> String {
-    std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../.github/workflows/c-release.yml"))
-        .unwrap_or_default()
+    std::fs::read_to_string(
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../.github/workflows/c-release.yml"),
+    )
+    .unwrap_or_default()
 }
 
 // This check accepts the workflow's explicit YAML layout, without a YAML dependency.
@@ -36,8 +38,7 @@ fn valid(text: &str) -> bool {
                 pin.len() == 40 && pin.bytes().all(|byte| byte.is_ascii_hexdigit())
             })
         });
-    pins
-        && text.contains("on:\n  push:\n    tags: ['v*', 'c-v*']\n  workflow_dispatch:\n")
+    pins && text.contains("on:\n  push:\n    tags: ['v*', 'c-v*']\n  workflow_dispatch:\n")
         && text.contains("permissions:\n  contents: read\n")
         && build.contains("      fail-fast: false\n")
         && TARGETS.iter().all(|target| build.contains(target))
@@ -48,7 +49,11 @@ fn valid(text: &str) -> bool {
         && !build.contains("gh release")
         && !build.contains("contents: write")
         && release_lines.contains(&RELEASE_IF)
-        && release_lines.iter().filter(|line| line.trim_start().starts_with("if:")).count() == 1
+        && release_lines
+            .iter()
+            .filter(|line| line.trim_start().starts_with("if:"))
+            .count()
+            == 1
         && release_lines.contains(&"    needs: build")
         && release_job.contains("    permissions:\n      contents: write\n")
         && release.contains("sha256sum -- *.tar.gz *.zip > SHA256SUMS.txt")
@@ -91,7 +96,9 @@ fn check_rejects_manual_release_and_unpinned_actions() {
     for target in TARGETS {
         assert!(!valid(&original.replace(target, "missing-target")));
     }
-    assert!(!valid(&original.replace("sha256sum -c SHA256SUMS.txt", "true")));
+    assert!(!valid(
+        &original.replace("sha256sum -c SHA256SUMS.txt", "true")
+    ));
 }
 
 /// Given the C page, when read, then archive names, supported targets and verification are documented.
@@ -105,7 +112,10 @@ fn page_documents_prebuilt_archives_and_checksums() {
         "sha256sum -c SHA256SUMS.txt",
         ".tar.gz",
         ".zip",
-    ].into_iter().chain(TARGETS) {
+    ]
+    .into_iter()
+    .chain(TARGETS)
+    {
         assert!(page.contains(required), "C page lacks {required}");
     }
 }
