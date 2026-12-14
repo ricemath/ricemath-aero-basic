@@ -25,26 +25,26 @@ All angles are radians. `te` is 0 (open) or 1 (closed). Arrays are flat array re
 twin rounds the inputs and computes in single precision. Every function is exported on request only
 (`@EXPORT_OK`).
 
-| Function (and `_f32` twin) | Arguments | Result |
+| Function | Arguments | Result |
 | --- | --- | --- |
-| `solve_dense` | `a n` | array reference with the solution |
-| `naca4_thickness` | `t x te` | half thickness |
-| `naca4_camber` | `m p x` | hash `yc`, `slope` |
-| `naca4_surface` | `m p t x te` | hash `xu`, `yu`, `xl`, `yl` |
-| `naca4_thickness_max` | `t te` | hash `x`, `thickness` |
-| `joukowski_point` | `mux muy theta` | hash `x`, `y` |
-| `joukowski_lift` | `mux muy alpha` | hash `cl`, `chord`, `gamma` |
-| `joukowski_cp` | `mux muy alpha theta` | pressure coefficient |
-| `lifting_line` | `aspect_ratio taper alpha_root washout a0 n work` | hash `cl`, `cdi`, `e` |
-| `elliptic_wing` | `aspect_ratio a0 alpha` | hash `cl`, `cdi` |
-| `naca5_constants` | `design_cl p` | hash `m`, `k1` |
-| `naca5_camber` | `design_cl p x` | hash `yc`, `slope` |
-| `naca5_surface` | `design_cl p t x te` | hash `xu`, `yu`, `xl`, `yl` |
-| `naca4_nodes` | `m p t te out` | `out`, a flat array reference of x, y pairs |
-| `hess_smith` | `nodes alpha work cp` | hash `cl_circulation`, `cl_pressure`, `cm_origin`; fills `cp` |
-| `thin_naca4` | `m p alpha` | hash `alpha_l0`, `cl`, `cm_le`, `cm_c4` |
-| `thin_naca4_fourier` | `m p n` | Fourier coefficient A_n |
-| `vlm` | `aspect_ratio taper sweep alpha n work` | hash `cl`, `cdi` |
+| `solve_dense`, `solve_dense_f32` | `a n` | array reference with the solution |
+| `naca4_thickness`, `naca4_thickness_f32` | `t x te` | half thickness |
+| `naca4_camber`, `naca4_camber_f32` | `m p x` | hash `yc`, `slope` |
+| `naca4_surface`, `naca4_surface_f32` | `m p t x te` | hash `xu`, `yu`, `xl`, `yl` |
+| `naca4_thickness_max`, `naca4_thickness_max_f32` | `t te` | hash `x`, `thickness` |
+| `joukowski_point`, `joukowski_point_f32` | `mux muy theta` | hash `x`, `y` |
+| `joukowski_lift`, `joukowski_lift_f32` | `mux muy alpha` | hash `cl`, `chord`, `gamma` |
+| `joukowski_cp`, `joukowski_cp_f32` | `mux muy alpha theta` | pressure coefficient |
+| `lifting_line`, `lifting_line_f32` | `aspect_ratio taper alpha_root washout a0 n work` | hash `cl`, `cdi`, `e` |
+| `elliptic_wing`, `elliptic_wing_f32` | `aspect_ratio a0 alpha` | hash `cl`, `cdi` |
+| `naca5_constants`, `naca5_constants_f32` | `design_cl p` | hash `m`, `k1` |
+| `naca5_camber`, `naca5_camber_f32` | `design_cl p x` | hash `yc`, `slope` |
+| `naca5_surface`, `naca5_surface_f32` | `design_cl p t x te` | hash `xu`, `yu`, `xl`, `yl` |
+| `naca4_nodes`, `naca4_nodes_f32` | `m p t te out` | `out`, a flat array reference of x, y pairs |
+| `hess_smith`, `hess_smith_f32` | `nodes alpha work cp` | hash `cl_circulation`, `cl_pressure`, `cm_origin`; fills `cp` |
+| `thin_naca4`, `thin_naca4_f32` | `m p alpha` | hash `alpha_l0`, `cl`, `cm_le`, `cm_c4` |
+| `thin_naca4_fourier`, `thin_naca4_fourier_f32` | `m p n` | Fourier coefficient A_n |
+| `vlm`, `vlm_f32` | `aspect_ratio taper sweep alpha n work` | hash `cl`, `cdi` |
 
 ## Errors
 
