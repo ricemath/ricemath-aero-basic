@@ -77,22 +77,22 @@ sub work_of {
 
 # The Perl arguments of a row from its module arguments.
 sub perl_args {
-    my ( $number, @a ) = @_;
-    for my $i ( @{ $INTEGER{$number} // [] } ) { $a[$i] = whole( $a[$i] ); }
+    my ( $number, @arg ) = @_;
+    for my $i ( @{ $INTEGER{$number} // [] } ) { $arg[$i] = whole( $arg[$i] ); }
     if ( $number == 0 ) {
         my $n = 0;
-        $n++ while $n * ( $n + 1 ) < @a;
-        return ( [@a], $n );
+        $n++ while $n * ( $n + 1 ) < @arg;
+        return ( [@arg], $n );
     }
-    if ( $number == 8 )  { return ( @a, work_of( $a[5] ) ); }
-    if ( $number == 17 ) { return ( @a, work_of( $a[4] ) ); }
-    if ( $number == 13 ) { my $n = pop @a; return ( @a, [ (0) x ( 2 * ( $n + 1 ) ) ] ); }
+    if ( $number == 8 )  { return ( @arg, work_of( $arg[5] ) ); }
+    if ( $number == 17 ) { return ( @arg, work_of( $arg[4] ) ); }
+    if ( $number == 13 ) { my $n = pop @arg; return ( @arg, [ (0) x ( 2 * ( $n + 1 ) ) ] ); }
     if ( $number == 14 ) {
-        my $alpha = shift @a;
-        my $n     = @a / 2 - 1;
-        return ( [@a], $alpha, work_of( $n + 1 ), [ (0) x $n ] );
+        my $alpha = shift @arg;
+        my $n     = @arg / 2 - 1;
+        return ( [@arg], $alpha, work_of( $n + 1 ), [ (0) x $n ] );
     }
-    return @a;
+    return @arg;
 }
 
 # Runs one R line; gives ( status, result bits, field ).

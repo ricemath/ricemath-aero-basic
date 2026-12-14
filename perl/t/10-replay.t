@@ -35,3 +35,4 @@ note( "replayed $count lines, " . scalar(@diff) . ' differences' );
 note($_) for grep {defined} @diff[ 0 .. ( $#diff < 9 ? $#diff : 9 ) ];
 is( \@diff, [], 'no differences' );
 done_testing;
+1;
