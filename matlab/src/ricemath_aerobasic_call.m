@@ -32,7 +32,7 @@ function err = error_detail(kind, text)
     if isempty(code)
         code = 0;
     end
-    tok = regexp(text, '^[^:]*: argument (\d+) \(([^)]*)\): (.*)$', 'tokens', 'once');
+    tok = regexp(text, 'argument (\d+) \(([^)]*)\): (.*)$', 'tokens', 'once');
     err = struct('status', code, 'kind_name', kind, 'message', text);
     if isempty(tok)
         reason = regexprep(text, '^[^:]*: ', '');
@@ -40,7 +40,9 @@ function err = error_detail(kind, text)
     else
         argument = str2double(tok{1});
         err.status = code + 256 * argument;
-        err.argument = argument;
+        if argument > 0
+            err.argument = argument;
+        end
         field = tok{2};
         reason = tok{3};
     end

@@ -33,13 +33,13 @@ end
 %! end
 %!test
 %! % Given a singular system, the kind is singular and the status holds its code.
-%! [r, err] = ricemath.aerobasic.solve_dense([0, 0; 0, 0], 2);
+%! [r, err] = ricemath.aerobasic.solve_dense(zeros(1, 6), 2);
 %! assert(isempty(r));
 %! assert(err.kind_name, 'singular');
 %! assert(bitand(err.status, 255), 4);
 %! assert(err.message, 'the linear system is singular');
 %! try
-%!   ricemath.aerobasic.solve_dense([0, 0; 0, 0], 2);
+%!   ricemath.aerobasic.solve_dense(zeros(1, 6), 2);
 %!   error('no error was thrown');
 %! catch caught
 %!   assert(caught.identifier, 'ricemath:aerobasic:singular');
