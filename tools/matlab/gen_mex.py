@@ -1,237 +1,114 @@
-"""Writes the MEX gateway table and the MATLAB wrappers from the C header.
-
-Usage: python3 -I tools/matlab/gen_mex.py [--check | --list | --list-skipped]
-With no option the files under matlab/generated/ are written.
-"""
+"""Generate the MEX table and wrappers; options: --check, --list, --list-skipped."""
 
 import difflib
 import re
 import sys
 from pathlib import Path
-from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
-HEADER = ROOT / "capi/include/ricemath_aerobasic.h"
-DOC = ROOT / "docs/c-api.md"
 OUT = ROOT / "matlab/generated"
-TABLE = "ricemath_aerobasic_mex_table.h"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
-PROTO = re.compile(r"^int32_t rm_aerobasic_(\w+)\(([^)]*)\);$")
-SCALAR = {"double": "d", "float": "d", "int32_t": "i", "uint32_t": "u"}
-FIXED = {"error_kind"}
+SCALAR = {"double": "d", "int32_t": "i", "uint32_t": "u"}
 WRAP = "+ricemath/+aerobasic/"
 
 
-def parse_header() -> dict[str, list[tuple[str, str]]]:
-    """Return {name: [(type, argname), ...]} for the double precision exports."""
-    funcs = {}
-    for line in HEADER.read_text().splitlines():
-        m = PROTO.match(line)
-        if not m or m.group(1) in FIXED or m.group(1).endswith("_f32"):
+def declarations():
+    """Read double exports and their input types, excluding fixed functions."""
+    text = (ROOT / "capi/include/ricemath_aerobasic.h").read_text()
+    for name, raw in re.findall(r"^int32_t rm_aerobasic_(\w+)\(([^)]*)\);$", text, re.M):
+        if name == "error_kind" or name.endswith("_f32"):
             continue
-        args = []
-        for part in m.group(2).split(","):
-            ty, _, nm = part.strip().rpartition(" ")
-            args.append((ty.strip() + " *" * nm.count("*"), nm.lstrip("*")))
-        funcs[m.group(1)] = args
-    return funcs
+        args = [part.strip().replace("*", "* ").rsplit(None, 1) for part in raw.split(",")]
+        yield name, args[:-2], args[-2] == ["double *", "out"]
 
 
-def parse_doc() -> dict[str, Any]:
-    """Return {name: (units, fields, result text)} read from docs/c-api.md."""
+def documentation():
+    """Read input units, result fields and help from the C API document."""
     info = {}
-    for sec in re.split(r"^### `", DOC.read_text(), flags=re.MULTILINE)[1:]:
-        name = sec.split("`", 1)[0]
-        units = {}
-        row_re = r"^  \| `(\w+)` \| `[^`]*` \| ([^|]*) \| ([^|]*) \|"
-        for row in re.finditer(row_re, sec, re.MULTILINE):
-            units[row.group(1)] = (row.group(2).strip(), row.group(3).strip())
-        res = re.search(r"^- \*\*Result:\*\* Return code\. (.*)$", sec, re.MULTILINE)
-        text = res.group(1) if res else ""
-        fields = [f for _, f in re.findall(r"`out\[(\d+)\]` = (\w+)", text)]
-        info[name] = (units, fields, text)
+    for sec in re.split(r"^### `", (ROOT / "docs/c-api.md").read_text(), flags=re.M)[1:]:
+        rows = re.findall(r"^  \| `(\w+)` \| `[^`]*` \| ([^|]*) \| ([^|]*) \|", sec, re.M)
+        result = re.search(r"^- \*\*Result:\*\* Return code\. (.*)$", sec, re.M)
+        text = result[1] if result else ""
+        info[sec.split("`", 1)[0]] = (
+            {name: f"{meaning.strip()} Unit: {unit.strip()}." for name, unit, meaning in rows},
+            re.findall(r"`out\[\d+\]` = (\w+)", text) or ["value"], text,
+        )
     return info
 
 
-def classify(funcs: dict[str, Any]) -> tuple[dict[str, Any], dict[str, str]]:
-    """Split the functions into bound and skipped (with the reason)."""
-    bound, skipped = {}, {}
-    for name, args in funcs.items():
-        inputs = args[:-2]
-        bad = [a for a in inputs if a[0] not in SCALAR]
-        if args[-2] != ("double *", "out") or bad:
-            skipped[name] = "slice or buffer argument"
-        else:
-            bound[name] = inputs
-    return bound, skipped
+def adapter(name, inputs, *, single):
+    """Generate a precision-specific adapter to the shared argument representation."""
+    suffix, real = ("_f32", "float") if single else ("", "double")
+    args = [f"({real if ty == 'double' else ty})a[{i}]" for i, (ty, _) in enumerate(inputs)]
+    return (f"static int32_t rm_mex_{name}{suffix}(const double *a, {real} *out,\n"
+            "    RmAerobasicErrorDetail *d)\n{\n"
+            f"  return rm_aerobasic_{name}{suffix}({', '.join([*args, 'out', 'd'])});\n}}\n")
 
 
-def c_call(name: str, inputs: list[Any], *, f32: bool) -> str:
-    """C text of one generated adapter."""
-    cargs = []
-    for i, (ty, _) in enumerate(inputs):
-        if ty in ("double", "float"):
-            cargs.append(f"(float)a[{i}]" if f32 else f"a[{i}]")
-        else:
-            cargs.append(f"({ty})a[{i}]")
-    suffix = "_f32" if f32 else ""
-    out_ty = "float" if f32 else "double"
-    cargs = ", ".join([*cargs, "out", "d"])
-    return (
-        f"static int32_t rm_mex_{name}{suffix}(const double *a, {out_ty} *out,\n"
-        "                                  RmAerobasicErrorDetail *d)\n"
-        "{\n"
-        f"  return rm_aerobasic_{name}{suffix}({cargs});\n"
-        "}\n"
-    )
-
-
-def build_table(bound: dict[str, Any], info: dict[str, Any]) -> str:
-    """Return the text of the gateway table header."""
-    lines = [
-        "/* Generated by python3 -I tools/matlab/gen_mex.py. Do not edit by hand. */",
-        "#ifndef RICEMATH_AEROBASIC_MEX_TABLE_H",
-        "#define RICEMATH_AEROBASIC_MEX_TABLE_H",
-        "#include <stddef.h>",
-        "#include <stdint.h>",
-        '#include "ricemath_aerobasic.h"',
-        "typedef int32_t (*RmMexCall64)(const double *, double *, RmAerobasicErrorDetail *);",
-        "typedef int32_t (*RmMexCall32)(const double *, float *, RmAerobasicErrorDetail *);",
-        "typedef struct {",
-        "  const char *name;",
-        "  int nin;",
-        "  const char *kinds;",
-        "  const char *const *args;",
-        "  int nout;",
-        "  const char *const *fields;",
-        "  RmMexCall64 call64;",
-        "  RmMexCall32 call32;",
-        "} RmMexEntry;",
-        "",
-    ]
+def build():
+    """Build all generated text in memory, returning files, bound names and skipped names."""
+    bound, skipped, files = {}, {}, {"miss_hit.cfg": "enable: false\n"}
+    info = documentation()
+    table = ['/* Generated by tools/matlab/gen_mex.py. Do not edit by hand. */',
+             '#include "ricemath_aerobasic.h"',
+             'typedef struct { const char *name; int nin; const char *kinds; int nout;',
+             '  const char *const *fields;',
+             '  int32_t (*call64)(const double *, double *, RmAerobasicErrorDetail *);',
+             '  int32_t (*call32)(const double *, float *, RmAerobasicErrorDetail *);',
+             '} RmMexEntry;', '#define RM_MEX_MAX_IN 8', '#define RM_MEX_MAX_OUT 8']
     entries = []
-    for name, inputs in bound.items():
-        lines.append(c_call(name, inputs, f32=False))
-        lines.append(c_call(name, inputs, f32=True))
-        fields = info[name][1] or ["value"]
-        an = ", ".join('"' + a[1] + '"' for a in inputs)
-        fn = ", ".join('"' + f + '"' for f in fields)
-        lines.append(f"static const char *const rm_mex_args_{name}[] = {{{an}}};")
-        lines.append(f"static const char *const rm_mex_fields_{name}[] = {{{fn}}};")
-        kinds = "".join(SCALAR[a[0]] for a in inputs)
-        entries.append(
-            f'  {{"{name}", {len(inputs)}, "{kinds}", rm_mex_args_{name}, {len(fields)},\n'
-            f"   rm_mex_fields_{name}, rm_mex_{name}, rm_mex_{name}_f32}},"
-        )
-    lines.extend(["", f"#define RM_MEX_COUNT {len(bound)}"])
-    lines.extend(["#define RM_MEX_MAX_IN 8", "#define RM_MEX_MAX_OUT 8"])
-    lines.append("static const RmMexEntry rm_mex_table[RM_MEX_COUNT] = {")
-    lines.extend(entries)
-    lines.extend(["};", "#endif"])
-    return "\n".join(lines) + "\n"
-
-
-def wrapper(name: str, inputs: list[Any], info: dict[str, Any]) -> str:
-    """Return the text of one MATLAB wrapper."""
-    units, fields, text = info[name]
-    names = ", ".join(a[1] for a in inputs)
-    out = "result" if len(fields) > 1 else "value"
-    h1 = text.split(". ", 1)[-1].rstrip(".") if text else name
-    call = f"ricemath_aerobasic_call('{name}'" + "".join(f", {a[1]}" for a in inputs) + ")"
-    lines = [
-        f"function {out} = {name}({names})",
-        f"%{name.upper()} Calls rm_aerobasic_{name} of the C library.",
-        f"%   {h1}.",
-        f"%   {out} = ricemath.aerobasic.{name}({names})",
-        "%",
-        "%   Inputs are real arrays of one size or scalars (broadcast); single input",
-        "%   calls the single precision export and gives single.",
-    ]
-    for _, a in inputs:
-        unit, meaning = units.get(a, ("none", ""))
-        lines.append(f"%   {a}: {meaning} Unit: {unit}.")
-    if len(fields) > 1:
-        lines.append(f"%   Output: struct with the fields {', '.join(fields)}.")
-    else:
-        lines.append("%   Output: array of the input size.")
-    lines.extend(
-        [
-            "%   Errors: ricemath:aerobasic:<kind> with the detail text of the C status.",
-            "%",
-            f"%   {COPYRIGHT}",
-            f"  {out} = {call};",
-            "end",
-        ]
-    )
-    return "\n".join(lines) + "\n"
-
-
-def version_wrapper() -> str:
-    """Return the text of the version wrapper."""
-    return (
-        "function v = version()\n"
-        "%VERSION Version text of the C library.\n"
-        "%   v = ricemath.aerobasic.version()\n"
-        "%\n"
-        "%   Output: the crate version as char.\n"
-        "%   Errors: none.\n"
-        "%\n"
-        f"%   {COPYRIGHT}\n"
-        "  v = ricemath_aerobasic_call('version');\n"
-        "end\n"
-    )
-
-
-def build() -> tuple[dict[str, str], dict[str, Any], dict[str, str]]:
-    """Return {relative path: text} of every generated file, bound and skipped."""
-    bound, skipped = classify(parse_header())
-    info = parse_doc()
-    files = {TABLE: build_table(bound, info), "miss_hit.cfg": "enable: false\n"}
-    for name, inputs in bound.items():
-        files[WRAP + name + ".m"] = wrapper(name, inputs, info)
-    files[WRAP + "version.m"] = version_wrapper()
+    for name, inputs, output_ok in declarations():
+        if not output_ok or any(ty not in SCALAR for ty, _ in inputs):
+            skipped[name] = "slice or buffer argument"
+            continue
+        bound[name] = inputs
+        units, fields, text = info[name]
+        table.extend(adapter(name, inputs, single=s) for s in (False, True))
+        quoted = ', '.join(f'"{field}"' for field in fields)
+        table.append(f"static const char *const rm_mex_fields_{name}[] = {{{quoted}}};")
+        kinds = ''.join(SCALAR[ty] for ty, _ in inputs)
+        entries.append(f'  {{"{name}", {len(inputs)}, "{kinds}", {len(fields)}, '
+                       f'rm_mex_fields_{name}, rm_mex_{name}, rm_mex_{name}_f32}},')
+        help_lines = [f"{arg}: {units.get(arg, 'Unit: none.')}" for _, arg in inputs]
+        help_lines.extend((text, f"Output fields: {', '.join(fields)}."))
+        files[WRAP + name + ".m"] = wrapper(name, [arg for _, arg in inputs], help_lines)
+    table.extend((f"#define RM_MEX_COUNT {len(bound)}", "static const RmMexEntry rm_mex_table[] = {",
+                  *entries, "};"))
+    files["ricemath_aerobasic_mex_table.h"] = "\n".join(table) + "\n"
+    files[WRAP + "version.m"] = wrapper("version", [], ["Output: crate version text. Errors: none."])
     return files, bound, skipped
 
 
-def check(files: dict[str, str]) -> str:
-    """Compare with the disk and return the diff text."""
-    diff = []
-    for rel, text in sorted(files.items()):
-        path = OUT / rel
-        old = path.read_text() if path.exists() else ""
-        if old != text:
-            diff.extend(
-                difflib.unified_diff(
-                    old.splitlines(keepends=True),
-                    text.splitlines(keepends=True),
-                    str(path),
-                    "generated",
-                )
-            )
-    for path in sorted(OUT.rglob("*")):
-        if path.is_file() and str(path.relative_to(OUT)) not in files:
-            diff.extend([f"stale file {path}\n"])
-    return "".join(diff)
+def wrapper(name, args, help_lines):
+    """Generate a wrapper with usage, units, outputs and error help."""
+    usage = f"ricemath.aerobasic.{name}({', '.join(args)})"
+    help_lines = [f"result = {usage}", *help_lines,
+                  "Real arrays of one size or scalars broadcast; input shape is kept.",
+                  "Single input calls the single precision C export and gives single.",
+                  "Errors: ricemath:aerobasic:<kind> with C error detail text.", COPYRIGHT]
+    call = ', '.join([f"'{name}'", *args])
+    return (f"function result = {name}({', '.join(args)})\n%{name.upper()} Calls the C library.\n"
+            + ''.join(f"%   {line}\n" for line in help_lines)
+            + f"  result = ricemath_aerobasic_call({call});\nend\n")
 
 
-def main(argv: list[str]) -> int:
-    """Run the tool."""
+def main(argv):
+    """Write generated files or report names and reproducibility differences."""
     files, bound, skipped = build()
-    if "--list" in argv:
-        print("\n".join(bound))
-    elif "--list-skipped" in argv:
-        print("\n".join(f"{n}: {r}" for n, r in skipped.items()))
-    elif "--check" in argv:
-        diff = check(files)
-        if diff:
-            sys.stdout.write(diff)
-            print("gen_mex: generated files differ; run python3 -I tools/matlab/gen_mex.py")
-            return 1
-    else:
-        for rel, text in files.items():
-            path = OUT / rel
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text)
+    if "--list" in argv or "--list-skipped" in argv:
+        print('\n'.join(bound if "--list" in argv else (f"{n}: {r}" for n, r in skipped.items())))
+        return 0
+    if "--check" in argv:
+        actual = {str(p.relative_to(OUT)): p.read_text() for p in OUT.rglob("*") if p.is_file()}
+        diff = ''.join(''.join(difflib.unified_diff(
+            actual.get(p, '').splitlines(True), files.get(p, '').splitlines(True), p, 'generated'))
+            for p in sorted(actual.keys() | files.keys()) if actual.get(p) != files.get(p))
+        sys.stdout.write(diff)
+        return int(actual != files)
+    for rel, text in files.items():
+        path = OUT / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
     return 0
 
 
