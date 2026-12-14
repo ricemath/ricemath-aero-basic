@@ -94,19 +94,19 @@ Struct fields have the spelling and case shown below.
 
 | C export | MATLAB call (arguments in order) | Result or result fields |
 |---|---|---|
-| `rm_aerobasic_naca4_thickness` | `ricemath.aerobasic.naca4_thickness(t, x, te)` | half. |
+| `rm_aerobasic_naca4_thickness` | `ricemath.aerobasic.naca4_thickness(t, x, te)` | Numeric half thickness |
 | `rm_aerobasic_naca4_camber` | `ricemath.aerobasic.naca4_camber(m, p, x)` | yc, slope. |
 | `rm_aerobasic_naca4_surface` | `ricemath.aerobasic.naca4_surface(m, p, t, x, te)` | xu, yu, xl, yl. |
 | `rm_aerobasic_naca4_thickness_max` | `ricemath.aerobasic.naca4_thickness_max(t, te)` | x, value. |
 | `rm_aerobasic_joukowski_point` | `ricemath.aerobasic.joukowski_point(mux, muy, theta)` | x, y. |
 | `rm_aerobasic_joukowski_lift` | `ricemath.aerobasic.joukowski_lift(mux, muy, alpha)` | cl, chord, gamma. |
-| `rm_aerobasic_joukowski_cp` | `ricemath.aerobasic.joukowski_cp(mux, muy, alpha, theta)` | cp. |
+| `rm_aerobasic_joukowski_cp` | `ricemath.aerobasic.joukowski_cp(mux, muy, alpha, theta)` | Numeric pressure coefficient |
 | `rm_aerobasic_elliptic_wing` | `ricemath.aerobasic.elliptic_wing(aspect_ratio, a0, alpha)` | CL, CDi. |
 | `rm_aerobasic_naca5_constants` | `ricemath.aerobasic.naca5_constants(design_cl, p)` | m, k1. |
 | `rm_aerobasic_naca5_camber` | `ricemath.aerobasic.naca5_camber(design_cl, p, x)` | yc, slope. |
 | `rm_aerobasic_naca5_surface` | `ricemath.aerobasic.naca5_surface(design_cl, p, t, x, te)` | xu, yu, xl, yl. |
 | `rm_aerobasic_thin_naca4` | `ricemath.aerobasic.thin_naca4(m, p, alpha)` | alpha_l0, cl, cm_le, cm_c4. |
-| `rm_aerobasic_thin_naca4_fourier` | `ricemath.aerobasic.thin_naca4_fourier(m, p, n)` | coefficient. |
+| `rm_aerobasic_thin_naca4_fourier` | `ricemath.aerobasic.thin_naca4_fourier(m, p, n)` | Numeric Fourier coefficient |
 | `rm_aerobasic_solve_dense` | `ricemath.aerobasic.solve_dense(a, n)` | column vector. |
 | `rm_aerobasic_lifting_line` | `ricemath.aerobasic.lifting_line(aspect_ratio, taper, alpha_root, washout, a0, n)` | struct with fields CL, CDi, e. |
 | `rm_aerobasic_naca4_nodes` | `ricemath.aerobasic.naca4_nodes(m, p, t, te, out_len)` | column vector. |

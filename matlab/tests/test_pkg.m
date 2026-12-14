@@ -18,8 +18,7 @@ function test_pkg()
     entries = untar(archive, fullfile(folder, 'inspect'));
     assert(~isempty(entries));
     pkg('install', '-local', archive);
-    rmpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
-           fileparts(mex_file));
+    rmpath(fileparts(mex_file));
     clear ricemath_aerobasic_mex ricemath_aerobasic_call;
     pkg('load', 'ricemath-aerobasic');
     assert(strncmp(which('ricemath_aerobasic_mex'), folder, numel(folder)));
@@ -53,4 +52,4 @@ end
 %!                   strrep(here, char(39), repmat(char(39), 1, 2)), ...
 %!                   strrep(fullfile(root, 'target', 'matlab'), char(39), repmat(char(39), 1, 2)));
 %! [status, output] = system(command);
-%! assert(status == 0, output);
+%! assert(status == 0, 'Package subprocess failed: %s', output);

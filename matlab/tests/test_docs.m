@@ -22,7 +22,7 @@ end
 %! marker = '<!-- expected output of matlab/examples/example.m -->';
 %! block = regexp(doc, [marker '\s*```text\n([^`]+)```'], 'tokens', 'once');
 %! assert(~isempty(block), 'expected output marker is missing');
-%! output = evalc('run(script)');
+%! output = evalc('eval(fileread(script));');
 %! compare_lines(output, block{1}, 'example output');
 %!test
 %! % Given generated names, when reading the API table, then each call is documented once.
