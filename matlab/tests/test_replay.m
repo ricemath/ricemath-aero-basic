@@ -119,7 +119,8 @@ end
 %!      got = '-';
 %!    end
 %!    if status ~= str2double(f{7}) || ~strcmp(field, f{8})
-%!      diffs{end + 1} = sprintf('%s: status %d %s, native %s %s', where, status, field, f{7}, f{8});
+%!      diffs{end + 1} = sprintf('%s: status %d %s, native %s %s', ...
+%!                                 where, status, field, f{7}, f{8});
 %!    elseif ~strcmp(got, f{6})
 %!      diffs{end + 1} = sprintf('%s: bits %s, native %s', where, got, f{6});
 %!    end

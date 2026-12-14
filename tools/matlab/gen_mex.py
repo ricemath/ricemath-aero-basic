@@ -187,10 +187,13 @@ def wrapper(name: str, args: list[str], help_lines: list[str]) -> str:
                   *([] if name in BUFFERS else [
                       "Real arrays of one size or scalars broadcast; input shape is kept."]),
                   "Single input calls the single precision C export and gives single.",
-                  "Errors: result = f(...) throws ricemath:aerobasic:<kind>; [result, err] = f(...) gives",
-                  "result = [] and err with status, kind_name, message and detail fields.", COPYRIGHT]
+                  ("Errors: result = f(...) throws ricemath:aerobasic:<kind>; "
+                   "[result, err] = f(...) gives"),
+                  "result = [] and err with status, kind_name, message and detail fields.",
+                  COPYRIGHT]
     call = ", ".join([f"'{name}'", *args])
-    return (f"function varargout = {name}({', '.join(args)})\n%{name.upper()} Calls the C library.\n"
+    return (f"function varargout = {name}({', '.join(args)})\n"
+            f"%{name.upper()} Calls the C library.\n"
             + "".join(f"%   {line}\n" for line in help_lines)
             + f"  [varargout{{1:max(nargout, 1)}}] = ricemath_aerobasic_call({call});\nend\n")
 
