@@ -9,7 +9,7 @@ This library does basic math for the shape and the lift of wings. A wing, or an 
 - No unsafe code (`#![forbid(unsafe_code)]`).
 - Each function accepts `f32` or `f64`.
 - The same bits on every platform: all transcendental functions go through the sole dependency, `libm`.
-- Perl: see [docs/perl.md](docs/perl.md).
+- Perl: see [docs/perl.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/perl.md).
 
 ## Install
 
