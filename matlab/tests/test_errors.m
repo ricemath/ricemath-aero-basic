@@ -25,7 +25,7 @@ end
 %!test
 %! % Given the invalid input, the one output form throws the kind identifier.
 %! try
-%!   ricemath.aerobasic.naca4_thickness(-1, 0.5, 0);
+%!   r = ricemath.aerobasic.naca4_thickness(-1, 0.5, 0);
 %!   error('no error was thrown');
 %! catch caught
 %!   assert(caught.identifier, 'ricemath:aerobasic:invalid_input');
@@ -39,7 +39,7 @@ end
 %! assert(bitand(err.status, 255), 4);
 %! assert(err.message, 'the linear system is singular');
 %! try
-%!   ricemath.aerobasic.solve_dense(zeros(1, 6), 2);
+%!   r = ricemath.aerobasic.solve_dense(zeros(1, 6), 2);
 %!   error('no error was thrown');
 %! catch caught
 %!   assert(caught.identifier, 'ricemath:aerobasic:singular');
@@ -91,3 +91,22 @@ end
 %! [r, err] = ricemath_aerobasic_mex('naca4_thickness', .12, .5, 0);
 %! assert(isnumeric(r));
 %! assert(isempty(err));
+
+%!test
+%! % Given single inputs, both forms preserve the C kind, status and Display text.
+%! calls = {@() ricemath.aerobasic.naca4_thickness(single(NaN), .5, 0), ...
+%!          @() ricemath.aerobasic.solve_dense(zeros(1, 6, 'single'), 2), ...
+%!          @() ricemath.aerobasic.lifting_line(single(6), 1, 0, 0, 6, 4)};
+%! statuses = [257, 4, 2];
+%! for k = 1:numel(calls)
+%!   [r, err] = calls{k}();
+%!   assert(isempty(r));
+%!   assert(err.status, statuses(k));
+%!   try
+%!     r = calls{k}();
+%!     error('no error was thrown');
+%!   catch caught
+%!     assert(caught.identifier, ['ricemath:aerobasic:' err.kind_name]);
+%!     assert(caught.message, err.message);
+%!   end
+%! end
