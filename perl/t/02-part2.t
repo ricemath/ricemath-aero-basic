@@ -9,56 +9,68 @@ use Math::RiceMath::AeroBasic ();
 # fixture_results is one native Rust run; f32 values are compared with pack 'f'.
 my @names = qw(solve_dense naca4_thickness naca4_camber naca4_surface naca4_thickness_max
     joukowski_point joukowski_lift joukowski_cp lifting_line elliptic_wing);
-my @fields = ([], [], [qw(yc slope)], [qw(xu yu xl yl)], [qw(x thickness)],
-    [qw(x y)], [qw(cl chord gamma)], [], [qw(cl cdi e)], [qw(cl cdi)]);
-is(scalar @Math::RiceMath::AeroBasic::EXPORT_OK, 20, 'twenty public functions');
+my @fields = (
+    [],                [],        [qw(yc slope)],       [qw(xu yu xl yl)],
+    [qw(x thickness)], [qw(x y)], [qw(cl chord gamma)], [],
+    [qw(cl cdi e)],    [qw(cl cdi)]
+);
+is( scalar @Math::RiceMath::AeroBasic::EXPORT_OK, 20, 'twenty public functions' );
 my %seen;
 my $path = $ENV{RICEMATH_AERO_BASIC_RESULTS} // 'target/perl/fixture_results.tsv';
 open my $fh, '<', $path or croak "$path: $!";
-while (my $line = <$fh>) {
+
+my @lines = <$fh>;
+close $fh or croak "close: $!";
+while (my $line = shift @lines) {
     chomp $line;
-    my ($tag, $type, $number, $case, $inputs, $outputs, $status) = split /\t/msx, $line;
+    my ( $tag, $type, $number, $case, $inputs, $outputs, $status ) = split /\t/msx, $line;
     next if $tag ne 'R' || $number > 9 || $status;
-    my $name = $names[$number] . ($type eq 'f32' ? '_f32' : q{});
-    next if ($seen{$name} // 0) >= 2;
+    my $name = $names[$number] . ( $type eq 'f32' ? '_f32' : q{} );
+    next if ( $seen{$name} // 0 ) >= 2;
     $seen{$name}++;
     my @args = map { unpack 'd>', pack 'H*', $_ } split /,/msx, $inputs;
-    if ($number == 0) {
+    if ( $number == 0 ) {
         my $n = int sqrt scalar @args;
-        @args = ([@args], $n);
+        @args = ( [@args], $n );
     }
-    if ($number == 8) { push @args, [(0) x ($args[5] * ($args[5] + 1))]; }
+    if ( $number == 8 ) { push @args, [ (0) x ( $args[5] * ( $args[5] + 1 ) ) ]; }
     my $got = Math::RiceMath::AeroBasic->can($name)->(@args);
-    my @got = ref $got eq 'HASH' ? @{$got}{@{$fields[$number]}}
-        : ref $got eq 'ARRAY' ? @{$got} : ($got);
-    my @want = map { unpack 'd>', pack 'H*', $_ } split /,/msx, $outputs;
+    my @got
+        = ref $got eq 'HASH'  ? @{$got}{ @{ $fields[$number] } }
+        : ref $got eq 'ARRAY' ? @{$got}
+        :                       ($got);
+    my @want   = map { unpack 'd>', pack 'H*', $_ } split /,/msx, $outputs;
     my $format = $type eq 'f32' ? 'f*' : 'd*';
-    is(unpack('H*', pack $format, @got), unpack('H*', pack $format, @want), "$name $case bits");
+    is( unpack( 'H*', pack $format, @got ),
+        unpack( 'H*', pack $format, @want ),
+        "$name $case bits"
+    );
 }
-close $fh or croak "close: $!";
-is([sort values %seen], [(2) x 20], 'two valid inputs per form');
+is( [ sort values %seen ], [ (2) x 20 ], 'two valid inputs per form' );
 
 # Given invalid module inputs, when called, then typed errors retain the C details.
 for my $case (
-    ['solve_dense', [[0, 0], 1], 'Singular', 4, q{}, 0],
-    ['naca4_thickness', [0, 0.3, 0], 'InvalidInput', 257, 't', 1],
-    ['joukowski_point', [0.1, 0, 1], 'InvalidInput', 257, 'mux', 1],
-    ['elliptic_wing', [0, 6, 0.1], 'InvalidInput', 257, 'aspect_ratio', 1]) {
-    my ($name, $args, $class, $status, $field, $position) = @{$case};
-    my $error = dies { Math::RiceMath::AeroBasic->can($name)->(@{$args}) };
-    isa_ok($error, ["Math::RiceMath::AeroBasic::Error::$class"]);
-    is($error->status, $status, "$name status");
-    is($error->kind, $status & 255, "$name kind");
-    is($error->field, $field, "$name field");
-    is($error->position, $position, "$name position");
-    ok(length $error->reason, "$name reason");
-    ok(length "$error", "$name stringifies");
+    [ 'solve_dense',     [ [ 0, 0 ], 1 ], 'Singular', 4, q{}, 0 ],
+    [ 'naca4_thickness', [ 0,   0.3, 0 ],   'InvalidInput', 257, 't',            1 ],
+    [ 'joukowski_point', [ 0.1, 0,   1 ],   'InvalidInput', 257, 'mux',          1 ],
+    [ 'elliptic_wing',   [ 0,   6,   0.1 ], 'InvalidInput', 257, 'aspect_ratio', 1 ]
+    )
+{
+    my ( $name, $args, $class, $status, $field, $position ) = @{$case};
+    my $error = dies { Math::RiceMath::AeroBasic->can($name)->( @{$args} ) };
+    isa_ok( $error, ["Math::RiceMath::AeroBasic::Error::$class"] );
+    is( $error->status,   $status,       "$name status" );
+    is( $error->kind,     $status & 255, "$name kind" );
+    is( $error->field,    $field,        "$name field" );
+    is( $error->position, $position,     "$name position" );
+    ok( length $error->reason, "$name reason" );
+    ok( length "$error",       "$name stringifies" );
 }
 open my $pod, '<', 'perl/lib/Math/RiceMath/AeroBasic.pm' or croak "POD: $!";
 my $text = do { local $/ = undef; <$pod> };
 close $pod or croak "close: $!";
 for my $name (@Math::RiceMath::AeroBasic::EXPORT_OK) {
-    like($text, qr/\Q$name\E/msx, "$name documented");
+    like( $text, qr/\Q$name\E/msx, "$name documented" );
 }
 done_testing;
 1;

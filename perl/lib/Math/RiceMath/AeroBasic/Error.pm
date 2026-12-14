@@ -1,15 +1,24 @@
 package Math::RiceMath::AeroBasic::Error;
 use strict;
 use warnings;
+use Carp qw(croak);
+## no critic (Modules::ProhibitMultiplePackages) -- ABI error subclasses share this implementation.
 use overload q{""} => sub { $_[0]->{message} }, fallback => 1;
 
 my @classes = qw(Ok InvalidInput NotFinite NotConverged Singular NullPointer Panic UnknownError);
 my @kinds = qw(ok invalid_input not_finite not_converged singular null_pointer panic unknown_error);
+
 sub throw {
-    my ($class, $status, $detail) = @_;
-    my $kind = $status & 255;
-    my %error = (status => $status, kind => $kind, kind_name => $kinds[$kind],
-        position => $status >> 8, field => $detail->field, reason => $detail->reason);
+    my ( $class, $status, $detail ) = @_;
+    my $kind  = $status & 255;
+    my %error = (
+        status    => $status,
+        kind      => $kind,
+        kind_name => $kinds[$kind],
+        position  => $status >> 8,
+        field     => $detail->field,
+        reason    => $detail->reason
+    );
     my $bit = 1;
     for my $name (qw(expected found index expected_value found_value)) {
         $error{$name} = $detail->$name() if $detail->set & $bit;
@@ -17,26 +26,36 @@ sub throw {
     }
     $error{message} = "$error{kind_name}: $error{field}: $error{reason}";
     my $target = $class . q{::} . $classes[$kind];
-    die bless \%error, $target;
+    croak bless \%error, $target;
 }
 my $stash = \%Math::RiceMath::AeroBasic::Error::;
-for my $name (qw(status kind kind_name field reason position expected found index expected_value found_value)) {
+for my $name (
+    qw(status kind kind_name field reason position expected found index expected_value found_value))
+{
     $stash->{$name} = sub { return $_[0]->{$name}; };
 }
+
 package Math::RiceMath::AeroBasic::Error::InvalidInput;
 use parent -norequire, 'Math::RiceMath::AeroBasic::Error';
+
 package Math::RiceMath::AeroBasic::Error::NotFinite;
 use parent -norequire, 'Math::RiceMath::AeroBasic::Error';
+
 package Math::RiceMath::AeroBasic::Error::NotConverged;
 use parent -norequire, 'Math::RiceMath::AeroBasic::Error';
+
 package Math::RiceMath::AeroBasic::Error::Singular;
 use parent -norequire, 'Math::RiceMath::AeroBasic::Error';
+
 package Math::RiceMath::AeroBasic::Error::NullPointer;
 use parent -norequire, 'Math::RiceMath::AeroBasic::Error';
+
 package Math::RiceMath::AeroBasic::Error::Panic;
 use parent -norequire, 'Math::RiceMath::AeroBasic::Error';
+
 package Math::RiceMath::AeroBasic::Error::UnknownError;
 use parent -norequire, 'Math::RiceMath::AeroBasic::Error';
+
 package Math::RiceMath::AeroBasic::Error::LibraryNotFound;
 use parent -norequire, 'Math::RiceMath::AeroBasic::Error';
 1;

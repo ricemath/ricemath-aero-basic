@@ -9,23 +9,25 @@ use Exporter 'import';
 use Math::RiceMath::AeroBasic::FFI;
 our @EXPORT_OK;
 my @table = (
-    ['solve_dense', 'a n', []],
-    ['naca4_thickness', 't x te', []],
-    ['naca4_camber', 'm p x', [qw(yc slope)]],
-    ['naca4_surface', 'm p t x te', [qw(xu yu xl yl)]],
-    ['naca4_thickness_max', 't te', [qw(x thickness)]],
-    ['joukowski_point', 'mux muy theta', [qw(x y)]],
-    ['joukowski_lift', 'mux muy alpha', [qw(cl chord gamma)]],
-    ['joukowski_cp', 'mux muy alpha theta', []],
-    ['lifting_line', 'aspect_ratio taper alpha_root washout a0 n work', [qw(cl cdi e)]],
-    ['elliptic_wing', 'aspect_ratio a0 alpha', [qw(cl cdi)]],
+    [ 'solve_dense',         'a n',                 [] ],
+    [ 'naca4_thickness',     't x te',              [] ],
+    [ 'naca4_camber',        'm p x',               [qw(yc slope)] ],
+    [ 'naca4_surface',       'm p t x te',          [qw(xu yu xl yl)] ],
+    [ 'naca4_thickness_max', 't te',                [qw(x thickness)] ],
+    [ 'joukowski_point',     'mux muy theta',       [qw(x y)] ],
+    [ 'joukowski_lift',      'mux muy alpha',       [qw(cl chord gamma)] ],
+    [ 'joukowski_cp',        'mux muy alpha theta', [] ],
+    [ 'lifting_line',        'aspect_ratio taper alpha_root washout a0 n work', [qw(cl cdi e)] ],
+    [ 'elliptic_wing',       'aspect_ratio a0 alpha',                           [qw(cl cdi)] ],
 );
 my $stash = \%Math::RiceMath::AeroBasic::;
+
 for my $row (@table) {
-    for my $form (['', 'double'], ['_f32', 'float']) {
+    for my $form ( [ '', 'double' ], [ '_f32', 'float' ] ) {
         my $name = $row->[0] . $form->[0];
         push @EXPORT_OK, $name;
-        $stash->{$name} = Math::RiceMath::AeroBasic::FFI::binding($name, $row->[1], $row->[2], $form->[1]);
+        $stash->{$name}
+            = Math::RiceMath::AeroBasic::FFI::binding( $name, $row->[1], $row->[2], $form->[1] );
     }
 }
 
