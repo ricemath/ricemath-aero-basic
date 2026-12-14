@@ -3,6 +3,7 @@ package fixture
 
 import (
 	"bufio"
+	"bytes"
 	"fmt"
 	"os"
 	"slices"
@@ -18,13 +19,12 @@ type Table struct {
 
 // Read loads a table, ignoring comment lines and rejecting uneven rows.
 func Read(path string) (*Table, error) {
-	file, err := os.Open(path)
+	data, err := os.ReadFile(path) //nolint:gosec // The caller selects the reference table path.
 	if err != nil {
 		return nil, fmt.Errorf("open fixture: %w", err)
 	}
-	defer file.Close()
 	table := &Table{}
-	scanner := bufio.NewScanner(file)
+	scanner := bufio.NewScanner(bytes.NewReader(data))
 	for scanner.Scan() {
 		line := scanner.Text()
 		if strings.HasPrefix(line, "#") {

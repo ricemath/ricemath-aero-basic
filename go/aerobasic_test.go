@@ -52,7 +52,7 @@ func TestErrors(t *testing.T) {
 				t.Fatal("text or error type differs")
 			}
 			for _, other := range cases {
-				if errors.Is(wrapped, other.sentinel) != (c.sentinel == other.sentinel) {
+				if errors.Is(wrapped, other.sentinel) != errors.Is(c.sentinel, other.sentinel) {
 					t.Fatal("sentinel match differs")
 				}
 			}
