@@ -288,7 +288,7 @@ test('CI setup installs the gate prerequisites and fetches locked manifests', ()
   for (const line of [
     'set -euo pipefail',
     'sudo apt-get install -y build-essential clang-tidy cppcheck',
-    'rustup target add thumbv7em-none-eabihf',
+    'rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown',
     'sudo npm install --global typescript@5.9.3',
     'python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0',
     'cargo fetch --locked', 'cargo fetch --locked --manifest-path capi/Cargo.toml',
