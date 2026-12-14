@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
+import type { SpawnSyncReturns } from "node:child_process";
 import { test } from "node:test";
 import { AeroBasicError, load, STATUS } from "../../wasm/js/aero-basic.js";
 import { call, engine, setEngine, setErrorFactory } from "../src/engine.ts";
@@ -79,7 +80,7 @@ await test("error mapping preserves other exceptions and supports the Office fac
 await test("gate rejects missing tools and malformed lint exceptions", async (): Promise<void> => {
   const gate = await readFile("tools/gate.sh", "utf8");
   for (const tool of ["tsc", "eslint", "prettier"]) {
-    const result = spawnSync(
+    const result: SpawnSyncReturns<string> = spawnSync(
       "/bin/bash",
       ["-c", `source tools/gate.sh; PATH=; require_tool ${tool}`],
       { encoding: "utf8", timeout: 5000 },
@@ -97,7 +98,7 @@ await test("gate rejects missing tools and malformed lint exceptions", async ():
       "// eslint-disable-next-line rule -- justified",
     ]) {
       await writeFile(`${dir}/sample.ts`, `${comment}\n`);
-      const result = spawnSync(
+      const result: SpawnSyncReturns<string> = spawnSync(
         "python3",
         ["-I", "-c", checker.replace('Path("excel")', `Path("${dir}")`)],
         { encoding: "utf8", timeout: 5000 },
