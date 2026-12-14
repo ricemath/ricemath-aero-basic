@@ -1,0 +1,27 @@
+name: batch
+module: batch
+status: implemented
+row: SIMD-1-BATCH-API-SCALAR-KERNELS
+items: [BatchError, batch_kernel, naca4_thickness_batch, naca4_camber_batch, elliptic_wing_batch]
+signatures: |
+  pub struct BatchError { pub name: &'static str, pub expected: usize, pub actual: usize }
+  pub const fn batch_kernel() -> &'static str
+  pub fn naca4_thickness_batch<T: Float>(t: &[T], x: &[T], te: TrailingEdge, out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+  pub fn naca4_camber_batch<T: Float>(m: &[T], p: &[T], x: &[T], out: &mut [Result<[T; 2], Error>]) -> Result<(), BatchError>
+  pub fn elliptic_wing_batch<T: Float>(aspect_ratio: &[T], a0: &[T], alpha: &[T], out: &mut [Result<[T; 2], Error>]) -> Result<(), BatchError>
+summary: "independent scalar thickness, camber and elliptic-wing lanes; typed length errors; scalar kernel identification"
+fixture: cases.tsv naca4_thickness open
+formula: "Each lane calls its scalar definition without any change in arithmetic order. See naca4.yaml and lifting_line.yaml for the formulas. The kernel name is scalar."
+range_note: "All input lengths equal out.len(), including zero. Lengths are checked in argument order before any write; BatchError names the input, output length expected and actual input length. Each lane has its scalar input range and Result, independent of every other lane. At most 64 results are held on the stack."
+citations:
+  - source: "NACA Report 460; Prandtl lifting-line theory, as named in naca4.yaml and lifting_line.yaml"
+    locator: "missing"
+    read: none
+validation: # Fixture replay uses scalar mpmath (O) and numpy/scipy (X) rows for both types.
+  - route: O
+    test: tests/batch.rs
+  - route: X
+    test: tests/batch.rs
+  - route: P
+    test: tests/batch.rs
+types: [f32, f64]

@@ -9,6 +9,7 @@ This library does basic math for the shape and the lift of wings. A wing, or an 
 - No unsafe code (`#![forbid(unsafe_code)]`).
 - Each function accepts `f32` or `f64`.
 - The same bits on every platform: all transcendental functions go through the sole dependency, `libm`.
+- Perl: see [docs/perl.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/perl.md).
 
 ## Install
 
@@ -1126,6 +1127,27 @@ See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-aero-basic/blob
 ## Help
 
 Report a problem on the [issues page](https://github.com/ricemath/ricemath-aero-basic/issues).
+
+
+## Batch functions
+
+Input and result slices have equal lengths, including zero. Lanes keep scalar bits or errors. A `BatchError` reports a wrong length before any write. The trailing edge is shared.
+
+### naca4_thickness_batch
+
+**In plain words:** Finds the half thickness at each point in a list of airfoil inputs.
+
+### naca4_camber_batch
+
+**In plain words:** Finds the mean line height and slope at each point in a list of airfoil inputs.
+
+### elliptic_wing_batch
+
+**In plain words:** Finds the lift and induced drag for each elliptic wing in a list of wing inputs.
+
+### batch_kernel
+
+**In plain words:** Tells you which method the batch functions use to process the list. Returns `"scalar"`.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

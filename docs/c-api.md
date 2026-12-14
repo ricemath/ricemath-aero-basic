@@ -8,7 +8,7 @@ The crate `capi/` (package `ricemath-aero-basic-capi`) gives 39 C functions: 18 
 
 ## Install
 
-The library is in this repository only, in no package registry. Build it from a checkout. You need a Rust toolchain (`cargo`) and a C compiler. It works on Linux, macOS and Windows; the commands below are for Linux.
+The library is in no package registry. Use a prebuilt archive from a release, or build it from a checkout. You need a Rust toolchain (`cargo`) and a C compiler. It works on Linux, macOS and Windows; the commands below are for Linux.
 
 ```sh
 cargo build --release -p ricemath-aero-basic-capi
@@ -38,6 +38,50 @@ With the shared library (Linux):
 cc -std=c99 -I capi/include my_program.c -L target/release -l:libricemath_aero_basic_capi.so \
   -Wl,-rpath,"$PWD/target/release" -o my_program
 ```
+
+## Prebuilt archives
+
+Get the archives from [GitHub Releases](https://github.com/ricemath/ricemath-aero-basic/releases).
+Each archive has the name `ricemath-aero-basic-capi-<version>-<target>.tar.gz`.
+Windows archives use `ricemath-aero-basic-capi-<version>-<target>.zip`.
+
+| Target | System | Archive |
+|---|---|---|
+| `x86_64-unknown-linux-gnu` | Linux, x86-64, glibc | `.tar.gz` |
+| `aarch64-unknown-linux-gnu` | Linux, ARM64, glibc | `.tar.gz` |
+| `x86_64-apple-darwin` | macOS, Intel | `.tar.gz` |
+| `aarch64-apple-darwin` | macOS, Apple silicon | `.tar.gz` |
+| `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC | `.zip` |
+
+Each archive contains one folder with the same name as the archive, without its extension.
+The C99 header is in `include/ricemath_aerobasic.h`.
+The libraries are in `lib/`.
+Linux has a shared `.so` library and a static `.a` library.
+macOS has a shared `.dylib` library and a static `.a` library.
+Windows has a `.dll` library and its `.dll.lib` import library.
+The Windows archive also includes the static `.lib` library if the build produces it.
+The folder includes `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE`.
+
+Download all five archives and `SHA256SUMS.txt` from the same release.
+Put them in one folder.
+Run this command in that folder with a SHA-256 tool:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+Each archive must show `OK`.
+Then extract the archive for your system.
+Use its `include/` and `lib/` paths in your compiler and linker commands.
+On Windows, link with the `.dll.lib` file to use the shared library.
+Put the `.dll` file beside your program.
+
+A `v<version>` or `c-v<version>` tag starts the archive workflow.
+The tag version must match `capi/Cargo.toml` and the root `Cargo.toml`.
+A manual workflow run builds archives for review.
+It does not create or update a GitHub Release.
+The workflow fixes the Rust version and uses the lockfile.
+It also fixes the archive entry order and metadata.
 
 ## Quick start
 
@@ -896,6 +940,9 @@ thin_naca4_f32 m=0.02 p=0.4 alpha=0.05: -0.0362547 0.541954 -0.188608 -0.0531195
 failed call naca4_thickness t=0: code 257 kind 1 invalid_input position 0
 detail field "t" reason "must be finite and greater than 0"
 ```
+
+The batch functions and `batch_kernel` are available only in the Rust library.
+Not in this language: batch_kernel, elliptic_wing_batch, naca4_camber_batch, naca4_thickness_batch
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
