@@ -70,7 +70,7 @@ def test_links() -> None:
             target = link.partition("#")[0]
             if target.startswith(MAIN):
                 assert (ROOT / target.removeprefix(MAIN)).is_file(), link
-            elif not target.startswith("https://"):
+            elif target and not target.startswith("https://"):
                 assert path != README, link
                 assert (path.parent / target).exists(), link
 
