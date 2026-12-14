@@ -36,7 +36,9 @@ sub replay_results {
     my ( %seen, %inputs_seen );
     my $path = $ENV{RICEMATH_AERO_BASIC_RESULTS} // 'target/perl/fixture_results.tsv';
     open my $fh, '<', $path or croak "$path: $!";
-    while ( my $line = <$fh> ) {
+    my @lines = <$fh>;
+    close $fh or croak "close: $!";
+    for my $line (@lines) {
         chomp $line;
         my ( $tag, $type, $number, $case, $inputs, $outputs, $status ) = split /\t/msx, $line;
         next if $tag ne 'R' || $number < 10 || $status;
@@ -65,7 +67,6 @@ sub replay_results {
             ok( scalar( grep { $_ != 0 } @{$work} ), "$name updates work" );
         }
     }
-    close $fh or croak "close: $!";
     is( [ sort values %seen ], [ (2) x 16 ], 'two valid inputs per form' );
     return;
 }
@@ -109,6 +110,32 @@ for my $suffix ( q{}, '_f32' ) {
         );
         is( $args, \@before, "$name leaves buffers unchanged on failure" );
     }
+}
+
+# Given malformed buffers, when adapted, then no partial pair reaches the C ABI.
+for my $suffix ( q{}, '_f32' ) {
+    my $nodes = Math::RiceMath::AeroBasic->can( 'naca4_nodes' . $suffix );
+    like(
+        dies { $nodes->( 0, 0, 0.12, 0, [ (7) x 9 ] ) },
+        qr/out[ ]must[ ]contain[ ]x,[ ]y[ ]pairs/msx,
+        'odd output length rejected'
+    );
+    like(
+        dies { $nodes->( 0, 0, 0.12, 0, 10 ) },
+        qr/out[ ]must[ ]be[ ]an[ ]array[ ]reference/msx,
+        'non-array output rejected'
+    );
+    like(
+        dies { $nodes->( 0, 0, 0.12, 0 ) },
+        qr/expects[ ]m[ ]p[ ]t[ ]te[ ]out/msx,
+        'missing output rejected'
+    );
+    my $panel = Math::RiceMath::AeroBasic->can( 'hess_smith' . $suffix );
+    like(
+        dies { $panel->( [ 1, 0, 0 ], 0, [], [] ) },
+        qr/nodes[ ]must[ ]contain[ ]x,[ ]y[ ]pairs/msx,
+        'odd input length rejected'
+    );
 }
 
 # Given public exports, when POD is inspected, then every export has a function heading.
