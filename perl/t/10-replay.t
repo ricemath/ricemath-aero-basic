@@ -29,8 +29,8 @@ sub _bits {
     my ( $type, $outputs ) = @_;
     return bits_of( $type, map { unpack 'd>', pack 'H*', $_ } split /,/msx, $outputs );
 }
-is( $count, $declared, 'R count equals END' );
-is( [ grep { !$seen{$_} } 0 .. $#NAMES ], [], 'every function has a line' );
+is( $count,                               $declared, 'R count equals END' );
+is( [ grep { !$seen{$_} } 0 .. $#NAMES ], [],        'every function has a line' );
 note( "replayed $count lines, " . scalar(@diff) . ' differences' );
 note($_) for grep {defined} @diff[ 0 .. ( $#diff < 9 ? $#diff : 9 ) ];
 is( \@diff, [], 'no differences' );
