@@ -74,3 +74,39 @@ await test("error mapping preserves other exceptions and supports the Office fac
   }
   setErrorFactory((code: string, message: string): Error => new Error(`${code}: ${message}`));
 });
+
+await test("gate rejects missing tools and malformed lint exceptions", async (): Promise<void> => {
+  const { spawnSync } = await import("node:child_process");
+  const { mkdtemp, writeFile, rm } = await import("node:fs/promises");
+  const gate = await readFile("tools/gate.sh", "utf8");
+  for (const tool of ["tsc", "eslint", "prettier"]) {
+    const result = spawnSync(
+      "/bin/bash",
+      ["-c", `source tools/gate.sh; PATH=; require_tool ${tool}`],
+      { encoding: "utf8", timeout: 5000 },
+    );
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, new RegExp(`required tool ${tool}`));
+  }
+  const checker = gate.split("<<'EXCEL_LINT'\n")[1]?.split("\nEXCEL_LINT")[0];
+  assert.ok(checker);
+  const dir = await mkdtemp("excel/tests/lint-");
+  try {
+    for (const comment of [
+      "// eslint-disable",
+      "// eslint-disable-next-line rule",
+      "// eslint-disable-next-line rule -- justified",
+    ]) {
+      await writeFile(`${dir}/sample.ts`, `${comment}\n`);
+      const result = spawnSync(
+        "python3",
+        ["-I", "-c", checker.replace('Path("excel")', `Path("${dir}")`)],
+        { encoding: "utf8", timeout: 5000 },
+      );
+      assert.equal(result.status, comment.endsWith("justified") ? 0 : 1);
+      if (result.status !== 0) assert.match(result.stderr, /sample.ts:1:/);
+    }
+  } finally {
+    await rm(dir, { recursive: true });
+  }
+});
