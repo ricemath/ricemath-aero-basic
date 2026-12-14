@@ -364,4 +364,42 @@ cargo run --offline --locked $J --quiet -p ricemath-aero-basic-wasm --example fi
 RICEMATH_AERO_BASIC_LIB="$PWD/target/release/libricemath_aero_basic_capi.so" \
   RICEMATH_AERO_BASIC_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
+step "MATLAB: generated files match the C header"
+python3 -I tools/matlab/gen_mex.py --check
+
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+M_T0=$SECONDS
+for t in mh_style mh_lint mh_metric; do
+  if command -v "$t" >/dev/null 2>&1; then "$t" --ci matlab; else echo "SKIPPED: $t is not installed"; fi
+done
+if grep -rnE 'mh:ignore_style' matlab --include='*.m' | grep -vE 'mh:ignore_style[[:space:]]+--[[:space:]]+[^[:space:]]'; then
+  echo "FAILED: mh:ignore_style needs a reason after --"; exit 1
+fi
+if grep -rnE 'pragma[[:space:]]+Justify' matlab --include='*.m' | grep -vE 'Justify\([^,]+,[^,]+,[[:space:]]*"[^"]+"\)'; then
+  echo "FAILED: pragma Justify needs a reason"; exit 1
+fi
+echo "MATLAB lint seconds: $((SECONDS - M_T0))"
+
+step "MATLAB: MEX gateway C lint"
+if ! command -v mkoctfile >/dev/null 2>&1; then echo "SKIPPED: mkoctfile is not installed"
+else
+  M_OCT="$(mkoctfile -p OCTINCLUDEDIR)"
+  M_FLAGS="-Icapi/include -Imatlab/src -Imatlab/generated -isystem $M_OCT"
+  gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $M_FLAGS -c matlab/src/mex_core.c -o /dev/null
+  if command -v clang-tidy >/dev/null 2>&1; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_FLAGS; else echo "SKIPPED: clang-tidy is not installed"; fi
+  if command -v cppcheck >/dev/null 2>&1; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c; else echo "SKIPPED: cppcheck is not installed"; fi
+fi
+
+step "MATLAB: mkoctfile --mex build and Octave tests"
+M_T1=$SECONDS
+if ! command -v octave >/dev/null 2>&1 || ! command -v mkoctfile >/dev/null 2>&1; then echo "SKIPPED: octave or mkoctfile is not installed"
+else
+  cargo build --offline --locked $J --release -p ricemath-aero-basic-capi
+  mkdir -p target/matlab
+  CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_aero_basic_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_aerobasic_mex.mex
+  cargo run --offline --locked $J --quiet -p ricemath-aero-basic-wasm --example fixture_results > target/matlab/fixture_results.tsv
+  RICEMATH_AERO_BASIC_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+fi
+echo "MATLAB build and test seconds: $((SECONDS - M_T1))"
+
 printf '\nGATE GREEN\n'
