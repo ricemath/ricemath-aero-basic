@@ -41,14 +41,38 @@ fn length(name: &'static str, actual: usize, expected: usize) -> Result<(), Batc
 /// Use this to identify the implementation used by the batch APIs.
 /// # Examples
 /// ```
-/// assert_eq!(ricemath_aero_basic::batch_kernel(), "scalar");
+/// assert!(matches!(ricemath_aero_basic::batch_kernel(), "scalar" | "avx2"));
 /// ```
 /// # See also
 /// [`naca4_thickness_batch`], [`naca4_camber_batch`], [`elliptic_wing_batch`].
 #[must_use]
+#[cfg(not(all(feature = "simd", target_arch = "x86_64")))]
 pub const fn batch_kernel() -> &'static str {
     "scalar"
 }
+
+/// Returns the active batch kernel name: "avx2" or "scalar".
+/// # Usage
+/// Use this to identify the implementation used by the batch APIs.
+/// # Examples
+/// ```
+/// assert!(matches!(ricemath_aero_basic::batch_kernel(), "scalar" | "avx2"));
+/// ```
+/// # See also
+/// [`naca4_thickness_batch`], [`naca4_camber_batch`], [`elliptic_wing_batch`].
+#[must_use]
+#[cfg(all(feature = "simd", target_arch = "x86_64"))]
+pub fn batch_kernel() -> &'static str {
+    if crate::simd::x86_64::active() {
+        "avx2"
+    } else {
+        "scalar"
+    }
+}
+
+/// Test hook: `true` forces the scalar kernel, `false` restores the processor check.
+#[cfg(all(feature = "simd", target_arch = "x86_64"))]
+pub use crate::simd::x86_64::force_scalar_kernel;
 
 /// Evaluates [`naca4_thickness`] independently for each lane.
 /// # Usage
@@ -73,6 +97,10 @@ pub fn naca4_thickness_batch<T: Float>(
 ) -> Result<(), BatchError> {
     length("t", t.len(), out.len())?;
     length("x", x.len(), out.len())?;
+    #[cfg(all(feature = "simd", target_arch = "x86_64"))]
+    if crate::simd::x86_64::naca4_thickness_batch(t, x, te, out) {
+        return Ok(());
+    }
     kernel::run(t.iter().zip(x), out, |(&t, &x)| naca4_thickness(t, x, te));
     Ok(())
 }
@@ -100,6 +128,10 @@ pub fn naca4_camber_batch<T: Float>(
     length("m", m.len(), out.len())?;
     length("p", p.len(), out.len())?;
     length("x", x.len(), out.len())?;
+    #[cfg(all(feature = "simd", target_arch = "x86_64"))]
+    if crate::simd::x86_64::naca4_camber_batch(m, p, x, out) {
+        return Ok(());
+    }
     kernel::run(m.iter().zip(p).zip(x), out, |((&m, &p), &x)| {
         naca4_camber(m, p, x)
     });
@@ -129,6 +161,10 @@ pub fn elliptic_wing_batch<T: Float>(
     length("aspect_ratio", aspect_ratio.len(), out.len())?;
     length("a0", a0.len(), out.len())?;
     length("alpha", alpha.len(), out.len())?;
+    #[cfg(all(feature = "simd", target_arch = "x86_64"))]
+    if crate::simd::x86_64::elliptic_wing_batch(aspect_ratio, a0, alpha, out) {
+        return Ok(());
+    }
     kernel::run(
         aspect_ratio.iter().zip(a0).zip(alpha),
         out,

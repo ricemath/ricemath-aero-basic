@@ -27,6 +27,8 @@ name = "ricemath_aero_basic"
 [features]
 default = ["std"]
 std = []
+# AVX2 kernels for x86_64 (off by default; the only feature with `unsafe` code).
+simd = []
 
 # The only dependency (owner decision 2026-11-28: all transcendental math goes through libm, so
 # results are bit-identical on every platform). No dev-dependency.
