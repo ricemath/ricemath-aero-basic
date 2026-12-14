@@ -43,8 +43,6 @@ mod simd;
 mod solve;
 
 pub mod batch;
-#[cfg(all(feature = "simd", target_arch = "x86_64"))]
-pub use batch::force_scalar_kernel;
 pub use batch::{
     BatchError, batch_kernel, elliptic_wing_batch, naca4_camber_batch, naca4_thickness_batch,
 };

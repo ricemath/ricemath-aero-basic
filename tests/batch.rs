@@ -70,7 +70,7 @@ fn fixture_lanes() {
 #[cfg(all(feature = "simd", target_arch = "x86_64"))]
 #[test]
 fn both_kernels_have_scalar_bits() {
-    use ricemath_aero_basic::force_scalar_kernel;
+    use ricemath_aero_basic::batch::force_scalar_kernel;
     force_scalar_kernel(false);
     let want = if is_x86_feature_detected!("avx2") {
         "avx2"
