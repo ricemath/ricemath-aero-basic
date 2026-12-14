@@ -9,3 +9,4 @@ Candidate rationale for the launcher commit message: choose thickness (Horner po
 Workspace tests and all 27 rustdoc examples passed, including the batch API; gate now runs the no_std host tests. New source and batch tests total 355 lines, with six new files including this required note.
 No_std host tests, rustdoc with warnings denied, and the microcontroller build passed. Gate now checks WebAssembly and remaining bindings. Consolidated the changelog entries under its existing Unreleased heading.
 Gate stopped at the WebAssembly README npm-pack test because the default npm cache is read-only. Rerunning the unchanged gate with npm_config_cache set to a writable temporary directory.
+Strengthened fixture replay to return an actual batch lane to the oracle checks after bit comparisons. The second gate passes formatting, clippy, specs, pages and C lint with the writable npm cache.
