@@ -8,3 +8,4 @@ Focused tests passed; lint found explicit mwSize conversions were needed, now fi
 Full gate stopped at strict Ruff baseline validation: generator introduces C901, E501, PLR0912 and Q000 findings. Refactoring generator to meet the existing lint standard without baseline changes; added shape, ownership and overflow edge tests.
 Refactored generator validation, argument construction and buffer packing to pass strict Ruff. Added original-input preservation, row/column equivalence, mixed precision and malformed-input tests; focused rerun now checks their outcomes.
 All ten Octave tests pass in 2.890 seconds. Strict generator Ruff and baseline checks pass; the second full gate has advanced through the C-library checks. Source changes remain within MATLAB and its generator, plus this required progress note.
+Second gate passed strict lint and C smoke/lint checks and is building the Rust test suite. No new baseline exceptions or out-of-scope source edits were required.
