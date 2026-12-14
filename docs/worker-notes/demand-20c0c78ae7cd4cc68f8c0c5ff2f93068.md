@@ -16,3 +16,4 @@ Gate is active at: WebAssembly: module builds; types check and fixture replay un
 Gate passed Rust, no_std, C and all 2896 wasm bit replays, then npm pack failed with EROFS in the home cache. Rerunning the unchanged gate with npm_config_cache in target/ so packaging tests can write their cache.
 Gate rerun with writable npm cache is active at: Python: fmt, clippy and build of the pyo3 module (python/pyo3).
 Gate rerun with writable npm cache is active at: Python: fmt, clippy and build of the pyo3 module (python/pyo3).
+Gate rerun with writable npm cache is active at: Python: wheel build, install and tests of the installed wheel.
