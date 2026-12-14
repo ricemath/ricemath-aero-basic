@@ -11,3 +11,4 @@ No_std host tests, rustdoc with warnings denied, and the microcontroller build p
 Gate stopped at the WebAssembly README npm-pack test because the default npm cache is read-only. Rerunning the unchanged gate with npm_config_cache set to a writable temporary directory.
 Strengthened fixture replay to return an actual batch lane to the oracle checks after bit comparisons. The second gate passes formatting, clippy, specs, pages and C lint with the writable npm cache.
 Second gate passed workspace and no_std tests with actual batch outputs, plus microcontroller and WebAssembly builds; waiting for the npm README package test and final checks.
+The npm README test now passes with a temporary cache. Gate is building the Python extension; no code failures remain. Final source and batch test count is 361 lines.
