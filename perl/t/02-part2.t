@@ -14,7 +14,7 @@ my @fields = (
     [qw(x thickness)], [qw(x y)], [qw(cl chord gamma)], [],
     [qw(cl cdi e)],    [qw(cl cdi)]
 );
-is( scalar @Math::RiceMath::AeroBasic::EXPORT_OK, 20, 'twenty public functions' );
+is( scalar @Math::RiceMath::AeroBasic::EXPORT_OK, 36, 'thirty-six public functions' );
 
 sub replay_results {
     my %seen;
