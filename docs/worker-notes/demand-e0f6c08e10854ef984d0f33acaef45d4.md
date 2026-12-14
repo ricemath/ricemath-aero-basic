@@ -12,3 +12,4 @@ Gate stopped at the WebAssembly README npm-pack test because the default npm cac
 Strengthened fixture replay to return an actual batch lane to the oracle checks after bit comparisons. The second gate passes formatting, clippy, specs, pages and C lint with the writable npm cache.
 Second gate passed workspace and no_std tests with actual batch outputs, plus microcontroller and WebAssembly builds; waiting for the npm README package test and final checks.
 The npm README test now passes with a temporary cache. Gate is building the Python extension; no code failures remain. Final source and batch test count is 361 lines.
+Complete: npm_config_cache=/tmp/aero-batch-npm-cache nice -n 10 tools/gate.sh exited 0 and ended GATE GREEN. Rust, no_std, microcontroller, WebAssembly, Python wheels, Perl and MATLAB checks passed; candidate rationale is ready for the launcher commit message.
