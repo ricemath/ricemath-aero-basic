@@ -17,3 +17,4 @@ Gate passed Rust, no_std, C and all 2896 wasm bit replays, then npm pack failed 
 Gate rerun with writable npm cache is active at: Python: fmt, clippy and build of the pyo3 module (python/pyo3).
 Gate rerun with writable npm cache is active at: Python: fmt, clippy and build of the pyo3 module (python/pyo3).
 Gate rerun with writable npm cache is active at: Python: wheel build, install and tests of the installed wheel.
+Completed: full tools/gate.sh exited 0 with last line GATE GREEN using a writable npm cache. All ten Octave tests pass, generator --check passes and --list-skipped emits nothing. Final changes are MATLAB wrappers/gateway/tests and their generator, plus the required notes; no publish or git write was performed.
