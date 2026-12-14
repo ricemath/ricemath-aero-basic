@@ -7,6 +7,22 @@ typedef struct { const char *name; int nin; const char *kinds; int nout;
 } RmMexEntry;
 #define RM_MEX_MAX_IN 8
 #define RM_MEX_MAX_OUT 8
+static int32_t rm_mex_buffer_solve_dense(const mxArray *p[], int single,
+    mxArray **result, RmAerobasicErrorDetail *d)
+{
+  double a[2] = {0};
+  a[1] = rm_scalar(p[2], 's');
+  const size_t len = rm_vector_length(p[1]);
+  const size_t n = (size_t)a[1];
+  mxArray *v = rm_copy_vector(p[1], single);
+  mxArray *out = rm_buffer(n <= len ? n : 0, single);
+  const int32_t code = single ? rm_aerobasic_solve_dense_f32((float *)mxGetData(v), len, (size_t)a[1], (float *)mxGetData(out), d)
+      : rm_aerobasic_solve_dense((double *)mxGetData(v), len, (size_t)a[1], (double *)mxGetData(out), d);
+  mxDestroyArray(v);
+  const char *keys[] = {"value"};
+  *result = rm_pack(out, 1, keys, NULL);
+  return code;
+}
 static int32_t rm_mex_naca4_thickness(const double *a, double *out,
     RmAerobasicErrorDetail *d)
 {
@@ -98,6 +114,26 @@ static int32_t rm_mex_joukowski_cp_f32(const double *a, float *out,
 }
 
 static const char *const rm_mex_fields_joukowski_cp[] = {"cp"};
+static int32_t rm_mex_buffer_lifting_line(const mxArray *p[], int single,
+    mxArray **result, RmAerobasicErrorDetail *d)
+{
+  double a[6] = {0};
+  a[0] = rm_scalar(p[1], 'd');
+  a[1] = rm_scalar(p[2], 'd');
+  a[2] = rm_scalar(p[3], 'd');
+  a[3] = rm_scalar(p[4], 'd');
+  a[4] = rm_scalar(p[5], 'd');
+  a[5] = rm_scalar(p[6], 's');
+  const size_t n = (size_t)a[5];
+  mxArray *out = rm_buffer(3, single);
+  mxArray *work = rm_buffer(n <= 500 ? rm_work_length(n) : 0, single);
+  const int32_t code = single ? rm_aerobasic_lifting_line_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], (size_t)a[5], (float *)mxGetData(work), n <= 500 ? rm_work_length(n) : 0, (float *)mxGetData(out), d)
+      : rm_aerobasic_lifting_line((double)a[0], (double)a[1], (double)a[2], (double)a[3], (double)a[4], (size_t)a[5], (double *)mxGetData(work), n <= 500 ? rm_work_length(n) : 0, (double *)mxGetData(out), d);
+  mxDestroyArray(work);
+  const char *keys[] = {"CL", "CDi", "e"};
+  *result = rm_pack(out, 3, keys, NULL);
+  return code;
+}
 static int32_t rm_mex_elliptic_wing(const double *a, double *out,
     RmAerobasicErrorDetail *d)
 {
@@ -150,6 +186,42 @@ static int32_t rm_mex_naca5_surface_f32(const double *a, float *out,
 }
 
 static const char *const rm_mex_fields_naca5_surface[] = {"xu", "yu", "xl", "yl"};
+static int32_t rm_mex_buffer_naca4_nodes(const mxArray *p[], int single,
+    mxArray **result, RmAerobasicErrorDetail *d)
+{
+  double a[5] = {0};
+  a[0] = rm_scalar(p[1], 'd');
+  a[1] = rm_scalar(p[2], 'd');
+  a[2] = rm_scalar(p[3], 'd');
+  a[3] = rm_scalar(p[4], 'i');
+  a[4] = rm_scalar(p[5], 's');
+  const size_t n = (size_t)a[4];
+  mxArray *out = rm_buffer(n <= 100001 ? 2 * n : 0, single);
+  const int32_t code = single ? rm_aerobasic_naca4_nodes_f32((float)a[0], (float)a[1], (float)a[2], (int32_t)a[3], (float *)mxGetData(out), n, d)
+      : rm_aerobasic_naca4_nodes((double)a[0], (double)a[1], (double)a[2], (int32_t)a[3], (double *)mxGetData(out), n, d);
+  const char *keys[] = {"value"};
+  *result = rm_pack(out, 1, keys, NULL);
+  return code;
+}
+static int32_t rm_mex_buffer_hess_smith(const mxArray *p[], int single,
+    mxArray **result, RmAerobasicErrorDetail *d)
+{
+  double a[2] = {0};
+  a[1] = rm_scalar(p[2], 'd');
+  const size_t len = rm_vector_length(p[1]);
+  const size_t n = len / 2;
+  mxArray *v = rm_copy_vector(p[1], single);
+  mxArray *out = rm_buffer(3, single);
+  mxArray *work = rm_buffer(rm_work_length(n), single);
+  mxArray *cp = rm_buffer(n > 0 ? n - 1 : 0, single);
+  const int32_t code = single ? rm_aerobasic_hess_smith_f32((float *)mxGetData(v), n, (float)a[1], (float *)mxGetData(work), rm_work_length(n), (float *)mxGetData(cp), n > 0 ? n - 1 : 0, (float *)mxGetData(out), d)
+      : rm_aerobasic_hess_smith((double *)mxGetData(v), n, (double)a[1], (double *)mxGetData(work), rm_work_length(n), (double *)mxGetData(cp), n > 0 ? n - 1 : 0, (double *)mxGetData(out), d);
+  mxDestroyArray(v);
+  mxDestroyArray(work);
+  const char *keys[] = {"cl_circulation", "cl_pressure", "cm_origin", "cp"};
+  *result = rm_pack(out, 4, keys, cp);
+  return code;
+}
 static int32_t rm_mex_thin_naca4(const double *a, double *out,
     RmAerobasicErrorDetail *d)
 {
@@ -176,6 +248,25 @@ static int32_t rm_mex_thin_naca4_fourier_f32(const double *a, float *out,
 }
 
 static const char *const rm_mex_fields_thin_naca4_fourier[] = {"coefficient"};
+static int32_t rm_mex_buffer_vlm(const mxArray *p[], int single,
+    mxArray **result, RmAerobasicErrorDetail *d)
+{
+  double a[5] = {0};
+  a[0] = rm_scalar(p[1], 'd');
+  a[1] = rm_scalar(p[2], 'd');
+  a[2] = rm_scalar(p[3], 'd');
+  a[3] = rm_scalar(p[4], 'd');
+  a[4] = rm_scalar(p[5], 's');
+  const size_t n = (size_t)a[4];
+  mxArray *out = rm_buffer(2, single);
+  mxArray *work = rm_buffer(n <= 500 ? rm_work_length(n) : 0, single);
+  const int32_t code = single ? rm_aerobasic_vlm_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], (size_t)a[4], (float *)mxGetData(work), n <= 500 ? rm_work_length(n) : 0, (float *)mxGetData(out), d)
+      : rm_aerobasic_vlm((double)a[0], (double)a[1], (double)a[2], (double)a[3], (size_t)a[4], (double *)mxGetData(work), n <= 500 ? rm_work_length(n) : 0, (double *)mxGetData(out), d);
+  mxDestroyArray(work);
+  const char *keys[] = {"CL", "CDi"};
+  *result = rm_pack(out, 2, keys, NULL);
+  return code;
+}
 #define RM_MEX_COUNT 13
 static const RmMexEntry rm_mex_table[] = {
   {"naca4_thickness", 3, "ddi", 1, rm_mex_fields_naca4_thickness, rm_mex_naca4_thickness, rm_mex_naca4_thickness_f32},
@@ -191,4 +282,15 @@ static const RmMexEntry rm_mex_table[] = {
   {"naca5_surface", 5, "ddddi", 4, rm_mex_fields_naca5_surface, rm_mex_naca5_surface, rm_mex_naca5_surface_f32},
   {"thin_naca4", 3, "ddd", 4, rm_mex_fields_thin_naca4, rm_mex_thin_naca4, rm_mex_thin_naca4_f32},
   {"thin_naca4_fourier", 3, "ddu", 1, rm_mex_fields_thin_naca4_fourier, rm_mex_thin_naca4_fourier, rm_mex_thin_naca4_fourier_f32},
+};
+typedef struct { const char *name; int nin;
+  int32_t (*call)(const mxArray **, int, mxArray **, RmAerobasicErrorDetail *);
+} RmMexBufferEntry;
+#define RM_MEX_BUFFER_COUNT 5
+static const RmMexBufferEntry rm_mex_buffers[] = {
+  {"solve_dense", 2, rm_mex_buffer_solve_dense},
+  {"lifting_line", 6, rm_mex_buffer_lifting_line},
+  {"naca4_nodes", 5, rm_mex_buffer_naca4_nodes},
+  {"hess_smith", 2, rm_mex_buffer_hess_smith},
+  {"vlm", 5, rm_mex_buffer_vlm},
 };

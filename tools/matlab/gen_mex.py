@@ -45,19 +45,21 @@ def adapter(name: str, inputs: list[list[str]], *, single: bool) -> str:
 
 # Buffer sizes follow docs/c-api.md; counts are checked before any allocation.
 BUFFERS = {
-    "solve_dense": (["a", "n"], "ds", "n", "", ["value"]),
+    "solve_dense": (["a", "n"], "ds", "n <= len ? n : 0", "", ["value"]),
     "lifting_line": (["aspect_ratio", "taper", "alpha_root", "washout", "a0", "n"],
-                     "ddddds", "3", "n * (n + 1)", ["CL", "CDi", "e"]),
-    "naca4_nodes": (["m", "p", "t", "te", "out_len"], "dddis", "2 * n", "", ["value"]),
-    "hess_smith": (["nodes", "alpha"], "dd", "3", "n * (n + 1)",
+                     "ddddds", "3", "n <= 500 ? rm_work_length(n) : 0", ["CL", "CDi", "e"]),
+    "naca4_nodes": (["m", "p", "t", "te", "out_len"], "dddis", "n <= 100001 ? 2 * n : 0", "", ["value"]),
+    "hess_smith": (["nodes", "alpha"], "dd", "3", "rm_work_length(n)",
                    ["cl_circulation", "cl_pressure", "cm_origin", "cp"]),
     "vlm": (["aspect_ratio", "taper", "sweep", "alpha", "n"], "dddds", "2",
-            "n * (n + 1)", ["CL", "CDi"]),
+            "n <= 500 ? rm_work_length(n) : 0", ["CL", "CDi"]),
 }
 
 def buffer_adapter(name: str, inputs: list[list[str]]) -> str:
     """Generate buffer ownership, precision conversion and a direct C call."""
     args, kinds, length, work, fields = BUFFERS[name]
+    if name == "naca4_nodes":
+        inputs = [*inputs[:-1], ["size_t", "out_len"]]
     vector = name in {"solve_dense", "hess_smith"}
     lines = [f"static int32_t rm_mex_buffer_{name}(const mxArray *p[], int single,",
              "    mxArray **result, RmAerobasicErrorDetail *d)", "{",
@@ -172,7 +174,10 @@ def main(argv: list[str]) -> int:
     """Write generated files or report names and reproducibility differences."""
     files, bound, skipped = build()
     if "--list" in argv or "--list-skipped" in argv:
-        print("\n".join(bound if "--list" in argv else (f"{n}: {r}" for n, r in skipped.items())))
+        names = [n for n in bound if n not in BUFFERS] + [n for n in bound if n in BUFFERS]
+        listing = names if "--list" in argv else [f"{n}: {r}" for n, r in skipped.items()]
+        if listing:
+            print("\n".join(listing))
         return 0
     if "--check" in argv:
         actual = {str(p.relative_to(OUT)): p.read_text() for p in OUT.rglob("*") if p.is_file()}
