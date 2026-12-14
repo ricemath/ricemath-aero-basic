@@ -7,11 +7,9 @@ use File::Temp qw(tempdir);
 use FindBin    qw($Bin);
 use Test2::V0;
 
-my $src  = abs_path("$Bin/..");
-my $make = qx{command -v make 2>/dev/null};
-skip_all('make is not installed') if $make eq q{};
-
-# Given a copy of perl/ outside the tree, when the dist steps run, then each works and leaves the tree alone.
+my $src    = abs_path("$Bin/..");
+my ($make) = grep { -x "$_/make" } split /:/msx, $ENV{PATH} // q{};
+skip_all('make is not installed') if !defined $make;
 my $tmp = tempdir( CLEANUP => 1 );
 my $dir = "$tmp/dist";
 system( 'cp', '-R', $src, $dir ) == 0 or croak 'copy failed';
@@ -19,12 +17,15 @@ chdir $dir                            or croak "chdir: $!";
 
 sub run_ok {
     my ( $name, @cmd ) = @_;
-    my $out = qx{@cmd 2>&1};
-    ok( $? == 0, $name ) or diag($out);
+    open my $pipe, '-|', @cmd or croak "run: $!";
+    local $/ = undef;
+    my $out    = <$pipe>;
+    my $closed = close $pipe;
+    ok( $closed, $name ) or diag($out);
     return $out;
 }
 
-run_ok( 'perl Makefile.PL', "\"$^X\"", 'Makefile.PL' );
+run_ok( 'perl Makefile.PL', $^X, 'Makefile.PL' );
 my $check = run_ok( 'make distcheck', 'make', 'distcheck' );
 unlike( $check, qr/Not\ in\ MANIFEST|No\ such\ file/msx, 'distcheck lists no difference' );
 run_ok( 'make dist', 'make', 'dist' );

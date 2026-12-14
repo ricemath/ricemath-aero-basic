@@ -14,7 +14,7 @@ my $script_path = "$root/perl/examples/example.pl";
 my $marker = '<!-- expected output of perl/examples/example.pl -->';
 my ($after) = $doc =~ /\Q$marker\E\n\n```text\n(.*?)```/msx;
 ok( defined $after, 'the document has the marker and a text block' ) or bail_out('no marker');
-my $got = qx{"$^X" "-I$root/perl/lib" "$script_path" 2>&1};
+my $got = capture( $^X, "-I$root/perl/lib", $script_path );
 is( $? >> 8, 0, 'the example exits 0' );
 my @want = split /\n/msx, $after;
 my @have = split /\n/msx, $got;
@@ -35,6 +35,15 @@ my @names = @Math::RiceMath::AeroBasic::EXPORT_OK;
 ok( scalar @names, 'EXPORT_OK is not empty' );
 for my $name (@names) {
     ok( index( $doc, "`$name`" ) >= 0, "the document names $name" );
+}
+
+sub capture {
+    my @cmd = @_;
+    open my $pipe, '-|', @cmd or croak "run: $!";
+    local $/ = undef;
+    my $text = <$pipe>;
+    close $pipe or $! and croak "close: $!";
+    return $text;
 }
 
 sub slurp {
