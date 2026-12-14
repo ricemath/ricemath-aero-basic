@@ -71,7 +71,7 @@ for my $suffix ( q{}, '_f32' ) {
             'panel count must be even and in 4..=100000' ],
         [ 'hess_smith', [ [ 1, 0, 0, -0.1, 0, 0.1, 1, 0 ], 0.1, [ (7) x 20 ], [7] ],
             'cp', 6, 'length must equal the panel count' ],
-        [ 'thin_naca4', [ -0.1, 0.4, 0 ], 'm', 1, 'must be in [0, 0.5]' ],
+        [ 'thin_naca4', [ -0.1, 0.4, 0 ], 'm', 1, 'is outside its stated range' ],
         [ 'vlm', [ 0, 1, 0, 0.1, 2, [ (7) x 6 ] ], 'aspect_ratio', 1,
             'must be finite and greater than 0' ]
         )

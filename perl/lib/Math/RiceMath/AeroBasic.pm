@@ -19,6 +19,14 @@ my @table = (
     [ 'joukowski_cp',        'mux muy alpha theta', [] ],
     [ 'lifting_line',        'aspect_ratio taper alpha_root washout a0 n work', [qw(cl cdi e)] ],
     [ 'elliptic_wing',       'aspect_ratio a0 alpha',                           [qw(cl cdi)] ],
+    [ 'naca5_constants',     'design_cl p',                                     [qw(m k1)] ],
+    [ 'naca5_camber',        'design_cl p x',                                   [qw(yc slope)] ],
+    [ 'naca5_surface',       'design_cl p t x te',                              [qw(xu yu xl yl)] ],
+    [ 'naca4_nodes',         'm p t te out',                                    [] ],
+    [ 'hess_smith',          'nodes alpha work cp', [qw(cl_circulation cl_pressure cm_origin)] ],
+    [ 'thin_naca4',          'm p alpha',           [qw(alpha_l0 cl cm_le cm_c4)] ],
+    [ 'thin_naca4_fourier',  'm p n',               [] ],
+    [ 'vlm',                 'aspect_ratio taper sweep alpha n work', [qw(cl cdi)] ],
 );
 my $stash = \%Math::RiceMath::AeroBasic::;
 
@@ -95,6 +103,48 @@ Single precision form of C<lifting_line>.
 =head2 elliptic_wing(aspect_ratio, a0, alpha), elliptic_wing_f32(aspect_ratio, a0, alpha)
 
 Returns a hash with cl and cdi.
+
+=head2 naca5_constants(design_cl, p), naca5_constants_f32(design_cl, p)
+
+Returns a hash with m and k1 for the standard, non-reflexed mean line.
+
+=head2 naca5_camber(design_cl, p, x), naca5_camber_f32(design_cl, p, x)
+
+Returns a hash with yc and slope.
+
+=head2 naca5_surface(design_cl, p, t, x, te), naca5_surface_f32(design_cl, p, t, x, te)
+
+Returns a hash with xu, yu, xl and yl.
+
+=head2 naca4_nodes(m, p, t, te, out), naca4_nodes_f32(m, p, t, te, out)
+
+Fills and returns out, a flat array reference of x, y pairs. Its length is
+2 * (n + 1), where n is an even panel count from 4 to 100000. Points run
+from the trailing edge along the lower surface and back along the upper.
+
+=head2 hess_smith(nodes, alpha, work, cp), hess_smith_f32(nodes, alpha, work, cp)
+
+Nodes is a flat array reference of x, y pairs. For n panels supply n + 1
+points, at least (n + 1) * (n + 2) work entries, and exactly n cp entries.
+Returns a hash with cl_circulation, cl_pressure and cm_origin, and fills cp
+with panel pressure coefficients. Work is updated on success.
+
+=head2 thin_naca4(m, p, alpha), thin_naca4_f32(m, p, alpha)
+
+Returns a hash with alpha_l0, cl, cm_le and cm_c4.
+
+=head2 thin_naca4_fourier(m, p, n), thin_naca4_fourier_f32(m, p, n)
+
+Returns the scalar Fourier coefficient A_n. The index n is a uint32.
+
+=head2 vlm(aspect_ratio, taper, sweep, alpha, n, work)
+
+Returns a hash with cl and cdi. Supply at least n * (n + 1) work entries;
+n is an even strip count from 2 to 500.
+
+=head2 vlm_f32(aspect_ratio, taper, sweep, alpha, n, work)
+
+Single precision form of C<vlm>.
 
 =head1 ERRORS
 
