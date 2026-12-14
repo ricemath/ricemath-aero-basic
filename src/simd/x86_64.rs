@@ -45,14 +45,11 @@ pub(crate) fn active() -> bool {
 /// Reinterprets a slice as the same type under another name.
 /// Callers pass `T` and `U` that are the same type: `Float` has only `f32` and `f64`.
 fn same<T, U>(s: &[T]) -> &[U] {
-    debug_assert_eq!(size_of::<T>(), size_of::<U>());
     // SAFETY: T and U are the same type (see above), so layout, length and validity match.
     unsafe { core::slice::from_raw_parts(s.as_ptr().cast::<U>(), s.len()) }
 }
 
-/// Mutable form of [`same`].
 fn same_mut<T, U>(s: &mut [T]) -> &mut [U] {
-    debug_assert_eq!(size_of::<T>(), size_of::<U>());
     // SAFETY: T and U are the same type, so layout, length and validity match.
     unsafe { core::slice::from_raw_parts_mut(s.as_mut_ptr().cast::<U>(), s.len()) }
 }
@@ -233,11 +230,8 @@ lanes!(
 /// The half thickness of 4 lanes in `f64`, as the scalar code (`T` values are widened first).
 #[target_feature(enable = "avx2")]
 fn thickness_math(t: &[f64; 4], x: &[f64; 4], a4: f64) -> [f64; 4] {
-    let ld = |a: &[f64; 4]| {
-        // SAFETY: the array has exactly the 4 lanes that an unaligned load reads.
-        unsafe { _mm256_loadu_pd(a.as_ptr()) }
-    };
-    let (t, x) = (ld(t), ld(x));
+    // SAFETY: each array has exactly the 4 lanes that an unaligned load reads.
+    let (t, x) = unsafe { (_mm256_loadu_pd(t.as_ptr()), _mm256_loadu_pd(x.as_ptr())) };
     let c = |v: f64| _mm256_set1_pd(v);
     let mut r = _mm256_add_pd(c(0.2843), _mm256_mul_pd(x, c(a4)));
     r = _mm256_add_pd(c(-0.3516), _mm256_mul_pd(x, r));
@@ -311,15 +305,13 @@ pub(crate) fn naca4_camber_batch<T: Float>(
     x: &[T],
     out: &mut [Result<[T; 2], Error>],
 ) -> bool {
-    if !active() {
-        return false;
+    active() && {
+        match size_of::<T>() {
+            8 => l64::camber(same(m), same(p), same(x), same_mut(out)),
+            _ => l32::camber(same(m), same(p), same(x), same_mut(out)),
+        }
+        true
     }
-    if size_of::<T>() == 8 {
-        l64::camber(same(m), same(p), same(x), same_mut(out));
-    } else {
-        l32::camber(same(m), same(p), same(x), same_mut(out));
-    }
-    true
 }
 
 /// Runs the AVX2 elliptic-wing kernel. Gives `false` when the scalar kernel must run.
@@ -329,13 +321,11 @@ pub(crate) fn elliptic_wing_batch<T: Float>(
     al: &[T],
     out: &mut [Result<[T; 2], Error>],
 ) -> bool {
-    if !active() {
-        return false;
+    active() && {
+        match size_of::<T>() {
+            8 => l64::wing(same(ar), same(a0), same(al), same_mut(out)),
+            _ => l32::wing(same(ar), same(a0), same(al), same_mut(out)),
+        }
+        true
     }
-    if size_of::<T>() == 8 {
-        l64::wing(same(ar), same(a0), same(al), same_mut(out));
-    } else {
-        l32::wing(same(ar), same(a0), same(al), same_mut(out));
-    }
-    true
 }
