@@ -1,6 +1,7 @@
-function result = joukowski_cp(mux, muy, alpha, theta)
+function varargout = joukowski_cp(mux, muy, alpha, theta)
 %JOUKOWSKI_CP Calls the C library.
 %   result = ricemath.aerobasic.joukowski_cp(mux, muy, alpha, theta)
+%   [result, err] = ricemath.aerobasic.joukowski_cp(mux, muy, alpha, theta)
 %   mux: Sideways offset of the circle. It sets the thickness. Unit: map scale.
 %   muy: Up offset of the circle. It sets the camber. Unit: map scale.
 %   alpha: Angle of attack. Unit: radian.
@@ -9,7 +10,8 @@ function result = joukowski_cp(mux, muy, alpha, theta)
 %   Output fields: cp.
 %   Real arrays of one size or scalars broadcast; input shape is kept.
 %   Single input calls the single precision C export and gives single.
-%   Errors: ricemath:aerobasic:<kind> with C error detail text.
+%   Errors: result = f(...) throws ricemath:aerobasic:<kind>; [result, err] = f(...) gives
+%   result = [] and err with status, kind_name, message and detail fields.
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_aerobasic_call('joukowski_cp', mux, muy, alpha, theta);
+  [varargout{1:max(nargout, 1)}] = ricemath_aerobasic_call('joukowski_cp', mux, muy, alpha, theta);
 end

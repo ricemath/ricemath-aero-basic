@@ -1,6 +1,7 @@
-function result = joukowski_lift(mux, muy, alpha)
+function varargout = joukowski_lift(mux, muy, alpha)
 %JOUKOWSKI_LIFT Calls the C library.
 %   result = ricemath.aerobasic.joukowski_lift(mux, muy, alpha)
+%   [result, err] = ricemath.aerobasic.joukowski_lift(mux, muy, alpha)
 %   mux: Sideways offset of the circle. It sets the thickness. Unit: map scale.
 %   muy: Up offset of the circle. It sets the camber. Unit: map scale.
 %   alpha: Angle of attack. Unit: radian.
@@ -8,7 +9,8 @@ function result = joukowski_lift(mux, muy, alpha)
 %   Output fields: cl, chord, gamma.
 %   Real arrays of one size or scalars broadcast; input shape is kept.
 %   Single input calls the single precision C export and gives single.
-%   Errors: ricemath:aerobasic:<kind> with C error detail text.
+%   Errors: result = f(...) throws ricemath:aerobasic:<kind>; [result, err] = f(...) gives
+%   result = [] and err with status, kind_name, message and detail fields.
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_aerobasic_call('joukowski_lift', mux, muy, alpha);
+  [varargout{1:max(nargout, 1)}] = ricemath_aerobasic_call('joukowski_lift', mux, muy, alpha);
 end

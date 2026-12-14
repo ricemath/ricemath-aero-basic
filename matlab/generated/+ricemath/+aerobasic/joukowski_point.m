@@ -1,6 +1,7 @@
-function result = joukowski_point(mux, muy, theta)
+function varargout = joukowski_point(mux, muy, theta)
 %JOUKOWSKI_POINT Calls the C library.
 %   result = ricemath.aerobasic.joukowski_point(mux, muy, theta)
+%   [result, err] = ricemath.aerobasic.joukowski_point(mux, muy, theta)
 %   mux: Sideways offset of the circle. It sets the thickness. Unit: map scale.
 %   muy: Up offset of the circle. It sets the camber. Unit: map scale.
 %   theta: Angle round the circle. Unit: radian.
@@ -8,7 +9,8 @@ function result = joukowski_point(mux, muy, theta)
 %   Output fields: x, y.
 %   Real arrays of one size or scalars broadcast; input shape is kept.
 %   Single input calls the single precision C export and gives single.
-%   Errors: ricemath:aerobasic:<kind> with C error detail text.
+%   Errors: result = f(...) throws ricemath:aerobasic:<kind>; [result, err] = f(...) gives
+%   result = [] and err with status, kind_name, message and detail fields.
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_aerobasic_call('joukowski_point', mux, muy, theta);
+  [varargout{1:max(nargout, 1)}] = ricemath_aerobasic_call('joukowski_point', mux, muy, theta);
 end

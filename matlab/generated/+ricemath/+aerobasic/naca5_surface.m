@@ -1,6 +1,7 @@
-function result = naca5_surface(design_cl, p, t, x, te)
+function varargout = naca5_surface(design_cl, p, t, x, te)
 %NACA5_SURFACE Calls the C library.
 %   result = ricemath.aerobasic.naca5_surface(design_cl, p, t, x, te)
+%   [result, err] = ricemath.aerobasic.naca5_surface(design_cl, p, t, x, te)
 %   design_cl: Lift coefficient that the mean line is made for. Unit: none.
 %   p: Place of the largest camber. Unit: fraction of chord.
 %   t: Full thickness of the airfoil. Unit: fraction of chord.
@@ -10,7 +11,8 @@ function result = naca5_surface(design_cl, p, t, x, te)
 %   Output fields: xu, yu, xl, yl.
 %   Real arrays of one size or scalars broadcast; input shape is kept.
 %   Single input calls the single precision C export and gives single.
-%   Errors: ricemath:aerobasic:<kind> with C error detail text.
+%   Errors: result = f(...) throws ricemath:aerobasic:<kind>; [result, err] = f(...) gives
+%   result = [] and err with status, kind_name, message and detail fields.
 %   Copyright (c) 2026 Kevin J. Rice
-  result = ricemath_aerobasic_call('naca5_surface', design_cl, p, t, x, te);
+  [varargout{1:max(nargout, 1)}] = ricemath_aerobasic_call('naca5_surface', design_cl, p, t, x, te);
 end
