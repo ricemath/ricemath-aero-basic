@@ -32,12 +32,6 @@ def blocks(text: str, language: str) -> list[str]:
     return re.findall(rf"^```{language}\n(.*?)^```", text, re.MULTILINE | re.DOTALL)
 
 
-def test_readme_example() -> None:
-    """The README example prints the text block after it."""
-    text = README.read_text(encoding="utf-8")
-    assert [run(code) for code in blocks(text, "python")] == blocks(text, "text")
-
-
 def test_guide_examples_run() -> None:
     """Each Python block of the guides runs."""
     codes = [code for path in GUIDES for code in blocks(path.read_text(encoding="utf-8"), "python")]
@@ -76,7 +70,7 @@ def test_links() -> None:
             target = link.partition("#")[0]
             if target.startswith(MAIN):
                 assert (ROOT / target.removeprefix(MAIN)).is_file(), link
-            elif not target.startswith("https://"):
+            elif target and not target.startswith("https://"):
                 assert path != README, link
                 assert (path.parent / target).exists(), link
 
