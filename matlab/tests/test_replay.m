@@ -61,7 +61,8 @@ end
 %!    case 'vlm'
 %!      [r, err] = f(a(1), a(2), a(3), a(4), a(5));
 %!    otherwise
-%!      [r, err] = f(num2cell(a){:});
+%!      c = num2cell(a);
+%!      [r, err] = f(c{:});
 %!  end
 %!endfunction
 %!function v = flat(r)
