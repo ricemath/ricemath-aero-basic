@@ -36,12 +36,12 @@ end
 %!   end
 %!   switch names{j}
 %!     case 'solve_dense'
-%!       got = ricemath.aerobasic.solve_dense(a(2:end), a(1));
+%!       got = ricemath.aerobasic.solve_dense(a, floor(sqrt(numel(a))));
 %!     case 'lifting_line'
 %!       r = ricemath.aerobasic.lifting_line(a(1), a(2), a(3), a(4), a(5), n);
 %!       got = [r.CL; r.CDi; r.e];
 %!     case 'naca4_nodes'
-%!       got = ricemath.aerobasic.naca4_nodes(a(1), a(2), a(3), a(4), 2 * n + 1);
+%!       got = ricemath.aerobasic.naca4_nodes(a(1), a(2), a(3), a(4), n + 1);
 %!     case 'hess_smith'
 %!       nodes = a(2:end);
 %!       r = ricemath.aerobasic.hess_smith(nodes, a(1));

@@ -43,6 +43,71 @@ def adapter(name: str, inputs: list[list[str]], *, single: bool) -> str:
             "    RmAerobasicErrorDetail *d)\n{\n"
             f"  return rm_aerobasic_{name}{suffix}({', '.join([*args, 'out', 'd'])});\n}}\n")
 
+# Buffer sizes follow docs/c-api.md; counts are checked before any allocation.
+BUFFERS = {
+    "solve_dense": (["a", "n"], "ds", "n", "", ["value"]),
+    "lifting_line": (["aspect_ratio", "taper", "alpha_root", "washout", "a0", "n"],
+                     "ddddds", "3", "n * (n + 1)", ["CL", "CDi", "e"]),
+    "naca4_nodes": (["m", "p", "t", "te", "out_len"], "dddis", "2 * n", "", ["value"]),
+    "hess_smith": (["nodes", "alpha"], "dd", "3", "n * (n + 1)",
+                   ["cl_circulation", "cl_pressure", "cm_origin", "cp"]),
+    "vlm": (["aspect_ratio", "taper", "sweep", "alpha", "n"], "dddds", "2",
+            "n * (n + 1)", ["CL", "CDi"]),
+}
+
+def buffer_adapter(name: str, inputs: list[list[str]]) -> str:
+    """Generate buffer ownership, precision conversion and a direct C call."""
+    args, kinds, length, work, fields = BUFFERS[name]
+    vector = name in {"solve_dense", "hess_smith"}
+    lines = [f"static int32_t rm_mex_buffer_{name}(const mxArray *p[], int single,",
+             "    mxArray **result, RmAerobasicErrorDetail *d)", "{",
+             f"  double a[{len(args)}] = {{0}};"]
+    for i, kind in enumerate(kinds):
+        if not (vector and i == 0):
+            lines.append(f"  a[{i}] = rm_scalar(p[{i + 1}], '{kind}');")
+    if vector:
+        lines.append("  const size_t len = rm_vector_length(p[1]);")
+    count = "len / 2" if name == "hess_smith" else f"(size_t)a[{len(args) - 1}]"
+    lines += [f"  const size_t n = {count};"]
+    if vector:
+        lines.append("  mxArray *v = rm_copy_vector(p[1], single);")
+    lines.append(f"  mxArray *out = rm_buffer({length}, single);")
+    if work:
+        lines.append(f"  mxArray *work = rm_buffer({work}, single);")
+    if name == "hess_smith":
+        lines.append("  mxArray *cp = rm_buffer(n > 0 ? n - 1 : 0, single);")
+    calls = []
+    for single, real in ((True, "float"), (False, "double")):
+        actual = []
+        for ty, arg in [*inputs, ["double *", "out"]]:
+            if arg in {"a", "nodes"}:
+                value = f"({real} *)mxGetData(v)"
+            elif arg in {"out", "work", "cp"}:
+                value = f"({real} *)mxGetData({arg})"
+            elif arg in {"a_len", "nodes_len", "work_len", "cp_len"}:
+                value = {"a_len": "len", "nodes_len": "n", "work_len": work,
+                         "cp_len": "n > 0 ? n - 1 : 0"}[arg]
+            elif arg == "out_len":
+                value = "n"
+            else:
+                value = f"({real if ty == 'double' else ty})a[{args.index(arg)}]"
+            actual.append(value)
+        # naca4_nodes has out before out_len, unlike fixed-output functions.
+        if name == "naca4_nodes":
+            actual = [*actual[:-2], actual[-1], actual[-2]]
+        calls.append(f"rm_aerobasic_{name}{'_f32' if single else ''}({', '.join([*actual, 'd'])})")
+    lines += [f"  const int32_t code = single ? {calls[0]}", f"      : {calls[1]};"]
+    if vector:
+        lines.append("  mxDestroyArray(v);")
+    if work:
+        lines.append("  mxDestroyArray(work);")
+    quoted = ", ".join(f'"{f}"' for f in fields)
+    lines += [f"  const char *keys[] = {{{quoted}}};",
+              f"  *result = rm_pack(out, {len(fields)}, keys, "
+              + ("cp" if name == "hess_smith" else "NULL") + ");",
+              "  return code;", "}"]
+    return "\n".join(lines)
+
 def build() -> tuple[dict[str, str], dict[str, Any], dict[str, str]]:
     """Build all generated text in memory, returning files, bound names and skipped names."""
     bound, skipped, files = {}, {}, {"miss_hit.cfg": "enable: false\n"}
@@ -55,9 +120,19 @@ def build() -> tuple[dict[str, str], dict[str, Any], dict[str, str]]:
              "  int32_t (*call32)(const double *, float *, RmAerobasicErrorDetail *);",
              "} RmMexEntry;", "#define RM_MEX_MAX_IN 8", "#define RM_MEX_MAX_OUT 8"]
     entries = []
+    buffer_entries = []
     for name, inputs, output_ok in declarations():
+        if name in BUFFERS:
+            args, _, _, _, _ = BUFFERS[name]
+            bound[name] = args
+            table.append(buffer_adapter(name, inputs))
+            buffer_entries.append(f'  {{"{name}", {len(args)}, rm_mex_buffer_{name}}},')
+            files[WRAP + name + ".m"] = wrapper(name, args, [
+                info[name][2], "Slice inputs are real vectors; returned buffers are columns.",
+                "Scratch buffers are allocated by the gateway."])
+            continue
         if not output_ok or any(ty not in SCALAR for ty, _ in inputs):
-            skipped[name] = "slice or buffer argument"
+            skipped[name] = "unsupported argument"
             continue
         bound[name] = inputs
         units, fields, text = info[name]
@@ -70,8 +145,12 @@ def build() -> tuple[dict[str, str], dict[str, Any], dict[str, str]]:
         help_lines = [f"{arg}: {units.get(arg, 'Unit: none.')}" for _, arg in inputs]
         help_lines.extend((text, f"Output fields: {', '.join(fields)}."))
         files[WRAP + name + ".m"] = wrapper(name, [arg for _, arg in inputs], help_lines)
-    table.extend((f"#define RM_MEX_COUNT {len(bound)}",
+    table.extend((f"#define RM_MEX_COUNT {len(entries)}",
                   "static const RmMexEntry rm_mex_table[] = {", *entries, "};"))
+    table.extend(("typedef struct { const char *name; int nin;",
+                  "  int32_t (*call)(const mxArray **, int, mxArray **, RmAerobasicErrorDetail *);",
+                  "} RmMexBufferEntry;", f"#define RM_MEX_BUFFER_COUNT {len(buffer_entries)}",
+                  "static const RmMexBufferEntry rm_mex_buffers[] = {", *buffer_entries, "};"))
     files["ricemath_aerobasic_mex_table.h"] = "\n".join(table) + "\n"
     files[WRAP + "version.m"] = wrapper("version", [], ["Output: version text. Errors: none."])
     return files, bound, skipped
@@ -80,7 +159,8 @@ def wrapper(name: str, args: list[str], help_lines: list[str]) -> str:
     """Generate a wrapper with usage, units, outputs and error help."""
     usage = f"ricemath.aerobasic.{name}({', '.join(args)})"
     help_lines = [f"result = {usage}", *help_lines,
-                  "Real arrays of one size or scalars broadcast; input shape is kept.",
+                  *([] if name in BUFFERS else [
+                      "Real arrays of one size or scalars broadcast; input shape is kept."]),
                   "Single input calls the single precision C export and gives single.",
                   "Errors: ricemath:aerobasic:<kind> with C error detail text.", COPYRIGHT]
     call = ", ".join([f"'{name}'", *args])
