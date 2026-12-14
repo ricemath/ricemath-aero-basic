@@ -106,7 +106,7 @@ static mxArray *rm_pack(mxArray *out, int n, const char **keys, mxArray *cp)
 }
 #include "ricemath_aerobasic_mex_table.h"
 static int rm_buffer_call(const char *name, int nrhs, mxArray **result,
-                          const mxArray *prhs[])
+                          const mxArray *prhs[], RmAerobasicErrorDetail *d)
 {
   for (size_t i = 0; i < RM_MEX_BUFFER_COUNT; i++) {
     const RmMexBufferEntry *e = &rm_mex_buffers[i];
@@ -120,15 +120,7 @@ static int rm_buffer_call(const char *name, int nrhs, mxArray **result,
     for (int j = 1; j < nrhs; j++) {
       single = single || mxIsSingle(prhs[j]);
     }
-    RmAerobasicErrorDetail d = {0};
-    const int32_t code = e->call(prhs, single, result, &d);
-    if (code != 0) {
-      mxDestroyArray(*result);
-      char text[RM_NAME_MAX + 200];
-      (void)snprintf(text, sizeof text, "argument %u (%s): %s",
-                     (unsigned)((uint32_t)code >> 8), d.field, d.reason);
-      rm_fail(rm_aerobasic_error_kind_name(code), name, text);
-    }
+    (void)e->call(prhs, single, result, d);
     return 1;
   }
   return 0;
@@ -155,14 +147,13 @@ static const mxArray *rm_shape(const RmMexEntry *e, const mxArray *prhs[])
   }
   return (ref != NULL) ? ref : prhs[1];
 }
-static void rm_run(const RmMexEntry *e, const mxArray *prhs[], mxArray *outs[], int single,
-                   size_t count)
+static int32_t rm_run(const RmMexEntry *e, const mxArray *prhs[], mxArray *outs[], int single,
+                   size_t count, RmAerobasicErrorDetail *d)
 {
   for (size_t k = 0; k < count; k++) {
     double a[RM_MEX_MAX_IN];
     double d64[RM_MEX_MAX_OUT];
     float d32[RM_MEX_MAX_OUT];
-    RmAerobasicErrorDetail d;
     for (int i = 0; i < e->nin; i++) {
       const mxArray *x = prhs[i + 1];
       a[i] = rm_element(x, (mxGetNumberOfElements(x) == 1) ? 0U : k);
@@ -170,14 +161,10 @@ static void rm_run(const RmMexEntry *e, const mxArray *prhs[], mxArray *outs[], 
         rm_fail("invalid_input", e->name, "an integer argument has no integer value in range");
       }
     }
-    (void)memset(&d, 0, sizeof d);
-    const int32_t code = single ? e->call32(a, d32, &d) : e->call64(a, d64, &d);
+    (void)memset(d, 0, sizeof *d);
+    const int32_t code = single ? e->call32(a, d32, d) : e->call64(a, d64, d);
     if (code != 0) {
-      char text[RM_NAME_MAX + 200];
-      (void)snprintf(text, sizeof text, "argument %u (%s): %s",
-                     (unsigned)((uint32_t)code >> 8), d.field, d.reason);
-      rm_fail(rm_aerobasic_error_kind_name(code), e->name, text);
-      return;
+      return code;
     }
     for (int j = 0; j < e->nout; j++) {
       if (single) {
@@ -187,8 +174,9 @@ static void rm_run(const RmMexEntry *e, const mxArray *prhs[], mxArray *outs[], 
       }
     }
   }
+  return 0;
 }
-static void rm_call(const RmMexEntry *e, mxArray *plhs[], const mxArray *prhs[])
+static void rm_call(const RmMexEntry *e, mxArray *plhs[], const mxArray *prhs[], RmAerobasicErrorDetail *d)
 {
   int single = 0;
   for (int i = 0; i < e->nin; i++) {
@@ -201,7 +189,13 @@ static void rm_call(const RmMexEntry *e, mxArray *plhs[], const mxArray *prhs[])
     outs[j] = mxCreateNumericArray(mxGetNumberOfDimensions(ref), mxGetDimensions(ref), cls,
                                    mxREAL);
   }
-  rm_run(e, prhs, outs, single, mxGetNumberOfElements(ref));
+  if (rm_run(e, prhs, outs, single, mxGetNumberOfElements(ref), d) != 0) {
+    for (int j = 0; j < e->nout; j++) {
+      mxDestroyArray(outs[j]);
+    }
+    plhs[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
+    return;
+  }
   if (e->nout == 1) {
     plhs[0] = outs[0];
     return;
@@ -215,13 +209,75 @@ static void rm_call(const RmMexEntry *e, mxArray *plhs[], const mxArray *prhs[])
     mxSetFieldByNumber(plhs[0], 0, j, outs[j]);
   }
 }
+/* Numeric details are added only when the C set mask says they are present. */
+static void rm_detail_field(mxArray *r, const char *key, mxArray *v)
+{
+  const int field = mxAddField(r, key);
+  mxSetFieldByNumber(r, 0, field, v);
+}
+static mxArray *rm_u64(uint64_t value)
+{
+  mxArray *v = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);
+  (void)memcpy(mxGetData(v), &value, sizeof value);
+  return v;
+}
+static void rm_finish(int nlhs, mxArray *plhs[], const char *name,
+                      const RmAerobasicErrorDetail *d)
+{
+  if (d->code == 0) {
+    return;
+  }
+  mxDestroyArray(plhs[0]);
+  plhs[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
+  if (nlhs < 2) {
+    char text[RM_NAME_MAX + 200];
+    (void)snprintf(text, sizeof text, "argument %u (%s): %s",
+                   (unsigned)((uint32_t)d->code >> 8), d->field, d->reason);
+    rm_fail(rm_aerobasic_error_kind_name(d->code), name, text);
+    return;
+  }
+  mxDestroyArray(plhs[1]);
+  mxArray *r = mxCreateStructMatrix(1, 1, 0, NULL);
+  plhs[1] = r;
+  rm_detail_field(r, "status", mxCreateDoubleScalar((double)d->code));
+  rm_detail_field(r, "kind_name", mxCreateString(rm_aerobasic_error_kind_name(d->code)));
+  const uint32_t argument = (uint32_t)d->code >> 8;
+  if (argument != 0) {
+    rm_detail_field(r, "argument", mxCreateDoubleScalar((double)argument));
+  }
+  if (d->field[0] != '\0') {
+    rm_detail_field(r, "field", mxCreateString(d->field));
+  }
+  if (d->reason[0] != '\0') {
+    rm_detail_field(r, "reason", mxCreateString(d->reason));
+  }
+  if ((d->set & RM_AEROBASIC_DETAIL_EXPECTED) != 0) {
+    rm_detail_field(r, "expected", rm_u64(d->expected));
+  }
+  if ((d->set & RM_AEROBASIC_DETAIL_FOUND) != 0) {
+    rm_detail_field(r, "found", rm_u64(d->found));
+  }
+  if ((d->set & RM_AEROBASIC_DETAIL_INDEX) != 0) {
+    rm_detail_field(r, "index", rm_u64(d->index));
+  }
+  if ((d->set & RM_AEROBASIC_DETAIL_EXPECTED_VALUE) != 0) {
+    rm_detail_field(r, "expected_value", mxCreateDoubleScalar(d->expected_value));
+  }
+  if ((d->set & RM_AEROBASIC_DETAIL_FOUND_VALUE) != 0) {
+    rm_detail_field(r, "found_value", mxCreateDoubleScalar(d->found_value));
+  }
+}
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
   char name[RM_NAME_MAX];
-  if (nrhs < 1 || nlhs > 1 || !mxIsChar(prhs[0]) || mxGetString(prhs[0], name, sizeof name) != 0) {
+  if (nrhs < 1 || nlhs > 2 || !mxIsChar(prhs[0]) || mxGetString(prhs[0], name, sizeof name) != 0) {
     rm_fail("usage", "ricemath_aerobasic_mex", "call with a function name and its inputs");
     return;
   }
+  if (nlhs > 1) {
+    plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL);
+  }
+  RmAerobasicErrorDetail d = {0};
   if (strcmp(name, "version") == 0) {
     plhs[0] = mxCreateString(rm_aerobasic_version());
     return;
@@ -236,7 +292,8 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     }
     return;
   }
-  if (rm_buffer_call(name, nrhs, &plhs[0], prhs)) {
+  if (rm_buffer_call(name, nrhs, &plhs[0], prhs, &d)) {
+    rm_finish(nlhs, plhs, name, &d);
     return;
   }
   const RmMexEntry *e = NULL;
@@ -254,5 +311,6 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     rm_fail("usage", name, "wrong number of inputs");
     return;
   }
-  rm_call(e, plhs, prhs);
+  rm_call(e, plhs, prhs, &d);
+  rm_finish(nlhs, plhs, name, &d);
 }

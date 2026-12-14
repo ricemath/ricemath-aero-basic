@@ -7,22 +7,21 @@ function varargout = ricemath_aerobasic_call(name, varargin)
     %   Copyright (c) 2026 Kevin J. Rice
     prefix = 'ricemath:aerobasic:';
     try
-        first = {ricemath_aerobasic_mex(name, varargin{:})};
+        [result, err] = ricemath_aerobasic_mex(name, varargin{:});
     catch caught
         if ~strncmp(caught.identifier, prefix, numel(prefix))
             rethrow(caught);
         end
         err = error_detail(caught.identifier(numel(prefix) + 1:end), caught.message);
+        result = [];
+    end
+    if ~isempty(err)
+        err.message = display_text(err);
         if nargout < 2
-            error(caught.identifier, '%s', err.message);
+            error([prefix err.kind_name], '%s', err.message);
         end
-        varargout = {[], err};
-        return
     end
-    varargout = first;
-    if nargout > 1
-        varargout{2} = [];
-    end
+    varargout = {result, err};
 end
 
 function err = error_detail(kind, text)
@@ -52,12 +51,19 @@ function err = error_detail(kind, text)
     if ~isempty(reason)
         err.reason = reason;
     end
-    err.message = display_text(kind, field, reason);
 end
 
-function text = display_text(kind, field, reason)
+function text = display_text(err)
     % The words of the Rust Display text of the error.
-    switch kind
+    field = '';
+    reason = '';
+    if isfield(err, 'field')
+        field = err.field;
+    end
+    if isfield(err, 'reason')
+        reason = err.reason;
+    end
+    switch err.kind_name
         case 'invalid_input'
             if isempty(field)
                 text = ['invalid input: ' reason];
@@ -69,8 +75,7 @@ function text = display_text(kind, field, reason)
         case 'singular'
             text = 'the linear system is singular';
         case 'not_converged'
-            steps = regexp(reason, '\d+', 'match', 'once');
-            text = ['no convergence after ' steps ' steps'];
+            text = sprintf('no convergence after %u steps', err.index);
         otherwise
             text = reason;
     end
