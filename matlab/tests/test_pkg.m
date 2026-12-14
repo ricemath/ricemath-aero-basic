@@ -11,21 +11,32 @@ function test_pkg()
     pkg('local_list', fullfile(folder, 'local-list'));
     pkg('global_list', fullfile(folder, 'global-list'));
     addpath(fullfile(root, 'matlab', 'pkg'));
+    addpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'));
+    expected = ricemath.aerobasic.naca4_thickness(.12, .3, 0);
     mex_file = which('ricemath_aerobasic_mex');
+    forbidden = tempname(fullfile(root, 'matlab'));
+    try
+        build_pkg(forbidden, mex_file);
+        error('Package builder accepted output inside the checkout');
+    catch caught
+        assert(caught.identifier, 'ricemath:package:output');
+    end
+    assert(~isfolder(forbidden));
     archive = build_pkg(fullfile(folder, 'build'), mex_file);
     assert(isfile(archive));
     assert(strncmp(archive, folder, numel(folder)));
     entries = untar(archive, fullfile(folder, 'inspect'));
     assert(~isempty(entries));
     pkg('install', '-local', archive);
-    rmpath(fileparts(mex_file));
+    rmpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
+           fileparts(mex_file));
     clear ricemath_aerobasic_mex ricemath_aerobasic_call;
     pkg('load', 'ricemath-aerobasic');
     assert(strncmp(which('ricemath_aerobasic_mex'), folder, numel(folder)));
     assert(strncmp(which('ricemath.aerobasic.naca4_thickness'), folder, numel(folder)));
     [result, err] = ricemath.aerobasic.naca4_thickness(.12, .3, 0);
     assert(isempty(err));
-    assert(result > 0);
+    assert(result, expected);
     installed = pkg('list', 'ricemath-aerobasic');
     assert(installed{1}.version, ricemath.aerobasic.version());
     clear cleanup;

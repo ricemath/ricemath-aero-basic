@@ -7,8 +7,9 @@ end
 %!function compare_lines(actual, expected, label)
 %!  a = strsplit(actual, "\n", 'collapsedelimiters', false);
 %!  e = strsplit(expected, "\n", 'collapsedelimiters', false);
-%!  assert(numel(a), numel(e), [label ': line count']);
-%!  for k = 1:numel(a)
+%!  for k = 1:max(numel(a), numel(e))
+%!    assert(k <= numel(a) && k <= numel(e), ...
+%!           sprintf('%s: line %d is missing or extra', label, k));
 %!    assert(strcmp(a{k}, e{k}), sprintf('%s: line %d differs', label, k));
 %!  end
 %!endfunction
