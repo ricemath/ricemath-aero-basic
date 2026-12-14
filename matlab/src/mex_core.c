@@ -68,7 +68,7 @@ static const mxArray *rm_shape(const RmMexEntry *e, const mxArray *prhs[])
       ref = a;
     } else if (mxGetNumberOfDimensions(a) != mxGetNumberOfDimensions(ref) ||
                memcmp(mxGetDimensions(a), mxGetDimensions(ref),
-                      mxGetNumberOfDimensions(a) * sizeof(mwSize)) != 0) {
+                      (size_t)mxGetNumberOfDimensions(a) * sizeof(mwSize)) != 0) {
       rm_fail("invalid_input", e->name, "the inputs must be scalars or arrays of one size");
     }
   }
