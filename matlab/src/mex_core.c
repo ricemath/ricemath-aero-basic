@@ -43,6 +43,12 @@ static const mxArray *rm_shape(const RmMexEntry *e, const mxArray *prhs[])
   }
   return (ref != NULL) ? ref : prhs[1];
 }
+static int rm_integer_ok(double v, char kind)
+{
+  const double lo = (kind == 'u') ? 0.0 : -2147483648.0;
+  const double hi = (kind == 'u') ? 4294967295.0 : 2147483647.0;
+  return v >= lo && v <= hi && v == floor(v);
+}
 static void rm_run(const RmMexEntry *e, const mxArray *prhs[], mxArray *outs[], int single,
                    size_t count)
 {
@@ -54,9 +60,7 @@ static void rm_run(const RmMexEntry *e, const mxArray *prhs[], mxArray *outs[], 
     for (int i = 0; i < e->nin; i++) {
       const mxArray *x = prhs[i + 1];
       a[i] = rm_element(x, (mxGetNumberOfElements(x) == 1) ? 0U : k);
-      const double lo = (e->kinds[i] == 'u') ? 0.0 : -2147483648.0;
-      const double hi = (e->kinds[i] == 'u') ? 4294967295.0 : 2147483647.0;
-      if (e->kinds[i] != 'd' && !(a[i] >= lo && a[i] <= hi && a[i] == floor(a[i]))) {
+      if (e->kinds[i] != 'd' && !rm_integer_ok(a[i], e->kinds[i])) {
         rm_fail("invalid_input", e->name, "an integer argument has no integer value in range");
       }
     }
@@ -108,7 +112,7 @@ static void rm_call(const RmMexEntry *e, mxArray *plhs[], const mxArray *prhs[])
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
   char name[RM_NAME_MAX];
-  if (nrhs < 1 || nlhs > 1 || mxGetString(prhs[0], name, sizeof name) != 0) {
+  if (nrhs < 1 || nlhs > 1 || !mxIsChar(prhs[0]) || mxGetString(prhs[0], name, sizeof name) != 0) {
     rm_fail("usage", "ricemath_aerobasic_mex", "call with a function name and its inputs");
     return;
   }
