@@ -76,3 +76,32 @@ end
 %! [status, skipped] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');
 %! assert(status, 0);
 %! assert(isempty(strtrim(skipped)));
+%!test
+%! % Given a row or column vector, solve copies the input and returns a column.
+%! a = [2, 1, 5, 1, 3, 10];
+%! saved = a;
+%! r = ricemath.aerobasic.solve_dense(a, 2);
+%! assert(a, saved);
+%! assert(r, ricemath.aerobasic.solve_dense(a', 2));
+%! assert(size(r), [2, 1]);
+%! mixed = ricemath.aerobasic.solve_dense(a, single(2));
+%! assert(isa(mixed, 'single'));
+%! assert(double(mixed), r);
+%!test
+%! % Given malformed vectors or counts, reject before allocating or dropping values.
+%! calls = {@() ricemath.aerobasic.solve_dense(ones(2), 1), ...
+%!          @() ricemath.aerobasic.solve_dense(sparse([1, 2]), 1), ...
+%!          @() ricemath.aerobasic.solve_dense([1, 2i], 1), ...
+%!          @() ricemath.aerobasic.solve_dense([1, 2], 2^53), ...
+%!          @() ricemath.aerobasic.naca4_nodes(0, 0, .12, 0, 100002), ...
+%!          @() ricemath.aerobasic.hess_smith(ones(1, 9), .05), ...
+%!          @() ricemath.aerobasic.vlm(8, 1, 0, .05, 2.5), ...
+%!          @() ricemath.aerobasic.lifting_line(8, 1, .05, 0, 6, Inf)};
+%! for k = 1:numel(calls)
+%!   try
+%!     calls{k}();
+%!     error('no error was thrown');
+%!   catch err
+%!     assert(err.identifier, 'ricemath:aerobasic:invalid_input');
+%!   end
+%! end

@@ -48,7 +48,7 @@ BUFFERS = {
     "solve_dense": (["a", "n"], "ds", "n <= len ? n : 0", "", ["value"]),
     "lifting_line": (["aspect_ratio", "taper", "alpha_root", "washout", "a0", "n"],
                      "ddddds", "3", "n <= 500 ? rm_work_length(n) : 0", ["CL", "CDi", "e"]),
-    "naca4_nodes": (["m", "p", "t", "te", "out_len"], "dddis", "n <= 100001 ? 2 * n : 0", "", ["value"]),
+    "naca4_nodes": (["m", "p", "t", "te", "out_len"], "dddis", "2 * n", "", ["value"]),
     "hess_smith": (["nodes", "alpha"], "dd", "3", "rm_work_length(n)",
                    ["cl_circulation", "cl_pressure", "cm_origin", "cp"]),
     "vlm": (["aspect_ratio", "taper", "sweep", "alpha", "n"], "dddds", "2",
@@ -74,6 +74,9 @@ def buffer_adapter(name: str, inputs: list[list[str]]) -> str:
                   '    rm_fail("invalid_input", "hess_smith", "nodes must be x, y pairs");', '  }']
     count = "len / 2" if name == "hess_smith" else f"(size_t)a[{len(args) - 1}]"
     lines += [f"  const size_t n = {count};"]
+    if name == "naca4_nodes":
+        lines += ['  if (n > 100001) {',
+                  '    rm_fail("invalid_input", "naca4_nodes", "node count exceeds 100001");', '  }']
     if vector:
         lines.append("  mxArray *v = rm_copy_vector(p[1], single);")
     lines.append(f"  mxArray *out = rm_buffer({length}, single);")

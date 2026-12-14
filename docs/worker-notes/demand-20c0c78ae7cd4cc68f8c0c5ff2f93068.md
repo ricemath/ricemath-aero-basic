@@ -5,3 +5,4 @@ Run focused Octave tests, generator checks and the repository gate; record any b
 Confirmed all five exports exist; wrappers will hide scratch storage, accept vectors/counts and return column buffers. Existing Rust fixture-results output supplies expected bits without hand-written fixtures.
 The corrected shape test failed on the absent solve_dense wrapper before implementation. Generated all five adapters; all eight Octave tests now pass, including ten native-bit comparisons and bad lengths. Checking lint and edge cases next.
 Focused tests passed; lint found explicit mwSize conversions were needed, now fixed. Added odd coordinate-vector rejection and allocation overflow guards. Started the full project gate.
+Full gate stopped at strict Ruff baseline validation: generator introduces C901, E501, PLR0912 and Q000 findings. Refactoring generator to meet the existing lint standard without baseline changes; added shape, ownership and overflow edge tests.
