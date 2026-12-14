@@ -33,11 +33,11 @@ sub binding {
     my ($name, $names, $fields, $real) = @_;
     my @names = split / /msx, $names;
     my @types = map { $_ eq 'te' ? 'sint32' : $_ eq 'n' ? 'size_t'
-        : $_ eq 'a' || $_ eq 'work' ? ("$real*", 'size_t') : $real } @names;
+        : $_ eq 'a' || $_ eq 'work' ? ("${real}[]", 'size_t') : $real } @names;
     my $native;
     return sub {
         croak "$name expects $names" if @_ != @names;
-        $native //= instance()->function("rm_aerobasic_$name", [@types, "$real*", 'detail'] => 'sint32');
+        $native //= instance()->function("rm_aerobasic_$name", [@types, "${real}[]", 'detail'] => 'sint32');
         my @args;
         my @buffers;
         for my $i (0 .. $#names) {
