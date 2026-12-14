@@ -85,14 +85,19 @@ end
 %!  seen = false(2, numel(names));
 %!  for k = 1:numel(lines)
 %!    f = strsplit(lines{k}, "\t", 'collapsedelimiters', false);
-%!    if strcmp(f{1}, 'END')
-%!      finish = str2double(f{2});
+%!    if strncmp(lines{k}, 'END ', 4)
+%!      finish = str2double(lines{k}(5:end));
+%!      continue
+%!    elseif isempty(lines{k})
 %!      continue
 %!    elseif ~strcmp(f{1}, 'R') || numel(f) ~= 8
+%!      diffs{end + 1} = sprintf('line %d: invalid record', k);
 %!      continue
 %!    end
 %!    rows = rows + 1;
 %!    number = str2double(f{3});
+%!    assert(any(strcmp(f{2}, {'f64', 'f32'})), 'line %d: invalid precision', k);
+%!    assert(number >= 0 && number < numel(names) && fix(number) == number);
 %!    p = 1 + strcmp(f{2}, 'f32');
 %!    seen(p, number + 1) = true;
 %!    a = hex_values(f{5});
@@ -130,6 +135,7 @@ end
 %! assert(numel(diffs), 0);
 %! assert(rows, finish);
 %! assert(all(seen(:)), true);
+%! assert(sort(ricemath_aerobasic_mex('functions')), sort(function_names()'));
 %!test
 %! % Given the variable unset, the test fails with a message naming it.
 %! saved = getenv('RICEMATH_AERO_BASIC_RESULTS');
