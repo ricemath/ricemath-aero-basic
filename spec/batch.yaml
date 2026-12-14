@@ -17,14 +17,11 @@ citations:
   - source: "NACA Report 460; Prandtl lifting-line theory, as named in naca4.yaml and lifting_line.yaml"
     locator: "missing"
     read: none
-validation:
+validation: # Fixture replay uses scalar mpmath (O) and numpy/scipy (X) rows for both types.
   - route: O
-    what: "Replay every thickness, camber and elliptic-wing mpmath fixture row through the batch API, f32 and f64, at lengths 0, 1, 63, 64, 65 and 200."
     test: tests/batch.rs
   - route: X
-    what: "Replay the same rows against their numpy and scipy reference values via common::replay."
     test: tests/batch.rs
   - route: P
-    what: "Exact scalar bits and errors; isolated invalid lanes; every mismatched input length leaves output unchanged; batch_kernel returns scalar."
     test: tests/batch.rs
 types: [f32, f64]

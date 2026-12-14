@@ -8,15 +8,9 @@ use ricemath_aero_basic::{
 };
 
 fn same<T: Float, const N: usize>(got: Result<[T; N], Error>, want: Result<[T; N], Error>) {
-    match (got, want) {
-        (Ok(g), Ok(w)) => {
-            for (a, b) in g.into_iter().zip(w) {
-                // Exact widening preserves every finite f32 value and signed zero.
-                assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
-            }
-        }
-        (g, w) => assert_eq!(g, w),
-    }
+    // Exact widening preserves every finite f32 value and signed zero.
+    let bits = |v: [T; N]| v.map(|x| x.to_f64().to_bits());
+    assert_eq!(got.map(bits), want.map(bits));
 }
 
 fn thickness<T: Float>(c: &Case) -> Result<Vec<T>, Error> {

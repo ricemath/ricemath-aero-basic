@@ -9,14 +9,10 @@ No speed measurements were made. Scalar calls run in chunks of at most 64 result
 | `elliptic_wing` | Chosen. A fixed sequence of products and divisions supports wing parameter sweeps. |
 | `naca4_surface` | Left out. Its robust `hypot` normalization adds scaled math to the thickness and camber work. Start with the two simpler geometry kernels. |
 | `naca4_thickness_max` | Left out. Bisection stops at a data-dependent step. |
-| `naca5_constants` | Left out. It solves for mean-line constants with bisection. |
-| `naca5_camber` | Left out. It calls the constants search for every input. |
-| `naca5_surface` | Left out. It calls the constants search through the mean line. |
-| `thin_naca4` | Left out. Its integrals use trigonometric functions. |
-| `thin_naca4_fourier` | Left out. Trigonometric work and a variable mode count dominate. |
-| `joukowski_point` | Left out. The circle point uses sine and cosine. |
+| `naca5_constants`, `naca5_camber`, `naca5_surface` | Left out. Each searches for mean-line constants with bisection. |
+| `thin_naca4`, `thin_naca4_fourier` | Left out. Trigonometric work dominates; Fourier also has a variable mode count. |
+| `joukowski_point`, `joukowski_cp` | Left out. Sine and cosine dominate; pressure also uses robust `hypot`. |
 | `joukowski_lift` | Left out. It uses a chord search and trigonometric functions. |
-| `joukowski_cp` | Left out. It uses trigonometric functions and robust `hypot`. |
 | `naca4_nodes` | Left out. Cosine spacing dominates its repeated geometry work. |
 | `solve_dense` | Left out. Pivot selection and the system size control the work. |
 | `hess_smith` | Left out. Panel interactions use logarithms and angles, then a dense solve. |

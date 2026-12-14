@@ -4,3 +4,4 @@ Preserve scalar bit equality, typed length errors, and all existing test cases.
 Run focused Rust tests and the declared project gate after the reduction.
 Baseline batch tests passed (3 tests, 0.33 s); the 525-line total includes duplicated user documentation.
 Consolidated three-input fixture replay and length-error assertions; reduced repeated API and user-page prose.
+Kept all three APIs and test cases; shared exact bit conversion, fixture replay, and length-error assertions.
