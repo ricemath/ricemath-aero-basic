@@ -18,23 +18,6 @@ static void rm_fail(const char *kind, const char *name, const char *text)
   mexErrMsgIdAndTxt(id, "%s: %s", name, text);
 }
 
-static const RmMexEntry *rm_find(const char *name)
-{
-  for (size_t i = 0; i < (size_t)RM_MEX_COUNT; i++) {
-    if (strcmp(rm_mex_table[i].name, name) == 0) {
-      return &rm_mex_table[i];
-    }
-  }
-  return NULL;
-}
-
-static int rm_integer_ok(double v, char kind)
-{
-  const double lo = (kind == 'u') ? 0.0 : -2147483648.0;
-  const double hi = (kind == 'u') ? 4294967295.0 : 2147483647.0;
-  return (v >= lo) && (v <= hi) && (v == floor(v));
-}
-
 static double rm_element(const mxArray *a, size_t k)
 {
   if (mxIsSingle(a)) {
@@ -45,22 +28,15 @@ static double rm_element(const mxArray *a, size_t k)
   return q[k];
 }
 
-static void rm_check_inputs(const RmMexEntry *e, const mxArray *prhs[])
-{
-  for (int i = 0; i < e->nin; i++) {
-    const mxArray *a = prhs[i + 1];
-    if (!(mxIsDouble(a) || mxIsSingle(a)) || mxIsComplex(a) || mxIsSparse(a)) {
-      rm_fail("invalid_input", e->name, "every input must be a real double or single array");
-    }
-  }
-}
-
 /* Finds the shape of the result: the first input that is not a scalar. */
 static const mxArray *rm_shape(const RmMexEntry *e, const mxArray *prhs[])
 {
   const mxArray *ref = NULL;
   for (int i = 0; i < e->nin; i++) {
     const mxArray *a = prhs[i + 1];
+    if (!(mxIsDouble(a) || mxIsSingle(a)) || mxIsComplex(a) || mxIsSparse(a)) {
+      rm_fail("invalid_input", e->name, "every input must be a real double or single array");
+    }
     if (mxGetNumberOfElements(a) == 1) {
       continue;
     }
@@ -75,20 +51,14 @@ static const mxArray *rm_shape(const RmMexEntry *e, const mxArray *prhs[])
   return (ref != NULL) ? ref : prhs[1];
 }
 
-static void rm_throw_status(const RmMexEntry *e, int32_t code, const RmAerobasicErrorDetail *d)
-{
-  char text[RM_NAME_MAX + 200];
-  (void)snprintf(text, sizeof text, "argument %u (%s): %s", (unsigned)((uint32_t)code >> 8),
-                 d->field, d->reason);
-  rm_fail(rm_aerobasic_error_kind_name(code), e->name, text);
-}
-
 static void rm_read_args(const RmMexEntry *e, const mxArray *prhs[], size_t k, double *a)
 {
   for (int i = 0; i < e->nin; i++) {
     const mxArray *x = prhs[i + 1];
     a[i] = rm_element(x, (mxGetNumberOfElements(x) == 1) ? 0U : k);
-    if (e->kinds[i] != 'd' && !rm_integer_ok(a[i], e->kinds[i])) {
+    const double lo = (e->kinds[i] == 'u') ? 0.0 : -2147483648.0;
+    const double hi = (e->kinds[i] == 'u') ? 4294967295.0 : 2147483647.0;
+    if (e->kinds[i] != 'd' && !(a[i] >= lo && a[i] <= hi && a[i] == floor(a[i]))) {
       rm_fail("invalid_input", e->name, "an integer argument has no integer value in range");
     }
   }
@@ -106,7 +76,10 @@ static void rm_run(const RmMexEntry *e, const mxArray *prhs[], mxArray *outs[], 
     (void)memset(&d, 0, sizeof d);
     const int32_t code = single ? e->call32(a, d32, &d) : e->call64(a, d64, &d);
     if (code != 0) {
-      rm_throw_status(e, code, &d);
+      char text[RM_NAME_MAX + 200];
+      (void)snprintf(text, sizeof text, "argument %u (%s): %s",
+                     (unsigned)((uint32_t)code >> 8), d.field, d.reason);
+      rm_fail(rm_aerobasic_error_kind_name(code), e->name, text);
       return;
     }
     for (int j = 0; j < e->nout; j++) {
@@ -121,7 +94,6 @@ static void rm_run(const RmMexEntry *e, const mxArray *prhs[], mxArray *outs[], 
 
 static void rm_call(const RmMexEntry *e, mxArray *plhs[], const mxArray *prhs[])
 {
-  rm_check_inputs(e, prhs);
   int single = 0;
   for (int i = 0; i < e->nin; i++) {
     single = single || mxIsSingle(prhs[i + 1]);
@@ -148,14 +120,6 @@ static void rm_call(const RmMexEntry *e, mxArray *plhs[], const mxArray *prhs[])
   }
 }
 
-static void rm_functions(mxArray *plhs[])
-{
-  plhs[0] = mxCreateCellMatrix((mwSize)RM_MEX_COUNT, 1);
-  for (size_t i = 0; i < (size_t)RM_MEX_COUNT; i++) {
-    mxSetCell(plhs[0], (mwIndex)i, mxCreateString(rm_mex_table[i].name));
-  }
-}
-
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
   char name[RM_NAME_MAX];
@@ -168,10 +132,19 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     return;
   }
   if (strcmp(name, "functions") == 0) {
-    rm_functions(plhs);
+    plhs[0] = mxCreateCellMatrix((mwSize)RM_MEX_COUNT, 1);
+    for (size_t i = 0; i < (size_t)RM_MEX_COUNT; i++) {
+      mxSetCell(plhs[0], (mwIndex)i, mxCreateString(rm_mex_table[i].name));
+    }
     return;
   }
-  const RmMexEntry *e = rm_find(name);
+  const RmMexEntry *e = NULL;
+  for (size_t i = 0; i < (size_t)RM_MEX_COUNT; i++) {
+    if (strcmp(rm_mex_table[i].name, name) == 0) {
+      e = &rm_mex_table[i];
+      break;
+    }
+  }
   if (e == NULL) {
     rm_fail("usage", name, "unknown function");
     return;

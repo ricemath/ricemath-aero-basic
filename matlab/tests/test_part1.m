@@ -35,29 +35,22 @@ end
 %!endfunction
 
 %!test
-%! % naca4 module: naca4_camber (function 2)
-%! [a, e] = fixture_row('f64', 2);
-%! r = ricemath.aerobasic.naca4_camber(a(1), a(2), a(3));
-%! assert_bits([r.yc, r.slope], e);
-
-%!test
-%! % joukowski module: joukowski_point (function 5)
-%! [a, e] = fixture_row('f64', 5);
-%! r = ricemath.aerobasic.joukowski_point(a(1), a(2), a(3));
-%! assert_bits([r.x, r.y], e);
-
-%!test
-%! % thin-airfoil module: thin_naca4 (function 15)
-%! [a, e] = fixture_row('f64', 15);
-%! r = ricemath.aerobasic.thin_naca4(a(1), a(2), a(3));
-%! assert_bits([r.alpha_l0, r.cl, r.cm_le, r.cm_c4], e);
-
-%!test
-%! % single input calls the _f32 export and gives single
-%! [a, e] = fixture_row('f32', 2);
-%! r = ricemath.aerobasic.naca4_camber(single(a(1)), single(a(2)), single(a(3)));
-%! assert(isa(r.yc, 'single'));
-%! assert_bits([r.yc, r.slope], e);
+%! % Rust bits from three modules, including the single precision C export.
+%! names = {'naca4_camber', 'joukowski_point', 'thin_naca4'};
+%! fields = {{'yc', 'slope'}, {'x', 'y'}, {'alpha_l0', 'cl', 'cm_le', 'cm_c4'}};
+%! numbers = [2, 5, 15];
+%! for precision = {'f64', 'f32'}
+%!   for k = 1:numel(names)
+%!     [a, e] = fixture_row(precision{1}, numbers(k));
+%!     if strcmp(precision{1}, 'f32')
+%!       a = single(a);
+%!     end
+%!     r = feval(['ricemath.aerobasic.' names{k}], a(1), a(2), a(3));
+%!     got = cellfun(@(f) r.(f), fields{k});
+%!     assert(isa(got, class(a)));
+%!     assert_bits(got, e);
+%!   end
+%! end
 
 %!test
 %! % broadcast keeps the input shape
