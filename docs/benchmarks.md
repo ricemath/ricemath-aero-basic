@@ -1,7 +1,5 @@
 # Batch candidate selection
 
-No speed measurements were made. Scalar calls run in chunks of at most 64 results.
-
 | Public function | Decision and reason |
 |---|---|
 | `naca4_thickness`, `naca4_camber`, `elliptic_wing` | Chosen for repeated inputs. Thickness uses a Horner polynomial and square root; camber uses piecewise arithmetic; elliptic wings use products and divisions. |
