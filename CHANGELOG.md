@@ -4,6 +4,8 @@ All notable changes for users of ricemath-aero-basic. Each release has its own h
 
 ## Unreleased
 
+- Add Rust batch thickness, camber and elliptic-wing functions with scalar results.
+- Add typed batch length errors and scalar kernel identification.
 - Plain-words pages for the library and for every function: `docs/pages/functions.md`.
 - A page `docs/pages/under-construction.md` for the languages that have no package yet.
 

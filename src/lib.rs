@@ -39,6 +39,11 @@ mod error;
 mod float;
 mod solve;
 
+pub mod batch;
+pub use batch::{
+    BatchError, batch_kernel, elliptic_wing_batch, naca4_camber_batch, naca4_thickness_batch,
+};
+
 pub mod linalg;
 pub mod naca4;
 

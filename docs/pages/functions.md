@@ -325,6 +325,27 @@ This library does basic math for the shape and the lift of wings. A wing, or an 
 
 **Method:** It uses Gaussian elimination with row swaps.
 
+
+## Batch functions
+
+Input and result slices have equal lengths, including zero. Lanes keep scalar bits or errors. A `BatchError` reports a wrong length before any write. The trailing edge is shared.
+
+### naca4_thickness_batch
+
+**In plain words:** Finds the half thickness at each point in a list of airfoil inputs.
+
+### naca4_camber_batch
+
+**In plain words:** Finds the mean line height and slope at each point in a list of airfoil inputs.
+
+### elliptic_wing_batch
+
+**In plain words:** Finds the lift and induced drag for each elliptic wing in a list of wing inputs.
+
+### batch_kernel
+
+**In plain words:** Tells you which method the batch functions use to process the list. Returns `"scalar"`.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
