@@ -11,13 +11,8 @@ fn same<T: Float, const N: usize>(got: Result<[T; N], Error>, want: Result<[T; N
     match (got, want) {
         (Ok(g), Ok(w)) => {
             for (a, b) in g.into_iter().zip(w) {
-                if T::MANTISSA_DIGITS == 24 {
-                    let a32: f32 = Float::from_f64(a.to_f64());
-                    let b32: f32 = Float::from_f64(b.to_f64());
-                    assert_eq!(a32.to_bits(), b32.to_bits());
-                } else {
-                    assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
-                }
+                // Exact widening preserves every finite f32 value and signed zero.
+                assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
             }
         }
         (g, w) => assert_eq!(g, w),
@@ -39,45 +34,26 @@ fn thickness<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
     Ok(vec![result?])
 }
 
-fn camber<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
-    let want = naca4_camber(c.arg::<T>(0), c.arg(1), c.arg(2));
-    let mut result = Err(Error::Singular);
-    for n in [0, 1, 63, 64, 65, 200] {
-        let mut out = vec![Err(Error::Singular); n];
-        naca4_camber_batch(
-            &vec![c.arg(0); n],
-            &vec![c.arg(1); n],
-            &vec![c.arg(2); n],
-            &mut out,
-        )
-        .unwrap();
-        for got in out {
-            same(got, want);
-            result = got;
+macro_rules! replay_three {
+    ($name:ident, $scalar:ident, $batch:ident) => {
+        fn $name<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
+            let want = $scalar(c.arg::<T>(0), c.arg(1), c.arg(2));
+            let mut result = Err(Error::Singular);
+            for n in [0, 1, 63, 64, 65, 200] {
+                let args = [vec![c.arg(0); n], vec![c.arg(1); n], vec![c.arg(2); n]];
+                let mut out = vec![Err(Error::Singular); n];
+                $batch(&args[0], &args[1], &args[2], &mut out).unwrap();
+                for got in out {
+                    same(got, want);
+                    result = got;
+                }
+            }
+            Ok(result?.to_vec())
         }
-    }
-    Ok(result?.to_vec())
+    };
 }
-
-fn wing<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
-    let want = elliptic_wing(c.arg::<T>(0), c.arg(1), c.arg(2));
-    let mut result = Err(Error::Singular);
-    for n in [0, 1, 63, 64, 65, 200] {
-        let mut out = vec![Err(Error::Singular); n];
-        elliptic_wing_batch(
-            &vec![c.arg(0); n],
-            &vec![c.arg(1); n],
-            &vec![c.arg(2); n],
-            &mut out,
-        )
-        .unwrap();
-        for got in out {
-            same(got, want);
-            result = got;
-        }
-    }
-    Ok(result?.to_vec())
-}
+replay_three!(camber, naca4_camber, naca4_camber_batch);
+replay_three!(wing, elliptic_wing, elliptic_wing_batch);
 
 /// Given fixture rows and boundary lengths, when batched, then scalar bits and errors match.
 #[test]
@@ -133,6 +109,23 @@ fn one_bad_lane() {
     isolated::<f32>();
 }
 
+fn length_error<R: core::fmt::Debug + PartialEq>(
+    got: Result<(), BatchError>,
+    out: &[Result<R, Error>],
+    name: &'static str,
+    actual: usize,
+) {
+    assert_eq!(
+        got,
+        Err(BatchError {
+            name,
+            expected: 2,
+            actual
+        })
+    );
+    assert!(out.iter().all(|lane| *lane == Err(Error::Singular)));
+}
+
 /// Given each wrong input length, when batched, then the typed error precedes all writes.
 #[test]
 fn wrong_lengths_write_nothing() {
@@ -141,38 +134,17 @@ fn wrong_lengths_write_nothing() {
         let two = [0.2; 2];
         for (t, x, field) in [(&short[..], &two[..], "t"), (&two[..], &short[..], "x")] {
             let mut out = [Err(Error::Singular); 2];
-            assert_eq!(
-                naca4_thickness_batch(t, x, TrailingEdge::Open, &mut out),
-                Err(BatchError {
-                    name: field,
-                    expected: 2,
-                    actual: n
-                })
-            );
-            assert_eq!(out, [Err(Error::Singular); 2]);
+            let got = naca4_thickness_batch(t, x, TrailingEdge::Open, &mut out);
+            length_error(got, &out, field, n);
         }
         for i in 0..3 {
             let mut args = [&two[..]; 3];
             args[i] = &short;
             let mut out = [Err(Error::Singular); 2];
-            assert_eq!(
-                naca4_camber_batch(args[0], args[1], args[2], &mut out),
-                Err(BatchError {
-                    name: ["m", "p", "x"][i],
-                    expected: 2,
-                    actual: n
-                })
-            );
-            assert_eq!(out, [Err(Error::Singular); 2]);
-            assert_eq!(
-                elliptic_wing_batch(args[0], args[1], args[2], &mut out),
-                Err(BatchError {
-                    name: ["aspect_ratio", "a0", "alpha"][i],
-                    expected: 2,
-                    actual: n
-                })
-            );
-            assert_eq!(out, [Err(Error::Singular); 2]);
+            let got = naca4_camber_batch(args[0], args[1], args[2], &mut out);
+            length_error(got, &out, ["m", "p", "x"][i], n);
+            let got = elliptic_wing_batch(args[0], args[1], args[2], &mut out);
+            length_error(got, &out, ["aspect_ratio", "a0", "alpha"][i], n);
         }
     }
 }

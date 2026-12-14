@@ -40,15 +40,12 @@ fn length(name: &'static str, actual: usize, expected: usize) -> Result<(), Batc
 }
 
 /// Returns the active batch kernel name.
-///
 /// # Usage
 /// Use this to identify the implementation used by the batch APIs.
-///
 /// # Examples
 /// ```
 /// assert_eq!(ricemath_aero_basic::batch_kernel(), "scalar");
 /// ```
-///
 /// # See also
 /// [`naca4_thickness_batch`], [`naca4_camber_batch`], [`elliptic_wing_batch`].
 #[must_use]
@@ -57,15 +54,12 @@ pub const fn batch_kernel() -> &'static str {
 }
 
 /// Evaluates [`naca4_thickness`] independently for each lane.
-///
 /// # Usage
-/// All slices must have the output length. Empty slices are valid. The trailing edge
-/// is shared by all lanes. Each result has the exact scalar bits or scalar error.
-///
+/// Equal slice lengths, including zero. The trailing edge is shared.
+/// Each lane has the scalar bits or error.
 /// # Errors
 /// Returns [`BatchError`] before writing if `t` or `x` has the wrong length.
 /// Scalar input errors are stored in the corresponding output lane; other lanes run.
-///
 /// # Examples
 /// ```
 /// use ricemath_aero_basic::{naca4_thickness_batch, TrailingEdge, Error};
@@ -74,7 +68,6 @@ pub const fn batch_kernel() -> &'static str {
 /// assert!(out.iter().all(Result::is_ok));
 /// # Ok::<(), ricemath_aero_basic::BatchError>(())
 /// ```
-///
 /// # See also
 /// [`naca4_thickness`], [`batch_kernel`].
 pub fn naca4_thickness_batch<T: Float>(
@@ -90,15 +83,11 @@ pub fn naca4_thickness_batch<T: Float>(
 }
 
 /// Evaluates [`naca4_camber`] independently for each lane.
-///
 /// # Usage
-/// All slices must have the output length. Empty slices are valid.
-/// Each result has the exact scalar bits or scalar error.
-///
+/// Equal slice lengths, including zero. Each lane has the scalar bits or error.
 /// # Errors
 /// Returns [`BatchError`] before writing if `m`, `p` or `x` has the wrong length.
 /// Scalar input errors are stored in the corresponding output lane; other lanes run.
-///
 /// # Examples
 /// ```
 /// use ricemath_aero_basic::{naca4_camber_batch, Error};
@@ -107,7 +96,6 @@ pub fn naca4_thickness_batch<T: Float>(
 /// assert!(out[0].is_ok());
 /// # Ok::<(), ricemath_aero_basic::BatchError>(())
 /// ```
-///
 /// # See also
 /// [`naca4_camber`], [`batch_kernel`].
 pub fn naca4_camber_batch<T: Float>(
@@ -126,15 +114,11 @@ pub fn naca4_camber_batch<T: Float>(
 }
 
 /// Evaluates [`elliptic_wing`] independently for each lane.
-///
 /// # Usage
-/// All slices must have the output length. Empty slices are valid.
-/// Each result has the exact scalar bits or scalar error.
-///
+/// Equal slice lengths, including zero. Each lane has the scalar bits or error.
 /// # Errors
 /// Returns [`BatchError`] before writing if any input has the wrong length.
 /// Inputs are checked in argument order. Scalar errors stay in their output lane.
-///
 /// # Examples
 /// ```
 /// use ricemath_aero_basic::{elliptic_wing_batch, Error};
@@ -143,7 +127,6 @@ pub fn naca4_camber_batch<T: Float>(
 /// assert!(out[0].is_ok());
 /// # Ok::<(), ricemath_aero_basic::BatchError>(())
 /// ```
-///
 /// # See also
 /// [`elliptic_wing`], [`batch_kernel`].
 pub fn elliptic_wing_batch<T: Float>(

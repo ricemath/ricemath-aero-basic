@@ -1131,41 +1131,26 @@ Report a problem on the [issues page](https://github.com/ricemath/ricemath-aero-
 
 ## Batch functions
 
+Supply one slice per input and a mutable result slice of the same length.
+Empty slices are valid. Each lane has the scalar bits or scalar error.
+A `BatchError` reports a wrong length before any write. Other errors affect one lane.
+
 ### naca4_thickness_batch
 
 **In plain words:** Finds the half thickness at each point in a list of airfoil inputs.
-
-Supply one slice for each scalar input and a mutable slice of results.
-All slices must have the same length. Empty slices are valid.
-The trailing edge is one value shared by all inputs.
-Each result has the same bits or error as the scalar function.
-A `BatchError` reports a wrong length before any result changes.
-Other input errors affect only their own result.
+The trailing edge is shared by all lanes.
 
 ### naca4_camber_batch
 
 **In plain words:** Finds the mean line height and slope at each point in a list of airfoil inputs.
 
-Supply one slice for each scalar input and a mutable slice of results.
-All slices must have the same length. Empty slices are valid.
-Each result has the same bits or error as the scalar function.
-A `BatchError` reports a wrong length before any result changes.
-Other input errors affect only their own result.
-
 ### elliptic_wing_batch
 
 **In plain words:** Finds the lift and induced drag for each elliptic wing in a list of wing inputs.
 
-Supply one slice for each scalar input and a mutable slice of results.
-All slices must have the same length. Empty slices are valid.
-Each result has the same bits or error as the scalar function.
-A `BatchError` reports a wrong length before any result changes.
-Other input errors affect only their own result.
-
 ### batch_kernel
 
 **In plain words:** Tells you which method the batch functions use to process the list.
-
 Returns `"scalar"`. It takes no inputs.
 
 
