@@ -60,8 +60,7 @@ pub const fn batch_kernel() -> &'static str {
 /// ```
 /// use ricemath_aero_basic::{naca4_thickness_batch, TrailingEdge, Error};
 /// let mut out = [Err(Error::Singular); 2];
-/// naca4_thickness_batch(&[0.12_f64; 2], &[0.3, 0.5], TrailingEdge::Open, &mut out)?;
-/// # Ok::<(), ricemath_aero_basic::BatchError>(())
+/// naca4_thickness_batch(&[0.12_f64; 2], &[0.3, 0.5], TrailingEdge::Open, &mut out).unwrap();
 /// ```
 /// # See also
 /// [`naca4_thickness`], [`batch_kernel`].
@@ -87,8 +86,7 @@ pub fn naca4_thickness_batch<T: Float>(
 /// ```
 /// use ricemath_aero_basic::{naca4_camber_batch, Error};
 /// let mut out = [Err(Error::Singular)];
-/// naca4_camber_batch(&[0.02_f32], &[0.4], &[0.3], &mut out)?;
-/// # Ok::<(), ricemath_aero_basic::BatchError>(())
+/// naca4_camber_batch(&[0.02_f32], &[0.4], &[0.3], &mut out).unwrap();
 /// ```
 /// # See also
 /// [`naca4_camber`], [`batch_kernel`].
@@ -117,8 +115,7 @@ pub fn naca4_camber_batch<T: Float>(
 /// ```
 /// use ricemath_aero_basic::{elliptic_wing_batch, Error};
 /// let mut out = [Err(Error::Singular)];
-/// elliptic_wing_batch(&[8.0_f64], &[6.0], &[0.1], &mut out)?;
-/// # Ok::<(), ricemath_aero_basic::BatchError>(())
+/// elliptic_wing_batch(&[8.0_f64], &[6.0], &[0.1], &mut out).unwrap();
 /// ```
 /// # See also
 /// [`elliptic_wing`], [`batch_kernel`].

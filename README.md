@@ -1131,8 +1131,7 @@ Report a problem on the [issues page](https://github.com/ricemath/ricemath-aero-
 
 ## Batch functions
 
-Input and result slices have equal lengths, including zero. Lanes keep scalar bits or errors.
-A `BatchError` reports a wrong length before any write. The trailing edge is shared.
+Input and result slices have equal lengths, including zero. Lanes keep scalar bits or errors. A `BatchError` reports a wrong length before any write. The trailing edge is shared.
 
 ### naca4_thickness_batch
 

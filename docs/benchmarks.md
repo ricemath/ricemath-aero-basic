@@ -14,7 +14,6 @@ No speed measurements were made. Scalar calls run in chunks of at most 64 result
 | `joukowski_point`, `joukowski_cp` | Left out. Sine and cosine dominate; pressure also uses robust `hypot`. |
 | `joukowski_lift` | Left out. It uses a chord search and trigonometric functions. |
 | `naca4_nodes` | Left out. Cosine spacing dominates its repeated geometry work. |
-| `solve_dense` | Left out. Pivot selection and the system size control the work. |
 | `hess_smith` | Left out. Panel interactions use logarithms and angles, then a dense solve. |
 | `lifting_line` | Left out. It assembles a trigonometric system and solves it. |
-| `vlm` | Left out. It assembles a system whose size varies and uses a dense solve. |
+| `solve_dense`, `vlm` | Left out. System size and a dense solve control the work; the solver also selects pivots. |

@@ -328,8 +328,7 @@ This library does basic math for the shape and the lift of wings. A wing, or an 
 
 ## Batch functions
 
-Input and result slices have equal lengths, including zero. Lanes keep scalar bits or errors.
-A `BatchError` reports a wrong length before any write. The trailing edge is shared.
+Input and result slices have equal lengths, including zero. Lanes keep scalar bits or errors. A `BatchError` reports a wrong length before any write. The trailing edge is shared.
 
 ### naca4_thickness_batch
 
