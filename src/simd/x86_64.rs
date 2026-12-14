@@ -16,7 +16,19 @@ use core::sync::atomic::{AtomicBool, Ordering};
 static FORCE_SCALAR: AtomicBool = AtomicBool::new(false);
 
 /// Forces the scalar kernel (`true`) or lets the processor check choose (`false`).
+/// # Usage
 /// This is a test hook. It does not change any result bit.
+/// # Examples
+/// ```
+/// # #[cfg(all(feature = "simd", target_arch = "x86_64"))]
+/// # {
+/// ricemath_aero_basic::batch::force_scalar_kernel(true);
+/// assert_eq!(ricemath_aero_basic::batch_kernel(), "scalar");
+/// ricemath_aero_basic::batch::force_scalar_kernel(false);
+/// # }
+/// ```
+/// # See also
+/// [`crate::batch_kernel`].
 pub fn force_scalar_kernel(on: bool) {
     FORCE_SCALAR.store(on, Ordering::Relaxed);
 }

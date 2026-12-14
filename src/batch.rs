@@ -58,6 +58,8 @@ pub const fn batch_kernel() -> &'static str {
 /// ```
 /// assert!(matches!(ricemath_aero_basic::batch_kernel(), "scalar" | "avx2"));
 /// ```
+/// # See also
+/// [`naca4_thickness_batch`], [`naca4_camber_batch`], [`elliptic_wing_batch`].
 #[must_use]
 #[cfg(all(feature = "simd", target_arch = "x86_64"))]
 pub fn batch_kernel() -> &'static str {
