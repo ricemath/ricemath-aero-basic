@@ -36,26 +36,21 @@ end
 
 function remove_package(folder)
     % Remove only this test's package and temporary directories, even on failure.
-    unwind_protect
-        packages = pkg('list');
-        if any(cellfun(@(p) strcmp(p.name, 'ricemath-aerobasic'), packages))
-            pkg('unload', 'ricemath-aerobasic');
-            pkg('uninstall', '-local', 'ricemath-aerobasic');
-        end
-    unwind_protect_cleanup
-        if isfolder(folder)
-            rmdir(folder, 's');
-        end
-    end_unwind_protect
+    cleanup = onCleanup(@() rmdir(folder, 's'));
+    packages = pkg('list');
+    if any(cellfun(@(p) strcmp(p.name, 'ricemath-aerobasic'), packages))
+        pkg('unload', 'ricemath-aerobasic');
+        pkg('uninstall', '-local', 'ricemath-aerobasic');
+    end
 end
 
 %!test
-%! % Given an isolated process, when installing and loading, then the package works under one minute.
+%! % Given an isolated process, when installing and loading, then the package works.
 %! here = fileparts(which('test_pkg'));
 %! root = fileparts(fileparts(here));
 %! command = sprintf(['octave --no-gui --no-window-system --norc --quiet --eval ' ...
 %!                    '"addpath(''%s'', ''%s''); test_pkg()"'], ...
-%!                   strrep(here, , ''), ...
-%!                   strrep(fullfile(root, 'target', 'matlab'), , ''));
+%!                   strrep(here, char(39), repmat(char(39), 1, 2)), ...
+%!                   strrep(fullfile(root, 'target', 'matlab'), char(39), repmat(char(39), 1, 2)));
 %! [status, output] = system(command);
 %! assert(status == 0, output);

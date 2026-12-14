@@ -27,6 +27,7 @@ function archive = build_pkg(out_dir, mex_file)
     for license = {'LICENSE-MIT', 'LICENSE-APACHE'}
         copyfile(fullfile(root, license{1}), package);
     end
+    copyfile(fullfile(root, 'LICENSE-MIT'), fullfile(package, 'COPYING'));
     write_index(root, fullfile(package, 'INDEX'));
     archive = fullfile(out_dir, [name '.tar.gz']);
     tar(archive, {name}, stage);
