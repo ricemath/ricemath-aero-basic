@@ -768,6 +768,10 @@ This section is for maintainers. [docs/wasm.md](https://github.com/ricemath/rice
 
 The examples of this page are tested: `wasm/tests/readme.mjs` runs each example block and compares its output with the block after it.
 
+The batch functions and `batch_kernel` are available only in the Rust library.
+
+Not in this language: naca4_thickness_batch, naca4_camber_batch, elliptic_wing_batch, batch_kernel
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
