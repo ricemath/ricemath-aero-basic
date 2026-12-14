@@ -1,5 +1,6 @@
 function result = thin_naca4(m, p, alpha)
-%THIN_NACA4 four numbers with no unit: the angle of zero lift (radians), the lift coefficient, the moment coefficient about the leading edge and the moment coefficient about the quarter chord.
+%THIN_NACA4 Calls rm_aerobasic_thin_naca4 of the C library.
+%   four numbers with no unit: the angle of zero lift (radians), the lift coefficient, the moment coefficient about the leading edge and the moment coefficient about the quarter chord.
 %   result = ricemath.aerobasic.thin_naca4(m, p, alpha)
 %
 %   Inputs are real arrays of one size or scalars (broadcast); single input

@@ -1,5 +1,6 @@
 function value = thin_naca4_fourier(m, p, n)
-%THIN_NACA4_FOURIER the coefficient, with no unit. It is 0 for a flat plate.
+%THIN_NACA4_FOURIER Calls rm_aerobasic_thin_naca4_fourier of the C library.
+%   the coefficient, with no unit. It is 0 for a flat plate.
 %   value = ricemath.aerobasic.thin_naca4_fourier(m, p, n)
 %
 %   Inputs are real arrays of one size or scalars (broadcast); single input

@@ -1,5 +1,6 @@
 function result = naca5_surface(design_cl, p, t, x, te)
-%NACA5_SURFACE four numbers in chord units: top x, top y, bottom x and bottom y.
+%NACA5_SURFACE Calls rm_aerobasic_naca5_surface of the C library.
+%   four numbers in chord units: top x, top y, bottom x and bottom y.
 %   result = ricemath.aerobasic.naca5_surface(design_cl, p, t, x, te)
 %
 %   Inputs are real arrays of one size or scalars (broadcast); single input

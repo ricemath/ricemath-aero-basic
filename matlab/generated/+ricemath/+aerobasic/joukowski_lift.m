@@ -1,5 +1,6 @@
 function result = joukowski_lift(mux, muy, alpha)
-%JOUKOWSKI_LIFT three numbers: the lift coefficient (no unit), the chord and the circulation. The circulation is the strength of the flow loop that makes the lift. The air speed is 1.
+%JOUKOWSKI_LIFT Calls rm_aerobasic_joukowski_lift of the C library.
+%   three numbers: the lift coefficient (no unit), the chord and the circulation. The circulation is the strength of the flow loop that makes the lift. The air speed is 1.
 %   result = ricemath.aerobasic.joukowski_lift(mux, muy, alpha)
 %
 %   Inputs are real arrays of one size or scalars (broadcast); single input

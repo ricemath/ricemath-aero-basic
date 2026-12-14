@@ -1,5 +1,6 @@
 function value = naca4_thickness(t, x, te)
-%NACA4_THICKNESS the half thickness, as a fraction of the chord.
+%NACA4_THICKNESS Calls rm_aerobasic_naca4_thickness of the C library.
+%   the half thickness, as a fraction of the chord.
 %   value = ricemath.aerobasic.naca4_thickness(t, x, te)
 %
 %   Inputs are real arrays of one size or scalars (broadcast); single input

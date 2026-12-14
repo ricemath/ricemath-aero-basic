@@ -1,5 +1,6 @@
 function result = naca4_thickness_max(t, te)
-%NACA4_THICKNESS_MAX two numbers: the place of the largest thickness (about 0.3 of the chord) and the half thickness at that place.
+%NACA4_THICKNESS_MAX Calls rm_aerobasic_naca4_thickness_max of the C library.
+%   two numbers: the place of the largest thickness (about 0.3 of the chord) and the half thickness at that place.
 %   result = ricemath.aerobasic.naca4_thickness_max(t, te)
 %
 %   Inputs are real arrays of one size or scalars (broadcast); single input

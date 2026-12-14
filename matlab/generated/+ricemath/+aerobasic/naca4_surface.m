@@ -1,5 +1,6 @@
 function result = naca4_surface(m, p, t, x, te)
-%NACA4_SURFACE four numbers in chord units: top x, top y, bottom x and bottom y.
+%NACA4_SURFACE Calls rm_aerobasic_naca4_surface of the C library.
+%   four numbers in chord units: top x, top y, bottom x and bottom y.
 %   result = ricemath.aerobasic.naca4_surface(m, p, t, x, te)
 %
 %   Inputs are real arrays of one size or scalars (broadcast); single input

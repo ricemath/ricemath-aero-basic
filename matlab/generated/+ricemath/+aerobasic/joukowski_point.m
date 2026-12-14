@@ -1,5 +1,6 @@
 function result = joukowski_point(mux, muy, theta)
-%JOUKOWSKI_POINT two numbers, x and y. The back edge is at x = 2, so the chord is not 1.
+%JOUKOWSKI_POINT Calls rm_aerobasic_joukowski_point of the C library.
+%   two numbers, x and y. The back edge is at x = 2, so the chord is not 1.
 %   result = ricemath.aerobasic.joukowski_point(mux, muy, theta)
 %
 %   Inputs are real arrays of one size or scalars (broadcast); single input

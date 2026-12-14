@@ -1,5 +1,6 @@
 function result = elliptic_wing(aspect_ratio, a0, alpha)
-%ELLIPTIC_WING two numbers with no unit: the lift coefficient and the induced drag coefficient. The span efficiency is exactly 1.
+%ELLIPTIC_WING Calls rm_aerobasic_elliptic_wing of the C library.
+%   two numbers with no unit: the lift coefficient and the induced drag coefficient. The span efficiency is exactly 1.
 %   result = ricemath.aerobasic.elliptic_wing(aspect_ratio, a0, alpha)
 %
 %   Inputs are real arrays of one size or scalars (broadcast); single input

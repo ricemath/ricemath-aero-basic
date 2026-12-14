@@ -1,5 +1,6 @@
 function result = naca5_constants(design_cl, p)
-%NACA5_CONSTANTS two numbers, `m` and `k1`. The number `m` is the place where the two parts of the curve join. It is not the camber height.
+%NACA5_CONSTANTS Calls rm_aerobasic_naca5_constants of the C library.
+%   two numbers, `m` and `k1`. The number `m` is the place where the two parts of the curve join. It is not the camber height.
 %   result = ricemath.aerobasic.naca5_constants(design_cl, p)
 %
 %   Inputs are real arrays of one size or scalars (broadcast); single input

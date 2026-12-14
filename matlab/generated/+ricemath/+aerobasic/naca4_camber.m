@@ -1,5 +1,6 @@
 function result = naca4_camber(m, p, x)
-%NACA4_CAMBER two numbers: the height of the mean line and its slope. The slope has no unit and is not an angle.
+%NACA4_CAMBER Calls rm_aerobasic_naca4_camber of the C library.
+%   two numbers: the height of the mean line and its slope. The slope has no unit and is not an angle.
 %   result = ricemath.aerobasic.naca4_camber(m, p, x)
 %
 %   Inputs are real arrays of one size or scalars (broadcast); single input

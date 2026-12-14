@@ -1,5 +1,6 @@
 function value = joukowski_cp(mux, muy, alpha, theta)
-%JOUKOWSKI_CP the pressure coefficient, with no unit. The air speed is 1.
+%JOUKOWSKI_CP Calls rm_aerobasic_joukowski_cp of the C library.
+%   the pressure coefficient, with no unit. The air speed is 1.
 %   value = ricemath.aerobasic.joukowski_cp(mux, muy, alpha, theta)
 %
 %   Inputs are real arrays of one size or scalars (broadcast); single input
