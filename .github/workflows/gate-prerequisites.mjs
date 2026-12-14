@@ -288,7 +288,7 @@ test('CI setup installs the gate prerequisites and fetches locked manifests', ()
   for (const line of [
     'set -euo pipefail',
     'sudo apt-get install -y build-essential clang-tidy cppcheck',
-    'rustup target add thumbv7em-none-eabihf',
+    'rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown',
     'sudo npm install --global typescript@5.9.3',
     'python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0',
     'cargo fetch --locked', 'cargo fetch --locked --manifest-path capi/Cargo.toml',
@@ -437,4 +437,36 @@ test('release workflow: tag trigger, trusted publishing, pinned actions, no secr
   for (const line of ci.filter((item) => /^\s*-\s*(uses|run):/.test(item) || /^ {10}\S/.test(item))) {
     assert.ok(check.split('\n').includes(line), line);
   }
+});
+
+// Every tool, Rust target and Python module that tools/gate.sh uses must come from the setup
+// or from the runner image.
+const IMAGE_TOOLS = ['cargo', 'rustup', 'node', 'python3', 'cc'];
+const SETUP_FOR_TOOL = {
+  'c++': 'build-essential', 'g++': 'build-essential', gcc: 'build-essential', cc: 'build-essential',
+  'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', ruff: 'ruff==', tsc: 'typescript@',
+};
+
+test('setup installs every tool, target and module that the gate requires', () => {
+  const gateText = readFileSync(gate, 'utf8');
+  const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
+  const tools = new Set();
+  for (const match of gateText.matchAll(/^for tool in ([^;]+); do/gm)) {
+    for (const tool of match[1].trim().split(/\s+/)) tools.add(tool);
+  }
+  for (const match of gateText.matchAll(/^\s*require_tool ([a-z][^\s"$]*)/gm)) tools.add(match[1]);
+  assert.ok(tools.size > 0, 'no required tool found in tools/gate.sh');
+  for (const tool of tools) {
+    if (IMAGE_TOOLS.includes(tool)) continue;
+    const needle = SETUP_FOR_TOOL[tool];
+    assert.ok(needle, `tool ${tool} has no setup rule in the prerequisites test`);
+    assert.ok(setup.includes(needle), `setup does not install tool ${tool}`);
+  }
+  const targets = new Set([...gateText.matchAll(/^\s*require_target (\S+)/gm)].map((m) => m[1]));
+  assert.ok(targets.has('wasm32-unknown-unknown'), 'wasm target not required by the gate');
+  for (const target of targets) {
+    assert.ok(setup.includes(target), `setup does not install Rust target ${target}`);
+  }
+  if (/import pytest/.test(gateText)) assert.ok(setup.includes('pytest=='), 'setup lacks pytest');
+  assert.ok(setup.includes('cargo fetch --locked'), 'setup lacks cargo fetch');
 });
