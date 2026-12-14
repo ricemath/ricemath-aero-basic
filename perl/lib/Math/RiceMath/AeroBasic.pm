@@ -86,9 +86,11 @@ Returns the pressure coefficient.
 
 =head2 lifting_line(aspect_ratio, taper, alpha_root, washout, a0, n, work)
 
+Returns a hash with cl, cdi and e. Supply at least n * (n + 1) work entries.
+
 =head2 lifting_line_f32(aspect_ratio, taper, alpha_root, washout, a0, n, work)
 
-Returns a hash with cl, cdi and e. Supply at least n * (n + 1) work entries.
+Single precision form of C<lifting_line>.
 
 =head2 elliptic_wing(aspect_ratio, a0, alpha), elliptic_wing_f32(aspect_ratio, a0, alpha)
 
