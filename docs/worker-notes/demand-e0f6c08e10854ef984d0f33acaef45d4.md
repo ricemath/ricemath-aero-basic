@@ -6,3 +6,4 @@ The new batch test failed on missing exports as required; implemented three scal
 Clippy and page checks pass; full gate started. Optional Go, MATLAB and Excel pages are absent; no empty pages will be added.
 Focused tests now pass in 0.32 seconds with direct f32/f64 to_bits checks and distinct valid lane inputs. Gate has passed page, spec, fixture and lint checks and reached workspace tests.
 Candidate rationale for the launcher commit message: choose thickness (Horner polynomial and sqrt), camber (piecewise arithmetic), elliptic wing (fixed arithmetic); leave out surface (robust hypot), searches, transcendental methods and matrix solvers. docs/benchmarks.md lists every public numerical candidate separately.
+Workspace tests and all 27 rustdoc examples passed, including the batch API; gate now runs the no_std host tests. New source and batch tests total 355 lines, with six new files including this required note.
