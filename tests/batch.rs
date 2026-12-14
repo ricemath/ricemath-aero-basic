@@ -36,8 +36,16 @@ fn camber<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
     let want = naca4_camber(c.arg::<T>(0), c.arg(1), c.arg(2));
     for n in [0, 1, 63, 64, 65, 200] {
         let mut out = vec![Err(Error::Singular); n];
-        naca4_camber_batch(&vec![c.arg(0); n], &vec![c.arg(1); n], &vec![c.arg(2); n], &mut out).unwrap();
-        for got in out { same(got, want); }
+        naca4_camber_batch(
+            &vec![c.arg(0); n],
+            &vec![c.arg(1); n],
+            &vec![c.arg(2); n],
+            &mut out,
+        )
+        .unwrap();
+        for got in out {
+            same(got, want);
+        }
     }
     Ok(want?.to_vec())
 }
@@ -46,8 +54,16 @@ fn wing<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
     let want = elliptic_wing(c.arg::<T>(0), c.arg(1), c.arg(2));
     for n in [0, 1, 63, 64, 65, 200] {
         let mut out = vec![Err(Error::Singular); n];
-        elliptic_wing_batch(&vec![c.arg(0); n], &vec![c.arg(1); n], &vec![c.arg(2); n], &mut out).unwrap();
-        for got in out { same(got, want); }
+        elliptic_wing_batch(
+            &vec![c.arg(0); n],
+            &vec![c.arg(1); n],
+            &vec![c.arg(2); n],
+            &mut out,
+        )
+        .unwrap();
+        for got in out {
+            same(got, want);
+        }
     }
     Ok(want?.to_vec())
 }
@@ -71,12 +87,25 @@ fn isolated<T: Float>() {
             let mut yt = vec![Err(Error::Singular); 200];
             let mut yc = vec![Err(Error::Singular); 200];
             let mut cl = vec![Err(Error::Singular); 200];
-            naca4_thickness_batch(&[T::from_f64(0.12); 200], &x, TrailingEdge::Closed, &mut yt).unwrap();
-            naca4_camber_batch(&[T::from_f64(0.02); 200], &[T::from_f64(0.4); 200], &x, &mut yc).unwrap();
+            naca4_thickness_batch(&[T::from_f64(0.12); 200], &x, TrailingEdge::Closed, &mut yt)
+                .unwrap();
+            naca4_camber_batch(
+                &[T::from_f64(0.02); 200],
+                &[T::from_f64(0.4); 200],
+                &x,
+                &mut yc,
+            )
+            .unwrap();
             elliptic_wing_batch(&x, &[T::TWO; 200], &[T::ONE; 200], &mut cl).unwrap();
             for (i, value) in x.into_iter().enumerate() {
-                same(yt[i].map(|v| [v]), naca4_thickness(T::from_f64(0.12), value, TrailingEdge::Closed).map(|v| [v]));
-                same(yc[i], naca4_camber(T::from_f64(0.02), T::from_f64(0.4), value));
+                same(
+                    yt[i].map(|v| [v]),
+                    naca4_thickness(T::from_f64(0.12), value, TrailingEdge::Closed).map(|v| [v]),
+                );
+                same(
+                    yc[i],
+                    naca4_camber(T::from_f64(0.02), T::from_f64(0.4), value),
+                );
                 same(cl[i], elliptic_wing(value, T::TWO, T::ONE));
             }
         }
@@ -84,7 +113,10 @@ fn isolated<T: Float>() {
 }
 
 #[test]
-fn one_bad_lane() { isolated::<f64>(); isolated::<f32>(); }
+fn one_bad_lane() {
+    isolated::<f64>();
+    isolated::<f32>();
+}
 
 #[test]
 fn wrong_lengths_write_nothing() {
@@ -93,15 +125,37 @@ fn wrong_lengths_write_nothing() {
         let two = [0.2; 2];
         for (t, x, field) in [(&short[..], &two[..], "t"), (&two[..], &short[..], "x")] {
             let mut out = [Err(Error::Singular); 2];
-            assert_eq!(naca4_thickness_batch(t, x, TrailingEdge::Open, &mut out), Err(BatchError { name: field, expected: 2, actual: n }));
+            assert_eq!(
+                naca4_thickness_batch(t, x, TrailingEdge::Open, &mut out),
+                Err(BatchError {
+                    name: field,
+                    expected: 2,
+                    actual: n
+                })
+            );
             assert_eq!(out, [Err(Error::Singular); 2]);
         }
         for i in 0..3 {
-            let mut args = [&two[..]; 3]; args[i] = &short;
+            let mut args = [&two[..]; 3];
+            args[i] = &short;
             let mut out = [Err(Error::Singular); 2];
-            assert_eq!(naca4_camber_batch(args[0], args[1], args[2], &mut out), Err(BatchError { name: ["m", "p", "x"][i], expected: 2, actual: n }));
+            assert_eq!(
+                naca4_camber_batch(args[0], args[1], args[2], &mut out),
+                Err(BatchError {
+                    name: ["m", "p", "x"][i],
+                    expected: 2,
+                    actual: n
+                })
+            );
             assert_eq!(out, [Err(Error::Singular); 2]);
-            assert_eq!(elliptic_wing_batch(args[0], args[1], args[2], &mut out), Err(BatchError { name: ["aspect_ratio", "a0", "alpha"][i], expected: 2, actual: n }));
+            assert_eq!(
+                elliptic_wing_batch(args[0], args[1], args[2], &mut out),
+                Err(BatchError {
+                    name: ["aspect_ratio", "a0", "alpha"][i],
+                    expected: 2,
+                    actual: n
+                })
+            );
             assert_eq!(out, [Err(Error::Singular); 2]);
         }
     }
