@@ -46,7 +46,7 @@ fn length(name: &'static str, actual: usize, expected: usize) -> Result<(), Batc
 /// # See also
 /// [`naca4_thickness_batch`], [`naca4_camber_batch`], [`elliptic_wing_batch`].
 #[must_use]
-#[cfg(not(all(feature = "simd", target_arch = "x86_64")))]
+#[cfg(not(all(feature = "simd", any(target_arch = "x86_64", target_arch = "aarch64"))))]
 pub const fn batch_kernel() -> &'static str {
     "scalar"
 }
@@ -68,6 +68,17 @@ pub fn batch_kernel() -> &'static str {
     } else {
         "scalar"
     }
+}
+
+/// Returns the active batch kernel name: always "neon" on ARM64 with the feature `simd`.
+/// # Usage
+/// Use this to identify the implementation used by the batch APIs.
+/// # See also
+/// [`naca4_thickness_batch`], [`naca4_camber_batch`], [`elliptic_wing_batch`].
+#[must_use]
+#[cfg(all(feature = "simd", target_arch = "aarch64"))]
+pub const fn batch_kernel() -> &'static str {
+    "neon"
 }
 
 /// Test hook: `true` forces the scalar kernel, `false` restores the processor check.
@@ -101,6 +112,10 @@ pub fn naca4_thickness_batch<T: Float>(
     if crate::simd::x86_64::naca4_thickness_batch(t, x, te, out) {
         return Ok(());
     }
+    #[cfg(all(feature = "simd", target_arch = "aarch64"))]
+    if crate::simd::aarch64::naca4_thickness_batch(t, x, te, out) {
+        return Ok(());
+    }
     kernel::run(t.iter().zip(x), out, |(&t, &x)| naca4_thickness(t, x, te));
     Ok(())
 }
@@ -130,6 +145,10 @@ pub fn naca4_camber_batch<T: Float>(
     length("x", x.len(), out.len())?;
     #[cfg(all(feature = "simd", target_arch = "x86_64"))]
     if crate::simd::x86_64::naca4_camber_batch(m, p, x, out) {
+        return Ok(());
+    }
+    #[cfg(all(feature = "simd", target_arch = "aarch64"))]
+    if crate::simd::aarch64::naca4_camber_batch(m, p, x, out) {
         return Ok(());
     }
     kernel::run(m.iter().zip(p).zip(x), out, |((&m, &p), &x)| {
@@ -163,6 +182,10 @@ pub fn elliptic_wing_batch<T: Float>(
     length("alpha", alpha.len(), out.len())?;
     #[cfg(all(feature = "simd", target_arch = "x86_64"))]
     if crate::simd::x86_64::elliptic_wing_batch(aspect_ratio, a0, alpha, out) {
+        return Ok(());
+    }
+    #[cfg(all(feature = "simd", target_arch = "aarch64"))]
+    if crate::simd::aarch64::elliptic_wing_batch(aspect_ratio, a0, alpha, out) {
         return Ok(());
     }
     kernel::run(
