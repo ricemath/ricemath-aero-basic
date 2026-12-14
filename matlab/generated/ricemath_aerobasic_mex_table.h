@@ -196,7 +196,10 @@ static int32_t rm_mex_buffer_naca4_nodes(const mxArray *p[], int single,
   a[3] = rm_scalar(p[4], 'i');
   a[4] = rm_scalar(p[5], 's');
   const size_t n = (size_t)a[4];
-  mxArray *out = rm_buffer(n <= 100001 ? 2 * n : 0, single);
+  if (n > 100001) {
+    rm_fail("invalid_input", "naca4_nodes", "node count exceeds 100001");
+  }
+  mxArray *out = rm_buffer(2 * n, single);
   const int32_t code = single ? rm_aerobasic_naca4_nodes_f32((float)a[0], (float)a[1], (float)a[2], (int32_t)a[3], (float *)mxGetData(out), n, d)
       : rm_aerobasic_naca4_nodes((double)a[0], (double)a[1], (double)a[2], (int32_t)a[3], (double *)mxGetData(out), n, d);
   const char *keys[] = {"value"};

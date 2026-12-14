@@ -55,11 +55,9 @@ BUFFERS = {
             "n <= 500 ? rm_work_length(n) : 0", ["CL", "CDi"]),
 }
 
-def buffer_adapter(name: str, inputs: list[list[str]]) -> str:
-    """Generate buffer ownership, precision conversion and a direct C call."""
-    args, kinds, length, work, fields = BUFFERS[name]
-    if name == "naca4_nodes":
-        inputs = [*inputs[:-1], ["size_t", "out_len"]]
+def buffer_prelude(name: str) -> str:
+    """Generate input validation and counts before allocating any buffers."""
+    args, kinds, _, _, _ = BUFFERS[name]
     vector = name in {"solve_dense", "hess_smith"}
     lines = [f"static int32_t rm_mex_buffer_{name}(const mxArray *p[], int single,",
              "    mxArray **result, RmAerobasicErrorDetail *d)", "{",
@@ -70,20 +68,20 @@ def buffer_adapter(name: str, inputs: list[list[str]]) -> str:
     if vector:
         lines.append("  const size_t len = rm_vector_length(p[1]);")
     if name == "hess_smith":
-        lines += ['  if (len % 2 != 0) {',
-                  '    rm_fail("invalid_input", "hess_smith", "nodes must be x, y pairs");', '  }']
+        lines += ["  if (len % 2 != 0) {",
+                  '    rm_fail("invalid_input", "hess_smith", "nodes must be x, y pairs");', "  }"]
     count = "len / 2" if name == "hess_smith" else f"(size_t)a[{len(args) - 1}]"
     lines += [f"  const size_t n = {count};"]
     if name == "naca4_nodes":
-        lines += ['  if (n > 100001) {',
-                  '    rm_fail("invalid_input", "naca4_nodes", "node count exceeds 100001");', '  }']
-    if vector:
-        lines.append("  mxArray *v = rm_copy_vector(p[1], single);")
-    lines.append(f"  mxArray *out = rm_buffer({length}, single);")
-    if work:
-        lines.append(f"  mxArray *work = rm_buffer({work}, single);")
-    if name == "hess_smith":
-        lines.append("  mxArray *cp = rm_buffer(n > 0 ? n - 1 : 0, single);")
+        lines += ["  if (n > 100001) {",
+                  '    rm_fail("invalid_input", "naca4_nodes", "node count exceeds 100001");', "  }"]
+    return "\n".join(lines)
+
+def buffer_calls(name: str, inputs: list[list[str]]) -> list[str]:
+    """Build the two precision-specific C argument lists from the header."""
+    args, _, _, work, _ = BUFFERS[name]
+    if name == "naca4_nodes":
+        inputs = [*inputs[:-1], ["size_t", "out_len"]]
     calls = []
     for single, real in ((True, "float"), (False, "double")):
         actual = []
@@ -104,6 +102,21 @@ def buffer_adapter(name: str, inputs: list[list[str]]) -> str:
         if name == "naca4_nodes":
             actual = [*actual[:-2], actual[-1], actual[-2]]
         calls.append(f"rm_aerobasic_{name}{'_f32' if single else ''}({', '.join([*actual, 'd'])})")
+    return calls
+
+def buffer_adapter(name: str, inputs: list[list[str]]) -> str:
+    """Generate buffer ownership and pack the C result into MATLAB values."""
+    _, _, length, work, fields = BUFFERS[name]
+    vector = name in {"solve_dense", "hess_smith"}
+    lines = [buffer_prelude(name)]
+    if vector:
+        lines.append("  mxArray *v = rm_copy_vector(p[1], single);")
+    lines.append(f"  mxArray *out = rm_buffer({length}, single);")
+    if work:
+        lines.append(f"  mxArray *work = rm_buffer({work}, single);")
+    if name == "hess_smith":
+        lines.append("  mxArray *cp = rm_buffer(n > 0 ? n - 1 : 0, single);")
+    calls = buffer_calls(name, inputs)
     lines += [f"  const int32_t code = single ? {calls[0]}", f"      : {calls[1]};"]
     if vector:
         lines.append("  mxDestroyArray(v);")
