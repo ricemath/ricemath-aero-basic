@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 import { AeroBasicError, load, STATUS } from "../../wasm/js/aero-basic.js";
 import { call, engine, setEngine, setErrorFactory } from "../src/engine.ts";
@@ -76,8 +77,6 @@ await test("error mapping preserves other exceptions and supports the Office fac
 });
 
 await test("gate rejects missing tools and malformed lint exceptions", async (): Promise<void> => {
-  const { spawnSync } = await import("node:child_process");
-  const { mkdtemp, writeFile, rm } = await import("node:fs/promises");
   const gate = await readFile("tools/gate.sh", "utf8");
   for (const tool of ["tsc", "eslint", "prettier"]) {
     const result = spawnSync(
