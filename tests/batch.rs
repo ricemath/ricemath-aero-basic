@@ -49,16 +49,42 @@ macro_rules! replay_three {
 replay_three!(camber, naca4_camber, naca4_camber_batch);
 replay_three!(wing, elliptic_wing, elliptic_wing_batch);
 
-/// Given fixture rows and boundary lengths, when batched, then scalar bits and errors match.
-#[test]
-fn fixture_lanes() {
+fn replay_all() {
     common::replay("naca4_thickness", thickness::<f64>);
     common::replay("naca4_thickness", thickness::<f32>);
     common::replay("naca4_camber", camber::<f64>);
     common::replay("naca4_camber", camber::<f32>);
     common::replay("elliptic_wing", wing::<f64>);
     common::replay("elliptic_wing", wing::<f32>);
+}
+
+/// Given fixture rows and boundary lengths, when batched, then scalar bits and errors match.
+#[test]
+fn fixture_lanes() {
+    replay_all();
+    #[cfg(not(all(feature = "simd", target_arch = "x86_64")))]
     assert_eq!(batch_kernel(), "scalar");
+}
+
+/// Given the feature, when the kernel is forced scalar and then released, then both pass.
+#[cfg(all(feature = "simd", target_arch = "x86_64"))]
+#[test]
+fn both_kernels_have_scalar_bits() {
+    use ricemath_aero_basic::force_scalar_kernel;
+    force_scalar_kernel(false);
+    let want = if is_x86_feature_detected!("avx2") {
+        "avx2"
+    } else {
+        "scalar"
+    };
+    assert_eq!(batch_kernel(), want);
+    replay_all();
+    isolated::<f64>();
+    isolated::<f32>();
+    force_scalar_kernel(true);
+    assert_eq!(batch_kernel(), "scalar");
+    replay_all();
+    force_scalar_kernel(false);
 }
 
 fn isolated<T: Float>() {

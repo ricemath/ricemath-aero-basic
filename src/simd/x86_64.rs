@@ -7,8 +7,8 @@ use crate::{Error, Float, TrailingEdge, elliptic_wing, naca4_camber, naca4_thick
 use core::arch::x86_64::{
     __m256, __m256d, _CMP_LT_OQ, _mm256_add_pd, _mm256_add_ps, _mm256_blendv_pd, _mm256_blendv_ps,
     _mm256_cmp_pd, _mm256_cmp_ps, _mm256_div_pd, _mm256_div_ps, _mm256_loadu_pd, _mm256_loadu_ps,
-    _mm256_mul_pd, _mm256_mul_ps, _mm256_set1_pd, _mm256_set1_ps, _mm256_sqrt_pd,
-    _mm256_storeu_pd, _mm256_storeu_ps, _mm256_sub_pd, _mm256_sub_ps,
+    _mm256_mul_pd, _mm256_mul_ps, _mm256_set1_pd, _mm256_set1_ps, _mm256_sqrt_pd, _mm256_storeu_pd,
+    _mm256_storeu_ps, _mm256_sub_pd, _mm256_sub_ps,
 };
 use core::mem::size_of;
 use core::sync::atomic::{AtomicBool, Ordering};
@@ -132,7 +132,9 @@ macro_rules! lanes {
                         };
                     }
                 }
-                let tail = o_tail.iter_mut().zip(ar_tail.iter().zip(a0_tail).zip(al_tail));
+                let tail = o_tail
+                    .iter_mut()
+                    .zip(ar_tail.iter().zip(a0_tail).zip(al_tail));
                 for (slot, ((&ar, &a0), &al)) in tail {
                     *slot = elliptic_wing(ar, a0, al);
                 }
@@ -185,10 +187,36 @@ macro_rules! lanes {
     };
 }
 
-lanes!(l64, f64, 4, __m256d, _mm256_loadu_pd, _mm256_storeu_pd, _mm256_set1_pd, _mm256_add_pd,
-    _mm256_sub_pd, _mm256_mul_pd, _mm256_div_pd, _mm256_cmp_pd, _mm256_blendv_pd);
-lanes!(l32, f32, 8, __m256, _mm256_loadu_ps, _mm256_storeu_ps, _mm256_set1_ps, _mm256_add_ps,
-    _mm256_sub_ps, _mm256_mul_ps, _mm256_div_ps, _mm256_cmp_ps, _mm256_blendv_ps);
+lanes!(
+    l64,
+    f64,
+    4,
+    __m256d,
+    _mm256_loadu_pd,
+    _mm256_storeu_pd,
+    _mm256_set1_pd,
+    _mm256_add_pd,
+    _mm256_sub_pd,
+    _mm256_mul_pd,
+    _mm256_div_pd,
+    _mm256_cmp_pd,
+    _mm256_blendv_pd
+);
+lanes!(
+    l32,
+    f32,
+    8,
+    __m256,
+    _mm256_loadu_ps,
+    _mm256_storeu_ps,
+    _mm256_set1_ps,
+    _mm256_add_ps,
+    _mm256_sub_ps,
+    _mm256_mul_ps,
+    _mm256_div_ps,
+    _mm256_cmp_ps,
+    _mm256_blendv_ps
+);
 
 /// The half thickness of 4 lanes in `f64`, as the scalar code (`T` values are widened first).
 #[target_feature(enable = "avx2")]
@@ -202,7 +230,10 @@ fn thickness_math(t: &[f64; 4], x: &[f64; 4], a4: f64) -> [f64; 4] {
     let mut r = _mm256_add_pd(c(0.2843), _mm256_mul_pd(x, c(a4)));
     r = _mm256_add_pd(c(-0.3516), _mm256_mul_pd(x, r));
     r = _mm256_add_pd(c(-0.1260), _mm256_mul_pd(x, r));
-    r = _mm256_add_pd(_mm256_mul_pd(c(0.2969), _mm256_sqrt_pd(x)), _mm256_mul_pd(x, r));
+    r = _mm256_add_pd(
+        _mm256_mul_pd(c(0.2969), _mm256_sqrt_pd(x)),
+        _mm256_mul_pd(x, r),
+    );
     let y = _mm256_mul_pd(_mm256_mul_pd(c(5.0), t), r);
     let mut out = [0.0; 4];
     // SAFETY: the array has exactly the 4 lanes that an unaligned store writes.
@@ -211,12 +242,18 @@ fn thickness_math(t: &[f64; 4], x: &[f64; 4], a4: f64) -> [f64; 4] {
 }
 
 fn thickness<T: Float>(t: &[T], x: &[T], te: TrailingEdge, out: &mut [Result<T, Error>]) {
-    let a4 = te.a4::<f64>();
+    let a4 = match te {
+        TrailingEdge::Open => -0.1015,
+        TrailingEdge::Closed => -0.1036,
+    };
     let head = out.len() / 4 * 4;
     let (o, o_tail) = out.split_at_mut(head);
     let (t, t_tail) = t.split_at(head);
     let (x, x_tail) = x.split_at(head);
-    let chunks = o.chunks_exact_mut(4).zip(t.chunks_exact(4)).zip(x.chunks_exact(4));
+    let chunks = o
+        .chunks_exact_mut(4)
+        .zip(t.chunks_exact(4))
+        .zip(x.chunks_exact(4));
     for ((o, t), x) in chunks {
         let wide = |s: &[T]| <[T; 4]>::try_from(s).map(|a| a.map(Float::to_f64));
         let (Ok(tw), Ok(xw)) = (wide(t), wide(x)) else {
