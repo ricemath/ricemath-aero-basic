@@ -86,7 +86,7 @@ def buffer_calls(name: str, inputs: list[list[str]]) -> list[str]:
     calls = []
     for single, real in ((True, "float"), (False, "double")):
         actual = []
-        for ty, arg in [*inputs, ["double *", "out"]]:
+        for ty, arg in (*inputs, ["double *", "out"]):
             if arg in {"a", "nodes"}:
                 value = f"({real} *)mxGetData(v)"
             elif arg in {"out", "work", "cp"}:
