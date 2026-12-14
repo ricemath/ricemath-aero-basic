@@ -73,6 +73,7 @@ fn wing<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
     Ok(want?.to_vec())
 }
 
+/// Given fixture rows and boundary lengths, when batched, then scalar bits and errors match.
 #[test]
 fn fixture_lanes() {
     common::replay("naca4_thickness", thickness::<f64>);
@@ -119,12 +120,14 @@ fn isolated<T: Float>() {
     }
 }
 
+/// Given one invalid lane, when batched, then each other lane keeps its scalar result.
 #[test]
 fn one_bad_lane() {
     isolated::<f64>();
     isolated::<f32>();
 }
 
+/// Given each wrong input length, when batched, then the typed error precedes all writes.
 #[test]
 fn wrong_lengths_write_nothing() {
     for n in [0, 1, 3] {

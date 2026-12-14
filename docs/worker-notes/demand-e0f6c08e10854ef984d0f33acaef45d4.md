@@ -4,3 +4,5 @@ Write failing batch tests first, then implement typed length checks and lane err
 Update the specifications and required user pages, then run the project gate.
 The new batch test failed on missing exports as required; implemented three scalar dispatch APIs with length checks before writes.
 Clippy and page checks pass; full gate started. Optional Go, MATLAB and Excel pages are absent; no empty pages will be added.
+Focused tests now pass in 0.32 seconds with direct f32/f64 to_bits checks and distinct valid lane inputs. Gate has passed page, spec, fixture and lint checks and reached workspace tests.
+Candidate rationale for the launcher commit message: choose thickness (Horner polynomial and sqrt), camber (piecewise arithmetic), elliptic wing (fixed arithmetic); leave out surface (robust hypot), searches, transcendental methods and matrix solvers. docs/benchmarks.md lists every public numerical candidate separately.
