@@ -295,6 +295,9 @@ test('CI setup installs the gate prerequisites and fetches locked manifests', ()
     'sudo apt-get install -y build-essential clang-tidy cppcheck',
     'rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown',
     'sudo npm install --global typescript@5.9.3',
+    'JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"',
+    'npm install --prefix "$JS_TOOLS" --no-audit --no-fund --package-lock=false \\',
+    'typescript@5.9.3 @types/node@22.20.7 eslint@9.39.5 typescript-eslint@8.74.0 prettier@3.10.2',
     'python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0',
     'cargo fetch --locked', 'cargo fetch --locked --manifest-path capi/Cargo.toml',
     'cargo fetch --locked --manifest-path python/pyo3/Cargo.toml',
@@ -311,7 +314,7 @@ for (const parts of [[], ['capi'], ['capi', 'python/pyo3']]) {
       mkdirSync(bin);
       const setup = join(workflows, 'gate-setup.sh');
       writeFileSync(setup, readFileSync(join(root, '.github/workflows/gate-setup.sh')));
-      for (const name of ['sudo', 'rustup', 'python3']) writeStub(bin, name, 'exit 0');
+      for (const name of ['sudo', 'rustup', 'python3', 'npm']) writeStub(bin, name, 'exit 0');
       writeStub(bin, 'cargo', [
         'printf "%s\\n" "$*"',
         'if [ "$#" -gt 2 ]; then test -f "$4"; fi',
@@ -450,6 +453,7 @@ const IMAGE_TOOLS = ['cargo', 'rustup', 'node', 'python3', 'cc'];
 const SETUP_FOR_TOOL = {
   'c++': 'build-essential', 'g++': 'build-essential', gcc: 'build-essential', cc: 'build-essential',
   'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', ruff: 'ruff==', tsc: 'typescript@',
+  eslint: 'eslint@', prettier: 'prettier@',
 };
 
 test('setup installs every tool, target and module that the gate requires', () => {
