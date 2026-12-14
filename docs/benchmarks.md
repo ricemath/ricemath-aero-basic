@@ -1,7 +1,6 @@
 # Batch candidate selection
 
-No speed measurements were made in this change. The kernels call the scalar
-functions in chunks of at most 64 results. They keep scalar operation order.
+No speed measurements were made. Scalar calls run in chunks of at most 64 results.
 
 | Public function | Decision and reason |
 |---|---|
@@ -23,6 +22,3 @@ functions in chunks of at most 64 results. They keep scalar operation order.
 | `hess_smith` | Left out. Panel interactions use logarithms and angles, then a dense solve. |
 | `lifting_line` | Left out. It assembles a trigonometric system and solves it. |
 | `vlm` | Left out. It assembles a system whose size varies and uses a dense solve. |
-
-`batch_kernel` identifies the selected kernel. It is not a numerical candidate.
-The new batch functions process each selected scalar definition.

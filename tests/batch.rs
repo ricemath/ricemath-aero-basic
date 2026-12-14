@@ -68,6 +68,8 @@ fn fixture_lanes() {
 }
 
 fn isolated<T: Float>() {
+    let (t, m, p) = (T::from_f64(0.12), T::from_f64(0.02), T::from_f64(0.4));
+    let edge = TrailingEdge::Closed;
     for bad in [f64::NAN, f64::INFINITY, -1.0] {
         for at in [0, 63, 64, 199] {
             let mut x: Vec<T> = (1..=200)
@@ -77,25 +79,15 @@ fn isolated<T: Float>() {
             let mut yt = vec![Err(Error::Singular); 200];
             let mut yc = vec![Err(Error::Singular); 200];
             let mut cl = vec![Err(Error::Singular); 200];
-            naca4_thickness_batch(&[T::from_f64(0.12); 200], &x, TrailingEdge::Closed, &mut yt)
-                .unwrap();
-            naca4_camber_batch(
-                &[T::from_f64(0.02); 200],
-                &[T::from_f64(0.4); 200],
-                &x,
-                &mut yc,
-            )
-            .unwrap();
+            naca4_thickness_batch(&[t; 200], &x, edge, &mut yt).unwrap();
+            naca4_camber_batch(&[m; 200], &[p; 200], &x, &mut yc).unwrap();
             elliptic_wing_batch(&x, &[T::TWO; 200], &[T::ONE; 200], &mut cl).unwrap();
             for (i, value) in x.into_iter().enumerate() {
                 same(
                     yt[i].map(|v| [v]),
-                    naca4_thickness(T::from_f64(0.12), value, TrailingEdge::Closed).map(|v| [v]),
+                    naca4_thickness(t, value, edge).map(|v| [v]),
                 );
-                same(
-                    yc[i],
-                    naca4_camber(T::from_f64(0.02), T::from_f64(0.4), value),
-                );
+                same(yc[i], naca4_camber(m, p, value));
                 same(cl[i], elliptic_wing(value, T::TWO, T::ONE));
             }
         }
@@ -115,14 +107,8 @@ fn length_error<R: core::fmt::Debug + PartialEq>(
     name: &'static str,
     actual: usize,
 ) {
-    assert_eq!(
-        got,
-        Err(BatchError {
-            name,
-            expected: 2,
-            actual
-        })
-    );
+    let err = got.unwrap_err();
+    assert_eq!((err.name, err.expected, err.actual), (name, 2, actual));
     assert!(out.iter().all(|lane| *lane == Err(Error::Singular)));
 }
 

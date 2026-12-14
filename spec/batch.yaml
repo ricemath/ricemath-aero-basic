@@ -1,4 +1,3 @@
-# Scalar definitions and fixtures also specify every batch lane.
 name: batch
 module: batch
 status: implemented

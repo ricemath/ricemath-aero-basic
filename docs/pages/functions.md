@@ -328,14 +328,12 @@ This library does basic math for the shape and the lift of wings. A wing, or an 
 
 ## Batch functions
 
-Supply one slice per input and a mutable result slice of the same length.
-Empty slices are valid. Each lane has the scalar bits or scalar error.
-A `BatchError` reports a wrong length before any write. Other errors affect one lane.
+Input and result slices have equal lengths, including zero. Lanes keep scalar bits or errors.
+A `BatchError` reports a wrong length before any write. The trailing edge is shared.
 
 ### naca4_thickness_batch
 
 **In plain words:** Finds the half thickness at each point in a list of airfoil inputs.
-The trailing edge is shared by all lanes.
 
 ### naca4_camber_batch
 
@@ -347,9 +345,7 @@ The trailing edge is shared by all lanes.
 
 ### batch_kernel
 
-**In plain words:** Tells you which method the batch functions use to process the list.
-Returns `"scalar"`. It takes no inputs.
-
+**In plain words:** Tells you which method the batch functions use to process the list. Returns `"scalar"`.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

@@ -1,7 +1,6 @@
 # Perl binding
 
 The batch functions and `batch_kernel` are available only in the Rust library.
-
 Not in this language: batch_kernel, elliptic_wing_batch, naca4_camber_batch, naca4_thickness_batch
 
 ## Status
