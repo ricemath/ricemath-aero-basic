@@ -4,3 +4,6 @@ lib/Math/RiceMath/AeroBasic.pm
 Makefile.PL
 MANIFEST
 t/00-dist.t
+lib/Math/RiceMath/AeroBasic/FFI.pm
+lib/Math/RiceMath/AeroBasic/Error.pm
+t/02-part2.t
