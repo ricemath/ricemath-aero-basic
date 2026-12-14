@@ -15,8 +15,8 @@ end
 %! assert(bitand(err.status, 255), 1);
 %! assert(bitshift(err.status, -8), 1);
 %! assert(err.argument, 1);
-%! assert(~isempty(err.reason));
-%! assert(~isempty(strfind(err.message, 'invalid input t: ')));
+%! assert(err.reason, 'must be finite and greater than 0');
+%! assert(err.message, ['invalid input t: ' err.reason]);
 %!test
 %! % Given success, err is empty.
 %! [r, err] = ricemath.aerobasic.naca4_thickness(0.12, 0.5, 0);
@@ -38,20 +38,15 @@ end
 %! assert(err.kind_name, 'singular');
 %! assert(bitand(err.status, 255), 4);
 %! assert(err.message, 'the linear system is singular');
+%! assert(~isfield(err, 'argument'));
+%! assert(~isfield(err, 'field'));
+%! assert(err.reason, err.message);
 %! try
 %!   r = ricemath.aerobasic.solve_dense(zeros(1, 6), 2);
 %!   error('no error was thrown');
 %! catch caught
 %!   assert(caught.identifier, 'ricemath:aerobasic:singular');
 %! end
-%!test
-%! % Given a result that is not finite, the kind is not_finite and no field is set.
-%! [r, err] = ricemath.aerobasic.lifting_line(6, 1, 0, 0, 6, 4);
-%! assert(isempty(r));
-%! assert(err.kind_name, 'not_finite');
-%! assert(bitand(err.status, 255), 2);
-%! assert(~isfield(err, 'field'));
-%! assert(err.message, 'the result is not finite in the type');
 %!test
 %! % Given an integer argument that is not an integer, the two output form does not throw.
 %! [r, err] = ricemath.aerobasic.vlm(8, 1, 0, .05, 2.5);
@@ -63,6 +58,9 @@ end
 %! [r, err] = ricemath.aerobasic.lifting_line(6, 1, 0, 0, 6, 4);
 %! assert(isempty(r));
 %! assert(err.status, 2);
+%! assert(err.kind_name, 'not_finite');
+%! assert(~isfield(err, 'field'));
+%! assert(err.message, 'the result is not finite in the type');
 %! assert(~isfield(err, 'argument'));
 %! assert(err.reason, 'the result is not finite in the type');
 %! try
@@ -72,15 +70,6 @@ end
 %!   assert(caught.identifier, 'ricemath:aerobasic:not_finite');
 %!   assert(caught.message, err.message);
 %! end
-%!test
-%! % Given a singular result without an argument, no argument detail is set.
-%! [r, err] = ricemath.aerobasic.solve_dense([0, 0, 0, 0, 0, 0], 2);
-%! assert(isempty(r));
-%! assert(err.status, 4);
-%! assert(~isfield(err, 'argument'));
-%! assert(~isfield(err, 'field'));
-%! assert(err.reason, 'the linear system is singular');
-
 %!test
 %! % Given a C failure, the gateway returns the complete status without throwing.
 %! [r, err] = ricemath_aerobasic_mex('naca4_thickness', -1, .5, 0);
