@@ -10,9 +10,10 @@ use core::arch::x86_64::{
     _mm256_mul_pd, _mm256_mul_ps, _mm256_set1_pd, _mm256_set1_ps, _mm256_sqrt_pd, _mm256_storeu_pd,
     _mm256_storeu_ps, _mm256_sub_pd, _mm256_sub_ps,
 };
-use core::mem::size_of;
-use core::sync::atomic::{AtomicBool, Ordering};
-
+use core::{
+    mem::size_of,
+    sync::atomic::{AtomicBool, Ordering},
+};
 static FORCE_SCALAR: AtomicBool = AtomicBool::new(false);
 
 /// Forces the scalar kernel (`true`) or lets the processor check choose (`false`).
@@ -21,11 +22,9 @@ static FORCE_SCALAR: AtomicBool = AtomicBool::new(false);
 /// # Examples
 /// ```
 /// # #[cfg(all(feature = "simd", target_arch = "x86_64"))]
-/// # {
 /// ricemath_aero_basic::batch::force_scalar_kernel(true);
+/// # #[cfg(all(feature = "simd", target_arch = "x86_64"))]
 /// assert_eq!(ricemath_aero_basic::batch_kernel(), "scalar");
-/// ricemath_aero_basic::batch::force_scalar_kernel(false);
-/// # }
 /// ```
 /// # See also
 /// [`crate::batch_kernel`].
