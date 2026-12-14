@@ -6,8 +6,12 @@ use File::Basename qw(dirname);
 use File::Spec;
 use FFI::Platypus 2.00;
 use FFI::Platypus::Record;
-record_layout_1(qw(sint32 code uint32 set uint64 expected uint64 found uint64 index
-    double expected_value double found_value), 'string(32)' => 'field', 'string(128)' => 'reason');
+record_layout_1(
+    qw(sint32 code uint32 set uint64 expected uint64 found uint64 index
+        double expected_value double found_value),
+    'string(32)'  => 'field',
+    'string(128)' => 'reason'
+);
 use Math::RiceMath::AeroBasic::Error;
 my $ffi;
 
@@ -21,7 +25,8 @@ sub instance {
     my $configured = $ENV{RICEMATH_AERO_BASIC_LIB};
     my $path       = defined $configured ? $configured : $built;
     if ( !-f $path ) {
-        croak bless { message => 'RICEMATH_AERO_BASIC_LIB='
+        croak
+            bless { message => 'RICEMATH_AERO_BASIC_LIB='
                 . ( $configured // '(unset)' )
                 . "; repository=$built" },
             'Math::RiceMath::AeroBasic::Error::LibraryNotFound';
