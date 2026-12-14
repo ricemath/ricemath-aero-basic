@@ -10,10 +10,8 @@ use core::arch::x86_64::{
     _mm256_mul_pd, _mm256_mul_ps, _mm256_set1_pd, _mm256_set1_ps, _mm256_sqrt_pd, _mm256_storeu_pd,
     _mm256_storeu_ps, _mm256_sub_pd, _mm256_sub_ps,
 };
-use core::{
-    mem::size_of,
-    sync::atomic::{AtomicBool, Ordering},
-};
+use core::mem::size_of;
+use core::sync::atomic::{AtomicBool, Ordering as O};
 static FORCE_SCALAR: AtomicBool = AtomicBool::new(false);
 
 /// Forces the scalar kernel (`true`) or lets the processor check choose (`false`).
@@ -29,7 +27,7 @@ static FORCE_SCALAR: AtomicBool = AtomicBool::new(false);
 /// # See also
 /// [`crate::batch_kernel`].
 pub fn force_scalar_kernel(on: bool) {
-    FORCE_SCALAR.store(on, Ordering::Relaxed);
+    FORCE_SCALAR.store(on, O::Relaxed);
 }
 
 /// Whether the AVX2 kernels are in use.
@@ -38,7 +36,7 @@ pub(crate) fn active() -> bool {
     let found = is_x86_feature_detected!("avx2");
     #[cfg(not(feature = "std"))]
     let found = false;
-    found && !FORCE_SCALAR.load(Ordering::Relaxed)
+    found && !FORCE_SCALAR.load(O::Relaxed)
 }
 
 /// Reinterprets a slice as the same type under another name.
