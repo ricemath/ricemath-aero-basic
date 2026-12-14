@@ -389,7 +389,6 @@ if command -v cppcheck >/dev/null 2>&1; then cppcheck --enable=warning,style,per
 step "MATLAB: mkoctfile --mex build and Octave tests"
 M_T1=$SECONDS
 need_tool octave
-need_tool mkoctfile
 cargo build --offline --locked $J --release -p ricemath-aero-basic-capi
 mkdir -p target/matlab
 CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_aero_basic_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_aerobasic_mex.mex
