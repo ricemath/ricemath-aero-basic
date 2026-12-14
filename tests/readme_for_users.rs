@@ -23,20 +23,34 @@ fn introduction_describes_the_crate() {
         .find(|line| !line.trim().is_empty())
         .unwrap_or_default();
     assert!(!intro.starts_with('#'), "the introduction is missing");
-    assert!(intro.contains("calculates"), "the introduction: {intro}");
+    assert!(
+        intro.starts_with("**Languages:**"),
+        "the introduction: {intro}"
+    );
+    let install = heading("## Install").expect("Install heading");
+    assert!(README[..install].contains("This library does basic math"));
 }
 
 /// Given the README, when finding the main headings, then they come in the user order.
 #[test]
 fn main_headings_are_in_order() {
-    let install = heading("## Install");
-    let example = heading("## Example");
-    let citations = heading("## Citations and licence");
-    assert!(install.is_some() && example.is_some() && citations.is_some());
-    assert!(install < example && example < citations);
-    if let Some(languages) = heading("## Other languages") {
-        assert!(example < Some(languages));
+    let mut previous = 0;
+    for title in [
+        "Install",
+        "Quick start",
+        "Functions",
+        "Errors",
+        "Number types",
+        "Accuracy",
+        "Sources",
+        "Release notes",
+        "Help",
+    ] {
+        let position = heading(&format!("## {title}")).expect(title);
+        assert!(position > previous, "heading out of order: {title}");
+        previous = position;
     }
+    assert!(!README.contains("## Other languages"));
 }
 
 /// Given the README, when reading the install section, then it has the cargo add command.
@@ -66,22 +80,51 @@ fn no_repository_work_text() {
     }
 }
 
-/// Given the README, when reading other languages, then each one has a header, a status and a link.
+/// Given the page, when reading release notes and the footer, then dates and licence are present.
 #[test]
-fn other_languages_have_status_and_link() {
-    let (_, languages) = README
-        .split_once("\n## Other languages\n")
-        .unwrap_or_default();
-    let (languages, _) = languages.split_once("\n## ").unwrap_or_default();
-    let mut found = Vec::new();
-    for section in languages.split("\n### ").skip(1) {
-        let (name, body) = section.split_once('\n').unwrap_or_default();
-        let has_status = body.contains("Status: complete, not yet published.")
-            || body.contains("Status: complete. ")
-            || body.contains("Status: partial.");
-        assert!(has_status, "no status for {name}");
-        assert!(body.contains("See [docs/"), "no document link for {name}");
-        found.push(name);
+fn releases_and_footer_are_present() {
+    for text in [
+        "0.1.1 (2026-12-08)",
+        "0.1.0 (2026-12-07)",
+        "https://justanyone.com",
+        "Copyright (c) 2026 Kevin J. Rice.",
+        "MIT licence",
+        "Apache Licence 2.0",
+    ] {
+        assert!(README.contains(text), "missing {text}");
     }
-    assert_eq!(found, ["Python", "C", "WebAssembly and JavaScript"]);
+    assert!(README.trim_end().ends_with("<!-- user-page -->"));
+}
+
+/// Given all public functions, when reading their sections, then each contract is complete.
+#[test]
+fn every_function_has_a_contract() {
+    let root = include_str!("../src/lib.rs");
+    for line in root.lines().filter(|line| line.starts_with("pub use ")) {
+        let (_, names) = line.split_once("::").expect("re-export");
+        for name in names
+            .trim_matches(['{', '}', ';'])
+            .split(',')
+            .map(str::trim)
+            .filter(|name| name.starts_with(char::is_lowercase))
+        {
+            let title = format!("\n### `{name}`\n");
+            assert_eq!(README.matches(&title).count(), 1, "section for {name}");
+            let (_, body) = README.split_once(&title).expect("function section");
+            let body = body.split("\n##").next().unwrap_or_default();
+            for label in [
+                "In plain words",
+                "Call",
+                "Inputs",
+                "Result",
+                "Errors",
+                "Example",
+                "Method",
+            ] {
+                assert!(body.contains(&format!("**{label}:**")), "{name}: {label}");
+            }
+            assert!(body.contains("| Name | Type | Unit | Meaning | Limits |"));
+            assert!(README.contains(&format!("](#{name})")));
+        }
+    }
 }

@@ -33,3 +33,62 @@ read or copied.
 
 Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library, of
 Numerical Recipes or of an aerodynamics program while writing this repository. Nothing was downloaded.
+
+## Recorded method attributions
+
+The [specifications](spec/) record these method citations with `read: none` and `locator: missing`.
+No source text was read. These are the recorded attributions.
+
+| Source | Method or quantity | Read | Locator |
+|---|---|---|---|
+| Jacobs, Ward and Pinkerton, NACA Report 460 (1933) | NACA 4-digit sections and panel nodes | none | missing |
+| Jacobs and Pinkerton, NACA Report 537 (1935) | NACA 5-digit standard mean lines | none | missing |
+| Abbott and von Doenhoff, *Theory of Wing Sections* | NACA geometry and thin-airfoil theory | none | missing |
+| Katz and Plotkin, *Low-Speed Aerodynamics* | Joukowski flow, panels and vortex lattice | none | missing |
+| Anderson, *Fundamentals of Aerodynamics* | Thin-airfoil and lifting-line theory | none | missing |
+| Joukowski, conformal map of a circle to an airfoil | Joukowski airfoil | none | missing |
+| Hess and Smith, source panel method | Hess-Smith panels | none | missing |
+| Prandtl, lifting-line theory | Finite-wing lift and induced drag | none | missing |
+| Falkner, vortex-lattice method | Horseshoe vortex lattice | none | missing |
+
+The specs also record mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause) with `read: none`.
+Their locators say "values only, called with source not read".
+They supply reference values. They are not library dependencies.
+See [PROVENANCE.md](PROVENANCE.md) and [NOTICE](NOTICE) for the source and licence records.
+
+## Detailed Rust validation results
+
+[The validation report](docs/validation-report.json) covers 18 functions for `f64` and `f32`.
+Each type has 1,448 fixture rows: 79 error rows and 1,109 rows with route X values.
+
+- Route O evaluates the stated formulas or discrete equations with mpmath at 60 digits.
+- Route S checks them independently with mpmath during fixture generation.
+- Route X uses numpy/scipy float64 as a coarse check.
+- Route P tests properties such as symmetry, linearity and limit cases in the Rust tests.
+
+The `worst` value of the report is the largest absolute route O error divided by `eps * scale`.
+Each fixture row supplies its own bound `k * eps * scale`, as [the replay helper](tests/common/mod.rs) defines.
+These checks measure agreement with the mathematical models.
+They do not measure agreement with measured airfoil data, and they are not a uniform accuracy guarantee.
+[The specifications](spec/) give the routes of each method.
+
+| Function | Returns (units) | Main inputs (units) | Note | Stated range | Worst O error f64 / f32 |
+|---|---|---|---|---|---|
+| `naca4_thickness` | Half thickness `yt` (chord) | Thickness ratio `t` (1), `x` (chord), trailing edge | NACA 4-digit thickness polynomial; double `yt` for full thickness. | `t` in (0, 1], `x` in [0, 1] | 3.060e0 / 1.185e-1 |
+| `naca4_camber` | `[yc, slope]` (chord, 1) | Maximum camber `m`, its position `p`, `x` (chord) | Piecewise NACA 4-digit mean line. | `m` in [0, 0.5], `p` in [0, 1) | 9.375e-1 / 1.229e0 |
+| `naca4_surface` | `[xu, yu, xl, yl]` (chord) | `m`, `p`, `t` (1), `x` (chord), trailing edge | Thickness measured normal to the mean line. | `m`, `p`, `t`, `x` as above | 5.000e-1 / 4.157e-1 |
+| `naca4_thickness_max` | `[x, yt]` (chord) | `t` (1), trailing edge | Bisection of the thickness derivative; returns half thickness. | `t` in (0, 1] | 1.669e0 / 1.239e0 |
+| `solve_dense` | `()`; solution in the matrix's last column (caller units) | Mutable row-major augmented matrix `a` (caller units), dimension `n` (count) | Gaussian elimination with partial pivoting overwrites `a`. | `n >= 1`, finite; zero pivot gives `Singular` | 2.499e1 / 9.397e1 |
+| `thin_naca4` | `[alpha_l0, cl, cm_le, cm_c4]` (rad, 1, 1, 1) | `m`, `p` (1), incidence `alpha` (rad) | Thin-airfoil theory; moments about leading edge and quarter chord. | `m`, `p` as the mean line | 3.188e1 / 1.700e2 |
+| `thin_naca4_fourier` | Camber-slope coefficient `A_n` (1) | `m`, `p` (1), order `n` (count) | Fourier orders start at 1; independent of incidence. | `n` in 1..=100000 | 3.935e1 / 4.621e-1 |
+| `naca5_constants` | `[m, k1]` (1, 1) | Design lift `design_cl` (1), maximum-camber position `p` (chord) | Standard, non-reflexed mean line; constants solved from defining conditions. | `design_cl` in (0, 2], `p` in [0.05, 0.4] | 1.030e2 / 5.616e1 |
+| `naca5_camber` | `[yc, slope]` (chord, 1) | `design_cl` (1), `p`, `x` (chord) | Uses computed constants rather than a printed table. | as above | 1.056e2 / 5.561e1 |
+| `naca5_surface` | `[xu, yu, xl, yl]` (chord) | `design_cl`, `t` (1), `p`, `x` (chord), trailing edge | Standard 5-digit mean line with 4-digit thickness. | `design_cl`, `p` as above; `t` in (0, 1], `x` in [0, 1] | 2.627e-1 / 4.437e-1 |
+| `joukowski_point` | `[x, y]` (map length) | Circle offsets `mux`, `muy` (map length), `theta` (rad) | Maps a circle centred at `(-mux, muy)` through `zeta = 1`. | `mux`, `muy` in [0, 0.5] | 2.000e0 / 1.610e0 |
+| `joukowski_lift` | `[cl, chord, gamma]` (1, map length, map length × unit speed) | `mux`, `muy` (map length), `alpha` (rad) | Kutta condition; clockwise circulation `gamma`. | as above | 4.976e0 / 3.568e0 |
+| `joukowski_cp` | Surface `cp` (1) | `mux`, `muy` (map length), `alpha`, `theta` (rad) | Exact potential flow; no limiting value at the trailing-edge singularity. | as above | 3.312e1 / 1.760e1 |
+| `hess_smith` | `[cl_circulation, cl_pressure, cm_origin]` (1); writes `cp` (1) | Clockwise nodes (chord), `alpha` (rad), mutable `work`, `cp` buffers | Constant sources and one vortex strength; moment about coordinate origin, positive nose up. | 4 or more finite nodes | 2.992e1 / 1.929e1 |
+| `naca4_nodes` | `()`; writes `[x, y]` nodes (chord) | `m`, `p`, `t` (1), trailing edge, mutable `out` | Cosine spacing, lower trailing edge to leading edge to upper trailing edge. | `out.len() - 1` even, 4..=100000 | 5.000e-1 / 6.951e-1 |
+| `lifting_line` | `[CL, CDi, e]` (1) | Aspect ratio, taper (1), `alpha_root`, washout (rad), section slope `a0` (rad⁻¹), `n`, `work` | Prandtl theory for an unswept symmetric trapezoidal wing; `e` is span efficiency. | taper in [0, 10], `n` in 1..=500 | 2.054e0 / 1.505e0 |
+| `elliptic_wing` | `[CL, CDi]` (1) | Aspect ratio (1), `a0` (rad⁻¹), `alpha` (rad) | Closed form for an elliptic wing. | aspect ratio > 0 | 1.194e0 / 7.998e-1 |
+| `vlm` | `[CL, CDi]` (1) | Aspect ratio, taper (1), leading-edge sweep, `alpha` (rad), `n`, `work` | Falkner vortex-lattice method: flat wing, one chordwise row, equal-width strips and planar wake. | `\|sweep\| <= 1.4`, `n` even in 2..=500 | 3.327e0 / 6.323e0 |
