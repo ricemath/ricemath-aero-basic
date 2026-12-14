@@ -34,15 +34,23 @@ end
 
 function out_dir = make_output(out_dir, root)
     % Refuse output inside the checkout, including symbolic links into it.
-    if ~isfolder(out_dir)
-        [ok, message] = mkdir(out_dir);
-        assert(ok, message);
-    end
-    out_dir = canonicalize_file_name(out_dir);
     root = canonicalize_file_name(root);
-    if strcmp(out_dir, root) || strncmp(out_dir, [root filesep()], numel(root) + 1)
+    if isfolder(out_dir)
+        resolved = canonicalize_file_name(out_dir);
+    else
+        [parent, name] = fileparts(make_absolute_filename(out_dir));
+        parent = canonicalize_file_name(parent);
+        assert(~isempty(parent), 'Output parent directory must exist');
+        resolved = fullfile(parent, name);
+    end
+    if strcmp(resolved, root) || strncmp(resolved, [root filesep()], numel(root) + 1)
         error('ricemath:package:output', 'Package output must be outside the checkout');
     end
+    if ~isfolder(resolved)
+        [ok, message] = mkdir(resolved);
+        assert(ok, message);
+    end
+    out_dir = resolved;
 end
 
 function write_index(root, destination)
