@@ -67,15 +67,20 @@ for my $case (
     my ( $name, $args, $class, $status, $field, $position ) = @{$case};
     my $error = dies { Math::RiceMath::AeroBasic->can($name)->( @{$args} ) };
     isa_ok( $error, ["Math::RiceMath::AeroBasic::Error::$class"] );
-    is( $error->status,   $status,       "$name status" );
-    is( $error->kind,     $status & 255, "$name kind" );
-    is( $error->field,    $field,        "$name field" );
-    is( $error->position, $position,     "$name position" );
+    is( $error->status,    $status,                                             "$name status" );
+    is( $error->kind,      $status & 255,                                       "$name kind" );
+    is( $error->kind_name, $class eq 'Singular' ? 'singular' : 'invalid_input', "$name kind name" );
+    is( $error->field,     $field,                                              "$name field" );
+    is( $error->position,  $position,                                           "$name position" );
     ok( length $error->reason, "$name reason" );
     ok( length "$error",       "$name stringifies" );
     is( $error->expected, undef, "$name numeric field unset" );
     unlike( $error->reason, qr/\x00/msx, "$name text unpadded" );
 }
+is( dies { Math::RiceMath::AeroBasic::naca4_thickness( 0, 0.3, 0 ) }->reason,
+    'must be finite and greater than 0',
+    'reason matches C detail'
+);
 my $detail = Math::RiceMath::AeroBasic::FFI->new(
     code           => 259,
     set            => 31,
@@ -108,6 +113,7 @@ is( [ $typed->expected, $typed->found, $typed->index, $typed->expected_value, $t
 open my $pod, '<', 'perl/lib/Math/RiceMath/AeroBasic.pm' or croak "POD: $!";
 my $text = do { local $/ = undef; <$pod> };
 close $pod or croak "close: $!";
+$text =~ s/\A .*? __END__ \s* //msx;
 for my $name (@Math::RiceMath::AeroBasic::EXPORT_OK) {
     like( $text, qr/\Q$name\E/msx, "$name documented" );
 }
