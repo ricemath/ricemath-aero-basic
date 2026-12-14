@@ -364,4 +364,60 @@ cargo run --offline --locked $J --quiet -p ricemath-aero-basic-wasm --example fi
 RICEMATH_AERO_BASIC_LIB="$PWD/target/release/libricemath_aero_basic_capi.so" \
   RICEMATH_AERO_BASIC_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+export PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+
+step "Excel: functions.json matches the JSDoc"
+require_tool node
+if [ -f excel/tools/addin.mjs ]; then
+  node excel/tools/addin.mjs functions-json --check
+else echo "SKIPPED: excel/tools/addin.mjs is not present yet"; fi
+
+step "Excel: tsc --strict --noEmit"
+require_tool tsc
+tsc -p excel/tsconfig.json --noEmit
+[ -d "$JS_TOOLS/node_modules/@types/node" ] || fail "required tool @types/node is not installed"
+tsc --noEmit --strict --target ES2022 --module NodeNext --erasableSyntaxOnly \
+  --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess \
+  --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+python3 -I - <<'EXCEL_LINT'
+import re
+from pathlib import Path
+
+for path in sorted(Path("excel").rglob("*")):
+    if path.suffix not in (".ts", ".js", ".mjs"):
+        continue
+    for line, text in enumerate(path.read_text().splitlines(), 1):
+        if "eslint-disable" in text and not re.fullmatch(
+            r"\s*// eslint-disable-next-line [@\w/-]+(?:,\s*[@\w/-]+)* -- \S.*", text
+        ):
+            raise SystemExit(f"{path}:{line}: eslint-disable needs a rule and -- <reason>")
+EXCEL_LINT
+require_tool eslint
+[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "required tool typescript-eslint is not installed"
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+require_tool prettier
+prettier --config excel/package.json --check excel
+
+step "Excel: manifest check"
+if [ -f excel/manifest.xml ]; then
+  node excel/tools/addin.mjs check-manifest
+else echo "SKIPPED: excel/manifest.xml is not present yet"; fi
+
+step "Excel: custom functions under Node over the wasm module"
+require_tool node
+require_target wasm32-unknown-unknown
+[ -f target/wasm/ricemath_aero_basic_wasm.wasm ] || fail "required wasm module is not built"
+RICEMATH_AERO_BASIC_WASM="$PWD/target/wasm/ricemath_aero_basic_wasm.wasm" \
+  RICEMATH_AERO_BASIC_RESULTS="$PWD/target/wasm/fixture_results.tsv" \
+  node --experimental-strip-types --test excel/tests/*.test.ts
+
+step "Excel: add-in build"
+if [ -f excel/tools/addin.mjs ]; then
+  require_tool tsc
+  node excel/tools/addin.mjs build target/excel/dist
+else echo "SKIPPED: excel/tools/addin.mjs is not present yet"; fi
+
 printf '\nGATE GREEN\n'
