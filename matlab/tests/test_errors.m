@@ -80,3 +80,14 @@ end
 %! assert(~isfield(err, 'argument'));
 %! assert(~isfield(err, 'field'));
 %! assert(err.reason, 'the linear system is singular');
+
+%!test
+%! % Given a C failure, the gateway returns the complete status without throwing.
+%! [r, err] = ricemath_aerobasic_mex('naca4_thickness', -1, .5, 0);
+%! assert(isempty(r));
+%! assert(err.status, 257);
+%! assert(err.field, 't');
+%! assert(err.reason, 'must be finite and greater than 0');
+%! [r, err] = ricemath_aerobasic_mex('naca4_thickness', .12, .5, 0);
+%! assert(isnumeric(r));
+%! assert(isempty(err));
