@@ -1,0 +1,10 @@
+Name: ricemath-aerobasic
+Version: 0.1.1
+Date: 2026-12-14
+Author: Copyright (c) 2026 Kevin J. Rice
+Maintainer: Copyright (c) 2026 Kevin J. Rice
+Title: Basic Aerodynamics through the RiceMath C Library
+Description: NACA airfoils, thin-airfoil theory, Joukowski flow, panel methods,
+ lifting-line theory and vortex lattices through a prebuilt MEX gateway.
+Depends: octave (>= 8.0.0)
+License: MIT OR Apache-2.0
