@@ -4,20 +4,16 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
-
 #include "mex.h"
 #include "ricemath_aerobasic.h"
 #include "ricemath_aerobasic_mex_table.h"
-
 #define RM_NAME_MAX 64
-
 static void rm_fail(const char *kind, const char *name, const char *text)
 {
   char id[RM_NAME_MAX];
   (void)snprintf(id, sizeof id, "ricemath:aerobasic:%s", kind);
   mexErrMsgIdAndTxt(id, "%s: %s", name, text);
 }
-
 static double rm_element(const mxArray *a, size_t k)
 {
   if (mxIsSingle(a)) {
@@ -27,7 +23,6 @@ static double rm_element(const mxArray *a, size_t k)
   const double *q = (const double *)mxGetData(a);
   return q[k];
 }
-
 /* Finds the shape of the result: the first input that is not a scalar. */
 static const mxArray *rm_shape(const RmMexEntry *e, const mxArray *prhs[])
 {
@@ -50,7 +45,6 @@ static const mxArray *rm_shape(const RmMexEntry *e, const mxArray *prhs[])
   }
   return (ref != NULL) ? ref : prhs[1];
 }
-
 static void rm_read_args(const RmMexEntry *e, const mxArray *prhs[], size_t k, double *a)
 {
   for (int i = 0; i < e->nin; i++) {
@@ -63,7 +57,6 @@ static void rm_read_args(const RmMexEntry *e, const mxArray *prhs[], size_t k, d
     }
   }
 }
-
 static void rm_run(const RmMexEntry *e, const mxArray *prhs[], mxArray *outs[], int single,
                    size_t count)
 {
@@ -91,7 +84,6 @@ static void rm_run(const RmMexEntry *e, const mxArray *prhs[], mxArray *outs[], 
     }
   }
 }
-
 static void rm_call(const RmMexEntry *e, mxArray *plhs[], const mxArray *prhs[])
 {
   int single = 0;
@@ -119,7 +111,6 @@ static void rm_call(const RmMexEntry *e, mxArray *plhs[], const mxArray *prhs[])
     mxSetFieldByNumber(plhs[0], 0, j, outs[j]);
   }
 }
-
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
   char name[RM_NAME_MAX];

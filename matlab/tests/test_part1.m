@@ -6,21 +6,15 @@ function test_part1()
     %   Copyright (c) 2026 Kevin J. Rice
     error('test_part1 holds only %%! blocks; run it through test()');
 end
-
 %!function [args, expected] = fixture_row(type, number)
 %!  path = getenv('RICEMATH_AERO_BASIC_RESULTS');
 %!  assert(~isempty(path), 'RICEMATH_AERO_BASIC_RESULTS is not set');
-%!  lines = strsplit(fileread(path), "\n");
-%!  for k = 1:numel(lines)
-%!    cols = strsplit(lines{k}, "\t");
-%!    if numel(cols) >= 7 && strcmp(cols{1}, 'R') && strcmp(cols{2}, type) ...
-%!        && str2double(cols{3}) == number && strcmp(cols{7}, '0')
-%!      args = hex_values(cols{5});
-%!      expected = hex_values(cols{6});
-%!      return;
-%!    end
-%!  end
-%!  error('no fixture row %s %d', type, number);
+%!  pattern = sprintf('(?m)^R\t%s\t%d\t[^\t]*\t([^\t]+)\t([^\t]+)\t0(?:\t|$)', ...
+%!                    type, number);
+%!  row = regexp(fileread(path), pattern, 'tokens', 'once');
+%!  assert(~isempty(row), 'no fixture row %s %d', type, number);
+%!  args = hex_values(row{1});
+%!  expected = hex_values(row{2});
 %!endfunction
 %!function v = hex_values(text)
 %!  parts = strsplit(text, ',');
@@ -33,7 +27,6 @@ end
 %!function assert_bits(got, want)
 %!  assert(isequal(typecast(double(got(:)'), 'uint64'), typecast(double(want(:)'), 'uint64')));
 %!endfunction
-
 %!test
 %! % Rust bits from three modules, including the single precision C export.
 %! names = {'naca4_camber', 'joukowski_point', 'thin_naca4'};
@@ -51,7 +44,6 @@ end
 %!     assert_bits(got, e);
 %!   end
 %! end
-
 %!test
 %! % broadcast keeps the input shape
 %! [a, e] = fixture_row('f64', 2);
@@ -60,7 +52,6 @@ end
 %! assert(size(r.yc), [2 3]);
 %! assert(size(r.slope), [2 3]);
 %! assert_bits(r.slope(:, 3)', [e(2), e(2)]);
-
 %!test
 %! % an invalid input throws the identifier of its status kind
 %! try
@@ -69,14 +60,12 @@ end
 %! catch err
 %!   assert(err.identifier, 'ricemath:aerobasic:invalid_input');
 %! end
-
 %!test
 %! % the version equals the version of Cargo.toml
 %! here = fileparts(which('test_part1'));
 %! text = fileread(fullfile(here, '..', '..', 'Cargo.toml'));
 %! tok = regexp(text, '\nversion\s*=\s*"([^"]+)"', 'tokens', 'once');
 %! assert(ricemath.aerobasic.version(), tok{1});
-
 %!test
 %! % every bound function has a wrapper
 %! names = ricemath_aerobasic_mex('functions');

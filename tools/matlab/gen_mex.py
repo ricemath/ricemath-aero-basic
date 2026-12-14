@@ -13,7 +13,6 @@ COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
 SCALAR = {"double": "d", "int32_t": "i", "uint32_t": "u"}
 WRAP = "+ricemath/+aerobasic/"
 
-
 def declarations() -> Iterator[tuple[str, list[list[str]], bool]]:
     """Read double exports and their input types, excluding fixed functions."""
     text = (ROOT / "capi/include/ricemath_aerobasic.h").read_text()
@@ -22,7 +21,6 @@ def declarations() -> Iterator[tuple[str, list[list[str]], bool]]:
             continue
         args = [part.strip().replace("*", "* ").rsplit(None, 1) for part in raw.split(",")]
         yield name, args[:-2], args[-2] == ["double *", "out"]
-
 
 def documentation() -> dict[str, Any]:
     """Read input units, result fields and help from the C API document."""
@@ -37,7 +35,6 @@ def documentation() -> dict[str, Any]:
         )
     return info
 
-
 def adapter(name: str, inputs: list[list[str]], *, single: bool) -> str:
     """Generate a precision-specific adapter to the shared argument representation."""
     suffix, real = ("_f32", "float") if single else ("", "double")
@@ -45,7 +42,6 @@ def adapter(name: str, inputs: list[list[str]], *, single: bool) -> str:
     return (f"static int32_t rm_mex_{name}{suffix}(const double *a, {real} *out,\n"
             "    RmAerobasicErrorDetail *d)\n{\n"
             f"  return rm_aerobasic_{name}{suffix}({', '.join([*args, 'out', 'd'])});\n}}\n")
-
 
 def build() -> tuple[dict[str, str], dict[str, Any], dict[str, str]]:
     """Build all generated text in memory, returning files, bound names and skipped names."""
@@ -74,12 +70,11 @@ def build() -> tuple[dict[str, str], dict[str, Any], dict[str, str]]:
         help_lines = [f"{arg}: {units.get(arg, 'Unit: none.')}" for _, arg in inputs]
         help_lines.extend((text, f"Output fields: {', '.join(fields)}."))
         files[WRAP + name + ".m"] = wrapper(name, [arg for _, arg in inputs], help_lines)
-    table.extend((f"#define RM_MEX_COUNT {len(bound)}", 
+    table.extend((f"#define RM_MEX_COUNT {len(bound)}",
                   "static const RmMexEntry rm_mex_table[] = {", *entries, "};"))
     files["ricemath_aerobasic_mex_table.h"] = "\n".join(table) + "\n"
     files[WRAP + "version.m"] = wrapper("version", [], ["Output: version text. Errors: none."])
     return files, bound, skipped
-
 
 def wrapper(name: str, args: list[str], help_lines: list[str]) -> str:
     """Generate a wrapper with usage, units, outputs and error help."""
@@ -93,7 +88,6 @@ def wrapper(name: str, args: list[str], help_lines: list[str]) -> str:
             + "".join(f"%   {line}\n" for line in help_lines)
             + f"  result = ricemath_aerobasic_call({call});\nend\n")
 
-
 def main(argv: list[str]) -> int:
     """Write generated files or report names and reproducibility differences."""
     files, bound, skipped = build()
@@ -103,7 +97,7 @@ def main(argv: list[str]) -> int:
     if "--check" in argv:
         actual = {str(p.relative_to(OUT)): p.read_text() for p in OUT.rglob("*") if p.is_file()}
         diff = "".join("".join(difflib.unified_diff(
-            actual.get(p, "").splitlines(keepends=True), 
+            actual.get(p, "").splitlines(keepends=True),
             files.get(p, "").splitlines(keepends=True), p, "generated"))
             for p in sorted(actual.keys() | files.keys()) if actual.get(p) != files.get(p))
         sys.stdout.write(diff)
@@ -113,7 +107,6 @@ def main(argv: list[str]) -> int:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text)
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))
