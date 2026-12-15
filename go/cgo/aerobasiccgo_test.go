@@ -18,6 +18,8 @@ import (
 
 type float interface{ float32 | float64 }
 
+type edgeKind = aerobasic.TrailingEdge
+
 type row struct {
 	fn, method, want string
 	args             []float64
@@ -119,17 +121,23 @@ func call[T float](r row, cgo bool) ([]T, error) {
 	case "vlm":
 		return flat[T](pick[T](cgo, aerobasic.Vlm[T], Vlm, VlmF32)(x(0), x(1), x(2), x(3), n, work))
 	case "naca4_nodes":
-		nodes := make([][2]T, n+1)
-		e := pick[T](cgo, aerobasic.Naca4Nodes[T], Naca4Nodes, Naca4NodesF32)(x(0), x(1), x(2), te, nodes)
-		flatNodes := make([]T, 0, 2*len(nodes))
-		for _, p := range nodes {
-			flatNodes = append(flatNodes, p[0], p[1])
-		}
-		return flatNodes, e
+		return callNodes[T](r, cgo, te, n)
 	case "hess_smith":
 		return callHess[T](r, cgo)
 	}
 	return callSolve[T](r, cgo)
+}
+
+// callNodes runs the naca4_nodes row r with n+1 nodes.
+func callNodes[T float](r row, cgo bool, te edgeKind, n int) ([]T, error) {
+	x := func(i int) T { return T(r.args[i]) }
+	nodes := make([][2]T, n+1)
+	e := pick[T](cgo, aerobasic.Naca4Nodes[T], Naca4Nodes, Naca4NodesF32)(x(0), x(1), x(2), te, nodes)
+	flatNodes := make([]T, 0, 2*len(nodes))
+	for _, p := range nodes {
+		flatNodes = append(flatNodes, p[0], p[1])
+	}
+	return flatNodes, e
 }
 
 // callHess runs the hess_smith row r.
