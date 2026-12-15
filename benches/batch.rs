@@ -89,7 +89,11 @@ fn main() {
             n,
             || {
                 for ((o, &t), &x) in o1.iter_mut().zip(&t).zip(&x) {
-                    *o = black_box(naca4_thickness(black_box(t), black_box(x), TrailingEdge::Open));
+                    *o = black_box(naca4_thickness(
+                        black_box(t),
+                        black_box(x),
+                        TrailingEdge::Open,
+                    ));
                 }
             },
             || {

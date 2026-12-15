@@ -22,7 +22,10 @@ fn table_has_three_measurements_per_function() {
                 .find(|r| r.first() == Some(&name.as_str()) && r.get(1) == Some(&s))
                 .expect("row");
             for v in row.iter().skip(2) {
-                assert!(v == &"n/a" || v.parse::<f64>().is_ok_and(|x| x > 0.0), "{v}");
+                assert!(
+                    v == &"n/a" || v.parse::<f64>().is_ok_and(|x| x > 0.0),
+                    "{v}"
+                );
             }
         }
     }
