@@ -266,10 +266,9 @@ Single precision form of L</naca5_constants(design_cl, p)>. Example: C<my $r = n
 =head2 naca5_camber(design_cl, p, x)
 
 Tells you the height and the slope of the centre line of a standard NACA 5-digit airfoil at one place along the chord.
-B<Inputs:> C<design_cl> is the design lift coefficient in (0, 2]. C<p> is its camber position in [0.05, 0.4]. Only
-standard, non-reflexed mean lines are supported. C<x> is a chord position in [0, 1]. B<Result:> A hash reference with
-C<yc> (mean-line height in chord units) and C<slope> (dimensionless slope). B<Errors:> C<NotConverged> if an internal
-search fails.
+B<Inputs:> C<design_cl> and C<p> follow L</naca5_constants(design_cl, p)>. C<x> is a chord position in [0, 1].
+B<Result:> A hash reference with C<yc> (mean-line height in chord units) and C<slope> (dimensionless slope). B<Errors:>
+C<NotConverged> if an internal search fails.
 
     my $r = naca5_camber( 0.3, 0.15, 0.3 );
 
@@ -280,10 +279,10 @@ Single precision form of L</naca5_camber(design_cl, p, x)>. Example: C<my $r = n
 =head2 naca5_surface(design_cl, p, t, x, te)
 
 Gives you one point on the top surface and one point on the bottom surface of a standard NACA 5-digit airfoil.
-B<Inputs:> C<design_cl> is the design lift coefficient in (0, 2]. C<p> is its camber position in [0.05, 0.4]. Only
-standard, non-reflexed mean lines are supported. C<t> is full thickness divided by chord in (0, 1]. C<x> is a chord
-position in [0, 1]. C<te> is 0 (open) or 1 (closed). B<Result:> A hash reference with C<xu>, C<yu>, C<xl> and C<yl>: top
-and bottom coordinates in chord units. B<Errors:> C<NotConverged> if an internal search fails.
+B<Inputs:> C<design_cl> and C<p> follow L</naca5_constants(design_cl, p)>. C<t> is full thickness divided by chord in
+(0, 1]. C<x> is a chord position in [0, 1]. C<te> is 0 (open) or 1 (closed). B<Result:> A hash reference with C<xu>,
+C<yu>, C<xl> and C<yl>: top and bottom coordinates in chord units. B<Errors:> C<NotConverged> if an internal search
+fails.
 
     my $r = naca5_surface( 0.3, 0.15, 0.12, 0.3, 1 );
 
@@ -378,7 +377,7 @@ bottom, around the front and back along the top. Adjacent points must differ. C<
 needs at least (n + 1) * (n + 2) entries. C<cp> needs exactly n entries. B<Result:> A hash reference with
 C<cl_circulation>, C<cl_pressure> and C<cm_origin>: circulation lift, pressure lift and moment about the origin. It
 fills C<cp> with panel pressure coefficients and updates C<work> on success. B<Errors:> C<Singular> if the equations
-have no single answer. See L</ERRORS> for loader and argument errors.
+have no single answer.
 
     my $nodes = naca4_nodes( 0.02, 0.4, 0.12, 1, [ (0) x 18 ] );
     my $cp    = [ (0) x 8 ];
@@ -398,7 +397,7 @@ squared divided by area, greater than 0. C<a0> is section lift slope per radian,
 divided by root chord in [0, 10]. C<alpha_root> and C<washout> are finite radians. Positive washout lowers the tip
 angle. C<n> is a whole count in [1, 500]. C<work> needs at least n * (n + 1) entries. B<Result:> A hash reference with
 C<cl> (lift coefficient), C<cdi> (induced drag coefficient) and C<e> (span efficiency). It updates C<work> on success.
-B<Errors:> C<Singular> if the equations have no single answer. See L</ERRORS> for loader and argument errors.
+B<Errors:> C<Singular> if the equations have no single answer.
 
     my $r = lifting_line( 6.0, 0.5, 0.05, 0.02, 6.283185307179586, 8, [ (0) x 72 ] );
 
