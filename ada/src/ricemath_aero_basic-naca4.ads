@@ -23,7 +23,8 @@ is
 
    --  Camber: the mean line [yc, dyc/dx] at X.
    --  Formula: x < p: yc = m/p^2 (2 p x - x^2), slope = 2 m/p^2 (p - x);
-   --  else yc = m/(1-p)^2 (1 - 2 p + 2 p x - x^2), slope = 2 m/(1-p)^2 (p - x).
+   --  else yc = m/(1-p)^2 (1 - 2 p + 2 p x - x^2),
+   --  slope = 2 m/(1-p)^2 (p - x).
    --  Both are 0 when m = 0. Units: chord; the slope has no unit.
    --  Errors: Invalid_Input "m" (not in [0, 0.5]), "p" (not in [0, 1), or 0
    --  with m > 0), "x" (not in [0, 1]); Not_Finite for a result.
