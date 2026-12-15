@@ -65,7 +65,9 @@ if ( -f $workflow_path ) {
     );
 }
 else {
-    skip( 'CPAN workflow check requires a repository checkout', 1 );
+SKIP: {
+        skip( 'CPAN workflow check requires a repository checkout', 1 );
+    }
 }
 
 done_testing;
