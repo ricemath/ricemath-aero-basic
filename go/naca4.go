@@ -115,17 +115,19 @@ func Naca4Camber[T Float](m T, p T, x T) ([2]T, error) {
 		return [2]T{}, err
 	}
 	c := camber(m, p, x)
-	return finiteAll(c[:], c)
+	if err := allFinite(c[:]); err != nil {
+		return [2]T{}, err
+	}
+	return c, nil
 }
 
-func finiteAll[T Float, A ~[2]T | ~[4]T](v []T, out A) (A, error) {
+func allFinite[T Float](v []T) error {
 	for _, e := range v {
 		if _, err := finite(e); err != nil {
-			var zero A
-			return zero, err
+			return err
 		}
 	}
-	return out, nil
+	return nil
 }
 
 // Naca4Surface gives the surface points [xu, yu, xl, yl] at the mean-line position x, in chord
@@ -143,11 +145,14 @@ func Naca4Surface[T Float](m T, p T, t T, x T, te TrailingEdge) ([4]T, error) {
 		return [4]T{}, err
 	}
 	c := camber(m, p, x)
-	if _, err := finiteAll(c[:], c); err != nil {
+	if err := allFinite(c[:]); err != nil {
 		return [4]T{}, err
 	}
 	pts := surfaceFrom(thickness(t, x, te), c[0], c[1], x)
-	return finiteAll(pts[:], pts)
+	if err := allFinite(pts[:]); err != nil {
+		return [4]T{}, err
+	}
+	return pts, nil
 }
 
 // Naca4ThicknessMax gives the point of largest thickness [xMax, ytMax] in chord units, at about
