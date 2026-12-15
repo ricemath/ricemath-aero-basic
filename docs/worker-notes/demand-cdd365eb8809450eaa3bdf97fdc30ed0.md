@@ -12,3 +12,4 @@ Grouping the NACA tests introduced a local redeclaration compile error; changed 
 The exact requested focused race command now passes after the grouped-test assignment fix; replay covers 928 rows for each type and all strengthened properties pass. Waiting for the rerun gate to finish before handing back the scope question.
 - 2026-12-15T06:55:08Z launcher: no commit for 60 s; 395 s elapsed. Files changed so far: docs/worker-notes/demand-cdd365eb8809450eaa3bdf97fdc30ed0.md, go/joukowski.go, go/joukowski_test.go, go/naca4.go, go/naca4_test.go.
 Gate rerun continues with the writable npm cache; scoped Go race tests remain green. Waiting for remaining repository binding and language checks before finalizing the recorded scope question.
+Gate rerun continues with the writable npm cache; scoped Go race tests remain green. Waiting for remaining repository binding and language checks before finalizing the recorded scope question.
