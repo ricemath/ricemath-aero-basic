@@ -2,11 +2,20 @@ package aerobasic
 
 import "math"
 
-func checkOffsets[T Float](mux, muy T) error {
+// checkJ checks the offsets mux and muy, then each of vals as finite under the matching name.
+func checkJ[T Float](mux, muy T, names []string, vals ...T) error {
 	if err := checkIn("mux", mux, 0, 0.5); err != nil {
 		return err
 	}
-	return checkIn("muy", muy, 0, 0.5)
+	if err := checkIn("muy", muy, 0, 0.5); err != nil {
+		return err
+	}
+	for i, v := range vals {
+		if err := checkFinite(names[i], v); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func radius[T Float](mux, muy T) T { return hypot(1+mux, muy) }
@@ -25,8 +34,7 @@ func mapZeta[T Float](xi, eta T) [2]T {
 // dxdTheta is the derivative of the mapped x with respect to the circle angle.
 func dxdTheta[T Float](mux, muy, r, theta T) T {
 	c := circle(mux, muy, r, theta)
-	dxi := T(-r * sin(theta))
-	deta := T(r * cos(theta))
+	dxi, deta := T(-r*sin(theta)), T(r*cos(theta))
 	rho := T(c[0]*c[0]) + T(c[1]*c[1])
 	drho := 2 * (T(c[0]*dxi) + T(c[1]*deta))
 	return dxi + T(T(dxi*rho)-T(c[0]*drho))/T(rho*rho)
@@ -37,10 +45,7 @@ func dxdTheta[T Float](mux, muy, r, theta T) T {
 // [0, 0.5] (mapping units), theta is the circle angle in radians; the trailing edge is x = 2.
 // It returns InvalidInputError "mux", "muy", then "theta", and NotFiniteError for a nonfinite point.
 func JoukowskiPoint[T Float](mux T, muy T, theta T) ([2]T, error) {
-	if err := checkOffsets(mux, muy); err != nil {
-		return [2]T{}, err
-	}
-	if err := checkFinite("theta", theta); err != nil {
+	if err := checkJ(mux, muy, []string{"theta"}, theta); err != nil {
 		return [2]T{}, err
 	}
 	c := circle(mux, muy, radius(mux, muy), theta)
@@ -57,17 +62,12 @@ func JoukowskiPoint[T Float](mux T, muy T, theta T) ([2]T, error) {
 // It returns InvalidInputError "mux", "muy", then "alpha"; NotConvergedError when the
 // leading-edge search fails; NotFiniteError for a nonfinite result.
 func JoukowskiLift[T Float](mux T, muy T, alpha T) ([3]T, error) {
-	if err := checkOffsets(mux, muy); err != nil {
+	if err := checkJ(mux, muy, []string{"alpha"}, alpha); err != nil {
 		return [3]T{}, err
 	}
-	if err := checkFinite("alpha", alpha); err != nil {
-		return [3]T{}, err
-	}
-	r := radius(mux, muy)
-	beta := atan2(muy, 1+mux)
-	pi := fromF64[T](math.Pi)
+	r, beta := radius(mux, muy), atan2(muy, 1+mux)
+	pi, halfPi := fromF64[T](math.Pi), fromF64[T](math.Pi/2)
 	gamma := T(T(T(4)*pi)*r) * sin(alpha+beta)
-	halfPi := fromF64[T](math.Pi / 2)
 	theta, err := bisect(func(th T) T { return dxdTheta(mux, muy, r, th) }, halfPi, T(T(3)*halfPi))
 	if err != nil {
 		return [3]T{}, err
@@ -87,19 +87,12 @@ func JoukowskiLift[T Float](mux T, muy T, alpha T) ([3]T, error) {
 // It returns InvalidInputError "mux", "muy", "alpha", then "theta", and NotFiniteError for a
 // nonfinite result, including 0/0.
 func JoukowskiCp[T Float](mux T, muy T, alpha T, theta T) (T, error) {
-	if err := checkOffsets(mux, muy); err != nil {
-		return 0, err
-	}
-	if err := checkFinite("alpha", alpha); err != nil {
-		return 0, err
-	}
-	if err := checkFinite("theta", theta); err != nil {
+	if err := checkJ(mux, muy, []string{"alpha", "theta"}, alpha, theta); err != nil {
 		return 0, err
 	}
 	c := circle(mux, muy, radius(mux, muy), theta)
 	xi, eta := c[0], c[1]
-	beta := atan2(muy, 1+mux)
-	q := 2 * (sin(theta-alpha) + sin(alpha+beta))
+	q := 2 * (sin(theta-alpha) + sin(alpha+atan2(muy, 1+mux)))
 	d := hypot(T(xi*xi)-T(eta*eta)-1, T(T(2*xi)*eta)) / (T(xi*xi) + T(eta*eta))
 	v := q / d
 	return finite(1 - T(v*v))

@@ -12,19 +12,16 @@ func finite[T Float](v T) (T, error) {
 }
 
 // bisect finds the root of f in [lo, hi] for f(lo) < 0 < f(hi), to the last bit.
-// A root at an end is returned at once. NotConvergedError has Steps 0 without a
-// bracket; it also marks a NaN of f inside the bracket.
+// NotConvergedError has Steps 0 without a bracket; it also marks a NaN inside it.
 func bisect[T Float](f func(T) T, lo, hi T) (T, error) {
 	a, b := lo, hi
 	fa, fb := f(a), f(b)
-	if fa == 0 {
+	switch {
+	case fa == 0:
 		return a, nil
-	}
-	if fb == 0 {
+	case fb == 0:
 		return b, nil
-	}
-	bracket := fa < 0 && fb > 0
-	if !bracket {
+	case !(fa < 0 && fb > 0):
 		return 0, &NotConvergedError{Steps: 0}
 	}
 	for step := uint32(0); step < maxSteps; step++ {
@@ -35,8 +32,7 @@ func bisect[T Float](f func(T) T, lo, hi T) (T, error) {
 			}
 			return b, nil
 		}
-		fm := f(m)
-		switch {
+		switch fm := f(m); {
 		case fm < 0:
 			a, fa = m, fm
 		case fm > 0:
