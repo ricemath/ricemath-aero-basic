@@ -189,6 +189,7 @@ test('named steps keep no skip path for a missing tool or Rust target', () => {
   assert.equal(text.includes('SKIPPED: rust target'), false);
   const skips = text.split('\n').filter((line) => line.includes('SKIPPED'));
   assert.deepEqual(skips, [
+    '  echo "SKIPPED: qemu-aarch64 or aarch64-linux-gnu-gcc is not installed"',
     'if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"',
     'else echo "SKIPPED: excel/tools/addin.mjs is not present yet"; fi',
     'else echo "SKIPPED: excel/manifest.xml is not present yet"; fi',
