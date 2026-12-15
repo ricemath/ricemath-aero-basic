@@ -11,10 +11,10 @@ use Pod::Checker;
 use Test2::V0;
 use Math::RiceMath::AeroBasic ();
 
-my $lib = File::Spec->rel2abs("$Bin/../lib");
+my $lib    = File::Spec->rel2abs("$Bin/../lib");
 my $module = "$lib/Math/RiceMath/AeroBasic.pm";
-my $text = slurp($module);
-my ($pod) = $text =~ /^__END__\s*\n(.*)\z/msx;
+my $text   = slurp($module);
+my ($pod)  = $text =~ /^__END__\s*\n(.*)\z/msx;
 ok( defined $pod, 'main module has POD' ) or bail_out('POD missing');
 
 # Given all library modules, when Pod::Checker parses them, then no diagnostics occur.
@@ -27,14 +27,17 @@ for my $path ( sort @modules ) {
     my $checker = Pod::Checker->new( -warnings => 2 );
     $checker->parse_from_file( $path, $output );
     close $output or croak "close: $!";
-    is( $checker->num_errors, 0, "$path has no POD errors" ) or diag($diagnostics);
+    is( $checker->num_errors,   0, "$path has no POD errors" )   or diag($diagnostics);
     is( $checker->num_warnings, 0, "$path has no POD warnings" ) or diag($diagnostics);
 }
 
 # Given the public POD, when headings are read, then CPAN sections and exports are complete.
-my @required = ( 'NAME', 'VERSION', 'SYNOPSIS', 'DESCRIPTION', 'INSTALLATION', 'EXPORTS',
-    'FUNCTIONS', 'ERRORS', 'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT', 'AUTHOR',
-    'COPYRIGHT AND LICENSE' );
+my @required = (
+    'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
+    'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
+    'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',   'AUTHOR',
+    'COPYRIGHT AND LICENSE'
+);
 my @headings = $pod =~ /^=head1\s+([^\n]+)\n/gmsx;
 is( \@headings, \@required, 'all thirteen sections appear in order' );
 like( $pod, qr{https://justanyone[.]com}msx, 'author home page' );
@@ -50,11 +53,14 @@ $synopsis //= q{};
 my @code = $synopsis =~ /^([ \t]+\S[^\n]*)/gmsx;
 my $code = join "\n", @code;
 $code =~ s/^[ ]{4}//gmsx;
-like( $code, qr/use\s+strict\s*;/msx, 'synopsis enables strict' );
-like( $code, qr/use\s+warnings\s*;/msx, 'synopsis enables warnings' );
+like( $code, qr/use\s+strict\s*;/msx,                        'synopsis enables strict' );
+like( $code, qr/use\s+warnings\s*;/msx,                      'synopsis enables warnings' );
 like( $code, qr/use\s+Math::RiceMath::AeroBasic\s+qw[(]/msx, 'synopsis imports functions' );
-unlike( $code, qr/\$ (?: Math::RiceMath::AeroBasic:: )? VERSION\b/msx,
-    'synopsis does more than print the version' );
+unlike(
+    $code,
+    qr/\$ (?: Math::RiceMath::AeroBasic:: )? VERSION\b/msx,
+    'synopsis does more than print the version'
+);
 subtest 'execute SYNOPSIS' => sub {
     my $path = eval { Math::RiceMath::AeroBasic::library_path() };
     if ( !defined $path && !length( $ENV{RICEMATH_AERO_BASIC_LIB} // q{} ) ) {
@@ -63,7 +69,7 @@ subtest 'execute SYNOPSIS' => sub {
     ok( defined $path, 'configured native library exists' ) or return;
     my ( $fh, $script ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );
     print {$fh} "$code\n" or croak "write synopsis: $!";
-    close $fh or croak "close: $!";
+    close $fh             or croak "close: $!";
     open my $pipe, '-|', $^X, "-I$lib", $script or croak "run synopsis: $!";
     local $/ = undef;
     my $output = <$pipe>;
