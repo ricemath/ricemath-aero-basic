@@ -123,8 +123,38 @@ fn every_function_has_a_contract() {
             ] {
                 assert!(body.contains(&format!("**{label}:**")), "{name}: {label}");
             }
-            assert!(body.contains("| Name | Type | Unit | Meaning | Limits |"));
+            let (_, inputs) = body.split_once("**Inputs:**\n\n").expect("Inputs");
+            let mut items = inputs.lines().take_while(|line| !line.is_empty());
+            assert!(
+                items.all(|line| line.starts_with("- `")
+                    && line.contains("`: type `")
+                    && line.contains("; unit ")
+                    && line.contains("; limits ")),
+                "{name}: input list"
+            );
+            assert!(inputs.starts_with("- `"), "{name}: no input item");
             assert!(README.contains(&format!("](#{name})")));
+        }
+    }
+}
+
+/// Given the README, when listing its tables, then none has four or more columns.
+#[test]
+fn tables_fit_a_narrow_column() {
+    for line in README.lines().filter(|line| line.starts_with('|')) {
+        assert!(line.matches('|').count() <= 4, "wide table: {line}");
+    }
+}
+
+/// Given the README code blocks of Rust, when measuring lines, then none is over 72 characters.
+#[test]
+fn rust_code_lines_fit_a_narrow_column() {
+    for (index, block) in README.split("```").enumerate() {
+        let is_rust = block.starts_with("rust\n") || block.contains("\npub fn ");
+        if index % 2 == 1 && is_rust {
+            for line in block.lines() {
+                assert!(line.chars().count() <= 72, "long line: {line}");
+            }
         }
     }
 }
