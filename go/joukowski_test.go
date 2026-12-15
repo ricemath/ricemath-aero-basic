@@ -30,9 +30,17 @@ func checkJoukowskiRows(t *testing.T, name string, rows, errRows int) {
 	require(t, a.rows == rows && a.errorRows == errRows && b.rows == rows && b.errorRows == errRows, name)
 }
 
-func TestJoukowskiPointRowsF64AndF32(t *testing.T) { checkJoukowskiRows(t, "joukowski_point", 101, 3) }
-func TestJoukowskiLiftRowsF64AndF32(t *testing.T)  { checkJoukowskiRows(t, "joukowski_lift", 82, 2) }
-func TestJoukowskiCpRowsF64AndF32(t *testing.T)    { checkJoukowskiRows(t, "joukowski_cp", 66, 2) }
+func TestJoukowskiPointRowsF64AndF32(t *testing.T) {
+	checkJoukowskiRows(t, "joukowski_point", 101, 3)
+}
+
+func TestJoukowskiLiftRowsF64AndF32(t *testing.T) {
+	checkJoukowskiRows(t, "joukowski_lift", 82, 2)
+}
+
+func TestJoukowskiCpRowsF64AndF32(t *testing.T) {
+	checkJoukowskiRows(t, "joukowski_cp", 66, 2)
+}
 
 func TestJoukowskiTrailingEdgeAndZeroCirculation(t *testing.T) {
 	for _, c := range [][2]float64{{0, 0}, {0.1, 0.2}, {0.5, 0.5}} {
@@ -91,8 +99,10 @@ func TestJoukowskiLiftReferenceRows(t *testing.T) {
 
 func TestJoukowskiLiftNarrowingPreservesNaNPayloadBits(t *testing.T) {
 	for _, c := range [][2]uint64{
-		{0x7ff0_0000_2000_0000, 0x7fc0_0001}, {0x7ff8_0000_2000_0000, 0x7fc0_0001},
-		{0xfff0_0000_2000_0000, 0xffc0_0001}, {0xfff8_0000_2000_0000, 0xffc0_0001},
+		{0x7ff0_0000_2000_0000, 0x7fc0_0001},
+		{0x7ff8_0000_2000_0000, 0x7fc0_0001},
+		{0xfff0_0000_2000_0000, 0xffc0_0001},
+		{0xfff8_0000_2000_0000, 0xffc0_0001},
 	} {
 		got := math.Float32bits(fromF64[float32](math.Float64frombits(c[0])))
 		require(t, uint64(got) == c[1], fmt.Sprintf("%#x: got %#x", c[0], got))
