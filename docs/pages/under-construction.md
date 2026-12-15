@@ -6,7 +6,7 @@
 
 ## Go
 
-Under construction. The package will be a Go package with the same functions as the other languages, so that you can call them from Go. It is not ready yet. For now, use the C library or the Rust crate.
+The Go package is ready. It has the same functions as the other languages, except `vlm` and the batch functions. Read the [Go user page](https://github.com/ricemath/ricemath-aero-basic/blob/main/go/README.md).
 
 <a id="r"></a>
 

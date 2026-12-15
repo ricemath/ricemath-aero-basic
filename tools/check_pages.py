@@ -36,6 +36,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
 MATLAB_BAR = LANGUAGES.replace(
     _later("MATLAB and Octave"), f"[MATLAB and Octave]({BASE}docs/matlab.md)"
 )
+GO_BAR = LANGUAGES.replace(_later("Go"), f"[Go]({BASE}go/README.md)")
 FIELDS = ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method")
 FOOTER = (
     "---\n"
@@ -128,6 +129,8 @@ def check_page(name: str, text: str, plain: dict[str, str]) -> list[str]:
     errors = []
     matlab = name.endswith("matlab.md")
     bars = (MATLAB_BAR,) if matlab else (LANGUAGES, MATLAB_BAR)
+    if name == "go/README.md":
+        bars = (GO_BAR,)
     if not any(bar in text for bar in bars):
         errors.append(f"{name}: the Languages line is missing or differs")
     if FOOTER not in text:
@@ -139,7 +142,7 @@ def check_page(name: str, text: str, plain: dict[str, str]) -> list[str]:
     if own:
         return errors
     found, skip = sections(text), omitted(text)
-    if matlab:
+    if matlab or name == "go/README.md":
         errors += field_faults(name, text, [fn for fn in plain if norm(fn) not in skip])
     for fn, words in plain.items():
         entry = found.get(norm(fn)) or found.get("new" + norm(fn))
