@@ -10,11 +10,11 @@ use ricemath_aero_basic::{
 use std::io::Write;
 use std::time::Instant;
 
-const SIZES: [usize; 3] = [64, 1_000, 100_000];
-const WORK: usize = 4_000_000;
+const SIZES: [u32; 3] = [64, 1_000, 100_000];
+const WORK: u32 = 4_000_000;
 
 /// Give the best time in nanoseconds per element of five runs of `f`, each with `n` elements.
-fn measure(n: usize, mut f: impl FnMut()) -> f64 {
+fn measure(n: u32, mut f: impl FnMut()) -> f64 {
     let reps = (WORK / n).max(1);
     let mut best = f64::MAX;
     for _ in 0..5 {
@@ -23,7 +23,7 @@ fn measure(n: usize, mut f: impl FnMut()) -> f64 {
             f();
         }
         let ns = start.elapsed().as_secs_f64() * 1e9;
-        best = best.min(ns / (reps * n) as f64);
+        best = best.min(ns / f64::from(reps * n));
     }
     best
 }
@@ -72,8 +72,9 @@ fn main() {
         "| Function | Elements | Scalar loop (ns per element) | Batch, scalar kernel (ns per element) | Batch, SIMD kernel (ns per element) |\n|---|---|---|---|---|"
     )
     .ok();
-    for n in SIZES {
-        let x: Vec<f64> = (0..n).map(|i| (i as f64 + 0.5) / n as f64).collect();
+    for size in SIZES {
+        let n = usize::try_from(size).unwrap_or(0);
+        let x: Vec<f64> = (0..size).map(|i| (f64::from(i) + 0.5) / f64::from(size)).collect();
         let t = vec![0.12_f64; n];
         let m = vec![0.02_f64; n];
         let p = vec![0.4_f64; n];
