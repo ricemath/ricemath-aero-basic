@@ -188,7 +188,12 @@ test('named steps keep no skip path for a missing tool or Rust target', () => {
   assert.equal(text.includes('rustup target list | grep'), false);
   assert.equal(text.includes('SKIPPED: rust target'), false);
   const skips = text.split('\n').filter((line) => line.includes('SKIPPED'));
-  assert.deepEqual(skips, ['if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"']);
+  assert.deepEqual(skips, [
+    'if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"',
+    'else echo "SKIPPED: excel/tools/addin.mjs is not present yet"; fi',
+    'else echo "SKIPPED: excel/manifest.xml is not present yet"; fi',
+    'else echo "SKIPPED: excel/tools/addin.mjs is not present yet"; fi',
+  ]);
 });
 
 function runRelease(citation, zenodo) {
@@ -306,7 +311,7 @@ for (const parts of [[], ['capi'], ['capi', 'python/pyo3']]) {
       mkdirSync(bin);
       const setup = join(workflows, 'gate-setup.sh');
       writeFileSync(setup, readFileSync(join(root, '.github/workflows/gate-setup.sh')));
-      for (const name of ['sudo', 'rustup', 'python3']) writeStub(bin, name, 'exit 0');
+      for (const name of ['sudo', 'rustup', 'python3', 'npm']) writeStub(bin, name, 'exit 0');
       writeStub(bin, 'cargo', [
         'printf "%s\\n" "$*"',
         'if [ "$#" -gt 2 ]; then test -f "$4"; fi',
@@ -445,6 +450,7 @@ const IMAGE_TOOLS = ['cargo', 'rustup', 'node', 'python3', 'cc'];
 const SETUP_FOR_TOOL = {
   'c++': 'build-essential', 'g++': 'build-essential', gcc: 'build-essential', cc: 'build-essential',
   'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', ruff: 'ruff==', tsc: 'typescript@',
+  eslint: 'eslint@', prettier: 'prettier@',
 };
 
 test('setup installs every tool, target and module that the gate requires', () => {
@@ -469,4 +475,19 @@ test('setup installs every tool, target and module that the gate requires', () =
   }
   if (/import pytest/.test(gateText)) assert.ok(setup.includes('pytest=='), 'setup lacks pytest');
   assert.ok(setup.includes('cargo fetch --locked'), 'setup lacks cargo fetch');
+});
+
+
+test('CI installs the Excel tools in the prefix used by the offline gate', () => {
+  const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
+  const gateText = readFileSync(gate, 'utf8');
+  const prefix = 'JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"';
+  assert.ok(setup.includes(prefix), 'setup must use the Excel tool prefix');
+  assert.ok(gateText.includes(prefix), 'gate must use the same Excel tool prefix');
+  assert.ok(setup.includes('npm install --prefix "$JS_TOOLS" --no-save --package-lock=false'));
+  for (const dependency of [
+    'typescript@5.9.3', 'eslint@9.39.5', 'typescript-eslint@8.74.0',
+    'prettier@3.10.2', '@types/node@22.20.7',
+  ]) assert.ok(setup.includes(dependency), `setup lacks ${dependency}`);
+  assert.equal(gateText.includes('npm install'), false, 'the gate must stay offline');
 });
