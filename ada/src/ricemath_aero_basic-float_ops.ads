@@ -19,6 +19,8 @@ is
      (Name : String; V : Real; Ok : out Boolean; E : out Error);
    procedure Check_Positive
      (Name : String; V : Real; Ok : out Boolean; E : out Error);
+   --  Not_Finite error when V is not finite (the Rust finite check).
+   procedure Finite (V : Real; Ok : out Boolean; E : out Error);
    procedure Check_In
      (Name : String; V, Lo, Hi : Real; Ok : out Boolean; E : out Error);
 end Ricemath_Aero_Basic.Float_Ops;
