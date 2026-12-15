@@ -1,0 +1,57 @@
+--  NACA 4-digit geometry (src/naca4.rs defines it; go/naca4.go guides).
+--  Lengths are in chord units. Every procedure sets Ok; when Ok is False,
+--  E holds the error.
+
+generic
+   type Real is digits <>;
+package Ricemath_Aero_Basic.Naca4 with
+    SPARK_Mode => Off  --  Float arithmetic and math functions.
+is
+   type Pair is array (0 .. 1) of Real;
+   type Quad is array (0 .. 3) of Real;
+
+   --  Thickness: the half thickness yt at X.
+   --  Formula: yt = 5 t (0.2969 sqrt x - 0.1260 x - 0.3516 x^2 + 0.2843 x^3
+   --  + a4 x^4), in Long_Float, rounded once. Units: chord.
+   --  Errors: Invalid_Input "t" (not in (0, 1]), then "x" (not in [0, 1]).
+   procedure Thickness
+     (T, X   : Real;
+      Edge   : Trailing_Edge;
+      Result : out Real;
+      Ok     : out Boolean;
+      E      : out Error);
+
+   --  Camber: [yc, dyc/dx] of the mean line at X.
+   --  Formula: yc = m / p^2 (2 p x - x^2) for x < p, else
+   --  m / (1 - p)^2 (1 - 2 p + 2 p x - x^2); slope = 2 m / p^2 (p - x).
+   --  Units: chord; the slope has no unit. Zero when m = 0.
+   --  Errors: Invalid_Input "m" (not in [0, 0.5]), "p" (not in [0, 1), or 0
+   --  with m > 0), "x"; Not_Finite for a result.
+   procedure Camber
+     (M, P, X : Real;
+      Result  : out Pair;
+      Ok      : out Boolean;
+      E       : out Error);
+
+   --  Surface: [xu, yu, xl, yl] with the thickness normal to the mean line.
+   --  Formula: xu = x - yt sin th, yu = yc + yt cos th, xl = x + yt sin th,
+   --  yl = yc - yt cos th, th = atan (slope). Units: chord.
+   --  Errors: "m", "p", "t", "x" in the order of the arguments; Not_Finite.
+   procedure Surface
+     (M, P, T, X : Real;
+      Edge       : Trailing_Edge;
+      Result     : out Quad;
+      Ok         : out Boolean;
+      E          : out Error);
+
+   --  Thickness_Max: [x_max, yt_max], about [0.2998, 0.5001 t].
+   --  Formula: bisection on [0.1, 0.5] of the negated slope of yt times
+   --  sqrt x / (5 t), then Thickness at the root. Units: chord.
+   --  Errors: Invalid_Input "t"; Not_Converged from the bisection.
+   procedure Thickness_Max
+     (T      : Real;
+      Edge   : Trailing_Edge;
+      Result : out Pair;
+      Ok     : out Boolean;
+      E      : out Error);
+end Ricemath_Aero_Basic.Naca4;
