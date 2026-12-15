@@ -32,7 +32,7 @@ await test("the example output equals the block of docs/excel.md, line by line",
   const want = block(doc, marker, "text");
   const count = Math.max(got.length, want.length);
   for (let i = 0; i < count; i += 1) {
-    assert.equal(got[i], want[i], `docs/excel.md output line ${i + 1} differs`);
+    assert.equal(got[i], want[i], `docs/excel.md output line ${String(i + 1)} differs`);
   }
 });
 
