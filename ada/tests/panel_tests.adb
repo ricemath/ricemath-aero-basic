@@ -4,6 +4,7 @@ with Fixture_Reader; use Fixture_Reader;
 with Fixture_Replay; use Fixture_Replay;
 with Ricemath_Aero_Basic; use Ricemath_Aero_Basic;
 with Ricemath_Aero_Basic.Nodes;
+with Ricemath_Aero_Basic.Panel;
 
 package body Panel_Tests is
    function Image (E : Error) return String
@@ -14,18 +15,19 @@ package body Panel_Tests is
          when Not_Finite => "NotFinite",
          when Not_Converged => "NotConverged");
 
-   --  The replay of the naca4_nodes rows.
+   --  The replay of the naca4_nodes and hess_smith rows.
    generic
       type Real is digits <>;
    procedure Replay (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       package Nd is new Ricemath_Aero_Basic.Nodes (Real);
+      package Pn is new Ricemath_Aero_Basic.Panel (Real);
       Tab : constant Table :=
         Read
           ("tests/fixtures/"
            & (if Real'Digits < 7 then "cases_f32.tsv" else "cases.tsv"));
-      Nodes_Rows : Natural := 0;
+      Nodes_Rows, Panel_Rows : Natural := 0;
    begin
       for I in 0 .. Natural (Tab.Rows.Length) - 1 loop
          declare
@@ -57,6 +59,27 @@ package body Panel_Tests is
                   X := Long_Float (Out_N (Idx));
                   Nodes_Rows := Nodes_Rows + 1;
                end;
+            elsif F = "hess_smith" then
+               declare
+                  Pts  : constant Natural := (Natural (C.Args.Length) - 1) / 2;
+                  N    : constant Natural := Natural'Max (Pts, 1) - 1;
+                  Nds  : Pn.Real_Array (0 .. 2 * Pts - 1);
+                  Work : Pn.Real_Array (0 .. (N + 1) * (N + 2) - 1) :=
+                    [others => 0.0];
+                  Cp   : Pn.Real_Array (0 .. N - 1) := [others => 0.0];
+                  R    : Pn.Triple;
+               begin
+                  for K in Nds'Range loop
+                     Nds (K) := A (K + 1);
+                  end loop;
+                  Pn.Hess_Smith (Nds, A (0), Work, Cp, R, Ok, E);
+                  X :=
+                    Long_Float
+                      (if Idx < 3 then R (Idx)
+                       elsif Idx - 3 < N then Cp (Idx - 3)
+                       else 0.0);
+                  Panel_Rows := Panel_Rows + 1;
+               end;
             else
                Hit := False;
             end if;
@@ -72,15 +95,16 @@ package body Panel_Tests is
             end if;
          end;
       end loop;
-      Assert (Nodes_Rows = 52, "row counts");
+      Assert (Nodes_Rows = 52 and then Panel_Rows = 56, "row counts");
    end Replay;
    procedure Replay_Float is new Replay (Float);
    procedure Replay_Long is new Replay (Long_Float);
 
-   --  Ports of the Rust tests of nodes.rs (f64).
+   --  Ports of the Rust tests of nodes.rs and panel.rs (f64).
    procedure Rust_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       package Nd is new Ricemath_Aero_Basic.Nodes (Long_Float);
+      package Pn is new Ricemath_Aero_Basic.Panel (Long_Float);
       Nan   : constant Long_Float := Floats ("nan").First_Element;
       Ok    : Boolean;
       E     : Error;
@@ -90,6 +114,11 @@ package body Panel_Tests is
       end Want;
       N     : constant := 24;
       Out_N : Nd.Real_Array (0 .. 2 * (N + 1) - 1) := [others => 7.0];
+      Empty : Pn.Real_Array (1 .. 0);
+      Nds   : Pn.Real_Array (0 .. 2 * 41 - 1) := [others => 0.0];
+      Work  : Pn.Real_Array (0 .. 41 * 42 - 1) := [others => 0.0];
+      Cp    : Pn.Real_Array (0 .. 39) := [others => 0.0];
+      R     : Pn.Triple;
       Short : Nd.Real_Array (0 .. 5) := [others => 0.0];
    begin
       --  Nodes: symmetric geometry, then the order of the checks.
@@ -114,21 +143,43 @@ package body Panel_Tests is
       Want ("m");
       Nd.Naca4_Nodes (Nan, Nan, Nan, Open, Short, Ok, E);
       Want ("m");
+      --  Panel: a symmetric section has no lift at zero alpha; input order.
+      declare
+         Flat : Nd.Real_Array (0 .. 81);
+      begin
+         Nd.Naca4_Nodes (0.0, 0.4, 0.12, Closed, Flat, Ok, E);
+         Assert (Ok, "40 panels");
+         for K in Flat'Range loop
+            Nds (K) := Flat (K);
+         end loop;
+      end;
+      Pn.Hess_Smith (Nds, 0.0, Work, Cp, R, Ok, E);
+      Assert
+        (Ok and then abs R (0) < 1.0E-12 and then abs R (1) < 1.0E-12,
+         "no lift at zero alpha");
+      Pn.Hess_Smith (Nds (0 .. 5), Nan, Work, Cp, R, Ok, E);
+      Want ("nodes");
+      Pn.Hess_Smith (Nds, Nan, Work, Cp, R, Ok, E);
+      Want ("alpha");
+      Pn.Hess_Smith (Nds, 0.0, Empty, Cp, R, Ok, E);
+      Want ("work");
+      Pn.Hess_Smith (Nds, 0.0, Work, Empty, R, Ok, E);
+      Want ("cp");
    end Rust_Tests;
 
    overriding
    function Name (T : Panel_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
-      return AUnit.Format ("Nodes");
+      return AUnit.Format ("Panel");
    end Name;
 
    overriding
    procedure Register_Tests (T : in out Panel_Case) is
       use AUnit.Test_Cases.Registration;
    begin
-      Register_Routine (T, Replay_Long'Access, "nodes replay f64");
-      Register_Routine (T, Replay_Float'Access, "nodes replay f32");
-      Register_Routine (T, Rust_Tests'Access, "nodes Rust tests");
+      Register_Routine (T, Replay_Long'Access, "nodes panel replay f64");
+      Register_Routine (T, Replay_Float'Access, "nodes panel replay f32");
+      Register_Routine (T, Rust_Tests'Access, "nodes panel Rust tests");
    end Register_Tests;
 end Panel_Tests;
