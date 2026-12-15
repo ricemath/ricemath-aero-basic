@@ -124,10 +124,10 @@ await test("each bound function has exactly one matching custom function id", as
   const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
   const ids = [...source.matchAll(/@customfunction ([A-Z0-9_]+)/g)].map((match) => match[1]);
   assert.deepEqual(
-    ids.toSorted(),
+    ids.sort(),
     Object.keys(bound)
       .map((name) => name.toUpperCase())
-      .toSorted(),
+      .sort(),
   );
 });
 
