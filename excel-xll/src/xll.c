@@ -6,17 +6,20 @@
 #include <stdint.h>
 #include <string.h>
 #include <windows.h>
+#include <minwindef.h>
+#include <libloaderapi.h>
 
 #include "ricemath_aerobasic.h"
 #include "xll_abi.h"
 
 #define XLL_EXPORT __declspec(dllexport)
-#define MAX_N 128u
+#define MAX_N ((size_t)128)
 #define MAX_CELLS (MAX_N * (MAX_N + 1u))
 #define MAX_TEXT 255u
 #define TWO_POW_53 9007199254740992.0
 
-typedef int (*Excel12vFn)(int, XLOPER12 *, int, XLOPER12 **);
+/* MdCallBack12 receives the argument count and vector before the result pointer. */
+typedef int (*Excel12vFn)(int, int, XLOPER12 **, XLOPER12 *);
 
 static Excel12vFn g_excel12v = NULL;
 static _Thread_local XLOPER12 t_result;
@@ -28,7 +31,7 @@ static int excel12v(int fn, XLOPER12 *res, int count, XLOPER12 **opers) {
   if (g_excel12v == NULL) {
     return xlretFailed;
   }
-  return g_excel12v(fn, res, count, opers);
+  return g_excel12v(fn, count, opers, res);
 }
 
 /* ---- results ---- */
@@ -135,6 +138,9 @@ static bool read_matrix(const XLOPER12 *m, size_t n) {
 }
 
 static XLOPER12 *shape_solve(SolveCFn fn, XLOPER12 *a, double nd) {
+  if (a == NULL) {
+    return error_result(xlerrValue);
+  }
   if (!(nd >= 1.0 && nd <= TWO_POW_53)) {
     return error_result(xlerrNum);
   }
@@ -164,7 +170,7 @@ static XLOPER12 *shape_solve(SolveCFn fn, XLOPER12 *a, double nd) {
   }
   XLOPER12 *result = NULL;
   if ((src->xltype & xlTypeMask) != xltypeMulti || src->val.array.rows < 0 || src->val.array.columns < 0 ||
-      (size_t)src->val.array.rows != n || (size_t)src->val.array.columns != n + 1u || !read_matrix(src, n)) {
+      src->val.array.lparray == NULL || (size_t)src->val.array.rows != n || (size_t)src->val.array.columns != n + 1u || !read_matrix(src, n)) {
     result = error_result(xlerrValue);
   } else {
     const int32_t code = fn(t_matrix, n * (n + 1u), n, t_out, NULL);
@@ -193,7 +199,7 @@ static XLOPER12 *shape_solve(SolveCFn fn, XLOPER12 *a, double nd) {
 #undef UDF
 
 #define UDF(fn, name, shape, type, argtext, help) \
-  XLOPER12 *xll_##fn(shape##_ARGS) { return shape##_CALL(rm_aerobasic_##fn); }
+  XLOPER12 *(xll_##fn)(shape##_ARGS) { return shape##_CALL(rm_aerobasic_##fn); }
 #include "udf_list.h"
 #undef UDF
 
@@ -264,11 +270,11 @@ XLL_EXPORT int xlAutoClose(void);
 XLL_EXPORT XLOPER12 *xlAddInManagerInfo12(XLOPER12 *action);
 
 int xlAutoOpen(void) {
-  const FARPROC proc = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
+  FARPROC const proc = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
   if (proc == NULL) {
     return 0;
   }
-  memcpy(&g_excel12v, &proc, sizeof g_excel12v);
+  memcpy((void *)&g_excel12v, (const void *)&proc, sizeof g_excel12v);
   XLOPER12 module;
   memset(&module, 0, sizeof module);
   if (excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) {

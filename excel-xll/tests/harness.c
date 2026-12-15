@@ -11,6 +11,9 @@
 #include <stdio.h>
 #include <string.h>
 #include <windows.h>
+#include <minwindef.h>
+#include <libloaderapi.h>
+#include <fileapi.h>
 
 #include "ricemath_aerobasic.h"
 #include "xll_abi.h"
@@ -31,7 +34,7 @@ static int g_coerce_count = 0;
 static XLOPER12 *g_coerce_payload = NULL;
 static int g_failures = 0;
 
-__declspec(dllexport) int MdCallBack12(int fn, XLOPER12 *res, int count, XLOPER12 **opers);
+__declspec(dllexport) int MdCallBack12(int fn, int count, XLOPER12 **opers, XLOPER12 *res);
 
 static void check(bool ok, const char *what) {
   if (!ok) {
@@ -52,7 +55,7 @@ static void narrow(char *dst, const XLOPER12 *op) {
 }
 
 /* The part of Excel: records registrations, answers xlGetName, xlCoerce and xlFree. */
-int MdCallBack12(int fn, XLOPER12 *res, int count, XLOPER12 **opers) {
+int MdCallBack12(int fn, int count, XLOPER12 **opers, XLOPER12 *res) {
   static XCHAR module[] = {11, 'h', 'a', 'r', 'n', 'e', 's', 's', '.', 'e', 'x', 'e'};
   if (fn == xlGetName && res != NULL) {
     res->xltype = xltypeStr;

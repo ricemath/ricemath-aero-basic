@@ -26,17 +26,17 @@ typedef struct xloper12 {
       int32_t rows;
       int32_t columns;
     } array;
-    uint8_t pad[16]; /* the widest documented member (reference, big data) is 16 bytes */
+    uint8_t pad[24]; /* a single reference is 20 bytes, rounded to 8-byte alignment */
   } val;
   uint32_t xltype;
 } XLOPER12;
 
 /*
- * Size derivation (x64): the union is 16 bytes (8-byte alignment from pointer and double members),
- * xltype follows at offset 16, and 4 bytes of tail padding round the struct to 24.
+ * Size derivation (x64): the union is 24 bytes (8-byte alignment from pointer and double members),
+ * xltype follows at offset 24, and 4 bytes of tail padding round the struct to 32.
  */
-_Static_assert(sizeof(XLOPER12) == 24, "XLOPER12 is 24 bytes on x64");
-_Static_assert(offsetof(XLOPER12, xltype) == 16, "xltype follows the 16 byte value union");
+_Static_assert(sizeof(XLOPER12) == 32, "XLOPER12 is 32 bytes on x64");
+_Static_assert(offsetof(XLOPER12, xltype) == 24, "xltype follows the 24 byte value union");
 _Static_assert(sizeof(XCHAR) == 2, "XCHAR is a 16 bit unit");
 
 #define xltypeNum 0x0001u
