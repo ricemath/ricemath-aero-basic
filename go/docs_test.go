@@ -37,7 +37,7 @@ func readPage(t *testing.T) string {
 func TestUserPageFunctionSections(t *testing.T) {
 	text := readPage(t)
 	starts := regexp.MustCompile("(?m)^#{1,6} ").FindAllStringIndex(text, -1)
-	var parts []string
+	parts := make([]string, 0, len(starts))
 	for i, s := range starts {
 		end := len(text)
 		if i+1 < len(starts) {
