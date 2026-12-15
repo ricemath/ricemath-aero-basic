@@ -41,18 +41,24 @@ type api[T float] struct {
 }
 
 func goAPI[T float]() api[T] {
-	return api[T]{aerobasic.Naca4Thickness[T], aerobasic.Naca4Camber[T], aerobasic.Naca4Surface[T], aerobasic.Naca4ThicknessMax[T],
+	return api[T]{
+		aerobasic.Naca4Thickness[T], aerobasic.Naca4Camber[T], aerobasic.Naca4Surface[T], aerobasic.Naca4ThicknessMax[T],
 		aerobasic.JoukowskiPoint[T], aerobasic.JoukowskiLift[T], aerobasic.JoukowskiCp[T], aerobasic.LiftingLine[T], aerobasic.EllipticWing[T],
 		aerobasic.Naca5Constants[T], aerobasic.Naca5Camber[T], aerobasic.Naca5Surface[T], aerobasic.Naca4Nodes[T], aerobasic.HessSmith[T],
-		aerobasic.ThinNaca4[T], aerobasic.ThinNaca4Fourier[T], aerobasic.Vlm[T], aerobasic.SolveDense[T]}
+		aerobasic.ThinNaca4[T], aerobasic.ThinNaca4Fourier[T], aerobasic.Vlm[T], aerobasic.SolveDense[T],
+	}
 }
 
 var (
-	cgo64 = api[float64]{Naca4Thickness, Naca4Camber, Naca4Surface, Naca4ThicknessMax, JoukowskiPoint, JoukowskiLift, JoukowskiCp,
-		LiftingLine, EllipticWing, Naca5Constants, Naca5Camber, Naca5Surface, Naca4Nodes, HessSmith, ThinNaca4, ThinNaca4Fourier, Vlm, SolveDense}
-	cgo32 = api[float32]{Naca4ThicknessF32, Naca4CamberF32, Naca4SurfaceF32, Naca4ThicknessMaxF32, JoukowskiPointF32, JoukowskiLiftF32,
+	cgo64 = api[float64]{
+		Naca4Thickness, Naca4Camber, Naca4Surface, Naca4ThicknessMax, JoukowskiPoint, JoukowskiLift, JoukowskiCp,
+		LiftingLine, EllipticWing, Naca5Constants, Naca5Camber, Naca5Surface, Naca4Nodes, HessSmith, ThinNaca4, ThinNaca4Fourier, Vlm, SolveDense,
+	}
+	cgo32 = api[float32]{
+		Naca4ThicknessF32, Naca4CamberF32, Naca4SurfaceF32, Naca4ThicknessMaxF32, JoukowskiPointF32, JoukowskiLiftF32,
 		JoukowskiCpF32, LiftingLineF32, EllipticWingF32, Naca5ConstantsF32, Naca5CamberF32, Naca5SurfaceF32, Naca4NodesF32, HessSmithF32,
-		ThinNaca4F32, ThinNaca4FourierF32, VlmF32, SolveDenseF32}
+		ThinNaca4F32, ThinNaca4FourierF32, VlmF32, SolveDenseF32,
+	}
 )
 
 type row struct {
