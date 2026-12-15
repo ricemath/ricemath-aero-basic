@@ -29,9 +29,10 @@ package body Doc_Tests is
       Stop : constant Natural := Ada.Strings.Fixed.Index (S, "" & Lf, Pos);
       Last : constant Integer := (if Stop = 0 then S'Last else Stop - 1);
       Line : constant String := (if Pos > S'Last then "" else S (Pos .. Last));
+      Flat : constant String (1 .. Line'Length) := Line;
    begin
       Pos := Last + 2;
-      return Line;
+      return Flat;
    end Next_Line;
 
    --  Fails with the number and the text of the first line that differs.
