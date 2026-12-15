@@ -29,31 +29,23 @@ func TestJoukowskiInputErrorsFollowArgumentOrder(t *testing.T) {
 	require(t, fmt.Sprint(errOf(JoukowskiCp(0.0, 0.0, 0.0, 0.0))) == (&NotFiniteError{}).Error(), "0/0")
 }
 
-// sameAsCast checks the narrowing against the exact decimal expansion parsed as float32.
-func sameAsCast(t *testing.T, v float64) {
-	t.Helper()
-	ours := fromF64[float32](v)
-	if math.IsNaN(v) {
-		bits := math.Float32bits(ours)
-		require(t, isNaN(ours) && uint64(bits>>31) == math.Float64bits(v)>>63 && bits&0x0040_0000 != 0, v)
-		return
-	}
-	cast, _ := strconv.ParseFloat(strconv.FormatFloat(v, 'e', 800, 64), 32)
-	require(t, math.Float32bits(ours) == math.Float32bits(float32(cast)), v)
-}
-
 func TestJoukowskiLiftNarrowingKeepsSignNaNAndBoundaries(t *testing.T) {
-	minNormal := float64(math.SmallestNonzeroFloat32 * 0x1p23)
-	for _, v := range []float64{0, 1, minNormal, math.MaxFloat32, math.Inf(1), 1e300, 1e-300} {
-		sameAsCast(t, v)
-		sameAsCast(t, -v)
-	}
-	for _, bits := range []uint64{0x7ff8_0000_0000_0000, 0xfff0_0000_0000_0001, 0x7ff0_0000_2000_0000} {
-		sameAsCast(t, math.Float64frombits(bits))
-	}
+	minN := math.Float64bits(float64(math.SmallestNonzeroFloat32 * 0x1p23))
+	vs := []float64{0, 1, math.MaxFloat32, math.Inf(1), 1e300, 1e-300}
 	for k := uint64(0); k < 8; k++ {
-		sameAsCast(t, math.Float64frombits(math.Float64bits(minNormal)+k<<26))
-		sameAsCast(t, math.Float64frombits(math.Float64bits(minNormal)-k<<26))
+		vs = append(vs, math.Float64frombits(minN+k<<26), math.Float64frombits(minN-k<<26))
+	}
+	for _, v := range vs {
+		vs = append(vs, -v)
+	}
+	for _, v := range append(vs, math.Float64frombits(0x7ff8_0000_0000_0000), math.Float64frombits(0xfff0_0000_0000_0001), math.Float64frombits(0x7ff0_0000_2000_0000)) {
+		ours, bits := fromF64[float32](v), math.Float32bits(fromF64[float32](v))
+		if math.IsNaN(v) {
+			require(t, isNaN(ours) && uint64(bits>>31) == math.Float64bits(v)>>63 && bits&0x0040_0000 != 0, v)
+			continue
+		}
+		cast, _ := strconv.ParseFloat(strconv.FormatFloat(v, 'e', 800, 64), 32)
+		require(t, bits == math.Float32bits(float32(cast)), v)
 	}
 }
 
@@ -62,14 +54,13 @@ func chordCheck[T Float](t *testing.T) {
 	for _, c := range [][2]float64{{0, 0}, {0.5, 0.5}, {0.25, 0.25}} {
 		mux, muy := fromF64[T](c[0]), fromF64[T](c[1])
 		l, err := JoukowskiLift(mux, muy, fromF64[T](0.1))
-		require(t, err == nil && l[1] > 0, l)
 		minX := math.Inf(1)
 		for k := 0; k <= 720; k++ {
 			p, _ := JoukowskiPoint(mux, muy, fromF64[T](float64(k)*math.Pi/360))
 			minX = math.Min(minX, float64(p[0]))
 		}
 		eps, chord := float64(epsilon[T]()), float64(l[1])
-		require(t, chord >= 2-minX-8*eps*chord && chord <= 2-minX+1e-3, fmt.Sprint(c, chord, minX))
+		require(t, err == nil && chord >= 2-minX-8*eps*chord && chord <= 2-minX+1e-3, fmt.Sprint(c, chord, minX))
 	}
 }
 

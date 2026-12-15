@@ -72,19 +72,18 @@ func Naca4Thickness[T Float](t T, x T, te TrailingEdge) (T, error) {
 }
 
 // Naca4Camber gives the mean line [yc, dyc/dx] at x, in chord units (the slope has no unit):
-// yc = m/p^2 (2 p x - x^2) for x < p, else m/(1-p)^2 (1 - 2 p + 2 p x - x^2); slope 2 m/q^2 (p - x).
-// m is in [0, 0.5], p in [0, 1), x in [0, 1].
+// yc = m/p^2 (2 p x - x^2) for x < p, else m/q^2 (1 - 2 p + 2 p x - x^2) with q = 1-p;
+// slope 2 m/p^2 (p - x) or 2 m/q^2 (p - x). m is in [0, 0.5], p in [0, 1), x in [0, 1].
 // It returns InvalidInputError "m", "p", then "x", and NotFiniteError for an overflow.
 func Naca4Camber[T Float](m T, p T, x T) ([2]T, error) {
 	if err := firstErr(checkMP(m, p), checkIn("x", x, 0, 1)); err != nil {
 		return [2]T{}, err
 	}
-	c := [2]T{0, 0}
+	c, q := [2]T{0, 0}, 1-p
 	if m > 0 && x < p {
 		k := m / T(p*p)
 		c = [2]T{k * T(x*T((p+p)-x)), T(k+k) * (p - x)}
 	} else if m > 0 {
-		q := 1 - p
 		k := m / T(q*q)
 		c = [2]T{k * T(T(1-x)*(q+(x-p))), T(k+k) * (p - x)}
 	}
