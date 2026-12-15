@@ -1,0 +1,6 @@
+excel: cut part 2 code to the line budget
+
+Inline the integer checks, bind replay functions by name list, and
+shorten the results reader. Gate green.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
