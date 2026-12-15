@@ -33,6 +33,10 @@ LANGUAGES = "**Languages:** " + " | ".join(
         *[_later(label) for label in list(LATER)[1:]],
     ]
 )
+MATLAB_BAR = LANGUAGES.replace(
+    _later("MATLAB and Octave"), f"[MATLAB and Octave]({BASE}docs/matlab.md)"
+)
+FIELDS = ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method")
 FOOTER = (
     "---\n"
     "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
@@ -105,10 +109,24 @@ def banned_hits(text: str) -> list[str]:
     return [word for word in BANNED if word.lower() in low]
 
 
+def field_faults(name: str, text: str, names: list[str]) -> list[str]:
+    """Return the faults of the per-function sections: each needs the 7 bold fields."""
+    errors = []
+    for part in re.split(r"^(?=#{1,6} )", text, flags=re.MULTILINE):
+        head = re.match(r"### +`?([A-Za-z_][A-Za-z0-9_]*)", part)
+        if head and norm(head.group(1)) in {norm(n) for n in names}:
+            for field in FIELDS:
+                if f"**{field}:**" not in part:
+                    errors.append(f"{name}: {head.group(1)} has no '**{field}:**' field")
+    return errors
+
+
 def check_page(name: str, text: str, plain: dict[str, str]) -> list[str]:
     """Return the faults of one user page."""
     errors = []
-    if LANGUAGES not in text:
+    matlab = name.endswith("matlab.md")
+    bars = (MATLAB_BAR,) if matlab else (LANGUAGES, MATLAB_BAR)
+    if not any(bar in text for bar in bars):
         errors.append(f"{name}: the Languages line is missing or differs")
     if FOOTER not in text:
         errors.append(f"{name}: the footer text is missing or differs")
@@ -119,6 +137,8 @@ def check_page(name: str, text: str, plain: dict[str, str]) -> list[str]:
     if own:
         return errors
     found, skip = sections(text), omitted(text)
+    if matlab:
+        errors += field_faults(name, text, [fn for fn in plain if norm(fn) not in skip])
     for fn, words in plain.items():
         entry = found.get(norm(fn)) or found.get("new" + norm(fn))
         if entry is None and norm(fn) not in skip:
