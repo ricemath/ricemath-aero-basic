@@ -3,6 +3,8 @@ package aerobasic
 import (
 	"errors"
 	"math"
+	"strconv"
+	"strings"
 	"testing"
 )
 
@@ -12,7 +14,8 @@ func replayThin[T Float](t *testing.T, name string) replayReport {
 			v, e := ThinNaca4(arg[T](c, 0), arg[T](c, 1), arg[T](c, 2))
 			return v[:], e
 		}
-		v, e := ThinNaca4Fourier(arg[T](c, 0), arg[T](c, 1), uint32(max(c.count(), 0)))
+		n, _ := strconv.ParseUint(strings.TrimPrefix(c.method, "n:"), 10, 32)
+		v, e := ThinNaca4Fourier(arg[T](c, 0), arg[T](c, 1), uint32(n))
 		return []T{v}, e
 	})
 }
