@@ -1,0 +1,134 @@
+with Ada.Numerics;
+with Ricemath_Aero_Basic.Float_Ops;
+
+package body Ricemath_Aero_Basic.Lifting_Line
+  with SPARK_Mode => Off
+is
+   package Ops is new Ricemath_Aero_Basic.Float_Ops (Real);
+
+   Pi_R : constant Real := Real (Ada.Numerics.Pi);
+
+   --  The augmented monoplane equations, in the Rust operation order.
+   procedure Fill
+     (Ar, Taper, Alpha_Root, Washout, A0 : Real;
+      N                                  : Positive;
+      Work                               : in out Lin.Real_Array)
+   is
+      Cr_B    : constant Real := 2.0 / (Ar * (1.0 + Taper));
+      Twice_N : constant Real := Real (2 * N);
+   begin
+      for J in 1 .. N loop
+         declare
+            Theta  : constant Real := Pi_R * Real (J) / Twice_N;
+            Cosine : constant Real := Ops.Cos (Theta);
+            Sine   : constant Real := Ops.Sin (Theta);
+            Mu     : constant Real :=
+              A0 * 0.25 * Cr_B * (1.0 - (1.0 - Taper) * Cosine);
+            Alpha  : constant Real := Alpha_Root - Washout * Cosine;
+            Base   : constant Natural := Work'First + (J - 1) * (N + 1);
+         begin
+            for K in 1 .. N loop
+               declare
+                  Odd : constant Real := Real (2 * K - 1);
+               begin
+                  Work (Base + K - 1) :=
+                    Ops.Sin (Odd * Theta) * (Sine + Odd * Mu);
+               end;
+            end loop;
+            Work (Base + N) := Mu * Alpha * Sine;
+         end;
+      end loop;
+   end Fill;
+
+   procedure Lifting_Line
+     (Aspect_Ratio, Taper, Alpha_Root, Washout, A0 : Real;
+      N                                            : Integer;
+      Work                                         : in out Lin.Real_Array;
+      Result                                       : out Triple;
+      Ok                                           : out Boolean;
+      E                                            : out Error) is
+   begin
+      Result := [others => 0.0];
+      Ops.Check_Positive ("aspect_ratio", Aspect_Ratio, Ok, E);
+      if Ok then
+         Ops.Check_In ("taper", Taper, 0.0, 10.0, Ok, E);
+      end if;
+      if Ok then
+         Ops.Check_Finite ("alpha_root", Alpha_Root, Ok, E);
+      end if;
+      if Ok then
+         Ops.Check_Finite ("washout", Washout, Ok, E);
+      end if;
+      if Ok then
+         Ops.Check_Positive ("a0", A0, Ok, E);
+      end if;
+      if Ok and then not (N in 1 .. 500) then
+         Ok := False;
+         E := Invalid ("n", "must be in 1..=500");
+      end if;
+      if Ok and then Work'Length < N * (N + 1) then
+         Ok := False;
+         E := Invalid ("work", "length must be at least n * (n + 1)");
+      end if;
+      if not Ok then
+         return;
+      end if;
+      declare
+         Last  : constant Natural := Work'First + N * (N + 1) - 1;
+         Total : Real := 0.0;
+         First : Real;
+         Pa    : constant Real := Pi_R * Aspect_Ratio;
+      begin
+         Fill (Aspect_Ratio, Taper, Alpha_Root, Washout, A0, N, Work);
+         Lin.Solve_Dense (Work (Work'First .. Last), N, Ok, E);
+         if not Ok then
+            return;
+         end if;
+         First := Work (Work'First + N);
+         for K in 1 .. N loop
+            declare
+               Coefficient : constant Real :=
+                 Work (Work'First + (K - 1) * (N + 1) + N);
+            begin
+               Total := Total + Real (2 * K - 1) * Coefficient * Coefficient;
+            end;
+         end loop;
+         Result := [Pa * First, Pa * Total, First * First / Total];
+         for V of Result loop
+            if Ok then
+               Ops.Finite (V, Ok, E);
+            end if;
+         end loop;
+      end;
+   end Lifting_Line;
+
+   procedure Elliptic_Wing
+     (Aspect_Ratio, A0, Alpha : Real;
+      Result                  : out Pair;
+      Ok                      : out Boolean;
+      E                       : out Error) is
+   begin
+      Result := [0.0, 0.0];
+      Ops.Check_Positive ("aspect_ratio", Aspect_Ratio, Ok, E);
+      if Ok then
+         Ops.Check_Positive ("a0", A0, Ok, E);
+      end if;
+      if Ok then
+         Ops.Check_Finite ("alpha", Alpha, Ok, E);
+      end if;
+      if not Ok then
+         return;
+      end if;
+      declare
+         Pa : constant Real := Pi_R * Aspect_Ratio;
+         Cl : constant Real := A0 * Alpha / (1.0 + A0 / Pa);
+      begin
+         Result := [Cl, Cl * Cl / Pa];
+      end;
+      for V of Result loop
+         if Ok then
+            Ops.Finite (V, Ok, E);
+         end if;
+      end loop;
+   end Elliptic_Wing;
+end Ricemath_Aero_Basic.Lifting_Line;
