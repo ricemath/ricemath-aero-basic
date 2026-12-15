@@ -26,10 +26,9 @@ static XLOPER12 *g_coerce_payload = NULL;
 static int g_failures = 0;
 __declspec(dllexport) int MdCallBack12(int fn, int count, XLOPER12 **opers, XLOPER12 *res);
 static void check(bool ok, const char *what) {
-  if (!ok) {
-    (void)printf("FAIL: %s\n", what);
-    g_failures++;
-  }
+  if (ok) { return; }
+  (void)printf("FAIL: %s\n", what);
+  g_failures++;
 }
 static bool text_equals(const XLOPER12 *op, const char *text) {
   if (op->xltype != xltypeStr || op->val.str == NULL || op->val.str[0] != strlen(text)) { return false; }
@@ -72,10 +71,8 @@ typedef int (*FnOpen)(void);
 static HMODULE g_xll = NULL;
 static void *symbol(const char *name, size_t size, void *dst) {
   FARPROC proc = GetProcAddress(g_xll, name);
-  if (proc == NULL) {
-    check(false, name);
-    return NULL;
-  }
+  check(proc != NULL, name);
+  if (proc == NULL) { return NULL; }
   memcpy(dst, (const void *)&proc, size);
   return dst;
 }
