@@ -171,7 +171,7 @@ The gate uses the Wine prefix `target/xll/wine`, `WINEDEBUG=-all`, and
 TMPDIR="$PWD/target/xll/tmp" XDG_RUNTIME_DIR="$PWD/target/xll/tmp" \
   WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all \
   WINEDLLOVERRIDES="mscoree,mshtml=" \
-  wine target/xll/harness.exe target/xll/ricemath_aerobasic.xll target/xll/fixture_results.tsv tests/fixtures/cases.tsv
+  wine target/xll/harness.exe target/xll/ricemath_aerobasic.xll target/xll/fixture_results.tsv tests/fixtures
 ```
 
 ## Example
