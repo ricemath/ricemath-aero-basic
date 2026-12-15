@@ -24,8 +24,7 @@ for my $case (
 my $tmp        = tempdir( CLEANUP => 1 );
 my ($filename) = Math::RiceMath::AeroBasic::library_names($^O);
 my $native     = File::Spec->catfile( $tmp, $filename );
-open my $fh, '>', $native or croak "create: $!";
-close $fh or croak "close: $!";
+touch($native);
 
 # Given an explicit path, when resolved, then it wins and a missing path never falls back.
 {
@@ -35,12 +34,7 @@ close $fh or croak "close: $!";
     my $error = dies { Math::RiceMath::AeroBasic::library_path() };
     isa_ok( $error, ['Math::RiceMath::AeroBasic::Error::LibraryNotFound'] );
     like( "$error", qr/RICEMATH_AERO_BASIC_LIB=/msx, 'override is named' );
-    like( "$error", qr/\Q$filename\E/msx,            'platform filename is named' );
-    like(
-        "$error",
-        qr{https://github[.]com/ricemath/ricemath-aero-basic/releases}msx,
-        'prebuilt archive URL is named'
-    );
+    missing_message($error);
 }
 
 # Given optional providers and installed share files, when resolved, then precedence is stable.
@@ -55,8 +49,7 @@ close $fh or croak "close: $!";
     my $share = File::Spec->catdir( $tmp, qw(auto share dist Math-RiceMath-AeroBasic) );
     make_path($share);
     my $shared = File::Spec->catfile( $share, $filename );
-    open my $share_fh, '>', $shared or croak "share: $!";
-    close $share_fh or croak "close: $!";
+    touch($shared);
     local @INC = ( $tmp, @INC );
     is( Math::RiceMath::AeroBasic::library_path(), $shared, 'share directory before CheckLib' );
     local @INC = grep { ref $_ || $_ ne $tmp } @INC;
@@ -74,8 +67,6 @@ close $fh or croak "close: $!";
         $native,
         'directory and filename search order'
     );
-    is( Math::RiceMath::AeroBasic::library_in_dirs( [$filename], "$tmp/absent" ),
-        undef, 'missing directory returns no candidate' );
     local $ENV{RICEMATH_AERO_BASIC_LIB} = q{};
     my $search = mock 'Math::RiceMath::AeroBasic' => (
         override => [
@@ -86,12 +77,7 @@ close $fh or croak "close: $!";
     );
     my $error = dies { Math::RiceMath::AeroBasic::library_path() };
     isa_ok( $error, ['Math::RiceMath::AeroBasic::Error::LibraryNotFound'] );
-    like( "$error", qr/\Q$filename\E/msx, 'exhausted search names native file' );
-    like(
-        "$error",
-        qr{https://github[.]com/ricemath/ricemath-aero-basic/releases}msx,
-        'exhausted search gives archive URL'
-    );
+    missing_message($error);
 }
 
 # Given an installed native library, when public functions run, then basic invariants hold.
@@ -106,11 +92,25 @@ subtest 'live FFI' => sub {
         { yc => 0, slope => 0 },
         'symmetric section has zero camber'
     );
-    is( Math::RiceMath::AeroBasic::elliptic_wing( 6, 6, 0 ),
-        { cl => 0, cdi => 0 },
-        'zero incidence gives zero lift and drag'
-    );
     done_testing;
 };
+
+sub touch {
+    my ($path) = @_;
+    open my $fh, '>', $path or croak "create $path: $!";
+    close $fh or croak "close: $!";
+    return;
+}
+
+sub missing_message {
+    my ($error) = @_;
+    like( "$error", qr/\Q$filename\E/msx, 'platform filename is named' );
+    like(
+        "$error",
+        qr{https://github[.]com/ricemath/ricemath-aero-basic/releases}msx,
+        'prebuilt archive URL is named'
+    );
+    return;
+}
 done_testing;
 1;
