@@ -23,7 +23,8 @@ func bisect[T Float](f func(T) T, lo, hi T) (T, error) {
 	if fb == 0 {
 		return b, nil
 	}
-	if !(fa < 0 && fb > 0) {
+	bracket := fa < 0 && fb > 0
+	if !bracket {
 		return 0, &NotConvergedError{Steps: 0}
 	}
 	for step := uint32(0); step < maxSteps; step++ {

@@ -211,7 +211,13 @@ func TestJoukowskiLiftChordIsTheLargestSurfaceExtentF32(t *testing.T) {
 	chordIsTheLargestExtent[float32](t)
 }
 
-func smallestX(mux, muy, centre, step float64, n int) (x, theta float64) {
+const (
+	leMux = 2.0434060017578304e-2
+	leMuy = 4.864880685927346e-1
+)
+
+func smallestX(centre, step float64, n int) (x, theta float64) {
+	mux, muy := leMux, leMuy
 	x = math.Inf(1)
 	for k := -n; k <= n; k++ {
 		th := centre + float64(k)*step
@@ -224,11 +230,10 @@ func smallestX(mux, muy, centre, step float64, n int) (x, theta float64) {
 }
 
 func TestJoukowskiLiftChordReachesTheSmallestSurfaceXToTheLastBit(t *testing.T) {
-	mux, muy := 2.0434060017578304e-2, 4.864880685927346e-1
-	_, coarse := smallestX(mux, muy, math.Pi, 1e-3, 1500)
-	_, fine := smallestX(mux, muy, coarse, 1e-6, 2000)
-	_, finer := smallestX(mux, muy, fine, 1e-8, 200)
-	x, _ := smallestX(mux, muy, finer, 1e-11, 5000)
-	l, err := JoukowskiLift(mux, muy, 0.1)
+	_, coarse := smallestX(math.Pi, 1e-3, 1500)
+	_, fine := smallestX(coarse, 1e-6, 2000)
+	_, finer := smallestX(fine, 1e-8, 200)
+	x, _ := smallestX(finer, 1e-11, 5000)
+	l, err := JoukowskiLift(leMux, leMuy, 0.1)
 	require(t, err == nil && math.Float64bits(l[1]) == math.Float64bits(2-x), l)
 }
