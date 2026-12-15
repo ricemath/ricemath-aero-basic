@@ -26,7 +26,7 @@ type (
 	// I is a C status code.
 	I = C.int32_t
 
-	dbl   = C.double
+	dbl    = C.double
 	flt    = C.float
 	detail = C.RmAerobasicErrorDetail
 	edge   = aerobasic.TrailingEdge
@@ -230,6 +230,7 @@ func Vlm(aspectRatio float64, taper float64, sweep float64, alpha float64, n int
 	})
 }
 
+// VlmF32 is the float32 form of Vlm.
 func VlmF32(aspectRatio float32, taper float32, sweep float32, alpha float32, n int, work []float32) ([2]float32, error) {
 	return out[[2]float32](func(q F, d E) I {
 		return C.rm_aerobasic_vlm_f32(flt(aspectRatio), flt(taper), flt(sweep), flt(alpha), C.size_t(n), ptr[C.float](work), C.size_t(len(work)), q, d)
@@ -244,6 +245,7 @@ func SolveDense(a []float64, n int) error {
 	})
 }
 
+// SolveDenseF32 is the float32 form of SolveDense.
 func SolveDenseF32(a []float32, n int) error {
 	sol := make([]float32, max(n, 0))
 	return solved(a, sol, n, func(q F, d E) I {
@@ -268,6 +270,7 @@ func Naca4Nodes(m, p, t float64, te edge, out [][2]float64) error {
 	})
 }
 
+// Naca4NodesF32 is the float32 form of Naca4Nodes.
 func Naca4NodesF32(m, p, t float32, te edge, out [][2]float32) error {
 	return run(out, func(q F, d E) I {
 		return C.rm_aerobasic_naca4_nodes_f32(flt(m), flt(p), flt(t), C.int32_t(te), q, C.size_t(len(out)), d)
@@ -281,6 +284,7 @@ func HessSmith(nodes [][2]float64, alpha float64, work, cp []float64) ([3]float6
 	})
 }
 
+// HessSmithF32 is the float32 form of HessSmith.
 func HessSmithF32(nodes [][2]float32, alpha float32, work, cp []float32) ([3]float32, error) {
 	return out[[3]float32](func(q F, d E) I {
 		return C.rm_aerobasic_hess_smith_f32(ptr[C.float](nodes), C.size_t(len(nodes)), flt(alpha), ptr[C.float](work), C.size_t(len(work)), ptr[C.float](cp), C.size_t(len(cp)), q, d)

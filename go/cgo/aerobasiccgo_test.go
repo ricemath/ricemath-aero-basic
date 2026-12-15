@@ -31,7 +31,7 @@ func loadRows(tb testing.TB, file string) []row {
 	if err != nil {
 		tb.Fatal(err)
 	}
-	var rows []row
+	rows := make([]row, 0, len(table.Rows))
 	for _, f := range table.Rows {
 		args, e1 := fixture.Floats(f[3], ",")
 		idx, e2 := strconv.Atoi(f[4])
@@ -121,17 +121,33 @@ func call[T float](r row, cgo bool) ([]T, error) {
 	case "naca4_nodes":
 		nodes := make([][2]T, n+1)
 		e := pick[T](cgo, aerobasic.Naca4Nodes[T], Naca4Nodes, Naca4NodesF32)(x(0), x(1), x(2), te, nodes)
-		return unsafe.Slice(&nodes[0][0], 2*len(nodes)), e
-	case "hess_smith":
-		nodes := make([][2]T, (len(r.args)-1)/2)
-		for i := range nodes {
-			nodes[i] = [2]T{x(1 + 2*i), x(2 + 2*i)}
+		flatNodes := make([]T, 0, 2*len(nodes))
+		for _, p := range nodes {
+			flatNodes = append(flatNodes, p[0], p[1])
 		}
-		m := len(nodes) - 1
-		cp := make([]T, m)
-		a, e := pick[T](cgo, aerobasic.HessSmith[T], HessSmith, HessSmithF32)(nodes, x(0), make([]T, (m+1)*(m+2)), cp)
-		return append(a[:], cp...), e
+		return flatNodes, e
+	case "hess_smith":
+		return callHess[T](r, cgo)
 	}
+	return callSolve[T](r, cgo)
+}
+
+// callHess runs the hess_smith row r.
+func callHess[T float](r row, cgo bool) ([]T, error) {
+	x := func(i int) T { return T(r.args[i]) }
+	nodes := make([][2]T, (len(r.args)-1)/2)
+	for i := range nodes {
+		nodes[i] = [2]T{x(1 + 2*i), x(2 + 2*i)}
+	}
+	m := len(nodes) - 1
+	cp := make([]T, m)
+	a, e := pick[T](cgo, aerobasic.HessSmith[T], HessSmith, HessSmithF32)(nodes, x(0), make([]T, (m+1)*(m+2)), cp)
+	return append(a[:], cp...), e
+}
+
+// callSolve runs the solve_dense row r.
+func callSolve[T float](r row, cgo bool) ([]T, error) {
+	x := func(i int) T { return T(r.args[i]) }
 	m := int(math.Sqrt(float64(len(r.args)))) // solve_dense: the row has the n by n+1 augmented matrix
 	if m*(m+1) != len(r.args) {
 		m = 0
