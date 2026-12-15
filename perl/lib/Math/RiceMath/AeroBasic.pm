@@ -573,7 +573,7 @@ C<joukowski_cp_f32(mux, muy, alpha, theta)>.
 =head2 naca4_nodes
 
 Makes the list of corner points of a NACA 4-digit airfoil for a panel method. You need it
-before you call `hess_smith`. The points are close together near the front and the back
+before you call C<hess_smith>. The points are close together near the front and the back
 edge, where the shape changes fast.
 
 Call: C<naca4_nodes(m, p, t, te, out)>.
@@ -639,7 +639,6 @@ C<hess_smith_f32(nodes, alpha, work, cp)>.
     my $nodes = naca4_nodes( 0.02, 0.4, 0.12, 1, [ (0) x 18 ] );
     my $cp    = [ (0) x 8 ];
     my $r     = hess_smith_f32( $nodes, 0.05, [ (0) x 90 ], $cp );
-        $r->{cl_circulation}, $r->{cl_pressure}, $r->{cm_origin}, $cp->[0];
 
 =head2 lifting_line
 
@@ -676,7 +675,7 @@ C<lifting_line_f32(aspect_ratio, taper, alpha_root, washout, a0, n, work)>.
 =head2 elliptic_wing
 
 Tells you the lift and the induced drag of a wing that has an elliptic lift spread. This
-is the best case. You need it as a quick estimate or as a check of `lifting_line`.
+is the best case. You need it as a quick estimate or as a check of C<lifting_line>.
 
 Call: C<elliptic_wing(aspect_ratio, a0, alpha)>.
 Inputs: C<aspect_ratio> is span squared divided by area, greater than 0. C<a0> is section
@@ -705,7 +704,7 @@ C<elliptic_wing_f32(aspect_ratio, a0, alpha)>.
 =head2 vlm
 
 Tells you the lift and the induced drag of a flat wing that can taper and sweep back. You
-need it when the wing leans back, so `lifting_line` does not fit.
+need it when the wing leans back, so C<lifting_line> does not fit.
 
 Call: C<vlm(aspect_ratio, taper, sweep, alpha, n, work)>.
 Inputs: C<aspect_ratio> is span squared divided by area, greater than 0. The span is 2.
@@ -736,7 +735,7 @@ C<vlm_f32(aspect_ratio, taper, sweep, alpha, n, work)>.
 
 =head2 solve_dense
 
-Solves a set of linear equations. You need it when you have your own equations with `n`
+Solves a set of linear equations. You need it when you have your own equations with C<n>
 unknowns and you want the unknowns.
 
 Call: C<solve_dense(a, n)>.
