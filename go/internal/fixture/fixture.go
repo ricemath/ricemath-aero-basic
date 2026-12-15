@@ -18,7 +18,7 @@ type Table struct {
 // Read reads a fixture file. Lines that start with # are skipped; the first
 // other line holds the column names.
 func Read(path string) (*Table, error) {
-	f, err := os.Open(path) //nolint:gosec // the path is a fixture path that the caller names
+	f, err := os.Open(filepath.Clean(path))
 	if err != nil {
 		return nil, fmt.Errorf("fixture: %w", err)
 	}
