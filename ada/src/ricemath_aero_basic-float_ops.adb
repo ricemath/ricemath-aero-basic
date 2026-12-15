@@ -73,6 +73,13 @@ is
          E := Invalid (Name, "must be finite and greater than 0");
       end if;
    end Check_Positive;
+   procedure Finite (V : Real; Ok : out Boolean; E : out Error) is
+   begin
+      Ok := Is_Finite (V);
+      if not Ok then
+         E := (Kind => Not_Finite);
+      end if;
+   end Finite;
    procedure Check_In
      (Name : String; V, Lo, Hi : Real; Ok : out Boolean; E : out Error) is
    begin

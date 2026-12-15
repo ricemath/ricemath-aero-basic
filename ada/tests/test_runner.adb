@@ -5,6 +5,7 @@ with Ada.Command_Line;
 with Basic_Tests;
 with Ops_Tests;
 with Linalg_Tests;
+with Airfoil_Tests;
 
 procedure Test_Runner is
    F  : aliased Basic_Tests.Float_Case;
@@ -12,6 +13,7 @@ procedure Test_Runner is
    E  : aliased Basic_Tests.Error_Case;
    R  : aliased Ops_Tests.Reader_Case;
    G  : aliased Linalg_Tests.Linalg_Case;
+   H  : aliased Airfoil_Tests.Airfoil_Case;
    S  : aliased AUnit.Test_Suites.Test_Suite;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -21,6 +23,7 @@ procedure Test_Runner is
       S.Add_Test (E'Unchecked_Access);
       S.Add_Test (R'Unchecked_Access);
       S.Add_Test (G'Unchecked_Access);
+      S.Add_Test (H'Unchecked_Access);
       return S'Unchecked_Access;
    end Suite;
 
