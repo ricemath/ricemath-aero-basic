@@ -104,6 +104,19 @@ func call[T float](r row, cgo bool) ([]T, error) {
 		return flat[T](pick[T](cgo, aerobasic.JoukowskiLift[T], JoukowskiLift, JoukowskiLiftF32)(x(0), x(1), x(2)))
 	case "joukowski_cp":
 		return flat[T](pick[T](cgo, aerobasic.JoukowskiCp[T], JoukowskiCp, JoukowskiCpF32)(x(0), x(1), x(2), x(3)))
+	case "lifting_line", "elliptic_wing", "naca5_constants", "naca5_camber", "naca5_surface", "thin_naca4", "thin_naca4_fourier", "vlm":
+		return callWing[T](r, cgo, x, te, n, work)
+	case "naca4_nodes":
+		return callNodes[T](r, cgo, te, n)
+	case "hess_smith":
+		return callHess[T](r, cgo)
+	}
+	return callSolve[T](r, cgo)
+}
+
+// callWing runs the lifting-line, NACA 5-digit and thin-airfoil rows with the arguments of call.
+func callWing[T float](r row, cgo bool, x func(int) T, te edgeKind, n int, work []T) ([]T, error) {
+	switch r.fn {
 	case "lifting_line":
 		return flat[T](pick[T](cgo, aerobasic.LiftingLine[T], LiftingLine, LiftingLineF32)(x(0), x(1), x(2), x(3), x(4), n, work))
 	case "elliptic_wing":
@@ -118,14 +131,8 @@ func call[T float](r row, cgo bool) ([]T, error) {
 		return flat[T](pick[T](cgo, aerobasic.ThinNaca4[T], ThinNaca4, ThinNaca4F32)(x(0), x(1), x(2)))
 	case "thin_naca4_fourier":
 		return flat[T](pick[T](cgo, aerobasic.ThinNaca4Fourier[T], ThinNaca4Fourier, ThinNaca4FourierF32)(x(0), x(1), uint32(n&math.MaxInt32)))
-	case "vlm":
-		return flat[T](pick[T](cgo, aerobasic.Vlm[T], Vlm, VlmF32)(x(0), x(1), x(2), x(3), n, work))
-	case "naca4_nodes":
-		return callNodes[T](r, cgo, te, n)
-	case "hess_smith":
-		return callHess[T](r, cgo)
 	}
-	return callSolve[T](r, cgo)
+	return flat[T](pick[T](cgo, aerobasic.Vlm[T], Vlm, VlmF32)(x(0), x(1), x(2), x(3), n, work))
 }
 
 // callNodes runs the naca4_nodes row r with n+1 nodes.
