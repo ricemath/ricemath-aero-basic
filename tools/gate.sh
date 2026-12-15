@@ -378,6 +378,31 @@ cargo run --offline --locked $J --quiet -p ricemath-aero-basic-wasm --example fi
 RICEMATH_AERO_BASIC_LIB="$PWD/target/release/libricemath_aero_basic_capi.so" \
   RICEMATH_AERO_BASIC_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
+step "Perl: standalone CPAN tarball outside the repository"
+need_tool make; need_tool tar
+perl_dist_tmp=$(mktemp -d)
+perl_unpack_tmp=$(mktemp -d)
+cp -R perl "$perl_dist_tmp/dist"
+(
+  cd "$perl_dist_tmp/dist"
+  perl Makefile.PL
+  make distcheck
+  make dist
+)
+tar -xzf "$perl_dist_tmp/dist/Math-RiceMath-AeroBasic-v0.1.1.tar.gz" -C "$perl_unpack_tmp"
+perl_native_lib="$PWD/target/release/libricemath_aero_basic_capi.so"
+case "$(uname -s)" in
+  Darwin) perl_native_lib="$PWD/target/release/libricemath_aero_basic_capi.dylib" ;;
+  MINGW*|MSYS*) perl_native_lib="$PWD/target/release/ricemath_aero_basic_capi.dll" ;;
+esac
+(
+  cd "$perl_unpack_tmp/Math-RiceMath-AeroBasic-v0.1.1"
+  unset RICEMATH_AERO_BASIC_RESULTS
+  export RICEMATH_AERO_BASIC_LIB="$perl_native_lib"
+  perl Makefile.PL
+  make test
+)
+
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 
