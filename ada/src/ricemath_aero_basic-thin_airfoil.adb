@@ -66,9 +66,7 @@ is
 
       function Integral (M, P : T; N : Natural) return T is
       begin
-         if M <= 0.0 then
-            return 0.0;
-         end if;
+         if M <= 0.0 then return 0.0; end if;
          declare
             S : constant Factors := Make (M, P);
          begin
@@ -151,12 +149,8 @@ is
    begin
       Result := [others => 0.0];
       Mp.Check_Mp (M, P, Ok, E);
-      if Ok then
-         Ops.Check_Finite ("alpha", Alpha, Ok, E);
-      end if;
-      if not Ok then
-         return;
-      end if;
+      if Ok then Ops.Check_Finite ("alpha", Alpha, Ok, E); end if;
+      if not Ok then return; end if;
       I0 := CR.Integral (M, P, 0);
       I1 := CR.Integral (M, P, 1);
       I2 := CR.Integral (M, P, 2);
@@ -174,9 +168,7 @@ is
             Quart_Pi_R * (Mode_2 - Mode_1)];
       end;
       for V of Result loop
-         if Ok then
-            Ops.Finite (V, Ok, E);
-         end if;
+         if Ok then Ops.Finite (V, Ok, E); end if;
       end loop;
    end Thin_Naca4;
 
@@ -193,9 +185,7 @@ is
          Ok := False;
          E := Invalid ("n", "must be in 1..=100000");
       end if;
-      if not Ok then
-         return;
-      end if;
+      if not Ok then return; end if;
       declare
          I_N : constant Long_Float :=
            CL.Integral (Long_Float (M), Long_Float (P), N);
