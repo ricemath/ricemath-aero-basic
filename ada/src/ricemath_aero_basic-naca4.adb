@@ -27,8 +27,10 @@ is
    begin
       return
         Real
-          (5.0 * Tt
-           * (0.2969 * Ada.Numerics.Long_Elementary_Functions.Sqrt (Xx)
+          (5.0
+           * Tt
+           * (0.2969
+              * Ada.Numerics.Long_Elementary_Functions.Sqrt (Xx)
               + Xx * (-0.1260 + Xx * (-0.3516 + Xx * (0.2843 + Xx * A4)))));
    end Thickness;
 
