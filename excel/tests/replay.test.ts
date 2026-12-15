@@ -61,6 +61,7 @@ await test("the fixture files have 1448 rows each", async (): Promise<void> => {
 await test("every f64 R line gives the same bits or the mapped Excel error", async (): Promise<void> => {
   const { lines, end } = await readResults(resultsPath);
   assert.equal(end, lines.length, "END count");
+  const seen = new Set<string>();
   let replayed = 0;
   let unbound = 0;
   const differences: string[] = [];
@@ -72,6 +73,7 @@ await test("every f64 R line gives the same bits or the mapped Excel error", asy
       unbound += 1;
       continue;
     }
+    seen.add(name);
     const where = `${name} ${line.label}`;
     let text = "none";
     let message = "no error";
@@ -93,5 +95,25 @@ await test("every f64 R line gives the same bits or the mapped Excel error", asy
   console.log(`replayed ${String(replayed)} f64 lines; ${String(unbound)} not bound yet`);
   assert.deepEqual(differences.slice(0, 20), []);
   assert.equal(unbound, 0);
-  assert.ok(replayed > 0);
+  assert.equal(replayed, 1448);
+  for (const name of Object.keys(bound)) assert.ok(seen.has(name), `no R line for ${name}`);
+});
+
+await test("new custom functions reject invalid integer counts and enums", (): void => {
+  for (const n of [-1, 0.5, NaN, Infinity, 2 ** 32, 2 ** 53]) {
+    for (const run of [
+      (): unknown => fns.lifting_line(8, 0.5, 0.1, 0, 6, n),
+      (): unknown => fns.naca4_nodes(0, 0, 0.12, 0, n),
+      (): unknown => fns.thin_naca4_fourier(0, 0, n),
+      (): unknown => fns.vlm(8, 0.5, 0, 0.1, n),
+    ]) assert.throws(run, /#NUM!.*n/);
+  }
+  for (const te of [-1, 0.5, NaN, Infinity, 2]) {
+    for (const run of [
+      (): unknown => fns.naca4_thickness_max(0.12, te),
+      (): unknown => fns.naca5_surface(0.3, 0.15, 0.12, 0.5, te),
+      (): unknown => fns.naca4_nodes(0, 0, 0.12, te, 4),
+    ]) assert.throws(run, /#NUM!.*te/);
+  }
+  assert.throws((): unknown => fns.hess_smith([[0, 1, 2]], 0), /#NUM!.*nodes/);
 });
