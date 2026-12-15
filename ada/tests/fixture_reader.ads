@@ -13,18 +13,13 @@ package Fixture_Reader is
      Ada.Containers.Vectors (Natural, Field_Vectors.Vector, Field_Vectors."=");
    package Float_Vectors is new Ada.Containers.Vectors (Natural, Long_Float);
 
-   package Line_Vectors is new Ada.Containers.Vectors (Natural, Natural);
-
    type Table is record
-      Lines   : Line_Vectors.Vector;  --  the file line of each row
+      Lines   : Float_Vectors.Vector;  --  the file line of each row
       Columns : Field_Vectors.Vector;
       Rows    : Row_Vectors.Vector;
    end record;
 
    function Read (Path : String) return Table;
-
-   --  The row count that the comment header states ("<n> rows"), or -1.
-   function Header_Rows (Path : String) return Integer;
 
    --  A number field: nan, inf, -inf or a decimal. "-" gives Present False.
    procedure Parse_Float

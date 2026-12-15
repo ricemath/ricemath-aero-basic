@@ -40,17 +40,10 @@ package body Fixture_Reader is
                   Result.Columns := Fields;
                elsif Fields.Length /= Result.Columns.Length then
                   raise Fixture_Error
-                    with
-                      Path
-                      & " line"
-                      & Number'Image
-                      & ":"
-                      & Fields.Length'Image
-                      & " fields, want"
-                      & Result.Columns.Length'Image;
+                    with Path & " line" & Number'Image & ": bad field count";
                else
                   Result.Rows.Append (Fields);
-                  Result.Lines.Append (Number);
+                  Result.Lines.Append (Long_Float (Number));
                end if;
             end if;
          end;
@@ -62,53 +55,18 @@ package body Fixture_Reader is
          raise Fixture_Error with Path & ": cannot open";
    end Read;
 
-   function Header_Rows (Path : String) return Integer is
-      File : File_Type;
-   begin
-      Open (File, In_File, Path);
-      while not End_Of_File (File) loop
-         declare
-            Line : constant String := Get_Line (File);
-         begin
-            for I in Line'Range loop
-               if I + 5 <= Line'Last
-                 and then Line (I .. I + 5) = " rows;"
-                 and then Line'First < I
-                 and then Line (1) = '#'
-               then
-                  declare
-                     First : Positive := I;
-                  begin
-                     while First > Line'First
-                       and then Line (First - 1) in '0' .. '9'
-                     loop
-                        First := First - 1;
-                     end loop;
-                     Close (File);
-                     return Integer'Value (Line (First .. I - 1));
-                  end;
-               end if;
-            end loop;
-         end;
-      end loop;
-      Close (File);
-      return -1;
-   end Header_Rows;
-
    procedure Parse_Float
      (Field : String; Value : out Long_Float; Present : out Boolean) is
    begin
       Present := Field /= "-";
       Value := 0.0;
-      if not Present then
-         return;
-      elsif Field = "nan" then
+      if Field = "nan" then
          Value := Zero / Zero;
       elsif Field = "inf" then
          Value := 1.0 / Zero;
       elsif Field = "-inf" then
          Value := -1.0 / Zero;
-      else
+      elsif Present then
          Value := Long_Float'Value (Field);
       end if;
    exception
@@ -118,16 +76,13 @@ package body Fixture_Reader is
 
    function Floats (Field : String) return Float_Vectors.Vector is
       Result : Float_Vectors.Vector;
+      V      : Long_Float;
+      Ok     : Boolean;
    begin
       if Field /= "-" and then Field /= "" then
          for Part of Split (Field, ',') loop
-            declare
-               V  : Long_Float;
-               Ok : Boolean;
-            begin
-               Parse_Float (To_String (Part), V, Ok);
-               Result.Append (V);
-            end;
+            Parse_Float (To_String (Part), V, Ok);
+            Result.Append (V);
          end loop;
       end if;
       return Result;
