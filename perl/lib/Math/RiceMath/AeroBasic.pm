@@ -211,484 +211,285 @@ Each C<_f32> function has the same arguments, domains, result fields and errors
 as its double precision form. It rounds inputs and calculates in single precision.
 All scalar geometry inputs, angles and input coordinates must be finite.
 Use whole numbers for counts and C<te>. See L</ERRORS> for common call errors.
-The examples below import each function before use.
+Import the function names used in each example with C<use Math::RiceMath::AeroBasic qw(...)>.
+All functions can throw C<InvalidInput> for invalid domains or sizes.
+Except C<naca4_thickness>, they can throw C<NotFinite> for a nonfinite calculation.
+All functions share the loader and argument errors in L</ERRORS>.
 
 =head2 naca4_thickness(t, x, te)
 
 Tells you how thick a NACA 4-digit airfoil is at one place along the chord.
-B<Call:> C<naca4_thickness(t, x, te)>.
-B<Inputs:> C<t> is full thickness divided by chord in (0, 1]. C<x> is a chord position in [0,
-1]. C<te> is 0 (open) or 1 (closed).
+B<Inputs:> C<t> is full thickness divided by chord in (0, 1]. C<x> is a chord position in [0, 1]. C<te> is 0 (open) or 1
+(closed).
 B<Result:> A number: half thickness in chord units.
-B<Errors:> C<InvalidInput> for invalid domains or sizes. See L</ERRORS> for loader and
-argument errors.
 
-Example:
-
-    use Math::RiceMath::AeroBasic qw(naca4_thickness);
     my $r = naca4_thickness( 0.12, 0.3, 1 );
-    printf "%.6f\n", $r;
 
 =head2 naca4_thickness_f32(t, x, te)
 
-Single precision form of L</naca4_thickness(t, x, te)>. It uses the same input limits, return type, fields and
-errors. It rounds inputs and calculates in C<float>.
-    use Math::RiceMath::AeroBasic qw(naca4_thickness_f32);
-    my $r = naca4_thickness_f32( 0.12, 0.3, 1 );
+Single precision form of L</naca4_thickness(t, x, te)>. The shared precision rules apply. Example: C<my $r =
+naca4_thickness_f32( 0.12, 0.3, 1 );>.
 
 =head2 naca4_camber(m, p, x)
 
-Tells you the height and the slope of the curved centre line of a NACA 4-digit airfoil at
-one place along the chord. You need it when you want the curve without the thickness.
-B<Call:> C<naca4_camber(m, p, x)>.
-B<Inputs:> C<m> is maximum camber in [0, 0.5]. C<p> is its chord position in [0, 1). C<p>
-must be positive when C<m> is positive. C<x> is a chord position in [0, 1].
-B<Result:> A hash reference with C<yc> (mean-line height in chord units) and C<slope>
-(dimensionless slope, not an angle).
-B<Errors:> C<InvalidInput> for invalid domains or sizes. C<NotFinite> for a nonfinite
-calculation. See L</ERRORS> for loader and argument errors.
+Tells you the height and the slope of the curved centre line of a NACA 4-digit airfoil at one place along the chord.
+B<Inputs:> C<m> is maximum camber in [0, 0.5]. C<p> is its chord position in [0, 1). C<p> must be positive when C<m> is
+positive. C<x> is a chord position in [0, 1].
+B<Result:> A hash reference with C<yc> (mean-line height in chord units) and C<slope> (dimensionless slope, not an
+angle).
 
-Example:
-
-    use Math::RiceMath::AeroBasic qw(naca4_camber);
     my $r = naca4_camber( 0.02, 0.4, 0.3 );
-    printf "yc=%.6f slope=%.6f\n", $r->{yc}, $r->{slope};
 
 =head2 naca4_camber_f32(m, p, x)
 
-Single precision form of L</naca4_camber(m, p, x)>. It uses the same input limits, return type, fields and
-errors. It rounds inputs and calculates in C<float>.
-    use Math::RiceMath::AeroBasic qw(naca4_camber_f32);
-    my $r = naca4_camber_f32( 0.02, 0.4, 0.3 );
+Single precision form of L</naca4_camber(m, p, x)>. The shared precision rules apply. Example: C<my $r =
+naca4_camber_f32( 0.02, 0.4, 0.3 );>.
 
 =head2 naca4_surface(m, p, t, x, te)
 
-Gives you one point on the top surface and one point on the bottom surface of a NACA
-4-digit airfoil. You need it when you draw the outline of a wing section. The thickness is
-set at a right angle to the curved centre line.
-B<Call:> C<naca4_surface(m, p, t, x, te)>.
-B<Inputs:> C<m> is maximum camber in [0, 0.5]. C<p> is its chord position in [0, 1). C<p>
-must be positive when C<m> is positive. C<t> is full thickness divided by chord in (0, 1].
-C<x> is a chord position in [0, 1]. C<te> is 0 (open) or 1 (closed).
-B<Result:> A hash reference with C<xu>, C<yu>, C<xl> and C<yl>: top x, top y, bottom x and
-bottom y in chord units.
-B<Errors:> C<InvalidInput> for invalid domains or sizes. C<NotFinite> for a nonfinite
-calculation. See L</ERRORS> for loader and argument errors.
+Gives you one point on the top surface and one point on the bottom surface of a NACA 4-digit airfoil.
+B<Inputs:> C<m> is maximum camber in [0, 0.5]. C<p> is its chord position in [0, 1). C<p> must be positive when C<m> is
+positive. C<t> is full thickness divided by chord in (0, 1]. C<x> is a chord position in [0, 1]. C<te> is 0 (open) or 1
+(closed).
+B<Result:> A hash reference with C<xu>, C<yu>, C<xl> and C<yl>: top x, top y, bottom x and bottom y in chord units.
 
-Example:
-
-    use Math::RiceMath::AeroBasic qw(naca4_surface);
     my $r = naca4_surface( 0.02, 0.4, 0.12, 0.3, 1 );
-    printf "xu=%.6f yu=%.6f xl=%.6f yl=%.6f\n", $r->{xu}, $r->{yu}, $r->{xl}, $r->{yl};
 
 =head2 naca4_surface_f32(m, p, t, x, te)
 
-Single precision form of L</naca4_surface(m, p, t, x, te)>. It uses the same input limits, return type, fields and
-errors. It rounds inputs and calculates in C<float>.
-    use Math::RiceMath::AeroBasic qw(naca4_surface_f32);
-    my $r = naca4_surface_f32( 0.02, 0.4, 0.12, 0.3, 1 );
+Single precision form of L</naca4_surface(m, p, t, x, te)>. The shared precision rules apply. Example: C<my $r =
+naca4_surface_f32( 0.02, 0.4, 0.12, 0.3, 1 );>.
 
 =head2 naca4_thickness_max(t, te)
 
-Tells you where a NACA 4-digit airfoil is thickest and how thick it is there. You need it
-to check or to label a section.
-B<Call:> C<naca4_thickness_max(t, te)>.
-B<Inputs:> C<t> is full thickness divided by chord in (0, 1]. C<te> is 0 (open) or 1
-(closed).
-B<Result:> A hash reference with C<x> (chord position) and C<thickness> (maximum half
-thickness in chord units).
-B<Errors:> C<InvalidInput> for invalid domains or sizes. C<NotFinite> for a nonfinite
-calculation. C<NotConverged> if an internal search fails. See L</ERRORS> for loader and
-argument errors.
+Tells you where a NACA 4-digit airfoil is thickest and how thick it is there.
+B<Inputs:> C<t> is full thickness divided by chord in (0, 1]. C<te> is 0 (open) or 1 (closed).
+B<Result:> A hash reference with C<x> (chord position) and C<thickness> (maximum half thickness in chord units).
+B<Errors:> C<NotConverged> if an internal search fails.
 
-Example:
-
-    use Math::RiceMath::AeroBasic qw(naca4_thickness_max);
     my $r = naca4_thickness_max( 0.12, 1 );
-    printf "x=%.6f thickness=%.6f\n", $r->{x}, $r->{thickness};
 
 =head2 naca4_thickness_max_f32(t, te)
 
-Single precision form of L</naca4_thickness_max(t, te)>. It uses the same input limits, return type, fields
-and errors. It rounds inputs and calculates in C<float>.
-    use Math::RiceMath::AeroBasic qw(naca4_thickness_max_f32);
-    my $r = naca4_thickness_max_f32( 0.12, 1 );
+Single precision form of L</naca4_thickness_max(t, te)>. The shared precision rules apply. Example: C<my $r =
+naca4_thickness_max_f32( 0.12, 1 );>.
 
 =head2 naca5_constants(design_cl, p)
 
-Gives you the two numbers that set the curve of a standard NACA 5-digit airfoil. You need
-them when you want to build the curve yourself.
-B<Call:> C<naca5_constants(design_cl, p)>.
-B<Inputs:> C<design_cl> is the design lift coefficient in (0, 2]. C<p> is its camber position
-in [0.05, 0.4]. Only standard, non-reflexed mean lines are supported.
+Gives you the two numbers that set the curve of a standard NACA 5-digit airfoil.
+B<Inputs:> C<design_cl> is the design lift coefficient in (0, 2]. C<p> is its camber position in [0.05, 0.4]. Only
+standard, non-reflexed mean lines are supported.
 B<Result:> A hash reference with C<m> and C<k1>, the constants of the standard mean line.
-B<Errors:> C<InvalidInput> for invalid domains or sizes. C<NotFinite> for a nonfinite
-calculation. C<NotConverged> if an internal search fails. See L</ERRORS> for loader and
-argument errors.
+B<Errors:> C<NotConverged> if an internal search fails.
 
-Example:
-
-    use Math::RiceMath::AeroBasic qw(naca5_constants);
     my $r = naca5_constants( 0.3, 0.15 );
-    printf "m=%.6f k1=%.6f\n", $r->{m}, $r->{k1};
 
 =head2 naca5_constants_f32(design_cl, p)
 
-Single precision form of L</naca5_constants(design_cl, p)>. It uses the same input limits, return type, fields and
-errors. It rounds inputs and calculates in C<float>.
-    use Math::RiceMath::AeroBasic qw(naca5_constants_f32);
-    my $r = naca5_constants_f32( 0.3, 0.15 );
+Single precision form of L</naca5_constants(design_cl, p)>. The shared precision rules apply. Example: C<my $r =
+naca5_constants_f32( 0.3, 0.15 );>.
 
 =head2 naca5_camber(design_cl, p, x)
 
-Tells you the height and the slope of the centre line of a standard NACA 5-digit airfoil
-at one place along the chord. You need it when you want the curve without the thickness.
-B<Call:> C<naca5_camber(design_cl, p, x)>.
-B<Inputs:> C<design_cl> is the design lift coefficient in (0, 2]. C<p> is its camber position
-in [0.05, 0.4]. Only standard, non-reflexed mean lines are supported. C<x> is a chord
-position in [0, 1].
-B<Result:> A hash reference with C<yc> (mean-line height in chord units) and C<slope>
-(dimensionless slope).
-B<Errors:> C<InvalidInput> for invalid domains or sizes. C<NotFinite> for a nonfinite
-calculation. C<NotConverged> if an internal search fails. See L</ERRORS> for loader and
-argument errors.
+Tells you the height and the slope of the centre line of a standard NACA 5-digit airfoil at one place along the chord.
+B<Inputs:> C<design_cl> is the design lift coefficient in (0, 2]. C<p> is its camber position in [0.05, 0.4]. Only
+standard, non-reflexed mean lines are supported. C<x> is a chord position in [0, 1].
+B<Result:> A hash reference with C<yc> (mean-line height in chord units) and C<slope> (dimensionless slope).
+B<Errors:> C<NotConverged> if an internal search fails.
 
-Example:
-
-    use Math::RiceMath::AeroBasic qw(naca5_camber);
     my $r = naca5_camber( 0.3, 0.15, 0.3 );
-    printf "yc=%.6f slope=%.6f\n", $r->{yc}, $r->{slope};
 
 =head2 naca5_camber_f32(design_cl, p, x)
 
-Single precision form of L</naca5_camber(design_cl, p, x)>. It uses the same input limits, return type, fields and
-errors. It rounds inputs and calculates in C<float>.
-    use Math::RiceMath::AeroBasic qw(naca5_camber_f32);
-    my $r = naca5_camber_f32( 0.3, 0.15, 0.3 );
+Single precision form of L</naca5_camber(design_cl, p, x)>. The shared precision rules apply. Example: C<my $r =
+naca5_camber_f32( 0.3, 0.15, 0.3 );>.
 
 =head2 naca5_surface(design_cl, p, t, x, te)
 
-Gives you one point on the top surface and one point on the bottom surface of a standard
-NACA 5-digit airfoil. You need it when you draw the outline of such a wing section.
-B<Call:> C<naca5_surface(design_cl, p, t, x, te)>.
-B<Inputs:> C<design_cl> is the design lift coefficient in (0, 2]. C<p> is its camber position
-in [0.05, 0.4]. Only standard, non-reflexed mean lines are supported. C<t> is full
-thickness divided by chord in (0, 1]. C<x> is a chord position in [0, 1]. C<te> is 0
-(open) or 1 (closed).
-B<Result:> A hash reference with C<xu>, C<yu>, C<xl> and C<yl>: top and bottom coordinates in
-chord units.
-B<Errors:> C<InvalidInput> for invalid domains or sizes. C<NotFinite> for a nonfinite
-calculation. C<NotConverged> if an internal search fails. See L</ERRORS> for loader and
-argument errors.
+Gives you one point on the top surface and one point on the bottom surface of a standard NACA 5-digit airfoil.
+B<Inputs:> C<design_cl> is the design lift coefficient in (0, 2]. C<p> is its camber position in [0.05, 0.4]. Only
+standard, non-reflexed mean lines are supported. C<t> is full thickness divided by chord in (0, 1]. C<x> is a chord
+position in [0, 1]. C<te> is 0 (open) or 1 (closed).
+B<Result:> A hash reference with C<xu>, C<yu>, C<xl> and C<yl>: top and bottom coordinates in chord units.
+B<Errors:> C<NotConverged> if an internal search fails.
 
-Example:
-
-    use Math::RiceMath::AeroBasic qw(naca5_surface);
     my $r = naca5_surface( 0.3, 0.15, 0.12, 0.3, 1 );
-    printf "xu=%.6f yu=%.6f xl=%.6f yl=%.6f\n", $r->{xu}, $r->{yu}, $r->{xl}, $r->{yl};
 
 =head2 naca5_surface_f32(design_cl, p, t, x, te)
 
-Single precision form of L</naca5_surface(design_cl, p, t, x, te)>. It uses the same input limits, return type, fields and
-errors. It rounds inputs and calculates in C<float>.
-    use Math::RiceMath::AeroBasic qw(naca5_surface_f32);
-    my $r = naca5_surface_f32( 0.3, 0.15, 0.12, 0.3, 1 );
+Single precision form of L</naca5_surface(design_cl, p, t, x, te)>. The shared precision rules apply. Example: C<my $r =
+naca5_surface_f32( 0.3, 0.15, 0.12, 0.3, 1 );>.
 
 =head2 thin_naca4(m, p, alpha)
 
-Gives you a fast estimate of the lift and the moment of a thin NACA 4-digit airfoil. You
-need it for a first design check, before you use a slower method.
-B<Call:> C<thin_naca4(m, p, alpha)>.
-B<Inputs:> C<m> is maximum camber in [0, 0.5]. C<p> is its chord position in [0, 1). C<p>
-must be positive when C<m> is positive. C<alpha> is finite, in radians.
-B<Result:> A hash reference with C<alpha_l0> (zero-lift angle in radians), C<cl> (lift
-coefficient), C<cm_le> and C<cm_c4> (moment coefficients about the leading edge and
-quarter chord).
-B<Errors:> C<InvalidInput> for invalid domains or sizes. C<NotFinite> for a nonfinite
-calculation. See L</ERRORS> for loader and argument errors.
+Gives you a fast estimate of the lift and the moment of a thin NACA 4-digit airfoil.
+B<Inputs:> C<m> is maximum camber in [0, 0.5]. C<p> is its chord position in [0, 1). C<p> must be positive when C<m> is
+positive. C<alpha> is finite, in radians.
+B<Result:> A hash reference with C<alpha_l0> (zero-lift angle in radians), C<cl> (lift coefficient), C<cm_le> and
+C<cm_c4> (moment coefficients about the leading edge and quarter chord).
 
-Example:
-
-    use Math::RiceMath::AeroBasic qw(thin_naca4);
     my $r = thin_naca4( 0.02, 0.4, 0.05 );
-    printf "alpha_l0=%.6f cl=%.6f cm_le=%.6f cm_c4=%.6f\n", $r->{alpha_l0}, $r->{cl}, $r->{cm_le}, $r->{cm_c4};
 
 =head2 thin_naca4_f32(m, p, alpha)
 
-Single precision form of L</thin_naca4(m, p, alpha)>. It uses the same input limits, return type, fields and
-errors. It rounds inputs and calculates in C<float>.
-    use Math::RiceMath::AeroBasic qw(thin_naca4_f32);
-    my $r = thin_naca4_f32( 0.02, 0.4, 0.05 );
+Single precision form of L</thin_naca4(m, p, alpha)>. The shared precision rules apply. Example: C<my $r =
+thin_naca4_f32( 0.02, 0.4, 0.05 );>.
 
 =head2 thin_naca4_fourier(m, p, n)
 
-Gives you one Fourier coefficient of the slope of the centre line of a NACA 4-digit
-airfoil. A Fourier coefficient is one term in a sum of cosine waves that describes the
-curve. You need it when you study the curve term by term.
-B<Call:> C<thin_naca4_fourier(m, p, n)>.
-B<Inputs:> C<m> is maximum camber in [0, 0.5]. C<p> is its chord position in [0, 1). C<p>
-must be positive when C<m> is positive. C<n> is a whole Fourier index in [1, 100000].
+Gives you one Fourier coefficient of the slope of the centre line of a NACA 4-digit airfoil.
+B<Inputs:> C<m> is maximum camber in [0, 0.5]. C<p> is its chord position in [0, 1). C<p> must be positive when C<m> is
+positive. C<n> is a whole Fourier index in [1, 100000].
 B<Result:> A number: the dimensionless coefficient A_n. It is zero for a flat plate.
-B<Errors:> C<InvalidInput> for invalid domains or sizes. C<NotFinite> for a nonfinite
-calculation. See L</ERRORS> for loader and argument errors.
 
-Example:
-
-    use Math::RiceMath::AeroBasic qw(thin_naca4_fourier);
     my $r = thin_naca4_fourier( 0.02, 0.4, 1 );
-    printf "%.6f\n", $r;
 
 =head2 thin_naca4_fourier_f32(m, p, n)
 
-Single precision form of L</thin_naca4_fourier(m, p, n)>. It uses the same input limits, return type, fields
-and errors. It rounds inputs and calculates in C<float>.
-    use Math::RiceMath::AeroBasic qw(thin_naca4_fourier_f32);
-    my $r = thin_naca4_fourier_f32( 0.02, 0.4, 1 );
+Single precision form of L</thin_naca4_fourier(m, p, n)>. The shared precision rules apply. Example: C<my $r =
+thin_naca4_fourier_f32( 0.02, 0.4, 1 );>.
 
 =head2 joukowski_point(mux, muy, theta)
 
-Gives you one point on the outline of a Joukowski airfoil. This is an airfoil shape from a
-simple map, and the flow around it is known exactly. You need it to draw the outline.
-B<Call:> C<joukowski_point(mux, muy, theta)>.
-B<Inputs:> C<mux> and C<muy> are the circle offsets in [0, 0.5]. C<theta> is a finite circle
-angle in radians.
+Gives you one point on the outline of a Joukowski airfoil.
+B<Inputs:> C<mux> and C<muy> are the circle offsets in [0, 0.5]. C<theta> is a finite circle angle in radians.
 B<Result:> A hash reference with C<x> and C<y> in mapping units.
-B<Errors:> C<InvalidInput> for invalid domains or sizes. C<NotFinite> for a nonfinite
-calculation. See L</ERRORS> for loader and argument errors.
 
-Example:
-
-    use Math::RiceMath::AeroBasic qw(joukowski_point);
     my $r = joukowski_point( 0.1, 0.0, 1.0 );
-    printf "x=%.6f y=%.6f\n", $r->{x}, $r->{y};
 
 =head2 joukowski_point_f32(mux, muy, theta)
 
-Single precision form of L</joukowski_point(mux, muy, theta)>. It uses the same input limits, return type, fields and
-errors. It rounds inputs and calculates in C<float>.
-    use Math::RiceMath::AeroBasic qw(joukowski_point_f32);
-    my $r = joukowski_point_f32( 0.1, 0.0, 1.0 );
+Single precision form of L</joukowski_point(mux, muy, theta)>. The shared precision rules apply. Example: C<my $r =
+joukowski_point_f32( 0.1, 0.0, 1.0 );>.
 
 =head2 joukowski_lift(mux, muy, alpha)
 
-Tells you the exact lift of a Joukowski airfoil at one angle of attack. You need it as a
-known true answer, for example to test a panel method.
-B<Call:> C<joukowski_lift(mux, muy, alpha)>.
-B<Inputs:> C<mux> and C<muy> are the circle offsets in [0, 0.5]. C<alpha> is a finite angle
-of attack in radians.
-B<Result:> A hash reference with C<cl> (lift coefficient), C<chord> (chord length) and
-C<gamma> (circulation). Lengths use mapping units and speed is 1.
-B<Errors:> C<InvalidInput> for invalid domains or sizes. C<NotFinite> for a nonfinite
-calculation. C<NotConverged> if an internal search fails. See L</ERRORS> for loader and
-argument errors.
+Tells you the exact lift of a Joukowski airfoil at one angle of attack.
+B<Inputs:> C<mux> and C<muy> are the circle offsets in [0, 0.5]. C<alpha> is a finite angle of attack in radians.
+B<Result:> A hash reference with C<cl> (lift coefficient), C<chord> (chord length) and C<gamma> (circulation). Lengths
+use mapping units and speed is 1.
+B<Errors:> C<NotConverged> if an internal search fails.
 
-Example:
-
-    use Math::RiceMath::AeroBasic qw(joukowski_lift);
     my $r = joukowski_lift( 0.1, 0.0, 0.05 );
-    printf "cl=%.6f chord=%.6f gamma=%.6f\n", $r->{cl}, $r->{chord}, $r->{gamma};
 
 =head2 joukowski_lift_f32(mux, muy, alpha)
 
-Single precision form of L</joukowski_lift(mux, muy, alpha)>. It uses the same input limits, return type, fields and
-errors. It rounds inputs and calculates in C<float>.
-    use Math::RiceMath::AeroBasic qw(joukowski_lift_f32);
-    my $r = joukowski_lift_f32( 0.1, 0.0, 0.05 );
+Single precision form of L</joukowski_lift(mux, muy, alpha)>. The shared precision rules apply. Example: C<my $r =
+joukowski_lift_f32( 0.1, 0.0, 0.05 );>.
 
 =head2 joukowski_cp(mux, muy, alpha, theta)
 
-Tells you the exact pressure on the surface of a Joukowski airfoil at one point. You need
-it to compare with a panel method or to plot the pressure.
-B<Call:> C<joukowski_cp(mux, muy, alpha, theta)>.
-B<Inputs:> C<mux> and C<muy> are the circle offsets in [0, 0.5]. C<alpha> and C<theta> are
-finite angles in radians. Do not use the trailing-edge angle, where the formula is
-singular.
+Tells you the exact pressure on the surface of a Joukowski airfoil at one point.
+B<Inputs:> C<mux> and C<muy> are the circle offsets in [0, 0.5]. C<alpha> and C<theta> are finite angles in radians. Do
+not use the trailing-edge angle, where the formula is singular.
 B<Result:> A number: the dimensionless pressure coefficient at the circle angle.
-B<Errors:> C<InvalidInput> for invalid domains or sizes. C<NotFinite> for a nonfinite
-calculation. See L</ERRORS> for loader and argument errors.
 
-Example:
-
-    use Math::RiceMath::AeroBasic qw(joukowski_cp);
     my $r = joukowski_cp( 0.1, 0.0, 0.05, 1.0 );
-    printf "%.6f\n", $r;
 
 =head2 joukowski_cp_f32(mux, muy, alpha, theta)
 
-Single precision form of L</joukowski_cp(mux, muy, alpha, theta)>. It uses the same input limits, return type, fields and
-errors. It rounds inputs and calculates in C<float>.
-    use Math::RiceMath::AeroBasic qw(joukowski_cp_f32);
-    my $r = joukowski_cp_f32( 0.1, 0.0, 0.05, 1.0 );
+Single precision form of L</joukowski_cp(mux, muy, alpha, theta)>. The shared precision rules apply. Example: C<my $r =
+joukowski_cp_f32( 0.1, 0.0, 0.05, 1.0 );>.
 
 =head2 naca4_nodes(m, p, t, te, out)
 
-Makes the list of corner points of a NACA 4-digit airfoil for a panel method. You need it
-before you call C<hess_smith>. The points are close together near the front and the back
-edge, where the shape changes fast.
-B<Call:> C<naca4_nodes(m, p, t, te, out)>.
-B<Inputs:> C<m> is maximum camber in [0, 0.5]. C<p> is its chord position in [0, 1). C<p>
-must be positive when C<m> is positive. C<t> is full thickness divided by chord in (0, 1].
-C<te> is 0 (open) or 1 (closed). C<out> holds 2 * (n + 1) numbers for an even panel count
-n in [4, 100000]. Nodes run from the trailing edge along the lower surface, then back
+Makes the list of corner points of a NACA 4-digit airfoil for a panel method.
+B<Inputs:> C<m> is maximum camber in [0, 0.5]. C<p> is its chord position in [0, 1). C<p> must be positive when C<m> is
+positive. C<t> is full thickness divided by chord in (0, 1]. C<te> is 0 (open) or 1 (closed). C<out> holds 2 * (n + 1)
+numbers for an even panel count n in [4, 100000]. Nodes run from the trailing edge along the lower surface, then back
 along the upper surface.
 B<Result:> The same array reference as C<out>, filled with flat x, y pairs in chord units.
-B<Errors:> C<InvalidInput> for invalid domains or sizes. C<NotFinite> for a nonfinite
-calculation. See L</ERRORS> for loader and argument errors.
 
-Example:
-
-    use Math::RiceMath::AeroBasic qw(naca4_nodes);
     my $out = naca4_nodes( 0.02, 0.4, 0.12, 1, [ (0) x 18 ] );
-    printf "values=%d first=(%.6f, %.6f)\n", scalar @{$out}, $out->[0], $out->[1];
 
 =head2 naca4_nodes_f32(m, p, t, te, out)
 
-Single precision form of L</naca4_nodes(m, p, t, te, out)>. It uses the same input limits, return type, fields and
-errors. It rounds inputs and calculates in C<float>.
-    use Math::RiceMath::AeroBasic qw(naca4_nodes_f32);
-    my $out = naca4_nodes_f32( 0.02, 0.4, 0.12, 1, [ (0) x 18 ] );
+Single precision form of L</naca4_nodes(m, p, t, te, out)>. The shared precision rules apply. Example: C<my $out =
+naca4_nodes_f32( 0.02, 0.4, 0.12, 1, [ (0) x 18 ] );>.
 
 =head2 hess_smith(nodes, alpha, work, cp)
 
-Finds the lift, the moment and the surface pressure of any airfoil that you describe with
-corner points. You need it when the airfoil is not a simple standard shape.
-B<Call:> C<hess_smith(nodes, alpha, work, cp)>.
-B<Inputs:> C<nodes> holds n + 1 finite x, y pairs for n panels, with at least 4 points. Order
-them from the trailing edge along the bottom, around the front and back along the top.
-Adjacent points must differ. C<alpha> is finite, in radians. C<work> needs at least (n +
-1) * (n + 2) entries. C<cp> needs exactly n entries.
-B<Result:> A hash reference with C<cl_circulation>, C<cl_pressure> and C<cm_origin>:
-circulation lift, pressure lift and moment about the origin. It fills C<cp> with panel
-pressure coefficients and updates C<work> on success.
-B<Errors:> C<InvalidInput> for invalid domains or sizes. C<NotFinite> for a nonfinite
-calculation. C<Singular> if the equations have no single answer. See L</ERRORS> for loader
-and argument errors.
+Finds the lift, the moment and the surface pressure of any airfoil that you describe with corner points.
+B<Inputs:> C<nodes> holds n + 1 finite x, y pairs for n panels, with at least 4 points. Order them from the trailing
+edge along the bottom, around the front and back along the top. Adjacent points must differ. C<alpha> is finite, in
+radians. C<work> needs at least (n + 1) * (n + 2) entries. C<cp> needs exactly n entries.
+B<Result:> A hash reference with C<cl_circulation>, C<cl_pressure> and C<cm_origin>: circulation lift, pressure lift and
+moment about the origin. It fills C<cp> with panel pressure coefficients and updates C<work> on success.
+B<Errors:> C<Singular> if the equations have no single answer. See L</ERRORS> for loader and argument errors.
 
-Example:
-
-    use Math::RiceMath::AeroBasic qw(naca4_nodes hess_smith);
     my $nodes = naca4_nodes( 0.02, 0.4, 0.12, 1, [ (0) x 18 ] );
     my $cp    = [ (0) x 8 ];
     my $r     = hess_smith( $nodes, 0.05, [ (0) x 90 ], $cp );
-    printf "cl_circulation=%.6f cl_pressure=%.6f cm_origin=%.6f cp0=%.6f\n",
-        $r->{cl_circulation}, $r->{cl_pressure}, $r->{cm_origin}, $cp->[0];
 
 =head2 hess_smith_f32(nodes, alpha, work, cp)
 
-Single precision form of L</hess_smith(nodes, alpha, work, cp)>. It uses the same input limits, return type, fields and
-errors. It rounds inputs and calculates in C<float>.
-    use Math::RiceMath::AeroBasic qw(naca4_nodes hess_smith_f32);
-    my $nodes = naca4_nodes( 0.02, 0.4, 0.12, 1, [ (0) x 18 ] );
-    my $cp    = [ (0) x 8 ];
-    my $r     = hess_smith_f32( $nodes, 0.05, [ (0) x 90 ], $cp );
+Single precision form of L</hess_smith(nodes, alpha, work, cp)>. The shared precision rules apply. Example: C<my $nodes
+= naca4_nodes( 0.02, 0.4, 0.12, 1, [ (0) x 18 ] );>.
 
 =head2 lifting_line(aspect_ratio, taper, alpha_root, washout, a0, n, work)
 
-Tells you the lift and the induced drag of a straight wing with a taper and a twist. You
-need it to size a wing for a given lift.
-B<Call:> C<lifting_line(aspect_ratio, taper, alpha_root, washout, a0, n, work)>.
-B<Inputs:> C<aspect_ratio> is span squared divided by area, greater than 0. C<a0> is section
-lift slope per radian, greater than 0. C<taper> is tip chord divided by root chord in [0,
-10]. C<alpha_root> and C<washout> are finite radians. Positive washout lowers the tip
-angle. C<n> is a whole count in [1, 500]. C<work> needs at least n * (n + 1) entries.
-B<Result:> A hash reference with C<cl> (lift coefficient), C<cdi> (induced drag coefficient)
-and C<e> (span efficiency). It updates C<work> on success.
-B<Errors:> C<InvalidInput> for invalid domains or sizes. C<NotFinite> for a nonfinite
-calculation. C<Singular> if the equations have no single answer. See L</ERRORS> for loader
-and argument errors.
+Tells you the lift and the induced drag of a straight wing with a taper and a twist.
+B<Inputs:> C<aspect_ratio> is span squared divided by area, greater than 0. C<a0> is section lift slope per radian,
+greater than 0. C<taper> is tip chord divided by root chord in [0, 10]. C<alpha_root> and C<washout> are finite radians.
+Positive washout lowers the tip angle. C<n> is a whole count in [1, 500]. C<work> needs at least n * (n + 1) entries.
+B<Result:> A hash reference with C<cl> (lift coefficient), C<cdi> (induced drag coefficient) and C<e> (span efficiency).
+It updates C<work> on success.
+B<Errors:> C<Singular> if the equations have no single answer. See L</ERRORS> for loader and argument errors.
 
-Example:
-
-    use Math::RiceMath::AeroBasic qw(lifting_line);
     my $r = lifting_line( 6.0, 0.5, 0.05, 0.02, 6.283185307179586, 8, [ (0) x 72 ] );
-    printf "cl=%.6f cdi=%.6f e=%.6f\n", $r->{cl}, $r->{cdi}, $r->{e};
 
 =head2 lifting_line_f32(aspect_ratio, taper, alpha_root, washout, a0, n, work)
 
-Single precision form of L</lifting_line(aspect_ratio, taper, alpha_root, washout, a0, n, work)>. It uses the same input limits, return type, fields and
-errors. It rounds inputs and calculates in C<float>.
-    use Math::RiceMath::AeroBasic qw(lifting_line_f32);
-    my $r = lifting_line_f32( 6.0, 0.5, 0.05, 0.02, 6.283185307179586, 8, [ (0) x 72 ] );
+Single precision form of L</lifting_line(aspect_ratio, taper, alpha_root, washout, a0, n, work)>. The shared precision
+rules apply. Example: C<my $r = lifting_line_f32( 6.0, 0.5, 0.05, 0.02, 6.283185307179586, 8, [ (0) x 72 ] );>.
 
 =head2 elliptic_wing(aspect_ratio, a0, alpha)
 
-Tells you the lift and the induced drag of a wing that has an elliptic lift spread. This
-is the best case. You need it as a quick estimate or as a check of C<lifting_line>.
-B<Call:> C<elliptic_wing(aspect_ratio, a0, alpha)>.
-B<Inputs:> C<aspect_ratio> is span squared divided by area, greater than 0. C<a0> is section
-lift slope per radian, greater than 0. C<alpha> is finite, in radians.
-B<Result:> A hash reference with C<cl> (lift coefficient) and C<cdi> (induced drag
-coefficient). Span efficiency is exactly 1.
-B<Errors:> C<InvalidInput> for invalid domains or sizes. C<NotFinite> for a nonfinite
-calculation. See L</ERRORS> for loader and argument errors.
+Tells you the lift and the induced drag of a wing that has an elliptic lift spread.
+B<Inputs:> C<aspect_ratio> is span squared divided by area, greater than 0. C<a0> is section lift slope per radian,
+greater than 0. C<alpha> is finite, in radians.
+B<Result:> A hash reference with C<cl> (lift coefficient) and C<cdi> (induced drag coefficient). Span efficiency is
+exactly 1.
 
-Example:
-
-    use Math::RiceMath::AeroBasic qw(elliptic_wing);
     my $r = elliptic_wing( 6.0, 6.283185307179586, 0.05 );
-    printf "cl=%.6f cdi=%.6f\n", $r->{cl}, $r->{cdi};
 
 =head2 elliptic_wing_f32(aspect_ratio, a0, alpha)
 
-Single precision form of L</elliptic_wing(aspect_ratio, a0, alpha)>. It uses the same input limits, return type, fields and
-errors. It rounds inputs and calculates in C<float>.
-    use Math::RiceMath::AeroBasic qw(elliptic_wing_f32);
-    my $r = elliptic_wing_f32( 6.0, 6.283185307179586, 0.05 );
+Single precision form of L</elliptic_wing(aspect_ratio, a0, alpha)>. The shared precision rules apply. Example: C<my $r
+= elliptic_wing_f32( 6.0, 6.283185307179586, 0.05 );>.
 
 =head2 vlm(aspect_ratio, taper, sweep, alpha, n, work)
 
-Tells you the lift and the induced drag of a flat wing that can taper and sweep back. You
-need it when the wing leans back, so C<lifting_line> does not fit.
-B<Call:> C<vlm(aspect_ratio, taper, sweep, alpha, n, work)>.
-B<Inputs:> C<aspect_ratio> is span squared divided by area, greater than 0. The span is 2.
-C<taper> is tip chord divided by root chord in [0, 10]. C<sweep> is in [-1.4, 1.4]
-radians. C<alpha> is finite, in radians. C<n> is an even strip count in [2, 500]. C<work>
-needs at least n * (n + 1) entries.
-B<Result:> A hash reference with C<cl> and C<cdi>, the lift and induced drag coefficients. It
-updates C<work> on success.
-B<Errors:> C<InvalidInput> for invalid domains or sizes. C<NotFinite> for a nonfinite
-calculation. C<Singular> if the equations have no single answer. See L</ERRORS> for loader
-and argument errors.
+Tells you the lift and the induced drag of a flat wing that can taper and sweep back.
+B<Inputs:> C<aspect_ratio> is span squared divided by area, greater than 0. The span is 2. C<taper> is tip chord divided
+by root chord in [0, 10]. C<sweep> is in [-1.4, 1.4] radians. C<alpha> is finite, in radians. C<n> is an even strip
+count in [2, 500]. C<work> needs at least n * (n + 1) entries.
+B<Result:> A hash reference with C<cl> and C<cdi>, the lift and induced drag coefficients. It updates C<work> on
+success.
+B<Errors:> C<Singular> if the equations have no single answer. See L</ERRORS> for loader and argument errors.
 
-Example:
-
-    use Math::RiceMath::AeroBasic qw(vlm);
     my $r = vlm( 6.0, 0.5, 0.3, 0.05, 8, [ (0) x 72 ] );
-    printf "cl=%.6f cdi=%.6f\n", $r->{cl}, $r->{cdi};
 
 =head2 vlm_f32(aspect_ratio, taper, sweep, alpha, n, work)
 
-Single precision form of L</vlm(aspect_ratio, taper, sweep, alpha, n, work)>. It uses the same input limits, return type, fields and errors. It
-rounds inputs and calculates in C<float>.
-    use Math::RiceMath::AeroBasic qw(vlm_f32);
-    my $r = vlm_f32( 6.0, 0.5, 0.3, 0.05, 8, [ (0) x 72 ] );
+Single precision form of L</vlm(aspect_ratio, taper, sweep, alpha, n, work)>. The shared precision rules apply. Example:
+C<my $r = vlm_f32( 6.0, 0.5, 0.3, 0.05, 8, [ (0) x 72 ] );>.
 
 =head2 solve_dense(a, n)
 
-Solves a set of linear equations. You need it when you have your own equations with C<n>
-unknowns and you want the unknowns.
-B<Call:> C<solve_dense(a, n)>.
-B<Inputs:> C<a> is an augmented row-major matrix of n * (n + 1) finite numbers. Each row has
-n coefficients followed by its right-hand side. C<n> is a whole count in [1, 100000].
-B<Result:> An array reference with n solution numbers. It overwrites C<a> on success. The
-last entry of each row then holds its solution value. Keep a copy if you need the original
-matrix.
-B<Errors:> C<InvalidInput> for invalid domains or sizes. C<NotFinite> for a nonfinite
-calculation. C<Singular> if the equations have no single answer. See L</ERRORS> for loader
-and argument errors.
+Solves a set of linear equations.
+B<Inputs:> C<a> is an augmented row-major matrix of n * (n + 1) finite numbers. Each row has n coefficients followed by
+its right-hand side. C<n> is a whole count in [1, 100000].
+B<Result:> An array reference with n solution numbers. It overwrites C<a> on success. The last entry of each row then
+holds its solution value. Keep a copy if you need the original matrix.
+B<Errors:> C<Singular> if the equations have no single answer. See L</ERRORS> for loader and argument errors.
 
-Example:
-
-    use Math::RiceMath::AeroBasic qw(solve_dense);
     my $x = solve_dense( [ 2, 1, 5, 1, 3, 10 ], 2 );
-    printf "x=%.6f y=%.6f\n", $x->[0], $x->[1];
 
 =head2 solve_dense_f32(a, n)
 
-Single precision form of L</solve_dense(a, n)>. It uses the same input limits, return type, fields and
-errors. It rounds inputs and calculates in C<float>.
-    use Math::RiceMath::AeroBasic qw(solve_dense_f32);
-    my $x = solve_dense_f32( [ 2, 1, 5, 1, 3, 10 ], 2 );
+Single precision form of L</solve_dense(a, n)>. The shared precision rules apply. Example: C<my $x = solve_dense_f32( [
+2, 1, 5, 1, 3, 10 ], 2 );>.
 
 =head1 ERRORS
 
