@@ -4,7 +4,8 @@ package body Ricemath_Aero_Basic.Float_Ops with SPARK_Mode => Off is
 
    package Elementary is new Ada.Numerics.Generic_Elementary_Functions (Real);
 
-   --  The special values are made at run time, so no compile time check stops them.
+   --  The special values are made at run time,
+   --  so no compile time check stops them.
    Zero : Real := 0.0 with Volatile;
    One  : Real := 1.0 with Volatile;
 
@@ -99,4 +100,8 @@ package body Ricemath_Aero_Basic.Float_Ops with SPARK_Mode => Off is
          E := Invalid (Name, "is outside its stated range");
       end if;
    end Check_In;
+
+begin
+   Zero := 0.0;
+   One := 1.0;
 end Ricemath_Aero_Basic.Float_Ops;
