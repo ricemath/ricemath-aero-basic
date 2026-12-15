@@ -127,14 +127,17 @@ func ExampleEllipticWing() {
 }
 
 func ExampleSolveDense() {
+	// docs:start
 	a := []float64{2, 1, 5, 1, 3, 10}
 	_ = aero.SolveDense(a, 2)
 	fmt.Printf("%.4f %.4f\n", a[2], a[5])
+	// docs:end
 	// Output:
 	// 1.0000 3.0000
 }
 
 func Example_errors() {
+	// docs:start
 	_, err := aero.Naca4Thickness(1.5, 0.3, aero.TrailingEdgeOpen)
 	fmt.Println(errors.Is(err, aero.ErrInvalidInput))
 	var bad *aero.InvalidInputError
@@ -142,6 +145,7 @@ func Example_errors() {
 		fmt.Println(bad.Name)
 	}
 	fmt.Println(err)
+	// docs:end
 	// Output:
 	// true
 	// t
