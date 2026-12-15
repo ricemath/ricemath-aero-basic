@@ -5,14 +5,15 @@ package aerobasiccgo
 import (
 	"errors"
 	"fmt"
-	aerobasic "github.com/ricemath/ricemath-aero-basic/go"
-	"github.com/ricemath/ricemath-aero-basic/go/internal/fixture"
 	"math"
 	"strconv"
 	"strings"
 	"sync"
 	"testing"
 	"unsafe"
+
+	aerobasic "github.com/ricemath/ricemath-aero-basic/go"
+	"github.com/ricemath/ricemath-aero-basic/go/internal/fixture"
 )
 
 type float interface{ float32 | float64 }
