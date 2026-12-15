@@ -72,9 +72,14 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 			t.Errorf("no go block of docs/go.md holds the code:\n%s", code)
 		}
 	}
+	checkDocsOutput(t, string(doc), string(src))
+}
+
+func checkDocsOutput(t *testing.T, doc, src string) {
+	t.Helper()
 	var want []string
 	for _, fn := range []string{"ExampleSolveDense", "Example_errors"} {
-		_, body, _ := strings.Cut(string(src), "func "+fn+"()")
+		_, body, _ := strings.Cut(src, "func "+fn+"()")
 		out := regexp.MustCompile(`(?s)// Output:\n(.*?)\n}`).FindStringSubmatch(body)
 		if out == nil {
 			t.Fatalf("%s has no output block", fn)
@@ -83,7 +88,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 			want = append(want, strings.TrimPrefix(strings.TrimSpace(l), "// "))
 		}
 	}
-	_, after, ok := strings.Cut(string(doc), "<!-- expected output of go/example_test.go -->\n")
+	_, after, ok := strings.Cut(doc, "<!-- expected output of go/example_test.go -->\n")
 	if !ok {
 		t.Fatal("marker line missing")
 	}
