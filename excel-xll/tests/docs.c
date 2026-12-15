@@ -30,7 +30,10 @@ static void example_lines(char lines[EXAMPLE_LINES][DOC_LINE_CAP]) {
 static bool example_matches(FILE *doc, char lines[EXAMPLE_LINES][DOC_LINE_CAP]) {
   char actual[DOC_LINE_CAP] = {0};
   for (size_t i = 0; i < EXAMPLE_LINES; i++) {
-    if (fgets(actual, (int)sizeof actual, doc) == NULL) { actual[0] = '\0'; }
+    if (fgets(actual, (int)sizeof actual, doc) == NULL) {
+      (void)printf("FAIL: XLL document example line %u missing: %s", (unsigned int)(i + 1u), lines[i]);
+      return false;
+    }
     if (strcmp(actual, lines[i]) != 0) {
       (void)printf("FAIL: XLL document example line %u\nexpected: %sactual: %s\n", (unsigned int)(i + 1u), lines[i], actual);
       return false;
@@ -74,8 +77,8 @@ static void document_negative_case(void) {
   if (doc == NULL) { return; }
   char lines[EXAMPLE_LINES][DOC_LINE_CAP] = {{0}};
   example_lines(lines);
-  (void)fputs("changed example line\n", doc);
-  rewind(doc);
-  check(!example_matches(doc, lines), "changed example is rejected");
+  if (fputs("changed example line\n", doc) >= 0 && fseek(doc, 0, SEEK_SET) == 0) {
+    check(!example_matches(doc, lines), "changed example is rejected");
+  } else { check(false, "prepare changed example"); }
   check(fclose(doc) == 0, "close temporary example");
 }
