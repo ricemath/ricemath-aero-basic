@@ -12,8 +12,8 @@ is
    Pi_R    : constant Real := Real (Pi_L);
    Half_Pi : constant Real := Real (Pi_L / 2.0);
 
-   procedure Check_Offsets
-     (Mux, Muy : Real; Ok : out Boolean; E : out Error) is
+   procedure Check_Offsets (Mux, Muy : Real; Ok : out Boolean; E : out Error)
+   is
    begin
       Ops.Check_In ("mux", Mux, 0.0, 0.5, Ok, E);
       if Ok then

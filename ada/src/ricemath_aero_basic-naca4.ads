@@ -28,10 +28,7 @@ is
    --  Errors: Invalid_Input "m" (not in [0, 0.5]), "p" (not in [0, 1), or 0
    --  with m > 0), "x" (not in [0, 1]); Not_Finite for a result.
    procedure Camber
-     (M, P, X : Real;
-      Result  : out Pair;
-      Ok      : out Boolean;
-      E       : out Error);
+     (M, P, X : Real; Result : out Pair; Ok : out Boolean; E : out Error);
 
    --  Surface: the points [xu, yu, xl, yl] at the mean-line position X.
    --  Formula: xu = x - yt sin th, yu = yc + yt cos th, xl = x + yt sin th,

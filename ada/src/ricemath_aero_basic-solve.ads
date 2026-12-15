@@ -2,8 +2,7 @@
 
 generic
    type Real is digits <>;
-package Ricemath_Aero_Basic.Solve with
-    SPARK_Mode => Off  --  Float arithmetic.
+package Ricemath_Aero_Basic.Solve with SPARK_Mode => Off  --  Float arithmetic.
 is
    Max_Steps : constant := 2200;
 

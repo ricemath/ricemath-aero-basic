@@ -43,7 +43,8 @@ is
         Real
           (5.0
            * Tl
-           * (0.2969 * Lf.Sqrt (Xl)
+           * (0.2969
+              * Lf.Sqrt (Xl)
               + Xl * (-0.1260 + Xl * (-0.3516 + Xl * (0.2843 + Xl * A4)))));
    end Thick;
 
@@ -80,10 +81,7 @@ is
    end Thickness;
 
    procedure Camber
-     (M, P, X : Real;
-      Result  : out Pair;
-      Ok      : out Boolean;
-      E       : out Error) is
+     (M, P, X : Real; Result : out Pair; Ok : out Boolean; E : out Error) is
    begin
       Result := [0.0, 0.0];
       Check_Mp (M, P, Ok, E);
