@@ -113,7 +113,7 @@ func thinLoading[T Float](alpha, mean, first, second, gap T) [4]T {
 // cm_c4=(pi/4)(A2-A1), A0=alpha-I0/pi, An=2In/pi. Angles are in radians; the rest
 // is dimensionless. InvalidInputError "m" in [0,0.5], "p" in [0,1) and above 0 when m>0,
 // then "alpha" finite; NotFiniteError when a coefficient is not finite in T.
-func ThinNaca4[T Float](m T, p T, alpha T) ([4]T, error) {
+func ThinNaca4[T Float](m, p, alpha T) ([4]T, error) {
 	if err := firstErr(checkMP(m, p), checkFinite("alpha", alpha)); err != nil {
 		return [4]T{}, err
 	}
@@ -130,7 +130,7 @@ func ThinNaca4[T Float](m T, p T, alpha T) ([4]T, error) {
 // and rounds once to T. A flat plate (m=0) gives 0; the value is dimensionless.
 // InvalidInputError "m" or "p" as in ThinNaca4, then "n" in 1..=100000;
 // NotFiniteError when A_n is not finite in T.
-func ThinNaca4Fourier[T Float](m T, p T, n uint32) (T, error) {
+func ThinNaca4Fourier[T Float](m, p T, n uint32) (T, error) {
 	if err := firstErr(checkMP(m, p), checkThinOrder(n)); err != nil {
 		return 0, err
 	}
