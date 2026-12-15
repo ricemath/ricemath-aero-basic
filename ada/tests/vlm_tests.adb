@@ -96,7 +96,8 @@ package body Vlm_Tests is
          return (if Ok then "none" else Image (E));
       end Failed;
 
-      Big          : Long_Float := Long_Float'Last;  --  run time infinity
+      Big          : Long_Float := Long_Float'Last
+      with Volatile;  --  run time infinity
       A, B, R1, R2 : Long_Float;
       P1, P2       : V.Pair;
    begin
