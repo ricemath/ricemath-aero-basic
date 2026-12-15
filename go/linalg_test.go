@@ -67,15 +67,10 @@ func (r *replayRecorder) Errorf(format string, args ...any) {
 func TestReplayRejectsChangedValue(t *testing.T) {
 	r := &replayRecorder{}
 	replay[float64](t, r, "solve_dense", func(c replayCase) ([]float64, error) {
-		if c.want == "Singular" {
-			return nil, &SingularError{}
-		}
-		if c.want != "-" {
-			return nil, &InvalidInputError{Name: strings.TrimPrefix(c.want, "InvalidInput:")}
-		}
+		err := map[string]error{"Singular": &SingularError{}, "InvalidInput:n": &InvalidInputError{Name: "n"}, "InvalidInput:a": &InvalidInputError{Name: "a"}}[c.want]
 		out := make([]float64, c.index+1)
 		out[c.index] = c.o * (1 + 1e-6)
-		return out, nil
+		return out, err
 	})
 	require(t, len(r.messages) == 1 && strings.HasPrefix(r.messages[0], "failed rows"), r.messages)
 	empty := &replayRecorder{}

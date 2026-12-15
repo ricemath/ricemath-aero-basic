@@ -79,7 +79,6 @@ func readReplay[T Float](t *testing.T) (string, []replayCase) {
 		_, count, hasCount := strings.Cut(c.method, ":")
 		parsed, parseErr := strconv.Atoi(count)
 		require(t, valid && len(args) > 0 && (!hasCount || (parseErr == nil && c.count() == parsed && parsed >= 0)), r)
-		_ = arg[T](c, 0)
 		_ = c.trailingEdge()
 		cases = append(cases, c)
 		seen[c.function] = true

@@ -1,11 +1,10 @@
 package aerobasic
 
-// SolveDense solves A*x=b in caller units by elimination with partial pivoting.
-// The row-major augmented matrix a has n rows of n+1 entries; its last column
-// becomes x and other entries are overwritten. Arithmetic stays in T.
-// InvalidInputError names n for n<1 or n+1 overflow, then a for product overflow,
-// wrong length or nonfinite entries. SingularError means a zero pivot;
-// NotFiniteError means a nonfinite solution. Errors can overwrite a.
+// SolveDense solves A*x=b in caller units by partial pivoting in T. Matrix a
+// has n row-major rows of n+1 entries; its last column becomes x, others change.
+// InvalidInputError checks n>=1, n+1 overflow, then a's product, length and finite
+// entries. SingularError marks a zero pivot; NotFiniteError marks a nonfinite
+// solution. Errors may overwrite a.
 func SolveDense[T Float](a []T, n int) error {
 	if n < 1 {
 		return &InvalidInputError{Name: "n", Reason: "must be at least 1"}
