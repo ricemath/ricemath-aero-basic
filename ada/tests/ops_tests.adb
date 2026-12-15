@@ -1,5 +1,4 @@
 with AUnit.Assertions; use AUnit.Assertions;
-with AUnit.Test_Cases.Registration;
 with Ada.Exceptions;
 with Ada.Numerics;
 with Ada.Strings.Fixed;

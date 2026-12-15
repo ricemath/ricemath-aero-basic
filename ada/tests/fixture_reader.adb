@@ -2,6 +2,7 @@ with Ada.Text_IO;
 
 package body Fixture_Reader is
    use Ada.Text_IO;
+   use type Ada.Containers.Count_Type;
 
    Zero : Long_Float := 0.0 with Volatile;
 
