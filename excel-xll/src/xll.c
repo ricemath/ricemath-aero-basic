@@ -5,7 +5,6 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <string.h>
-#include <windows.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
 
@@ -270,7 +269,7 @@ XLL_EXPORT int xlAutoClose(void);
 XLL_EXPORT XLOPER12 *xlAddInManagerInfo12(XLOPER12 *action);
 
 int xlAutoOpen(void) {
-  FARPROC const proc = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
+  FARPROC proc = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
   if (proc == NULL) {
     return 0;
   }

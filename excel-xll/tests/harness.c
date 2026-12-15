@@ -6,11 +6,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stddef.h>
-#include <windef.h>
+#include <wchar.h>
 #include <winbase.h>
 #include <stdio.h>
 #include <string.h>
-#include <windows.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <fileapi.h>
@@ -104,7 +103,7 @@ static const Expect k_expect[] = {
 static HMODULE g_xll = NULL;
 
 static void *symbol(const char *name, size_t size, void *dst) {
-  FARPROC const proc = GetProcAddress(g_xll, name);
+  FARPROC proc = GetProcAddress(g_xll, name);
   if (proc == NULL) {
     (void)printf("FAIL: missing export %s\n", name);
     g_failures++;
