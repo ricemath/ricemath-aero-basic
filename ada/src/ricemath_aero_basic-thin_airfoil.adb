@@ -182,8 +182,7 @@ is
       Result := 0.0;
       Mp.Check_Mp (M, P, Ok, E);
       if Ok and then (N = 0 or else N > Max_Order) then
-         Ok := False;
-         E := Invalid ("n", "must be in 1..=100000");
+         Ok := False; E := Invalid ("n", "must be in 1..=100000");
       end if;
       if not Ok then return; end if;
       declare
