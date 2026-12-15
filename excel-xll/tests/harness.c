@@ -195,6 +195,10 @@ static void own_cases(void) {
             bits(r->val.array.lparray[0].val.num) == bits(sol[0]) &&
             bits(r->val.array.lparray[1].val.num) == bits(sol[1]),
         "solve valid");
+  check(is_err(solve(NULL, 2.0), xlerrValue), "solve null input");
+  matrix.val.array.lparray = NULL;
+  check(is_err(solve(&matrix, 2.0), xlerrValue), "solve null matrix storage");
+  matrix.val.array.lparray = cells;
   check(is_err(solve(&matrix, 0.0), xlerrNum), "solve n zero");
   check(is_err(solve(&matrix, 9007199254740994.0), xlerrNum), "solve n above 2^53");
   check(is_err(solve(&matrix, 3.0), xlerrValue), "solve wrong shape");
