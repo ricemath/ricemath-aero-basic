@@ -14,7 +14,7 @@ The pure Go package `aerobasic` is in the `go/` folder. It has a Go function for
 | 6 | Lifting line and elliptic wing | done |
 | 7 | Vortex lattice (`Vlm`) | done |
 | 8 | This document, the example and the README line | done |
-| 9 | cgo package | planned |
+| 9 | cgo package | done |
 
 ## Use
 
@@ -106,3 +106,26 @@ true
 t
 invalid input t: must be at most 1
 ```
+
+## cgo package
+
+The package `github.com/ricemath/ricemath-aero-basic/go/cgo` (package name `aerobasiccgo`) is optional. It calls the Rust code itself through the C library of `capi/`, so a Go program that needs the exact Rust results can have them. The pure Go package `aerobasic` stays the default.
+
+Build the static library first, from the repository root:
+
+```sh
+cargo build --release -p ricemath-aero-basic-capi
+```
+
+The package needs cgo and a C compiler. With `CGO_ENABLED=0` only its package comment is built. It has the 18 functions of `aerobasic` with the same names and arguments for `float64`, and with the suffix `F32` for `float32`. Errors are the types of `aerobasic`, so `errors.As` and `errors.Is` work the same. The test of the package checks on every row of the fixtures that cgo and pure Go give a value or the same error kind, and that the two values are no more than twice the bound of the row apart.
+
+One run of `go test -bench . -benchtime 20000x ./cgo/` on a CPU of the model 11th Gen Intel(R) Core(TM) i7-11850H gave:
+
+| Benchmark | ns/op |
+| --- | --- |
+| `BenchmarkSolveDenseGo` | 358 |
+| `BenchmarkSolveDenseCgo` | 2726 |
+| `BenchmarkVlmGo` | 22588 |
+| `BenchmarkVlmCgo` | 8817 |
+
+Each call over cgo pays a fixed cost, so a small function such as `SolveDense` is slower over cgo. A large function such as `Vlm` is faster, because the Rust code does more work for each call. Choose the pure Go package unless you need the Rust bits or your calls are large. Numbers of one run on one machine are only a guide.
