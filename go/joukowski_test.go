@@ -206,6 +206,7 @@ func chordIsTheLargestExtent[T Float](t *testing.T) {
 func TestJoukowskiLiftChordIsTheLargestSurfaceExtentF64(t *testing.T) {
 	chordIsTheLargestExtent[float64](t)
 }
+
 func TestJoukowskiLiftChordIsTheLargestSurfaceExtentF32(t *testing.T) {
 	chordIsTheLargestExtent[float32](t)
 }
