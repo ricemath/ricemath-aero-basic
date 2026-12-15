@@ -132,6 +132,18 @@ static void own_cases(void) {
 /* Replay reuses the helpers above and is compiled into this one unit. */
 // NOLINTNEXTLINE(bugprone-suspicious-include)
 #include "replay.c"
+/* Given corrupt result fields, when parsed, then malformed values cannot replay as zero. */
+static void replay_parser_cases(void) {
+  double values[VAL_CAP + 1u] = {0};
+  check(parse_hex("-", values) == 0u, "none is an empty result");
+  check(parse_hex("garbage", values) > VAL_CAP, "reject non-hex bits");
+  check(parse_hex("0000000000000000junk", values) > VAL_CAP, "reject trailing hex junk");
+  check(parse_hex("0000000000000000,", values) > VAL_CAP, "reject missing comma value");
+  const ReplayFn *fn = &k_replay[8];
+  const double large[6] = {6, 1, 0, 0, 6, 9007199254740994.0};
+  const double limit[6] = {6, 1, 0, 0, 6, 9007199254740992.0};
+  check(has_large_count(fn, large, 6) && !has_large_count(fn, limit, 6), "exact skip boundary above 2^53");
+}
 /* One valid input per new UDF: the UDF gives the bits of the C export. */
 static void bits_case(const char *name, int32_t code, const double *want, size_t n, const double *args, size_t nargs) {
   FARPROC proc = GetProcAddress(g_xll, name);
@@ -215,6 +227,7 @@ int main(int argc, char **argv) {
   if (symbol("xlAutoOpen", sizeof open_fn, (void *)&open_fn) == NULL) { return 1; }
   check(open_fn() == 1, "xlAutoOpen returns 1");
   check(g_reg_count == ROWS, "every row registered once");
+  replay_parser_cases();
   own_cases();
   export_rows();
   ll_cases();
