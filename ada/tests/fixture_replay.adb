@@ -41,7 +41,7 @@ package body Fixture_Replay is
          exception
             when Constraint_Error | Fixture_Error =>
                raise Fixture_Error
-                 with Path & " line" & T.Lines (I)'Image & ": bad row";
+                 with Path & " line" & Natural'Image (T.Lines (I)) & ": bad row";
          end;
       end loop;
       return Result;
