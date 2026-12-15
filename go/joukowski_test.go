@@ -193,8 +193,12 @@ func chordIsTheLargestExtent[T Float](t *testing.T) {
 	}
 }
 
-func TestJoukowskiLiftChordIsTheLargestSurfaceExtentF64(t *testing.T) { chordIsTheLargestExtent[float64](t) }
-func TestJoukowskiLiftChordIsTheLargestSurfaceExtentF32(t *testing.T) { chordIsTheLargestExtent[float32](t) }
+func TestJoukowskiLiftChordIsTheLargestSurfaceExtentF64(t *testing.T) {
+	chordIsTheLargestExtent[float64](t)
+}
+func TestJoukowskiLiftChordIsTheLargestSurfaceExtentF32(t *testing.T) {
+	chordIsTheLargestExtent[float32](t)
+}
 
 func smallestX(mux, muy, centre, step float64, n int) (x, theta float64) {
 	x = math.Inf(1)

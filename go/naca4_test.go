@@ -46,7 +46,7 @@ func naca4Replays[T Float](t *testing.T) map[string]replayReport {
 	return out
 }
 
-func TestNaca4RowsF64AndF32(t *testing.T) {
+func TestNaca4ThicknessRowsF64AndF32(t *testing.T) {
 	a, b := naca4Replays[float64](t), naca4Replays[float32](t)
 	want := map[string][2]int{"naca4_thickness": {114, 12}, "naca4_camber": {245, 7}, "naca4_surface": {296, 8}, "naca4_thickness_max": {24, 4}}
 	for name, w := range want {
@@ -83,7 +83,7 @@ func TestNaca4ThicknessMaxIsAMaximum(t *testing.T) {
 	require(t, math.Abs(m[0]-0.2998278780701444) < 1e-15 && math.Abs(m[1]-0.06001727308798681) < 1e-16, m)
 }
 
-func TestNaca4InputsAreChecked(t *testing.T) {
+func TestNaca4ThicknessInputsAreChecked(t *testing.T) {
 	_, err := Naca4Thickness(0.0, 0.5, TrailingEdgeOpen)
 	wantInvalid(t, err, "t")
 	_, err = Naca4Thickness(float32(0.12), 1.5, TrailingEdgeClosed)
@@ -98,7 +98,7 @@ func TestNaca4InputsAreChecked(t *testing.T) {
 	wantInvalid(t, err, "t")
 }
 
-func TestNaca4SymmetricSectionAndTrailingEdges(t *testing.T) {
+func TestNaca4SurfaceSymmetricSectionAndTrailingEdges(t *testing.T) {
 	s, err := Naca4Surface(0.0, 0.0, 0.12, 0.25, TrailingEdgeOpen)
 	require(t, err == nil, err)
 	require(t, math.Float64bits(s[0]) == math.Float64bits(s[2]), s)
