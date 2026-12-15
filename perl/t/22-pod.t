@@ -63,8 +63,13 @@ unlike(
     'synopsis does more than print the version'
 );
 subtest 'execute SYNOPSIS' => sub {
-    my $path = eval { Math::RiceMath::AeroBasic::library_path() };
-    if ( !defined $path && !length( $ENV{RICEMATH_AERO_BASIC_LIB} // q{} ) ) {
+    my $path  = eval { Math::RiceMath::AeroBasic::library_path() };
+    my $error = $@;
+    if (  !defined $path
+        && ref $error
+        && $error->isa('Math::RiceMath::AeroBasic::Error::LibraryNotFound')
+        && !length( $ENV{RICEMATH_AERO_BASIC_LIB} // q{} ) )
+    {
         plan( skip_all => 'native library is not installed' );
     }
     ok( defined $path, 'configured native library exists' ) or return;
@@ -77,6 +82,11 @@ subtest 'execute SYNOPSIS' => sub {
     my $closed = close $pipe;
     ok( $closed, 'synopsis exits zero' );
     like( $output // q{}, qr/\S/msx, 'synopsis prints results' );
+    my ($expected) = $synopsis =~ /This\ prints:\n\n(.*)\z/msx;
+    $expected //= q{};
+    $expected =~ s/^[ ]{4}//gmsx;
+    $expected =~ s/\s+\z/\n/msx;
+    is( $output, $expected, 'synopsis output matches the POD' );
     done_testing;
 };
 

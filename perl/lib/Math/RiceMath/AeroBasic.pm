@@ -215,9 +215,7 @@ The examples below import each function before use.
 
 =head2 naca4_thickness
 
-Tells you how thick a NACA 4-digit airfoil is at one place along the chord. You need it
-when you draw only the thickness of a wing section. The answer is half of the full
-thickness at that place.
+Tells you how thick a NACA 4-digit airfoil is at one place along the chord.
 
 Call: C<naca4_thickness(t, x, te)>.
 Inputs: C<t> is full thickness divided by chord in (0, 1]. C<x> is a chord position in [0,
