@@ -6,13 +6,13 @@ is
    D4_Open   : constant Long_Float := -0.406;
    D4_Closed : constant Long_Float := -0.4144;
 
-   function A4 (Edge : Trailing_Edge) return Real is
-     (case Edge is
+   function A4 (Edge : Trailing_Edge) return Real
+   is (case Edge is
          when Open   => Real (A4_Open),
          when Closed => Real (A4_Closed));
 
-   function D4 (Edge : Trailing_Edge) return Real is
-     (case Edge is
+   function D4 (Edge : Trailing_Edge) return Real
+   is (case Edge is
          when Open   => Real (D4_Open),
          when Closed => Real (D4_Closed));
 end Ricemath_Aero_Basic.Constants;

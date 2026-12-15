@@ -1,5 +1,6 @@
 --  Ricemath_Aero_Basic: error values and shared types. src/ is the definition.
 --  definition. An error is a value, not an exception.
+
 package Ricemath_Aero_Basic
   with SPARK_Mode => On, Pure
 is
@@ -19,8 +20,10 @@ is
             Name          : String (1 .. Max_Name) := [others => ' '];
             Reason_Length : Natural range 0 .. Max_Reason := 0;
             Reason        : String (1 .. Max_Reason) := [others => ' '];
+
          when Not_Converged =>
             Steps : Natural := 0;
+
          when Not_Finite | Singular =>
             null;
       end case;
@@ -28,7 +31,9 @@ is
 
    --  An invalid-input error. Name and Reason are cut to their maximum length.
    function Invalid (Name : String; Reason : String) return Error
-     with Post => Invalid'Result.Kind = Invalid_Input;
+   with
+     Pre  => Name'Last < Positive'Last and Reason'Last < Positive'Last,
+     Post => Invalid'Result.Kind = Invalid_Input;
 
    --  The Rust Display text of an error.
    function Message (E : Error) return String;
