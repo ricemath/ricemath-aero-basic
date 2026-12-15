@@ -83,9 +83,8 @@ func call[T float](r row, cgo bool) ([]T, error) {
 	if strings.HasPrefix(r.method, "closed") {
 		te = aerobasic.TrailingEdgeClosed
 	}
-	if _, s, ok := strings.Cut(r.method, ":"); ok {
-		n, _ = strconv.Atoi(s)
-	}
+	_, s, _ := strings.Cut(r.method, ":")
+	n, _ = strconv.Atoi(s)
 	work := make([]T, max(n*(n+1), 1))
 	switch r.fn {
 	case "naca4_thickness":
@@ -136,18 +135,15 @@ func call[T float](r row, cgo bool) ([]T, error) {
 	if m*(m+1) != len(r.args) {
 		m = 0
 	}
-	mat := make([]T, len(r.args))
+	mat, sol := make([]T, len(r.args)), make([]T, m)
 	for i := range mat {
 		mat[i] = x(i)
 	}
-	if e := pick[T](cgo, aerobasic.SolveDense[T], SolveDense, SolveDenseF32)(mat, m); e != nil {
-		return nil, e
-	}
-	sol := make([]T, m)
+	e := pick[T](cgo, aerobasic.SolveDense[T], SolveDense, SolveDenseF32)(mat, m)
 	for i := range sol {
 		sol[i] = mat[i*(m+1)+m]
 	}
-	return sol, nil
+	return sol, e
 }
 
 func sameError(a, b error) bool {
@@ -208,14 +204,12 @@ func TestCgoCallsFromEightGoroutinesKeepTheirOwnResult(t *testing.T) {
 }
 
 func benchmark(b *testing.B, fn string, cgo bool) {
-	var r row
+	r := row{}
 	for _, c := range loadRows(b, "cases.tsv") {
-		if c.fn == fn && c.want == "-" {
+		if r.fn == "" && c.fn == fn && c.want == "-" {
 			r = c
-			break
 		}
 	}
-	b.ResetTimer()
 	for range b.N {
 		if _, err := call[float64](r, cgo); err != nil {
 			b.Fatal(err)
