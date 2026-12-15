@@ -4,6 +4,7 @@
 #include <stddef.h>
 #include <wchar.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
@@ -128,6 +129,102 @@ static void own_cases(void) {
   check(is_multi(r, sol, 2, 1), "solve valid after coerce");
   g_coerce_payload = NULL;
 }
+/* Replay reuses the helpers above and is compiled into this one unit. */
+// NOLINTNEXTLINE(bugprone-suspicious-include)
+#include "replay.c"
+/* Given corrupt result fields, when parsed, then malformed values cannot replay as zero. */
+static void replay_parser_cases(void) {
+  double values[VAL_CAP + 1u] = {0};
+  check(parse_hex("-", values) == 0u, "none is an empty result");
+  check(parse_hex("garbage", values) > VAL_CAP, "reject non-hex bits");
+  check(parse_hex("0000000000000000junk", values) > VAL_CAP, "reject trailing hex junk");
+  check(parse_hex("0000000000000000,", values) > VAL_CAP, "reject missing comma value");
+  const ReplayFn *fn = &k_replay[8];
+  const double large[6] = {6, 1, 0, 0, 6, 9007199254740994.0};
+  const double limit[6] = {6, 1, 0, 0, 6, 9007199254740992.0};
+  check(has_large_count(fn, large, 6) && !has_large_count(fn, limit, 6), "exact skip boundary above 2^53");
+}
+/* One valid input per new UDF: the UDF gives the bits of the C export. */
+static void bits_case(const char *name, int32_t code, const double *want, size_t n, const double *args, size_t nargs) {
+  FARPROC proc = GetProcAddress(g_xll, name);
+  check(proc != NULL && code == 0, name);
+  if (proc == NULL) { return; }
+  const XLOPER12 *r = call_doubles(proc, args, nargs);
+  check(r != NULL && (n == 1u ? is_num(r, want[0]) || is_multi(r, want, 1, 1) : is_multi(r, want, 1, (int32_t)n)), name);
+}
+static void ll_cases(void) {
+  double o[4] = {0};
+  double work[72] = {0};
+  const double ll[7] = {6.0, 1.0, 0.1, 0.0, 6.283185307179586, 8.0, 72.0};
+  bits_case("xll_lifting_line", rm_aerobasic_lifting_line(6.0, 1.0, 0.1, 0.0, 6.283185307179586, 8, work, 72, o, NULL), o, 3, ll, 7);
+  const double vlm[6] = {6.0, 1.0, 0.0, 0.1, 10.0, 110.0};
+  double w110[110] = {0};
+  bits_case("xll_vlm", rm_aerobasic_vlm(6.0, 1.0, 0.0, 0.1, 10, w110, 110, o, NULL), o, 2, vlm, 6);
+  const double ell[3] = {6.0, 6.283185307179586, 0.1};
+  bits_case("xll_elliptic_wing", rm_aerobasic_elliptic_wing(6.0, 6.283185307179586, 0.1, o, NULL), o, 2, ell, 3);
+}
+static void shape_cases(void) {
+  double o[4] = {0};
+  const double tm[2] = {0.12, 0.0};
+  bits_case("xll_naca4_thickness_max", rm_aerobasic_naca4_thickness_max(0.12, 0, o, NULL), o, 2, tm, 2);
+  const double jp[3] = {0.0, 0.0, 0.0};
+  bits_case("xll_joukowski_point", rm_aerobasic_joukowski_point(0.0, 0.0, 0.0, o, NULL), o, 2, jp, 3);
+  bits_case("xll_joukowski_lift", rm_aerobasic_joukowski_lift(0.0, 0.0, 0.0, o, NULL), o, 3, jp, 3);
+  const double jc[4] = {0.1, 0.0, 0.0, 0.05};
+  bits_case("xll_joukowski_cp", rm_aerobasic_joukowski_cp(0.1, 0.0, 0.0, 0.05, o, NULL), o, 1, jc, 4);
+  const double n5[2] = {0.3, 0.05};
+  bits_case("xll_naca5_constants", rm_aerobasic_naca5_constants(0.3, 0.05, o, NULL), o, 2, n5, 2);
+  const double n5c[3] = {0.3, 0.15, 0.0};
+  bits_case("xll_naca5_camber", rm_aerobasic_naca5_camber(0.3, 0.15, 0.0, o, NULL), o, 2, n5c, 3);
+  const double n5s[5] = {0.3, 0.15, 0.12, 0.0, 0.0};
+  bits_case("xll_naca5_surface", rm_aerobasic_naca5_surface(0.3, 0.15, 0.12, 0.0, 0, o, NULL), o, 4, n5s, 5);
+  const double th[3] = {0.02, 0.4, 0.0};
+  bits_case("xll_thin_naca4", rm_aerobasic_thin_naca4(0.02, 0.4, 0.0, o, NULL), o, 4, th, 3);
+  const double fo[3] = {0.02, 0.4, 1.0};
+  bits_case("xll_thin_naca4_fourier", rm_aerobasic_thin_naca4_fourier(0.02, 0.4, 1, o, NULL), o, 1, fo, 3);
+}
+static void panel_cases(void) {
+  double nodes[42] = {0};
+  double work[462] = {0};
+  double cp[20] = {0};
+  double want[23] = {0};
+  const double nn[5] = {0.02, 0.4, 0.12, 0.0, 21.0};
+  bits_case("xll_naca4_nodes", rm_aerobasic_naca4_nodes(0.02, 0.4, 0.12, 0, nodes, 21, NULL), nodes, 42, nn, 5);
+  FnPanel panel = NULL;
+  if (symbol("xll_hess_smith", sizeof panel, (void *)&panel) == NULL) { return; }
+  check(rm_aerobasic_hess_smith(nodes, 21, 0.05, work, 462, cp, 20, want, NULL) == 0, "hess_smith C call");
+  memcpy(&want[3], cp, sizeof cp);
+  XLOPER12 cells[42] = {0};
+  for (size_t i = 0; i < 42u; i++) { cells[i] = (XLOPER12){.val.num = nodes[i], .xltype = xltypeNum}; }
+  XLOPER12 range = {.val.array = {cells, 21, 2}, .xltype = xltypeMulti};
+  check(is_multi(panel(&range, 0.05, 462.0, 20.0), want, 1, 23), "hess_smith bits");
+  check(is_err(panel(&range, 0.05, 462.0, 200.0), xlerrValue), "hess_smith cp too long");
+  check(is_err(panel(&range, 0.05, 9007199254740994.0, 20.0), xlerrNum), "hess_smith work above 2^53");
+  check(is_err(panel(NULL, 0.05, 462.0, 20.0), xlerrValue), "hess_smith null nodes");
+}
+/* Every C export in scope needs a UDF row; the callback and text functions are not in scope. */
+static void export_rows(void) {
+  for (size_t i = 0; i < REPLAY_FNS; i++) {
+    bool found = false;
+    for (size_t j = 0; j < ROWS; j++) { found = found || strcmp(k_expect[j][0], k_replay[i].name) == 0; }
+    if (!found) { (void)printf("FAIL: no UDF row for rm_aerobasic_%s\n", k_replay[i].name + 4); }
+    check(found, "every C export has a UDF row");
+  }
+}
+/* Given invalid count arguments, when UDFs run, then they return the specified Excel error. */
+static void count_cases(void) {
+  const double ll[7] = {6, 1, 0.1, 0, 6, 9007199254740994.0, 72};
+  const double vlm[6] = {6, 1, 0, 0.1, 2.5, 110};
+  const double nodes[5] = {0.02, 0.4, 0.12, 0, 9007199254740994.0};
+  const double fourier[3] = {0.02, 0.4, 4294967296.0};
+  const char *names[] = {"xll_lifting_line", "xll_vlm", "xll_naca4_nodes", "xll_thin_naca4_fourier"};
+  const double *args[] = {ll, vlm, nodes, fourier};
+  const size_t counts[] = {7, 6, 5, 3};
+  for (size_t j = 0; j < 4u; j++) {
+    FARPROC proc = GetProcAddress(g_xll, names[j]);
+    check(proc != NULL && is_err(call_doubles(proc, args[j], counts[j]), xlerrNum), names[j]);
+  }
+}
 static void widen(wchar_t *dst, const char *src, size_t cap) {
   size_t i = 0;
   for (; i + 1u < cap && src[i] != '\0'; i++) { dst[i] = src[i] == '/' ? L'\\' : (wchar_t)(unsigned char)src[i]; }
@@ -144,7 +241,14 @@ int main(int argc, char **argv) {
   if (symbol("xlAutoOpen", sizeof open_fn, (void *)&open_fn) == NULL) { return 1; }
   check(open_fn() == 1, "xlAutoOpen returns 1");
   check(g_reg_count == ROWS, "every row registered once");
+  replay_parser_cases();
   own_cases();
+  export_rows();
+  ll_cases();
+  shape_cases();
+  panel_cases();
+  count_cases();
+  replay_results(argv[2]);
   (void)printf("harness: %d registered, %d failures\n", (int)g_reg_count, g_failures);
   return g_failures == 0 ? 0 : 1;
 }
