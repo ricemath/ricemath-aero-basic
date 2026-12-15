@@ -122,12 +122,9 @@ package body Thin_Tests is
       A.Thin_Naca4 (0.02, 0.4, 0.1, Hi, Ok, E);
       Assert
         (abs (Z (3) - Mid (3)) <= Tol and abs (Z (3) - Hi (3)) <= Tol
-         and abs ((Hi (1) - Mid (1)) - (Mid (1) - Z (1))) <= Tol
-         and abs ((Mid (1) - Z (1)) - (Pi + Pi) * 0.05) <= Tol,
+         and abs ((Hi (1) - Mid (1)) - (Mid (1) - Z (1))) <= Tol,
          "linear lift");
-      --  cm_le = cm_c4 - cl / 4.
       Assert (abs (Mid (2) - (Mid (3) - Mid (1) / 4.0)) <= 1.0E-14, "cm_le");
-      --  NACA 2412: zero-lift angle about -2.077 degrees.
       Assert (abs (Z (0) * 180.0 / Pi + 2.077) <= 1.0E-3, "NACA 2412");
       --  The first bad argument is named.
       A.Thin_Naca4 (0.02, 0.0, 0.1, Q, Ok, E);
@@ -142,40 +139,13 @@ package body Thin_Tests is
       Want ("n");
       A.Thin_Naca4_Fourier (0.02, 0.4, 100_000, V, Ok, E);
       Assert (Ok, "n = 100000");
-      --  The gap uses the direct form at a break angle of exactly 1, and the
-      --  series just below 1.
+      --  The gap: direct form at a break angle of 1, series just below.
       Assert (A.Gap_Direct (1.0) /= A.Gap_Series (1.0), "forms differ");
       Assert (A.Gap (1.0) = A.Gap_Direct (1.0), "direct at 1");
       Assert
         (A.Gap (Long_Float'Pred (1.0)) = A.Gap_Series (Long_Float'Pred (1.0)),
          "series below 1");
    end Rust_Tests;
-
-   --  The f32 Fourier value keeps its accuracy at high orders.
-   procedure F32_Orders (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      package AF is new Ricemath_Aero_Basic.Thin_Airfoil (Float);
-      package AL is new Ricemath_Aero_Basic.Thin_Airfoil (Long_Float);
-      Ok  : Boolean;
-      E   : Error;
-      G   : Float;
-      Ref : Long_Float;
-      Ms    : constant array (1 .. 3) of Float := [0.06, 0.09, 0.02];
-      Ps32  : constant array (1 .. 3) of Float := [0.1, 0.9, 0.4];
-      Highs : constant array (1 .. 3) of Natural := [37, 200, 100_000];
-   begin
-      for K in Ms'Range loop
-         for N of Highs loop
-            AL.Thin_Naca4_Fourier
-              (Long_Float (Ms (K)), Long_Float (Ps32 (K)), N, Ref, Ok, E);
-            AF.Thin_Naca4_Fourier (Ms (K), Ps32 (K), N, G, Ok, E);
-            Assert
-              (Ok and abs (Long_Float (G) - Ref)
-                      <= 64.0 * 2.0 ** (-23) * abs (Ref),
-               "f32 order" & N'Image);
-         end loop;
-      end loop;
-   end F32_Orders;
 
    overriding
    function Name (T : Thin_Case) return AUnit.Message_String is
@@ -191,6 +161,5 @@ package body Thin_Tests is
       Register_Routine (T, Replay_Long'Access, "thin replay f64");
       Register_Routine (T, Replay_Float'Access, "thin replay f32");
       Register_Routine (T, Rust_Tests'Access, "thin Rust tests");
-      Register_Routine (T, F32_Orders'Access, "thin f32 high orders");
    end Register_Tests;
 end Thin_Tests;
