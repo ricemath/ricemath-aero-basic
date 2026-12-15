@@ -1,32 +1,44 @@
 with Ada.Numerics.Generic_Elementary_Functions;
 
-package body Ricemath_Aero_Basic.Float_Ops with SPARK_Mode => Off is
+package body Ricemath_Aero_Basic.Float_Ops
+  with SPARK_Mode => Off
+is
 
    package Elementary is new Ada.Numerics.Generic_Elementary_Functions (Real);
 
    --  The special values are made at run time,
    --  so no compile time check stops them.
-   Zero : Real := 0.0 with Volatile;
-   One  : Real := 1.0 with Volatile;
+   Zero : Real := 0.0
+   with Volatile;
+   One  : Real := 1.0
+   with Volatile;
 
-   function Inf return Real is (One / Zero);
+   function Inf return Real
+   is (One / Zero);
 
-   function NaN return Real is (Inf - Inf);
+   function NaN return Real
+   is (Inf - Inf);
 
-   function Epsilon return Real is (Real'Epsilon);
+   function Epsilon return Real
+   is (Real'Epsilon);
 
-   function From_F64 (V : Long_Float) return Real is (Real (V));
+   function From_F64 (V : Long_Float) return Real
+   is (Real (V));
 
-   function To_F64 (V : Real) return Long_Float is (Long_Float (V));
+   function To_F64 (V : Real) return Long_Float
+   is (Long_Float (V));
 
-   function Is_NaN (X : Real) return Boolean is (X /= X);
+   function Is_NaN (X : Real) return Boolean
+   is (X /= X);
 
    function Is_Finite (X : Real) return Boolean
    is (not Is_NaN (X) and then abs X <= Real'Last);
 
-   function Fmin (X, Y : Real) return Real is (if X < Y then X else Y);
+   function Fmin (X, Y : Real) return Real
+   is (if X < Y then X else Y);
 
-   function Fmax (X, Y : Real) return Real is (if X > Y then X else Y);
+   function Fmax (X, Y : Real) return Real
+   is (if X > Y then X else Y);
 
    function Hypot (X, Y : Real) return Real is
       AX : constant Real := abs X;
