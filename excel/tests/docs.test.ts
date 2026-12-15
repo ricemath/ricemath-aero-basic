@@ -58,7 +58,10 @@ await test("docs/excel.md has the user-page sections, a full section per functio
       assert.ok(part.includes(`**${field}:**`), `${item.id} has no ${field} field`);
     }
     assert.ok(part.includes(`=AEROBASIC.${item.id}(`), `${item.id} has no formula`);
-    assert.ok(part.includes("| Name | Type | Unit | Meaning | Limits |"), `${item.id} has no table`);
+    assert.ok(
+      part.includes("| Name | Type | Unit | Meaning | Limits |"),
+      `${item.id} has no table`,
+    );
   }
   for (const section of [
     "Install",
@@ -78,7 +81,19 @@ await test("docs/excel.md has the user-page sections, a full section per functio
   assert.ok(doc.includes("**[justanyone.com](https://justanyone.com)**"));
   assert.ok(doc.trimEnd().endsWith("<!-- user-page -->"));
   const body = doc.slice(0, doc.lastIndexOf("\n## Technical notes")).toLowerCase();
-  for (const word of ["## status", "why this route", "lint and tests", "plan.md", "dev-0", "mutants", "fixture", "route o", "route x", "names no overlap", "todo"]) {
+  for (const word of [
+    "## status",
+    "why this route",
+    "lint and tests",
+    "plan.md",
+    "dev-0",
+    "mutants",
+    "fixture",
+    "route o",
+    "route x",
+    "names no overlap",
+    "todo",
+  ]) {
     assert.ok(!body.includes(word), `docs/excel.md has banned text ${word}`);
   }
 });
