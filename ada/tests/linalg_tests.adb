@@ -48,7 +48,7 @@ package body Linalg_Tests is
                   X : Long_Float := 0.0;
                begin
                   for J in A'Range loop
-                     A (J) := Real (C.Args (J));
+                     A (J) := Real (C.Args.Element (J));
                   end loop;
                   L.Solve_Dense (A, N, Ok, E);
                   if Ok then
@@ -93,7 +93,7 @@ package body Linalg_Tests is
       end Expect;
       Short : L.Real_Array := [1.0, 2.0, 3.0];
       Sing  : L.Real_Array := [1.0, 2.0, 1.0, 2.0, 4.0, 1.0];
-      Nan   : L.Real_Array := [Long_Float'Last * 2.0, 1.0];
+      Nan   : L.Real_Array := [Floats ("nan").First_Element, 1.0];
       Huge  : L.Real_Array := [1.0E-300, 1.0E300];
       None  : L.Real_Array (1 .. 0) := [];
    begin
