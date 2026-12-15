@@ -1,0 +1,8 @@
+Ada part 6: nodes only, panel left for a continuation row
+
+The row was 700 added lines against a 400-line budget. This commit keeps
+src/nodes.rs in Ada (with the naca4 surface it needs) and its tests.
+Left for the continuation row: src/panel.rs in Ada (Hess_Smith) and its
+fixture replay.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
