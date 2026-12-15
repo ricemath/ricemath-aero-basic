@@ -52,8 +52,9 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var blocks []string
-	for _, m := range regexp.MustCompile("(?s)```go\n(.*?)```").FindAllStringSubmatch(string(doc), -1) {
+	found := regexp.MustCompile("(?s)```go\n(.*?)```").FindAllStringSubmatch(string(doc), -1)
+	blocks := make([]string, 0, len(found))
+	for _, m := range found {
 		blocks = append(blocks, m[1])
 	}
 	goText := strings.Join(blocks, "\n")
