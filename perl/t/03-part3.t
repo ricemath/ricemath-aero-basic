@@ -3,7 +3,7 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use Test2::V0;
-use FindBin qw($Bin);
+use FindBin                   qw($Bin);
 use Math::RiceMath::AeroBasic ();
 
 plan( skip_all => 'repository results required' )

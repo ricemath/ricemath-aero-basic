@@ -6,7 +6,7 @@ use File::Path qw(make_path);
 use File::Spec;
 use File::Temp qw(tempdir);
 use Test2::V0;
-use version ();
+use version                   ();
 use Math::RiceMath::AeroBasic ();
 
 # Given the public version and a platform, when inspected, then CPAN and native names are strict.
@@ -21,9 +21,9 @@ for my $case (
     is( [ Math::RiceMath::AeroBasic::_library_names( $case->[0] ) ], $case->[1], $case->[0] );
 }
 
-my $tmp = tempdir( CLEANUP => 1 );
+my $tmp        = tempdir( CLEANUP => 1 );
 my ($filename) = Math::RiceMath::AeroBasic::_library_names($^O);
-my $native = File::Spec->catfile( $tmp, $filename );
+my $native     = File::Spec->catfile( $tmp, $filename );
 open my $fh, '>', $native or croak "create: $!";
 close $fh or croak "close: $!";
 
@@ -35,18 +35,21 @@ close $fh or croak "close: $!";
     my $error = dies { Math::RiceMath::AeroBasic::_library_path() };
     isa_ok( $error, ['Math::RiceMath::AeroBasic::Error::LibraryNotFound'] );
     like( "$error", qr/RICEMATH_AERO_BASIC_LIB=/msx, 'override is named' );
-    like( "$error", qr/\Q$filename\E/msx, 'platform filename is named' );
-    like( "$error", qr{https://github[.]com/ricemath/ricemath-aero-basic/releases}msx,
-        'prebuilt archive URL is named' );
+    like( "$error", qr/\Q$filename\E/msx,            'platform filename is named' );
+    like(
+        "$error",
+        qr{https://github[.]com/ricemath/ricemath-aero-basic/releases}msx,
+        'prebuilt archive URL is named'
+    );
 }
 
 # Given optional providers and installed share files, when resolved, then precedence is stable.
 {
     local $ENV{RICEMATH_AERO_BASIC_LIB} = q{};
-    local $INC{'Alien/RiceMath.pm'} = __FILE__;
-    local $INC{'FFI/CheckLib.pm'}   = __FILE__;
+    local $INC{'Alien/RiceMath.pm'}     = __FILE__;
+    local $INC{'FFI/CheckLib.pm'}       = __FILE__;
     my $alien = mock 'Alien::RiceMath' => ( add => [ dynamic_libs => sub { return $native; } ] );
-    my $check = mock 'FFI::CheckLib' => ( add => [ find_lib => sub { return $native; } ] );
+    my $check = mock 'FFI::CheckLib'   => ( add => [ find_lib     => sub { return $native; } ] );
     is( Math::RiceMath::AeroBasic::_library_path(), $native, 'optional Alien provider' );
     $alien->override( dynamic_libs => sub { return; } );
     my $share = File::Spec->catdir( $tmp, qw(auto share dist Math-RiceMath-AeroBasic) );
@@ -61,7 +64,7 @@ close $fh or croak "close: $!";
     $check->override( find_lib => sub { return; } );
     local $ENV{LD_LIBRARY_PATH}   = $tmp;
     local $ENV{DYLD_LIBRARY_PATH} = $tmp;
-    local $ENV{PATH}             = $tmp;
+    local $ENV{PATH}              = $tmp;
     is( Math::RiceMath::AeroBasic::_library_path(), $native, 'core environment path scan' );
 }
 
@@ -74,9 +77,13 @@ subtest 'live FFI' => sub {
     }
     ok( Math::RiceMath::AeroBasic::naca4_thickness( 0.12, 0.3, 0 ) > 0, 'positive thickness' );
     is( Math::RiceMath::AeroBasic::naca4_camber( 0, 0, 0.3 ),
-        { yc => 0, slope => 0 }, 'symmetric section has zero camber' );
+        { yc => 0, slope => 0 },
+        'symmetric section has zero camber'
+    );
     is( Math::RiceMath::AeroBasic::elliptic_wing( 6, 6, 0 ),
-        { cl => 0, cdi => 0 }, 'zero incidence gives zero lift and drag' );
+        { cl => 0, cdi => 0 },
+        'zero incidence gives zero lift and drag'
+    );
     done_testing;
 };
 done_testing;

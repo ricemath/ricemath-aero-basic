@@ -10,11 +10,12 @@ use File::Basename qw(dirname);
 use File::Spec;
 use Exporter 'import';
 use Math::RiceMath::AeroBasic::FFI;
+
 # Discovery is separate from FFI initialization so importing needs no native library.
 sub _library_names {
     my ($os) = @_;
     return qw(ricemath_aero_basic_capi.dll libricemath_aero_basic_capi.dll) if $os eq 'MSWin32';
-    return 'libricemath_aero_basic_capi.dylib' if $os eq 'darwin';
+    return 'libricemath_aero_basic_capi.dylib'                              if $os eq 'darwin';
     return 'libricemath_aero_basic_capi.so';
 }
 
@@ -33,7 +34,7 @@ sub _alien_library {
     my ($names) = @_;
     my @paths = eval { require Alien::RiceMath; Alien::RiceMath->dynamic_libs() };
     for my $path (@paths) {
-        next if !defined $path || ref $path;
+        next         if !defined $path || ref $path;
         return $path if -f $path;
         my $found = _library_in_dirs( $names, $path );
         return $found if defined $found;
@@ -54,31 +55,35 @@ sub _check_library {
 sub _library_path {
     my @names = _library_names($^O);
     my $root = dirname( dirname( dirname( dirname( dirname( File::Spec->rel2abs(__FILE__) ) ) ) ) );
-    my $built = File::Spec->catdir( $root, 'target', 'release' );
+    my $built      = File::Spec->catdir( $root, 'target', 'release' );
     my $configured = $ENV{RICEMATH_AERO_BASIC_LIB};
     if ( !defined $configured || !length $configured ) {
         my $path = _alien_library( \@names );
         return $path if defined $path;
         $path = _library_in_dirs( \@names,
             map { File::Spec->catdir( $_, qw(auto share dist Math-RiceMath-AeroBasic) ) }
-                grep { !ref $_ } @INC );
+            grep { !ref $_ } @INC );
         return $path if defined $path;
         $path = _check_library( \@names );
         return $path if defined $path;
-        my $variable = $^O eq 'MSWin32' ? 'PATH'
-            : $^O eq 'darwin' ? 'DYLD_LIBRARY_PATH' : 'LD_LIBRARY_PATH';
+        my $variable
+            = $^O eq 'MSWin32' ? 'PATH'
+            : $^O eq 'darwin'  ? 'DYLD_LIBRARY_PATH'
+            :                    'LD_LIBRARY_PATH';
         my $separator = $^O eq 'MSWin32' ? qr/;/msx : qr/:/msx;
-        $path = _library_in_dirs( \@names,
-            split( $separator, $ENV{$variable} // q{} ),
+        $path = _library_in_dirs( \@names, split( $separator, $ENV{$variable} // q{} ),
             '/usr/local/lib', '/usr/lib', '/opt/homebrew/lib', $built );
         return $path if defined $path;
     }
     else { return $configured if -f $configured; }
-    croak bless {
-        message => 'RICEMATH_AERO_BASIC_LIB=' . ( $configured // '(unset)' )
-            . '; platform=' . join( ', ', @names ) . "; repository=$built; "
-            . 'get native archives: https://github.com/ricemath/ricemath-aero-basic/releases'
-    }, 'Math::RiceMath::AeroBasic::Error::LibraryNotFound';
+    croak
+        bless { message => 'RICEMATH_AERO_BASIC_LIB='
+            . ( $configured // '(unset)' )
+            . '; platform='
+            . join( ', ', @names )
+            . "; repository=$built; "
+            . 'get native archives: https://github.com/ricemath/ricemath-aero-basic/releases' },
+        'Math::RiceMath::AeroBasic::Error::LibraryNotFound';
 }
 
 our @EXPORT_OK;

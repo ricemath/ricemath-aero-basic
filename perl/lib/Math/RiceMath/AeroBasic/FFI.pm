@@ -1,7 +1,7 @@
 package Math::RiceMath::AeroBasic::FFI;
 use strict;
 use warnings;
-use Carp           qw(croak);
+use Carp qw(croak);
 use FFI::Platypus 2.00;
 use FFI::Platypus::Record;
 record_layout_1(
