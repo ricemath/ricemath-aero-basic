@@ -395,6 +395,7 @@ int main(int argc, char **argv) {
   if (symbol("xlAutoOpen", sizeof open_fn, &open_fn) == NULL) {
     return 1;
   }
+  check(sizeof(XLOPER12) == 32u && offsetof(XLOPER12, xltype) == 24u, "Windows x64 Excel ABI layout");
   check(open_fn() == 1, "xlAutoOpen returns 1");
   check_registration();
   own_cases();
