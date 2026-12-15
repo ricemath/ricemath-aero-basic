@@ -92,21 +92,26 @@ package body Thin_Tests is
       V   : Long_Float;
       Nan : constant Long_Float := Floats ("nan").First_Element;
       Tol : constant Long_Float := 8.0 * 2.0 ** (-52);
+      Ps     : constant array (1 .. 3) of Long_Float := [0.0, 0.4, 0.95];
+      Alphas : constant array (1 .. 4) of Long_Float :=
+        [0.0, 0.05, -0.1, 0.4];
+      Orders : constant array (1 .. 5) of Natural :=
+        [1, 7, 64, 200, 100_000];
       procedure Want (Name : String) is
       begin
          Assert (not Ok and then Image (E) = "InvalidInput:" & Name, Name);
       end Want;
    begin
       --  Flat plate: no camber loading.
-      for P of [0.0, 0.4, 0.95] loop
-         for Al of [0.0, 0.05, -0.1, 0.4] loop
+      for P of Ps loop
+         for Al of Alphas loop
             A.Thin_Naca4 (0.0, P, Al, Q, Ok, E);
             Assert
               (Ok and Q (0) = 0.0 and Q (3) = 0.0
                and abs (Q (1) - (Pi + Pi) * Al) <= Tol,
                "flat plate");
          end loop;
-         for N of [1, 7, 64, 200, 100_000] loop
+         for N of Orders loop
             A.Thin_Naca4_Fourier (0.0, P, N, V, Ok, E);
             Assert (Ok and V = 0.0, "flat plate fourier");
          end loop;
@@ -155,12 +160,15 @@ package body Thin_Tests is
       E   : Error;
       G   : Float;
       Ref : Long_Float;
+      Ms    : constant array (1 .. 3) of Float := [0.06, 0.09, 0.02];
+      Ps32  : constant array (1 .. 3) of Float := [0.1, 0.9, 0.4];
+      Highs : constant array (1 .. 3) of Natural := [37, 200, 100_000];
    begin
-      for MP of [[0.06, 0.1], [0.09, 0.9], [0.02, 0.4]] loop
-         for N of [37, 200, 100_000] loop
+      for K in Ms'Range loop
+         for N of Highs loop
             AL.Thin_Naca4_Fourier
-              (Long_Float (MP (1)), Long_Float (MP (2)), N, Ref, Ok, E);
-            AF.Thin_Naca4_Fourier (MP (1), MP (2), N, G, Ok, E);
+              (Long_Float (Ms (K)), Long_Float (Ps32 (K)), N, Ref, Ok, E);
+            AF.Thin_Naca4_Fourier (Ms (K), Ps32 (K), N, G, Ok, E);
             Assert
               (Ok and abs (Long_Float (G) - Ref)
                       <= 64.0 * 2.0 ** (-23) * abs (Ref),
