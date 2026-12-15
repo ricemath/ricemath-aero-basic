@@ -5,19 +5,13 @@ use warnings;
 use Carp qw(croak);
 use Test2::V0;
 use File::Find;
-use version ();
+use ExtUtils::Manifest qw(maniread);
+use version            ();
 
 my $perl_dir = -d 'perl'       ? 'perl'       : q{.};
 my $cargo    = -e 'Cargo.toml' ? 'Cargo.toml' : '../Cargo.toml';
 
-my %listed;
-open my $fh, '<', "$perl_dir/MANIFEST" or croak "MANIFEST: $!";
-while ( my $line = <$fh> ) {
-    chomp $line;
-    next if $line eq q{};
-    $listed{$line} = 1;
-}
-close $fh or croak "close: $!";
+my %listed = %{ maniread("$perl_dir/MANIFEST") };
 
 my %found;
 find(
