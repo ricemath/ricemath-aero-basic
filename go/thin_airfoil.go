@@ -5,7 +5,9 @@ import "math"
 const maxThinOrder = 100000
 
 // thinFactors holds the slope factors of the two mean-line branches and the break angle.
-type thinFactors[T Float] struct{ fore, aft, sinB, cosB, theta T }
+type thinFactors[T Float] struct {
+	fore, aft, sinB, cosB, theta T
+}
 
 func checkThinOrder(n uint32) error {
 	if n == 0 || n > maxThinOrder {
@@ -25,7 +27,9 @@ func newThinFactors[T Float](m, p T) thinFactors[T] {
 	return thinFactors[T]{T(m+m) / T(p*p), T(m+m) / T(q*q), s, c, th}
 }
 
-func (s thinFactors[T]) forePart0() T { return T(s.sinB-T(s.cosB*s.theta)) * T(0.5) }
+func (s thinFactors[T]) forePart0() T {
+	return T(s.sinB-T(s.cosB*s.theta)) * T(0.5)
+}
 
 func (s thinFactors[T]) aftPart0() T {
 	return -(T(T(s.cosB*T(T(math.Pi)-s.theta))+s.sinB) * T(0.5))
@@ -134,4 +138,6 @@ func ThinNaca4Fourier[T Float](m T, p T, n uint32) (T, error) {
 	return finite(fromF64[T](float64(in+in) / math.Pi))
 }
 
-func is64[T Float]() bool { return !is32[T]() }
+func is64[T Float]() bool {
+	return !is32[T]()
+}
