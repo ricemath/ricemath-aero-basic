@@ -225,6 +225,8 @@ static void count_cases(void) {
     check(proc != NULL && is_err(call_doubles(proc, args[j], counts[j]), xlerrNum), names[j]);
   }
 }
+// NOLINTNEXTLINE(bugprone-suspicious-include) -- Shared harness helpers keep the document check in the gate-built unit.
+#include "docs.c"
 static void widen(wchar_t *dst, const char *src, size_t cap) {
   size_t i = 0;
   for (; i + 1u < cap && src[i] != '\0'; i++) { dst[i] = src[i] == '/' ? L'\\' : (wchar_t)(unsigned char)src[i]; }
@@ -241,6 +243,8 @@ int main(int argc, char **argv) {
   if (symbol("xlAutoOpen", sizeof open_fn, (void *)&open_fn) == NULL) { return 1; }
   check(open_fn() == 1, "xlAutoOpen returns 1");
   check(g_reg_count == ROWS, "every row registered once");
+  document_check();
+  document_negative_case();
   replay_parser_cases();
   own_cases();
   export_rows();

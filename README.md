@@ -10,9 +10,12 @@ This library does basic math for the shape and the lift of wings. A wing, or an 
 - Each function accepts `f32` or `f64`.
 - The same bits on every platform: all transcendental functions go through the sole dependency, `libm`.
 - Perl: see [docs/perl.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/perl.md).
+- [Excel XLL](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/excel-xll.md)
 - MATLAB/Octave: see [docs/matlab.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/matlab.md).
 
 ## Install
+
+Perl users can install `Math::RiceMath::AeroBasic` with `cpanm`. See [docs/perl.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/perl.md).
 
 ```sh
 cargo add ricemath-aero-basic
