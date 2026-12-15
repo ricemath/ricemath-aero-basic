@@ -7,7 +7,9 @@ import "math"
 type TrailingEdge int
 
 const (
+	// TrailingEdgeOpen uses the thickness polynomial coefficient -0.1015.
 	TrailingEdgeOpen TrailingEdge = iota
+	// TrailingEdgeClosed uses the thickness polynomial coefficient -0.1036.
 	TrailingEdgeClosed
 )
 
