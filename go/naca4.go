@@ -1,7 +1,5 @@
 package aerobasic
 
-import "math"
-
 // TrailingEdge is the form of the trailing edge of the NACA 4-digit thickness: Open has the
 // x^4 coefficient -0.1015 (half thickness 0.0105 t at x=1), Closed has -0.1036 (0 at x=1).
 type TrailingEdge int
@@ -43,11 +41,8 @@ func checkMP[T Float](m, p T) error {
 
 // thickness evaluates the half thickness in float64 and rounds once to T.
 func thickness[T Float](t, x T, te TrailingEdge) T {
-	xf := toF64(x)
-	p := 0.2843 + float64(xf*edgeCoef[te][0])
-	p = -0.3516 + float64(xf*p)
-	p = -0.1260 + float64(xf*p)
-	return fromF64[T](float64(5.0*toF64(t)) * (float64(0.2969*math.Sqrt(xf)) + float64(xf*p)))
+	tf, xf := toF64(t), toF64(x)
+	return fromF64[T](float64(5*tf) * (float64(0.2969*sqrt(xf)) + float64(xf*(-0.1260+float64(xf*(-0.3516+float64(xf*(0.2843+float64(xf*edgeCoef[te][0])))))))))
 }
 
 func allFinite[T Float](v []T) error {
