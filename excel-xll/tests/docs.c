@@ -41,6 +41,16 @@ static bool example_matches(FILE *doc, char lines[EXAMPLE_LINES][DOC_LINE_CAP]) 
   }
   return fgets(actual, (int)sizeof actual, doc) != NULL && strcmp(actual, "```\n") == 0;
 }
+static const char *const k_document_terms[] = {
+  "64-bit Excel for Windows only", "not signed", "not published", "never code-signed",
+  "Install and unblock (owner steps)", "Properties", "Unblock", "SmartScreen",
+  "No Microsoft SDK file", "size checks", "MIT OR Apache-2.0"
+};
+#define DOC_TERMS (sizeof k_document_terms / sizeof k_document_terms[0])
+static void document_terms(const char *line, bool terms[DOC_TERMS]) {
+  for (size_t i = 0; i < DOC_TERMS; i++) { terms[i] = terms[i] || strstr(line, k_document_terms[i]) != NULL; }
+  check(strstr(line, "TODO") == NULL, "document has no TODO");
+}
 /* Given the document, when scanned, then every registered Excel id has a function table row. */
 static void document_check(void) {
   char lines[EXAMPLE_LINES][DOC_LINE_CAP] = {{0}};
@@ -50,6 +60,7 @@ static void document_check(void) {
   check(doc != NULL, "open docs/excel-xll.md");
   if (doc == NULL) { return; }
   bool found[ROWS] = {false};
+  bool terms[DOC_TERMS] = {false};
   bool marker = false;
   bool example = false;
   char line[DOC_LINE_CAP];
@@ -59,13 +70,15 @@ static void document_check(void) {
       (void)snprintf(prefix, sizeof prefix, "| `%s` |", k_expect[i][2]);
       found[i] = found[i] || strncmp(line, prefix, strlen(prefix)) == 0;
     }
-    check(strstr(line, "TODO") == NULL, "document has no TODO");
+    document_terms(line, terms);
     if (strncmp(line, k_example_marker, strlen(k_example_marker)) == 0) {
       marker = true;
       const bool fence = fgets(line, (int)sizeof line, doc) != NULL && strcmp(line, "```text\n") == 0;
       example = fence && example_matches(doc, lines);
+      break;
     }
   }
+  for (size_t i = 0; i < DOC_TERMS; i++) { check(terms[i], k_document_terms[i]); }
   check(marker && example, "document example equals XLL output");
   for (size_t i = 0; i < ROWS; i++) { check(found[i], k_expect[i][2]); }
   check(fclose(doc) == 0, "close XLL document");
@@ -78,6 +91,7 @@ static void document_negative_case(void) {
   char lines[EXAMPLE_LINES][DOC_LINE_CAP] = {{0}};
   example_lines(lines);
   if (fputs("changed example line\n", doc) >= 0 && fseek(doc, 0, SEEK_SET) == 0) {
+    (void)puts("Expected diagnostic for the changed-example test:");
     check(!example_matches(doc, lines), "changed example is rejected");
   } else { check(false, "prepare changed example"); }
   check(fclose(doc) == 0, "close temporary example");
