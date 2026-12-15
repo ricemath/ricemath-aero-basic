@@ -568,7 +568,22 @@ done
 fi
 echo "Go step seconds: $((SECONDS - GO_T0))"
 ADA_T0=$SECONDS
-gprls -P ada/tests/ricemath_aero_basic_tests.gpr -u >/dev/null 2>&1 || fail "required tool AUnit is not installed (project aunit not found)"
+ADA_TESTS_GPR="$PWD/target/ada/tests.gpr"
+mkdir -p target/ada
+cat >"$ADA_TESTS_GPR" <<GPR
+with "aunit";
+with "$PWD/ada/ricemath_aero_basic.gpr";
+project Tests is
+   for Source_Dirs use ("$PWD/ada/tests");
+   for Object_Dir use "$PWD/target/ada/tests";
+   for Exec_Dir use "$PWD/target/ada/tests";
+   for Main use ("test_runner.adb");
+   package Compiler is
+      for Default_Switches ("Ada") use ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata", "-gnatVa", "-gnatVF", "-ffp-contract=off", "-O1");
+   end Compiler;
+end Tests;
+GPR
+gprls -P "$ADA_TESTS_GPR" -u >/dev/null 2>&1 || fail "required tool AUnit is not installed (project aunit not found)"
 export ADA_OBJ_DIR="$PWD/target/ada"
 step "Ada: build with warnings as errors (ada/)"
 gprbuild -q -P ada/ricemath_aero_basic.gpr
@@ -579,7 +594,7 @@ gnatcheck -q -P ada/ricemath_aero_basic.gpr
 step "Ada: gnatprove level 2 (silver) on the SPARK units"
 gnatprove -q -P ada/ricemath_aero_basic.gpr --level=2 --mode=all --report=fail
 step "Ada: AUnit tests for Float and Long_Float"
-gprbuild -q -P ada/tests/ricemath_aero_basic_tests.gpr
+gprbuild -q -P "$ADA_TESTS_GPR"
 "$ADA_OBJ_DIR/tests/test_runner"
 echo "Ada step seconds: $((SECONDS - ADA_T0))"
 printf '\nGATE GREEN\n'

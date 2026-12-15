@@ -1,7 +1,6 @@
 with AUnit.Assertions; use AUnit.Assertions;
 with Ada.Text_IO;
 with Ricemath_Aero_Basic; use Ricemath_Aero_Basic;
-with Ricemath_Aero_Basic.Constants;
 
 package body Basic_Tests is
    --  The Rust values: A4 is -0.1015 or -0.1036, D4 is four times A4 (src/naca4.rs).
