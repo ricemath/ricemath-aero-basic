@@ -27,7 +27,7 @@ find(
     $perl_dir
 );
 
-is( [ sort grep { !$listed{$_} } keys %found ],        [], 'every file of perl/ is in MANIFEST' );
+is( [ sort grep { !exists $listed{$_} } keys %found ], [], 'every file of perl/ is in MANIFEST' );
 is( [ sort grep { !-e "$perl_dir/$_" } keys %listed ], [], 'every MANIFEST line exists' );
 
 use lib 'perl/lib', 'lib';
