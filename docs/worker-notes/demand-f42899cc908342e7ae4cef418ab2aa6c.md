@@ -12,3 +12,4 @@ page generated, check_pages ok; running gate tests
 - 2026-12-15T14:27:29Z launcher: no commit for 60 s; 829 s elapsed. Files changed so far: docs/excel.md, docs/worker-notes/demand-f42899cc908342e7ae4cef418ab2aa6c.md, excel/tests/docs.test.ts, tools/check_pages.py.
 - 2026-12-15T14:28:30Z launcher: no commit for 60 s; 890 s elapsed. Files changed so far: docs/excel.md, docs/worker-notes/demand-f42899cc908342e7ae4cef418ab2aa6c.md, excel/tests/docs.test.ts, tools/check_pages.py.
 - 2026-12-15T14:29:31Z launcher: no commit for 60 s; 951 s elapsed. Files changed so far: docs/excel.md, docs/worker-notes/demand-f42899cc908342e7ae4cef418ab2aa6c.md, excel/tests/docs.test.ts, tools/check_pages.py.
+gate green; done. under-construction.md left: shared Languages bar in all pages lists Excel as under construction
