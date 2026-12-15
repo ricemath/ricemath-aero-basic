@@ -45,15 +45,6 @@ func arg[T Float](c replayCase, i int) T {
 	return fromF64[T](c.args[i])
 }
 
-func errorMatches(c replayCase, err error) bool {
-	var invalid *InvalidInputError
-	if name, ok := strings.CutPrefix(c.want, "InvalidInput:"); ok {
-		return errors.As(err, &invalid) && invalid.Name == name
-	}
-	kind := map[string]error{"NotFinite": ErrNotFinite, "NotConverged": ErrNotConverged, "Singular": ErrSingular}[c.want]
-	return kind != nil && errors.Is(err, kind)
-}
-
 func number(t *testing.T, s string) float64 {
 	t.Helper()
 	v, ok, err := fixture.Float(s)
@@ -117,7 +108,13 @@ func replay[T Float](t *testing.T, sink replaySink, function string, f func(repl
 		values, err := f(c)
 		if c.want != "-" {
 			report.errorRows++
-			if !errorMatches(c, err) {
+			kind := map[string]error{"NotFinite": ErrNotFinite, "NotConverged": ErrNotConverged, "Singular": ErrSingular}[c.want]
+			matches := kind != nil && errors.Is(err, kind)
+			var invalid *InvalidInputError
+			if name, ok := strings.CutPrefix(c.want, "InvalidInput:"); ok {
+				matches = errors.As(err, &invalid) && invalid.Name == name
+			}
+			if !matches {
 				failures = append(failures, fmt.Sprintf("%s: expected %s, got %v", at, c.want, err))
 			}
 			continue
@@ -151,12 +148,9 @@ func replay[T Float](t *testing.T, sink replaySink, function string, f func(repl
 func replayDense[T Float](t *testing.T, f func([]T, int) error) replayReport {
 	t.Helper()
 	return replay(t, t, "solve_dense", func(c replayCase) ([]T, error) {
-		n := 0
-		for i := 1; i <= len(c.args); i++ {
-			if i*(i+1) == len(c.args) {
-				n = i
-				break
-			}
+		n := int(math.Sqrt(float64(len(c.args))))
+		if n*(n+1) != len(c.args) {
+			n = 0
 		}
 		a := make([]T, len(c.args))
 		for i := range a {
