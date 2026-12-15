@@ -1,0 +1,65 @@
+package aerobasic
+
+// SolveDense solves A*x=b in caller units by partial pivoting in T; a has n
+// row-major rows of n+1 entries, with x replacing the last column, others changed.
+// InvalidInputError checks n>=1, n+1 overflow, then a's product, length and finite entries.
+// SingularError marks a zero pivot; NotFiniteError marks a nonfinite solution. Errors may overwrite a.
+func SolveDense[T Float](a []T, n int) error {
+	if n < 1 {
+		return &InvalidInputError{Name: "n", Reason: "must be at least 1"}
+	}
+	maxInt := int(^uint(0) >> 1)
+	if n == maxInt {
+		return &InvalidInputError{Name: "n", Reason: "n + 1 must fit in usize"}
+	}
+	w := n + 1
+	if n > maxInt/w || len(a) != n*w {
+		return &InvalidInputError{Name: "a", Reason: "length must be n * (n + 1)"}
+	}
+	for _, v := range a {
+		if err := checkFinite("a", v); err != nil {
+			return err
+		}
+	}
+	for k := 0; k < n; k++ {
+		if err := eliminate(a, w, k); err != nil {
+			return err
+		}
+	}
+	for k := n - 1; k >= 0; k-- {
+		s := a[k*w+n]
+		for j := k + 1; j < n; j++ {
+			s -= T(a[k*w+j] * a[j*w+n])
+		}
+		x := s / a[k*w+k]
+		if !isFinite(x) {
+			return &NotFiniteError{}
+		}
+		a[k*w+n] = x
+	}
+	return nil
+}
+
+func eliminate[T Float](a []T, w, k int) error {
+	piv, best := k, T(0)
+	for r := k; r < len(a)/w; r++ {
+		if v := abs(a[r*w+k]); v > best {
+			best, piv = v, r
+		}
+	}
+	if best <= 0 || isNaN(best) {
+		return &SingularError{}
+	}
+	if piv != k {
+		for j := 0; j < w; j++ {
+			a[k*w+j], a[piv*w+j] = a[piv*w+j], a[k*w+j]
+		}
+	}
+	for r := k + 1; r < len(a)/w; r++ {
+		f := a[r*w+k] / a[k*w+k]
+		for j := k; j < w; j++ {
+			a[r*w+j] -= T(f * a[k*w+j])
+		}
+	}
+	return nil
+}
