@@ -1,7 +1,4 @@
-/*
- * Excel XLL over the static library of the C API: registration, error mapping and the UDFs.
- * Results are thread-local XLOPER12 values (no xlbitDLLFree), so every UDF is thread safe.
- */
+/* Excel XLL over the C API; thread-local results require no xlbitDLLFree. */
 #include <stdbool.h>
 #include <stdint.h>
 #include <string.h>
@@ -26,8 +23,7 @@ static int excel12v(int fn, XLOPER12 *res, int count, XLOPER12 **opers) {
   return g_excel12v(fn, count, opers, res);
 }
 static XLOPER12 *error_result(int32_t err) {
-  t_result.xltype = xltypeErr;
-  t_result.val.err = err;
+  t_result = (XLOPER12){.val.err = err, .xltype = xltypeErr};
   return &t_result;
 }
 /* Kinds 1 to 4 (invalid input, not finite, not converged, singular) give no value: #NUM!. */
@@ -38,13 +34,9 @@ static XLOPER12 *status_result(int32_t code) {
 static XLOPER12 *multi_result(const double *v, size_t count, size_t rows, size_t cols) {
   if (count > MAX_N + 1u || count != rows * cols) { return error_result(xlerrValue); }
   for (size_t i = 0; i < count; i++) {
-    t_cells[i].xltype = xltypeNum;
-    t_cells[i].val.num = v[i];
+    t_cells[i] = (XLOPER12){.val.num = v[i], .xltype = xltypeNum};
   }
-  t_result.xltype = xltypeMulti;
-  t_result.val.array.lparray = t_cells;
-  t_result.val.array.rows = (int32_t)rows;
-  t_result.val.array.columns = (int32_t)cols;
+  t_result = (XLOPER12){.val.array = {t_cells, (int32_t)rows, (int32_t)cols}, .xltype = xltypeMulti};
   return &t_result;
 }
 static bool checked_int32(double d, int32_t *out) {
@@ -55,15 +47,9 @@ static bool checked_int32(double d, int32_t *out) {
 }
 static bool cell_number(const XLOPER12 *c, double *out) {
   const uint32_t type = c->xltype & xlTypeMask;
-  if (type == xltypeNum) {
-    *out = c->val.num;
-    return true;
-  }
-  if (type == xltypeInt) {
-    *out = (double)c->val.w;
-    return true;
-  }
-  return false;
+  if (type != xltypeNum && type != xltypeInt) { return false; }
+  *out = type == xltypeNum ? c->val.num : (double)c->val.w;
+  return true;
 }
 typedef int32_t (*D3Fn)(double, double, int32_t, double *, RmAerobasicErrorDetail *);
 typedef int32_t (*D3TwoFn)(double, double, double, double *, RmAerobasicErrorDetail *);
@@ -74,8 +60,7 @@ static XLOPER12 *shape_d3_scalar(D3Fn fn, double t, double x, double te) {
   if (!checked_int32(te, &edge)) { return error_result(xlerrNum); }
   const int32_t code = fn(t, x, edge, &out, NULL);
   if (code != RM_AEROBASIC_OK) { return status_result(code); }
-  t_result.xltype = xltypeNum;
-  t_result.val.num = out;
+  t_result = (XLOPER12){.val.num = out, .xltype = xltypeNum};
   return &t_result;
 }
 static XLOPER12 *shape_d3_row2(D3TwoFn fn, double a, double b, double c) {
@@ -102,17 +87,14 @@ static bool read_matrix(const XLOPER12 *m, size_t n) {
 static XLOPER12 *shape_solve(SolveCFn fn, XLOPER12 *a, double nd) {
   if (a == NULL) { return error_result(xlerrValue); }
   if (!(nd >= 1.0 && nd <= TWO_POW_53)) { return error_result(xlerrNum); }
-  const double whole = (double)(uint64_t)nd;
-  if (whole != nd) { return error_result(xlerrNum); }
+  if ((double)(uint64_t)nd != nd) { return error_result(xlerrNum); }
   if (nd > (double)MAX_N) { return error_result(xlerrValue); }
   const size_t n = (size_t)nd;
   XLOPER12 coerced = {0};
   const XLOPER12 *src = a;
   bool owned = false;
   if ((a->xltype & xlTypeMask) != xltypeMulti) {
-    XLOPER12 want = {0};
-    want.xltype = xltypeInt;
-    want.val.w = (int32_t)xltypeMulti;
+    XLOPER12 want = {.val.w = xltypeMulti, .xltype = xltypeInt};
     XLOPER12 *args[2] = {a, &want};
     if (excel12v(xlCoerce, &coerced, 2, args) != xlretSuccess) { return error_result(xlerrValue); }
     src = &coerced;
@@ -147,25 +129,20 @@ static XLOPER12 *shape_solve(SolveCFn fn, XLOPER12 *a, double nd) {
   XLOPER12 *(xll_##fn)(shape##_ARGS) { return shape##_CALL(rm_aerobasic_##fn); }
 #include "udf_list.h"
 #undef UDF
-typedef struct {
-  const char *proc, *type, *name, *args, *help;
-} UdfRow;
+typedef struct { const char *proc, *type, *name, *args, *help; } UdfRow;
 static const UdfRow k_rows[] = {
 #define UDF(fn, name, shape, type, argtext, help) {"xll_" #fn, type, "AEROBASIC." name, argtext, help},
 #include "udf_list.h"
 #undef UDF
 };
-typedef struct {
-  XCHAR s[MAX_TEXT + 1u];
-} CountedText;
+typedef struct { XCHAR s[MAX_TEXT + 1u]; } CountedText;
 /* Excel strings use a UTF-16 length prefix; metadata is ASCII, at most 255 characters. */
 static void set_str(XLOPER12 *op, CountedText *dst, const char *text) {
   const size_t length = strlen(text);
   const size_t count = length < MAX_TEXT ? length : MAX_TEXT;
   for (size_t i = 0; i < count; i++) { dst->s[i + 1u] = (XCHAR)(unsigned char)text[i]; }
   dst->s[0] = (XCHAR)count;
-  op->xltype = xltypeStr;
-  op->val.str = dst->s;
+  *op = (XLOPER12){.val.str = dst->s, .xltype = xltypeStr};
 }
 static void register_row(const XLOPER12 *module, const UdfRow *row) {
   CountedText text[6];
@@ -176,8 +153,7 @@ static void register_row(const XLOPER12 *module, const UdfRow *row) {
   set_str(&ops[2], &text[1], row->type);
   set_str(&ops[3], &text[2], row->name);
   set_str(&ops[4], &text[3], row->args);
-  ops[5].xltype = xltypeNum;
-  ops[5].val.num = 1.0; /* macro type 1: function */
+  ops[5] = (XLOPER12){.val.num = 1.0, .xltype = xltypeNum}; /* function */
   set_str(&ops[6], &text[4], "ricemath aerobasic");
   ops[7].xltype = xltypeMissing; /* shortcut */
   ops[8].xltype = xltypeMissing; /* help topic */

@@ -1,8 +1,4 @@
-/*
- * Console harness for the XLL: plays the part of Excel (its own MdCallBack12), loads the XLL,
- * checks the registration and calls the UDFs through GetProcAddress.
- * Usage: harness.exe <xll> <fixture_results.tsv> <fixture dir>
- */
+/* Console Excel callback double: registration, bit equality, errors and coercion. */
 #include <stdbool.h>
 #include <stdint.h>
 #include <stddef.h>
@@ -26,8 +22,7 @@ static const char *const k_expect[][6] = {
 };
 #define ROWS (sizeof k_expect / sizeof k_expect[0])
 static size_t g_reg_count = 0;
-static int g_free_count = 0;
-static int g_coerce_count = 0;
+static int g_free_count = 0, g_coerce_count = 0;
 static XLOPER12 *g_coerce_payload = NULL;
 static int g_failures = 0;
 __declspec(dllexport) int MdCallBack12(int fn, int count, XLOPER12 **opers, XLOPER12 *res);
@@ -48,8 +43,7 @@ static bool text_equals(const XLOPER12 *op, const char *text) {
 int MdCallBack12(int fn, int count, XLOPER12 **opers, XLOPER12 *res) {
   static XCHAR module[] = {11, 'h', 'a', 'r', 'n', 'e', 's', 's', '.', 'e', 'x', 'e'};
   if (fn == xlGetName && res != NULL) {
-    res->xltype = xltypeStr;
-    res->val.str = module;
+    *res = (XLOPER12){.val.str = module, .xltype = xltypeStr};
     return xlretSuccess;
   }
   if (fn == xlfRegister && res != NULL && count == 10 && g_reg_count < ROWS) {
@@ -58,8 +52,7 @@ int MdCallBack12(int fn, int count, XLOPER12 **opers, XLOPER12 *res) {
     const char *type = k_expect[g_reg_count][1];
     check(type[strlen(type) - 1u] == '$', "thread safe type text");
     g_reg_count++;
-    res->xltype = xltypeNum;
-    res->val.num = 1.0;
+    *res = (XLOPER12){.val.num = 1.0, .xltype = xltypeNum};
     return xlretSuccess;
   }
   if (fn == xlCoerce && res != NULL && count == 2 && g_coerce_payload != NULL) {
@@ -93,17 +86,11 @@ static uint64_t bits(double d) {
   memcpy(&u, &d, sizeof u);
   return u;
 }
-static bool is_num(const XLOPER12 *r, double want) {
-  return (r->xltype & xlTypeMask) == xltypeNum && bits(r->val.num) == bits(want);
-}
-static bool is_err(const XLOPER12 *r, int32_t err) {
-  return (r->xltype & xlTypeMask) == xltypeErr && r->val.err == err;
-}
+static bool is_num(const XLOPER12 *r, double want) { return r->xltype == xltypeNum && bits(r->val.num) == bits(want); }
+static bool is_err(const XLOPER12 *r, int32_t err) { return r->xltype == xltypeErr && r->val.err == err; }
 static bool is_row(const XLOPER12 *r, const double *want, int32_t cols) {
   if ((r->xltype & xlTypeMask) != xltypeMulti || r->val.array.rows != 1 || r->val.array.columns != cols ||
-      (r->xltype & xlbitDLLFree) != 0u) {
-    return false;
-  }
+      (r->xltype & xlbitDLLFree) != 0u) { return false; }
   for (int32_t i = 0; i < cols; i++) {
     const XLOPER12 *c = &r->val.array.lparray[i];
     if ((c->xltype & xlTypeMask) != xltypeNum || bits(c->val.num) != bits(want[i])) { return false; }
@@ -111,16 +98,13 @@ static bool is_row(const XLOPER12 *r, const double *want, int32_t cols) {
   return true;
 }
 static void own_cases(void) {
-  FnD3 thickness = NULL;
-  FnD3 camber = NULL;
+  FnD3 thickness = NULL, camber = NULL;
   FnD5 surface = NULL;
   FnSolve solve = NULL;
   if (symbol("xll_naca4_thickness", sizeof thickness, (void *)&thickness) == NULL ||
       symbol("xll_naca4_camber", sizeof camber, (void *)&camber) == NULL ||
       symbol("xll_naca4_surface", sizeof surface, (void *)&surface) == NULL ||
-      symbol("xll_solve_dense", sizeof solve, (void *)&solve) == NULL) {
-    return;
-  }
+      symbol("xll_solve_dense", sizeof solve, (void *)&solve) == NULL) { return; }
   double one = 0.0;
   double row[4] = {0.0, 0.0, 0.0, 0.0};
   check(rm_aerobasic_naca4_thickness(0.12, 0.3, 0, &one, NULL) == 0, "C thickness");
@@ -134,19 +118,12 @@ static void own_cases(void) {
   check(rm_aerobasic_naca4_surface(0.02, 0.4, 0.12, 0.3, 1, row, NULL) == 0, "C surface");
   check(is_row(surface(0.02, 0.4, 0.12, 0.3, 1.0), row, 4), "surface valid");
   check(is_err(surface(0.02, 0.4, 0.12, 2.0, 1.0), xlerrNum), "surface invalid x");
-  XLOPER12 cells[6];
+  XLOPER12 cells[6] = {0};
   const double values[6] = {2.0, 0.0, 4.0, 1.0, 3.0, 5.0};
-  memset(cells, 0, sizeof cells);
   for (size_t i = 0; i < 6u; i++) {
-    cells[i].xltype = xltypeNum;
-    cells[i].val.num = values[i];
+    cells[i] = (XLOPER12){.val.num = values[i], .xltype = xltypeNum};
   }
-  XLOPER12 matrix;
-  memset(&matrix, 0, sizeof matrix);
-  matrix.xltype = xltypeMulti;
-  matrix.val.array.lparray = cells;
-  matrix.val.array.rows = 2;
-  matrix.val.array.columns = 3;
+  XLOPER12 matrix = {.val.array = {cells, 2, 3}, .xltype = xltypeMulti};
   double a[6] = {2.0, 0.0, 4.0, 1.0, 3.0, 5.0};
   double sol[2] = {0.0, 0.0};
   check(rm_aerobasic_solve_dense(a, 6, 2, sol, NULL) == 0, "C solve");
@@ -162,9 +139,7 @@ static void own_cases(void) {
   check(is_err(solve(&matrix, 0.0), xlerrNum), "solve n zero");
   check(is_err(solve(&matrix, 9007199254740994.0), xlerrNum), "solve n above 2^53");
   check(is_err(solve(&matrix, 3.0), xlerrValue), "solve wrong shape");
-  XLOPER12 ref;
-  memset(&ref, 0, sizeof ref);
-  ref.xltype = xltypeSRef;
+  XLOPER12 ref = {.xltype = xltypeSRef};
   g_coerce_payload = &matrix;
   const int before_free = g_free_count;
   r = solve(&ref, 2.0);
