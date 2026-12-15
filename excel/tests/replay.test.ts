@@ -101,7 +101,7 @@ await test("every f64 R line gives the same bits or the mapped Excel error", asy
       if (!message.startsWith(code) || !named) differences.push(`${where}: ${message}, want ${code}`);
     }
   }
-  console.log(`replayed ${replayed} f64 lines; ${unbound} lines of functions not bound yet`);
+  console.log(`replayed ${String(replayed)} f64 lines; ${String(unbound)} not bound yet`);
   assert.deepEqual(differences.slice(0, 20), []);
   assert.equal(unbound, 0);
   assert.ok(replayed > 0);
