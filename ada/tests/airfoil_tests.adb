@@ -51,6 +51,7 @@ package body Airfoil_Tests is
             L    : J.Lift_Result;
             V    : Real := 0.0;
             Msg  : Unbounded_String;
+            Hit  : Boolean := True;
          begin
             if F = "naca4_thickness" then
                N.Thickness (A (0), A (1), Edge, V, Ok, E);
@@ -73,12 +74,10 @@ package body Airfoil_Tests is
             elsif F = "joukowski_cp" then
                J.Cp (A (0), A (1), A (2), A (3), V, Ok, E);
                X := Long_Float (V);
+            else
+               Hit := False;
             end if;
-            if F (F'First) = 'n' and then F'Length > 6
-              and then F (F'First .. F'First + 4) = "naca4"
-              and then F /= "naca4_nodes"
-              or else F (F'First) = 'j'
-            then
+            if Hit then
                Msg :=
                  To_Unbounded_String
                    (Check
