@@ -77,14 +77,16 @@ func liftingLineOrder[T Float](t *testing.T) {
 	wantInvalid(t, errOf(LiftingLine(T(8), 0.4, 0.1, 0, 6, 8, w[:71])), "work")
 	var nf *NotFiniteError
 	require(t, errors.As(errOf(LiftingLine(T(8), 0.4, 0, 0, 6, 8, w)), &nf), "zero loading")
-	wantInvalid(t, errOf(LiftingLine(T(math.SmallestNonzeroFloat64), 0.4, 0.1, 0, 6, 8, w)), "a")
+	tiny := T(math.SmallestNonzeroFloat64)
+	if is32[T]() {
+		tiny = T(math.SmallestNonzeroFloat32)
+	}
+	wantInvalid(t, errOf(LiftingLine(tiny, 0.4, 0.1, 0, 6, 8, w)), "a")
 }
 
 func TestLiftingLineInvalidInputsAreCheckedInArgumentOrder(t *testing.T) {
 	liftingLineOrder[float64](t)
-	// The smallest float64 becomes zero in float32; matrix overflow is checked separately for float64.
-	w := make([]float32, 72)
-	wantInvalid(t, errOf(LiftingLine(float32(8), 0.4, 0.1, 0, 6, 8, w[:71])), "work")
+	liftingLineOrder[float32](t)
 	wantInvalid(t, errOf(EllipticWing(0.0, 0.0, math.NaN())), "aspect_ratio")
 	wantInvalid(t, errOf(EllipticWing(8.0, 0.0, math.NaN())), "a0")
 	wantInvalid(t, errOf(EllipticWing(8.0, 6.0, math.NaN())), "alpha")

@@ -16,8 +16,8 @@ func naca5I1[T Float](m T) T {
 	tm := atan2(s1, cm)
 	s2 := T(tm*T(0.5)) + T(T(s1*cm)*T(0.5))
 	s3 := s1 - T(T(T(s1*s1)*s1)/3)
-	a := T(T(T(0.75)-T(3*m))+T(T(m*m)*T(3-m))) * s1
-	b := T(T(3*m)-T(1.5)) * s2
+	a := T(T(T(T(0.75)-T(3*m))+T(T(m*m)*T(3-m))) * s1)
+	b := T(T(T(3*m)-T(1.5)) * s2)
 	return T(T(T(a+b)+T(T(0.75)*s3))/6) + T(T(T(T(m*m)*m)*s1)/6)
 }
 
@@ -32,7 +32,7 @@ func naca5ConstantsOf[T Float](designCl, p T) ([2]T, error) {
 
 func naca5MeanLine[T Float](m, k1, x T) [2]T {
 	if x < m {
-		c, d := k1/6, T(m*m)*T(3-m)
+		c, d := k1/6, T(T(m*m)*T(3-m))
 		return [2]T{c * T(x*T(T(x*T(x-T(3*m)))+d)), c * T(T(T(3*x)*T(x-(m+m)))+d)}
 	}
 	e := T(T(T(k1*m)*m)*m) / 6
