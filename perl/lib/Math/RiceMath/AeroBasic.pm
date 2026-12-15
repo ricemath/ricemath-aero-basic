@@ -149,60 +149,44 @@ This prints:
 
 =head1 DESCRIPTION
 
-This library calculates airfoil shapes, lift, moment, pressure and induced drag.
-It includes NACA 4-digit and standard NACA 5-digit sections, thin-airfoil theory,
+Calculate airfoil shapes, lift, moment, pressure and induced drag.
+Methods include NACA 4-digit and standard 5-digit sections, thin-airfoil theory,
 Joukowski flow, Hess-Smith panels, lifting-line theory and a vortex lattice.
-It also solves dense linear systems.
-The flow models assume incompressible air with no viscosity.
-They do not calculate stall or viscous drag.
+The library also solves dense linear systems. Flow is incompressible and inviscid.
+The models do not calculate stall or viscous drag.
+The module calls the verified Rust core through the C<ricemath-aero-basic-capi>
+C shared library via L<FFI::Platypus>.
 
-The module calls the verified Rust core through the
-C<ricemath-aero-basic-capi> C shared library with L<FFI::Platypus>.
-Get prebuilt libraries from
-L<https://github.com/ricemath/ricemath-aero-basic/releases>.
-Set C<RICEMATH_AERO_BASIC_LIB> to the full shared library path if needed.
-
-Angles are in radians. Airfoil lengths use chord units.
-Wing geometry uses span units. The free-stream speed is 1.
-Joukowski coordinates use the map's own length scale, not a unit chord.
-Coefficients of lift, drag, pressure and moment have no unit.
-The flag C<te> is 0 for an open trailing edge or 1 for a closed trailing edge.
-Arrays are flat array references. Coordinate arrays hold C<x, y> pairs.
+Angles use radians. Airfoil lengths use chord units. Wing geometry uses span units.
+Free-stream speed is 1. Joukowski lengths use the map scale, not a unit chord.
+Lift, drag, pressure and moment coefficients have no unit.
+C<te> is 0 for an open trailing edge or 1 for a closed trailing edge.
+Arrays are flat array references. Coordinates are C<x, y> pairs.
 Mutable arrays are copied back only after success.
 
 =head1 INSTALLATION
 
 Use Perl 5.20 or later and C<FFI::Platypus> 2.00 or later.
-Install the prebuilt C<ricemath-aero-basic-capi> shared library for your system
-from L<https://github.com/ricemath/ricemath-aero-basic/releases>.
-Extract the archive.
-Set C<RICEMATH_AERO_BASIC_LIB> to the full path of the shared library.
-Then install the Perl module:
+Install the prebuilt C<ricemath-aero-basic-capi> shared library from
+L<https://github.com/ricemath/ricemath-aero-basic/releases>.
+Set C<RICEMATH_AERO_BASIC_LIB> to its full path. Then install the module:
 
     cpanm Math::RiceMath::AeroBasic
 
-To build the native library from source, use Rust 1.85 or later and a C compiler:
-
-    cargo build --release -p ricemath-aero-basic-capi
-
-An explicit C<RICEMATH_AERO_BASIC_LIB> path overrides discovery.
-An invalid override throws C<Math::RiceMath::AeroBasic::Error::LibraryNotFound>.
-Without an override, discovery checks optional C<Alien::RiceMath>, installed
-share directories, optional C<FFI::CheckLib>, system library paths and
-C<target/release>, in that order.
-Linux uses C<.so>, macOS uses C<.dylib> and Windows uses C<.dll>.
-The Perl binding needs no XS code or C compiler to use a prebuilt library.
-The tests need C<Test2::V0>.
+An explicit path overrides discovery. Without it, discovery checks optional
+C<Alien::RiceMath>, installed share directories, optional C<FFI::CheckLib>,
+system library paths and C<target/release>, in that order.
+Linux uses C<.so>, macOS C<.dylib> and Windows C<.dll>.
+Prebuilt libraries need no C compiler or XS code. Tests need C<Test2::V0>.
 
 =head1 EXPORTS
 
-Nothing is exported by default.
-C<@Math::RiceMath::AeroBasic::EXPORT_OK> lists all 36 calculation functions.
-Import only the names you need:
+Nothing is exported by default. C<@Math::RiceMath::AeroBasic::EXPORT_OK>
+lists all 36 calculation functions. Import the names used in each example:
 
     use Math::RiceMath::AeroBasic qw(naca4_thickness naca4_thickness_f32);
 
-You can also call C<Math::RiceMath::AeroBasic::naca4_thickness(...)>.
+Fully qualified calls such as C<Math::RiceMath::AeroBasic::naca4_thickness(...)> also work.
 
 =head1 FUNCTIONS
 
@@ -211,7 +195,6 @@ Each C<_f32> function has the same arguments, domains, result fields and errors
 as its double precision form. It rounds inputs and calculates in single precision.
 All scalar geometry inputs, angles and input coordinates must be finite.
 Use whole numbers for counts and C<te>. See L</ERRORS> for common call errors.
-Import the function names used in each example with C<use Math::RiceMath::AeroBasic qw(...)>.
 All functions can throw C<InvalidInput> for invalid domains or sizes.
 Except C<naca4_thickness>, they can throw C<NotFinite> for a nonfinite calculation.
 All functions share the loader and argument errors in L</ERRORS>.
@@ -227,8 +210,7 @@ B<Result:> A number: half thickness in chord units.
 
 =head2 naca4_thickness_f32(t, x, te)
 
-Single precision form of L</naca4_thickness(t, x, te)>. The shared precision rules apply. Example: C<my $r =
-naca4_thickness_f32( 0.12, 0.3, 1 );>.
+Single precision form of L</naca4_thickness(t, x, te)>. Example: C<my $r = naca4_thickness_f32( 0.12, 0.3, 1 );>.
 
 =head2 naca4_camber(m, p, x)
 
@@ -242,8 +224,7 @@ angle).
 
 =head2 naca4_camber_f32(m, p, x)
 
-Single precision form of L</naca4_camber(m, p, x)>. The shared precision rules apply. Example: C<my $r =
-naca4_camber_f32( 0.02, 0.4, 0.3 );>.
+Single precision form of L</naca4_camber(m, p, x)>. Example: C<my $r = naca4_camber_f32( 0.02, 0.4, 0.3 );>.
 
 =head2 naca4_surface(m, p, t, x, te)
 
@@ -257,8 +238,7 @@ B<Result:> A hash reference with C<xu>, C<yu>, C<xl> and C<yl>: top x, top y, bo
 
 =head2 naca4_surface_f32(m, p, t, x, te)
 
-Single precision form of L</naca4_surface(m, p, t, x, te)>. The shared precision rules apply. Example: C<my $r =
-naca4_surface_f32( 0.02, 0.4, 0.12, 0.3, 1 );>.
+Single precision form of L</naca4_surface(m, p, t, x, te)>. Example: C<my $r = naca4_surface_f32( 0.02, 0.4, 0.12, 0.3, 1 );>.
 
 =head2 naca4_thickness_max(t, te)
 
@@ -271,8 +251,7 @@ B<Errors:> C<NotConverged> if an internal search fails.
 
 =head2 naca4_thickness_max_f32(t, te)
 
-Single precision form of L</naca4_thickness_max(t, te)>. The shared precision rules apply. Example: C<my $r =
-naca4_thickness_max_f32( 0.12, 1 );>.
+Single precision form of L</naca4_thickness_max(t, te)>. Example: C<my $r = naca4_thickness_max_f32( 0.12, 1 );>.
 
 =head2 naca5_constants(design_cl, p)
 
@@ -286,8 +265,7 @@ B<Errors:> C<NotConverged> if an internal search fails.
 
 =head2 naca5_constants_f32(design_cl, p)
 
-Single precision form of L</naca5_constants(design_cl, p)>. The shared precision rules apply. Example: C<my $r =
-naca5_constants_f32( 0.3, 0.15 );>.
+Single precision form of L</naca5_constants(design_cl, p)>. Example: C<my $r = naca5_constants_f32( 0.3, 0.15 );>.
 
 =head2 naca5_camber(design_cl, p, x)
 
@@ -301,8 +279,7 @@ B<Errors:> C<NotConverged> if an internal search fails.
 
 =head2 naca5_camber_f32(design_cl, p, x)
 
-Single precision form of L</naca5_camber(design_cl, p, x)>. The shared precision rules apply. Example: C<my $r =
-naca5_camber_f32( 0.3, 0.15, 0.3 );>.
+Single precision form of L</naca5_camber(design_cl, p, x)>. Example: C<my $r = naca5_camber_f32( 0.3, 0.15, 0.3 );>.
 
 =head2 naca5_surface(design_cl, p, t, x, te)
 
@@ -317,8 +294,7 @@ B<Errors:> C<NotConverged> if an internal search fails.
 
 =head2 naca5_surface_f32(design_cl, p, t, x, te)
 
-Single precision form of L</naca5_surface(design_cl, p, t, x, te)>. The shared precision rules apply. Example: C<my $r =
-naca5_surface_f32( 0.3, 0.15, 0.12, 0.3, 1 );>.
+Single precision form of L</naca5_surface(design_cl, p, t, x, te)>. Example: C<my $r = naca5_surface_f32( 0.3, 0.15, 0.12, 0.3, 1 );>.
 
 =head2 thin_naca4(m, p, alpha)
 
@@ -332,8 +308,7 @@ C<cm_c4> (moment coefficients about the leading edge and quarter chord).
 
 =head2 thin_naca4_f32(m, p, alpha)
 
-Single precision form of L</thin_naca4(m, p, alpha)>. The shared precision rules apply. Example: C<my $r =
-thin_naca4_f32( 0.02, 0.4, 0.05 );>.
+Single precision form of L</thin_naca4(m, p, alpha)>. Example: C<my $r = thin_naca4_f32( 0.02, 0.4, 0.05 );>.
 
 =head2 thin_naca4_fourier(m, p, n)
 
@@ -346,8 +321,7 @@ B<Result:> A number: the dimensionless coefficient A_n. It is zero for a flat pl
 
 =head2 thin_naca4_fourier_f32(m, p, n)
 
-Single precision form of L</thin_naca4_fourier(m, p, n)>. The shared precision rules apply. Example: C<my $r =
-thin_naca4_fourier_f32( 0.02, 0.4, 1 );>.
+Single precision form of L</thin_naca4_fourier(m, p, n)>. Example: C<my $r = thin_naca4_fourier_f32( 0.02, 0.4, 1 );>.
 
 =head2 joukowski_point(mux, muy, theta)
 
@@ -359,8 +333,7 @@ B<Result:> A hash reference with C<x> and C<y> in mapping units.
 
 =head2 joukowski_point_f32(mux, muy, theta)
 
-Single precision form of L</joukowski_point(mux, muy, theta)>. The shared precision rules apply. Example: C<my $r =
-joukowski_point_f32( 0.1, 0.0, 1.0 );>.
+Single precision form of L</joukowski_point(mux, muy, theta)>. Example: C<my $r = joukowski_point_f32( 0.1, 0.0, 1.0 );>.
 
 =head2 joukowski_lift(mux, muy, alpha)
 
@@ -374,8 +347,7 @@ B<Errors:> C<NotConverged> if an internal search fails.
 
 =head2 joukowski_lift_f32(mux, muy, alpha)
 
-Single precision form of L</joukowski_lift(mux, muy, alpha)>. The shared precision rules apply. Example: C<my $r =
-joukowski_lift_f32( 0.1, 0.0, 0.05 );>.
+Single precision form of L</joukowski_lift(mux, muy, alpha)>. Example: C<my $r = joukowski_lift_f32( 0.1, 0.0, 0.05 );>.
 
 =head2 joukowski_cp(mux, muy, alpha, theta)
 
@@ -388,8 +360,7 @@ B<Result:> A number: the dimensionless pressure coefficient at the circle angle.
 
 =head2 joukowski_cp_f32(mux, muy, alpha, theta)
 
-Single precision form of L</joukowski_cp(mux, muy, alpha, theta)>. The shared precision rules apply. Example: C<my $r =
-joukowski_cp_f32( 0.1, 0.0, 0.05, 1.0 );>.
+Single precision form of L</joukowski_cp(mux, muy, alpha, theta)>. Example: C<my $r = joukowski_cp_f32( 0.1, 0.0, 0.05, 1.0 );>.
 
 =head2 naca4_nodes(m, p, t, te, out)
 
@@ -404,8 +375,7 @@ B<Result:> The same array reference as C<out>, filled with flat x, y pairs in ch
 
 =head2 naca4_nodes_f32(m, p, t, te, out)
 
-Single precision form of L</naca4_nodes(m, p, t, te, out)>. The shared precision rules apply. Example: C<my $out =
-naca4_nodes_f32( 0.02, 0.4, 0.12, 1, [ (0) x 18 ] );>.
+Single precision form of L</naca4_nodes(m, p, t, te, out)>. Example: C<my $out = naca4_nodes_f32( 0.02, 0.4, 0.12, 1, [ (0) x 18 ] );>.
 
 =head2 hess_smith(nodes, alpha, work, cp)
 
@@ -423,8 +393,7 @@ B<Errors:> C<Singular> if the equations have no single answer. See L</ERRORS> fo
 
 =head2 hess_smith_f32(nodes, alpha, work, cp)
 
-Single precision form of L</hess_smith(nodes, alpha, work, cp)>. The shared precision rules apply. Example: C<my $nodes
-= naca4_nodes( 0.02, 0.4, 0.12, 1, [ (0) x 18 ] );>.
+Single precision form of L</hess_smith(nodes, alpha, work, cp)>. Example: C<my $nodes = naca4_nodes( 0.02, 0.4, 0.12, 1, [ (0) x 18 ] );>.
 
 =head2 lifting_line(aspect_ratio, taper, alpha_root, washout, a0, n, work)
 
@@ -455,8 +424,7 @@ exactly 1.
 
 =head2 elliptic_wing_f32(aspect_ratio, a0, alpha)
 
-Single precision form of L</elliptic_wing(aspect_ratio, a0, alpha)>. The shared precision rules apply. Example: C<my $r
-= elliptic_wing_f32( 6.0, 6.283185307179586, 0.05 );>.
+Single precision form of L</elliptic_wing(aspect_ratio, a0, alpha)>. Example: C<my $r = elliptic_wing_f32( 6.0, 6.283185307179586, 0.05 );>.
 
 =head2 vlm(aspect_ratio, taper, sweep, alpha, n, work)
 
@@ -488,13 +456,11 @@ B<Errors:> C<Singular> if the equations have no single answer. See L</ERRORS> fo
 
 =head2 solve_dense_f32(a, n)
 
-Single precision form of L</solve_dense(a, n)>. The shared precision rules apply. Example: C<my $x = solve_dense_f32( [
-2, 1, 5, 1, 3, 10 ], 2 );>.
+Single precision form of L</solve_dense(a, n)>. Example: C<my $x = solve_dense_f32( [ 2, 1, 5, 1, 3, 10 ], 2 );>.
 
 =head1 ERRORS
 
-A failed C call throws a subclass of C<Math::RiceMath::AeroBasic::Error>.
-The classes are:
+Failed C calls throw subclasses of L<Math::RiceMath::AeroBasic::Error>:
 
 =over 4
 
@@ -504,15 +470,15 @@ An input is outside its domain or an array has the wrong size.
 
 =item C<Math::RiceMath::AeroBasic::Error::NotFinite>
 
-An input or calculated result is not finite.
+An input or result is not finite.
 
 =item C<Math::RiceMath::AeroBasic::Error::NotConverged>
 
-An internal search did not converge. C<index> gives the iteration count when set.
+An internal search failed. C<index> gives its iteration count when set.
 
 =item C<Math::RiceMath::AeroBasic::Error::Singular>
 
-The linear equations have no single answer.
+The equations have no single answer.
 
 =item C<Math::RiceMath::AeroBasic::Error::NullPointer>
 
@@ -528,52 +494,37 @@ The C status code is not known.
 
 =item C<Math::RiceMath::AeroBasic::Error::LibraryNotFound>
 
-Discovery did not find a shared library, or the configured path does not exist.
-Its message names C<RICEMATH_AERO_BASIC_LIB>, platform filenames, the repository
-path and the native archive URL. It has no C status or numeric detail fields.
+Discovery failed or the configured path does not exist.
+Its message names the override, platform filenames, repository path and archive URL.
+It has no C status or numeric details.
 
 =back
 
-C errors have these accessors:
-C<status> is the packed C status; C<kind> is its low byte;
-C<kind_name> is the Perl name of the kind.
-C<position> is the one-based C argument position, or zero when none applies.
-C<field> names the argument. C<reason> explains the error.
-These texts are decoded from UTF-8.
-C<expected>, C<found> and C<index> hold integer details.
+Accessors: C<status> is the packed C status; C<kind> is its low byte;
+C<kind_name> names that kind. C<position> is the one-based C argument position,
+or zero if none applies. C<field> names the argument. C<reason> explains the error.
+Texts are decoded from UTF-8. C<expected>, C<found> and C<index> hold integer details.
 C<expected_value> and C<found_value> hold real details.
-The five numeric detail accessors return C<undef> when the C set mask omits them.
-Stringification gives the error message. There is no C error object on success.
-See L<Math::RiceMath::AeroBasic::Error>.
-
-A wrong argument count, an invalid array reference or an odd coordinate-array
-length throws a plain message. The dense solver also checks its output count
-before it calls C. These messages are not error objects.
-
-Catch an error with C<eval>. Test its class before you use its accessors:
-
-    my $ok = eval { naca4_thickness( -1, 0.3, 1 ); 1 };
-    if ( !$ok && ref $@ && $@->isa('Math::RiceMath::AeroBasic::Error') ) {
-        printf "error kind: %s, field: %s\n", $@->kind_name, $@->field;
-    }
+These five detail accessors return C<undef> when omitted by the C set mask.
+Stringification gives the message. Success creates no C error object.
+A wrong argument count, invalid array reference or odd coordinate-array length
+throws a plain message. The dense solver also checks its output count before C.
+Catch errors with C<eval>. Check C<ref $@> and its class with C<< $@->isa(...) >>
+before using accessors.
 
 =head1 NUMBER TYPES AND ACCURACY
 
 Calculation values are Perl numbers passed as C C<double> values.
-Counts C<n> and the flag C<te> must be whole numbers.
-Counts use C<size_t>, except the Fourier index, which uses C<uint32_t>.
-The flag uses C<int32_t>. Use the domains in each function section.
-The binding does not provide an exact integer or decimal-string calculation API.
-It passes scalar values through FFI conversion; it does not validate numeric
-strings as a separate input type. Supply numeric values for calculations.
-Do not rely on a fractional count or an invalid string being rejected by C.
-
-A C<_f32> function rounds inputs to C<float> and calculates in single precision.
-Its results return as Perl numbers. Other functions calculate in double precision.
-Each result has the same bits as the corresponding Rust core result.
-The Perl module does no mathematical calculation of its own.
-The examples print six decimal places. This display format is not an error bound.
-The checks measure the mathematical models, not agreement with measured airfoil data.
+Counts C<n> and flag C<te> must be whole numbers within the documented domains.
+Counts use C<size_t>, except Fourier indices use C<uint32_t>. The flag uses C<int32_t>.
+There is no exact integer or decimal-string calculation API.
+Scalars undergo FFI conversion. Numeric strings have no separate validation.
+Supply numeric values. Do not rely on fractional counts or invalid strings being rejected by C.
+C<_f32> functions round inputs to C<float> and calculate in single precision.
+Results return as Perl numbers. Other functions calculate in double precision.
+Results have the same bits as the Rust core. This module does no math of its own.
+Six printed decimal places are a display format, not an error bound.
+Checks measure mathematical models, not agreement with measured airfoil data.
 
 =head1 SEE ALSO
 
