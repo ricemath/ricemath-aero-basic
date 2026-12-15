@@ -274,7 +274,7 @@ func benchmark(b *testing.B, fn string, cgo bool) {
 	}
 }
 
-func BenchmarkSolveDenseGo(b *testing.B)   { benchmark(b, "solve_dense", false) }
-func BenchmarkSolveDenseCgo(b *testing.B)  { benchmark(b, "solve_dense", true) }
-func BenchmarkVlmGo(b *testing.B)          { benchmark(b, "vlm", false) }
-func BenchmarkVlmCgo(b *testing.B)         { benchmark(b, "vlm", true) }
+func BenchmarkSolveDenseGo(b *testing.B)  { benchmark(b, "solve_dense", false) }
+func BenchmarkSolveDenseCgo(b *testing.B) { benchmark(b, "solve_dense", true) }
+func BenchmarkVlmGo(b *testing.B)         { benchmark(b, "vlm", false) }
+func BenchmarkVlmCgo(b *testing.B)        { benchmark(b, "vlm", true) }
