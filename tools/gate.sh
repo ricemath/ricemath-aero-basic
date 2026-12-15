@@ -583,8 +583,9 @@ project Tests is
    end Compiler;
 end Tests;
 GPR
-gprls -P "$ADA_TESTS_GPR" -u >/dev/null || fail "required tool AUnit is not installed (project aunit not found)"
 export ADA_OBJ_DIR="$PWD/target/ada"
+mkdir -p target/ada/tests target/ada/lib
+gprls -P "$ADA_TESTS_GPR" -u >/dev/null || fail "required tool AUnit is not installed (project aunit not found)"
 step "Ada: build with warnings as errors (ada/)"
 gprbuild -q -P ada/ricemath_aero_basic.gpr
 step "Ada: gnatformat --check"
