@@ -1,6 +1,7 @@
 package aerobasic
 
 import (
+	"math"
 	"math/big"
 	"sync"
 )
@@ -66,8 +67,29 @@ func taylorSinCos(r *big.Float) (*big.Float, *big.Float) {
 
 // sincosRounded returns sin x and cos x for 0 <= x < 2^30, each rounded once to float64.
 func sincosRounded(x float64) (float64, float64) {
-	hp := halfPi()
+	s, c := sincosBig(new(big.Float).SetPrec(sincosPrec).SetFloat64(x))
+	sf, _ := s.Float64()
+	cf, _ := c.Float64()
+	return sf, cf
+}
+
+// atan2Rounded returns the angle in [0, pi] of (x, y) for y >= 0, rounded once to float64:
+// one Newton step at 256 bits from the standard library value.
+func atan2Rounded(y, x float64) float64 {
+	t0 := math.Atan2(y, x)
+	s, c := sincosBig(new(big.Float).SetPrec(sincosPrec).SetFloat64(t0))
+	by := new(big.Float).SetPrec(sincosPrec).SetFloat64(y)
 	bx := new(big.Float).SetPrec(sincosPrec).SetFloat64(x)
+	num := new(big.Float).SetPrec(sincosPrec).Sub(new(big.Float).Mul(by, c), new(big.Float).Mul(bx, s))
+	den := new(big.Float).SetPrec(sincosPrec).Add(new(big.Float).Mul(bx, c), new(big.Float).Mul(by, s))
+	d := new(big.Float).SetPrec(sincosPrec).Quo(num, den)
+	d.Add(d, new(big.Float).SetPrec(sincosPrec).SetFloat64(t0))
+	r, _ := d.Float64()
+	return r
+}
+
+func sincosBig(bx *big.Float) (*big.Float, *big.Float) {
+	hp := halfPi()
 	q := new(big.Float).SetPrec(sincosPrec).Quo(bx, hp)
 	k, _ := new(big.Float).Add(q, big.NewFloat(0.5)).Int64()
 	if q.Sign() < 0 {
@@ -83,7 +105,5 @@ func sincosRounded(x float64) (float64, float64) {
 	case 3:
 		s, c = new(big.Float).Neg(c), s
 	}
-	sf, _ := s.Float64()
-	cf, _ := c.Float64()
-	return sf, cf
+	return s, c
 }

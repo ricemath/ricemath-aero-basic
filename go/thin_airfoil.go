@@ -18,7 +18,11 @@ func newThinFactors[T Float](m, p T) thinFactors[T] {
 	q := 1 - p
 	s := 2 * sqrt(T(p*q))
 	c := 1 - (p + p)
-	return thinFactors[T]{T(m+m) / T(p*p), T(m+m) / T(q*q), s, c, atan2(s, c)}
+	th := atan2(s, c)
+	if is64[T]() {
+		th = T(atan2Rounded(toF64(s), toF64(c)))
+	}
+	return thinFactors[T]{T(m+m) / T(p*p), T(m+m) / T(q*q), s, c, th}
 }
 
 func (s thinFactors[T]) forePart0() T { return T(s.sinB-T(s.cosB*s.theta)) * T(0.5) }
@@ -127,3 +131,5 @@ func ThinNaca4Fourier[T Float](m T, p T, n uint32) (T, error) {
 	in := thinIntegral(toF64(m), toF64(p), n)
 	return finite(fromF64[T](float64(in+in) / math.Pi))
 }
+
+func is64[T Float]() bool { return !is32[T]() }
