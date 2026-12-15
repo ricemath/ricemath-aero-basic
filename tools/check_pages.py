@@ -115,9 +115,11 @@ def field_faults(name: str, text: str, names: list[str]) -> list[str]:
     for part in re.split(r"^(?=#{1,6} )", text, flags=re.MULTILINE):
         head = re.match(r"### +`?([A-Za-z_][A-Za-z0-9_]*)", part)
         if head and norm(head.group(1)) in {norm(n) for n in names}:
-            for field in FIELDS:
-                if f"**{field}:**" not in part:
-                    errors.append(f"{name}: {head.group(1)} has no '**{field}:**' field")
+            errors.extend(
+                f"{name}: {head.group(1)} has no '**{field}:**' field"
+                for field in FIELDS
+                if f"**{field}:**" not in part
+            )
     return errors
 
 
