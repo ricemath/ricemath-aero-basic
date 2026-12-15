@@ -8,7 +8,20 @@ This page is for Perl users. The Perl module is `Math::RiceMath::AeroBasic`. It 
 
 ## Install
 
-The module is in the `perl/` folder of this repository. It is not on CPAN. Use it from a checkout of the repository.
+Install the prebuilt C library for your system from [GitHub Releases](https://github.com/ricemath/ricemath-aero-basic/releases).
+Extract the archive and set `RICEMATH_AERO_BASIC_LIB` to the full path of its shared library.
+You can also install the C library on your system and make it available to the dynamic loader.
+
+Install the Perl module from [MetaCPAN](https://metacpan.org/pod/Math::RiceMath::AeroBasic):
+
+```sh
+cpanm Math::RiceMath::AeroBasic
+```
+
+To build from source, install Rust 1.85 or later and a C compiler.
+Build the C library with `cargo build --release -p ricemath-aero-basic-capi`.
+Install `FFI::Platypus` version 2.00 or later and, for the tests, `Test2::V0`.
+Use `perl -Iperl/lib` or `use lib 'perl/lib'`, then `use Math::RiceMath::AeroBasic qw(naca4_thickness);`.
 
 **Supported:** Perl 5.20 or later on Linux and macOS. The module needs `FFI::Platypus` version 2.00 or later. The tests also need `Test2::V0`.
 
@@ -899,7 +912,7 @@ Each result comes from the Rust core with the same bits as in the other language
 
 ## Release notes
 
-Release 0.1.1: the Perl module `Math::RiceMath::AeroBasic` calls the C library of this repository. It is not on CPAN.
+Release 0.1.1: the Perl module `Math::RiceMath::AeroBasic` calls the C library of this repository. It is available on CPAN.
 
 ## Help
 

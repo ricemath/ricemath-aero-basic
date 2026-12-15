@@ -14,6 +14,8 @@ This library does basic math for the shape and the lift of wings. A wing, or an 
 
 ## Install
 
+Perl users can install `Math::RiceMath::AeroBasic` with `cpanm`. See [docs/perl.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/perl.md).
+
 ```sh
 cargo add ricemath-aero-basic
 ```
