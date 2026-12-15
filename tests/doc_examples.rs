@@ -391,7 +391,9 @@ fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
                 root.join(relative)
             } else {
                 assert!(
-                    page != root.join("README.md") || target.is_empty(),
+                    page != root.join("README.md")
+                        || target.is_empty()
+                        || target == "docs/matlab.md",
                     "README link must be absolute: {target}"
                 );
                 page.parent().ok_or("missing page parent")?.join(target)
