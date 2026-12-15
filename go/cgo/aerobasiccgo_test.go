@@ -58,6 +58,20 @@ func pick[T float, F any](cgo bool, g F, c64, c32 any) F {
 	return c32.(F)
 }
 
+// flat gives the values of a scalar or array result.
+func flat[T float](v any, err error) ([]T, error) {
+	switch a := v.(type) {
+	case T:
+		return []T{a}, err
+	case [2]T:
+		return a[:], err
+	case [3]T:
+		return a[:], err
+	}
+	a := v.([4]T)
+	return a[:], err
+}
+
 // call runs the function of row r, with cgo or pure Go, and gives all result values.
 func call[T float](r row, cgo bool) ([]T, error) {
 	x := func(i int) T {
@@ -76,48 +90,35 @@ func call[T float](r row, cgo bool) ([]T, error) {
 	work := make([]T, max(n*(n+1), 1))
 	switch r.fn {
 	case "naca4_thickness":
-		s, e := pick[T](cgo, aerobasic.Naca4Thickness[T], Naca4Thickness, Naca4ThicknessF32)(x(0), x(1), te)
-		return []T{s}, e
+		return flat[T](pick[T](cgo, aerobasic.Naca4Thickness[T], Naca4Thickness, Naca4ThicknessF32)(x(0), x(1), te))
 	case "naca4_camber":
-		a, e := pick[T](cgo, aerobasic.Naca4Camber[T], Naca4Camber, Naca4CamberF32)(x(0), x(1), x(2))
-		return a[:], e
+		return flat[T](pick[T](cgo, aerobasic.Naca4Camber[T], Naca4Camber, Naca4CamberF32)(x(0), x(1), x(2)))
 	case "naca4_surface":
-		a, e := pick[T](cgo, aerobasic.Naca4Surface[T], Naca4Surface, Naca4SurfaceF32)(x(0), x(1), x(2), x(3), te)
-		return a[:], e
+		return flat[T](pick[T](cgo, aerobasic.Naca4Surface[T], Naca4Surface, Naca4SurfaceF32)(x(0), x(1), x(2), x(3), te))
 	case "naca4_thickness_max":
-		a, e := pick[T](cgo, aerobasic.Naca4ThicknessMax[T], Naca4ThicknessMax, Naca4ThicknessMaxF32)(x(0), te)
-		return a[:], e
+		return flat[T](pick[T](cgo, aerobasic.Naca4ThicknessMax[T], Naca4ThicknessMax, Naca4ThicknessMaxF32)(x(0), te))
 	case "joukowski_point":
-		a, e := pick[T](cgo, aerobasic.JoukowskiPoint[T], JoukowskiPoint, JoukowskiPointF32)(x(0), x(1), x(2))
-		return a[:], e
+		return flat[T](pick[T](cgo, aerobasic.JoukowskiPoint[T], JoukowskiPoint, JoukowskiPointF32)(x(0), x(1), x(2)))
 	case "joukowski_lift":
-		a, e := pick[T](cgo, aerobasic.JoukowskiLift[T], JoukowskiLift, JoukowskiLiftF32)(x(0), x(1), x(2))
-		return a[:], e
+		return flat[T](pick[T](cgo, aerobasic.JoukowskiLift[T], JoukowskiLift, JoukowskiLiftF32)(x(0), x(1), x(2)))
 	case "joukowski_cp":
-		s, e := pick[T](cgo, aerobasic.JoukowskiCp[T], JoukowskiCp, JoukowskiCpF32)(x(0), x(1), x(2), x(3))
-		return []T{s}, e
+		return flat[T](pick[T](cgo, aerobasic.JoukowskiCp[T], JoukowskiCp, JoukowskiCpF32)(x(0), x(1), x(2), x(3)))
 	case "lifting_line":
-		a, e := pick[T](cgo, aerobasic.LiftingLine[T], LiftingLine, LiftingLineF32)(x(0), x(1), x(2), x(3), x(4), n, work)
-		return a[:], e
+		return flat[T](pick[T](cgo, aerobasic.LiftingLine[T], LiftingLine, LiftingLineF32)(x(0), x(1), x(2), x(3), x(4), n, work))
 	case "elliptic_wing":
-		a, e := pick[T](cgo, aerobasic.EllipticWing[T], EllipticWing, EllipticWingF32)(x(0), x(1), x(2))
-		return a[:], e
-	}
-	return callMore(r, cgo, x, te, n, work)
-}
-
-// callMore runs the other functions of call.
-func callMore[T float](r row, cgo bool, x func(int) T, te aerobasic.TrailingEdge, n int, work []T) ([]T, error) {
-	switch r.fn {
+		return flat[T](pick[T](cgo, aerobasic.EllipticWing[T], EllipticWing, EllipticWingF32)(x(0), x(1), x(2)))
 	case "naca5_constants":
-		a, e := pick[T](cgo, aerobasic.Naca5Constants[T], Naca5Constants, Naca5ConstantsF32)(x(0), x(1))
-		return a[:], e
+		return flat[T](pick[T](cgo, aerobasic.Naca5Constants[T], Naca5Constants, Naca5ConstantsF32)(x(0), x(1)))
 	case "naca5_camber":
-		a, e := pick[T](cgo, aerobasic.Naca5Camber[T], Naca5Camber, Naca5CamberF32)(x(0), x(1), x(2))
-		return a[:], e
+		return flat[T](pick[T](cgo, aerobasic.Naca5Camber[T], Naca5Camber, Naca5CamberF32)(x(0), x(1), x(2)))
 	case "naca5_surface":
-		a, e := pick[T](cgo, aerobasic.Naca5Surface[T], Naca5Surface, Naca5SurfaceF32)(x(0), x(1), x(2), x(3), te)
-		return a[:], e
+		return flat[T](pick[T](cgo, aerobasic.Naca5Surface[T], Naca5Surface, Naca5SurfaceF32)(x(0), x(1), x(2), x(3), te))
+	case "thin_naca4":
+		return flat[T](pick[T](cgo, aerobasic.ThinNaca4[T], ThinNaca4, ThinNaca4F32)(x(0), x(1), x(2)))
+	case "thin_naca4_fourier":
+		return flat[T](pick[T](cgo, aerobasic.ThinNaca4Fourier[T], ThinNaca4Fourier, ThinNaca4FourierF32)(x(0), x(1), uint32(n&math.MaxInt32)))
+	case "vlm":
+		return flat[T](pick[T](cgo, aerobasic.Vlm[T], Vlm, VlmF32)(x(0), x(1), x(2), x(3), n, work))
 	case "naca4_nodes":
 		nodes := make([][2]T, n+1)
 		e := pick[T](cgo, aerobasic.Naca4Nodes[T], Naca4Nodes, Naca4NodesF32)(x(0), x(1), x(2), te, nodes)
@@ -131,15 +132,6 @@ func callMore[T float](r row, cgo bool, x func(int) T, te aerobasic.TrailingEdge
 		cp := make([]T, m)
 		a, e := pick[T](cgo, aerobasic.HessSmith[T], HessSmith, HessSmithF32)(nodes, x(0), make([]T, (m+1)*(m+2)), cp)
 		return append(a[:], cp...), e
-	case "thin_naca4":
-		a, e := pick[T](cgo, aerobasic.ThinNaca4[T], ThinNaca4, ThinNaca4F32)(x(0), x(1), x(2))
-		return a[:], e
-	case "thin_naca4_fourier":
-		s, e := pick[T](cgo, aerobasic.ThinNaca4Fourier[T], ThinNaca4Fourier, ThinNaca4FourierF32)(x(0), x(1), uint32(n&math.MaxInt32))
-		return []T{s}, e
-	case "vlm":
-		a, e := pick[T](cgo, aerobasic.Vlm[T], Vlm, VlmF32)(x(0), x(1), x(2), x(3), n, work)
-		return a[:], e
 	}
 	m := int(math.Sqrt(float64(len(r.args)))) // solve_dense: the row has the n by n+1 augmented matrix
 	if m*(m+1) != len(r.args) {
