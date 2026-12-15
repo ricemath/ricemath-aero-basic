@@ -49,6 +49,9 @@ fi
 
 # Tool folders this gate uses, once, before any build.
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+if [[ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]]; then
+  export PATH="$PATH:$HOME/.local/opt/gnatcheck/gate-bin"
+fi
 script_dir="${BASH_SOURCE[0]}"
 case "$script_dir" in
   */*) script_dir="${script_dir%/*}" ;;
@@ -58,7 +61,7 @@ cd "$script_dir/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
-for tool in c++ cargo clang-tidy cppcheck g++ gcc node ruff rustup tsc; do
+for tool in c++ cargo clang-tidy cppcheck g++ gcc gnat gnatcheck gnatformat gnatprove gprbuild node ruff rustup tsc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
@@ -564,4 +567,35 @@ done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
 echo "Go step seconds: $((SECONDS - GO_T0))"
+ADA_T0=$SECONDS
+ADA_TESTS_GPR="$PWD/target/ada/tests.gpr"
+mkdir -p target/ada
+cat >"$ADA_TESTS_GPR" <<GPR
+with "aunit";
+with "$PWD/ada/ricemath_aero_basic.gpr";
+project Tests is
+   for Source_Dirs use ("$PWD/ada/tests");
+   for Object_Dir use "$PWD/target/ada/tests";
+   for Exec_Dir use "$PWD/target/ada/tests";
+   for Main use ("test_runner.adb");
+   package Compiler is
+      for Default_Switches ("Ada") use ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata", "-gnatVa", "-gnatVF", "-ffp-contract=off", "-O1");
+   end Compiler;
+end Tests;
+GPR
+export ADA_OBJ_DIR="$PWD/target/ada"
+mkdir -p target/ada/tests target/ada/lib
+gprls -P "$ADA_TESTS_GPR" -u >/dev/null || fail "required tool AUnit is not installed (project aunit not found)"
+step "Ada: build with warnings as errors (ada/)"
+gprbuild -q -P ada/ricemath_aero_basic.gpr
+step "Ada: gnatformat --check"
+gnatformat --check -P ada/ricemath_aero_basic.gpr
+step "Ada: gnatcheck"
+gnatcheck -q -P ada/ricemath_aero_basic.gpr
+step "Ada: gnatprove level 2 (silver) on the SPARK units"
+gnatprove -q -P ada/ricemath_aero_basic.gpr --level=2 --mode=all --report=fail
+step "Ada: AUnit tests for Float and Long_Float"
+gprbuild -q -P "$ADA_TESTS_GPR"
+"$ADA_OBJ_DIR/tests/test_runner"
+echo "Ada step seconds: $((SECONDS - ADA_T0))"
 printf '\nGATE GREEN\n'

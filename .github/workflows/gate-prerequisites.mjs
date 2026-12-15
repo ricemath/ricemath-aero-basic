@@ -12,7 +12,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const gate = join(root, 'tools', 'gate.sh');
 
 const TOOLS = [
-  'c++', 'cargo', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'node', 'ruff', 'rustup', 'tsc',
+  'c++', 'cargo', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'gnat', 'gnatcheck', 'gnatformat',
+  'gnatprove', 'gprbuild', 'node', 'ruff', 'rustup', 'tsc',
 ];
 const TARGETS = ['thumbv7em-none-eabihf'];
 const HASH = '0123456789abcdef0123456789abcdef01234567';
@@ -298,7 +299,7 @@ test('CI setup installs the gate prerequisites and fetches locked manifests', ()
   const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
   for (const line of [
     'set -euo pipefail',
-    'sudo apt-get install -y build-essential clang-tidy cppcheck',
+    'sudo apt-get install -y build-essential clang-tidy cppcheck gnat gprbuild libaunit-dev',
     'rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown',
     'sudo npm install --global typescript@5.9.3',
     'python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0',
@@ -317,7 +318,7 @@ for (const parts of [[], ['capi'], ['capi', 'python/pyo3']]) {
       mkdirSync(bin);
       const setup = join(workflows, 'gate-setup.sh');
       writeFileSync(setup, readFileSync(join(root, '.github/workflows/gate-setup.sh')));
-      for (const name of ['sudo', 'rustup', 'python3', 'npm']) writeStub(bin, name, 'exit 0');
+      for (const name of ['sudo', 'rustup', 'python3', 'npm', 'alr']) writeStub(bin, name, 'exit 0');
       writeStub(bin, 'cargo', [
         'printf "%s\\n" "$*"',
         'if [ "$#" -gt 2 ]; then test -f "$4"; fi',
@@ -485,6 +486,8 @@ const SETUP_FOR_TOOL = {
   'c++': 'build-essential', 'g++': 'build-essential', gcc: 'build-essential', cc: 'build-essential',
   'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', ruff: 'ruff==', tsc: 'typescript@',
   eslint: 'eslint@', prettier: 'prettier@',
+  gnat: 'gnat', gprbuild: 'gprbuild', gnatformat: 'gnatformat', gnatcheck: 'gnatcheck',
+  gnatprove: 'gnatprove',
 };
 
 test('setup installs every tool, target and module that the gate requires', () => {

@@ -1,0 +1,28 @@
+with AUnit.Reporter.Text;
+with AUnit.Run;
+with AUnit.Test_Suites;
+with Ada.Command_Line;
+with Basic_Tests;
+
+procedure Test_Runner is
+   F  : aliased Basic_Tests.Float_Case;
+   L  : aliased Basic_Tests.Long_Float_Case;
+   E  : aliased Basic_Tests.Error_Case;
+   S  : aliased AUnit.Test_Suites.Test_Suite;
+
+   function Suite return AUnit.Test_Suites.Access_Test_Suite is
+   begin
+      S.Add_Test (F'Unchecked_Access);
+      S.Add_Test (L'Unchecked_Access);
+      S.Add_Test (E'Unchecked_Access);
+      return S'Unchecked_Access;
+   end Suite;
+
+   function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
+   Reporter : AUnit.Reporter.Text.Text_Reporter;
+   use type AUnit.Status;
+begin
+   if Run (Reporter) /= AUnit.Success then
+      Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
+   end if;
+end Test_Runner;

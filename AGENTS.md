@@ -131,3 +131,11 @@ The fixed kind, kind-name and version functions have no detail argument.
 Outputs are written on success before detail; failures leave outputs unchanged.
 The field names the C argument; texts are UTF-8 truncated and zero terminated.
 There is no stored error state.
+
+## Ada rows
+
+1. An Ada row edits only its own units under `ada/` (one spec and one body per package, up to 8 new
+   files per row) and its tests under `ada/tests/`. Only the first Ada row edits the Ada steps of
+   `tools/gate.sh`.
+2. A lint exception is a pragma or aspect right at the code it covers, with a one-line reason in a
+   comment. No other place holds an exception.
