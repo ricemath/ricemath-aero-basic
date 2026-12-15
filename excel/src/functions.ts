@@ -148,14 +148,8 @@ export function lifting_line(
   n: number,
 ): number[][] {
   return call(() => {
-    const r = engine().f64.liftingLine(
-      aspect_ratio,
-      taper,
-      alpha_root,
-      washout,
-      a0,
-      integer("n", n),
-    );
+    const { f64 } = engine();
+    const r = f64.liftingLine(aspect_ratio, taper, alpha_root, washout, a0, integer("n", n));
     return row(r, "CL", "CDi", "e");
   });
 }
