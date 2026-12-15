@@ -46,12 +46,12 @@ static size_t parse_hex(const char *field, double *dst) {
 }
 static XLOPER12 *call_doubles(FARPROC proc, const double *u, size_t n) {
   switch (n) {
-    case 2: { FnD2 f; memcpy(&f, &proc, sizeof f); return f(u[0], u[1]); }
-    case 3: { FnD3 f; memcpy(&f, &proc, sizeof f); return f(u[0], u[1], u[2]); }
-    case 4: { FnD4 f; memcpy(&f, &proc, sizeof f); return f(u[0], u[1], u[2], u[3]); }
-    case 5: { FnD5 f; memcpy(&f, &proc, sizeof f); return f(u[0], u[1], u[2], u[3], u[4]); }
-    case 6: { FnD6 f; memcpy(&f, &proc, sizeof f); return f(u[0], u[1], u[2], u[3], u[4], u[5]); }
-    case 7: { FnD7 f; memcpy(&f, &proc, sizeof f); return f(u[0], u[1], u[2], u[3], u[4], u[5], u[6]); }
+    case 2: { FnD2 f; memcpy((void *)&f, (const void *)&proc, sizeof f); return f(u[0], u[1]); }
+    case 3: { FnD3 f; memcpy((void *)&f, (const void *)&proc, sizeof f); return f(u[0], u[1], u[2]); }
+    case 4: { FnD4 f; memcpy((void *)&f, (const void *)&proc, sizeof f); return f(u[0], u[1], u[2], u[3]); }
+    case 5: { FnD5 f; memcpy((void *)&f, (const void *)&proc, sizeof f); return f(u[0], u[1], u[2], u[3], u[4]); }
+    case 6: { FnD6 f; memcpy((void *)&f, (const void *)&proc, sizeof f); return f(u[0], u[1], u[2], u[3], u[4], u[5]); }
+    case 7: { FnD7 f; memcpy((void *)&f, (const void *)&proc, sizeof f); return f(u[0], u[1], u[2], u[3], u[4], u[5], u[6]); }
     default: return NULL;
   }
 }
@@ -70,11 +70,11 @@ static XLOPER12 *call_range(FARPROC proc, const ReplayFn *fn, const double *a, s
   XLOPER12 range = {.val.array = {g_cells, (int32_t)rows, (int32_t)cols}, .xltype = xltypeMulti};
   if (!panel) {
     FnSolve f;
-    memcpy(&f, &proc, sizeof f);
+    memcpy((void *)&f, (const void *)&proc, sizeof f);
     return f(&range, square ? (double)side : 0.0);
   }
   FnPanel f;
-  memcpy(&f, &proc, sizeof f);
+  memcpy((void *)&f, (const void *)&proc, sizeof f);
   const double len = (double)(cells / 2u);
   return f(&range, a[0], len * (len + 1.0), len - 1.0);
 }
@@ -148,7 +148,8 @@ static void replay_results(const char *path) {
   static char line[LINE_CAP];
   ReplayStats st = {0};
   while (fgets(line, (int)sizeof line, file) != NULL) {
-    line[strcspn(line, "\r\n")] = '\0';
+    char *newline = strpbrk(line, "\r\n");
+    if (newline != NULL) { *newline = '\0'; }
     replay_line(line, &st);
   }
   (void)fclose(file);
