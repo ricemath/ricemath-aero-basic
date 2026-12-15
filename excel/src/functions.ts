@@ -80,6 +80,11 @@ function integer(name: string, value: number): number {
   return value;
 }
 
+// Field order is explicit at each call, independent of object property order.
+function row<T>(value: T, ...fields: (keyof T)[]): T[keyof T][][] {
+  return [fields.map((field) => value[field])];
+}
+
 /**
  * Returns the maximum half thickness of a NACA 4-digit section.
  * @customfunction NACA4_THICKNESS_MAX
@@ -88,10 +93,7 @@ function integer(name: string, value: number): number {
  * @returns One row: x position in chord units, value in chord units.
  */
 export function naca4_thickness_max(t: number, te: number): number[][] {
-  return call(() => {
-    const { x, value } = engine().f64.naca4ThicknessMax(t, trailingEdge(te));
-    return [[x, value]];
-  });
+  return call(() => row(engine().f64.naca4ThicknessMax(t, trailingEdge(te)), "x", "value"));
 }
 
 /**
@@ -103,10 +105,7 @@ export function naca4_thickness_max(t: number, te: number): number[][] {
  * @returns One row: x, y in mapping units.
  */
 export function joukowski_point(mux: number, muy: number, theta: number): number[][] {
-  return call(() => {
-    const { x, y } = engine().f64.joukowskiPoint(mux, muy, theta);
-    return [[x, y]];
-  });
+  return call(() => row(engine().f64.joukowskiPoint(mux, muy, theta), "x", "y"));
 }
 
 /**
@@ -118,10 +117,7 @@ export function joukowski_point(mux: number, muy: number, theta: number): number
  * @returns One row: cl dimensionless, chord in mapping units, gamma in mapping units.
  */
 export function joukowski_lift(mux: number, muy: number, alpha: number): number[][] {
-  return call(() => {
-    const { cl, chord, gamma } = engine().f64.joukowskiLift(mux, muy, alpha);
-    return [[cl, chord, gamma]];
-  });
+  return call(() => row(engine().f64.joukowskiLift(mux, muy, alpha), "cl", "chord", "gamma"));
 }
 
 /**
@@ -156,11 +152,14 @@ export function lifting_line(
   a0: number,
   n: number,
 ): number[][] {
-  return call(() => {
-    const { f64 } = engine();
-    const r = f64.liftingLine(aspect_ratio, taper, alpha_root, washout, a0, integer("n", n));
-    return [[r.CL, r.CDi, r.e]];
-  });
+  return call(() =>
+    row(
+      engine().f64.liftingLine(aspect_ratio, taper, alpha_root, washout, a0, integer("n", n)),
+      "CL",
+      "CDi",
+      "e",
+    ),
+  );
 }
 
 /**
@@ -172,10 +171,7 @@ export function lifting_line(
  * @returns One row: CL, CDi, both dimensionless.
  */
 export function elliptic_wing(aspect_ratio: number, a0: number, alpha: number): number[][] {
-  return call(() => {
-    const { CL, CDi } = engine().f64.ellipticWing(aspect_ratio, a0, alpha);
-    return [[CL, CDi]];
-  });
+  return call(() => row(engine().f64.ellipticWing(aspect_ratio, a0, alpha), "CL", "CDi"));
 }
 
 /**
@@ -186,10 +182,7 @@ export function elliptic_wing(aspect_ratio: number, a0: number, alpha: number): 
  * @returns One row: m in chord units, k1 dimensionless.
  */
 export function naca5_constants(design_cl: number, p: number): number[][] {
-  return call(() => {
-    const { m, k1 } = engine().f64.naca5Constants(design_cl, p);
-    return [[m, k1]];
-  });
+  return call(() => row(engine().f64.naca5Constants(design_cl, p), "m", "k1"));
 }
 
 /**
@@ -201,10 +194,7 @@ export function naca5_constants(design_cl: number, p: number): number[][] {
  * @returns One row: yc in chord units, slope dimensionless.
  */
 export function naca5_camber(design_cl: number, p: number, x: number): number[][] {
-  return call(() => {
-    const { yc, slope } = engine().f64.naca5Camber(design_cl, p, x);
-    return [[yc, slope]];
-  });
+  return call(() => row(engine().f64.naca5Camber(design_cl, p, x), "yc", "slope"));
 }
 
 /**
@@ -224,10 +214,9 @@ export function naca5_surface(
   x: number,
   te: number,
 ): number[][] {
-  return call(() => {
-    const { xu, yu, xl, yl } = engine().f64.naca5Surface(design_cl, p, t, x, trailingEdge(te));
-    return [[xu, yu, xl, yl]];
-  });
+  return call(() =>
+    row(engine().f64.naca5Surface(design_cl, p, t, x, trailingEdge(te)), "xu", "yu", "xl", "yl"),
+  );
 }
 
 /**
@@ -271,10 +260,7 @@ export function hess_smith(nodes: number[][], alpha: number): number[][] {
  * @returns One row: alpha_l0 in radians, cl, cm_le, cm_c4, dimensionless.
  */
 export function thin_naca4(m: number, p: number, alpha: number): number[][] {
-  return call(() => {
-    const r = engine().f64.thinNaca4(m, p, alpha);
-    return [[r.alpha_l0, r.cl, r.cm_le, r.cm_c4]];
-  });
+  return call(() => row(engine().f64.thinNaca4(m, p, alpha), "alpha_l0", "cl", "cm_le", "cm_c4"));
 }
 
 /**
@@ -306,8 +292,7 @@ export function vlm(
   alpha: number,
   n: number,
 ): number[][] {
-  return call(() => {
-    const r = engine().f64.vlm(aspect_ratio, taper, sweep, alpha, integer("n", n));
-    return [[r.CL, r.CDi]];
-  });
+  return call(() =>
+    row(engine().f64.vlm(aspect_ratio, taper, sweep, alpha, integer("n", n)), "CL", "CDi"),
+  );
 }

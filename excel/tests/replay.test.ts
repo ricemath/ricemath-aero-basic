@@ -43,11 +43,7 @@ await test("every f64 member of the wrapper has one custom function", (): void =
   const members = Object.keys(loaded.f64).filter((name) => name !== "call");
   for (const member of members) {
     const name = member.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
-    assert.equal(
-      typeof (fns as Record<string, unknown>)[name],
-      "function",
-      `no custom function for member ${member}`,
-    );
+    assert.equal(typeof (fns as Record<string, unknown>)[name], "function", `missing ${member}`);
     assert.ok(bound[name], `replay does not bind member ${member}`);
   }
 });
