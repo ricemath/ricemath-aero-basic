@@ -40,7 +40,8 @@ func (s thinFactors[T]) integral1() T {
 func (s thinFactors[T]) integralN(n uint32) T {
 	f := fromU32[T](n)
 	nt := f * s.theta
-	numer := T(T(s.cosB*sin(nt))/f) - T(s.sinB*cos(nt))
+	sn, cs := sincosRounded(toF64(nt))
+	numer := T(T(s.cosB*T(sn))/f) - T(s.sinB*T(cs))
 	denom := 2 * T(T(f*f)-1)
 	return T(s.fore-s.aft) * T(numer/denom)
 }
