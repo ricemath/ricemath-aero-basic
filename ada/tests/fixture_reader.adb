@@ -4,7 +4,8 @@ package body Fixture_Reader is
    use Ada.Text_IO;
    use type Ada.Containers.Count_Type;
 
-   Zero : Long_Float := 0.0 with Volatile;
+   Zero : Long_Float := 0.0
+   with Volatile;
 
    function Split (Line : String; Sep : Character) return Field_Vectors.Vector
    is
@@ -39,9 +40,14 @@ package body Fixture_Reader is
                   Result.Columns := Fields;
                elsif Fields.Length /= Result.Columns.Length then
                   raise Fixture_Error
-                    with Path & " line" & Number'Image & ":"
-                         & Fields.Length'Image & " fields, want"
-                         & Result.Columns.Length'Image;
+                    with
+                      Path
+                      & " line"
+                      & Number'Image
+                      & ":"
+                      & Fields.Length'Image
+                      & " fields, want"
+                      & Result.Columns.Length'Image;
                else
                   Result.Rows.Append (Fields);
                   Result.Lines.Append (Number);
@@ -65,8 +71,10 @@ package body Fixture_Reader is
             Line : constant String := Get_Line (File);
          begin
             for I in Line'Range loop
-               if I + 5 <= Line'Last and then Line (I .. I + 5) = " rows;"
-                 and then Line'First < I and then Line (1) = '#'
+               if I + 5 <= Line'Last
+                 and then Line (I .. I + 5) = " rows;"
+                 and then Line'First < I
+                 and then Line (1) = '#'
                then
                   declare
                      First : Positive := I;
@@ -124,4 +132,6 @@ package body Fixture_Reader is
       end if;
       return Result;
    end Floats;
+begin
+   Zero := 0.0;
 end Fixture_Reader;
