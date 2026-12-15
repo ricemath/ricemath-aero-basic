@@ -86,8 +86,8 @@ func readReplay[T Float](t *testing.T) (string, []replayCase) {
 			valid = isNaN(c.o) && isNaN(c.k) && r[9] == "-"
 		}
 		_, count, hasCount := strings.Cut(c.method, ":")
-		parsed, parseErr := strconv.ParseUint(count, 10, 64)
-		require(t, valid && len(args) > 0 && (!hasCount || (parseErr == nil && uint64(c.count()) == parsed)), r)
+		parsed, parseErr := strconv.Atoi(count)
+		require(t, valid && len(args) > 0 && (!hasCount || (parseErr == nil && c.count() == parsed && parsed >= 0)), r)
 		_ = arg[T](c, 0)
 		_ = c.trailingEdge()
 		cases = append(cases, c)

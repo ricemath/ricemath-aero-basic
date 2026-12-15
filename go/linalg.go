@@ -32,7 +32,7 @@ func SolveDense[T Float](a []T, n int) error {
 	for k := n - 1; k >= 0; k-- {
 		s := a[k*w+n]
 		for j := k + 1; j < n; j++ {
-			s = s - T(a[k*w+j]*a[j*w+n])
+			s -= T(a[k*w+j] * a[j*w+n])
 		}
 		x := s / a[k*w+k]
 		if !isFinite(x) {
@@ -61,7 +61,7 @@ func eliminate[T Float](a []T, w, k int) error {
 	for r := k + 1; r < len(a)/w; r++ {
 		f := a[r*w+k] / a[k*w+k]
 		for j := k; j < w; j++ {
-			a[r*w+j] = a[r*w+j] - T(f*a[k*w+j])
+			a[r*w+j] -= T(f * a[k*w+j])
 		}
 	}
 	return nil
