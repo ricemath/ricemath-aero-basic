@@ -50,8 +50,9 @@ for my $name (@Math::RiceMath::AeroBasic::EXPORT_OK) {
 # Given the POD synopsis, when Perl runs it, then it prints calculation results.
 my ($synopsis) = $pod =~ /^=head1\ SYNOPSIS\s*\n(.*?)(?=^=head1\b)/msx;
 $synopsis //= q{};
-my @code = $synopsis =~ /^([ \t]+\S[^\n]*)/gmsx;
-my $code = join "\n", @code;
+my ($block) = $synopsis =~ /\A((?:[ \t]+[^\n]*\n|\n)+)/msx;
+my @code    = ( $block // q{} ) =~ /^([ \t]+\S[^\n]*)/gmsx;
+my $code    = join "\n", @code;
 $code =~ s/^[ ]{4}//gmsx;
 like( $code, qr/use\s+strict\s*;/msx,                        'synopsis enables strict' );
 like( $code, qr/use\s+warnings\s*;/msx,                      'synopsis enables warnings' );
