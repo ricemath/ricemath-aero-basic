@@ -6,6 +6,8 @@ This library does basic math for the shape and the lift of wings. A wing, or an 
 
 A pure Go port of every function is in `go/` (package `aerobasic`, standard library only, `float32` and `float64`); see [docs/go.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/go.md).
 
+A native Ada 2022 port is in `ada/` (Alire crate `ricemath_aero_basic`); see [docs/ada.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/ada.md).
+
 - `no_std`: disable the default `std` feature.
 - No allocation: the caller supplies the output and work buffers.
 - No unsafe code (`#![forbid(unsafe_code)]`).
