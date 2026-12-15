@@ -1,7 +1,6 @@
-// Package aerobasic uses exact or correctly rounded arithmetic and conversions,
-// including float32, matching Rust libm. Sqrt is correctly rounded; the other
-// math wrappers use different algorithms from libm, evaluating float32 inputs
-// in float64 before rounding. Agreement is checked within fixture tolerances.
+// Package aerobasic matches Rust's exact arithmetic, abs, min/max and rounded
+// conversions. Sqrt is correctly rounded for both types. Other math wrappers
+// differ from libm and evaluate float32 in float64; fixture tolerances apply.
 package aerobasic
 
 import "math"
@@ -61,8 +60,8 @@ func checkIn[T Float](name string, v, lo, hi T) error {
 	if err := checkFinite(name, v); err != nil {
 		return err
 	}
-	if v < lo || v > hi {
-		return &InvalidInputError{Name: name, Reason: "is outside its stated range"}
+	if v >= lo && v <= hi {
+		return nil
 	}
-	return nil
+	return &InvalidInputError{Name: name, Reason: "is outside its stated range"}
 }
