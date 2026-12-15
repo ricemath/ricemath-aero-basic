@@ -39,12 +39,14 @@ is
    function Yt (T, X : Real; Edge : Trailing_Edge) return Real is
       Tl : constant Long_Float := Long_Float (T);
       Xl : constant Long_Float := Long_Float (X);
-      A4 : constant Long_Float :=
-        (if Edge = Open then A4_Open else A4_Closed);
+      A4 : constant Long_Float := (if Edge = Open then A4_Open else A4_Closed);
    begin
-      return Real
-          (5.0 * Tl
-           * (0.2969 * Lf.Sqrt (Xl)
+      return
+        Real
+          (5.0
+           * Tl
+           * (0.2969
+              * Lf.Sqrt (Xl)
               + Xl * (-0.1260 + Xl * (-0.3516 + Xl * (0.2843 + Xl * A4)))));
    end Yt;
 
@@ -86,10 +88,7 @@ is
    end Thickness;
 
    procedure Camber
-     (M, P, X : Real;
-      Result  : out Pair;
-      Ok      : out Boolean;
-      E       : out Error) is
+     (M, P, X : Real; Result : out Pair; Ok : out Boolean; E : out Error) is
    begin
       Result := [0.0, 0.0];
       Check_MP (M, P, Ok, E);
@@ -160,12 +159,14 @@ is
    is
       D4 : constant Real := Cst.D4 (Edge);
 
+      C1 : constant Real := Real (Long_Float'(0.14845));
+      C2 : constant Real := Real (Long_Float'(-0.1260));
+      C3 : constant Real := Real (Long_Float'(-0.7032));
+      C4 : constant Real := Real (Long_Float'(0.8529));
+      Lo : constant Real := Real (Long_Float'(0.1));
+
       function G (X : Real) return Real
-      is (-(Real (0.14845 + 0.0)
-            + Rf.Sqrt (X)
-              * (Real (-0.1260 + 0.0)
-                 + X * (Real (-0.7032 + 0.0)
-                        + X * (Real (0.8529 + 0.0) + X * D4)))));
+      is (-(C1 + Rf.Sqrt (X) * (C2 + X * (C3 + X * (C4 + X * D4)))));
 
       procedure Find is new Slv.Bisect (G);
       X : Real;
@@ -175,7 +176,7 @@ is
       if not Ok then
          return;
       end if;
-      Find (Real (0.1 + 0.0), 0.5, X, Ok, E);
+      Find (Lo, 0.5, X, Ok, E);
       if Ok then
          Result := [X, Yt (T, X, Edge)];
       end if;

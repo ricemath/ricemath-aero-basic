@@ -28,10 +28,7 @@ is
    --  Errors: Invalid_Input "m" (not in [0, 0.5]), "p" (not in [0, 1), or 0
    --  with m > 0), "x"; Not_Finite for a result.
    procedure Camber
-     (M, P, X : Real;
-      Result  : out Pair;
-      Ok      : out Boolean;
-      E       : out Error);
+     (M, P, X : Real; Result : out Pair; Ok : out Boolean; E : out Error);
 
    --  Surface: [xu, yu, xl, yl] with the thickness normal to the mean line.
    --  Formula: xu = x - yt sin th, yu = yc + yt cos th, xl = x + yt sin th,
