@@ -6,6 +6,8 @@ import (
 	"testing"
 )
 
+func errOf[V any](_ V, err error) error { return err }
+
 func wantInvalid(t *testing.T, err error, name string) {
 	t.Helper()
 	var ii *InvalidInputError
@@ -22,18 +24,19 @@ func edgeOf(c replayCase) TrailingEdge {
 func naca4Replay[T Float](t *testing.T, name string) replayReport {
 	t.Helper()
 	return replay(t, t, name, func(c replayCase) ([]T, error) {
+		a := func(i int) T { return arg[T](c, i) }
 		switch name {
 		case "naca4_thickness":
-			v, err := Naca4Thickness(arg[T](c, 0), arg[T](c, 1), edgeOf(c))
+			v, err := Naca4Thickness(a(0), a(1), edgeOf(c))
 			return []T{v}, err
 		case "naca4_camber":
-			v, err := Naca4Camber(arg[T](c, 0), arg[T](c, 1), arg[T](c, 2))
+			v, err := Naca4Camber(a(0), a(1), a(2))
 			return v[:], err
 		case "naca4_surface":
-			v, err := Naca4Surface(arg[T](c, 0), arg[T](c, 1), arg[T](c, 2), arg[T](c, 3), edgeOf(c))
+			v, err := Naca4Surface(a(0), a(1), a(2), a(3), edgeOf(c))
 			return v[:], err
 		}
-		v, err := Naca4ThicknessMax(arg[T](c, 0), edgeOf(c))
+		v, err := Naca4ThicknessMax(a(0), edgeOf(c))
 		return v[:], err
 	})
 }
@@ -47,16 +50,13 @@ func TestNaca4ThicknessRowsF64AndF32(t *testing.T) {
 	}
 }
 
-func TestNaca4ThicknessScalesWithTAndTheMeanLineIsContinuous(t *testing.T) {
+func TestNaca4ThicknessScalesAndMaxIsAMaximum(t *testing.T) {
 	a, _ := Naca4Thickness(0.06, 0.3, TrailingEdgeOpen)
 	b, _ := Naca4Thickness(0.12, 0.3, TrailingEdgeOpen)
 	require(t, math.Abs(b-2*a) <= 2*0x1p-52*b, b)
 	below, _ := Naca4Camber(0.04, 0.4, 0.4-1e-9)
 	above, _ := Naca4Camber(0.04, 0.4, 0.4)
 	require(t, math.Abs(below[0]-above[0]) < 1e-15 && math.Abs(below[1]) < 1e-9, below)
-}
-
-func TestNaca4ThicknessMaxIsAMaximum(t *testing.T) {
 	m, err := Naca4ThicknessMax(0.12, TrailingEdgeOpen)
 	require(t, err == nil && math.Abs(m[0]-0.2998278780701444) < 1e-15, m)
 	for _, dx := range []float64{-1e-3, 1e-3} {
@@ -66,18 +66,12 @@ func TestNaca4ThicknessMaxIsAMaximum(t *testing.T) {
 }
 
 func TestNaca4ThicknessInputsAreChecked(t *testing.T) {
-	_, err := Naca4Thickness(0.0, 0.5, TrailingEdgeOpen)
-	wantInvalid(t, err, "t")
-	_, err = Naca4Thickness(float32(0.12), 1.5, TrailingEdgeClosed)
-	wantInvalid(t, err, "x")
-	_, err = Naca4Camber(0.02, 0.0, 0.5)
-	wantInvalid(t, err, "p")
-	_, err = Naca4Camber(0.6, 0.4, 0.5)
-	wantInvalid(t, err, "m")
-	_, err = Naca4Surface(0.02, 0.4, 2.0, 0.5, TrailingEdgeOpen)
-	wantInvalid(t, err, "t")
-	_, err = Naca4ThicknessMax(math.NaN(), TrailingEdgeOpen)
-	wantInvalid(t, err, "t")
+	wantInvalid(t, errOf(Naca4Thickness(0.0, 0.5, TrailingEdgeOpen)), "t")
+	wantInvalid(t, errOf(Naca4Thickness(float32(0.12), 1.5, TrailingEdgeClosed)), "x")
+	wantInvalid(t, errOf(Naca4Camber(0.02, 0.0, 0.5)), "p")
+	wantInvalid(t, errOf(Naca4Camber(0.6, 0.4, 0.5)), "m")
+	wantInvalid(t, errOf(Naca4Surface(0.02, 0.4, 2.0, 0.5, TrailingEdgeOpen)), "t")
+	wantInvalid(t, errOf(Naca4ThicknessMax(math.NaN(), TrailingEdgeOpen)), "t")
 }
 
 func TestNaca4SurfaceSymmetricSectionAndTrailingEdges(t *testing.T) {
