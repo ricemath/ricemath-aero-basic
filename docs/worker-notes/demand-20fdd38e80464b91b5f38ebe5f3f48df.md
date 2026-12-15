@@ -9,3 +9,4 @@
 - 2026-12-15T05:35:14Z launcher: no commit for 60 s; 672 s elapsed. Files changed so far: docs/worker-notes/demand-20fdd38e80464b91b5f38ebe5f3f48df.md, go/joukowski.go, go/joukowski_test.go, go/naca4.go, go/naca4_test.go, go/solve.go, go/solve_test.go.
 - 2026-12-15T05:36:16Z launcher: no commit for 60 s; 733 s elapsed. Files changed so far: docs/worker-notes/demand-20fdd38e80464b91b5f38ebe5f3f48df.md, go/joukowski.go, go/joukowski_test.go, go/naca4.go, go/naca4_test.go, go/solve.go, go/solve_test.go.
 - 2026-12-15T05:37:18Z launcher: no commit for 61 s; 795 s elapsed. Files changed so far: docs/worker-notes/demand-20fdd38e80464b91b5f38ebe5f3f48df.md, go/joukowski.go, go/joukowski_test.go, go/naca4.go, go/naca4_test.go, go/solve.go, go/solve_test.go.
+- Trimmed Go files of this row from 513 to 447 lines (docs, helpers, tests); gate green. 400 not reachable without dropping required ports; see NEEDS_OWNER.json.
