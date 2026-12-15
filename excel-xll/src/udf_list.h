@@ -1,6 +1,6 @@
 /*
- * One row per UDF: UDF(C function, id, Excel name, shape, type text, argument text, help).
- * The includer defines UDF. The XLL procedure is xll_<id>. Registration adds "$" (thread safe).
+ * One row per UDF: UDF(C function, Excel id, shape, type text, argument text, help).
+ * The includer defines UDF. The XLL procedure is xll_<id>. The type text ends in "$" (thread safe).
  */
 UDF(solve_dense, "SOLVE_DENSE", SHAPE_SOLVE, "QQB$", "a,n",
     "Solves a dense linear system from the augmented matrix a (n rows, n+1 columns, caller equation units); n is dimensionless. Returns a column in the units of the unknowns.")
