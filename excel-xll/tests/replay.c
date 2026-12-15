@@ -67,7 +67,8 @@ static XLOPER12 *call_range(FARPROC proc, const ReplayFn *fn, const double *a, s
   const size_t rows = panel || !square ? 1u : side;
   const size_t cols = panel || !square ? cells : side + 1u;
   for (size_t i = 0; i < cells; i++) { g_cells[i] = (XLOPER12){.val.num = a[i + skip], .xltype = xltypeNum}; }
-  XLOPER12 range = {.val.array = {g_cells, (int32_t)rows, (int32_t)cols}, .xltype = xltypeMulti};
+  static XLOPER12 range;
+  range = (XLOPER12){.val.array = {g_cells, (int32_t)rows, (int32_t)cols}, .xltype = xltypeMulti};
   if (!panel) {
     FnSolve f;
     memcpy((void *)&f, (const void *)&proc, sizeof f);
