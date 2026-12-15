@@ -10,6 +10,7 @@ with Wing_Tests;
 with Panel_Tests;
 with Thin_Tests;
 with Vlm_Tests;
+with Doc_Tests;
 
 procedure Test_Runner is
    F  : aliased Basic_Tests.Float_Case;
@@ -22,6 +23,7 @@ procedure Test_Runner is
    P  : aliased Panel_Tests.Panel_Case;
    TH : aliased Thin_Tests.Thin_Case;
    VL : aliased Vlm_Tests.Vlm_Case;
+   D  : aliased Doc_Tests.Doc_Case;
    S  : aliased AUnit.Test_Suites.Test_Suite;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -36,6 +38,7 @@ procedure Test_Runner is
       S.Add_Test (P'Unchecked_Access);
       S.Add_Test (TH'Unchecked_Access);
       S.Add_Test (VL'Unchecked_Access);
+      S.Add_Test (D'Unchecked_Access);
       return S'Unchecked_Access;
    end Suite;
 

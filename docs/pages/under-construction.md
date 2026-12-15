@@ -26,12 +26,6 @@ The Perl module `Math::RiceMath::AeroBasic` is ready. It is not on CPAN yet. Use
 
 Under construction. The package will be a Java library with the same functions as the other languages, so that you can call them from Java. It is not ready yet. For now, use the C library.
 
-<a id="ada"></a>
-
-## Ada
-
-Under construction. The package will be an Ada package with the same functions as the other languages, so that you can call them from Ada. It is not ready yet. For now, use the C library.
-
 <a id="kotlin"></a>
 
 ## Kotlin

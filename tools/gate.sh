@@ -574,7 +574,7 @@ cat >"$ADA_TESTS_GPR" <<GPR
 with "aunit";
 with "$PWD/ada/ricemath_aero_basic.gpr";
 project Tests is
-   for Source_Dirs use ("$PWD/ada/tests");
+   for Source_Dirs use ("$PWD/ada/tests", "$PWD/ada/examples");
    for Object_Dir use "$PWD/target/ada/tests";
    for Exec_Dir use "$PWD/target/ada/tests";
    for Main use ("test_runner.adb");

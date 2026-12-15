@@ -38,6 +38,7 @@ MATLAB_BAR = LANGUAGES.replace(
 )
 GO_BAR = LANGUAGES.replace(_later("Go"), f"[Go]({BASE}go/README.md)")
 EXCEL_BAR = LANGUAGES.replace(_later("Excel"), f"[Excel]({BASE}docs/excel.md)")
+ADA_BAR = LANGUAGES.replace(_later("Ada"), f"[Ada]({BASE}docs/ada.md)")
 FIELDS = ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method")
 FOOTER = (
     "---\n"
@@ -131,6 +132,8 @@ def _bars(name: str) -> tuple[str, ...]:
         return (GO_BAR,)
     if name.endswith("docs/excel.md"):
         return (EXCEL_BAR,)
+    if name == "docs/ada.md":
+        return (ADA_BAR,)
     if name.endswith("matlab.md"):
         return (MATLAB_BAR,)
     return (LANGUAGES, MATLAB_BAR)
@@ -153,7 +156,7 @@ def check_page(name: str, text: str, plain: dict[str, str]) -> list[str]:
     if own:
         return errors
     found, skip = sections(text), omitted(text)
-    if matlab or excel or name == "go/README.md":
+    if matlab or excel or name in ("go/README.md", "docs/ada.md"):
         errors += field_faults(name, text, [fn for fn in plain if norm(fn) not in skip])
     for fn, words in plain.items():
         entry = found.get(norm(fn)) or found.get("new" + norm(fn))
