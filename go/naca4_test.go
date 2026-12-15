@@ -84,7 +84,7 @@ func TestNaca4SurfaceSymmetricSectionAndTrailingEdges(t *testing.T) {
 	below, e1 := Naca4Camber(0.04, 0.4, 0.4-1e-9)
 	at, e2 := Naca4Camber(0.04, 0.4, 0.4)
 	require(t, e1 == nil && e2 == nil && math.Abs(below[0]-at[0]) < 1e-15 && math.Abs(below[1]) < 1e-9, below)
-	s, e1 := Naca4Surface(0.04, 0.4, 0.15, 0.2, TrailingEdgeClosed)
+	s, e1 = Naca4Surface(0.04, 0.4, 0.15, 0.2, TrailingEdgeClosed)
 	yt, e2 := Naca4Thickness(0.15, 0.2, TrailingEdgeClosed)
 	mid, e3 := Naca4Camber(0.04, 0.4, 0.2)
 	require(t, e1 == nil && e2 == nil && e3 == nil && math.Abs(math.Hypot(s[0]-0.2, s[1]-mid[0])-yt) < 1e-15 && math.Abs((s[2]-0.2)-(0.2-s[0])) < 1e-16, s)
