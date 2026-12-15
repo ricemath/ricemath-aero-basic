@@ -73,6 +73,10 @@ pub fn batch_kernel() -> &'static str {
 /// Returns the active batch kernel name: always "neon" on ARM64 with the feature `simd`.
 /// # Usage
 /// Use this to identify the implementation used by the batch APIs.
+/// # Examples
+/// ```
+/// assert!(matches!(ricemath_aero_basic::batch_kernel(), "scalar" | "neon"));
+/// ```
 /// # See also
 /// [`naca4_thickness_batch`], [`naca4_camber_batch`], [`elliptic_wing_batch`].
 #[must_use]
