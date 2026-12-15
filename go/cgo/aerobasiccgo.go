@@ -64,15 +64,15 @@ func solve[T float32 | float64, E any](a []T, n int, f func(*E, *E, *detail) C.i
 
 // SolveDense solves the augmented n by n+1 matrix a; the solution is in the last column.
 func SolveDense(a []float64, n int) error {
-	return solve(a, n, func(a, o *C.double, d *detail) C.int32_t {
-		return C.rm_aerobasic_solve_dense(a, C.size_t(len(a)), C.size_t(n), o, d)
+	return solve(a, n, func(ap, o *C.double, d *detail) C.int32_t {
+		return C.rm_aerobasic_solve_dense(ap, C.size_t(len(a)), C.size_t(n), o, d)
 	})
 }
 
 // SolveDenseF32 is SolveDense for float32.
 func SolveDenseF32(a []float32, n int) error {
-	return solve(a, n, func(a, o *C.float, d *detail) C.int32_t {
-		return C.rm_aerobasic_solve_dense_f32(a, C.size_t(len(a)), C.size_t(n), o, d)
+	return solve(a, n, func(ap, o *C.float, d *detail) C.int32_t {
+		return C.rm_aerobasic_solve_dense_f32(ap, C.size_t(len(a)), C.size_t(n), o, d)
 	})
 }
 
