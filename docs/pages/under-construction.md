@@ -18,7 +18,7 @@ Under construction. The package will be an R package with the same functions as 
 
 ## Perl
 
-Under construction. The package will be a Perl module with the same functions as the other languages, so that you can call them from Perl. It is not ready yet. For now, use the C library.
+The Perl module `Math::RiceMath::AeroBasic` is ready. It is not on CPAN yet. Use it from a checkout of this repository. See the [Perl user guide](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/perl.md).
 
 <a id="java"></a>
 

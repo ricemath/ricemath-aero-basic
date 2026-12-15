@@ -59,11 +59,99 @@ static XLOPER12 *shape_d3_scalar(D3Fn fn, double t, double x, double te) {
   if (!checked_int32(te, &edge)) { return error_result(xlerrNum); }
   return publish(fn(t, x, edge, t_out, NULL), 0, 1);
 }
-static XLOPER12 *shape_d3_row2(D3TwoFn fn, double a, double b, double c) { return publish(fn(a, b, c, t_out, NULL), 1, 2); }
+static XLOPER12 *shape_d3_row(D3TwoFn fn, double a, double b, double c, size_t cols) { return publish(fn(a, b, c, t_out, NULL), 1, cols); }
 static XLOPER12 *shape_d5_row4(D5Fn fn, double m, double p, double t, double x, double te) {
   int32_t edge = 0;
   if (!checked_int32(te, &edge)) { return error_result(xlerrNum); }
   return publish(fn(m, p, t, x, edge, t_out, NULL), 1, 4);
+}
+typedef int32_t (*D2IFn)(double, int32_t, double *, RmAerobasicErrorDetail *);
+typedef int32_t (*D2Fn)(double, double, double *, RmAerobasicErrorDetail *);
+typedef int32_t (*D4Fn)(double, double, double, double, double *, RmAerobasicErrorDetail *);
+typedef int32_t (*D2UFn)(double, double, uint32_t, double *, RmAerobasicErrorDetail *);
+typedef int32_t (*LlFn)(double, double, double, double, double, size_t, double *, size_t, double *, RmAerobasicErrorDetail *);
+typedef int32_t (*VlmFn)(double, double, double, double, size_t, double *, size_t, double *, RmAerobasicErrorDetail *);
+typedef int32_t (*NodesFn)(double, double, double, int32_t, double *, size_t, RmAerobasicErrorDetail *);
+typedef int32_t (*PanelFn)(const double *, size_t, double, double *, size_t, double *, size_t, double *, RmAerobasicErrorDetail *);
+static _Thread_local double t_nodes[2u * MAX_N];
+static _Thread_local double t_cp[MAX_N];
+static bool checked_size(double d, size_t *out) {
+  if (!(d >= 0.0 && d <= TWO_POW_53)) { return false; }
+  *out = (size_t)d;
+  return (double)*out == d;
+}
+static XLOPER12 *shape_d2i_row2(D2IFn fn, double t, double te) {
+  int32_t edge = 0;
+  if (!checked_int32(te, &edge)) { return error_result(xlerrNum); }
+  return publish(fn(t, edge, t_out, NULL), 1, 2);
+}
+static XLOPER12 *shape_d2_row2(D2Fn fn, double a, double b) { return publish(fn(a, b, t_out, NULL), 1, 2); }
+static XLOPER12 *shape_d4_scalar(D4Fn fn, double a, double b, double c, double d) { return publish(fn(a, b, c, d, t_out, NULL), 0, 1); }
+static XLOPER12 *shape_d2u_scalar(D2UFn fn, double m, double p, double nd) {
+  size_t n = 0;
+  if (!checked_size(nd, &n) || n > UINT32_MAX) { return error_result(xlerrNum); }
+  return publish(fn(m, p, (uint32_t)n, t_out, NULL), 0, 1);
+}
+/* Reads the count and the work size; the work buffer is the thread-local matrix. */
+static bool read_sizes(double nd, double wd, size_t *n, size_t *work, XLOPER12 **err) {
+  if (!checked_size(nd, n) || !checked_size(wd, work)) { *err = error_result(xlerrNum); return false; }
+  if (*work > MAX_CELLS) { *err = error_result(xlerrValue); return false; }
+  return true;
+}
+static XLOPER12 *shape_ll_row3(LlFn fn, double ar, double taper, double root, double washout, double a0, double nd, double wd) {
+  size_t n = 0;
+  size_t work = 0;
+  XLOPER12 *err = NULL;
+  if (!read_sizes(nd, wd, &n, &work, &err)) { return err; }
+  return publish(fn(ar, taper, root, washout, a0, n, t_matrix, work, t_out, NULL), 1, 3);
+}
+static XLOPER12 *shape_vlm_row2(VlmFn fn, double ar, double taper, double sweep, double alpha, double nd, double wd) {
+  size_t n = 0;
+  size_t work = 0;
+  XLOPER12 *err = NULL;
+  if (!read_sizes(nd, wd, &n, &work, &err)) { return err; }
+  return publish(fn(ar, taper, sweep, alpha, n, t_matrix, work, t_out, NULL), 1, 2);
+}
+static XLOPER12 *shape_nodes_row(NodesFn fn, double m, double p, double t, double te, double outd) {
+  int32_t edge = 0;
+  size_t len = 0;
+  if (!checked_int32(te, &edge) || !checked_size(outd, &len)) { return error_result(xlerrNum); }
+  if (len > MAX_N / 2u) { return error_result(xlerrValue); }
+  return publish(fn(m, p, t, edge, t_out, len, NULL), 1, 2u * len);
+}
+/* Reads a range of numbers, row by row; coerces and frees a reference. */
+static bool load_cells(XLOPER12 *a, double *dst, size_t cap, size_t *count) {
+  XLOPER12 coerced = {0};
+  const XLOPER12 *src = a;
+  const bool owned = (a->xltype & xlTypeMask) != xltypeMulti;
+  if (owned) {
+    XLOPER12 want = {.val.w = xltypeMulti, .xltype = xltypeInt};
+    XLOPER12 *args[2] = {a, &want};
+    if (excel12v(xlCoerce, &coerced, 2, args) != xlretSuccess) { return false; }
+    src = &coerced;
+  }
+  bool ok = (src->xltype & xlTypeMask) == xltypeMulti && src->val.array.lparray != NULL && src->val.array.rows > 0 && src->val.array.columns > 0;
+  size_t cells = ok ? (size_t)src->val.array.rows * (size_t)src->val.array.columns : 0u;
+  ok = ok && cells <= cap;
+  for (size_t i = 0; ok && i < cells; i++) { ok = cell_number(&src->val.array.lparray[i], &dst[i]); }
+  *count = cells;
+  if (owned) {
+    XLOPER12 *free_args[1] = {&coerced};
+    (void)excel12v(xlFree, NULL, 1, free_args);
+  }
+  return ok;
+}
+static XLOPER12 *shape_panel(PanelFn fn, XLOPER12 *nodes, double alpha, double wd, double cd) {
+  size_t cells = 0;
+  size_t work = 0;
+  size_t cps = 0;
+  if (nodes == NULL) { return error_result(xlerrValue); }
+  if (!checked_size(wd, &work) || !checked_size(cd, &cps)) { return error_result(xlerrNum); }
+  if (work > MAX_CELLS || cps > MAX_N - 3u) { return error_result(xlerrValue); }
+  if (!load_cells(nodes, t_nodes, 2u * MAX_N, &cells) || cells % 2u != 0u) { return error_result(xlerrValue); }
+  const int32_t code = fn(t_nodes, cells / 2u, alpha, t_matrix, work, t_cp, cps, t_out, NULL);
+  if (code == RM_AEROBASIC_OK) { memcpy(&t_out[3], t_cp, cps * sizeof t_cp[0]); }
+  return publish(code, 1, 3u + cps);
 }
 typedef int32_t (*SolveCFn)(double *, size_t, size_t, double *, RmAerobasicErrorDetail *);
 static bool read_matrix(const XLOPER12 *m, size_t n) {
@@ -103,7 +191,27 @@ static XLOPER12 *shape_solve(SolveCFn fn, XLOPER12 *a, double nd) {
 #define SHAPE_D3_SCALAR_ARGS double a, double b, double c
 #define SHAPE_D3_SCALAR_CALL(f) shape_d3_scalar(f, a, b, c)
 #define SHAPE_D3_ROW2_ARGS double a, double b, double c
-#define SHAPE_D3_ROW2_CALL(f) shape_d3_row2(f, a, b, c)
+#define SHAPE_D3_ROW2_CALL(f) shape_d3_row(f, a, b, c, 2u)
+#define SHAPE_D3_ROW3_ARGS double a, double b, double c
+#define SHAPE_D3_ROW3_CALL(f) shape_d3_row(f, a, b, c, 3u)
+#define SHAPE_D3_ROW4_ARGS double a, double b, double c
+#define SHAPE_D3_ROW4_CALL(f) shape_d3_row(f, a, b, c, 4u)
+#define SHAPE_D2I_ROW2_ARGS double a, double b
+#define SHAPE_D2I_ROW2_CALL(f) shape_d2i_row2(f, a, b)
+#define SHAPE_D2_ROW2_ARGS double a, double b
+#define SHAPE_D2_ROW2_CALL(f) shape_d2_row2(f, a, b)
+#define SHAPE_D4_SCALAR_ARGS double a, double b, double c, double d
+#define SHAPE_D4_SCALAR_CALL(f) shape_d4_scalar(f, a, b, c, d)
+#define SHAPE_D2U_SCALAR_ARGS double a, double b, double c
+#define SHAPE_D2U_SCALAR_CALL(f) shape_d2u_scalar(f, a, b, c)
+#define SHAPE_LL_ROW3_ARGS double a, double b, double c, double d, double e, double f, double g
+#define SHAPE_LL_ROW3_CALL(fp) shape_ll_row3(fp, a, b, c, d, e, f, g)
+#define SHAPE_VLM_ROW2_ARGS double a, double b, double c, double d, double e, double f
+#define SHAPE_VLM_ROW2_CALL(fp) shape_vlm_row2(fp, a, b, c, d, e, f)
+#define SHAPE_NODES_ROW_ARGS double a, double b, double c, double d, double e
+#define SHAPE_NODES_ROW_CALL(fp) shape_nodes_row(fp, a, b, c, d, e)
+#define SHAPE_PANEL_ARGS XLOPER12 *a, double b, double c, double d
+#define SHAPE_PANEL_CALL(fp) shape_panel(fp, a, b, c, d)
 #define SHAPE_D5_ROW4_ARGS double a, double b, double c, double d, double e
 #define SHAPE_D5_ROW4_CALL(f) shape_d5_row4(f, a, b, c, d, e)
 #define SHAPE_SOLVE_ARGS XLOPER12 *a, double b
