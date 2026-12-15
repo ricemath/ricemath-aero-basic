@@ -161,7 +161,7 @@ boundary/error test for that rule. It reads generated reference results, not log
 `excel-xll/tests/docs.c` calls exported UDFs for the example, compares the text
 block below exactly, checks every registered Excel id has a table row, and prints
 the first differing example line. A negative test supplies a changed line in a
-temporary stream and verifies rejection.
+memory and verifies rejection.
 
 The gate uses the Wine prefix `target/xll/wine`, `WINEDEBUG=-all`, and
 `WINEDLLOVERRIDES="mscoree,mshtml="`. It sets `TMPDIR` and `XDG_RUNTIME_DIR` to

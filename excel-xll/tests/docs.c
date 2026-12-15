@@ -26,18 +26,20 @@ static void example_lines(char lines[EXAMPLE_LINES][DOC_LINE_CAP]) {
     (void)snprintf(lines[3], DOC_LINE_CAP, "AEROBASIC.NACA4_THICKNESS(-0.12,0.3,0) = #NUM!\n");
   }
 }
-/* Given a changed or missing example line, when compared, then show the first difference. */
-static bool example_matches(FILE *doc, char lines[EXAMPLE_LINES][DOC_LINE_CAP]) {
+/* Given a changed example line, when compared, then show the first difference. */
+static bool example_line_matches(const char *actual, const char *expected, size_t i) {
+  if (strcmp(actual, expected) == 0) { return true; }
+  (void)printf("XLL document example line %u differs\nexpected: %sactual: %s\n", (unsigned int)(i + 1u), expected, actual);
+  return false;
+}
+static bool example_matches(FILE *doc, const char *const lines[EXAMPLE_LINES]) {
   char actual[DOC_LINE_CAP] = {0};
   for (size_t i = 0; i < EXAMPLE_LINES; i++) {
     if (fgets(actual, (int)sizeof actual, doc) == NULL) {
-      (void)printf("FAIL: XLL document example line %u missing: %s", (unsigned int)(i + 1u), lines[i]);
+      (void)printf("XLL document example line %u missing: %s", (unsigned int)(i + 1u), lines[i]);
       return false;
     }
-    if (strcmp(actual, lines[i]) != 0) {
-      (void)printf("FAIL: XLL document example line %u\nexpected: %sactual: %s\n", (unsigned int)(i + 1u), lines[i], actual);
-      return false;
-    }
+    if (!example_line_matches(actual, lines[i], i)) { return false; }
   }
   return fgets(actual, (int)sizeof actual, doc) != NULL && strcmp(actual, "```\n") == 0;
 }
@@ -55,6 +57,7 @@ static void document_terms(const char *line, bool terms[DOC_TERMS]) {
 static void document_check(void) {
   char lines[EXAMPLE_LINES][DOC_LINE_CAP] = {{0}};
   example_lines(lines);
+  const char *expected[EXAMPLE_LINES] = {lines[0], lines[1], lines[2], lines[3]};
   for (size_t i = 0; i < EXAMPLE_LINES; i++) { (void)fputs(lines[i], stdout); }
   FILE *doc = fopen("docs/excel-xll.md", "r");
   check(doc != NULL, "open docs/excel-xll.md");
@@ -74,7 +77,7 @@ static void document_check(void) {
     if (strncmp(line, k_example_marker, strlen(k_example_marker)) == 0) {
       marker = true;
       const bool fence = fgets(line, (int)sizeof line, doc) != NULL && strcmp(line, "```text\n") == 0;
-      example = fence && example_matches(doc, lines);
+      example = fence && example_matches(doc, expected);
       break;
     }
   }
@@ -83,16 +86,9 @@ static void document_check(void) {
   for (size_t i = 0; i < ROWS; i++) { check(found[i], k_expect[i][2]); }
   check(fclose(doc) == 0, "close XLL document");
 }
-/* Given a changed example, when compared, then the checker rejects it without changing a file. */
+/* Given a changed example, when compared, then reject it without changing a file. */
 static void document_negative_case(void) {
-  FILE *doc = tmpfile();
-  check(doc != NULL, "temporary document example");
-  if (doc == NULL) { return; }
-  char lines[EXAMPLE_LINES][DOC_LINE_CAP] = {{0}};
-  example_lines(lines);
-  if (fputs("changed example line\n", doc) >= 0 && fseek(doc, 0, SEEK_SET) == 0) {
-    (void)puts("Expected diagnostic for the changed-example test:");
-    check(!example_matches(doc, lines), "changed example is rejected");
-  } else { check(false, "prepare changed example"); }
-  check(fclose(doc) == 0, "close temporary example");
+  (void)puts("Expected diagnostic for the changed-example test:");
+  check(!example_line_matches("changed example line\n", "original example line\n", 0), "changed example is rejected");
+  check(!example_line_matches("", "missing example line\n", 1), "missing example is rejected");
 }
