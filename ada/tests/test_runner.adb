@@ -10,7 +10,6 @@ procedure Test_Runner is
    L  : aliased Basic_Tests.Long_Float_Case;
    E  : aliased Basic_Tests.Error_Case;
    R  : aliased Ops_Tests.Reader_Case;
-   H  : aliased Ops_Tests.Helper_Case;
    S  : aliased AUnit.Test_Suites.Test_Suite;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -19,7 +18,6 @@ procedure Test_Runner is
       S.Add_Test (L'Unchecked_Access);
       S.Add_Test (E'Unchecked_Access);
       S.Add_Test (R'Unchecked_Access);
-      S.Add_Test (H'Unchecked_Access);
       return S'Unchecked_Access;
    end Suite;
 

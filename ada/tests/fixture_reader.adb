@@ -1,12 +1,9 @@
 with Ada.Text_IO;
-
 package body Fixture_Reader is
    use Ada.Text_IO;
    use type Ada.Containers.Count_Type;
-
    Zero : Long_Float := 0.0
    with Volatile;
-
    function Split (Line : String; Sep : Character) return Field_Vectors.Vector
    is
       Result : Field_Vectors.Vector;
@@ -21,7 +18,6 @@ package body Fixture_Reader is
       Result.Append (To_Unbounded_String (Line (First .. Line'Last)));
       return Result;
    end Split;
-
    function Read (Path : String) return Table is
       File   : File_Type;
       Result : Table;
@@ -54,7 +50,6 @@ package body Fixture_Reader is
       when Name_Error =>
          raise Fixture_Error with Path & ": cannot open";
    end Read;
-
    procedure Parse_Float
      (Field : String; Value : out Long_Float; Present : out Boolean) is
    begin
@@ -73,7 +68,6 @@ package body Fixture_Reader is
       when Constraint_Error =>
          raise Fixture_Error with "bad number """ & Field & """";
    end Parse_Float;
-
    function Floats (Field : String) return Float_Vectors.Vector is
       Result : Float_Vectors.Vector;
       V      : Long_Float;

@@ -1,6 +1,5 @@
 package body Fixture_Replay is
    use Fixture_Reader;
-
    function To_Row (T : Table; I : Natural) return Row is
       F : constant Field_Vectors.Vector := T.Rows (I);
       C : Row;
@@ -20,7 +19,6 @@ package body Fixture_Replay is
       when Fixture_Error =>
          raise Fixture_Error with "line" & C.Line'Image & ": bad row";
    end To_Row;
-
    function Check
      (C : Row; Value : Long_Float; Err : String; Eps : Long_Float)
       return String
