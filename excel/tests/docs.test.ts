@@ -42,25 +42,43 @@ await test("the ts block of docs/excel.md equals excel/examples/example.ts", asy
   assert.equal(got.join("\n"), source.trimEnd());
 });
 
-await test("docs/excel.md has its sections, no TODO and names every function id", async (): Promise<void> => {
+await test("docs/excel.md has the user-page sections, a full section per function and no banned text", async (): Promise<void> => {
   const parsed: unknown = JSON.parse(await readFile("excel/generated/functions.json", "utf8"));
   assert.ok(typeof parsed === "object" && parsed !== null && "functions" in parsed);
   const functions = parsed.functions as { id: string }[];
   assert.ok(functions.length > 0);
+  const fields = ["In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"];
   for (const item of functions) {
-    assert.ok(doc.includes(`AEROBASIC.${item.id}\``), `docs/excel.md does not name ${item.id}`);
+    const head = `\n### \`${item.id}\`\n`;
+    const at = doc.indexOf(head);
+    assert.ok(at >= 0, `docs/excel.md has no section for ${item.id}`);
+    const next = doc.indexOf("\n#", at + head.length);
+    const part = doc.slice(at, next < 0 ? undefined : next);
+    for (const field of fields) {
+      assert.ok(part.includes(`**${field}:**`), `${item.id} has no ${field} field`);
+    }
+    assert.ok(part.includes(`=AEROBASIC.${item.id}(`), `${item.id} has no formula`);
+    assert.ok(part.includes("| Name | Type | Unit | Meaning | Limits |"), `${item.id} has no table`);
   }
   for (const section of [
-    "Status",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
   ]) {
     assert.ok(doc.includes(`\n## ${section}\n`), `docs/excel.md has no section ${section}`);
   }
-  assert.ok(!doc.includes("TODO"));
-  assert.ok(doc.includes("owner steps"));
+  assert.ok(doc.startsWith("# "));
+  assert.ok(doc.includes("**Languages:**"));
+  assert.ok(doc.includes("**[justanyone.com](https://justanyone.com)**"));
+  assert.ok(doc.trimEnd().endsWith("<!-- user-page -->"));
+  const body = doc.slice(0, doc.lastIndexOf("\n## Technical notes")).toLowerCase();
+  for (const word of ["## status", "why this route", "lint and tests", "plan.md", "dev-0", "mutants", "fixture", "route o", "route x", "names no overlap", "todo"]) {
+    assert.ok(!body.includes(word), `docs/excel.md has banned text ${word}`);
+  }
 });
