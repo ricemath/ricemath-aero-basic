@@ -28,6 +28,9 @@ typedef struct {
   char proc[TEXT_LEN];
   char type[TEXT_LEN];
   char name[TEXT_LEN];
+  char args[TEXT_LEN];
+  char category[TEXT_LEN];
+  char help[TEXT_LEN];
 } Registered;
 
 static Registered g_reg[MAX_REG];
@@ -65,10 +68,13 @@ int MdCallBack12(int fn, int count, XLOPER12 **opers, XLOPER12 *res) {
     res->val.str = module;
     return xlretSuccess;
   }
-  if (fn == xlfRegister && res != NULL && count >= 4 && g_reg_count < MAX_REG) {
+  if (fn == xlfRegister && res != NULL && count == 10 && g_reg_count < MAX_REG) {
     narrow(g_reg[g_reg_count].proc, opers[1]);
     narrow(g_reg[g_reg_count].type, opers[2]);
     narrow(g_reg[g_reg_count].name, opers[3]);
+    narrow(g_reg[g_reg_count].args, opers[4]);
+    narrow(g_reg[g_reg_count].category, opers[6]);
+    narrow(g_reg[g_reg_count].help, opers[9]);
     g_reg_count++;
     res->xltype = xltypeNum;
     res->val.num = 1.0;
@@ -96,9 +102,11 @@ typedef struct {
   const char *proc;
   const char *type;
   const char *name;
+  const char *args;
+  const char *help;
 } Expect;
 static const Expect k_expect[] = {
-#define UDF(fn, name, shape, type, argtext, help) {"xll_" #fn, type, "AEROBASIC." name},
+#define UDF(fn, name, shape, type, argtext, help) {"xll_" #fn, type, "AEROBASIC." name, argtext, help},
 #include "udf_list.h"
 #undef UDF
 };
@@ -151,6 +159,9 @@ static void check_registration(void) {
     check(strcmp(g_reg[i].proc, k_expect[i].proc) == 0, "registered procedure");
     check(strcmp(g_reg[i].type, k_expect[i].type) == 0, "registered type text");
     check(strcmp(g_reg[i].name, k_expect[i].name) == 0, "registered name");
+    check(strcmp(g_reg[i].args, k_expect[i].args) == 0, "registered arguments");
+    check(strcmp(g_reg[i].category, "ricemath aerobasic") == 0, "registered category");
+    check(strcmp(g_reg[i].help, k_expect[i].help) == 0, "registered help with units");
     check(k_expect[i].type[strlen(k_expect[i].type) - 1u] == '$', "thread safe type text");
   }
 }
