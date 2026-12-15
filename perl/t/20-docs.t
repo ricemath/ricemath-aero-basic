@@ -35,6 +35,7 @@ my @names = @Math::RiceMath::AeroBasic::EXPORT_OK;
 ok( scalar @names, 'EXPORT_OK is not empty' );
 my %seen;
 my @fields = ( 'In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method' );
+
 for my $name (@names) {
     ok( index( $doc, "`$name`" ) >= 0, "the document names $name" );
     ( my $base = $name ) =~ s/_f32\z//msx;
