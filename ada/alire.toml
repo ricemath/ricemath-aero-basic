@@ -1,0 +1,8 @@
+name = "ricemath_aero_basic"
+description = "Aerodynamics functions for thin airfoils and wings, native Ada 2022 port"
+version = "0.1.1"
+licenses = "MIT OR Apache-2.0"
+project-files = ["ricemath_aero_basic.gpr"]
+authors = ["Kevin J. Rice"]
+maintainers = ["Kevin J. Rice <justanyone@gmail.com>"]
+maintainers-logins = ["justanyone"]
