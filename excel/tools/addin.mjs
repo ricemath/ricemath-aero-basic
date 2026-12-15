@@ -109,7 +109,9 @@ function functionsJson(args) {
       .reverse()
       .find((l) => l.includes('"id"'));
     const id = /"id": "(\w+)"/.exec(owner ?? "")?.[1] ?? "unknown";
-    fail(`functions.json differs at line ${i + 1} (function ${id}): have ${have[i]} want ${want[i]}`);
+    fail(
+      `functions.json differs at line ${i + 1} (function ${id}): have ${have[i]} want ${want[i]}`,
+    );
   }
 }
 
