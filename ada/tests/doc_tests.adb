@@ -26,7 +26,7 @@ package body Doc_Tests is
 
    --  The line that starts at Pos, without its Lf. Pos moves to the next line.
    function Next_Line (S : String; Pos : in out Integer) return String is
-      Stop : constant Natural := Ada.Strings.Fixed.Index (S, [Lf], Pos);
+      Stop : constant Natural := Ada.Strings.Fixed.Index (S, "" & Lf, Pos);
       Last : constant Integer := (if Stop = 0 then S'Last else Stop - 1);
       Line : constant String := (if Pos > S'Last then "" else S (Pos .. Last));
    begin
@@ -88,7 +88,7 @@ package body Doc_Tests is
                      else Ada.Characters.Handling.To_Lower
                        (Line (Kind + 1 .. (if Stop = 0 then Line'Last else Stop - 1))));
                begin
-                  if Name /= "" and then Name (1 .. 3) /= "gap" then
+                  if Name /= "" and then (Name'Length < 3 or else Name (1 .. 3) /= "gap") then
                      Assert
                        (Ada.Strings.Fixed.Index (Page, "### " & Name & Lf) > 0
                         or else Ada.Strings.Fixed.Index (Page, "### " & Pkg & Name & Lf) > 0,
