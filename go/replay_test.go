@@ -28,6 +28,7 @@ func (c replayCase) count() int {
 	n, _ := strconv.Atoi(s)
 	return n
 }
+
 func (c replayCase) trailingEdge() string {
 	for _, edge := range []string{"open", "closed"} {
 		if strings.HasPrefix(c.method, edge) {
@@ -36,42 +37,30 @@ func (c replayCase) trailingEdge() string {
 	}
 	return ""
 }
+
 func arg[T Float](c replayCase, i int) T {
 	if i < 0 || i >= len(c.args) {
 		return fromF64[T](math.NaN())
 	}
 	return fromF64[T](c.args[i])
 }
+
 func (c replayCase) expectedError() error {
 	if name, ok := strings.CutPrefix(c.want, "InvalidInput:"); ok {
 		return &InvalidInputError{Name: name}
 	}
-	switch c.want {
-	case "NotFinite":
-		return &NotFiniteError{}
-	case "NotConverged":
-		return &NotConvergedError{}
-	case "Singular":
-		return &SingularError{}
-	default:
-		return nil
-	}
+	return map[string]error{"NotFinite": &NotFiniteError{}, "NotConverged": &NotConvergedError{}, "Singular": &SingularError{}}[c.want]
 }
+
 func errorMatches(c replayCase, err error) bool {
 	var invalid *InvalidInputError
 	if name, ok := strings.CutPrefix(c.want, "InvalidInput:"); ok {
 		return errors.As(err, &invalid) && invalid.Name == name
 	}
-	return c.expectedError() != nil && errors.Is(err, errorKind(c.expectedError()))
+	kind := map[string]error{"NotFinite": ErrNotFinite, "NotConverged": ErrNotConverged, "Singular": ErrSingular}[c.want]
+	return kind != nil && errors.Is(err, kind)
 }
-func errorKind(err error) error {
-	for _, kind := range []error{ErrInvalidInput, ErrNotFinite, ErrNotConverged, ErrSingular} {
-		if errors.Is(err, kind) {
-			return kind
-		}
-	}
-	return nil
-}
+
 func number(t *testing.T, s string) float64 {
 	t.Helper()
 	v, ok, err := fixture.Float(s)
@@ -83,6 +72,7 @@ func number(t *testing.T, s string) float64 {
 	}
 	return v
 }
+
 func readReplay[T Float](t *testing.T) (string, []replayCase) {
 	t.Helper()
 	name := "cases.tsv"
@@ -178,6 +168,7 @@ func replay[T Float](t *testing.T, sink replaySink, function string, f func(repl
 	}
 	return report
 }
+
 func replayDense[T Float](t *testing.T, f func([]T, int) error) replayReport {
 	t.Helper()
 	return replay(t, t, "solve_dense", func(c replayCase) ([]T, error) {

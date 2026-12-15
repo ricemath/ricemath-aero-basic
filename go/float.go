@@ -32,18 +32,21 @@ func fmin[T Float](x, y T) T {
 	}
 	return y
 }
+
 func fmax[T Float](x, y T) T {
 	if x > y {
 		return x
 	}
 	return y
 }
+
 func checkFinite[T Float](name string, v T) error {
 	if !isFinite(v) {
 		return &InvalidInputError{Name: name, Reason: "must be finite"}
 	}
 	return nil
 }
+
 func checkPositive[T Float](name string, v T) error {
 	if err := checkFinite(name, v); err != nil {
 		return err
@@ -53,6 +56,7 @@ func checkPositive[T Float](name string, v T) error {
 	}
 	return nil
 }
+
 func checkIn[T Float](name string, v, lo, hi T) error {
 	if err := checkFinite(name, v); err != nil {
 		return err

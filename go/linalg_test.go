@@ -109,3 +109,29 @@ func TestReplayRejectsChangedValue(t *testing.T) {
 		t.Fatal("missing function was accepted")
 	}
 }
+
+func TestReplayFloatHelpers(t *testing.T) {
+	if !is32[float32]() || is32[float64]() || epsilon[float32]() != 0x1p-23 || epsilon[float64]() != 0x1p-52 {
+		t.Fatal("precision")
+	}
+	if toF64(fromU32[float32](16777217)) != 16777216 || fromF64[float32](0.1) != float32(0.1) {
+		t.Fatal("conversion")
+	}
+	for _, v := range []float64{abs(-2), sqrt(4), hypot(0, 2), cos(0) + 1, sin(0) + 2, tan(0) + 2, atan2(0, 1) + 2, ln(1) + 2} {
+		if v != 2 {
+			t.Fatal(v)
+		}
+	}
+	nan := math.NaN()
+	if fmin(nan, 1) != 1 || !isNaN(fmin(1, nan)) || fmax(nan, 1) != 1 || !isNaN(fmax(1, nan)) || fmin(1, 2) != 1 || fmax(2, 1) != 2 {
+		t.Fatal("min/max")
+	}
+	for _, err := range []error{checkFinite("x", nan), checkPositive("x", 0.0), checkPositive("x", nan), checkIn("x", 2.0, 0, 1), checkIn("x", nan, 0, 1)} {
+		if !errors.Is(err, ErrInvalidInput) {
+			t.Fatal(err)
+		}
+	}
+	if checkPositive("x", 1.0) != nil || checkIn("x", 0.0, 0, 1) != nil || checkIn("x", 1.0, 0, 1) != nil {
+		t.Fatal("valid checks")
+	}
+}
