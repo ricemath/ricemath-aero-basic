@@ -233,8 +233,6 @@ Example:
 
 Single precision form of L</naca4_thickness(t, x, te)>. It uses the same input limits, return type, fields and
 errors. It rounds inputs and calculates in C<float>.
-B<Call:> C<naca4_thickness_f32(t, x, te)>.
-
     use Math::RiceMath::AeroBasic qw(naca4_thickness_f32);
     my $r = naca4_thickness_f32( 0.12, 0.3, 1 );
 
@@ -260,8 +258,6 @@ Example:
 
 Single precision form of L</naca4_camber(m, p, x)>. It uses the same input limits, return type, fields and
 errors. It rounds inputs and calculates in C<float>.
-B<Call:> C<naca4_camber_f32(m, p, x)>.
-
     use Math::RiceMath::AeroBasic qw(naca4_camber_f32);
     my $r = naca4_camber_f32( 0.02, 0.4, 0.3 );
 
@@ -289,8 +285,6 @@ Example:
 
 Single precision form of L</naca4_surface(m, p, t, x, te)>. It uses the same input limits, return type, fields and
 errors. It rounds inputs and calculates in C<float>.
-B<Call:> C<naca4_surface_f32(m, p, t, x, te)>.
-
     use Math::RiceMath::AeroBasic qw(naca4_surface_f32);
     my $r = naca4_surface_f32( 0.02, 0.4, 0.12, 0.3, 1 );
 
@@ -317,8 +311,6 @@ Example:
 
 Single precision form of L</naca4_thickness_max(t, te)>. It uses the same input limits, return type, fields
 and errors. It rounds inputs and calculates in C<float>.
-B<Call:> C<naca4_thickness_max_f32(t, te)>.
-
     use Math::RiceMath::AeroBasic qw(naca4_thickness_max_f32);
     my $r = naca4_thickness_max_f32( 0.12, 1 );
 
@@ -344,8 +336,6 @@ Example:
 
 Single precision form of L</naca5_constants(design_cl, p)>. It uses the same input limits, return type, fields and
 errors. It rounds inputs and calculates in C<float>.
-B<Call:> C<naca5_constants_f32(design_cl, p)>.
-
     use Math::RiceMath::AeroBasic qw(naca5_constants_f32);
     my $r = naca5_constants_f32( 0.3, 0.15 );
 
@@ -373,8 +363,6 @@ Example:
 
 Single precision form of L</naca5_camber(design_cl, p, x)>. It uses the same input limits, return type, fields and
 errors. It rounds inputs and calculates in C<float>.
-B<Call:> C<naca5_camber_f32(design_cl, p, x)>.
-
     use Math::RiceMath::AeroBasic qw(naca5_camber_f32);
     my $r = naca5_camber_f32( 0.3, 0.15, 0.3 );
 
@@ -403,8 +391,6 @@ Example:
 
 Single precision form of L</naca5_surface(design_cl, p, t, x, te)>. It uses the same input limits, return type, fields and
 errors. It rounds inputs and calculates in C<float>.
-B<Call:> C<naca5_surface_f32(design_cl, p, t, x, te)>.
-
     use Math::RiceMath::AeroBasic qw(naca5_surface_f32);
     my $r = naca5_surface_f32( 0.3, 0.15, 0.12, 0.3, 1 );
 
@@ -431,8 +417,6 @@ Example:
 
 Single precision form of L</thin_naca4(m, p, alpha)>. It uses the same input limits, return type, fields and
 errors. It rounds inputs and calculates in C<float>.
-B<Call:> C<thin_naca4_f32(m, p, alpha)>.
-
     use Math::RiceMath::AeroBasic qw(thin_naca4_f32);
     my $r = thin_naca4_f32( 0.02, 0.4, 0.05 );
 
@@ -458,8 +442,6 @@ Example:
 
 Single precision form of L</thin_naca4_fourier(m, p, n)>. It uses the same input limits, return type, fields
 and errors. It rounds inputs and calculates in C<float>.
-B<Call:> C<thin_naca4_fourier_f32(m, p, n)>.
-
     use Math::RiceMath::AeroBasic qw(thin_naca4_fourier_f32);
     my $r = thin_naca4_fourier_f32( 0.02, 0.4, 1 );
 
@@ -484,8 +466,6 @@ Example:
 
 Single precision form of L</joukowski_point(mux, muy, theta)>. It uses the same input limits, return type, fields and
 errors. It rounds inputs and calculates in C<float>.
-B<Call:> C<joukowski_point_f32(mux, muy, theta)>.
-
     use Math::RiceMath::AeroBasic qw(joukowski_point_f32);
     my $r = joukowski_point_f32( 0.1, 0.0, 1.0 );
 
@@ -512,8 +492,6 @@ Example:
 
 Single precision form of L</joukowski_lift(mux, muy, alpha)>. It uses the same input limits, return type, fields and
 errors. It rounds inputs and calculates in C<float>.
-B<Call:> C<joukowski_lift_f32(mux, muy, alpha)>.
-
     use Math::RiceMath::AeroBasic qw(joukowski_lift_f32);
     my $r = joukowski_lift_f32( 0.1, 0.0, 0.05 );
 
@@ -539,8 +517,6 @@ Example:
 
 Single precision form of L</joukowski_cp(mux, muy, alpha, theta)>. It uses the same input limits, return type, fields and
 errors. It rounds inputs and calculates in C<float>.
-B<Call:> C<joukowski_cp_f32(mux, muy, alpha, theta)>.
-
     use Math::RiceMath::AeroBasic qw(joukowski_cp_f32);
     my $r = joukowski_cp_f32( 0.1, 0.0, 0.05, 1.0 );
 
@@ -569,8 +545,6 @@ Example:
 
 Single precision form of L</naca4_nodes(m, p, t, te, out)>. It uses the same input limits, return type, fields and
 errors. It rounds inputs and calculates in C<float>.
-B<Call:> C<naca4_nodes_f32(m, p, t, te, out)>.
-
     use Math::RiceMath::AeroBasic qw(naca4_nodes_f32);
     my $out = naca4_nodes_f32( 0.02, 0.4, 0.12, 1, [ (0) x 18 ] );
 
@@ -603,8 +577,6 @@ Example:
 
 Single precision form of L</hess_smith(nodes, alpha, work, cp)>. It uses the same input limits, return type, fields and
 errors. It rounds inputs and calculates in C<float>.
-B<Call:> C<hess_smith_f32(nodes, alpha, work, cp)>.
-
     use Math::RiceMath::AeroBasic qw(naca4_nodes hess_smith_f32);
     my $nodes = naca4_nodes( 0.02, 0.4, 0.12, 1, [ (0) x 18 ] );
     my $cp    = [ (0) x 8 ];
@@ -635,8 +607,6 @@ Example:
 
 Single precision form of L</lifting_line(aspect_ratio, taper, alpha_root, washout, a0, n, work)>. It uses the same input limits, return type, fields and
 errors. It rounds inputs and calculates in C<float>.
-B<Call:> C<lifting_line_f32(aspect_ratio, taper, alpha_root, washout, a0, n, work)>.
-
     use Math::RiceMath::AeroBasic qw(lifting_line_f32);
     my $r = lifting_line_f32( 6.0, 0.5, 0.05, 0.02, 6.283185307179586, 8, [ (0) x 72 ] );
 
@@ -662,8 +632,6 @@ Example:
 
 Single precision form of L</elliptic_wing(aspect_ratio, a0, alpha)>. It uses the same input limits, return type, fields and
 errors. It rounds inputs and calculates in C<float>.
-B<Call:> C<elliptic_wing_f32(aspect_ratio, a0, alpha)>.
-
     use Math::RiceMath::AeroBasic qw(elliptic_wing_f32);
     my $r = elliptic_wing_f32( 6.0, 6.283185307179586, 0.05 );
 
@@ -692,8 +660,6 @@ Example:
 
 Single precision form of L</vlm(aspect_ratio, taper, sweep, alpha, n, work)>. It uses the same input limits, return type, fields and errors. It
 rounds inputs and calculates in C<float>.
-B<Call:> C<vlm_f32(aspect_ratio, taper, sweep, alpha, n, work)>.
-
     use Math::RiceMath::AeroBasic qw(vlm_f32);
     my $r = vlm_f32( 6.0, 0.5, 0.3, 0.05, 8, [ (0) x 72 ] );
 
@@ -721,8 +687,6 @@ Example:
 
 Single precision form of L</solve_dense(a, n)>. It uses the same input limits, return type, fields and
 errors. It rounds inputs and calculates in C<float>.
-B<Call:> C<solve_dense_f32(a, n)>.
-
     use Math::RiceMath::AeroBasic qw(solve_dense_f32);
     my $x = solve_dense_f32( [ 2, 1, 5, 1, 3, 10 ], 2 );
 
