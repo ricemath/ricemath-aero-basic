@@ -947,7 +947,7 @@ Each result comes from the Rust core with the same bits as in the other language
 
 ## Release notes
 
-Release 0.1.1: the Perl module `Math::RiceMath::AeroBasic` calls the C library of this repository. It is not on CPAN.
+Release 0.1.1: the Perl module `Math::RiceMath::AeroBasic` calls the C library of this repository. It is available on CPAN.
 
 ## Help
 
