@@ -213,7 +213,7 @@ All scalar geometry inputs, angles and input coordinates must be finite.
 Use whole numbers for counts and C<te>. See L</ERRORS> for common call errors.
 The examples below import each function before use.
 
-=head2 naca4_thickness
+=head2 naca4_thickness(t, x, te)
 
 Tells you how thick a NACA 4-digit airfoil is at one place along the chord.
 B<Call:> C<naca4_thickness(t, x, te)>.
@@ -229,16 +229,16 @@ Example:
     my $r = naca4_thickness( 0.12, 0.3, 1 );
     printf "%.6f\n", $r;
 
-=head2 naca4_thickness_f32
+=head2 naca4_thickness_f32(t, x, te)
 
-Single precision form of L</naca4_thickness>. It uses the same input limits, return type, fields and
+Single precision form of L</naca4_thickness(t, x, te)>. It uses the same input limits, return type, fields and
 errors. It rounds inputs and calculates in C<float>.
 B<Call:> C<naca4_thickness_f32(t, x, te)>.
 
     use Math::RiceMath::AeroBasic qw(naca4_thickness_f32);
     my $r = naca4_thickness_f32( 0.12, 0.3, 1 );
 
-=head2 naca4_camber
+=head2 naca4_camber(m, p, x)
 
 Tells you the height and the slope of the curved centre line of a NACA 4-digit airfoil at
 one place along the chord. You need it when you want the curve without the thickness.
@@ -256,16 +256,16 @@ Example:
     my $r = naca4_camber( 0.02, 0.4, 0.3 );
     printf "yc=%.6f slope=%.6f\n", $r->{yc}, $r->{slope};
 
-=head2 naca4_camber_f32
+=head2 naca4_camber_f32(m, p, x)
 
-Single precision form of L</naca4_camber>. It uses the same input limits, return type, fields and
+Single precision form of L</naca4_camber(m, p, x)>. It uses the same input limits, return type, fields and
 errors. It rounds inputs and calculates in C<float>.
 B<Call:> C<naca4_camber_f32(m, p, x)>.
 
     use Math::RiceMath::AeroBasic qw(naca4_camber_f32);
     my $r = naca4_camber_f32( 0.02, 0.4, 0.3 );
 
-=head2 naca4_surface
+=head2 naca4_surface(m, p, t, x, te)
 
 Gives you one point on the top surface and one point on the bottom surface of a NACA
 4-digit airfoil. You need it when you draw the outline of a wing section. The thickness is
@@ -285,16 +285,16 @@ Example:
     my $r = naca4_surface( 0.02, 0.4, 0.12, 0.3, 1 );
     printf "xu=%.6f yu=%.6f xl=%.6f yl=%.6f\n", $r->{xu}, $r->{yu}, $r->{xl}, $r->{yl};
 
-=head2 naca4_surface_f32
+=head2 naca4_surface_f32(m, p, t, x, te)
 
-Single precision form of L</naca4_surface>. It uses the same input limits, return type, fields and
+Single precision form of L</naca4_surface(m, p, t, x, te)>. It uses the same input limits, return type, fields and
 errors. It rounds inputs and calculates in C<float>.
 B<Call:> C<naca4_surface_f32(m, p, t, x, te)>.
 
     use Math::RiceMath::AeroBasic qw(naca4_surface_f32);
     my $r = naca4_surface_f32( 0.02, 0.4, 0.12, 0.3, 1 );
 
-=head2 naca4_thickness_max
+=head2 naca4_thickness_max(t, te)
 
 Tells you where a NACA 4-digit airfoil is thickest and how thick it is there. You need it
 to check or to label a section.
@@ -313,16 +313,16 @@ Example:
     my $r = naca4_thickness_max( 0.12, 1 );
     printf "x=%.6f thickness=%.6f\n", $r->{x}, $r->{thickness};
 
-=head2 naca4_thickness_max_f32
+=head2 naca4_thickness_max_f32(t, te)
 
-Single precision form of L</naca4_thickness_max>. It uses the same input limits, return type, fields
+Single precision form of L</naca4_thickness_max(t, te)>. It uses the same input limits, return type, fields
 and errors. It rounds inputs and calculates in C<float>.
 B<Call:> C<naca4_thickness_max_f32(t, te)>.
 
     use Math::RiceMath::AeroBasic qw(naca4_thickness_max_f32);
     my $r = naca4_thickness_max_f32( 0.12, 1 );
 
-=head2 naca5_constants
+=head2 naca5_constants(design_cl, p)
 
 Gives you the two numbers that set the curve of a standard NACA 5-digit airfoil. You need
 them when you want to build the curve yourself.
@@ -340,16 +340,16 @@ Example:
     my $r = naca5_constants( 0.3, 0.15 );
     printf "m=%.6f k1=%.6f\n", $r->{m}, $r->{k1};
 
-=head2 naca5_constants_f32
+=head2 naca5_constants_f32(design_cl, p)
 
-Single precision form of L</naca5_constants>. It uses the same input limits, return type, fields and
+Single precision form of L</naca5_constants(design_cl, p)>. It uses the same input limits, return type, fields and
 errors. It rounds inputs and calculates in C<float>.
 B<Call:> C<naca5_constants_f32(design_cl, p)>.
 
     use Math::RiceMath::AeroBasic qw(naca5_constants_f32);
     my $r = naca5_constants_f32( 0.3, 0.15 );
 
-=head2 naca5_camber
+=head2 naca5_camber(design_cl, p, x)
 
 Tells you the height and the slope of the centre line of a standard NACA 5-digit airfoil
 at one place along the chord. You need it when you want the curve without the thickness.
@@ -369,16 +369,16 @@ Example:
     my $r = naca5_camber( 0.3, 0.15, 0.3 );
     printf "yc=%.6f slope=%.6f\n", $r->{yc}, $r->{slope};
 
-=head2 naca5_camber_f32
+=head2 naca5_camber_f32(design_cl, p, x)
 
-Single precision form of L</naca5_camber>. It uses the same input limits, return type, fields and
+Single precision form of L</naca5_camber(design_cl, p, x)>. It uses the same input limits, return type, fields and
 errors. It rounds inputs and calculates in C<float>.
 B<Call:> C<naca5_camber_f32(design_cl, p, x)>.
 
     use Math::RiceMath::AeroBasic qw(naca5_camber_f32);
     my $r = naca5_camber_f32( 0.3, 0.15, 0.3 );
 
-=head2 naca5_surface
+=head2 naca5_surface(design_cl, p, t, x, te)
 
 Gives you one point on the top surface and one point on the bottom surface of a standard
 NACA 5-digit airfoil. You need it when you draw the outline of such a wing section.
@@ -399,16 +399,16 @@ Example:
     my $r = naca5_surface( 0.3, 0.15, 0.12, 0.3, 1 );
     printf "xu=%.6f yu=%.6f xl=%.6f yl=%.6f\n", $r->{xu}, $r->{yu}, $r->{xl}, $r->{yl};
 
-=head2 naca5_surface_f32
+=head2 naca5_surface_f32(design_cl, p, t, x, te)
 
-Single precision form of L</naca5_surface>. It uses the same input limits, return type, fields and
+Single precision form of L</naca5_surface(design_cl, p, t, x, te)>. It uses the same input limits, return type, fields and
 errors. It rounds inputs and calculates in C<float>.
 B<Call:> C<naca5_surface_f32(design_cl, p, t, x, te)>.
 
     use Math::RiceMath::AeroBasic qw(naca5_surface_f32);
     my $r = naca5_surface_f32( 0.3, 0.15, 0.12, 0.3, 1 );
 
-=head2 thin_naca4
+=head2 thin_naca4(m, p, alpha)
 
 Gives you a fast estimate of the lift and the moment of a thin NACA 4-digit airfoil. You
 need it for a first design check, before you use a slower method.
@@ -427,16 +427,16 @@ Example:
     my $r = thin_naca4( 0.02, 0.4, 0.05 );
     printf "alpha_l0=%.6f cl=%.6f cm_le=%.6f cm_c4=%.6f\n", $r->{alpha_l0}, $r->{cl}, $r->{cm_le}, $r->{cm_c4};
 
-=head2 thin_naca4_f32
+=head2 thin_naca4_f32(m, p, alpha)
 
-Single precision form of L</thin_naca4>. It uses the same input limits, return type, fields and
+Single precision form of L</thin_naca4(m, p, alpha)>. It uses the same input limits, return type, fields and
 errors. It rounds inputs and calculates in C<float>.
 B<Call:> C<thin_naca4_f32(m, p, alpha)>.
 
     use Math::RiceMath::AeroBasic qw(thin_naca4_f32);
     my $r = thin_naca4_f32( 0.02, 0.4, 0.05 );
 
-=head2 thin_naca4_fourier
+=head2 thin_naca4_fourier(m, p, n)
 
 Gives you one Fourier coefficient of the slope of the centre line of a NACA 4-digit
 airfoil. A Fourier coefficient is one term in a sum of cosine waves that describes the
@@ -454,16 +454,16 @@ Example:
     my $r = thin_naca4_fourier( 0.02, 0.4, 1 );
     printf "%.6f\n", $r;
 
-=head2 thin_naca4_fourier_f32
+=head2 thin_naca4_fourier_f32(m, p, n)
 
-Single precision form of L</thin_naca4_fourier>. It uses the same input limits, return type, fields
+Single precision form of L</thin_naca4_fourier(m, p, n)>. It uses the same input limits, return type, fields
 and errors. It rounds inputs and calculates in C<float>.
 B<Call:> C<thin_naca4_fourier_f32(m, p, n)>.
 
     use Math::RiceMath::AeroBasic qw(thin_naca4_fourier_f32);
     my $r = thin_naca4_fourier_f32( 0.02, 0.4, 1 );
 
-=head2 joukowski_point
+=head2 joukowski_point(mux, muy, theta)
 
 Gives you one point on the outline of a Joukowski airfoil. This is an airfoil shape from a
 simple map, and the flow around it is known exactly. You need it to draw the outline.
@@ -480,16 +480,16 @@ Example:
     my $r = joukowski_point( 0.1, 0.0, 1.0 );
     printf "x=%.6f y=%.6f\n", $r->{x}, $r->{y};
 
-=head2 joukowski_point_f32
+=head2 joukowski_point_f32(mux, muy, theta)
 
-Single precision form of L</joukowski_point>. It uses the same input limits, return type, fields and
+Single precision form of L</joukowski_point(mux, muy, theta)>. It uses the same input limits, return type, fields and
 errors. It rounds inputs and calculates in C<float>.
 B<Call:> C<joukowski_point_f32(mux, muy, theta)>.
 
     use Math::RiceMath::AeroBasic qw(joukowski_point_f32);
     my $r = joukowski_point_f32( 0.1, 0.0, 1.0 );
 
-=head2 joukowski_lift
+=head2 joukowski_lift(mux, muy, alpha)
 
 Tells you the exact lift of a Joukowski airfoil at one angle of attack. You need it as a
 known true answer, for example to test a panel method.
@@ -508,16 +508,16 @@ Example:
     my $r = joukowski_lift( 0.1, 0.0, 0.05 );
     printf "cl=%.6f chord=%.6f gamma=%.6f\n", $r->{cl}, $r->{chord}, $r->{gamma};
 
-=head2 joukowski_lift_f32
+=head2 joukowski_lift_f32(mux, muy, alpha)
 
-Single precision form of L</joukowski_lift>. It uses the same input limits, return type, fields and
+Single precision form of L</joukowski_lift(mux, muy, alpha)>. It uses the same input limits, return type, fields and
 errors. It rounds inputs and calculates in C<float>.
 B<Call:> C<joukowski_lift_f32(mux, muy, alpha)>.
 
     use Math::RiceMath::AeroBasic qw(joukowski_lift_f32);
     my $r = joukowski_lift_f32( 0.1, 0.0, 0.05 );
 
-=head2 joukowski_cp
+=head2 joukowski_cp(mux, muy, alpha, theta)
 
 Tells you the exact pressure on the surface of a Joukowski airfoil at one point. You need
 it to compare with a panel method or to plot the pressure.
@@ -535,16 +535,16 @@ Example:
     my $r = joukowski_cp( 0.1, 0.0, 0.05, 1.0 );
     printf "%.6f\n", $r;
 
-=head2 joukowski_cp_f32
+=head2 joukowski_cp_f32(mux, muy, alpha, theta)
 
-Single precision form of L</joukowski_cp>. It uses the same input limits, return type, fields and
+Single precision form of L</joukowski_cp(mux, muy, alpha, theta)>. It uses the same input limits, return type, fields and
 errors. It rounds inputs and calculates in C<float>.
 B<Call:> C<joukowski_cp_f32(mux, muy, alpha, theta)>.
 
     use Math::RiceMath::AeroBasic qw(joukowski_cp_f32);
     my $r = joukowski_cp_f32( 0.1, 0.0, 0.05, 1.0 );
 
-=head2 naca4_nodes
+=head2 naca4_nodes(m, p, t, te, out)
 
 Makes the list of corner points of a NACA 4-digit airfoil for a panel method. You need it
 before you call C<hess_smith>. The points are close together near the front and the back
@@ -565,16 +565,16 @@ Example:
     my $out = naca4_nodes( 0.02, 0.4, 0.12, 1, [ (0) x 18 ] );
     printf "values=%d first=(%.6f, %.6f)\n", scalar @{$out}, $out->[0], $out->[1];
 
-=head2 naca4_nodes_f32
+=head2 naca4_nodes_f32(m, p, t, te, out)
 
-Single precision form of L</naca4_nodes>. It uses the same input limits, return type, fields and
+Single precision form of L</naca4_nodes(m, p, t, te, out)>. It uses the same input limits, return type, fields and
 errors. It rounds inputs and calculates in C<float>.
 B<Call:> C<naca4_nodes_f32(m, p, t, te, out)>.
 
     use Math::RiceMath::AeroBasic qw(naca4_nodes_f32);
     my $out = naca4_nodes_f32( 0.02, 0.4, 0.12, 1, [ (0) x 18 ] );
 
-=head2 hess_smith
+=head2 hess_smith(nodes, alpha, work, cp)
 
 Finds the lift, the moment and the surface pressure of any airfoil that you describe with
 corner points. You need it when the airfoil is not a simple standard shape.
@@ -599,9 +599,9 @@ Example:
     printf "cl_circulation=%.6f cl_pressure=%.6f cm_origin=%.6f cp0=%.6f\n",
         $r->{cl_circulation}, $r->{cl_pressure}, $r->{cm_origin}, $cp->[0];
 
-=head2 hess_smith_f32
+=head2 hess_smith_f32(nodes, alpha, work, cp)
 
-Single precision form of L</hess_smith>. It uses the same input limits, return type, fields and
+Single precision form of L</hess_smith(nodes, alpha, work, cp)>. It uses the same input limits, return type, fields and
 errors. It rounds inputs and calculates in C<float>.
 B<Call:> C<hess_smith_f32(nodes, alpha, work, cp)>.
 
@@ -610,7 +610,7 @@ B<Call:> C<hess_smith_f32(nodes, alpha, work, cp)>.
     my $cp    = [ (0) x 8 ];
     my $r     = hess_smith_f32( $nodes, 0.05, [ (0) x 90 ], $cp );
 
-=head2 lifting_line
+=head2 lifting_line(aspect_ratio, taper, alpha_root, washout, a0, n, work)
 
 Tells you the lift and the induced drag of a straight wing with a taper and a twist. You
 need it to size a wing for a given lift.
@@ -631,16 +631,16 @@ Example:
     my $r = lifting_line( 6.0, 0.5, 0.05, 0.02, 6.283185307179586, 8, [ (0) x 72 ] );
     printf "cl=%.6f cdi=%.6f e=%.6f\n", $r->{cl}, $r->{cdi}, $r->{e};
 
-=head2 lifting_line_f32
+=head2 lifting_line_f32(aspect_ratio, taper, alpha_root, washout, a0, n, work)
 
-Single precision form of L</lifting_line>. It uses the same input limits, return type, fields and
+Single precision form of L</lifting_line(aspect_ratio, taper, alpha_root, washout, a0, n, work)>. It uses the same input limits, return type, fields and
 errors. It rounds inputs and calculates in C<float>.
 B<Call:> C<lifting_line_f32(aspect_ratio, taper, alpha_root, washout, a0, n, work)>.
 
     use Math::RiceMath::AeroBasic qw(lifting_line_f32);
     my $r = lifting_line_f32( 6.0, 0.5, 0.05, 0.02, 6.283185307179586, 8, [ (0) x 72 ] );
 
-=head2 elliptic_wing
+=head2 elliptic_wing(aspect_ratio, a0, alpha)
 
 Tells you the lift and the induced drag of a wing that has an elliptic lift spread. This
 is the best case. You need it as a quick estimate or as a check of C<lifting_line>.
@@ -658,16 +658,16 @@ Example:
     my $r = elliptic_wing( 6.0, 6.283185307179586, 0.05 );
     printf "cl=%.6f cdi=%.6f\n", $r->{cl}, $r->{cdi};
 
-=head2 elliptic_wing_f32
+=head2 elliptic_wing_f32(aspect_ratio, a0, alpha)
 
-Single precision form of L</elliptic_wing>. It uses the same input limits, return type, fields and
+Single precision form of L</elliptic_wing(aspect_ratio, a0, alpha)>. It uses the same input limits, return type, fields and
 errors. It rounds inputs and calculates in C<float>.
 B<Call:> C<elliptic_wing_f32(aspect_ratio, a0, alpha)>.
 
     use Math::RiceMath::AeroBasic qw(elliptic_wing_f32);
     my $r = elliptic_wing_f32( 6.0, 6.283185307179586, 0.05 );
 
-=head2 vlm
+=head2 vlm(aspect_ratio, taper, sweep, alpha, n, work)
 
 Tells you the lift and the induced drag of a flat wing that can taper and sweep back. You
 need it when the wing leans back, so C<lifting_line> does not fit.
@@ -688,16 +688,16 @@ Example:
     my $r = vlm( 6.0, 0.5, 0.3, 0.05, 8, [ (0) x 72 ] );
     printf "cl=%.6f cdi=%.6f\n", $r->{cl}, $r->{cdi};
 
-=head2 vlm_f32
+=head2 vlm_f32(aspect_ratio, taper, sweep, alpha, n, work)
 
-Single precision form of L</vlm>. It uses the same input limits, return type, fields and errors. It
+Single precision form of L</vlm(aspect_ratio, taper, sweep, alpha, n, work)>. It uses the same input limits, return type, fields and errors. It
 rounds inputs and calculates in C<float>.
 B<Call:> C<vlm_f32(aspect_ratio, taper, sweep, alpha, n, work)>.
 
     use Math::RiceMath::AeroBasic qw(vlm_f32);
     my $r = vlm_f32( 6.0, 0.5, 0.3, 0.05, 8, [ (0) x 72 ] );
 
-=head2 solve_dense
+=head2 solve_dense(a, n)
 
 Solves a set of linear equations. You need it when you have your own equations with C<n>
 unknowns and you want the unknowns.
@@ -717,9 +717,9 @@ Example:
     my $x = solve_dense( [ 2, 1, 5, 1, 3, 10 ], 2 );
     printf "x=%.6f y=%.6f\n", $x->[0], $x->[1];
 
-=head2 solve_dense_f32
+=head2 solve_dense_f32(a, n)
 
-Single precision form of L</solve_dense>. It uses the same input limits, return type, fields and
+Single precision form of L</solve_dense(a, n)>. It uses the same input limits, return type, fields and
 errors. It rounds inputs and calculates in C<float>.
 B<Call:> C<solve_dense_f32(a, n)>.
 

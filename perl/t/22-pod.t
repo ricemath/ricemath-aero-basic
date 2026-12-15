@@ -41,7 +41,7 @@ my @required = (
 my @headings = $pod =~ /^=head1\s+([^\n]+)\n/gmsx;
 is( \@headings, \@required, 'all thirteen sections appear in order' );
 like( $pod, qr{https://justanyone[.]com}msx, 'author home page' );
-my %sections = $pod =~ /^=head2\s+(\w+)\s*\n(.*?)(?=^=head[12]\b|^=cut\b|\z)/gmsx;
+my %sections = $pod =~ /^=head2\s+(\w+)(?:\([^\n]*\))?\s*\n(.*?)(?=^=head[12]\b|^=cut\b|\z)/gmsx;
 ok( scalar @Math::RiceMath::AeroBasic::EXPORT_OK, 'exports found' );
 for my $name (@Math::RiceMath::AeroBasic::EXPORT_OK) {
     like( $sections{$name} // q{}, qr/\S/msx, "$name has its own nonempty POD section" );
