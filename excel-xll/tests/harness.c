@@ -1,7 +1,5 @@
 /* Console Excel callback double: registration, bit equality, errors and coercion. */
 #include <stdbool.h>
-#include <stdint.h>
-#include <stddef.h>
 #include <wchar.h>
 #include <stdio.h>
 #include <string.h>
@@ -14,7 +12,6 @@ _Static_assert(sizeof(XLOPER12) == 32u, "Excel x64 operand size");
 _Static_assert(offsetof(XLOPER12, xltype) == 24u, "Excel x64 type offset");
 _Static_assert(xlFree == 0x4000 && xlCoerce == 0x4002 && xlGetName == 0x4009, "Excel special calls");
 #define PATH_CAP 32768u
-/* Registration metadata comes from the list; callback validation checks each field. */
 static const char *const k_expect[][6] = {
 #define UDF(fn, name, shape, type, argtext, help) {"xll_" #fn, type, "AEROBASIC." name, argtext, "ricemath aerobasic", help},
 #include "udf_list.h"
@@ -39,13 +36,13 @@ static bool text_equals(const XLOPER12 *op, const char *text) {
   }
   return true;
 }
-/* The part of Excel: records registrations, answers xlGetName, xlCoerce and xlFree. */
 int MdCallBack12(int fn, int count, XLOPER12 **opers, XLOPER12 *res) {
   static XCHAR module[] = {11, 'h', 'a', 'r', 'n', 'e', 's', 's', '.', 'e', 'x', 'e'};
   if (fn == xlGetName && res != NULL) {
     *res = (XLOPER12){.val.str = module, .xltype = xltypeStr};
     return xlretSuccess;
   }
+  if (fn == xlfRegister) { check(g_reg_count < ROWS, "no extra registrations"); }
   if (fn == xlfRegister && res != NULL && count == 10 && g_reg_count < ROWS) {
     const size_t fields[] = {1, 2, 3, 4, 6, 9};
     for (size_t i = 0; i < 6u; i++) { check(text_equals(opers[fields[i]], k_expect[g_reg_count][i]), "registered metadata"); }
@@ -74,30 +71,24 @@ static HMODULE g_xll = NULL;
 static void *symbol(const char *name, size_t size, void *dst) {
   FARPROC proc = GetProcAddress(g_xll, name);
   if (proc == NULL) {
-    (void)printf("FAIL: missing export %s\n", name);
-    g_failures++;
+    check(false, name);
     return NULL;
   }
   memcpy(dst, (const void *)&proc, size);
   return dst;
 }
-static uint64_t bits(double d) {
-  uint64_t u = 0;
-  memcpy(&u, &d, sizeof u);
-  return u;
-}
-static bool is_num(const XLOPER12 *r, double want) { return r->xltype == xltypeNum && bits(r->val.num) == bits(want); }
+static bool is_num(const XLOPER12 *r, double want) { return r->xltype == xltypeNum && memcmp(&r->val.num, &want, sizeof want) == 0; }
 static bool is_err(const XLOPER12 *r, int32_t err) { return r->xltype == xltypeErr && r->val.err == err; }
 static bool is_multi(const XLOPER12 *r, const double *want, int32_t rows, int32_t cols) {
   if (r->xltype != xltypeMulti || r->val.array.rows != rows || r->val.array.columns != cols) { return false; }
   for (int32_t i = 0; i < rows * cols; i++) {
-    const XLOPER12 *c = &r->val.array.lparray[i];
-    if ((c->xltype & xlTypeMask) != xltypeNum || bits(c->val.num) != bits(want[i])) { return false; }
+    if (!is_num(&r->val.array.lparray[i], want[i])) { return false; }
   }
   return true;
 }
 static void own_cases(void) {
-  FnD3 thickness = NULL, camber = NULL;
+  FnD3 thickness = NULL;
+  FnD3 camber = NULL;
   FnD5 surface = NULL;
   FnSolve solve = NULL;
   if (symbol("xll_naca4_thickness", sizeof thickness, (void *)&thickness) == NULL ||
@@ -149,20 +140,14 @@ static void widen(wchar_t *dst, const char *src, size_t cap) {
   dst[i] = L'\0';
 }
 int main(int argc, char **argv) {
-  if (argc < 4) {
-    (void)printf("usage: harness <xll> <fixture_results.tsv> <fixture dir>\n");
-    return 2;
-  }
+  if (argc < 4) { return 2; }
   wchar_t path[PATH_CAP];
   widen(path, argv[1], PATH_CAP);
   g_xll = LoadLibraryW(path);
-  if (g_xll == NULL) {
-    (void)printf("FAIL: cannot load %s\n", argv[1]);
-    return 1;
-  }
+  check(g_xll != NULL, "load XLL");
+  if (g_xll == NULL) { return 1; }
   FnOpen open_fn = NULL;
   if (symbol("xlAutoOpen", sizeof open_fn, (void *)&open_fn) == NULL) { return 1; }
-  check(sizeof(XLOPER12) == 32u && offsetof(XLOPER12, xltype) == 24u, "Windows x64 Excel ABI layout");
   check(open_fn() == 1, "xlAutoOpen returns 1");
   check(g_reg_count == ROWS, "every row registered once");
   own_cases();

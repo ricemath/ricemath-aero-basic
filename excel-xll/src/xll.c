@@ -1,6 +1,5 @@
 /* Excel XLL over the C API; thread-local results require no xlbitDLLFree. */
 #include <stdbool.h>
-#include <stdint.h>
 #include <string.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
@@ -26,7 +25,6 @@ static XLOPER12 *error_result(int32_t err) {
   t_result = (XLOPER12){.val.err = err, .xltype = xltypeErr};
   return &t_result;
 }
-/* Kinds 1 to 4 (invalid input, not finite, not converged, singular) give no value: #NUM!. */
 static XLOPER12 *status_result(int32_t code) {
   const int32_t kind = rm_aerobasic_error_kind(code);
   return error_result(kind >= RM_AEROBASIC_INVALID_INPUT && kind <= RM_AEROBASIC_SINGULAR ? xlerrNum : xlerrValue);
@@ -45,9 +43,8 @@ static XLOPER12 *publish(int32_t code, size_t rows, size_t cols) {
 }
 static bool checked_int32(double d, int32_t *out) {
   if (!(d >= -2147483648.0 && d <= 2147483647.0)) { return false; }
-  const int32_t v = (int32_t)d;
-  *out = v;
-  return (double)v == d;
+  *out = (int32_t)d;
+  return (double)*out == d;
 }
 static bool cell_number(const XLOPER12 *c, double *out) {
   const uint32_t type = c->xltype & xlTypeMask;
@@ -72,10 +69,8 @@ static XLOPER12 *shape_d5_row4(D5Fn fn, double m, double p, double t, double x, 
   return publish(fn(m, p, t, x, edge, t_out, NULL), 1, 4);
 }
 typedef int32_t (*SolveCFn)(double *, size_t, size_t, double *, RmAerobasicErrorDetail *);
-/* Reads the n by n+1 matrix cells (row by row) into t_matrix; false when a cell is not a number. */
 static bool read_matrix(const XLOPER12 *m, size_t n) {
-  const size_t cols = n + 1u;
-  for (size_t i = 0; i < n * cols && i < MAX_CELLS; i++) {
+  for (size_t i = 0; i < n * (n + 1u) && i < MAX_CELLS; i++) {
     if (!cell_number(&m->val.array.lparray[i], &t_matrix[i])) { return false; }
   }
   return true;
@@ -117,10 +112,8 @@ static XLOPER12 *shape_solve(SolveCFn fn, XLOPER12 *a, double nd) {
 #define SHAPE_D5_ROW4_CALL(f) shape_d5_row4(f, a, b, c, d, e)
 #define SHAPE_SOLVE_ARGS XLOPER12 *a, double b
 #define SHAPE_SOLVE_CALL(f) shape_solve(f, a, b)
-#define UDF(fn, name, shape, type, argtext, help) XLL_EXPORT XLOPER12 *xll_##fn(shape##_ARGS);
-#include "udf_list.h"
-#undef UDF
 #define UDF(fn, name, shape, type, argtext, help) \
+  XLL_EXPORT XLOPER12 *xll_##fn(shape##_ARGS); \
   XLOPER12 *(xll_##fn)(shape##_ARGS) { return shape##_CALL(rm_aerobasic_##fn); }
 #include "udf_list.h"
 #undef UDF
@@ -140,7 +133,8 @@ static void set_str(XLOPER12 *op, CountedText *dst, const char *text) {
 }
 static void register_row(const XLOPER12 *module, const char *const *row) {
   CountedText text[6];
-  XLOPER12 ops[10] = {0}, res = {0};
+  XLOPER12 ops[10] = {0};
+  XLOPER12 res = {0};
   XLOPER12 *args[10];
   ops[0] = *module;
   const size_t fields[] = {1, 2, 3, 4, 6, 9};
