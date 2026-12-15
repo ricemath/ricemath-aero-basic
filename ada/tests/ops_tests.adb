@@ -13,9 +13,12 @@ package body Ops_Tests is
    procedure Row_Counts (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      for Name of ["cases.tsv", "cases_f32.tsv"] loop
+      for Is_32 in Boolean loop
          declare
-            Rows : constant Table := Read ("tests/fixtures/" & Name);
+            Rows : constant Table :=
+              Read
+                ("tests/fixtures/"
+                 & (if Is_32 then "cases_f32.tsv" else "cases.tsv"));
             C    : constant Row := To_Row (Rows, Rows.Rows.Last_Index);
          begin
             Assert (Integer (Rows.Rows.Length) = Header_Rows, "row count");
