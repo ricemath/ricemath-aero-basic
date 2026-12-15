@@ -15,3 +15,4 @@ Why: the crates.io column is narrow. Same facts, new layout; update tests that r
 - 2026-12-15T21:54:46Z launcher: no commit for 61 s; 792 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-7acab91542cb422ea44a44eecd77bc49.md, tests/readme_for_users.rs.
 - 2026-12-15T21:55:46Z launcher: no commit for 60 s; 853 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-7acab91542cb422ea44a44eecd77bc49.md, tests/readme_for_users.rs.
 - 2026-12-15T21:56:47Z launcher: no commit for 60 s; 914 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-7acab91542cb422ea44a44eecd77bc49.md, tests/readme_for_users.rs.
+- 2026-12-15T21:57:48Z launcher: no commit for 60 s; 975 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-7acab91542cb422ea44a44eecd77bc49.md, tests/readme_for_users.rs.
