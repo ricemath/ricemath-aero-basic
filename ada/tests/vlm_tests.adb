@@ -96,11 +96,11 @@ package body Vlm_Tests is
          return (if Ok then "none" else Image (E));
       end Failed;
 
-      Big          : Long_Float := Long_Float'Last
-      with Volatile;  --  run time infinity
+      Big          : Long_Float := Long_Float'Last;
       A, B, R1, R2 : Long_Float;
       P1, P2       : V.Pair;
    begin
+      Big := Big * 2.0;  --  infinity, made at run time
       --  The work length limit: five fails, six and seven pass (n = 2).
       V.Check (6.0, 1.0, 0.0, 0.1, 2, 5, Ok, E);
       Assert (not Ok and then Image (E) = "InvalidInput:work", "five");
@@ -138,7 +138,7 @@ package body Vlm_Tests is
         (Failed (6.0, 0.5, 1.5, 0.1, 10, 110) = "InvalidInput:sweep",
          "sweep");
       Assert
-        (Failed (6.0, 0.5, 0.1, Big * 2.0, 10, 110)
+        (Failed (6.0, 0.5, 0.1, Big, 10, 110)
          = "InvalidInput:alpha",
          "alpha");
       Assert
