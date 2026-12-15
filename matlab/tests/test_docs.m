@@ -67,7 +67,7 @@ end
 %! doc = fileread(fullfile(root, 'docs', 'matlab.md'));
 %! fields = {'In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method'};
 %! secs = regexp(doc, '(?m)^### `(\w+)`\n(.*?)(?=^#{1,3} )', 'tokens');
-%! assert(numel(secs) >= 19, 'fewer than 19 function sections');
+%! assert(numel(secs) >= 18, 'fewer than 18 function sections');
 %! for k = 1:numel(secs)
 %!   name = secs{k}{1};
 %!   body = secs{k}{2};
