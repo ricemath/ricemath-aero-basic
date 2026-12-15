@@ -92,7 +92,7 @@ await test("every f64 R line gives the same bits or the mapped Excel error", asy
     }
     replayed += 1;
     if (line.status === 0) {
-      const text = got?.map(toBits).join(",");
+      const text = got?.map(toBits).join(",") ?? "none";
       if (text !== line.want.map(toBits).join(",")) differences.push(`${where}: bits ${text}`);
     } else {
       const code = [1, 2].includes(line.status & 255) ? "#NUM!" : "#VALUE!";

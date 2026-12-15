@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 
 /** One `R` line of the results file of `wasm/examples/fixture_results.rs`. */
-export type ResultLine = {
+export interface ResultLine {
   type: string;
   fn: number;
   label: string;
@@ -9,7 +9,7 @@ export type ResultLine = {
   want: number[];
   status: number;
   field: string | undefined;
-};
+}
 
 const view = new DataView(new ArrayBuffer(8));
 
