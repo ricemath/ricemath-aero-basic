@@ -36,11 +36,12 @@ static size_t parse_hex(const char *field, double *dst) {
   while (*p != '\0') {
     char *end = NULL;
     const uint64_t u = strtoull(p, &end, 16);
-    if (count >= VAL_CAP) { return VAL_CAP + 1u; }
+    if (count >= VAL_CAP || end - p != 16 || (*end != ',' && *end != '\0')) { return VAL_CAP + 1u; }
     memcpy(&dst[count], &u, sizeof u);
     count++;
     if (*end != ',') { break; }
     p = end + 1;
+    if (*p == '\0') { return VAL_CAP + 1u; }
   }
   return count;
 }
