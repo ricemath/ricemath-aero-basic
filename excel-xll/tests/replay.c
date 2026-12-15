@@ -75,7 +75,8 @@ static XLOPER12 *call_range(FARPROC proc, const ReplayFn *fn, const double *a, s
   }
   FnPanel f;
   memcpy((void *)&f, (const void *)&proc, sizeof f);
-  const double len = (double)(cells / 2u);
+  const size_t points = cells / 2u;
+  const double len = (double)points;
   return f(&range, a[0], len * (len + 1.0), len - 1.0);
 }
 /* Maps the arguments of the results file to the arguments of the UDF and calls it. */
