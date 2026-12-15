@@ -68,6 +68,32 @@ close $fh or croak "close: $!";
     is( Math::RiceMath::AeroBasic::library_path(), $native, 'core environment path scan' );
 }
 
+# Given multiple directory candidates, when scanned, then the first directory and filename win.
+{
+    is( Math::RiceMath::AeroBasic::library_in_dirs( [ 'missing', $filename ], "$tmp/absent", $tmp ),
+        $native,
+        'directory and filename search order'
+    );
+    is( Math::RiceMath::AeroBasic::library_in_dirs( [$filename], "$tmp/absent" ),
+        undef, 'missing directory returns no candidate' );
+    local $ENV{RICEMATH_AERO_BASIC_LIB} = q{};
+    my $search = mock 'Math::RiceMath::AeroBasic' => (
+        override => [
+            _alien_library  => sub { return; },
+            _check_library  => sub { return; },
+            library_in_dirs => sub { return; },
+        ]
+    );
+    my $error = dies { Math::RiceMath::AeroBasic::library_path() };
+    isa_ok( $error, ['Math::RiceMath::AeroBasic::Error::LibraryNotFound'] );
+    like( "$error", qr/\Q$filename\E/msx, 'exhausted search names native file' );
+    like(
+        "$error",
+        qr{https://github[.]com/ricemath/ricemath-aero-basic/releases}msx,
+        'exhausted search gives archive URL'
+    );
+}
+
 # Given an installed native library, when public functions run, then basic invariants hold.
 subtest 'live FFI' => sub {
     my $path = eval { Math::RiceMath::AeroBasic::library_path() };

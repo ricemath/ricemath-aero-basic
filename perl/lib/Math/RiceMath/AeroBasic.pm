@@ -43,7 +43,6 @@ sub _alien_library {
 }
 
 sub _check_library {
-    my ($names) = @_;
     my @paths = eval {
         require FFI::CheckLib;
         FFI::CheckLib::find_lib( lib => 'ricemath_aero_basic_capi' );
@@ -64,7 +63,7 @@ sub library_path {
             map { File::Spec->catdir( $_, qw(auto share dist Math-RiceMath-AeroBasic) ) }
             grep { !ref $_ } @INC );
         return $path if defined $path;
-        $path = _check_library( \@names );
+        $path = _check_library();
         return $path if defined $path;
         my $variable
             = $^O eq 'MSWin32' ? 'PATH'
@@ -136,6 +135,14 @@ This module binds the C library of the aero-basic crate with FFI::Platypus.
 All angles are radians. te is 0 (open) or 1 (closed). Arrays are flat
 array references. Mutable matrix and work arrays are updated on success.
 Each _f32 twin rounds inputs and computes in single precision.
+
+Set RICEMATH_AERO_BASIC_LIB to an existing shared library to override discovery.
+An invalid override throws LibraryNotFound without a fallback.
+Otherwise the loader checks optional Alien::RiceMath, installed share directories,
+optional FFI::CheckLib, system library paths and target/release in that order.
+Linux uses .so, macOS uses .dylib and Windows uses .dll.
+Get native archives from
+L<https://github.com/ricemath/ricemath-aero-basic/releases>.
 
 =head1 FUNCTIONS
 
