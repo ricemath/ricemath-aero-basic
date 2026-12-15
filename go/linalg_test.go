@@ -33,9 +33,9 @@ func TestSolveDenseResidualIsSmall(t *testing.T) {
 	a = []float64{0, 1, 3, 2, 1, 5}
 	require(t, SolveDense(a, 2) == nil, "solve failed")
 	require(t, a[2] == 1 && a[5] == 3, a)
-	b := []float32{4, 2}
-	require(t, SolveDense(b, 1) == nil, "solve failed")
-	require(t, b[1] == 0.5, b)
+	small := []float32{4, 2}
+	require(t, SolveDense(small, 1) == nil, "solve failed")
+	require(t, small[1] == 0.5, small)
 }
 
 func TestSolveDenseErrors(t *testing.T) {

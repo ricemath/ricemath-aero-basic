@@ -1,6 +1,5 @@
-// Package aerobasic matches Rust's exact arithmetic, abs, min/max and rounded
-// conversions. Sqrt is correctly rounded for both types. Other math wrappers
-// differ from libm and evaluate float32 in float64; fixture tolerances apply.
+// Package aerobasic matches Rust's exact arithmetic, abs, min/max and rounded conversions.
+// Sqrt is correctly rounded for both types; other wrappers differ from libm and evaluate float32 in float64, within fixture tolerances.
 package aerobasic
 
 import "math"
