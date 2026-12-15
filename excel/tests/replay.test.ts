@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { load } from "../../wasm/js/aero-basic.js";
 import { setEngine } from "../src/engine.ts";
 import * as fns from "../src/functions.ts";
-import { readFixtureRows, readResults, toBits } from "./lib/fixtures.ts";
+import { fromBits, readFixtureRows, readResults, toBits } from "./lib/fixtures.ts";
 
 type Bound = (a: number[]) => number[][] | number;
 const spread =
@@ -106,14 +106,36 @@ await test("new custom functions reject invalid integer counts and enums", (): v
       (): unknown => fns.naca4_nodes(0, 0, 0.12, 0, n),
       (): unknown => fns.thin_naca4_fourier(0, 0, n),
       (): unknown => fns.vlm(8, 0.5, 0, 0.1, n),
-    ]) assert.throws(run, /#NUM!.*n/);
+    ])
+      assert.throws(run, /#NUM!.*n/);
   }
   for (const te of [-1, 0.5, NaN, Infinity, 2]) {
     for (const run of [
       (): unknown => fns.naca4_thickness_max(0.12, te),
       (): unknown => fns.naca5_surface(0.3, 0.15, 0.12, 0.5, te),
       (): unknown => fns.naca4_nodes(0, 0, 0.12, te, 4),
-    ]) assert.throws(run, /#NUM!.*te/);
+    ])
+      assert.throws(run, /#NUM!.*te/);
   }
   assert.throws((): unknown => fns.hess_smith([[0, 1, 2]], 0), /#NUM!.*nodes/);
+});
+
+await test("each bound function has exactly one matching custom function id", async (): Promise<void> => {
+  const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
+  const ids = [...source.matchAll(/@customfunction ([A-Z0-9_]+)/g)].map((match) => match[1]);
+  assert.deepEqual(
+    ids.toSorted(),
+    Object.keys(bound)
+      .map((name) => name.toUpperCase())
+      .toSorted(),
+  );
+});
+
+await test("bit conversion preserves zero sign and fixture argument bits", async (): Promise<void> => {
+  for (const value of [0, -0, Infinity, -Infinity, NaN]) {
+    assert.equal(toBits(fromBits(toBits(value))), toBits(value));
+  }
+  const { lines } = await readResults(resultsPath);
+  assert.ok(lines.some((line) => line.field === undefined));
+  assert.ok(lines.some((line) => line.status !== 0 && line.want.length === 0));
 });
