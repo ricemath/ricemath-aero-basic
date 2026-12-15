@@ -318,7 +318,7 @@ for (const parts of [[], ['capi'], ['capi', 'python/pyo3']]) {
       mkdirSync(bin);
       const setup = join(workflows, 'gate-setup.sh');
       writeFileSync(setup, readFileSync(join(root, '.github/workflows/gate-setup.sh')));
-      for (const name of ['sudo', 'rustup', 'python3', 'npm']) writeStub(bin, name, 'exit 0');
+      for (const name of ['sudo', 'rustup', 'python3', 'npm', 'alr']) writeStub(bin, name, 'exit 0');
       writeStub(bin, 'cargo', [
         'printf "%s\\n" "$*"',
         'if [ "$#" -gt 2 ]; then test -f "$4"; fi',
