@@ -1,3 +1,2 @@
-# Worker notes: demand-6a2d077b23df43e7a6dcf1c5828c31ef
-
-- 2026-12-15T00:14:56Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
+Plan: add excel-xll/ (xll_abi.h, xll.c, udf_list.h, harness.c, .clang-tidy), XLL steps in tools/gate.sh, AGENTS item, PROVENANCE row.
+Tools mingw, wine, clang-tidy, cppcheck and the windows-gnu target are present, so the steps run for real.
