@@ -103,7 +103,7 @@ func thinLoading[T Float](alpha, mean, first, second, gap T) [4]T {
 	mode1 := T(first+first) / pi
 	mode2 := T(second+second) / pi
 	cl := T(pi+pi) * T(alpha-al0)
-	cmLe := -(T(T(math.Pi/2) * T(T(mode0+mode1)-T(mode2*T(0.5)))))
+	cmLe := -T(T(math.Pi/2) * T(T(mode0+mode1)-T(mode2*T(0.5))))
 	cmC4 := T(T(math.Pi/4) * T(mode2-mode1))
 	return [4]T{al0, cl, cmLe, cmC4}
 }
