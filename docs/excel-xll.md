@@ -183,4 +183,8 @@ place of commas. The block is checked from the repository root.
 
 <!-- expected output of the XLL harness example -->
 ```text
+AEROBASIC.NACA4_THICKNESS(0.12,0.3,0) = 0.060017266394
+AEROBASIC.JOUKOWSKI_CP(0.1,0,0,0.05) = 0.173104376021
+AEROBASIC.THIN_NACA4_FOURIER(0.02,0.4,1) = 0.0814951416009
+AEROBASIC.NACA4_THICKNESS(-0.12,0.3,0) = #NUM!
 ```
