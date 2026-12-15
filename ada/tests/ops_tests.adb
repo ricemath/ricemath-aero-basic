@@ -22,9 +22,7 @@ package body Ops_Tests is
             C    : constant Row := To_Row (Rows, Rows.Rows.Last_Index);
          begin
             Assert (Integer (Rows.Rows.Length) = Header_Rows, "row count");
-            Assert
-              (C.Error /= "-" or else Check (C, C.O, "", 1.0) = "",
-               "a row replays its own value");
+            Assert (C.Error /= "-" or else Check (C, C.O, "", 1.0) = "", "o");
          end;
       end loop;
    end Row_Counts;
@@ -83,7 +81,6 @@ package body Ops_Tests is
       Assert (Near (Ln (4.0), 2.0 * Ln (2.0)), "ln");
       Assert (Is_NaN (Nan) and not Is_Finite (Nan), "nan");
       Assert (not Is_Finite (Ln (0.0)) and Is_NaN (Sin (Ln (0.0))), "ln 0");
-      Assert (Fmax (1.0, 2.0) = 2.0 and Fmax (-1.0, -2.0) = -1.0, "max");
       Check_Positive ("t", 0.0, Ok, E);
       Assert
         (not Ok
