@@ -1,0 +1,118 @@
+package aerobasic
+
+import "math"
+
+// TrailingEdge is the form of the trailing edge of the NACA 4-digit thickness: Open has the
+// x^4 coefficient -0.1015 (half thickness 0.0105 t at x=1), Closed has -0.1036 (0 at x=1).
+type TrailingEdge int
+
+const (
+	// TrailingEdgeOpen uses the thickness polynomial coefficient -0.1015.
+	TrailingEdgeOpen TrailingEdge = iota
+	// TrailingEdgeClosed uses the thickness polynomial coefficient -0.1036.
+	TrailingEdgeClosed
+)
+
+var edgeCoef = [2][2]float64{{-0.1015, -0.406}, {-0.1036, -0.4144}}
+
+// String gives "Open" or "Closed".
+func (te TrailingEdge) String() string { return [...]string{"Open", "Closed"}[te] }
+
+func checkT[T Float](t T) error {
+	if err := checkPositive("t", t); err != nil || t <= 1 {
+		return err
+	}
+	return &InvalidInputError{Name: "t", Reason: "must be at most 1"}
+}
+
+func firstErr(errs ...error) error {
+	for _, e := range errs {
+		if e != nil {
+			return e
+		}
+	}
+	return nil
+}
+
+func checkMP[T Float](m, p T) error {
+	if err := firstErr(checkIn("m", m, 0, 0.5), checkIn("p", p, 0, 1)); err != nil || (p < 1 && (m == 0 || p > 0)) {
+		return err
+	}
+	return &InvalidInputError{Name: "p", Reason: "must be in (0, 1) when m > 0, and below 1"}
+}
+
+// thickness evaluates the half thickness in float64 and rounds once to T.
+func thickness[T Float](t, x T, te TrailingEdge) T {
+	xf := toF64(x)
+	p := 0.2843 + float64(xf*edgeCoef[te][0])
+	p = -0.3516 + float64(xf*p)
+	p = -0.1260 + float64(xf*p)
+	return fromF64[T](float64(5.0*toF64(t)) * (float64(0.2969*math.Sqrt(xf)) + float64(xf*p)))
+}
+
+func allFinite[T Float](v []T) error {
+	for _, e := range v {
+		if _, err := finite(e); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// Naca4Thickness gives the half thickness yt in chord units at x in [0, 1], for t in (0, 1]:
+// yt = 5 t (0.2969 sqrt(x) - 0.1260 x - 0.3516 x^2 + 0.2843 x^3 + a4 x^4), a4 by edge.
+// It returns InvalidInputError "t", then "x".
+func Naca4Thickness[T Float](t T, x T, te TrailingEdge) (T, error) {
+	if err := firstErr(checkT(t), checkIn("x", x, 0, 1)); err != nil {
+		return 0, err
+	}
+	return thickness(t, x, te), nil
+}
+
+// Naca4Camber gives the mean line [yc, dyc/dx] at x in [0, 1] (chord units; the slope has no unit):
+// yc = m/p^2 (2 p x - x^2) for x < p, else m/q^2 (1 - 2 p + 2 p x - x^2), q = 1-p; m in [0, 0.5].
+// It returns InvalidInputError "m", "p", then "x", and NotFiniteError for an overflow.
+func Naca4Camber[T Float](m T, p T, x T) ([2]T, error) {
+	if err := firstErr(checkMP(m, p), checkIn("x", x, 0, 1)); err != nil {
+		return [2]T{}, err
+	}
+	c, q := [2]T{0, 0}, 1-p
+	if k := m / T(p*p); m > 0 && x < p {
+		c = [2]T{k * T(x*T((p+p)-x)), T(k+k) * (p - x)}
+	} else if k = m / T(q*q); m > 0 {
+		c = [2]T{k * T(T(1-x)*(q+(x-p))), T(k+k) * (p - x)}
+	}
+	return c, allFinite(c[:])
+}
+
+// Naca4Surface gives [xu, yu, xl, yl] in chord units: x -/+ yt sin(theta), yc +/- yt cos(theta),
+// theta = atan(dyc/dx). It returns InvalidInputError "m", "p", "t", then "x", and NotFiniteError.
+func Naca4Surface[T Float](m T, p T, t T, x T, te TrailingEdge) ([4]T, error) {
+	if err := firstErr(checkMP(m, p), checkT(t)); err != nil {
+		return [4]T{}, err
+	}
+	c, err := Naca4Camber(m, p, x)
+	if err != nil {
+		return [4]T{}, err
+	}
+	yt, h := thickness(t, x, te), hypot(1, c[1])
+	pts := [4]T{x - T(yt*c[1])/h, c[0] + yt/h, x + T(yt*c[1])/h, c[0] - yt/h}
+	return pts, allFinite(pts[:])
+}
+
+// Naca4ThicknessMax gives [xMax, ytMax] in chord units; xMax (near 0.2998) is the root of the
+// slope of yt, found by bisection on [0.1, 0.5]. It returns InvalidInputError "t", NotConvergedError.
+func Naca4ThicknessMax[T Float](t T, te TrailingEdge) ([2]T, error) {
+	if err := checkT(t); err != nil {
+		return [2]T{}, err
+	}
+	d4 := fromF64[T](edgeCoef[te][1])
+	g := func(x T) T {
+		p := fromF64[T](0.8529) + T(x*d4)
+		p = fromF64[T](-0.7032) + T(x*p)
+		p = fromF64[T](-0.1260) + T(x*p)
+		return -(fromF64[T](0.14845) + T(sqrt(x)*p))
+	}
+	x, err := bisect(g, fromF64[T](0.1), fromF64[T](0.5))
+	return [2]T{x, thickness(t, x, te)}, err
+}
