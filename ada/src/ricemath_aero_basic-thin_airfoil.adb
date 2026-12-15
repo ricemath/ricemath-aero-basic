@@ -73,8 +73,10 @@ is
             S : constant Factors := Make (M, P);
          begin
             return
-              (if N = 0 then Integral_0 (S)
-               elsif N = 1 then Integral_1 (S)
+              (if N = 0
+               then Integral_0 (S)
+               elsif N = 1
+               then Integral_1 (S)
                else Integral_N (S, N));
          end;
       end Integral;
@@ -143,10 +145,7 @@ is
    is (CL.Gap (Fore_Only (T)));
 
    procedure Thin_Naca4
-     (M, P, Alpha : Real;
-      Result      : out Quad;
-      Ok          : out Boolean;
-      E           : out Error)
+     (M, P, Alpha : Real; Result : out Quad; Ok : out Boolean; E : out Error)
    is
       I0, I1, I2, G : Real;
    begin

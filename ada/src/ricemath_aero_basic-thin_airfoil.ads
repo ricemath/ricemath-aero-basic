@@ -16,10 +16,7 @@ is
    --  Errors, in this order: Invalid_Input "m", "p" (as Naca4.Check_Mp),
    --  "alpha" (not finite); Not_Finite.
    procedure Thin_Naca4
-     (M, P, Alpha : Real;
-      Result      : out Quad;
-      Ok          : out Boolean;
-      E           : out Error);
+     (M, P, Alpha : Real; Result : out Quad; Ok : out Boolean; E : out Error);
 
    --  Thin_Naca4_Fourier: An = 2 In / pi, In = int_0^pi (dyc/dx) cos (n th)
    --  dth with x = (1 - cos th) / 2, in Long_Float and rounded once to Real.
