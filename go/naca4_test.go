@@ -46,9 +46,10 @@ func call[T Float](name string, c replayCase) ([]T, error) {
 }
 
 func TestNaca4ThicknessReplayOfTheSevenFunctions(t *testing.T) {
-	want := map[string][2]int{"naca4_thickness": {114, 12}, "naca4_camber": {245, 7}, "naca4_surface": {296, 8},
-		"naca4_thickness_max": {24, 4}, "joukowski_point": {101, 3}, "joukowski_lift": {82, 2}, "joukowski_cp": {66, 2}}
-	for name, w := range want {
+	names := []string{"naca4_thickness", "naca4_camber", "naca4_surface", "naca4_thickness_max", "joukowski_point", "joukowski_lift", "joukowski_cp"}
+	rows, bad := []int{114, 245, 296, 24, 101, 82, 66}, []int{12, 7, 8, 4, 3, 2, 2}
+	for i, name := range names {
+		w := [2]int{rows[i], bad[i]}
 		a := replay(t, t, name, func(c replayCase) ([]float64, error) { return call[float64](name, c) })
 		b := replay(t, t, name, func(c replayCase) ([]float32, error) { return call[float32](name, c) })
 		t.Logf("%s float64: %+v; float32: %+v", name, a, b)
