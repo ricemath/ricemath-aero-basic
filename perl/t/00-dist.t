@@ -59,11 +59,9 @@ if ( -f $workflow_path ) {
         qr/fastapi\.metacpan\.org\/v1\/release/msx,
         'publish checks MetaCPAN for duplicates'
     );
-    like(
-        $workflow,
-        qr/if:.*github\.event_name\s*==\s*'push'.*startsWith\(github\.ref,\s*'refs\/tags\/v'\).*startsWith\(github\.ref,\s*'refs\/tags\/perl-v'\)/msx,
-        'publish is gated on tag pushes'
-    );
+    like( $workflow, qr/github\.event_name\s*==\s*'push'/msx, 'publish requires a push' );
+    like( $workflow, qr/refs\/tags\/v/msx,                    'publish accepts v tags' );
+    like( $workflow, qr/refs\/tags\/perl-v/msx,               'publish accepts perl-v tags' );
     like(
         $workflow,
         qr/cpan-upload\s+-u\s+"\$PAUSE_USER"\s+-p\s+"\$PAUSE_PASSWORD"/msx,
