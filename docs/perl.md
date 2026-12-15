@@ -23,41 +23,6 @@ Build the C library with `cargo build --release -p ricemath-aero-basic-capi`.
 Install `FFI::Platypus` version 2.00 or later and, for the tests, `Test2::V0`.
 Use `perl -Iperl/lib` or `use lib 'perl/lib'`, then `use Math::RiceMath::AeroBasic qw(naca4_thickness);`.
 
-## API
-
-All angles are radians. `te` is 0 (open) or 1 (closed). Arrays are flat array references. Each `_f32`
-twin rounds the inputs and computes in single precision. Every function is exported on request only
-(`@EXPORT_OK`).
-
-| Function | Arguments | Result |
-| --- | --- | --- |
-| `solve_dense`, `solve_dense_f32` | `a n` | array reference with the solution |
-| `naca4_thickness`, `naca4_thickness_f32` | `t x te` | half thickness |
-| `naca4_camber`, `naca4_camber_f32` | `m p x` | hash `yc`, `slope` |
-| `naca4_surface`, `naca4_surface_f32` | `m p t x te` | hash `xu`, `yu`, `xl`, `yl` |
-| `naca4_thickness_max`, `naca4_thickness_max_f32` | `t te` | hash `x`, `thickness` |
-| `joukowski_point`, `joukowski_point_f32` | `mux muy theta` | hash `x`, `y` |
-| `joukowski_lift`, `joukowski_lift_f32` | `mux muy alpha` | hash `cl`, `chord`, `gamma` |
-| `joukowski_cp`, `joukowski_cp_f32` | `mux muy alpha theta` | pressure coefficient |
-| `lifting_line`, `lifting_line_f32` | `aspect_ratio taper alpha_root washout a0 n work` | hash `cl`, `cdi`, `e` |
-| `elliptic_wing`, `elliptic_wing_f32` | `aspect_ratio a0 alpha` | hash `cl`, `cdi` |
-| `naca5_constants`, `naca5_constants_f32` | `design_cl p` | hash `m`, `k1` |
-| `naca5_camber`, `naca5_camber_f32` | `design_cl p x` | hash `yc`, `slope` |
-| `naca5_surface`, `naca5_surface_f32` | `design_cl p t x te` | hash `xu`, `yu`, `xl`, `yl` |
-| `naca4_nodes`, `naca4_nodes_f32` | `m p t te out` | `out`, a flat array reference of x, y pairs |
-| `hess_smith`, `hess_smith_f32` | `nodes alpha work cp` | hash `cl_circulation`, `cl_pressure`, `cm_origin`; fills `cp` |
-| `thin_naca4`, `thin_naca4_f32` | `m p alpha` | hash `alpha_l0`, `cl`, `cm_le`, `cm_c4` |
-| `thin_naca4_fourier`, `thin_naca4_fourier_f32` | `m p n` | Fourier coefficient A_n |
-| `vlm`, `vlm_f32` | `aspect_ratio taper sweep alpha n work` | hash `cl`, `cdi` |
-
-## Errors
-
-A nonzero C status throws an object of a subclass of `Math::RiceMath::AeroBasic::Error`: `InvalidInput`,
-`NotFinite`, `NotConverged`, `Singular`, `NullPointer`, `Panic` or `UnknownError`. Catch it with `eval`
-and test it with `->isa`. The accessors are `status`, `kind`, `kind_name`, `position`, `field`, `reason`,
-`expected`, `found`, `index`, `expected_value` and `found_value`. A missing library throws
-`Math::RiceMath::AeroBasic::Error::LibraryNotFound`.
-
 **Supported:** Perl 5.20 or later on Linux and macOS. The module needs `FFI::Platypus` version 2.00 or later. The tests also need `Test2::V0`.
 
 1. Build the C library: `cargo build --release -p ricemath-aero-basic-capi`.

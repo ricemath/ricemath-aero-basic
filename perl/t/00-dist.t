@@ -51,22 +51,14 @@ if ( -f $workflow_path ) {
     local $/ = undef;
     my $workflow = <$wfh>;
     close $wfh or croak "close: $!";
-    like( $workflow, qr/\['v\*',\s*'perl-v\*'\]/msx,     'workflow triggers on release tags' );
-    like( $workflow, qr/^\s+workflow_dispatch:\s*$/msx,  'workflow supports manual tests' );
+    like( $workflow, qr/\['v\*',\s*'perl-v\*'\]/msx, 'workflow triggers on release tags' );
+    like( $workflow, qr/^\s+workflow_dispatch:\s*$/msx, 'workflow supports manual tests' );
     like( $workflow, qr/^\s+environment:\s+cpan\s*$/msx, 'publish uses the cpan environment' );
-    like(
-        $workflow,
-        qr/fastapi\.metacpan\.org\/v1\/release/msx,
-        'publish checks MetaCPAN for duplicates'
-    );
+    like( $workflow, qr/fastapi\.metacpan\.org\/v1\/release/msx, 'publish checks MetaCPAN' );
     like( $workflow, qr/github\.event_name\s*==\s*'push'/msx, 'publish requires a push' );
-    like( $workflow, qr/refs\/tags\/v/msx,                    'publish accepts v tags' );
-    like( $workflow, qr/refs\/tags\/perl-v/msx,               'publish accepts perl-v tags' );
-    like(
-        $workflow,
-        qr/cpan-upload\s+-u\s+"\$PAUSE_USER"\s+-p\s+"\$PAUSE_PASSWORD"/msx,
-        'publish uses cpan-upload'
-    );
+    like( $workflow, qr/refs\/tags\/v/msx, 'publish accepts v tags' );
+    like( $workflow, qr/refs\/tags\/perl-v/msx, 'publish accepts perl-v tags' );
+    like( $workflow, qr/cpan-upload\s+-u\s+"\$PAUSE_USER"\s+-p\s+"\$PAUSE_PASSWORD"/msx, 'publish uses cpan-upload' );
 }
 else {
     fail('CPAN workflow exists');
