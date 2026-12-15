@@ -12,14 +12,14 @@ use Exporter 'import';
 use Math::RiceMath::AeroBasic::FFI;
 
 # Discovery is separate from FFI initialization so importing needs no native library.
-sub _library_names {
+sub library_names {
     my ($os) = @_;
     return qw(ricemath_aero_basic_capi.dll libricemath_aero_basic_capi.dll) if $os eq 'MSWin32';
     return 'libricemath_aero_basic_capi.dylib'                              if $os eq 'darwin';
     return 'libricemath_aero_basic_capi.so';
 }
 
-sub _library_in_dirs {
+sub library_in_dirs {
     my ( $names, @dirs ) = @_;
     for my $dir ( grep { defined $_ && length $_ && !ref $_ } @dirs ) {
         for my $name ( @{$names} ) {
@@ -36,7 +36,7 @@ sub _alien_library {
     for my $path (@paths) {
         next         if !defined $path || ref $path;
         return $path if -f $path;
-        my $found = _library_in_dirs( $names, $path );
+        my $found = library_in_dirs( $names, $path );
         return $found if defined $found;
     }
     return;
@@ -52,15 +52,15 @@ sub _check_library {
     return;
 }
 
-sub _library_path {
-    my @names = _library_names($^O);
+sub library_path {
+    my @names = library_names($^O);
     my $root = dirname( dirname( dirname( dirname( dirname( File::Spec->rel2abs(__FILE__) ) ) ) ) );
     my $built      = File::Spec->catdir( $root, 'target', 'release' );
     my $configured = $ENV{RICEMATH_AERO_BASIC_LIB};
     if ( !defined $configured || !length $configured ) {
         my $path = _alien_library( \@names );
         return $path if defined $path;
-        $path = _library_in_dirs( \@names,
+        $path = library_in_dirs( \@names,
             map { File::Spec->catdir( $_, qw(auto share dist Math-RiceMath-AeroBasic) ) }
             grep { !ref $_ } @INC );
         return $path if defined $path;
@@ -71,7 +71,7 @@ sub _library_path {
             : $^O eq 'darwin'  ? 'DYLD_LIBRARY_PATH'
             :                    'LD_LIBRARY_PATH';
         my $separator = $^O eq 'MSWin32' ? qr/;/msx : qr/:/msx;
-        $path = _library_in_dirs( \@names, split( $separator, $ENV{$variable} // q{} ),
+        $path = library_in_dirs( \@names, split( $separator, $ENV{$variable} // q{} ),
             '/usr/local/lib', '/usr/lib', '/opt/homebrew/lib', $built );
         return $path if defined $path;
     }

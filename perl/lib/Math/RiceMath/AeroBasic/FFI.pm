@@ -15,7 +15,7 @@ my $ffi;
 
 sub instance {
     return $ffi if $ffi;
-    my $path = Math::RiceMath::AeroBasic::_library_path();
+    my $path = Math::RiceMath::AeroBasic::library_path();
     $ffi = FFI::Platypus->new( api => 2, lib => $path );
     $ffi->type( 'record(Math::RiceMath::AeroBasic::FFI)*' => 'detail' );
     return $ffi;

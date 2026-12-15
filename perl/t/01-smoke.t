@@ -18,11 +18,11 @@ for my $case (
     [ 'MSWin32', [qw(ricemath_aero_basic_capi.dll libricemath_aero_basic_capi.dll)] ]
     )
 {
-    is( [ Math::RiceMath::AeroBasic::_library_names( $case->[0] ) ], $case->[1], $case->[0] );
+    is( [ Math::RiceMath::AeroBasic::library_names( $case->[0] ) ], $case->[1], $case->[0] );
 }
 
 my $tmp        = tempdir( CLEANUP => 1 );
-my ($filename) = Math::RiceMath::AeroBasic::_library_names($^O);
+my ($filename) = Math::RiceMath::AeroBasic::library_names($^O);
 my $native     = File::Spec->catfile( $tmp, $filename );
 open my $fh, '>', $native or croak "create: $!";
 close $fh or croak "close: $!";
@@ -30,9 +30,9 @@ close $fh or croak "close: $!";
 # Given an explicit path, when resolved, then it wins and a missing path never falls back.
 {
     local $ENV{RICEMATH_AERO_BASIC_LIB} = $native;
-    is( Math::RiceMath::AeroBasic::_library_path(), $native, 'explicit library wins' );
+    is( Math::RiceMath::AeroBasic::library_path(), $native, 'explicit library wins' );
     local $ENV{RICEMATH_AERO_BASIC_LIB} = "$tmp/missing";
-    my $error = dies { Math::RiceMath::AeroBasic::_library_path() };
+    my $error = dies { Math::RiceMath::AeroBasic::library_path() };
     isa_ok( $error, ['Math::RiceMath::AeroBasic::Error::LibraryNotFound'] );
     like( "$error", qr/RICEMATH_AERO_BASIC_LIB=/msx, 'override is named' );
     like( "$error", qr/\Q$filename\E/msx,            'platform filename is named' );
@@ -50,7 +50,7 @@ close $fh or croak "close: $!";
     local $INC{'FFI/CheckLib.pm'}       = __FILE__;
     my $alien = mock 'Alien::RiceMath' => ( add => [ dynamic_libs => sub { return $native; } ] );
     my $check = mock 'FFI::CheckLib'   => ( add => [ find_lib     => sub { return $native; } ] );
-    is( Math::RiceMath::AeroBasic::_library_path(), $native, 'optional Alien provider' );
+    is( Math::RiceMath::AeroBasic::library_path(), $native, 'optional Alien provider' );
     $alien->override( dynamic_libs => sub { return; } );
     my $share = File::Spec->catdir( $tmp, qw(auto share dist Math-RiceMath-AeroBasic) );
     make_path($share);
@@ -58,19 +58,19 @@ close $fh or croak "close: $!";
     open my $share_fh, '>', $shared or croak "share: $!";
     close $share_fh or croak "close: $!";
     local @INC = ( $tmp, @INC );
-    is( Math::RiceMath::AeroBasic::_library_path(), $shared, 'share directory before CheckLib' );
+    is( Math::RiceMath::AeroBasic::library_path(), $shared, 'share directory before CheckLib' );
     local @INC = grep { ref $_ || $_ ne $tmp } @INC;
-    is( Math::RiceMath::AeroBasic::_library_path(), $native, 'optional CheckLib provider' );
+    is( Math::RiceMath::AeroBasic::library_path(), $native, 'optional CheckLib provider' );
     $check->override( find_lib => sub { return; } );
     local $ENV{LD_LIBRARY_PATH}   = $tmp;
     local $ENV{DYLD_LIBRARY_PATH} = $tmp;
     local $ENV{PATH}              = $tmp;
-    is( Math::RiceMath::AeroBasic::_library_path(), $native, 'core environment path scan' );
+    is( Math::RiceMath::AeroBasic::library_path(), $native, 'core environment path scan' );
 }
 
 # Given an installed native library, when public functions run, then basic invariants hold.
 subtest 'live FFI' => sub {
-    my $path = eval { Math::RiceMath::AeroBasic::_library_path() };
+    my $path = eval { Math::RiceMath::AeroBasic::library_path() };
     if ( !$path ) {
         diag("Native library unavailable: $@");
         plan( skip_all => 'native library is not installed' );

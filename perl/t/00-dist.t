@@ -25,8 +25,8 @@ find(
         wanted   => sub {
             return if -d $_;
             ( my $rel = $File::Find::name ) =~ s{\A\Q$perl_dir\E/}{}msx;
-            return if $rel =~ m{\A (?: META[.](?:yml|json) | MYMETA[.](?:yml|json)
-                | Makefile | pm_to_blib | blib/.* ) \z}msx;
+            return if $rel =~ m{\A (?: META | MYMETA )[.](?:yml|json) \z}msx;
+            return if $rel =~ m{\A (?: Makefile | pm_to_blib | blib/.* ) \z}msx;
             $found{$rel} = 1;
         },
     },
