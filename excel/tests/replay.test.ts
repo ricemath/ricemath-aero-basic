@@ -7,34 +7,23 @@ import * as fns from "../src/functions.ts";
 import { readFixtureRows, readResults, toBits } from "./lib/fixtures.ts";
 
 type Bound = (a: number[]) => number[][] | number;
-const at = (a: number[], i: number): number => a[i] ?? NaN;
-const pairs = (flat: number[]): number[][] => {
-  const rows: number[][] = [];
-  for (let i = 0; i < flat.length; i += 2) rows.push(flat.slice(i, i + 2));
-  return rows;
-};
+const spread =
+  (fn: unknown): Bound =>
+  (a) =>
+    (fn as (...x: number[]) => number[][] | number)(...a);
+const pairs = (flat: number[]): number[][] =>
+  Array.from({ length: flat.length >> 1 }, (_, i) => flat.slice(2 * i, 2 * i + 2));
 
 // Row arguments are in the module order; each entry maps them to one custom function.
 const bound: Record<string, Bound> = {
   solve_dense: (a) => fns.solve_dense(rowsOf(a), rowsOf(a).length),
-  naca4_thickness: (a) => fns.naca4_thickness(at(a, 0), at(a, 1), at(a, 2)),
-  naca4_camber: (a) => fns.naca4_camber(at(a, 0), at(a, 1), at(a, 2)),
-  naca4_surface: (a) => fns.naca4_surface(at(a, 0), at(a, 1), at(a, 2), at(a, 3), at(a, 4)),
-  naca4_thickness_max: (a) => fns.naca4_thickness_max(at(a, 0), at(a, 1)),
-  joukowski_point: (a) => fns.joukowski_point(at(a, 0), at(a, 1), at(a, 2)),
-  joukowski_lift: (a) => fns.joukowski_lift(at(a, 0), at(a, 1), at(a, 2)),
-  joukowski_cp: (a) => fns.joukowski_cp(at(a, 0), at(a, 1), at(a, 2), at(a, 3)),
-  lifting_line: (a) => fns.lifting_line(at(a, 0), at(a, 1), at(a, 2), at(a, 3), at(a, 4), at(a, 5)),
-  elliptic_wing: (a) => fns.elliptic_wing(at(a, 0), at(a, 1), at(a, 2)),
-  naca5_constants: (a) => fns.naca5_constants(at(a, 0), at(a, 1)),
-  naca5_camber: (a) => fns.naca5_camber(at(a, 0), at(a, 1), at(a, 2)),
-  naca5_surface: (a) => fns.naca5_surface(at(a, 0), at(a, 1), at(a, 2), at(a, 3), at(a, 4)),
-  naca4_nodes: (a) => fns.naca4_nodes(at(a, 0), at(a, 1), at(a, 2), at(a, 3), at(a, 4)),
-  hess_smith: (a) => fns.hess_smith(pairs(a.slice(1)), at(a, 0)),
-  thin_naca4: (a) => fns.thin_naca4(at(a, 0), at(a, 1), at(a, 2)),
-  thin_naca4_fourier: (a) => fns.thin_naca4_fourier(at(a, 0), at(a, 1), at(a, 2)),
-  vlm: (a) => fns.vlm(at(a, 0), at(a, 1), at(a, 2), at(a, 3), at(a, 4)),
+  hess_smith: (a) => fns.hess_smith(pairs(a.slice(1)), a[0] ?? NaN),
 };
+for (const name of `naca4_thickness naca4_camber naca4_surface naca4_thickness_max joukowski_point
+  joukowski_lift joukowski_cp lifting_line elliptic_wing naca5_constants naca5_camber naca5_surface
+  naca4_nodes thin_naca4 thin_naca4_fourier vlm`.split(/\s+/)) {
+  bound[name] = spread((fns as Record<string, unknown>)[name]);
+}
 function rowsOf(flat: number[]): number[][] {
   const n = Math.round((Math.sqrt(4 * flat.length + 1) - 1) / 2);
   return Array.from({ length: n }, (_, i) => flat.slice(i * (n + 1), (i + 1) * (n + 1)));

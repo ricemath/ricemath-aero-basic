@@ -157,16 +157,9 @@ export function lifting_line(
   n: number,
 ): number[][] {
   return call(() => {
-    const k = integer("n", n);
-    const { CL, CDi, e } = engine().f64.liftingLine(
-      aspect_ratio,
-      taper,
-      alpha_root,
-      washout,
-      a0,
-      k,
-    );
-    return [[CL, CDi, e]];
+    const { f64 } = engine();
+    const r = f64.liftingLine(aspect_ratio, taper, alpha_root, washout, a0, integer("n", n));
+    return [[r.CL, r.CDi, r.e]];
   });
 }
 
@@ -249,10 +242,8 @@ export function naca5_surface(
  */
 export function naca4_nodes(m: number, p: number, t: number, te: number, n: number): number[][] {
   return call(() => {
-    const k = integer("n", n);
-    return engine()
-      .f64.naca4Nodes(m, p, t, trailingEdge(te), k)
-      .map(([x, y]) => [x, y]);
+    const nodes = engine().f64.naca4Nodes(m, p, t, trailingEdge(te), integer("n", n));
+    return nodes.map(([x, y]) => [x, y]);
   });
 }
 
@@ -316,8 +307,7 @@ export function vlm(
   n: number,
 ): number[][] {
   return call(() => {
-    const k = integer("n", n);
-    const { CL, CDi } = engine().f64.vlm(aspect_ratio, taper, sweep, alpha, k);
-    return [[CL, CDi]];
+    const r = engine().f64.vlm(aspect_ratio, taper, sweep, alpha, integer("n", n));
+    return [[r.CL, r.CDi]];
   });
 }
