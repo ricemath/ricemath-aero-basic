@@ -462,7 +462,7 @@ cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-a
 step "XLL: cross build with -Werror"
 XLL_LIB="target/$XLL_TARGET/release/libricemath_aero_basic_capi.a"
 XLL_NATIVE="$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-aero-basic-capi --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p' | head -n 1)"
-[ -n "$XLL_NATIVE" ] || XLL_NATIVE="-lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt"
+[ -n "$XLL_NATIVE" ] || XLL_NATIVE="-lkernel32 -lntdll -luserenv -lws2_32 -ldbghelp -lsynchronization"
 mkdir -p target/xll
 $XLL_CC $XLL_FLAGS -shared -static-libgcc excel-xll/src/xll.c "$XLL_LIB" $XLL_NATIVE -o target/xll/ricemath_aerobasic.xll
 $XLL_CC $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $XLL_NATIVE -o target/xll/harness.exe
