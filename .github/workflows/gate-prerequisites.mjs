@@ -12,7 +12,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const gate = join(root, 'tools', 'gate.sh');
 
 const TOOLS = [
-  'c++', 'cargo', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'node', 'ruff', 'rustup', 'tsc',
+  'c++', 'cargo', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'gnat', 'gnatcheck', 'gnatformat',
+  'gnatprove', 'gprbuild', 'node', 'ruff', 'rustup', 'tsc',
 ];
 const TARGETS = ['thumbv7em-none-eabihf'];
 const HASH = '0123456789abcdef0123456789abcdef01234567';

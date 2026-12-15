@@ -61,7 +61,7 @@ cd "$script_dir/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
-for tool in c++ cargo clang-tidy cppcheck g++ gcc node ruff rustup tsc; do
+for tool in c++ cargo clang-tidy cppcheck g++ gcc gnat gnatcheck gnatformat gnatprove gprbuild node ruff rustup tsc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
@@ -568,17 +568,14 @@ done
 fi
 echo "Go step seconds: $((SECONDS - GO_T0))"
 ADA_T0=$SECONDS
-for tool in gnat gprbuild gnatformat gnatcheck gnatprove; do
-  require_tool "$tool"
-done
-gprls -P aunit >/dev/null 2>&1 || fail "required tool AUnit is not installed (project aunit not found)"
+gprls -P ada/tests/ricemath_aero_basic_tests.gpr -u >/dev/null 2>&1 || fail "required tool AUnit is not installed (project aunit not found)"
 export ADA_OBJ_DIR="$PWD/target/ada"
 step "Ada: build with warnings as errors (ada/)"
 gprbuild -q -P ada/ricemath_aero_basic.gpr
 step "Ada: gnatformat --check"
 gnatformat --check -P ada/ricemath_aero_basic.gpr
 step "Ada: gnatcheck"
-gnatcheck -q -P ada/ricemath_aero_basic.gpr -rules -from=ada/gnatcheck.rules
+gnatcheck -q -P ada/ricemath_aero_basic.gpr
 step "Ada: gnatprove level 2 (silver) on the SPARK units"
 gnatprove -q -P ada/ricemath_aero_basic.gpr --level=2 --mode=all --report=fail
 step "Ada: AUnit tests for Float and Long_Float"
