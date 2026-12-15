@@ -7,18 +7,17 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <wchar.h>
-#include <winbase.h>
 #include <stdio.h>
 #include <string.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
-#include <fileapi.h>
 
 #include "ricemath_aerobasic.h"
 #include "xll_abi.h"
 
 #define MAX_REG 32u
 #define TEXT_LEN 512u
+#define PATH_CAP 32768u
 
 typedef struct {
   char proc[TEXT_LEN];
@@ -191,7 +190,7 @@ static void own_cases(void) {
   double a[6] = {2.0, 0.0, 4.0, 1.0, 3.0, 5.0};
   double sol[2] = {0.0, 0.0};
   check(rm_aerobasic_solve_dense(a, 6, 2, sol, NULL) == 0, "C solve");
-  XLOPER12 *r = solve(&matrix, 2.0);
+  const XLOPER12 *r = solve(&matrix, 2.0);
   check((r->xltype & xlTypeMask) == xltypeMulti && r->val.array.rows == 2 && r->val.array.columns == 1 &&
             bits(r->val.array.lparray[0].val.num) == bits(sol[0]) &&
             bits(r->val.array.lparray[1].val.num) == bits(sol[1]),
@@ -224,13 +223,9 @@ int main(int argc, char **argv) {
     (void)printf("usage: harness <xll> <fixture_results.tsv> <fixture dir>\n");
     return 2;
   }
-  wchar_t rel[MAX_PATH];
-  wchar_t full[MAX_PATH];
-  widen(rel, argv[1], MAX_PATH);
-  if (GetFullPathNameW(rel, MAX_PATH, full, NULL) == 0u) {
-    return 2;
-  }
-  g_xll = LoadLibraryW(full);
+  wchar_t path[PATH_CAP];
+  widen(path, argv[1], PATH_CAP);
+  g_xll = LoadLibraryW(path);
   if (g_xll == NULL) {
     (void)printf("FAIL: cannot load %s\n", argv[1]);
     return 1;

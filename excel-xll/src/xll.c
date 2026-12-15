@@ -153,7 +153,7 @@ static XLOPER12 *shape_solve(SolveCFn fn, XLOPER12 *a, double nd) {
   const size_t n = (size_t)nd;
   XLOPER12 coerced;
   memset(&coerced, 0, sizeof coerced);
-  XLOPER12 *src = a;
+  const XLOPER12 *src = a;
   bool owned = false;
   if ((a->xltype & xlTypeMask) != xltypeMulti) {
     XLOPER12 want;
@@ -224,8 +224,10 @@ typedef struct {
 
 /* Counted UTF-16 text from ASCII text; longer text is cut at 255 characters. */
 static void set_text(CountedText *dst, const char *text) {
+  const size_t length = strlen(text);
+  const size_t count = length < MAX_TEXT ? length : MAX_TEXT;
   size_t i = 0;
-  while (i < MAX_TEXT && text[i] != '\0') {
+  while (i < count) {
     dst->s[i + 1u] = (XCHAR)(unsigned char)text[i];
     i++;
   }
@@ -238,7 +240,7 @@ static void set_str(XLOPER12 *op, CountedText *t, const char *text) {
   op->val.str = t->s;
 }
 
-static void register_row(XLOPER12 *module, const UdfRow *row) {
+static void register_row(const XLOPER12 *module, const UdfRow *row) {
   CountedText text[6];
   XLOPER12 ops[11];
   XLOPER12 *args[11];
@@ -266,7 +268,7 @@ static void register_row(XLOPER12 *module, const UdfRow *row) {
 
 XLL_EXPORT int xlAutoOpen(void);
 XLL_EXPORT int xlAutoClose(void);
-XLL_EXPORT XLOPER12 *xlAddInManagerInfo12(XLOPER12 *action);
+XLL_EXPORT XLOPER12 *xlAddInManagerInfo12(const XLOPER12 *action);
 
 int xlAutoOpen(void) {
   FARPROC proc = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
@@ -289,7 +291,7 @@ int xlAutoOpen(void) {
 
 int xlAutoClose(void) { return 1; }
 
-XLOPER12 *xlAddInManagerInfo12(XLOPER12 *action) {
+XLOPER12 *xlAddInManagerInfo12(const XLOPER12 *action) {
   static _Thread_local CountedText t_name;
   double kind = 0.0;
   if (action == NULL || !cell_number(action, &kind) || kind != 1.0) {
