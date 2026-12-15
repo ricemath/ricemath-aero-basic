@@ -32,7 +32,7 @@ static bool example_matches(FILE *doc, char lines[EXAMPLE_LINES][DOC_LINE_CAP]) 
   for (size_t i = 0; i < EXAMPLE_LINES; i++) {
     if (fgets(actual, (int)sizeof actual, doc) == NULL) { actual[0] = '\0'; }
     if (strcmp(actual, lines[i]) != 0) {
-      (void)printf("FAIL: XLL document example line %zu\nexpected: %sactual: %s\n", i + 1u, lines[i], actual);
+      (void)printf("FAIL: XLL document example line %u\nexpected: %sactual: %s\n", (unsigned int)(i + 1u), lines[i], actual);
       return false;
     }
   }
