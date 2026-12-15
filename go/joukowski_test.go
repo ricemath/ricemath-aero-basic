@@ -10,9 +10,8 @@ import (
 func TestJoukowskiLiftTrailingEdgeFlatPlateAndCpSymmetry(t *testing.T) {
 	beta := math.Atan2(0.2, 1.1)
 	p, err := JoukowskiPoint(0.1, 0.2, -beta)
-	require(t, err == nil && math.Abs(p[0]-2) <= 1e-15 && math.Abs(p[1]) <= 1e-15, p)
-	l, err := JoukowskiLift(0.1, 0.2, -beta)
-	require(t, err == nil && math.Abs(l[2]) <= 1e-16, l)
+	l, err2 := JoukowskiLift(0.1, 0.2, -beta)
+	require(t, err == nil && err2 == nil && math.Abs(p[0]-2) <= 1e-15 && math.Abs(p[1]) <= 1e-15 && math.Abs(l[2]) <= 1e-16, p)
 	l, err = JoukowskiLift(0.0, 0.0, 0.7)
 	require(t, err == nil && math.Abs(l[1]-4) <= 1e-15 && math.Abs(l[0]-2*math.Pi*math.Sin(0.7)) <= 1e-14, l)
 	up, _ := JoukowskiCp(0.1, 0.0, 0.0, 1.5)
@@ -31,14 +30,11 @@ func TestJoukowskiInputErrorsFollowArgumentOrder(t *testing.T) {
 
 func TestJoukowskiLiftNarrowingKeepsSignNaNAndBoundaries(t *testing.T) {
 	minN := math.Float64bits(float64(math.SmallestNonzeroFloat32 * 0x1p23))
-	vs := []float64{0, 1, math.MaxFloat32, math.Inf(1), 1e300, 1e-300}
+	vs := []float64{0, 1, math.MaxFloat32, math.Inf(1), 1e300, 1e-300, math.Float64frombits(0x7ff8_0000_0000_0000), math.Float64frombits(0xfff0_0000_0000_0001), math.Float64frombits(0x7ff0_0000_2000_0000)}
 	for k := uint64(0); k < 8; k++ {
 		vs = append(vs, math.Float64frombits(minN+k<<26), math.Float64frombits(minN-k<<26))
 	}
-	for _, v := range vs {
-		vs = append(vs, -v)
-	}
-	for _, v := range append(vs, math.Float64frombits(0x7ff8_0000_0000_0000), math.Float64frombits(0xfff0_0000_0000_0001), math.Float64frombits(0x7ff0_0000_2000_0000)) {
+	for _, v := range append(vs, -vs[0], -vs[1], -vs[2], -vs[3], -vs[4], -vs[5]) {
 		ours, bits := fromF64[float32](v), math.Float32bits(fromF64[float32](v))
 		if math.IsNaN(v) {
 			require(t, isNaN(ours) && uint64(bits>>31) == math.Float64bits(v)>>63 && bits&0x0040_0000 != 0, v)
@@ -70,7 +66,7 @@ func TestJoukowskiLiftChordAndLeadingEdgeSearchOnTheValidSquare(t *testing.T) {
 	const mux, muy = 2.0434060017578304e-2, 4.864880685927346e-1
 	centre, x, best := math.Pi, 0.0, 0.0
 	for _, st := range [][2]float64{{1e-3, 1500}, {1e-6, 2000}, {1e-8, 200}, {1e-11, 5000}} {
-		x, best = math.Inf(1), centre
+		x = math.Inf(1)
 		for k := -int(st[1]); k <= int(st[1]); k++ {
 			th := centre + float64(k)*st[0]
 			if p, _ := JoukowskiPoint(mux, muy, th); p[0] < x {

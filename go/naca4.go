@@ -2,13 +2,12 @@ package aerobasic
 
 import "math"
 
-// TrailingEdge is the form of the trailing edge of the NACA 4-digit thickness.
+// TrailingEdge is the form of the trailing edge of the NACA 4-digit thickness: Open has the
+// x^4 coefficient -0.1015 (half thickness 0.0105 t at x=1), Closed has -0.1036 (0 at x=1).
 type TrailingEdge int
 
 const (
-	// TrailingEdgeOpen has the x^4 coefficient -0.1015 (half thickness 0.0105 t at x=1).
 	TrailingEdgeOpen TrailingEdge = iota
-	// TrailingEdgeClosed has the x^4 coefficient -0.1036 (half thickness 0 at x=1).
 	TrailingEdgeClosed
 )
 
@@ -78,11 +77,9 @@ func Naca4Camber[T Float](m T, p T, x T) ([2]T, error) {
 		return [2]T{}, err
 	}
 	c, q := [2]T{0, 0}, 1-p
-	if m > 0 && x < p {
-		k := m / T(p*p)
+	if k := m / T(p*p); m > 0 && x < p {
 		c = [2]T{k * T(x*T((p+p)-x)), T(k+k) * (p - x)}
-	} else if m > 0 {
-		k := m / T(q*q)
+	} else if k = m / T(q*q); m > 0 {
 		c = [2]T{k * T(T(1-x)*(q+(x-p))), T(k+k) * (p - x)}
 	}
 	return c, allFinite(c[:])
@@ -99,8 +96,7 @@ func Naca4Surface[T Float](m T, p T, t T, x T, te TrailingEdge) ([4]T, error) {
 		return [4]T{}, err
 	}
 	yt, h := thickness(t, x, te), hypot(1, c[1])
-	a, b := T(yt*c[1])/h, yt/h
-	pts := [4]T{x - a, c[0] + b, x + a, c[0] - b}
+	pts := [4]T{x - T(yt*c[1])/h, c[0] + yt/h, x + T(yt*c[1])/h, c[0] - yt/h}
 	return pts, allFinite(pts[:])
 }
 

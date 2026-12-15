@@ -49,20 +49,18 @@ func TestNaca4ThicknessReplayOfTheSevenFunctions(t *testing.T) {
 	names := []string{"naca4_thickness", "naca4_camber", "naca4_surface", "naca4_thickness_max", "joukowski_point", "joukowski_lift", "joukowski_cp"}
 	rows, bad := []int{114, 245, 296, 24, 101, 82, 66}, []int{12, 7, 8, 4, 3, 2, 2}
 	for i, name := range names {
-		w := [2]int{rows[i], bad[i]}
 		a := replay(t, t, name, func(c replayCase) ([]float64, error) { return call[float64](name, c) })
 		b := replay(t, t, name, func(c replayCase) ([]float32, error) { return call[float32](name, c) })
 		t.Logf("%s float64: %+v; float32: %+v", name, a, b)
-		require(t, a.rows == w[0] && a.errorRows == w[1] && b.rows == w[0] && b.errorRows == w[1], name)
+		require(t, a.rows == rows[i] && a.errorRows == bad[i] && b.rows == rows[i] && b.errorRows == bad[i], name)
 	}
 }
 
 func TestNaca4ThicknessScalesAndMaxIsAMaximum(t *testing.T) {
 	a, _ := Naca4Thickness(0.06, 0.3, TrailingEdgeOpen)
 	b, _ := Naca4Thickness(0.12, 0.3, TrailingEdgeOpen)
-	require(t, math.Abs(b-2*a) <= 2*0x1p-52*b, b)
 	m, err := Naca4ThicknessMax(0.12, TrailingEdgeOpen)
-	require(t, err == nil && math.Abs(m[0]-0.2998278780701444) < 1e-15, m)
+	require(t, math.Abs(b-2*a) <= 2*0x1p-52*b && err == nil && math.Abs(m[0]-0.2998278780701444) < 1e-15, m)
 	y, _ := Naca4Thickness(0.12, m[0]+1e-3, TrailingEdgeOpen)
 	require(t, y < m[1], y)
 }

@@ -5,8 +5,8 @@ import "math"
 // checkJ checks the offsets mux and muy, then the finite angles named a and b (b may be empty).
 func checkJ[T Float](mux, muy T, a string, av T, b string, bv T) error {
 	e := firstErr(checkIn("mux", mux, 0, 0.5), checkIn("muy", muy, 0, 0.5), checkFinite(a, av))
-	if b != "" && e == nil {
-		return checkFinite(b, bv)
+	if e == nil && b != "" {
+		e = checkFinite(b, bv)
 	}
 	return e
 }
