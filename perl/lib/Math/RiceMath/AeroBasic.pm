@@ -216,7 +216,6 @@ The examples below import each function before use.
 =head2 naca4_thickness
 
 Tells you how thick a NACA 4-digit airfoil is at one place along the chord.
-
 B<Call:> C<naca4_thickness(t, x, te)>.
 B<Inputs:> C<t> is full thickness divided by chord in (0, 1]. C<x> is a chord position in [0,
 1]. C<te> is 0 (open) or 1 (closed).
@@ -243,7 +242,6 @@ B<Call:> C<naca4_thickness_f32(t, x, te)>.
 
 Tells you the height and the slope of the curved centre line of a NACA 4-digit airfoil at
 one place along the chord. You need it when you want the curve without the thickness.
-
 B<Call:> C<naca4_camber(m, p, x)>.
 B<Inputs:> C<m> is maximum camber in [0, 0.5]. C<p> is its chord position in [0, 1). C<p>
 must be positive when C<m> is positive. C<x> is a chord position in [0, 1].
@@ -272,7 +270,6 @@ B<Call:> C<naca4_camber_f32(m, p, x)>.
 Gives you one point on the top surface and one point on the bottom surface of a NACA
 4-digit airfoil. You need it when you draw the outline of a wing section. The thickness is
 set at a right angle to the curved centre line.
-
 B<Call:> C<naca4_surface(m, p, t, x, te)>.
 B<Inputs:> C<m> is maximum camber in [0, 0.5]. C<p> is its chord position in [0, 1). C<p>
 must be positive when C<m> is positive. C<t> is full thickness divided by chord in (0, 1].
@@ -301,7 +298,6 @@ B<Call:> C<naca4_surface_f32(m, p, t, x, te)>.
 
 Tells you where a NACA 4-digit airfoil is thickest and how thick it is there. You need it
 to check or to label a section.
-
 B<Call:> C<naca4_thickness_max(t, te)>.
 B<Inputs:> C<t> is full thickness divided by chord in (0, 1]. C<te> is 0 (open) or 1
 (closed).
@@ -330,7 +326,6 @@ B<Call:> C<naca4_thickness_max_f32(t, te)>.
 
 Gives you the two numbers that set the curve of a standard NACA 5-digit airfoil. You need
 them when you want to build the curve yourself.
-
 B<Call:> C<naca5_constants(design_cl, p)>.
 B<Inputs:> C<design_cl> is the design lift coefficient in (0, 2]. C<p> is its camber position
 in [0.05, 0.4]. Only standard, non-reflexed mean lines are supported.
@@ -358,7 +353,6 @@ B<Call:> C<naca5_constants_f32(design_cl, p)>.
 
 Tells you the height and the slope of the centre line of a standard NACA 5-digit airfoil
 at one place along the chord. You need it when you want the curve without the thickness.
-
 B<Call:> C<naca5_camber(design_cl, p, x)>.
 B<Inputs:> C<design_cl> is the design lift coefficient in (0, 2]. C<p> is its camber position
 in [0.05, 0.4]. Only standard, non-reflexed mean lines are supported. C<x> is a chord
@@ -388,7 +382,6 @@ B<Call:> C<naca5_camber_f32(design_cl, p, x)>.
 
 Gives you one point on the top surface and one point on the bottom surface of a standard
 NACA 5-digit airfoil. You need it when you draw the outline of such a wing section.
-
 B<Call:> C<naca5_surface(design_cl, p, t, x, te)>.
 B<Inputs:> C<design_cl> is the design lift coefficient in (0, 2]. C<p> is its camber position
 in [0.05, 0.4]. Only standard, non-reflexed mean lines are supported. C<t> is full
@@ -419,7 +412,6 @@ B<Call:> C<naca5_surface_f32(design_cl, p, t, x, te)>.
 
 Gives you a fast estimate of the lift and the moment of a thin NACA 4-digit airfoil. You
 need it for a first design check, before you use a slower method.
-
 B<Call:> C<thin_naca4(m, p, alpha)>.
 B<Inputs:> C<m> is maximum camber in [0, 0.5]. C<p> is its chord position in [0, 1). C<p>
 must be positive when C<m> is positive. C<alpha> is finite, in radians.
@@ -449,7 +441,6 @@ B<Call:> C<thin_naca4_f32(m, p, alpha)>.
 Gives you one Fourier coefficient of the slope of the centre line of a NACA 4-digit
 airfoil. A Fourier coefficient is one term in a sum of cosine waves that describes the
 curve. You need it when you study the curve term by term.
-
 B<Call:> C<thin_naca4_fourier(m, p, n)>.
 B<Inputs:> C<m> is maximum camber in [0, 0.5]. C<p> is its chord position in [0, 1). C<p>
 must be positive when C<m> is positive. C<n> is a whole Fourier index in [1, 100000].
@@ -476,7 +467,6 @@ B<Call:> C<thin_naca4_fourier_f32(m, p, n)>.
 
 Gives you one point on the outline of a Joukowski airfoil. This is an airfoil shape from a
 simple map, and the flow around it is known exactly. You need it to draw the outline.
-
 B<Call:> C<joukowski_point(mux, muy, theta)>.
 B<Inputs:> C<mux> and C<muy> are the circle offsets in [0, 0.5]. C<theta> is a finite circle
 angle in radians.
@@ -503,7 +493,6 @@ B<Call:> C<joukowski_point_f32(mux, muy, theta)>.
 
 Tells you the exact lift of a Joukowski airfoil at one angle of attack. You need it as a
 known true answer, for example to test a panel method.
-
 B<Call:> C<joukowski_lift(mux, muy, alpha)>.
 B<Inputs:> C<mux> and C<muy> are the circle offsets in [0, 0.5]. C<alpha> is a finite angle
 of attack in radians.
@@ -532,7 +521,6 @@ B<Call:> C<joukowski_lift_f32(mux, muy, alpha)>.
 
 Tells you the exact pressure on the surface of a Joukowski airfoil at one point. You need
 it to compare with a panel method or to plot the pressure.
-
 B<Call:> C<joukowski_cp(mux, muy, alpha, theta)>.
 B<Inputs:> C<mux> and C<muy> are the circle offsets in [0, 0.5]. C<alpha> and C<theta> are
 finite angles in radians. Do not use the trailing-edge angle, where the formula is
@@ -561,7 +549,6 @@ B<Call:> C<joukowski_cp_f32(mux, muy, alpha, theta)>.
 Makes the list of corner points of a NACA 4-digit airfoil for a panel method. You need it
 before you call C<hess_smith>. The points are close together near the front and the back
 edge, where the shape changes fast.
-
 B<Call:> C<naca4_nodes(m, p, t, te, out)>.
 B<Inputs:> C<m> is maximum camber in [0, 0.5]. C<p> is its chord position in [0, 1). C<p>
 must be positive when C<m> is positive. C<t> is full thickness divided by chord in (0, 1].
@@ -591,7 +578,6 @@ B<Call:> C<naca4_nodes_f32(m, p, t, te, out)>.
 
 Finds the lift, the moment and the surface pressure of any airfoil that you describe with
 corner points. You need it when the airfoil is not a simple standard shape.
-
 B<Call:> C<hess_smith(nodes, alpha, work, cp)>.
 B<Inputs:> C<nodes> holds n + 1 finite x, y pairs for n panels, with at least 4 points. Order
 them from the trailing edge along the bottom, around the front and back along the top.
@@ -628,7 +614,6 @@ B<Call:> C<hess_smith_f32(nodes, alpha, work, cp)>.
 
 Tells you the lift and the induced drag of a straight wing with a taper and a twist. You
 need it to size a wing for a given lift.
-
 B<Call:> C<lifting_line(aspect_ratio, taper, alpha_root, washout, a0, n, work)>.
 B<Inputs:> C<aspect_ratio> is span squared divided by area, greater than 0. C<a0> is section
 lift slope per radian, greater than 0. C<taper> is tip chord divided by root chord in [0,
@@ -659,7 +644,6 @@ B<Call:> C<lifting_line_f32(aspect_ratio, taper, alpha_root, washout, a0, n, wor
 
 Tells you the lift and the induced drag of a wing that has an elliptic lift spread. This
 is the best case. You need it as a quick estimate or as a check of C<lifting_line>.
-
 B<Call:> C<elliptic_wing(aspect_ratio, a0, alpha)>.
 B<Inputs:> C<aspect_ratio> is span squared divided by area, greater than 0. C<a0> is section
 lift slope per radian, greater than 0. C<alpha> is finite, in radians.
@@ -687,7 +671,6 @@ B<Call:> C<elliptic_wing_f32(aspect_ratio, a0, alpha)>.
 
 Tells you the lift and the induced drag of a flat wing that can taper and sweep back. You
 need it when the wing leans back, so C<lifting_line> does not fit.
-
 B<Call:> C<vlm(aspect_ratio, taper, sweep, alpha, n, work)>.
 B<Inputs:> C<aspect_ratio> is span squared divided by area, greater than 0. The span is 2.
 C<taper> is tip chord divided by root chord in [0, 10]. C<sweep> is in [-1.4, 1.4]
@@ -718,7 +701,6 @@ B<Call:> C<vlm_f32(aspect_ratio, taper, sweep, alpha, n, work)>.
 
 Solves a set of linear equations. You need it when you have your own equations with C<n>
 unknowns and you want the unknowns.
-
 B<Call:> C<solve_dense(a, n)>.
 B<Inputs:> C<a> is an augmented row-major matrix of n * (n + 1) finite numbers. Each row has
 n coefficients followed by its right-hand side. C<n> is a whole count in [1, 100000].
