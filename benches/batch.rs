@@ -43,7 +43,7 @@ fn scalar_kernel(on: bool) -> bool {
 }
 
 /// Write one row of the table.
-fn row(name: &str, n: usize, loop_ns: f64, scalar_ns: Option<f64>, simd_ns: f64) {
+fn row(name: &str, n: u32, loop_ns: f64, scalar_ns: Option<f64>, simd_ns: f64) {
     let scalar = scalar_ns.map_or_else(|| "n/a".to_string(), |v| format!("{v:.2}"));
     writeln!(
         std::io::stdout(),
@@ -53,7 +53,7 @@ fn row(name: &str, n: usize, loop_ns: f64, scalar_ns: Option<f64>, simd_ns: f64)
 }
 
 /// Measure the three variants of one function.
-fn run(name: &str, n: usize, mut scalar_loop: impl FnMut(), mut batch: impl FnMut()) {
+fn run(name: &str, n: u32, mut scalar_loop: impl FnMut(), mut batch: impl FnMut()) {
     let loop_ns = measure(n, &mut scalar_loop);
     let scalar_ns = if scalar_kernel(true) {
         let v = measure(n, &mut batch);
@@ -74,7 +74,9 @@ fn main() {
     .ok();
     for size in SIZES {
         let n = usize::try_from(size).unwrap_or(0);
-        let x: Vec<f64> = (0..size).map(|i| (f64::from(i) + 0.5) / f64::from(size)).collect();
+        let x: Vec<f64> = (0..size)
+            .map(|i| (f64::from(i) + 0.5) / f64::from(size))
+            .collect();
         let t = vec![0.12_f64; n];
         let m = vec![0.02_f64; n];
         let p = vec![0.4_f64; n];
@@ -87,7 +89,7 @@ fn main() {
         let mut o2b = vec![Err(Error::Singular); n];
         run(
             "naca4_thickness",
-            n,
+            size,
             || {
                 for ((o, &t), &x) in o1.iter_mut().zip(&t).zip(&x) {
                     *o = black_box(naca4_thickness(
@@ -103,7 +105,7 @@ fn main() {
         );
         run(
             "naca4_camber",
-            n,
+            size,
             || {
                 for (((o, &m), &p), &x) in o2.iter_mut().zip(&m).zip(&p).zip(&x) {
                     *o = black_box(naca4_camber(black_box(m), black_box(p), black_box(x)));
@@ -115,7 +117,7 @@ fn main() {
         );
         run(
             "elliptic_wing",
-            n,
+            size,
             || {
                 for (((o, &r), &a), &al) in o2.iter_mut().zip(&ar).zip(&a0).zip(&alpha) {
                     *o = black_box(elliptic_wing(black_box(r), black_box(a), black_box(al)));
