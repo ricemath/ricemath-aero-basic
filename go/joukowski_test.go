@@ -7,32 +7,6 @@ import (
 	"testing"
 )
 
-func joukowskiReplay[T Float](t *testing.T, name string) replayReport {
-	t.Helper()
-	return replay(t, t, name, func(c replayCase) ([]T, error) {
-		a := func(i int) T { return arg[T](c, i) }
-		switch name {
-		case "joukowski_point":
-			v, err := JoukowskiPoint(a(0), a(1), a(2))
-			return v[:], err
-		case "joukowski_lift":
-			v, err := JoukowskiLift(a(0), a(1), a(2))
-			return v[:], err
-		}
-		v, err := JoukowskiCp(a(0), a(1), a(2), a(3))
-		return []T{v}, err
-	})
-}
-
-func TestJoukowskiPointLiftCpRowsF64AndF32(t *testing.T) {
-	want := map[string][2]int{"joukowski_point": {101, 3}, "joukowski_lift": {82, 2}, "joukowski_cp": {66, 2}}
-	for name, w := range want {
-		a, b := joukowskiReplay[float64](t, name), joukowskiReplay[float32](t, name)
-		t.Logf("%s float64: %+v; float32: %+v", name, a, b)
-		require(t, a.rows == w[0] && a.errorRows == w[1] && b.rows == w[0] && b.errorRows == w[1], name)
-	}
-}
-
 func TestJoukowskiLiftTrailingEdgeFlatPlateAndCpSymmetry(t *testing.T) {
 	beta := math.Atan2(0.2, 1.1)
 	p, err := JoukowskiPoint(0.1, 0.2, -beta)

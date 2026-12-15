@@ -14,37 +14,43 @@ func wantInvalid(t *testing.T, err error, name string) {
 	require(t, errors.As(err, &ii) && ii.Name == name && errors.Is(err, ErrInvalidInput), err)
 }
 
-func edgeOf(c replayCase) TrailingEdge {
+// call runs the replayed function name of the 7 functions of this part on the row c.
+func call[T Float](name string, c replayCase) ([]T, error) {
+	a := func(i int) T { return arg[T](c, i) }
+	te := TrailingEdgeOpen
 	if c.trailingEdge() == "closed" {
-		return TrailingEdgeClosed
+		te = TrailingEdgeClosed
 	}
-	return TrailingEdgeOpen
-}
-
-func naca4Replay[T Float](t *testing.T, name string) replayReport {
-	t.Helper()
-	return replay(t, t, name, func(c replayCase) ([]T, error) {
-		a := func(i int) T { return arg[T](c, i) }
-		switch name {
-		case "naca4_thickness":
-			v, err := Naca4Thickness(a(0), a(1), edgeOf(c))
-			return []T{v}, err
-		case "naca4_camber":
-			v, err := Naca4Camber(a(0), a(1), a(2))
-			return v[:], err
-		case "naca4_surface":
-			v, err := Naca4Surface(a(0), a(1), a(2), a(3), edgeOf(c))
-			return v[:], err
-		}
-		v, err := Naca4ThicknessMax(a(0), edgeOf(c))
+	switch name {
+	case "naca4_thickness":
+		v, err := Naca4Thickness(a(0), a(1), te)
+		return []T{v}, err
+	case "naca4_camber":
+		v, err := Naca4Camber(a(0), a(1), a(2))
 		return v[:], err
-	})
+	case "naca4_surface":
+		v, err := Naca4Surface(a(0), a(1), a(2), a(3), te)
+		return v[:], err
+	case "naca4_thickness_max":
+		v, err := Naca4ThicknessMax(a(0), te)
+		return v[:], err
+	case "joukowski_point":
+		v, err := JoukowskiPoint(a(0), a(1), a(2))
+		return v[:], err
+	case "joukowski_lift":
+		v, err := JoukowskiLift(a(0), a(1), a(2))
+		return v[:], err
+	}
+	v, err := JoukowskiCp(a(0), a(1), a(2), a(3))
+	return []T{v}, err
 }
 
-func TestNaca4ThicknessRowsF64AndF32(t *testing.T) {
-	want := map[string][2]int{"naca4_thickness": {114, 12}, "naca4_camber": {245, 7}, "naca4_surface": {296, 8}, "naca4_thickness_max": {24, 4}}
+func TestNaca4ThicknessReplayOfTheSevenFunctions(t *testing.T) {
+	want := map[string][2]int{"naca4_thickness": {114, 12}, "naca4_camber": {245, 7}, "naca4_surface": {296, 8},
+		"naca4_thickness_max": {24, 4}, "joukowski_point": {101, 3}, "joukowski_lift": {82, 2}, "joukowski_cp": {66, 2}}
 	for name, w := range want {
-		a, b := naca4Replay[float64](t, name), naca4Replay[float32](t, name)
+		a := replay(t, t, name, func(c replayCase) ([]float64, error) { return call[float64](name, c) })
+		b := replay(t, t, name, func(c replayCase) ([]float32, error) { return call[float32](name, c) })
 		t.Logf("%s float64: %+v; float32: %+v", name, a, b)
 		require(t, a.rows == w[0] && a.errorRows == w[1] && b.rows == w[0] && b.errorRows == w[1], name)
 	}
