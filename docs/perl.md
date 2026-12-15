@@ -5,8 +5,7 @@ Not in this language: batch_kernel, elliptic_wing_batch, naca4_camber_batch, nac
 
 ## Status
 
-The Perl dist `Math::RiceMath::AeroBasic` is in `perl/`. It is not on CPAN and no upload is planned for
-release 0.1. Use it from a checkout of this repository.
+The Perl dist `Math::RiceMath::AeroBasic` is available on CPAN. Install it with `cpanm`.
 
 ## Why this route
 
@@ -14,13 +13,22 @@ The dist calls the C library of `capi/` (see [c-api.md](c-api.md)) through `FFI:
 math of its own in the dist: each result comes from the Rust core, with the same bits, codes and detail
 fields. No C compiler and no XS code are needed.
 
-## Setup
+## Install
 
-1. Build the C library: `cargo build --release -p ricemath-aero-basic-capi`.
-2. Install `FFI::Platypus` (version 2.00 or later) and, for the tests, `Test2::V0`.
-3. Optional: set `RICEMATH_AERO_BASIC_LIB` to the path of the shared library. With no variable, the
-   dist loads `target/release/libricemath_aero_basic_capi.so` (`.dylib` on macOS) of the repository.
-4. Use `perl -Iperl/lib` or `use lib 'perl/lib'`, then `use Math::RiceMath::AeroBasic qw(naca4_thickness);`.
+Install the prebuilt C library for your system from [GitHub Releases](https://github.com/ricemath/ricemath-aero-basic/releases).
+Extract the archive and set `RICEMATH_AERO_BASIC_LIB` to the full path of its shared library.
+You can also install the C library on your system and make it available to the dynamic loader.
+
+Install the Perl module from [MetaCPAN](https://metacpan.org/pod/Math::RiceMath::AeroBasic):
+
+```sh
+cpanm Math::RiceMath::AeroBasic
+```
+
+To build from source, install Rust 1.85 or later and a C compiler.
+Build the C library with `cargo build --release -p ricemath-aero-basic-capi`.
+Install `FFI::Platypus` version 2.00 or later and, for the tests, `Test2::V0`.
+Use `perl -Iperl/lib` or `use lib 'perl/lib'`, then `use Math::RiceMath::AeroBasic qw(naca4_thickness);`.
 
 ## API
 
