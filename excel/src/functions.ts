@@ -181,8 +181,8 @@ export function elliptic_wing(aspect_ratio: number, a0: number, alpha: number): 
 /**
  * Returns the constants of a NACA 5-digit mean line.
  * @customfunction NACA5_CONSTANTS
- * @param design_cl Design lift coefficient, dimensionless, finite.
- * @param p Camber position in chord units, finite.
+ * @param design_cl Design lift coefficient, dimensionless, finite in (0, 2].
+ * @param p Camber position in chord units, finite in [0.05, 0.4].
  * @returns One row: m in chord units, k1 dimensionless.
  */
 export function naca5_constants(design_cl: number, p: number): number[][] {
@@ -195,8 +195,8 @@ export function naca5_constants(design_cl: number, p: number): number[][] {
 /**
  * Returns the NACA 5-digit mean line and slope.
  * @customfunction NACA5_CAMBER
- * @param design_cl Design lift coefficient, dimensionless, finite.
- * @param p Camber position in chord units, finite.
+ * @param design_cl Design lift coefficient, dimensionless, finite in (0, 2].
+ * @param p Camber position in chord units, finite in [0.05, 0.4].
  * @param x Position in chord units, finite in [0, 1].
  * @returns One row: yc in chord units, slope dimensionless.
  */
@@ -210,8 +210,8 @@ export function naca5_camber(design_cl: number, p: number, x: number): number[][
 /**
  * Returns the upper and lower NACA 5-digit surface points.
  * @customfunction NACA5_SURFACE
- * @param design_cl Design lift coefficient, dimensionless, finite.
- * @param p Camber position in chord units, finite.
+ * @param design_cl Design lift coefficient, dimensionless, finite in (0, 2].
+ * @param p Camber position in chord units, finite in [0.05, 0.4].
  * @param t Thickness/chord, finite in (0, 1].
  * @param x Mean-line position in chord units, finite in [0, 1].
  * @param te Dimensionless trailing edge: 0 (open), 1 (closed).
@@ -234,10 +234,10 @@ export function naca5_surface(
  * Returns the nodes of a NACA 4-digit section.
  * @customfunction NACA4_NODES
  * @param m Camber/chord, finite in [0, 0.5].
- * @param p Camber position in chord units, finite in [0, 1).
+ * @param p Camber position in chord units, finite in [0, 1); positive when m > 0.
  * @param t Thickness/chord, finite in (0, 1].
  * @param te Dimensionless trailing edge: 0 (open), 1 (closed).
- * @param n Dimensionless integer panel count. The wrapper allocates the output buffer.
+ * @param n Dimensionless even panel count in [4, 100000]; wrapper allocates the output.
  * @returns Rows of x, y in chord units, one row per node.
  */
 export function naca4_nodes(m: number, p: number, t: number, te: number, n: number): number[][] {
@@ -266,7 +266,7 @@ export function hess_smith(nodes: number[][], alpha: number): number[][] {
  * Returns the thin-airfoil results of a NACA 4-digit mean line.
  * @customfunction THIN_NACA4
  * @param m Camber/chord, finite in [0, 0.5].
- * @param p Camber position in chord units, finite in [0, 1).
+ * @param p Camber position in chord units, finite in [0, 1); positive when m > 0.
  * @param alpha Angle of attack in radians, finite.
  * @returns One row: alpha_l0 in radians, cl, cm_le, cm_c4, dimensionless.
  */
@@ -281,8 +281,8 @@ export function thin_naca4(m: number, p: number, alpha: number): number[][] {
  * Returns a Fourier coefficient of a NACA 4-digit mean line.
  * @customfunction THIN_NACA4_FOURIER
  * @param m Camber/chord, finite in [0, 0.5].
- * @param p Camber position in chord units, finite in [0, 1).
- * @param n Dimensionless integer, at least 1.
+ * @param p Camber position in chord units, finite in [0, 1); positive when m > 0.
+ * @param n Dimensionless integer in [1, 100000].
  * @returns Coefficient A_n in radians.
  */
 export function thin_naca4_fourier(m: number, p: number, n: number): number {
@@ -293,10 +293,10 @@ export function thin_naca4_fourier(m: number, p: number, n: number): number {
  * Solves the vortex lattice method for a tapered, swept wing.
  * @customfunction VLM
  * @param aspect_ratio Dimensionless, finite and above 0.
- * @param taper Tip/root chord ratio, finite.
- * @param sweep Sweep angle in radians, finite.
+ * @param taper Tip/root chord ratio, finite in [0, 10].
+ * @param sweep Sweep angle in radians, finite in [-1.4, 1.4].
  * @param alpha Angle of attack in radians, finite.
- * @param n Dimensionless integer panel count. The wrapper allocates the work space.
+ * @param n Dimensionless even panel count in [2, 500]; wrapper allocates the work space.
  * @returns One row: CL, CDi, both dimensionless.
  */
 export function vlm(
