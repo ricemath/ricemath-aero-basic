@@ -7,6 +7,7 @@ with Ops_Tests;
 with Linalg_Tests;
 with Airfoil_Tests;
 with Wing_Tests;
+with Panel_Tests;
 
 procedure Test_Runner is
    F  : aliased Basic_Tests.Float_Case;
@@ -16,6 +17,7 @@ procedure Test_Runner is
    G  : aliased Linalg_Tests.Linalg_Case;
    H  : aliased Airfoil_Tests.Airfoil_Case;
    W  : aliased Wing_Tests.Wing_Case;
+   P  : aliased Panel_Tests.Panel_Case;
    S  : aliased AUnit.Test_Suites.Test_Suite;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -27,6 +29,7 @@ procedure Test_Runner is
       S.Add_Test (G'Unchecked_Access);
       S.Add_Test (H'Unchecked_Access);
       S.Add_Test (W'Unchecked_Access);
+      S.Add_Test (P'Unchecked_Access);
       return S'Unchecked_Access;
    end Suite;
 
