@@ -251,7 +251,6 @@ func SolveDenseF32(a []float32, n int) error {
 		return C.rm_aerobasic_solve_dense_f32(ptr[C.float](a), C.size_t(len(a)), C.size_t(n), q, d)
 	})
 }
-
 func solved[E, T any](a, sol []T, n int, f func(*E, *detail) C.int32_t) error {
 	err := run(sol, f)
 	if err == nil {
