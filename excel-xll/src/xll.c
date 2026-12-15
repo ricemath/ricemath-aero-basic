@@ -31,12 +31,16 @@ static XLOPER12 *status_result(int32_t code) {
   const int32_t kind = rm_aerobasic_error_kind(code);
   return error_result(kind >= RM_AEROBASIC_INVALID_INPUT && kind <= RM_AEROBASIC_SINGULAR ? xlerrNum : xlerrValue);
 }
-static XLOPER12 *multi_result(const double *v, size_t count, size_t rows, size_t cols) {
-  if (count > MAX_N + 1u || count != rows * cols) { return error_result(xlerrValue); }
+/* Publish scalar, row or solution column from the thread-local C output buffer. */
+static XLOPER12 *publish(int32_t code, size_t rows, size_t cols) {
+  if (code != RM_AEROBASIC_OK) { return status_result(code); }
+  const size_t count = rows == 0u ? 1u : rows * cols;
+  if (count > MAX_N) { return error_result(xlerrValue); }
   for (size_t i = 0; i < count; i++) {
-    t_cells[i] = (XLOPER12){.val.num = v[i], .xltype = xltypeNum};
+    t_cells[i] = (XLOPER12){.val.num = t_out[i], .xltype = xltypeNum};
   }
-  t_result = (XLOPER12){.val.array = {t_cells, (int32_t)rows, (int32_t)cols}, .xltype = xltypeMulti};
+  t_result = rows == 0u ? t_cells[0] :
+      (XLOPER12){.val.array = {t_cells, (int32_t)rows, (int32_t)cols}, .xltype = xltypeMulti};
   return &t_result;
 }
 static bool checked_int32(double d, int32_t *out) {
@@ -56,24 +60,16 @@ typedef int32_t (*D3TwoFn)(double, double, double, double *, RmAerobasicErrorDet
 typedef int32_t (*D5Fn)(double, double, double, double, int32_t, double *, RmAerobasicErrorDetail *);
 static XLOPER12 *shape_d3_scalar(D3Fn fn, double t, double x, double te) {
   int32_t edge = 0;
-  double out = 0.0;
   if (!checked_int32(te, &edge)) { return error_result(xlerrNum); }
-  const int32_t code = fn(t, x, edge, &out, NULL);
-  if (code != RM_AEROBASIC_OK) { return status_result(code); }
-  t_result = (XLOPER12){.val.num = out, .xltype = xltypeNum};
-  return &t_result;
+  return publish(fn(t, x, edge, t_out, NULL), 0, 1);
 }
 static XLOPER12 *shape_d3_row2(D3TwoFn fn, double a, double b, double c) {
-  double out[2] = {0.0, 0.0};
-  const int32_t code = fn(a, b, c, out, NULL);
-  return code != RM_AEROBASIC_OK ? status_result(code) : multi_result(out, 2, 1, 2);
+  return publish(fn(a, b, c, t_out, NULL), 1, 2);
 }
 static XLOPER12 *shape_d5_row4(D5Fn fn, double m, double p, double t, double x, double te) {
   int32_t edge = 0;
-  double out[4] = {0.0, 0.0, 0.0, 0.0};
   if (!checked_int32(te, &edge)) { return error_result(xlerrNum); }
-  const int32_t code = fn(m, p, t, x, edge, out, NULL);
-  return code != RM_AEROBASIC_OK ? status_result(code) : multi_result(out, 4, 1, 4);
+  return publish(fn(m, p, t, x, edge, t_out, NULL), 1, 4);
 }
 typedef int32_t (*SolveCFn)(double *, size_t, size_t, double *, RmAerobasicErrorDetail *);
 /* Reads the n by n+1 matrix cells (row by row) into t_matrix; false when a cell is not a number. */
@@ -105,8 +101,7 @@ static XLOPER12 *shape_solve(SolveCFn fn, XLOPER12 *a, double nd) {
       src->val.array.lparray == NULL || (size_t)src->val.array.rows != n || (size_t)src->val.array.columns != n + 1u || !read_matrix(src, n)) {
     result = error_result(xlerrValue);
   } else {
-    const int32_t code = fn(t_matrix, n * (n + 1u), n, t_out, NULL);
-    result = code != RM_AEROBASIC_OK ? status_result(code) : multi_result(t_out, n, n, 1);
+    result = publish(fn(t_matrix, n * (n + 1u), n, t_out, NULL), n, 1);
   }
   if (owned) {
     XLOPER12 *free_args[1] = {&coerced};
@@ -129,9 +124,8 @@ static XLOPER12 *shape_solve(SolveCFn fn, XLOPER12 *a, double nd) {
   XLOPER12 *(xll_##fn)(shape##_ARGS) { return shape##_CALL(rm_aerobasic_##fn); }
 #include "udf_list.h"
 #undef UDF
-typedef struct { const char *proc, *type, *name, *args, *help; } UdfRow;
-static const UdfRow k_rows[] = {
-#define UDF(fn, name, shape, type, argtext, help) {"xll_" #fn, type, "AEROBASIC." name, argtext, help},
+static const char *const k_rows[][6] = {
+#define UDF(fn, name, shape, type, argtext, help) {"xll_" #fn, type, "AEROBASIC." name, argtext, "ricemath aerobasic", help},
 #include "udf_list.h"
 #undef UDF
 };
@@ -144,20 +138,16 @@ static void set_str(XLOPER12 *op, CountedText *dst, const char *text) {
   dst->s[0] = (XCHAR)count;
   *op = (XLOPER12){.val.str = dst->s, .xltype = xltypeStr};
 }
-static void register_row(const XLOPER12 *module, const UdfRow *row) {
+static void register_row(const XLOPER12 *module, const char *const *row) {
   CountedText text[6];
   XLOPER12 ops[10] = {0}, res = {0};
   XLOPER12 *args[10];
   ops[0] = *module;
-  set_str(&ops[1], &text[0], row->proc);
-  set_str(&ops[2], &text[1], row->type);
-  set_str(&ops[3], &text[2], row->name);
-  set_str(&ops[4], &text[3], row->args);
+  const size_t fields[] = {1, 2, 3, 4, 6, 9};
+  for (size_t i = 0; i < 6u; i++) { set_str(&ops[fields[i]], &text[i], row[i]); }
   ops[5] = (XLOPER12){.val.num = 1.0, .xltype = xltypeNum}; /* function */
-  set_str(&ops[6], &text[4], "ricemath aerobasic");
   ops[7].xltype = xltypeMissing; /* shortcut */
   ops[8].xltype = xltypeMissing; /* help topic */
-  set_str(&ops[9], &text[5], row->help);
   for (size_t i = 0; i < 10u; i++) { args[i] = &ops[i]; }
   (void)excel12v(xlfRegister, &res, 10, args);
   XLOPER12 *free_args[1] = {&res};
@@ -172,7 +162,7 @@ int xlAutoOpen(void) {
   memcpy((void *)&g_excel12v, (const void *)&proc, sizeof g_excel12v);
   XLOPER12 module = {0};
   if (excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
-  for (size_t i = 0; i < sizeof k_rows / sizeof k_rows[0]; i++) { register_row(&module, &k_rows[i]); }
+  for (size_t i = 0; i < sizeof k_rows / sizeof k_rows[0]; i++) { register_row(&module, k_rows[i]); }
   XLOPER12 *free_args[1] = {&module};
   (void)excel12v(xlFree, NULL, 1, free_args);
   return 1;

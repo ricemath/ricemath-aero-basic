@@ -88,10 +88,9 @@ static uint64_t bits(double d) {
 }
 static bool is_num(const XLOPER12 *r, double want) { return r->xltype == xltypeNum && bits(r->val.num) == bits(want); }
 static bool is_err(const XLOPER12 *r, int32_t err) { return r->xltype == xltypeErr && r->val.err == err; }
-static bool is_row(const XLOPER12 *r, const double *want, int32_t cols) {
-  if ((r->xltype & xlTypeMask) != xltypeMulti || r->val.array.rows != 1 || r->val.array.columns != cols ||
-      (r->xltype & xlbitDLLFree) != 0u) { return false; }
-  for (int32_t i = 0; i < cols; i++) {
+static bool is_multi(const XLOPER12 *r, const double *want, int32_t rows, int32_t cols) {
+  if (r->xltype != xltypeMulti || r->val.array.rows != rows || r->val.array.columns != cols) { return false; }
+  for (int32_t i = 0; i < rows * cols; i++) {
     const XLOPER12 *c = &r->val.array.lparray[i];
     if ((c->xltype & xlTypeMask) != xltypeNum || bits(c->val.num) != bits(want[i])) { return false; }
   }
@@ -113,10 +112,10 @@ static void own_cases(void) {
   check(is_err(thickness(0.12, 0.3, 0.5), xlerrNum), "thickness fractional te");
   check(is_err(thickness(0.12, 0.3, 4294967296.0), xlerrNum), "thickness te out of range");
   check(rm_aerobasic_naca4_camber(0.02, 0.4, 0.3, row, NULL) == 0, "C camber");
-  check(is_row(camber(0.02, 0.4, 0.3), row, 2), "camber valid");
+  check(is_multi(camber(0.02, 0.4, 0.3), row, 1, 2), "camber valid");
   check(is_err(camber(0.9, 0.4, 0.3), xlerrNum), "camber invalid m");
   check(rm_aerobasic_naca4_surface(0.02, 0.4, 0.12, 0.3, 1, row, NULL) == 0, "C surface");
-  check(is_row(surface(0.02, 0.4, 0.12, 0.3, 1.0), row, 4), "surface valid");
+  check(is_multi(surface(0.02, 0.4, 0.12, 0.3, 1.0), row, 1, 4), "surface valid");
   check(is_err(surface(0.02, 0.4, 0.12, 2.0, 1.0), xlerrNum), "surface invalid x");
   XLOPER12 cells[6] = {0};
   const double values[6] = {2.0, 0.0, 4.0, 1.0, 3.0, 5.0};
@@ -128,10 +127,7 @@ static void own_cases(void) {
   double sol[2] = {0.0, 0.0};
   check(rm_aerobasic_solve_dense(a, 6, 2, sol, NULL) == 0, "C solve");
   const XLOPER12 *r = solve(&matrix, 2.0);
-  check((r->xltype & xlTypeMask) == xltypeMulti && r->val.array.rows == 2 && r->val.array.columns == 1 &&
-            bits(r->val.array.lparray[0].val.num) == bits(sol[0]) &&
-            bits(r->val.array.lparray[1].val.num) == bits(sol[1]),
-        "solve valid");
+  check(is_multi(r, sol, 2, 1), "solve valid");
   check(is_err(solve(NULL, 2.0), xlerrValue), "solve null input");
   matrix.val.array.lparray = NULL;
   check(is_err(solve(&matrix, 2.0), xlerrValue), "solve null matrix storage");
@@ -144,8 +140,7 @@ static void own_cases(void) {
   const int before_free = g_free_count;
   r = solve(&ref, 2.0);
   check(g_coerce_count == 1 && g_free_count == before_free + 1, "solve coerces and frees a reference");
-  check((r->xltype & xlTypeMask) == xltypeMulti && bits(r->val.array.lparray[1].val.num) == bits(sol[1]),
-        "solve valid after coerce");
+  check(is_multi(r, sol, 2, 1), "solve valid after coerce");
   g_coerce_payload = NULL;
 }
 static void widen(wchar_t *dst, const char *src, size_t cap) {
