@@ -7,10 +7,6 @@ import * as fns from "../src/functions.ts";
 import { fromBits, readFixtureRows, readResults, toBits } from "./lib/fixtures.ts";
 
 type Bound = (a: number[]) => number[][] | number;
-const spread =
-  (fn: unknown): Bound =>
-  (a) =>
-    (fn as (...x: number[]) => number[][] | number)(...a);
 const pairs = (flat: number[]): number[][] =>
   Array.from({ length: flat.length >> 1 }, (_, i) => flat.slice(2 * i, 2 * i + 2));
 
@@ -22,7 +18,8 @@ const bound: Record<string, Bound> = {
 for (const name of `naca4_thickness naca4_camber naca4_surface naca4_thickness_max joukowski_point
   joukowski_lift joukowski_cp lifting_line elliptic_wing naca5_constants naca5_camber naca5_surface
   naca4_nodes thin_naca4 thin_naca4_fourier vlm`.split(/\s+/)) {
-  bound[name] = spread((fns as Record<string, unknown>)[name]);
+  bound[name] = (a) =>
+    (fns as Record<string, (...x: number[]) => number[][] | number>)[name]!(...a);
 }
 function rowsOf(flat: number[]): number[][] {
   const n = Math.round((Math.sqrt(4 * flat.length + 1) - 1) / 2);
@@ -60,7 +57,6 @@ await test("every f64 R line gives the same bits or the mapped Excel error", asy
   const seen = new Set<string>();
   let replayed = 0;
   let unbound = 0;
-  const differences: string[] = [];
   for (const line of lines) {
     if (line.type !== "f64") continue;
     const name = loaded.functionNames[line.fn] ?? "?";
@@ -80,16 +76,14 @@ await test("every f64 R line gives the same bits or the mapped Excel error", asy
     }
     replayed += 1;
     if (line.status === 0) {
-      if (text !== line.want.map(toBits).join(",")) differences.push(`${where}: bits ${text}`);
+      assert.equal(text, line.want.map(toBits).join(","), where);
     } else {
       const code = [1, 2].includes(line.status & 255) ? "#NUM!" : "#VALUE!";
-      const named = line.field === undefined || message.includes(line.field);
-      if (!message.startsWith(code) || !named)
-        differences.push(`${where}: ${message}, want ${code}`);
+      assert.ok(message.startsWith(code), `${where}: ${message}, want ${code}`);
+      if (line.field !== undefined) assert.ok(message.includes(line.field), where);
     }
   }
   console.log(`replayed ${String(replayed)} f64 lines; ${String(unbound)} not bound yet`);
-  assert.deepEqual(differences.slice(0, 20), []);
   assert.equal(unbound, 0);
   assert.equal(replayed, 1448);
   for (const name of Object.keys(bound)) assert.ok(seen.has(name), `no R line for ${name}`);

@@ -84,7 +84,6 @@ function integer(name: string, value: number): number {
 function row<T>(value: T, ...fields: (keyof T)[]): T[keyof T][][] {
   return [fields.map((field) => value[field])];
 }
-
 /**
  * Returns the maximum half thickness of a NACA 4-digit section.
  * @customfunction NACA4_THICKNESS_MAX
@@ -95,7 +94,6 @@ function row<T>(value: T, ...fields: (keyof T)[]): T[keyof T][][] {
 export function naca4_thickness_max(t: number, te: number): number[][] {
   return call(() => row(engine().f64.naca4ThicknessMax(t, trailingEdge(te)), "x", "value"));
 }
-
 /**
  * Returns a point of the Joukowski airfoil.
  * @customfunction JOUKOWSKI_POINT
@@ -107,7 +105,6 @@ export function naca4_thickness_max(t: number, te: number): number[][] {
 export function joukowski_point(mux: number, muy: number, theta: number): number[][] {
   return call(() => row(engine().f64.joukowskiPoint(mux, muy, theta), "x", "y"));
 }
-
 /**
  * Returns the lift of the Joukowski airfoil.
  * @customfunction JOUKOWSKI_LIFT
@@ -119,7 +116,6 @@ export function joukowski_point(mux: number, muy: number, theta: number): number
 export function joukowski_lift(mux: number, muy: number, alpha: number): number[][] {
   return call(() => row(engine().f64.joukowskiLift(mux, muy, alpha), "cl", "chord", "gamma"));
 }
-
 /**
  * Returns the pressure coefficient on the Joukowski airfoil.
  * @customfunction JOUKOWSKI_CP
@@ -132,7 +128,6 @@ export function joukowski_lift(mux: number, muy: number, alpha: number): number[
 export function joukowski_cp(mux: number, muy: number, alpha: number, theta: number): number {
   return call(() => engine().f64.joukowskiCp(mux, muy, alpha, theta));
 }
-
 /**
  * Solves the lifting line of a tapered wing.
  * @customfunction LIFTING_LINE
@@ -152,16 +147,18 @@ export function lifting_line(
   a0: number,
   n: number,
 ): number[][] {
-  return call(() =>
-    row(
-      engine().f64.liftingLine(aspect_ratio, taper, alpha_root, washout, a0, integer("n", n)),
-      "CL",
-      "CDi",
-      "e",
-    ),
-  );
+  return call(() => {
+    const r = engine().f64.liftingLine(
+      aspect_ratio,
+      taper,
+      alpha_root,
+      washout,
+      a0,
+      integer("n", n),
+    );
+    return row(r, "CL", "CDi", "e");
+  });
 }
-
 /**
  * Returns the lift of an elliptic wing.
  * @customfunction ELLIPTIC_WING
@@ -173,7 +170,6 @@ export function lifting_line(
 export function elliptic_wing(aspect_ratio: number, a0: number, alpha: number): number[][] {
   return call(() => row(engine().f64.ellipticWing(aspect_ratio, a0, alpha), "CL", "CDi"));
 }
-
 /**
  * Returns the constants of a NACA 5-digit mean line.
  * @customfunction NACA5_CONSTANTS
@@ -184,7 +180,6 @@ export function elliptic_wing(aspect_ratio: number, a0: number, alpha: number): 
 export function naca5_constants(design_cl: number, p: number): number[][] {
   return call(() => row(engine().f64.naca5Constants(design_cl, p), "m", "k1"));
 }
-
 /**
  * Returns the NACA 5-digit mean line and slope.
  * @customfunction NACA5_CAMBER
@@ -196,7 +191,6 @@ export function naca5_constants(design_cl: number, p: number): number[][] {
 export function naca5_camber(design_cl: number, p: number, x: number): number[][] {
   return call(() => row(engine().f64.naca5Camber(design_cl, p, x), "yc", "slope"));
 }
-
 /**
  * Returns the upper and lower NACA 5-digit surface points.
  * @customfunction NACA5_SURFACE
@@ -218,7 +212,6 @@ export function naca5_surface(
     row(engine().f64.naca5Surface(design_cl, p, t, x, trailingEdge(te)), "xu", "yu", "xl", "yl"),
   );
 }
-
 /**
  * Returns the nodes of a NACA 4-digit section.
  * @customfunction NACA4_NODES
@@ -235,7 +228,6 @@ export function naca4_nodes(m: number, p: number, t: number, te: number, n: numb
     return nodes.map(([x, y]) => [x, y]);
   });
 }
-
 /**
  * Solves the Hess-Smith panel method for a section given as nodes.
  * @customfunction HESS_SMITH
@@ -250,7 +242,6 @@ export function hess_smith(nodes: number[][], alpha: number): number[][] {
     return [[cl_circulation, cl_pressure, cm_origin, ...cp]];
   });
 }
-
 /**
  * Returns the thin-airfoil results of a NACA 4-digit mean line.
  * @customfunction THIN_NACA4
@@ -262,7 +253,6 @@ export function hess_smith(nodes: number[][], alpha: number): number[][] {
 export function thin_naca4(m: number, p: number, alpha: number): number[][] {
   return call(() => row(engine().f64.thinNaca4(m, p, alpha), "alpha_l0", "cl", "cm_le", "cm_c4"));
 }
-
 /**
  * Returns a Fourier coefficient of a NACA 4-digit mean line.
  * @customfunction THIN_NACA4_FOURIER
@@ -274,7 +264,6 @@ export function thin_naca4(m: number, p: number, alpha: number): number[][] {
 export function thin_naca4_fourier(m: number, p: number, n: number): number {
   return call(() => engine().f64.thinNaca4Fourier(m, p, integer("n", n)));
 }
-
 /**
  * Solves the vortex lattice method for a tapered, swept wing.
  * @customfunction VLM
