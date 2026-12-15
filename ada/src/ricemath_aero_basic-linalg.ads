@@ -1,4 +1,4 @@
---  Dense linear solve (src/linalg.rs is the definition, go/linalg.go the guide).
+--  Dense linear solve (src/linalg.rs defines it; go/linalg.go guides).
 
 generic
    type Real is digits <>;
@@ -7,7 +7,7 @@ package Ricemath_Aero_Basic.Linalg with
 is
    type Real_Array is array (Natural range <>) of Real;
 
-   --  Solve_Dense solves A x = b by Gaussian elimination with partial pivoting.
+   --  Solve_Dense solves A x = b by pivoted Gaussian elimination.
    --  Formula: for each column k the pivot is the first row r >= k with the
    --  largest |a(r,k)|; rows swap; a(r,j) := a(r,j) - f * a(k,j) with
    --  f = a(r,k) / a(k,k); then back substitution in ascending j order.
