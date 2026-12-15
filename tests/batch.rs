@@ -62,8 +62,14 @@ fn replay_all() {
 #[test]
 fn fixture_lanes() {
     replay_all();
-    #[cfg(not(all(feature = "simd", target_arch = "x86_64")))]
+    #[cfg(not(all(feature = "simd", any(target_arch = "x86_64", target_arch = "aarch64"))))]
     assert_eq!(batch_kernel(), "scalar");
+    #[cfg(all(feature = "simd", target_arch = "aarch64"))]
+    {
+        assert_eq!(batch_kernel(), "neon");
+        isolated::<f64>();
+        isolated::<f32>();
+    }
 }
 
 /// Given the feature, when the kernel is forced scalar and then released, then both pass.
