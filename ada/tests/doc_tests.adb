@@ -69,7 +69,7 @@ package body Doc_Tests is
          Get_Next_Entry (Search, Item);
          declare
             Base : constant String := Base_Name (Simple_Name (Item));
-            Dash : constant Natural := Ada.Strings.Fixed.Index (Base, "-", Base'Last);
+            Dash : constant Natural := Ada.Strings.Fixed.Index (Base, "-", Going => Ada.Strings.Backward);
             Pkg  : constant String :=
               (if Dash = 0 then "" else Base (Dash + 1 .. Base'Last) & "_");
             Spec : constant String := Read_File (Full_Name (Item));
