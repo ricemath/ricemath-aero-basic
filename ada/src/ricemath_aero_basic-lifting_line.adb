@@ -19,7 +19,7 @@ is
    begin
       for J in 1 .. N loop
          declare
-            Theta : constant Real := Pi_R * Real (J) / Twice_N;
+            Theta  : constant Real := Pi_R * Real (J) / Twice_N;
             Cosine : constant Real := Ops.Cos (Theta);
             Sine   : constant Real := Ops.Sin (Theta);
             Mu     : constant Real :=
@@ -74,10 +74,10 @@ is
          return;
       end if;
       declare
-         Last   : constant Natural := Work'First + N * (N + 1) - 1;
-         Total  : Real := 0.0;
-         First  : Real;
-         Pa     : constant Real := Pi_R * Aspect_Ratio;
+         Last  : constant Natural := Work'First + N * (N + 1) - 1;
+         Total : Real := 0.0;
+         First : Real;
+         Pa    : constant Real := Pi_R * Aspect_Ratio;
       begin
          Fill (Aspect_Ratio, Taper, Alpha_Root, Washout, A0, N, Work);
          Lin.Solve_Dense (Work (Work'First .. Last), N, Ok, E);
@@ -87,7 +87,8 @@ is
          First := Work (Work'First + N);
          for K in 1 .. N loop
             declare
-               Coefficient : constant Real := Work (Work'First + (K - 1) * (N + 1) + N);
+               Coefficient : constant Real :=
+                 Work (Work'First + (K - 1) * (N + 1) + N);
             begin
                Total := Total + Real (2 * K - 1) * Coefficient * Coefficient;
             end;

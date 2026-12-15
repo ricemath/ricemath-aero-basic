@@ -29,8 +29,7 @@ is
       Tm : constant Real := Ops.Atan2 (S1, Cm);
       S2 : constant Real := Tm * 0.5 + S1 * Cm * 0.5;
       S3 : constant Real := S1 - S1 * S1 * S1 / 3.0;
-      A  : constant Real :=
-        ((0.75 - 3.0 * M) + M * M * (3.0 - M)) * S1;
+      A  : constant Real := ((0.75 - 3.0 * M) + M * M * (3.0 - M)) * S1;
       B  : constant Real := (3.0 * M - 1.5) * S2;
    begin
       return (A + B + 0.75 * S3) / 6.0 + M * M * M * S1 / 6.0;
@@ -42,8 +41,8 @@ is
       function Root (M : Real) return Real
       is (M * (1.0 - Fn.Sqrt (M / 3.0)) - P);
       procedure Find is new Slv.Bisect (Root);
-      M  : Real;
-      Q  : Real;
+      M : Real;
+      Q : Real;
    begin
       Result := [0.0, 0.0];
       Find (P, 4.0 / 3.0, M, Ok, E);
