@@ -26,9 +26,11 @@ func newThinFactors[T Float](m, p T) thinFactors[T] {
 }
 
 func (s thinFactors[T]) forePart0() T { return T(s.sinB-T(s.cosB*s.theta)) * T(0.5) }
+
 func (s thinFactors[T]) aftPart0() T {
 	return -(T(T(s.cosB*T(T(math.Pi)-s.theta))+s.sinB) * T(0.5))
 }
+
 func (s thinFactors[T]) shared() T {
 	return T(s.theta-T(s.sinB*s.cosB)) * T(0.25)
 }
