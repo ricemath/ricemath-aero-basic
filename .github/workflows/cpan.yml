@@ -1,0 +1,93 @@
+name: cpan
+
+on:
+  push:
+    tags: ['v*', 'perl-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build C library
+        run: cargo build --locked --release -p ricemath-aero-basic-capi
+      - name: Install Perl dependencies
+        run: cpanm --notest FFI::Platypus Test2::V0
+      - name: Build and test the distribution tarball
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd perl
+          perl Makefile.PL
+          make distcheck
+          make dist
+          tarball=$(find . -maxdepth 1 -name 'Math-RiceMath-AeroBasic-*.tar.gz' -print -quit)
+          test -n "$tarball"
+          mkdir -p "$RUNNER_TEMP/unpacked"
+          tar -xzf "$tarball" -C "$RUNNER_TEMP/unpacked"
+          dist_dir=$(find "$RUNNER_TEMP/unpacked" -mindepth 1 -maxdepth 1 -type d -print -quit)
+          cd "$dist_dir"
+          perl Makefile.PL
+          RICEMATH_AERO_BASIC_LIB="$GITHUB_WORKSPACE/target/release/libricemath_aero_basic_capi.so" make test
+          mkdir -p "$RUNNER_TEMP/cpan-artifact"
+          cp "$GITHUB_WORKSPACE/perl/$tarball" "$RUNNER_TEMP/cpan-artifact/"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: cpan-dist
+          path: ${{ runner.temp }}/cpan-artifact/Math-RiceMath-AeroBasic-*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    needs: test
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))
+    runs-on: ubuntu-24.04
+    environment: cpan
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: cpan-dist
+          path: dist
+      - name: Check tag version and CPAN availability
+        shell: bash
+        env:
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          tag_version="${GITHUB_REF_NAME#perl-}"
+          tag_version="${tag_version#v}"
+          tarball=$(find dist -maxdepth 1 -name 'Math-RiceMath-AeroBasic-*.tar.gz' -print -quit)
+          test -n "$tarball"
+          tar_version=$(basename "$tarball" | sed -E 's/^Math-RiceMath-AeroBasic-(.*)\.tar\.gz$/\1/')
+          if [ "$tag_version" != "$tar_version" ]; then
+            echo "tag version '$tag_version' does not match tarball version '$tar_version'" >&2
+            exit 1
+          fi
+          status=$(curl --silent --output /dev/null --write-out '%{http_code}' \
+            "https://fastapi.metacpan.org/v1/release/Math-RiceMath-AeroBasic-$tar_version")
+          if [ "$status" = 200 ]; then
+            echo "Math::RiceMath::AeroBasic $tar_version already exists on MetaCPAN; skipping upload"
+            exit 0
+          fi
+          if [ "$status" != 404 ]; then
+            echo "MetaCPAN returned HTTP $status" >&2
+            exit 1
+          fi
+      - name: Upload to CPAN
+        shell: bash
+        env:
+          PAUSE_USER: ${{ secrets.PAUSE_USER }}
+          PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          cpanm --notest CPAN::Uploader
+          cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" dist/Math-RiceMath-AeroBasic-*.tar.gz
