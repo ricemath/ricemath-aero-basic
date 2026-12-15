@@ -28,7 +28,8 @@ end
 %! root = fileparts(fileparts(fileparts(which('test_docs'))));
 %! doc = fileread(fullfile(root, 'docs', 'matlab.md'));
 %! script = fullfile(root, 'matlab', 'examples', 'example.m');
-%! code = regexp(doc, '<!-- example script: matlab/examples/example.m -->\s*```matlab\n(.*?)```', ...
+%! pat = '<!-- example script: matlab/examples/example.m -->\s*```matlab\n(.*?)```';
+%! code = regexp(doc, pat, ...
 %!               'tokens', 'once');
 %! assert(~isempty(code), 'example script marker is missing');
 %! compare_lines(code{1}, fileread(script), 'example script');
@@ -60,7 +61,8 @@ end
 %!   assert(numel(strfind(doc, ['### `' name{1} '`' "\n"])), 1, ['section: ' name{1}]);
 %! end
 %!test
-%! % Given the page, when each function section is read, then it has seven fields and its example runs.
+%! % Given the page, when each function section is read, then it has seven fields
+%! % and its example runs.
 %! root = fileparts(fileparts(fileparts(which('test_docs'))));
 %! doc = fileread(fullfile(root, 'docs', 'matlab.md'));
 %! fields = {'In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method'};
@@ -72,7 +74,9 @@ end
 %!   for f = 1:numel(fields)
 %!     assert(~isempty(strfind(body, ['**' fields{f} ':**'])), [name ': no field ' fields{f}]);
 %!   end
-%!   tok = regexp(body, '\*\*Example:\*\*\s*```matlab\n(.*?)```\s*Printed output:\s*```text\n(.*?)```', ...
+%!   pat = ['\*\*Example:\*\*\s*```matlab\n(.*?)```', ...
+%!          '\s*Printed output:\s*```text\n(.*?)```'];
+%!   tok = regexp(body, pat, ...
 %!                'tokens', 'once');
 %!   assert(~isempty(tok), [name ': example or printed output is missing']);
 %!   compare_lines(evalc('eval(tok{1});'), tok{2}, ['example of ' name]);
