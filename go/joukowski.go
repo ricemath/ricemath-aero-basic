@@ -4,10 +4,7 @@ import "math"
 
 // checkJ checks the offsets mux and muy, then each of vals as finite under the matching name.
 func checkJ[T Float](mux, muy T, names []string, vals ...T) error {
-	if err := checkIn("mux", mux, 0, 0.5); err != nil {
-		return err
-	}
-	if err := checkIn("muy", muy, 0, 0.5); err != nil {
+	if err := firstErr(checkIn("mux", mux, 0, 0.5), checkIn("muy", muy, 0, 0.5)); err != nil {
 		return err
 	}
 	for i, v := range vals {

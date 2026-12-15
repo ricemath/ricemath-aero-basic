@@ -78,10 +78,7 @@ func allFinite[T Float](v []T) error {
 // yt = 5 t (0.2969 sqrt(x) - 0.1260 x - 0.3516 x^2 + 0.2843 x^3 + a4 x^4), a4 by edge.
 // t is in (0, 1], x in [0, 1]. It returns InvalidInputError "t", then "x".
 func Naca4Thickness[T Float](t T, x T, te TrailingEdge) (T, error) {
-	if err := checkT(t); err != nil {
-		return 0, err
-	}
-	if err := checkIn("x", x, 0, 1); err != nil {
+	if err := firstErr(checkT(t), checkIn("x", x, 0, 1)); err != nil {
 		return 0, err
 	}
 	return thickness(t, x, te), nil
@@ -92,10 +89,7 @@ func Naca4Thickness[T Float](t T, x T, te TrailingEdge) (T, error) {
 // m is in [0, 0.5], p in [0, 1), x in [0, 1].
 // It returns InvalidInputError "m", "p", then "x", and NotFiniteError for an overflow.
 func Naca4Camber[T Float](m T, p T, x T) ([2]T, error) {
-	if err := checkMP(m, p); err != nil {
-		return [2]T{}, err
-	}
-	if err := checkIn("x", x, 0, 1); err != nil {
+	if err := firstErr(checkMP(m, p), checkIn("x", x, 0, 1)); err != nil {
 		return [2]T{}, err
 	}
 	c := [2]T{0, 0}
@@ -117,10 +111,7 @@ func Naca4Camber[T Float](m T, p T, x T) ([2]T, error) {
 // x -/+ yt sin(theta) and yc +/- yt cos(theta), with theta = atan(dyc/dx).
 // It returns InvalidInputError "m", "p", "t", then "x", and NotFiniteError for an overflow.
 func Naca4Surface[T Float](m T, p T, t T, x T, te TrailingEdge) ([4]T, error) {
-	if err := checkMP(m, p); err != nil {
-		return [4]T{}, err
-	}
-	if err := checkT(t); err != nil {
+	if err := firstErr(checkMP(m, p), checkT(t)); err != nil {
 		return [4]T{}, err
 	}
 	c, err := Naca4Camber(m, p, x)

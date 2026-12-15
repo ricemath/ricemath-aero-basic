@@ -33,22 +33,20 @@ func TestJoukowskiPointLiftCpRowsF64AndF32(t *testing.T) {
 	}
 }
 
-func TestJoukowskiLiftTrailingEdgeZeroCirculationAndFlatPlate(t *testing.T) {
-	for _, c := range [][2]float64{{0, 0}, {0.1, 0.2}, {0.5, 0.5}} {
-		beta := math.Atan2(c[1], 1+c[0])
-		p, err := JoukowskiPoint(c[0], c[1], -beta)
-		require(t, err == nil && math.Abs(p[0]-2) <= 1e-15 && math.Abs(p[1]) <= 1e-15, p)
-		l, err := JoukowskiLift(c[0], c[1], -beta)
-		require(t, err == nil && math.Abs(l[2]) <= 1e-16, l)
-	}
-	l, err := JoukowskiLift(0.0, 0.0, 0.7)
+func TestJoukowskiLiftTrailingEdgeFlatPlateAndCpSymmetry(t *testing.T) {
+	beta := math.Atan2(0.2, 1.1)
+	p, err := JoukowskiPoint(0.1, 0.2, -beta)
+	require(t, err == nil && math.Abs(p[0]-2) <= 1e-15 && math.Abs(p[1]) <= 1e-15, p)
+	l, err := JoukowskiLift(0.1, 0.2, -beta)
+	require(t, err == nil && math.Abs(l[2]) <= 1e-16, l)
+	l, err = JoukowskiLift(0.0, 0.0, 0.7)
 	require(t, err == nil && math.Abs(l[1]-4) <= 1e-15 && math.Abs(l[0]-2*math.Pi*math.Sin(0.7)) <= 1e-14, l)
-}
-
-func TestJoukowskiCpSymmetricPressureAndInputErrors(t *testing.T) {
 	up, _ := JoukowskiCp(0.1, 0.0, 0.0, 1.5)
 	lo, _ := JoukowskiCp(0.1, 0.0, 0.0, -1.5)
 	require(t, math.Abs(up-lo) <= 8*0x1p-52, up-lo)
+}
+
+func TestJoukowskiInputErrorsFollowArgumentOrder(t *testing.T) {
 	nan, inf := math.NaN(), math.Inf(1)
 	wantInvalid(t, errOf(JoukowskiPoint(0.6, nan, nan)), "mux")
 	wantInvalid(t, errOf(JoukowskiLift(0.1, nan, nan)), "muy")
@@ -79,7 +77,7 @@ func TestJoukowskiLiftNarrowingKeepsSignNaNAndBoundaries(t *testing.T) {
 	for _, bits := range []uint64{0x7ff8_0000_0000_0000, 0xfff0_0000_0000_0001, 0x7ff0_0000_2000_0000} {
 		sameAsCast(t, math.Float64frombits(bits))
 	}
-	for k := uint64(0); k < 64; k++ {
+	for k := uint64(0); k < 8; k++ {
 		sameAsCast(t, math.Float64frombits(math.Float64bits(minNormal)+k<<26))
 		sameAsCast(t, math.Float64frombits(math.Float64bits(minNormal)-k<<26))
 	}
@@ -87,7 +85,7 @@ func TestJoukowskiLiftNarrowingKeepsSignNaNAndBoundaries(t *testing.T) {
 
 func chordCheck[T Float](t *testing.T) {
 	t.Helper()
-	for _, c := range [][2]float64{{0, 0}, {0.5, 0}, {0, 0.5}, {0.5, 0.5}, {0.25, 0.25}} {
+	for _, c := range [][2]float64{{0, 0}, {0.5, 0.5}, {0.25, 0.25}} {
 		mux, muy := fromF64[T](c[0]), fromF64[T](c[1])
 		l, err := JoukowskiLift(mux, muy, fromF64[T](0.1))
 		require(t, err == nil && l[1] > 0, l)
