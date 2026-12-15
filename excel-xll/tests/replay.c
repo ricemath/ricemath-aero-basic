@@ -152,8 +152,8 @@ static void replay_results(const char *path) {
     replay_line(line, &st);
   }
   (void)fclose(file);
-  (void)printf("replay: %zu rows, %zu replayed, %zu f32 not replayed, %zu skipped above 2^53, %zu of functions not registered, %zu differences\n",
-               st.rows, st.replayed, st.f32, st.skipped, st.unregistered, st.diffs);
+  (void)printf("replay: %d rows, %d replayed, %d f32 not replayed, %d skipped above 2^53, %d of functions not registered, %d differences\n",
+               (int)st.rows, (int)st.replayed, (int)st.f32, (int)st.skipped, (int)st.unregistered, (int)st.diffs);
   check(st.saw_end && st.end == st.rows, "END count equals the R lines");
   check(st.diffs == 0u, "replay equals the results file");
   check(st.replayed > 0u, "replay ran rows");
