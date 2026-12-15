@@ -24,8 +24,7 @@ const bound: Record<string, Bound> = {
   joukowski_point: (a) => fns.joukowski_point(at(a, 0), at(a, 1), at(a, 2)),
   joukowski_lift: (a) => fns.joukowski_lift(at(a, 0), at(a, 1), at(a, 2)),
   joukowski_cp: (a) => fns.joukowski_cp(at(a, 0), at(a, 1), at(a, 2), at(a, 3)),
-  lifting_line: (a) =>
-    fns.lifting_line(at(a, 0), at(a, 1), at(a, 2), at(a, 3), at(a, 4), at(a, 5)),
+  lifting_line: (a) => fns.lifting_line(at(a, 0), at(a, 1), at(a, 2), at(a, 3), at(a, 4), at(a, 5)),
   elliptic_wing: (a) => fns.elliptic_wing(at(a, 0), at(a, 1), at(a, 2)),
   naca5_constants: (a) => fns.naca5_constants(at(a, 0), at(a, 1)),
   naca5_camber: (a) => fns.naca5_camber(at(a, 0), at(a, 1), at(a, 2)),
@@ -56,7 +55,11 @@ await test("every f64 member of the wrapper has one custom function", (): void =
   assert.ok(members.length >= 18, "the wrapper lists its f64 members");
   for (const member of members) {
     const name = member.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
-    assert.equal(typeof (fns as Record<string, unknown>)[name], "function", `no custom function for member ${member}`);
+    assert.equal(
+      typeof (fns as Record<string, unknown>)[name],
+      "function",
+      `no custom function for member ${member}`,
+    );
     assert.ok(bound[name], `replay does not bind member ${member}`);
   }
 });
@@ -98,7 +101,8 @@ await test("every f64 R line gives the same bits or the mapped Excel error", asy
       const code = [1, 2].includes(line.status & 255) ? "#NUM!" : "#VALUE!";
       const message = failure instanceof Error ? failure.message : "no error";
       const named = line.field === undefined || message.includes(line.field);
-      if (!message.startsWith(code) || !named) differences.push(`${where}: ${message}, want ${code}`);
+      if (!message.startsWith(code) || !named)
+        differences.push(`${where}: ${message}, want ${code}`);
     }
   }
   console.log(`replayed ${String(replayed)} f64 lines; ${String(unbound)} not bound yet`);
