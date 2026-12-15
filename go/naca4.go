@@ -15,24 +15,14 @@ const (
 // edgeCoef holds the x^4 coefficient of yt and the x^3 coefficient of its slope, per edge.
 var edgeCoef = [2][2]float64{{-0.1015, -0.406}, {-0.1036, -0.4144}}
 
-func (te TrailingEdge) idx() int {
-	if te == TrailingEdgeClosed {
-		return 1
-	}
-	return 0
-}
-
 // String gives "Open" or "Closed".
-func (te TrailingEdge) String() string { return [2]string{"Open", "Closed"}[te.idx()] }
+func (te TrailingEdge) String() string { return [...]string{"Open", "Closed"}[te] }
 
 func checkT[T Float](t T) error {
-	if err := checkPositive("t", t); err != nil {
+	if err := checkPositive("t", t); err != nil || t <= 1 {
 		return err
 	}
-	if t > 1 {
-		return &InvalidInputError{Name: "t", Reason: "must be at most 1"}
-	}
-	return nil
+	return &InvalidInputError{Name: "t", Reason: "must be at most 1"}
 }
 
 // firstErr returns the first non-nil error of errs.
@@ -46,19 +36,16 @@ func firstErr(errs ...error) error {
 }
 
 func checkMP[T Float](m, p T) error {
-	if err := firstErr(checkIn("m", m, 0, 0.5), checkIn("p", p, 0, 1)); err != nil {
+	if err := firstErr(checkIn("m", m, 0, 0.5), checkIn("p", p, 0, 1)); err != nil || (p < 1 && (m == 0 || p > 0)) {
 		return err
 	}
-	if p >= 1 || (m > 0 && p <= 0) {
-		return &InvalidInputError{Name: "p", Reason: "must be in (0, 1) when m > 0, and below 1"}
-	}
-	return nil
+	return &InvalidInputError{Name: "p", Reason: "must be in (0, 1) when m > 0, and below 1"}
 }
 
 // thickness evaluates the half thickness in float64 and rounds once to T.
 func thickness[T Float](t, x T, te TrailingEdge) T {
 	tf, xf := toF64(t), toF64(x)
-	p := 0.2843 + float64(xf*edgeCoef[te.idx()][0])
+	p := 0.2843 + float64(xf*edgeCoef[te][0])
 	p = -0.3516 + float64(xf*p)
 	p = -0.1260 + float64(xf*p)
 	s := float64(0.2969*math.Sqrt(xf)) + float64(xf*p)
@@ -101,10 +88,7 @@ func Naca4Camber[T Float](m T, p T, x T) ([2]T, error) {
 		k := m / T(q*q)
 		c = [2]T{k * T(T(1-x)*(q+(x-p))), T(k+k) * (p - x)}
 	}
-	if err := allFinite(c[:]); err != nil {
-		return [2]T{}, err
-	}
-	return c, nil
+	return c, allFinite(c[:])
 }
 
 // Naca4Surface gives [xu, yu, xl, yl] at the mean-line position x, in chord units:
@@ -121,10 +105,7 @@ func Naca4Surface[T Float](m T, p T, t T, x T, te TrailingEdge) ([4]T, error) {
 	yt, h := thickness(t, x, te), hypot(1, c[1])
 	a, b := T(yt*c[1])/h, yt/h
 	pts := [4]T{x - a, c[0] + b, x + a, c[0] - b}
-	if err := allFinite(pts[:]); err != nil {
-		return [4]T{}, err
-	}
-	return pts, nil
+	return pts, allFinite(pts[:])
 }
 
 // Naca4ThicknessMax gives the point of largest thickness [xMax, ytMax] in chord units, near
@@ -134,7 +115,7 @@ func Naca4ThicknessMax[T Float](t T, te TrailingEdge) ([2]T, error) {
 	if err := checkT(t); err != nil {
 		return [2]T{}, err
 	}
-	d4 := fromF64[T](edgeCoef[te.idx()][1])
+	d4 := fromF64[T](edgeCoef[te][1])
 	g := func(x T) T {
 		p := fromF64[T](0.8529) + T(x*d4)
 		p = fromF64[T](-0.7032) + T(x*p)
@@ -142,8 +123,5 @@ func Naca4ThicknessMax[T Float](t T, te TrailingEdge) ([2]T, error) {
 		return -(fromF64[T](0.14845) + T(sqrt(x)*p))
 	}
 	x, err := bisect(g, fromF64[T](0.1), fromF64[T](0.5))
-	if err != nil {
-		return [2]T{}, err
-	}
-	return [2]T{x, thickness(t, x, te)}, nil
+	return [2]T{x, thickness(t, x, te)}, err
 }

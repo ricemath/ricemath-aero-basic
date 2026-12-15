@@ -47,10 +47,7 @@ func JoukowskiPoint[T Float](mux T, muy T, theta T) ([2]T, error) {
 	}
 	c := circle(mux, muy, radius(mux, muy), theta)
 	z := mapZeta(c[0], c[1])
-	if err := allFinite(z[:]); err != nil {
-		return [2]T{}, err
-	}
-	return z, nil
+	return z, allFinite(z[:])
 }
 
 // JoukowskiLift gives [cl, chord, gamma] at unit free-stream speed and angle alpha (radians):
@@ -72,10 +69,7 @@ func JoukowskiLift[T Float](mux T, muy T, alpha T) ([3]T, error) {
 	c := circle(mux, muy, r, theta)
 	chord := 2 - mapZeta(c[0], c[1])[0]
 	out := [3]T{(gamma + gamma) / chord, chord, gamma}
-	if err := allFinite(out[:]); err != nil {
-		return [3]T{}, err
-	}
-	return out, nil
+	return out, allFinite(out[:])
 }
 
 // JoukowskiCp gives the surface pressure coefficient cp = 1 - (q/d)^2 at the circle angle theta,
