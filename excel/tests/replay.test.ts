@@ -33,6 +33,7 @@ await test("the results file is named", (): void => {
   assert.ok(wasmPath, "RICEMATH_AERO_BASIC_WASM must name the wasm module");
 });
 assert.ok(resultsPath && wasmPath);
+const results = await readResults(resultsPath);
 const loaded = await load(await readFile(wasmPath));
 setEngine(loaded);
 
@@ -52,7 +53,7 @@ await test("the fixture files have 1448 rows each", async (): Promise<void> => {
 });
 
 await test("every f64 R line gives the same bits or the mapped Excel error", async (): Promise<void> => {
-  const { lines, end } = await readResults(resultsPath);
+  const { lines, end } = results;
   assert.equal(end, lines.length, "END count");
   const seen = new Set<string>();
   let replayed = 0;
@@ -121,11 +122,10 @@ await test("each bound function has exactly one matching custom function id", as
   );
 });
 
-await test("bit conversion preserves zero sign and fixture argument bits", async (): Promise<void> => {
+await test("bit conversion preserves zero sign and fixture argument bits", (): void => {
   for (const value of [0, -0, Infinity, -Infinity, NaN]) {
     assert.equal(toBits(fromBits(toBits(value))), toBits(value));
   }
-  const { lines } = await readResults(resultsPath);
-  assert.ok(lines.some((line) => line.field === undefined));
-  assert.ok(lines.some((line) => line.status !== 0 && line.want.length === 0));
+  assert.ok(results.lines.some((line) => line.field === undefined));
+  assert.ok(results.lines.some((line) => line.status !== 0 && line.want.length === 0));
 });
