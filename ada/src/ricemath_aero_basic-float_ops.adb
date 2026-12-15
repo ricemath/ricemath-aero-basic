@@ -19,15 +19,6 @@ is
    function NaN return Real
    is (Inf - Inf);
 
-   function Epsilon return Real
-   is (Real'Epsilon);
-
-   function From_F64 (V : Long_Float) return Real
-   is (Real (V));
-
-   function To_F64 (V : Real) return Long_Float
-   is (Long_Float (V));
-
    function Is_NaN (X : Real) return Boolean
    is (X /= X);
 

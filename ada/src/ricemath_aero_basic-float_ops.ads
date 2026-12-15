@@ -5,12 +5,6 @@ generic
 package Ricemath_Aero_Basic.Float_Ops with
     SPARK_Mode => Off  --  Float arithmetic and math functions.
 is
-   --  The machine epsilon of Real (2**-23 or 2**-52).
-   function Epsilon return Real;
-
-   function From_F64 (V : Long_Float) return Real;
-   function To_F64 (V : Real) return Long_Float;
-
    function Is_NaN (X : Real) return Boolean;
    function Is_Finite (X : Real) return Boolean;
 
