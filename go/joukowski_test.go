@@ -98,19 +98,20 @@ func TestJoukowskiLiftChordAndLeadingEdgeSearchOnTheValidSquare(t *testing.T) {
 	chordCheck[float64](t)
 	chordCheck[float32](t)
 	const mux, muy = 2.0434060017578304e-2, 4.864880685927346e-1
-	x := math.Inf(1)
-	for _, st := range [][3]float64{{math.Pi, 1e-3, 1500}, {0, 1e-6, 2000}, {0, 1e-8, 200}, {0, 1e-11, 5000}} {
-		best := st[0]
-		for k := -int(st[2]); k <= int(st[2]); k++ {
-			th := st[0] + float64(k)*st[1]
-			if p, _ := JoukowskiPoint(mux, muy, th); p[0] < x || k == -int(st[2]) && st[0] != math.Pi {
+	centre, x := math.Pi, 0.0
+	for _, st := range [][2]float64{{1e-3, 1500}, {1e-6, 2000}, {1e-8, 200}, {1e-11, 5000}} {
+		x = math.Inf(1)
+		best := centre
+		for k := -int(st[1]); k <= int(st[1]); k++ {
+			th := centre + float64(k)*st[0]
+			if p, _ := JoukowskiPoint(mux, muy, th); p[0] < x {
 				x, best = p[0], th
 			}
 		}
-		_ = best
+		centre = best
 	}
 	l, err := JoukowskiLift(mux, muy, 0.1)
-	require(t, err == nil && l[1] >= 2-x-1e-12, l)
+	require(t, err == nil && math.Float64bits(l[1]) == math.Float64bits(2-x), l)
 }
 
 func chordCheck[T Float](t *testing.T) {
