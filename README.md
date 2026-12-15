@@ -13,6 +13,7 @@ A pure Go port of every function is in `go/` (package `aerobasic`, standard libr
 - The same bits on every platform: all transcendental functions go through the sole dependency, `libm`.
 - Perl: see [docs/perl.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/perl.md).
 - [Excel XLL](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/excel-xll.md)
+- [Excel add-in](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/excel.md)
 - MATLAB/Octave: see [docs/matlab.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/matlab.md).
 
 ## Install
