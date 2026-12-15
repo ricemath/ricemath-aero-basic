@@ -6,6 +6,9 @@ use lib "$Bin/lib";
 use Test2::V0;
 use Replay qw(read_results bits_of replay_line @NAMES);
 
+plan( skip_all => 'repository results required' )
+    if !-e "$Bin/../../.git" && !$ENV{RICEMATH_AERO_BASIC_RESULTS};
+
 # Given the fixture results file, when every R line runs through the public subs,
 # then status, result bits and detail field equal those of the Rust core.
 my $path = $ENV{RICEMATH_AERO_BASIC_RESULTS}
