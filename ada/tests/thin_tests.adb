@@ -15,7 +15,6 @@ package body Thin_Tests is
          when Not_Finite => "NotFinite",
          when Not_Converged => "NotConverged");
 
-   --  The replay of the thin_naca4 and thin_naca4_fourier rows.
    generic
       type Real is digits <>;
    procedure Replay (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -73,7 +72,6 @@ package body Thin_Tests is
    procedure Replay_Float is new Replay (Float);
    procedure Replay_Long is new Replay (Long_Float);
 
-   --  Ports of the Rust tests of the module.
    procedure Rust_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       package A is new Ricemath_Aero_Basic.Thin_Airfoil (Long_Float);
@@ -94,7 +92,6 @@ package body Thin_Tests is
          Assert (not Ok and then Image (E) = "InvalidInput:" & Name, Name);
       end Want;
    begin
-      --  Flat plate: no camber loading.
       for P of Ps loop
          for Al of Alphas loop
             A.Thin_Naca4 (0.0, P, Al, Q, Ok, E);
@@ -108,7 +105,6 @@ package body Thin_Tests is
             Assert (Ok and V = 0.0, "flat plate fourier");
          end loop;
       end loop;
-      --  Lift is linear in alpha; the quarter-chord moment is fixed.
       A.Thin_Naca4 (0.02, 0.4, 0.0, Z, Ok, E);
       A.Thin_Naca4 (0.02, 0.4, 0.05, Mid, Ok, E);
       A.Thin_Naca4 (0.02, 0.4, 0.1, Hi, Ok, E);
@@ -117,7 +113,6 @@ package body Thin_Tests is
          and abs ((Hi (1) - Mid (1)) - (Mid (1) - Z (1))) <= Tol, "linear");
       Assert (abs (Mid (2) - (Mid (3) - Mid (1) / 4.0)) <= 1.0E-14, "cm_le");
       Assert (abs (Z (0) * 180.0 / Pi + 2.077) <= 1.0E-3, "NACA 2412");
-      --  The first bad argument is named.
       A.Thin_Naca4 (0.02, 0.0, 0.1, Q, Ok, E);
       Want ("p");
       A.Thin_Naca4 (0.02, 0.4, Nan, Q, Ok, E);
@@ -128,7 +123,6 @@ package body Thin_Tests is
       Want ("m");
       A.Thin_Naca4_Fourier (0.02, 0.4, 100_001, V, Ok, E);
       Want ("n");
-      --  The gap: direct form at a break angle of 1, series just below.
       Assert (A.Gap_Direct (1.0) /= A.Gap_Series (1.0), "forms differ");
       Assert
         (A.Gap (Long_Float'Pred (1.0)) = A.Gap_Series (Long_Float'Pred (1.0)),

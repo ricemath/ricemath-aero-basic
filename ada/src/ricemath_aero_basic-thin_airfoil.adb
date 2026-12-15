@@ -125,25 +125,21 @@ is
    package CR is new Calc (Real);
    package CL is new Calc (Long_Float);
    package FL is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
-
    Pi_R       : constant Real := Real (Pi_L);
    Half_Pi_R  : constant Real := Real (Pi_L / 2.0);
    Quart_Pi_R : constant Real := Real (Pi_L / 4.0);
-
    function Fore_Only (T : Long_Float) return CL.Factors
    is (Fore  => 1.0,
        Aft   => 0.0,
        Sin_B => FL.Sin (T),
        Cos_B => FL.Cos (T),
        Theta => T);
-
    function Gap_Direct (T : Long_Float) return Long_Float
    is (CL.Direct (Fore_Only (T)));
    function Gap_Series (T : Long_Float) return Long_Float
    is (CL.Gap_Series (T));
    function Gap (T : Long_Float) return Long_Float
    is (CL.Gap (Fore_Only (T)));
-
    procedure Thin_Naca4
      (M, P, Alpha : Real; Result : out Quad; Ok : out Boolean; E : out Error)
    is
