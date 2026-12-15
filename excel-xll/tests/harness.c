@@ -11,55 +11,39 @@
 #include <string.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
-
 #include "ricemath_aerobasic.h"
 #include "xll_abi.h"
-
 /* Independent constants catch a mutually consistent but incorrect shared declaration. */
 _Static_assert(sizeof(XLOPER12) == 32u, "Excel x64 operand size");
 _Static_assert(offsetof(XLOPER12, xltype) == 24u, "Excel x64 type offset");
 _Static_assert(xlFree == 0x4000 && xlCoerce == 0x4002 && xlGetName == 0x4009, "Excel special calls");
-
-#define MAX_REG 32u
-#define TEXT_LEN 512u
 #define PATH_CAP 32768u
-
-typedef struct {
-  char proc[TEXT_LEN];
-  char type[TEXT_LEN];
-  char name[TEXT_LEN];
-  char args[TEXT_LEN];
-  char category[TEXT_LEN];
-  char help[TEXT_LEN];
-} Registered;
-
-static Registered g_reg[MAX_REG];
+/* Registration metadata comes from the list; callback validation checks each field. */
+static const char *const k_expect[][6] = {
+#define UDF(fn, name, shape, type, argtext, help) {"xll_" #fn, type, "AEROBASIC." name, argtext, "ricemath aerobasic", help},
+#include "udf_list.h"
+#undef UDF
+};
+#define ROWS (sizeof k_expect / sizeof k_expect[0])
 static size_t g_reg_count = 0;
 static int g_free_count = 0;
 static int g_coerce_count = 0;
 static XLOPER12 *g_coerce_payload = NULL;
 static int g_failures = 0;
-
 __declspec(dllexport) int MdCallBack12(int fn, int count, XLOPER12 **opers, XLOPER12 *res);
-
 static void check(bool ok, const char *what) {
   if (!ok) {
     (void)printf("FAIL: %s\n", what);
     g_failures++;
   }
 }
-
-static void narrow(char *dst, const XLOPER12 *op) {
-  size_t n = 0;
-  if ((op->xltype & xlTypeMask) == xltypeStr && op->val.str != NULL) {
-    const size_t len = op->val.str[0];
-    for (; n < len && n + 1u < TEXT_LEN; n++) {
-      dst[n] = (char)op->val.str[n + 1u];
-    }
+static bool text_equals(const XLOPER12 *op, const char *text) {
+  if (op->xltype != xltypeStr || op->val.str == NULL || op->val.str[0] != strlen(text)) { return false; }
+  for (size_t i = 0; i < strlen(text); i++) {
+    if (op->val.str[i + 1u] != (XCHAR)(unsigned char)text[i]) { return false; }
   }
-  dst[n] = '\0';
+  return true;
 }
-
 /* The part of Excel: records registrations, answers xlGetName, xlCoerce and xlFree. */
 int MdCallBack12(int fn, int count, XLOPER12 **opers, XLOPER12 *res) {
   static XCHAR module[] = {11, 'h', 'a', 'r', 'n', 'e', 's', 's', '.', 'e', 'x', 'e'};
@@ -68,13 +52,11 @@ int MdCallBack12(int fn, int count, XLOPER12 **opers, XLOPER12 *res) {
     res->val.str = module;
     return xlretSuccess;
   }
-  if (fn == xlfRegister && res != NULL && count == 10 && g_reg_count < MAX_REG) {
-    narrow(g_reg[g_reg_count].proc, opers[1]);
-    narrow(g_reg[g_reg_count].type, opers[2]);
-    narrow(g_reg[g_reg_count].name, opers[3]);
-    narrow(g_reg[g_reg_count].args, opers[4]);
-    narrow(g_reg[g_reg_count].category, opers[6]);
-    narrow(g_reg[g_reg_count].help, opers[9]);
+  if (fn == xlfRegister && res != NULL && count == 10 && g_reg_count < ROWS) {
+    const size_t fields[] = {1, 2, 3, 4, 6, 9};
+    for (size_t i = 0; i < 6u; i++) { check(text_equals(opers[fields[i]], k_expect[g_reg_count][i]), "registered metadata"); }
+    const char *type = k_expect[g_reg_count][1];
+    check(type[strlen(type) - 1u] == '$', "thread safe type text");
     g_reg_count++;
     res->xltype = xltypeNum;
     res->val.num = 1.0;
@@ -91,29 +73,11 @@ int MdCallBack12(int fn, int count, XLOPER12 **opers, XLOPER12 *res) {
   }
   return xlretFailed;
 }
-
 typedef XLOPER12 *(*FnD3)(double, double, double);
 typedef XLOPER12 *(*FnD5)(double, double, double, double, double);
 typedef XLOPER12 *(*FnSolve)(XLOPER12 *, double);
 typedef int (*FnOpen)(void);
-
-/* The expected rows come from the same list as the XLL. */
-typedef struct {
-  const char *proc;
-  const char *type;
-  const char *name;
-  const char *args;
-  const char *help;
-} Expect;
-static const Expect k_expect[] = {
-#define UDF(fn, name, shape, type, argtext, help) {"xll_" #fn, type, "AEROBASIC." name, argtext, help},
-#include "udf_list.h"
-#undef UDF
-};
-#define ROWS (sizeof k_expect / sizeof k_expect[0])
-
 static HMODULE g_xll = NULL;
-
 static void *symbol(const char *name, size_t size, void *dst) {
   FARPROC proc = GetProcAddress(g_xll, name);
   if (proc == NULL) {
@@ -124,21 +88,17 @@ static void *symbol(const char *name, size_t size, void *dst) {
   memcpy(dst, (const void *)&proc, size);
   return dst;
 }
-
 static uint64_t bits(double d) {
   uint64_t u = 0;
   memcpy(&u, &d, sizeof u);
   return u;
 }
-
 static bool is_num(const XLOPER12 *r, double want) {
   return (r->xltype & xlTypeMask) == xltypeNum && bits(r->val.num) == bits(want);
 }
-
 static bool is_err(const XLOPER12 *r, int32_t err) {
   return (r->xltype & xlTypeMask) == xltypeErr && r->val.err == err;
 }
-
 static bool is_row(const XLOPER12 *r, const double *want, int32_t cols) {
   if ((r->xltype & xlTypeMask) != xltypeMulti || r->val.array.rows != 1 || r->val.array.columns != cols ||
       (r->xltype & xlbitDLLFree) != 0u) {
@@ -146,26 +106,10 @@ static bool is_row(const XLOPER12 *r, const double *want, int32_t cols) {
   }
   for (int32_t i = 0; i < cols; i++) {
     const XLOPER12 *c = &r->val.array.lparray[i];
-    if ((c->xltype & xlTypeMask) != xltypeNum || bits(c->val.num) != bits(want[i])) {
-      return false;
-    }
+    if ((c->xltype & xlTypeMask) != xltypeNum || bits(c->val.num) != bits(want[i])) { return false; }
   }
   return true;
 }
-
-static void check_registration(void) {
-  check(g_reg_count == ROWS, "every row registered once");
-  for (size_t i = 0; i < ROWS && i < g_reg_count; i++) {
-    check(strcmp(g_reg[i].proc, k_expect[i].proc) == 0, "registered procedure");
-    check(strcmp(g_reg[i].type, k_expect[i].type) == 0, "registered type text");
-    check(strcmp(g_reg[i].name, k_expect[i].name) == 0, "registered name");
-    check(strcmp(g_reg[i].args, k_expect[i].args) == 0, "registered arguments");
-    check(strcmp(g_reg[i].category, "ricemath aerobasic") == 0, "registered category");
-    check(strcmp(g_reg[i].help, k_expect[i].help) == 0, "registered help with units");
-    check(k_expect[i].type[strlen(k_expect[i].type) - 1u] == '$', "thread safe type text");
-  }
-}
-
 static void own_cases(void) {
   FnD3 thickness = NULL;
   FnD3 camber = NULL;
@@ -229,15 +173,11 @@ static void own_cases(void) {
         "solve valid after coerce");
   g_coerce_payload = NULL;
 }
-
 static void widen(wchar_t *dst, const char *src, size_t cap) {
   size_t i = 0;
-  for (; i + 1u < cap && src[i] != '\0'; i++) {
-    dst[i] = src[i] == '/' ? L'\\' : (wchar_t)(unsigned char)src[i];
-  }
+  for (; i + 1u < cap && src[i] != '\0'; i++) { dst[i] = src[i] == '/' ? L'\\' : (wchar_t)(unsigned char)src[i]; }
   dst[i] = L'\0';
 }
-
 int main(int argc, char **argv) {
   if (argc < 4) {
     (void)printf("usage: harness <xll> <fixture_results.tsv> <fixture dir>\n");
@@ -251,12 +191,10 @@ int main(int argc, char **argv) {
     return 1;
   }
   FnOpen open_fn = NULL;
-  if (symbol("xlAutoOpen", sizeof open_fn, (void *)&open_fn) == NULL) {
-    return 1;
-  }
+  if (symbol("xlAutoOpen", sizeof open_fn, (void *)&open_fn) == NULL) { return 1; }
   check(sizeof(XLOPER12) == 32u && offsetof(XLOPER12, xltype) == 24u, "Windows x64 Excel ABI layout");
   check(open_fn() == 1, "xlAutoOpen returns 1");
-  check_registration();
+  check(g_reg_count == ROWS, "every row registered once");
   own_cases();
   (void)printf("harness: %d registered, %d failures\n", (int)g_reg_count, g_failures);
   return g_failures == 0 ? 0 : 1;
