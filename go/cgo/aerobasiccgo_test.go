@@ -5,15 +5,14 @@ package aerobasiccgo
 import (
 	"errors"
 	"fmt"
+	aerobasic "github.com/ricemath/ricemath-aero-basic/go"
+	"github.com/ricemath/ricemath-aero-basic/go/internal/fixture"
 	"math"
 	"strconv"
 	"strings"
 	"sync"
 	"testing"
 	"unsafe"
-
-	aerobasic "github.com/ricemath/ricemath-aero-basic/go"
-	"github.com/ricemath/ricemath-aero-basic/go/internal/fixture"
 )
 
 type float interface{ float32 | float64 }
@@ -185,10 +184,8 @@ func agree[T float](t *testing.T, file string, eps float64) {
 	t.Logf("%s: %d rows, %d values, %d with equal bits", file, len(rows), values, equal)
 }
 
-func TestCgoAgreesWithPureGoFloat64(t *testing.T) { agree[float64](t, "cases.tsv", math.Ldexp(1, -52)) }
-func TestCgoAgreesWithPureGoFloat32(t *testing.T) {
-	agree[float32](t, "cases_f32.tsv", math.Ldexp(1, -23))
-}
+func TestCgoAgreesWithPureGoFloat64(t *testing.T) { agree[float64](t, "cases.tsv", 0x1p-52) }
+func TestCgoAgreesWithPureGoFloat32(t *testing.T) { agree[float32](t, "cases_f32.tsv", 0x1p-23) }
 
 func TestCgoCallsFromEightGoroutinesKeepTheirOwnResult(t *testing.T) {
 	args := [8][3]float64{{0.02, 0.4, 0.3}, {-1, 0.4, 0.3}, {0.04, 0.5, 0.2}, {0.02, -1, 0.3}, {0.06, 0.3, 0.7}, {0.02, 0.4, -1}, {0.01, 0.2, 0.9}, {2, 0.4, 0.3}}
