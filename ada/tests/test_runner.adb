@@ -30,6 +30,7 @@ procedure Test_Runner is
       S.Add_Test (H'Unchecked_Access);
       S.Add_Test (W'Unchecked_Access);
       S.Add_Test (P'Unchecked_Access);
+      S.Add_Test (P'Unchecked_Access);
       return S'Unchecked_Access;
    end Suite;
 
