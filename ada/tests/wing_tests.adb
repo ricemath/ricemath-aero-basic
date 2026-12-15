@@ -104,16 +104,16 @@ package body Wing_Tests is
       Few    : L.Lin.Real_Array (0 .. 3) := [others => 123.0];
    begin
       --  Induced drag identity and span efficiency.
-      for Ar in 1 .. 3 loop
+      for Ar_I in 1 .. 3 loop
          for Washout in 0 .. 1 loop
             L.Lifting_Line
-              ([2.0, 8.0, 20.0] (Ar), 0.4, 0.1, Long_Float (Washout) * 0.03,
+              (Ar_Of (Ar_I), 0.4, 0.1, Long_Float (Washout) * 0.03,
                Two_Pi, 20, Work, Q3, Ok, E);
             Assert
               (Ok
                and then abs
                  (Q3 (1) - Q3 (0) * Q3 (0)
-                           / (3.141592653589793 * [2.0, 8.0, 20.0] (Ar)
+                           / (3.141592653589793 * Ar_Of (Ar_I)
                               * Q3 (2)))
                          <= 1.0E-14 * Q3 (1)
                and then Q3 (2) > 0.0
