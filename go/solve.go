@@ -16,12 +16,13 @@ func finite[T Float](v T) (T, error) {
 func bisect[T Float](f func(T) T, lo, hi T) (T, error) {
 	a, b := lo, hi
 	fa, fb := f(a), f(b)
+	bracket := fa < 0 && fb > 0
 	switch {
 	case fa == 0:
 		return a, nil
 	case fb == 0:
 		return b, nil
-	case !(fa < 0 && fb > 0):
+	case !bracket:
 		return 0, &NotConvergedError{Steps: 0}
 	}
 	for step := uint32(0); step < maxSteps; step++ {

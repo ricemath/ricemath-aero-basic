@@ -12,7 +12,7 @@ func TestBisectLastBitNoBracketMidpointAndAdjacentEndpoints(t *testing.T) {
 	var nc *NotConvergedError
 	_, err = bisect(func(x float64) float64 { return x*x + 1 }, -1, 1)
 	require(t, errors.As(err, &nc) && nc.Steps == 0, err)
-	_, err = bisect(func(x float64) float64 { return math.NaN() }, 0, 1)
+	_, err = bisect(func(float64) float64 { return math.NaN() }, 0, 1)
 	require(t, errors.Is(err, ErrNotConverged), err)
 	calls := 0
 	r, err = bisect(func(x float64) float64 { calls++; return x - 2 }, 1, 3)
