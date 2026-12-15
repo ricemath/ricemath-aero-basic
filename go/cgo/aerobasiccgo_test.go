@@ -178,6 +178,11 @@ func callMore[T float](r row, a api[T], x func(int) T, te aerobasic.TrailingEdge
 		v, err := a.vlm(x(0), x(1), x(2), x(3), n, make([]T, max(n*(n+1), 1)))
 		return v[:], err
 	}
+	return callSolve(r, a, x)
+}
+
+// callSolve runs solve_dense: the row has the n by n+1 augmented matrix.
+func callSolve[T float](r row, a api[T], x func(int) T) ([]T, error) {
 	m := int(math.Sqrt(float64(len(r.args))))
 	if m*(m+1) != len(r.args) {
 		m = 0
