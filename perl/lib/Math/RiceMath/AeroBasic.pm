@@ -201,10 +201,9 @@ All functions share the loader and argument errors in L</ERRORS>.
 
 =head2 naca4_thickness(t, x, te)
 
-Tells you how thick a NACA 4-digit airfoil is at one place along the chord.
-B<Inputs:> C<t> is full thickness divided by chord in (0, 1]. C<x> is a chord position in [0, 1]. C<te> is 0 (open) or 1
-(closed).
-B<Result:> A number: half thickness in chord units.
+Tells you how thick a NACA 4-digit airfoil is at one place along the chord. B<Inputs:> C<t> is full thickness divided by
+chord in (0, 1]. C<x> is a chord position in [0, 1]. C<te> is 0 (open) or 1 (closed). B<Result:> A number: half
+thickness in chord units.
 
     my $r = naca4_thickness( 0.12, 0.3, 1 );
 
@@ -215,10 +214,9 @@ Single precision form of L</naca4_thickness(t, x, te)>. Example: C<my $r = naca4
 =head2 naca4_camber(m, p, x)
 
 Tells you the height and the slope of the curved centre line of a NACA 4-digit airfoil at one place along the chord.
-B<Inputs:> C<m> is maximum camber in [0, 0.5]. C<p> is its chord position in [0, 1). C<p> must be positive when C<m> is
-positive. C<x> is a chord position in [0, 1].
-B<Result:> A hash reference with C<yc> (mean-line height in chord units) and C<slope> (dimensionless slope, not an
-angle).
+B<Inputs:> C<m> is maximum camber in [0, 0.5]. C<p> is its position in [0, 1). C<p> must be positive if C<m> is
+positive. C<x> is a chord position in [0, 1]. B<Result:> A hash reference with C<yc> (mean-line height in chord units)
+and C<slope> (dimensionless slope, not an angle).
 
     my $r = naca4_camber( 0.02, 0.4, 0.3 );
 
@@ -228,24 +226,23 @@ Single precision form of L</naca4_camber(m, p, x)>. Example: C<my $r = naca4_cam
 
 =head2 naca4_surface(m, p, t, x, te)
 
-Gives you one point on the top surface and one point on the bottom surface of a NACA 4-digit airfoil.
-B<Inputs:> C<m> is maximum camber in [0, 0.5]. C<p> is its chord position in [0, 1). C<p> must be positive when C<m> is
-positive. C<t> is full thickness divided by chord in (0, 1]. C<x> is a chord position in [0, 1]. C<te> is 0 (open) or 1
-(closed).
-B<Result:> A hash reference with C<xu>, C<yu>, C<xl> and C<yl>: top x, top y, bottom x and bottom y in chord units.
+Gives you one point on the top surface and one point on the bottom surface of a NACA 4-digit airfoil. B<Inputs:> C<m>
+and C<p> follow L</naca4_camber(m, p, x)>. C<t> is full thickness divided by chord in (0, 1]. C<x> is a chord position
+in [0, 1]. C<te> is 0 (open) or 1 (closed). B<Result:> A hash reference with C<xu>, C<yu>, C<xl> and C<yl>: top x, top
+y, bottom x and bottom y in chord units.
 
     my $r = naca4_surface( 0.02, 0.4, 0.12, 0.3, 1 );
 
 =head2 naca4_surface_f32(m, p, t, x, te)
 
-Single precision form of L</naca4_surface(m, p, t, x, te)>. Example: C<my $r = naca4_surface_f32( 0.02, 0.4, 0.12, 0.3, 1 );>.
+Single precision form of L</naca4_surface(m, p, t, x, te)>. Example: C<my $r = naca4_surface_f32( 0.02, 0.4, 0.12, 0.3,
+1 );>.
 
 =head2 naca4_thickness_max(t, te)
 
-Tells you where a NACA 4-digit airfoil is thickest and how thick it is there.
-B<Inputs:> C<t> is full thickness divided by chord in (0, 1]. C<te> is 0 (open) or 1 (closed).
-B<Result:> A hash reference with C<x> (chord position) and C<thickness> (maximum half thickness in chord units).
-B<Errors:> C<NotConverged> if an internal search fails.
+Tells you where a NACA 4-digit airfoil is thickest and how thick it is there. B<Inputs:> C<t> is full thickness divided
+by chord in (0, 1]. C<te> is 0 (open) or 1 (closed). B<Result:> A hash reference with C<x> (chord position) and
+C<thickness> (maximum half thickness in chord units). B<Errors:> C<NotConverged> if an internal search fails.
 
     my $r = naca4_thickness_max( 0.12, 1 );
 
@@ -255,11 +252,10 @@ Single precision form of L</naca4_thickness_max(t, te)>. Example: C<my $r = naca
 
 =head2 naca5_constants(design_cl, p)
 
-Gives you the two numbers that set the curve of a standard NACA 5-digit airfoil.
-B<Inputs:> C<design_cl> is the design lift coefficient in (0, 2]. C<p> is its camber position in [0.05, 0.4]. Only
-standard, non-reflexed mean lines are supported.
-B<Result:> A hash reference with C<m> and C<k1>, the constants of the standard mean line.
-B<Errors:> C<NotConverged> if an internal search fails.
+Gives you the two numbers that set the curve of a standard NACA 5-digit airfoil. B<Inputs:> C<design_cl> is the design
+lift coefficient in (0, 2]. C<p> is its camber position in [0.05, 0.4]. Only standard, non-reflexed mean lines are
+supported. B<Result:> A hash reference with C<m> and C<k1>, the constants of the standard mean line. B<Errors:>
+C<NotConverged> if an internal search fails.
 
     my $r = naca5_constants( 0.3, 0.15 );
 
@@ -271,9 +267,9 @@ Single precision form of L</naca5_constants(design_cl, p)>. Example: C<my $r = n
 
 Tells you the height and the slope of the centre line of a standard NACA 5-digit airfoil at one place along the chord.
 B<Inputs:> C<design_cl> is the design lift coefficient in (0, 2]. C<p> is its camber position in [0.05, 0.4]. Only
-standard, non-reflexed mean lines are supported. C<x> is a chord position in [0, 1].
-B<Result:> A hash reference with C<yc> (mean-line height in chord units) and C<slope> (dimensionless slope).
-B<Errors:> C<NotConverged> if an internal search fails.
+standard, non-reflexed mean lines are supported. C<x> is a chord position in [0, 1]. B<Result:> A hash reference with
+C<yc> (mean-line height in chord units) and C<slope> (dimensionless slope). B<Errors:> C<NotConverged> if an internal
+search fails.
 
     my $r = naca5_camber( 0.3, 0.15, 0.3 );
 
@@ -286,23 +282,22 @@ Single precision form of L</naca5_camber(design_cl, p, x)>. Example: C<my $r = n
 Gives you one point on the top surface and one point on the bottom surface of a standard NACA 5-digit airfoil.
 B<Inputs:> C<design_cl> is the design lift coefficient in (0, 2]. C<p> is its camber position in [0.05, 0.4]. Only
 standard, non-reflexed mean lines are supported. C<t> is full thickness divided by chord in (0, 1]. C<x> is a chord
-position in [0, 1]. C<te> is 0 (open) or 1 (closed).
-B<Result:> A hash reference with C<xu>, C<yu>, C<xl> and C<yl>: top and bottom coordinates in chord units.
-B<Errors:> C<NotConverged> if an internal search fails.
+position in [0, 1]. C<te> is 0 (open) or 1 (closed). B<Result:> A hash reference with C<xu>, C<yu>, C<xl> and C<yl>: top
+and bottom coordinates in chord units. B<Errors:> C<NotConverged> if an internal search fails.
 
     my $r = naca5_surface( 0.3, 0.15, 0.12, 0.3, 1 );
 
 =head2 naca5_surface_f32(design_cl, p, t, x, te)
 
-Single precision form of L</naca5_surface(design_cl, p, t, x, te)>. Example: C<my $r = naca5_surface_f32( 0.3, 0.15, 0.12, 0.3, 1 );>.
+Single precision form of L</naca5_surface(design_cl, p, t, x, te)>. Example: C<my $r = naca5_surface_f32( 0.3, 0.15,
+0.12, 0.3, 1 );>.
 
 =head2 thin_naca4(m, p, alpha)
 
-Gives you a fast estimate of the lift and the moment of a thin NACA 4-digit airfoil.
-B<Inputs:> C<m> is maximum camber in [0, 0.5]. C<p> is its chord position in [0, 1). C<p> must be positive when C<m> is
-positive. C<alpha> is finite, in radians.
-B<Result:> A hash reference with C<alpha_l0> (zero-lift angle in radians), C<cl> (lift coefficient), C<cm_le> and
-C<cm_c4> (moment coefficients about the leading edge and quarter chord).
+Gives you a fast estimate of the lift and the moment of a thin NACA 4-digit airfoil. B<Inputs:> C<m> and C<p> follow
+L</naca4_camber(m, p, x)>. C<alpha> is finite, in radians. B<Result:> A hash reference with C<alpha_l0> (zero-lift angle
+in radians), C<cl> (lift coefficient), C<cm_le> and C<cm_c4> (moment coefficients about the leading edge and quarter
+chord).
 
     my $r = thin_naca4( 0.02, 0.4, 0.05 );
 
@@ -312,10 +307,9 @@ Single precision form of L</thin_naca4(m, p, alpha)>. Example: C<my $r = thin_na
 
 =head2 thin_naca4_fourier(m, p, n)
 
-Gives you one Fourier coefficient of the slope of the centre line of a NACA 4-digit airfoil.
-B<Inputs:> C<m> is maximum camber in [0, 0.5]. C<p> is its chord position in [0, 1). C<p> must be positive when C<m> is
-positive. C<n> is a whole Fourier index in [1, 100000].
-B<Result:> A number: the dimensionless coefficient A_n. It is zero for a flat plate.
+Gives you one Fourier coefficient of the slope of the centre line of a NACA 4-digit airfoil. B<Inputs:> C<m> and C<p>
+follow L</naca4_camber(m, p, x)>. C<n> is a whole Fourier index in [1, 100000]. B<Result:> A number: the dimensionless
+coefficient A_n. It is zero for a flat plate.
 
     my $r = thin_naca4_fourier( 0.02, 0.4, 1 );
 
@@ -325,23 +319,22 @@ Single precision form of L</thin_naca4_fourier(m, p, n)>. Example: C<my $r = thi
 
 =head2 joukowski_point(mux, muy, theta)
 
-Gives you one point on the outline of a Joukowski airfoil.
-B<Inputs:> C<mux> and C<muy> are the circle offsets in [0, 0.5]. C<theta> is a finite circle angle in radians.
-B<Result:> A hash reference with C<x> and C<y> in mapping units.
+Gives you one point on the outline of a Joukowski airfoil. B<Inputs:> C<mux> and C<muy> are the circle offsets in [0,
+0.5]. C<theta> is a finite circle angle in radians. B<Result:> A hash reference with C<x> and C<y> in mapping units.
 
     my $r = joukowski_point( 0.1, 0.0, 1.0 );
 
 =head2 joukowski_point_f32(mux, muy, theta)
 
-Single precision form of L</joukowski_point(mux, muy, theta)>. Example: C<my $r = joukowski_point_f32( 0.1, 0.0, 1.0 );>.
+Single precision form of L</joukowski_point(mux, muy, theta)>. Example: C<my $r = joukowski_point_f32( 0.1, 0.0, 1.0
+);>.
 
 =head2 joukowski_lift(mux, muy, alpha)
 
-Tells you the exact lift of a Joukowski airfoil at one angle of attack.
-B<Inputs:> C<mux> and C<muy> are the circle offsets in [0, 0.5]. C<alpha> is a finite angle of attack in radians.
-B<Result:> A hash reference with C<cl> (lift coefficient), C<chord> (chord length) and C<gamma> (circulation). Lengths
-use mapping units and speed is 1.
-B<Errors:> C<NotConverged> if an internal search fails.
+Tells you the exact lift of a Joukowski airfoil at one angle of attack. B<Inputs:> C<mux> and C<muy> are the circle
+offsets in [0, 0.5]. C<alpha> is a finite angle of attack in radians. B<Result:> A hash reference with C<cl> (lift
+coefficient), C<chord> (chord length) and C<gamma> (circulation). Lengths use mapping units and speed is 1. B<Errors:>
+C<NotConverged> if an internal search fails.
 
     my $r = joukowski_lift( 0.1, 0.0, 0.05 );
 
@@ -351,41 +344,41 @@ Single precision form of L</joukowski_lift(mux, muy, alpha)>. Example: C<my $r =
 
 =head2 joukowski_cp(mux, muy, alpha, theta)
 
-Tells you the exact pressure on the surface of a Joukowski airfoil at one point.
-B<Inputs:> C<mux> and C<muy> are the circle offsets in [0, 0.5]. C<alpha> and C<theta> are finite angles in radians. Do
-not use the trailing-edge angle, where the formula is singular.
-B<Result:> A number: the dimensionless pressure coefficient at the circle angle.
+Tells you the exact pressure on the surface of a Joukowski airfoil at one point. B<Inputs:> C<mux> and C<muy> are the
+circle offsets in [0, 0.5]. C<alpha> and C<theta> are finite angles in radians. Do not use the trailing-edge angle,
+where the formula is singular. B<Result:> A number: the dimensionless pressure coefficient at the circle angle.
 
     my $r = joukowski_cp( 0.1, 0.0, 0.05, 1.0 );
 
 =head2 joukowski_cp_f32(mux, muy, alpha, theta)
 
-Single precision form of L</joukowski_cp(mux, muy, alpha, theta)>. Example: C<my $r = joukowski_cp_f32( 0.1, 0.0, 0.05, 1.0 );>.
+Single precision form of L</joukowski_cp(mux, muy, alpha, theta)>. Example: C<my $r = joukowski_cp_f32( 0.1, 0.0, 0.05,
+1.0 );>.
 
 =head2 naca4_nodes(m, p, t, te, out)
 
-Makes the list of corner points of a NACA 4-digit airfoil for a panel method.
-B<Inputs:> C<m> is maximum camber in [0, 0.5]. C<p> is its chord position in [0, 1). C<p> must be positive when C<m> is
-positive. C<t> is full thickness divided by chord in (0, 1]. C<te> is 0 (open) or 1 (closed). C<out> holds 2 * (n + 1)
-numbers for an even panel count n in [4, 100000]. Nodes run from the trailing edge along the lower surface, then back
-along the upper surface.
-B<Result:> The same array reference as C<out>, filled with flat x, y pairs in chord units.
+Makes the list of corner points of a NACA 4-digit airfoil for a panel method. B<Inputs:> C<m> and C<p> follow
+L</naca4_camber(m, p, x)>. C<t> is full thickness divided by chord in (0, 1]. C<te> is 0 (open) or 1 (closed). C<out>
+holds 2 * (n + 1) numbers for an even panel count n in [4, 100000]. Nodes run from the trailing edge along the lower
+surface, then back along the upper surface. B<Result:> The same array reference as C<out>, filled with flat x, y pairs
+in chord units.
 
     my $out = naca4_nodes( 0.02, 0.4, 0.12, 1, [ (0) x 18 ] );
 
 =head2 naca4_nodes_f32(m, p, t, te, out)
 
-Single precision form of L</naca4_nodes(m, p, t, te, out)>. Example: C<my $out = naca4_nodes_f32( 0.02, 0.4, 0.12, 1, [ (0) x 18 ] );>.
+Single precision form of L</naca4_nodes(m, p, t, te, out)>. Example: C<my $out = naca4_nodes_f32( 0.02, 0.4, 0.12, 1, [
+(0) x 18 ] );>.
 
 =head2 hess_smith(nodes, alpha, work, cp)
 
-Finds the lift, the moment and the surface pressure of any airfoil that you describe with corner points.
-B<Inputs:> C<nodes> holds n + 1 finite x, y pairs for n panels, with at least 4 points. Order them from the trailing
-edge along the bottom, around the front and back along the top. Adjacent points must differ. C<alpha> is finite, in
-radians. C<work> needs at least (n + 1) * (n + 2) entries. C<cp> needs exactly n entries.
-B<Result:> A hash reference with C<cl_circulation>, C<cl_pressure> and C<cm_origin>: circulation lift, pressure lift and
-moment about the origin. It fills C<cp> with panel pressure coefficients and updates C<work> on success.
-B<Errors:> C<Singular> if the equations have no single answer. See L</ERRORS> for loader and argument errors.
+Finds the lift, the moment and the surface pressure of any airfoil that you describe with corner points. B<Inputs:>
+C<nodes> holds n + 1 finite x, y pairs for n panels, with at least 4 points. Order them from the trailing edge along the
+bottom, around the front and back along the top. Adjacent points must differ. C<alpha> is finite, in radians. C<work>
+needs at least (n + 1) * (n + 2) entries. C<cp> needs exactly n entries. B<Result:> A hash reference with
+C<cl_circulation>, C<cl_pressure> and C<cm_origin>: circulation lift, pressure lift and moment about the origin. It
+fills C<cp> with panel pressure coefficients and updates C<work> on success. B<Errors:> C<Singular> if the equations
+have no single answer. See L</ERRORS> for loader and argument errors.
 
     my $nodes = naca4_nodes( 0.02, 0.4, 0.12, 1, [ (0) x 18 ] );
     my $cp    = [ (0) x 8 ];
@@ -393,64 +386,64 @@ B<Errors:> C<Singular> if the equations have no single answer. See L</ERRORS> fo
 
 =head2 hess_smith_f32(nodes, alpha, work, cp)
 
-Single precision form of L</hess_smith(nodes, alpha, work, cp)>. Example: C<my $nodes = naca4_nodes( 0.02, 0.4, 0.12, 1, [ (0) x 18 ] );>.
+Single precision form of L</hess_smith(nodes, alpha, work, cp)>. Example:
+
+    my $nodes = naca4_nodes_f32( 0.02, 0.4, 0.12, 1, [ (0) x 18 ] );
+    my $r = hess_smith_f32( $nodes, 0.05, [ (0) x 90 ], [ (0) x 8 ] );
 
 =head2 lifting_line(aspect_ratio, taper, alpha_root, washout, a0, n, work)
 
-Tells you the lift and the induced drag of a straight wing with a taper and a twist.
-B<Inputs:> C<aspect_ratio> is span squared divided by area, greater than 0. C<a0> is section lift slope per radian,
-greater than 0. C<taper> is tip chord divided by root chord in [0, 10]. C<alpha_root> and C<washout> are finite radians.
-Positive washout lowers the tip angle. C<n> is a whole count in [1, 500]. C<work> needs at least n * (n + 1) entries.
-B<Result:> A hash reference with C<cl> (lift coefficient), C<cdi> (induced drag coefficient) and C<e> (span efficiency).
-It updates C<work> on success.
+Tells you the lift and the induced drag of a straight wing with a taper and a twist. B<Inputs:> C<aspect_ratio> is span
+squared divided by area, greater than 0. C<a0> is section lift slope per radian, greater than 0. C<taper> is tip chord
+divided by root chord in [0, 10]. C<alpha_root> and C<washout> are finite radians. Positive washout lowers the tip
+angle. C<n> is a whole count in [1, 500]. C<work> needs at least n * (n + 1) entries. B<Result:> A hash reference with
+C<cl> (lift coefficient), C<cdi> (induced drag coefficient) and C<e> (span efficiency). It updates C<work> on success.
 B<Errors:> C<Singular> if the equations have no single answer. See L</ERRORS> for loader and argument errors.
 
     my $r = lifting_line( 6.0, 0.5, 0.05, 0.02, 6.283185307179586, 8, [ (0) x 72 ] );
 
 =head2 lifting_line_f32(aspect_ratio, taper, alpha_root, washout, a0, n, work)
 
-Single precision form of L</lifting_line(aspect_ratio, taper, alpha_root, washout, a0, n, work)>. The shared precision
-rules apply. Example: C<my $r = lifting_line_f32( 6.0, 0.5, 0.05, 0.02, 6.283185307179586, 8, [ (0) x 72 ] );>.
+Single precision form of L</lifting_line(aspect_ratio, taper, alpha_root, washout, a0, n, work)>. Example: C<my $r =
+lifting_line_f32( 6.0, 0.5, 0.05, 0.02, 6.283185307179586, 8, [ (0) x 72 ] );>.
 
 =head2 elliptic_wing(aspect_ratio, a0, alpha)
 
-Tells you the lift and the induced drag of a wing that has an elliptic lift spread.
-B<Inputs:> C<aspect_ratio> is span squared divided by area, greater than 0. C<a0> is section lift slope per radian,
-greater than 0. C<alpha> is finite, in radians.
-B<Result:> A hash reference with C<cl> (lift coefficient) and C<cdi> (induced drag coefficient). Span efficiency is
-exactly 1.
+Tells you the lift and the induced drag of a wing that has an elliptic lift spread. B<Inputs:> C<aspect_ratio> is span
+squared divided by area, greater than 0. C<a0> is section lift slope per radian, greater than 0. C<alpha> is finite, in
+radians. B<Result:> A hash reference with C<cl> (lift coefficient) and C<cdi> (induced drag coefficient). Span
+efficiency is exactly 1.
 
     my $r = elliptic_wing( 6.0, 6.283185307179586, 0.05 );
 
 =head2 elliptic_wing_f32(aspect_ratio, a0, alpha)
 
-Single precision form of L</elliptic_wing(aspect_ratio, a0, alpha)>. Example: C<my $r = elliptic_wing_f32( 6.0, 6.283185307179586, 0.05 );>.
+Single precision form of L</elliptic_wing(aspect_ratio, a0, alpha)>. Example: C<my $r = elliptic_wing_f32( 6.0,
+6.283185307179586, 0.05 );>.
 
 =head2 vlm(aspect_ratio, taper, sweep, alpha, n, work)
 
-Tells you the lift and the induced drag of a flat wing that can taper and sweep back.
-B<Inputs:> C<aspect_ratio> is span squared divided by area, greater than 0. The span is 2. C<taper> is tip chord divided
-by root chord in [0, 10]. C<sweep> is in [-1.4, 1.4] radians. C<alpha> is finite, in radians. C<n> is an even strip
-count in [2, 500]. C<work> needs at least n * (n + 1) entries.
-B<Result:> A hash reference with C<cl> and C<cdi>, the lift and induced drag coefficients. It updates C<work> on
-success.
-B<Errors:> C<Singular> if the equations have no single answer. See L</ERRORS> for loader and argument errors.
+Tells you the lift and the induced drag of a flat wing that can taper and sweep back. B<Inputs:> C<aspect_ratio> is span
+squared divided by area, greater than 0. The span is 2. C<taper> is tip chord divided by root chord in [0, 10]. C<sweep>
+is in [-1.4, 1.4] radians. C<alpha> is finite, in radians. C<n> is an even strip count in [2, 500]. C<work> needs at
+least n * (n + 1) entries. B<Result:> A hash reference with C<cl> and C<cdi>, the lift and induced drag coefficients. It
+updates C<work> on success. B<Errors:> C<Singular> if the equations have no single answer. See L</ERRORS> for loader and
+argument errors.
 
     my $r = vlm( 6.0, 0.5, 0.3, 0.05, 8, [ (0) x 72 ] );
 
 =head2 vlm_f32(aspect_ratio, taper, sweep, alpha, n, work)
 
-Single precision form of L</vlm(aspect_ratio, taper, sweep, alpha, n, work)>. The shared precision rules apply. Example:
-C<my $r = vlm_f32( 6.0, 0.5, 0.3, 0.05, 8, [ (0) x 72 ] );>.
+Single precision form of L</vlm(aspect_ratio, taper, sweep, alpha, n, work)>. Example: C<my $r = vlm_f32( 6.0, 0.5, 0.3,
+0.05, 8, [ (0) x 72 ] );>.
 
 =head2 solve_dense(a, n)
 
-Solves a set of linear equations.
-B<Inputs:> C<a> is an augmented row-major matrix of n * (n + 1) finite numbers. Each row has n coefficients followed by
-its right-hand side. C<n> is a whole count in [1, 100000].
-B<Result:> An array reference with n solution numbers. It overwrites C<a> on success. The last entry of each row then
-holds its solution value. Keep a copy if you need the original matrix.
-B<Errors:> C<Singular> if the equations have no single answer. See L</ERRORS> for loader and argument errors.
+Solves a set of linear equations. B<Inputs:> C<a> is an augmented row-major matrix of n * (n + 1) finite numbers. Each
+row has n coefficients followed by its right-hand side. C<n> is a whole count in [1, 100000]. B<Result:> An array
+reference with n solution numbers. It overwrites C<a> on success. The last entry of each row then holds its solution
+value. Keep a copy if you need the original matrix. B<Errors:> C<Singular> if the equations have no single answer. See
+L</ERRORS> for loader and argument errors.
 
     my $x = solve_dense( [ 2, 1, 5, 1, 3, 10 ], 2 );
 
@@ -462,43 +455,21 @@ Single precision form of L</solve_dense(a, n)>. Example: C<my $x = solve_dense_f
 
 Failed C calls throw subclasses of L<Math::RiceMath::AeroBasic::Error>:
 
-=over 4
+C<Math::RiceMath::AeroBasic::Error::InvalidInput>: An input is outside its domain or an array has the wrong size.
 
-=item C<Math::RiceMath::AeroBasic::Error::InvalidInput>
+C<Math::RiceMath::AeroBasic::Error::NotFinite>: An input or result is not finite.
 
-An input is outside its domain or an array has the wrong size.
+C<Math::RiceMath::AeroBasic::Error::NotConverged>: An internal search failed. C<index> gives its iteration count when set.
 
-=item C<Math::RiceMath::AeroBasic::Error::NotFinite>
+C<Math::RiceMath::AeroBasic::Error::Singular>: The equations have no single answer.
 
-An input or result is not finite.
+C<Math::RiceMath::AeroBasic::Error::NullPointer>: The C library received a required pointer that was null.
 
-=item C<Math::RiceMath::AeroBasic::Error::NotConverged>
+C<Math::RiceMath::AeroBasic::Error::Panic>: The Rust core caught an internal panic.
 
-An internal search failed. C<index> gives its iteration count when set.
+C<Math::RiceMath::AeroBasic::Error::UnknownError>: The C status code is not known.
 
-=item C<Math::RiceMath::AeroBasic::Error::Singular>
-
-The equations have no single answer.
-
-=item C<Math::RiceMath::AeroBasic::Error::NullPointer>
-
-The C library received a required pointer that was null.
-
-=item C<Math::RiceMath::AeroBasic::Error::Panic>
-
-The Rust core caught an internal panic.
-
-=item C<Math::RiceMath::AeroBasic::Error::UnknownError>
-
-The C status code is not known.
-
-=item C<Math::RiceMath::AeroBasic::Error::LibraryNotFound>
-
-Discovery failed or the configured path does not exist.
-Its message names the override, platform filenames, repository path and archive URL.
-It has no C status or numeric details.
-
-=back
+C<Math::RiceMath::AeroBasic::Error::LibraryNotFound>: Discovery failed or the configured path does not exist. Its message names the override, platform filenames, repository path and archive URL. It has no C status or numeric details.
 
 Accessors: C<status> is the packed C status; C<kind> is its low byte;
 C<kind_name> names that kind. C<position> is the one-based C argument position,
