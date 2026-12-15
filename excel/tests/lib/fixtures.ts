@@ -44,14 +44,15 @@ export async function readResults(path: string): Promise<{ lines: ResultLine[]; 
     const f = line.split("\t");
     if (f[0] !== "R" || f.length !== 8) throw new Error(`bad results line: ${line}`);
     const [, type = "", fn = "", label = "", args, want, status = "", field = "-"] = f;
+    const f2 = field === "-" ? undefined : field;
     lines.push({
       type,
-      fn: Number(fn),
+      fn: +fn,
       label,
       args: list(args),
       want: list(want),
-      status: Number(status),
-      field: field === "-" ? undefined : field,
+      status: +status,
+      field: f2,
     });
   }
   return { lines, end };
