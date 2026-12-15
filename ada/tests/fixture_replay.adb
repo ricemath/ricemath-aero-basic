@@ -23,7 +23,7 @@ package body Fixture_Replay is
       for I in T.Rows.First_Index .. T.Rows.Last_Index loop
          declare
             F : constant Field_Vectors.Vector := T.Rows (I);
-            C : Case;
+            C : Row;
             P : Boolean;
          begin
             C.Line := T.Lines (I);
@@ -61,7 +61,7 @@ package body Fixture_Replay is
       end case;
    end Error_Text;
 
-   function Check (C : Case; R : Result; Eps : Long_Float) return String is
+   function Check (C : Row; R : Result; Eps : Long_Float) return String is
       At_Row : constant String :=
         To_String (C.Func) & " " & To_String (C.Method) & " "
         & To_String (C.Label) & " line" & C.Line'Image;

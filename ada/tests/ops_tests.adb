@@ -72,8 +72,8 @@ package body Ops_Tests is
    end Numbers;
 
    --  The replay accepts the oracle value and rejects a wrong one.
-   function Oracle (C : Case) return Result is (Value => C.O, others => <>);
-   function Wrong (C : Case) return Result is (Value => C.O + 1.0, others => <>);
+   function Oracle (C : Row) return Result is (Value => C.O, others => <>);
+   function Wrong (C : Row) return Result is (Value => C.O + 1.0, others => <>);
 
    procedure Replay_Rules (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);

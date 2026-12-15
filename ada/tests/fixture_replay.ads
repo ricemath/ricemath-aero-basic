@@ -7,7 +7,7 @@ with Ricemath_Aero_Basic;
 --  Route O: |y - o| <= k * eps * scale. Route X, where the row has an x:
 --  |y - x| <= k * eps * scale + |x - o|. An error row needs the named error.
 package Fixture_Replay is
-   type Case is record
+   type Row is record
       Func, Method, Label, Error : Unbounded_String;
       Args                       : Fixture_Reader.Float_Vectors.Vector;
       Index                      : Natural := 0;
@@ -16,7 +16,7 @@ package Fixture_Replay is
       Line                       : Natural := 0;
    end record;
 
-   package Case_Vectors is new Ada.Containers.Vectors (Natural, Case);
+   package Case_Vectors is new Ada.Containers.Vectors (Natural, Row);
 
    --  The file name: cases.tsv, or cases_f32.tsv when Is_32.
    function File_Name (Is_32 : Boolean) return String;
@@ -34,7 +34,7 @@ package Fixture_Replay is
       Value      : Long_Float := 0.0;
    end record;
 
-   type Evaluator is access function (C : Case) return Result;
+   type Evaluator is access function (C : Row) return Result;
 
    type Report is record
       Rows, Error_Rows, X_Rows : Natural := 0;
@@ -44,7 +44,7 @@ package Fixture_Replay is
    end record;
 
    --  Checks one case against its result. Returns "" or the failure text.
-   function Check (C : Case; R : Result; Eps : Long_Float) return String;
+   function Check (C : Row; R : Result; Eps : Long_Float) return String;
 
    --  Replays every row of one function through Eval.
    function Replay
