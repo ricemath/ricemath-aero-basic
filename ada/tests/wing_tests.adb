@@ -102,6 +102,11 @@ package body Wing_Tests is
       P2     : N5.Pair;
       Work   : L.Lin.Real_Array (0 .. 419) := [others => 0.0];
       Few    : L.Lin.Real_Array (0 .. 3) := [others => 123.0];
+      function Ar_Of (I : Positive) return Long_Float
+      is (case I is
+            when 1 => 2.0,
+            when 2 => 8.0,
+            when others => 20.0);
    begin
       --  Induced drag identity and span efficiency.
       for Ar_I in 1 .. 3 loop
