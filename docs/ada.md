@@ -552,6 +552,38 @@ FALSE
 
 **Method:** The same tests as `Vlm`.
 
+### Solve_Bisect
+
+**In plain words:** Finds the `x` where your function `F` is 0. You need it when you have a function that is negative at one end and positive at the other end of a range.
+
+**Call:** `Solve.Bisect (Lo, Hi, Root, Ok, E)` (a generic procedure with your function `F`)
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| F | function | of your function | the function to solve | `F (Lo) < 0` and `F (Hi) > 0` |
+| Lo | Real | of `x` | start of the range | finite |
+| Hi | Real | of `x` | end of the range | finite |
+
+**Result:** `Root` is the `x` where `F (x)` is 0. `Ok` is `True`.
+
+**Errors:** `Not_Converged` when there is no sign change in the range (steps 0), when `F` gives NaN, or after 2200 steps.
+
+**Example:**
+
+```ada
+Root_Of_Two (1.0, 2.0, Root, Ok, E);
+```
+
+```text
+1.414214
+```
+
+The program prints `Root` for `F (X) = X * X - 2`.
+
+**Method:** Bisection. The range is halved, and the half with the sign change is kept.
+
 ### Message
 
 **In plain words:** Gives you the text of an error. You need it to show the user why a call gave no result.
