@@ -4,6 +4,8 @@
 
 This library does basic math for the shape and the lift of wings. A wing, or an airfoil (the shape of a wing seen from the side), makes lift when air flows past it. Lift is the force that holds an aircraft up. A person who designs a model glider, a drone wing or a wind turbine blade needs to know the outline of the wing and how much lift it gives. This library gives you the outline and the lift from a few numbers. For example, you give the thickness and the curve of a standard wing shape, and the library gives you the points of its top and bottom surface. Then you give the angle of the wing to the air, and the library tells you the lift. All the functions run without a network and without extra packages.
 
+A pure Go port of every function is in `go/` (package `aerobasic`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+
 - `no_std`: disable the default `std` feature.
 - No allocation: the caller supplies the output and work buffers.
 - No unsafe code (`#![forbid(unsafe_code)]`).
