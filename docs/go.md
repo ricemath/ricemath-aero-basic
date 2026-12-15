@@ -129,4 +129,3 @@ One run of `go test -bench . -benchtime 20000x ./cgo/` on a CPU of the model 11t
 | `BenchmarkVlmCgo` | 8817 |
 
 Each call over cgo pays a fixed cost, so a small function such as `SolveDense` is slower over cgo. A large function such as `Vlm` is faster, because the Rust code does more work for each call. Choose the pure Go package unless you need the Rust bits or your calls are large. Numbers of one run on one machine are only a guide.
-```
