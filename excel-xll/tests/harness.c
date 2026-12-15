@@ -15,6 +15,11 @@
 #include "ricemath_aerobasic.h"
 #include "xll_abi.h"
 
+/* Independent constants catch a mutually consistent but incorrect shared declaration. */
+_Static_assert(sizeof(XLOPER12) == 32u, "Excel x64 operand size");
+_Static_assert(offsetof(XLOPER12, xltype) == 24u, "Excel x64 type offset");
+_Static_assert(xlFree == 0x4000 && xlCoerce == 0x4002 && xlGetName == 0x4009, "Excel special calls");
+
 #define MAX_REG 32u
 #define TEXT_LEN 512u
 #define PATH_CAP 32768u
