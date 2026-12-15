@@ -12,17 +12,21 @@ repository = "https://github.com/ricemath/ricemath-aero-basic"
 # The files of the crates.io package. The paths after `/Cargo.toml` are files that a test reads
 # (tests/doc_examples.rs, tests/validation_report.rs): see docs/release-checklist-0.1.md.
 include = [
-    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/src/**", "/benches/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
     "/PLAN.md", "/docs/guide/**", "/docs/validation-report.json", "/docs/c-api.md",
-    "/docs/wasm.md", "/spec/**",
+    "/docs/wasm.md", "/docs/benchmarks.md", "/spec/**",
 ]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
 
 [lib]
 name = "ricemath_aero_basic"
+
+[[bench]]
+name = "batch"
+harness = false
 
 [features]
 default = ["std"]

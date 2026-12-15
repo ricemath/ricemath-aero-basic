@@ -140,10 +140,11 @@ ALLOWED = (
     "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
     "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
 )
-FOLDERS = ("src/", "tests/", "examples/")
+FOLDERS = ("src/", "tests/", "examples/", "benches/")
 # Files outside FOLDERS that a test reads (Cargo.toml `include`, docs/release-checklist-0.1.md).
 EXTRA = (
     "PLAN.md", "docs/guide/", "docs/validation-report.json", "docs/c-api.md", "docs/wasm.md",
+    "docs/benchmarks.md",
     "spec/",
 )
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")

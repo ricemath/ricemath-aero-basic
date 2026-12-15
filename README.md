@@ -1146,6 +1146,16 @@ Input and result slices have equal lengths, including zero. Lanes keep scalar bi
 
 **In plain words:** Finds the lift and induced drag for each elliptic wing in a list of wing inputs.
 
+### Feature `simd`
+
+The feature `simd` is off by default. It adds vector kernels (AVX2 on x86-64, NEON on ARM64) for the batch functions. To turn it on:
+
+```toml
+ricemath-aero-basic = { version = "0.1", features = ["simd"] }
+```
+
+It makes some batch calls faster. The gain is small: see `docs/benchmarks.md` for the measured table. Results do not change: each lane has the same bits as the scalar function. Without the feature the crate has no `unsafe` code.
+
 ### batch_kernel
 
 **In plain words:** Tells you which method the batch functions use to process the list. Returns `"scalar"`.
