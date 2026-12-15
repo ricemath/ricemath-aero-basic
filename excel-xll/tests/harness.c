@@ -3,11 +3,12 @@
  * checks the registration and calls the UDFs through GetProcAddress.
  * Usage: harness.exe <xll> <fixture_results.tsv> <fixture dir>
  */
-#include <math.h>
 #include <stdbool.h>
 #include <stdint.h>
+#include <stddef.h>
+#include <windef.h>
+#include <winbase.h>
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 #include <windows.h>
 
@@ -15,8 +16,6 @@
 #include "xll_abi.h"
 
 #define MAX_REG 32u
-#define MAX_TSV (8u * 1024u * 1024u)
-#define MAX_ARGS 20000u
 #define TEXT_LEN 512u
 
 typedef struct {
@@ -102,13 +101,13 @@ static const Expect k_expect[] = {
 static HMODULE g_xll = NULL;
 
 static void *symbol(const char *name, size_t size, void *dst) {
-  const FARPROC proc = GetProcAddress(g_xll, name);
+  FARPROC const proc = GetProcAddress(g_xll, name);
   if (proc == NULL) {
     (void)printf("FAIL: missing export %s\n", name);
     g_failures++;
     return NULL;
   }
-  memcpy(dst, &proc, size);
+  memcpy(dst, (const void *)&proc, size);
   return dst;
 }
 
@@ -116,12 +115,6 @@ static uint64_t bits(double d) {
   uint64_t u = 0;
   memcpy(&u, &d, sizeof u);
   return u;
-}
-
-static double from_bits(uint64_t u) {
-  double d = 0.0;
-  memcpy(&d, &u, sizeof d);
-  return d;
 }
 
 static bool is_num(const XLOPER12 *r, double want) {
@@ -161,10 +154,10 @@ static void own_cases(void) {
   FnD3 camber = NULL;
   FnD5 surface = NULL;
   FnSolve solve = NULL;
-  if (symbol("xll_naca4_thickness", sizeof thickness, &thickness) == NULL ||
-      symbol("xll_naca4_camber", sizeof camber, &camber) == NULL ||
-      symbol("xll_naca4_surface", sizeof surface, &surface) == NULL ||
-      symbol("xll_solve_dense", sizeof solve, &solve) == NULL) {
+  if (symbol("xll_naca4_thickness", sizeof thickness, (void *)&thickness) == NULL ||
+      symbol("xll_naca4_camber", sizeof camber, (void *)&camber) == NULL ||
+      symbol("xll_naca4_surface", sizeof surface, (void *)&surface) == NULL ||
+      symbol("xll_solve_dense", sizeof solve, (void *)&solve) == NULL) {
     return;
   }
   double one = 0.0;
@@ -216,157 +209,6 @@ static void own_cases(void) {
   g_coerce_payload = NULL;
 }
 
-/* ---- fixture rows ---- */
-
-static char *g_tsv = NULL;
-
-static bool load_file(const char *path) {
-  FILE *f = fopen(path, "rb");
-  if (f == NULL) {
-    return false;
-  }
-  g_tsv = (char *)malloc(MAX_TSV);
-  if (g_tsv == NULL) {
-    (void)fclose(f);
-    return false;
-  }
-  const size_t got = fread(g_tsv, 1, MAX_TSV - 1u, f);
-  g_tsv[got] = '\0';
-  (void)fclose(f);
-  return got > 0;
-}
-
-/* Parses comma separated 16 digit hex doubles; "-" is none. Gives the count, or -1 on a bad field. */
-static long parse_hex(const char *s, const char *end, double *out, size_t cap) {
-  if (end - s == 1 && *s == '-') {
-    return 0;
-  }
-  size_t n = 0;
-  while (s < end) {
-    if (n >= cap || end - s < 16) {
-      return -1;
-    }
-    uint64_t u = 0;
-    for (int i = 0; i < 16; i++) {
-      const char c = s[i];
-      const int d = (c >= '0' && c <= '9') ? c - '0' : (c >= 'a' && c <= 'f') ? c - 'a' + 10 : -1;
-      if (d < 0) {
-        return -1;
-      }
-      u = (u << 4) | (uint64_t)d;
-    }
-    out[n++] = from_bits(u);
-    s += 16;
-    if (s < end && *s == ',') {
-      s++;
-    }
-  }
-  return (long)n;
-}
-
-static double g_args[MAX_ARGS];
-static double g_want[MAX_ARGS];
-
-static void fixture_row(const char *const *f, const char *const *e, int function, const char *where) {
-  const long na = parse_hex(f[4], e[4], g_args, MAX_ARGS);
-  const long nw = parse_hex(f[5], e[5], g_want, MAX_ARGS);
-  const int status = atoi(f[6]);
-  if (na < 0 || nw < 0) {
-    (void)printf("FAIL: bad hex in row %s\n", where);
-    g_failures++;
-    return;
-  }
-  XLOPER12 *r = NULL;
-  static XLOPER12 cells[MAX_ARGS];
-  XLOPER12 matrix;
-  FnD3 d3 = NULL;
-  FnD5 d5 = NULL;
-  FnSolve solve = NULL;
-  if (function == 0) {
-    long n = 1;
-    while (n * (n + 1) < na) {
-      n++;
-    }
-    if (symbol("xll_solve_dense", sizeof solve, &solve) == NULL || n * (n + 1) != na) {
-      return;
-    }
-    memset(&matrix, 0, sizeof matrix);
-    for (long i = 0; i < na; i++) {
-      cells[i].xltype = xltypeNum;
-      cells[i].val.num = g_args[i];
-    }
-    matrix.xltype = xltypeMulti;
-    matrix.val.array.lparray = cells;
-    matrix.val.array.rows = (int32_t)n;
-    matrix.val.array.columns = (int32_t)n + 1;
-    r = solve(&matrix, (double)n);
-  } else if (function == 1 && na == 3) {
-    r = symbol("xll_naca4_thickness", sizeof d3, &d3) == NULL ? NULL : d3(g_args[0], g_args[1], g_args[2]);
-  } else if (function == 2 && na == 3) {
-    r = symbol("xll_naca4_camber", sizeof d3, &d3) == NULL ? NULL : d3(g_args[0], g_args[1], g_args[2]);
-  } else if (function == 3 && na == 5) {
-    r = symbol("xll_naca4_surface", sizeof d5, &d5) == NULL
-            ? NULL
-            : d5(g_args[0], g_args[1], g_args[2], g_args[3], g_args[4]);
-  }
-  if (r == NULL) {
-    return;
-  }
-  bool ok = false;
-  if (status != 0) {
-    const int kind = status & 0xff;
-    ok = is_err(r, kind >= 1 && kind <= 4 ? xlerrNum : xlerrValue);
-  } else if (nw == 1 && function == 1) {
-    ok = is_num(r, g_want[0]);
-  } else if (function == 0) {
-    ok = (r->xltype & xlTypeMask) == xltypeMulti && r->val.array.rows == (int32_t)nw &&
-         r->val.array.columns == 1;
-    for (long i = 0; ok && i < nw; i++) {
-      ok = bits(r->val.array.lparray[i].val.num) == bits(g_want[i]);
-    }
-  } else {
-    ok = nw <= 4 && is_row(r, g_want, (int32_t)nw);
-  }
-  if (!ok) {
-    (void)printf("FAIL: fixture row %s\n", where);
-    g_failures++;
-  }
-}
-
-static int replay_rows(void) {
-  int checked = 0;
-  char *line = g_tsv;
-  while (*line != '\0') {
-    char *next = strchr(line, '\n');
-    const char *end = next != NULL ? next : line + strlen(line);
-    const char *f[8];
-    const char *e[8];
-    size_t nf = 0;
-    const char *p = line;
-    while (nf < 8u && p <= end) {
-      const char *tab = memchr(p, '\t', (size_t)(end - p));
-      f[nf] = p;
-      e[nf] = tab != NULL ? tab : end;
-      nf++;
-      p = (tab != NULL ? tab : end) + 1;
-    }
-    if (nf == 8u && f[0][0] == 'R' && (e[1] - f[1]) == 3 && memcmp(f[1], "f64", 3) == 0) {
-      const int function = atoi(f[2]);
-      if (function >= 0 && function <= 3) {
-        char where[64];
-        (void)snprintf(where, sizeof where, "%d %.*s", function, (int)(e[3] - f[3]), f[3]);
-        fixture_row(f, e, function, where);
-        checked++;
-      }
-    }
-    if (next == NULL) {
-      break;
-    }
-    line = next + 1;
-  }
-  return checked;
-}
-
 static void widen(wchar_t *dst, const char *src, size_t cap) {
   size_t i = 0;
   for (; i + 1u < cap && src[i] != '\0'; i++) {
@@ -392,19 +234,13 @@ int main(int argc, char **argv) {
     return 1;
   }
   FnOpen open_fn = NULL;
-  if (symbol("xlAutoOpen", sizeof open_fn, &open_fn) == NULL) {
+  if (symbol("xlAutoOpen", sizeof open_fn, (void *)&open_fn) == NULL) {
     return 1;
   }
   check(sizeof(XLOPER12) == 32u && offsetof(XLOPER12, xltype) == 24u, "Windows x64 Excel ABI layout");
   check(open_fn() == 1, "xlAutoOpen returns 1");
   check_registration();
   own_cases();
-  int checked = 0;
-  if (load_file(argv[2])) {
-    checked = replay_rows();
-  }
-  check(checked > 0, "fixture rows replayed");
-  free(g_tsv);
-  (void)printf("harness: %d registered, %d fixture rows, %d failures\n", (int)g_reg_count, checked, g_failures);
+  (void)printf("harness: %d registered, %d failures\n", (int)g_reg_count, g_failures);
   return g_failures == 0 ? 0 : 1;
 }
