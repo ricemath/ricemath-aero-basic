@@ -1,0 +1,281 @@
+import { AeroBasicError, STATUS } from "../../wasm/js/aero-basic.js";
+import type { TrailingEdge } from "../../wasm/js/aero-basic.js";
+import { call, engine } from "./engine.ts";
+
+function invalid(name: string, reason: string): never {
+  throw new AeroBasicError(STATUS.INVALID_INPUT, "invalid_input", name, reason);
+}
+function trailingEdge(te: number): TrailingEdge {
+  if (te !== 0 && te !== 1) invalid("te", "must be 0 (open) or 1 (closed)");
+  return te;
+}
+
+/**
+ * Solves a dense linear system from an augmented matrix.
+ * @customfunction SOLVE_DENSE
+ * @param a Finite augmented matrix, n rows of n+1 columns; caller equation units.
+ * @param n Dimensionless integer, at least 1, at most 2^53-1.
+ * @returns Solution as a column, in the units of the caller equations.
+ */
+export function solve_dense(a: number[][], n: number): number[][] {
+  return call(() => {
+    if (!Number.isSafeInteger(n) || n < 1) invalid("n", "must be a positive safe integer");
+    if (a.length !== n || a.some((row) => row.length !== n + 1)) {
+      invalid("a", "must have n rows and n+1 columns");
+    }
+    return engine()
+      .f64.solveDense(a.flat())
+      .map((value) => [value]);
+  });
+}
+
+/**
+ * Returns the NACA 4-digit half thickness.
+ * @customfunction NACA4_THICKNESS
+ * @param t Thickness/chord, finite in (0, 1].
+ * @param x Position in chord units, finite in [0, 1].
+ * @param te Dimensionless trailing edge: 0 (open), 1 (closed).
+ * @returns Half thickness in chord units.
+ */
+export function naca4_thickness(t: number, x: number, te: number): number {
+  return call(() => engine().f64.naca4Thickness(t, x, trailingEdge(te)));
+}
+
+/**
+ * Returns the NACA 4-digit mean line and slope.
+ * @customfunction NACA4_CAMBER
+ * @param m Camber/chord, finite in [0, 0.5].
+ * @param p Camber position in chord units, finite in [0, 1); positive when m > 0.
+ * @param x Position in chord units, finite in [0, 1].
+ * @returns One row: yc in chord units, slope dimensionless.
+ */
+export function naca4_camber(m: number, p: number, x: number): number[][] {
+  return call(() => {
+    const { yc, slope } = engine().f64.naca4Camber(m, p, x);
+    return [[yc, slope]];
+  });
+}
+
+/**
+ * Returns the upper and lower NACA 4-digit surface points.
+ * @customfunction NACA4_SURFACE
+ * @param m Camber/chord, finite in [0, 0.5].
+ * @param p Camber position in chord units, finite in [0, 1); positive when m > 0.
+ * @param t Thickness/chord, finite in (0, 1].
+ * @param x Mean-line position in chord units, finite in [0, 1].
+ * @param te Dimensionless trailing edge: 0 (open), 1 (closed).
+ * @returns One row: xu, yu, xl, yl in chord units.
+ */
+export function naca4_surface(m: number, p: number, t: number, x: number, te: number): number[][] {
+  return call(() => {
+    const { xu, yu, xl, yl } = engine().f64.naca4Surface(m, p, t, x, trailingEdge(te));
+    return [[xu, yu, xl, yl]];
+  });
+}
+
+function integer(name: string, value: number): number {
+  if (!Number.isSafeInteger(value) || value < 0 || value > 2 ** 32 - 1) {
+    invalid(name, "must be a whole number in [0, 2^32-1]");
+  }
+  return value;
+}
+
+// Field order is explicit at each call, independent of object property order.
+function row<T>(value: T, ...fields: (keyof T)[]): T[keyof T][][] {
+  return [fields.map((field) => value[field])];
+}
+/**
+ * Returns the maximum half thickness of a NACA 4-digit section.
+ * @customfunction NACA4_THICKNESS_MAX
+ * @param t Thickness/chord, finite in (0, 1].
+ * @param te Dimensionless trailing edge: 0 (open), 1 (closed).
+ * @returns One row: x position in chord units, value in chord units.
+ */
+export function naca4_thickness_max(t: number, te: number): number[][] {
+  return call(() => row(engine().f64.naca4ThicknessMax(t, trailingEdge(te)), "x", "value"));
+}
+/**
+ * Returns a point of the Joukowski airfoil.
+ * @customfunction JOUKOWSKI_POINT
+ * @param mux Circle offset in mapping units, finite in [0, 0.5].
+ * @param muy Circle offset in mapping units, finite in [0, 0.5].
+ * @param theta Circle angle in radians, finite.
+ * @returns One row: x, y in mapping units.
+ */
+export function joukowski_point(mux: number, muy: number, theta: number): number[][] {
+  return call(() => row(engine().f64.joukowskiPoint(mux, muy, theta), "x", "y"));
+}
+/**
+ * Returns the lift of the Joukowski airfoil.
+ * @customfunction JOUKOWSKI_LIFT
+ * @param mux Circle offset in mapping units, finite in [0, 0.5].
+ * @param muy Circle offset in mapping units, finite in [0, 0.5].
+ * @param alpha Angle of attack in radians, finite.
+ * @returns One row: cl dimensionless, chord in mapping units, gamma in mapping units.
+ */
+export function joukowski_lift(mux: number, muy: number, alpha: number): number[][] {
+  return call(() => row(engine().f64.joukowskiLift(mux, muy, alpha), "cl", "chord", "gamma"));
+}
+/**
+ * Returns the pressure coefficient on the Joukowski airfoil.
+ * @customfunction JOUKOWSKI_CP
+ * @param mux Circle offset in mapping units, finite in [0, 0.5].
+ * @param muy Circle offset in mapping units, finite in [0, 0.5].
+ * @param alpha Angle of attack in radians, finite.
+ * @param theta Circle angle in radians, finite.
+ * @returns Pressure coefficient, dimensionless.
+ */
+export function joukowski_cp(mux: number, muy: number, alpha: number, theta: number): number {
+  return call(() => engine().f64.joukowskiCp(mux, muy, alpha, theta));
+}
+/**
+ * Solves the lifting line of a tapered wing.
+ * @customfunction LIFTING_LINE
+ * @param aspect_ratio Dimensionless, finite and above 0.
+ * @param taper Tip/root chord ratio, finite in [0, 10].
+ * @param alpha_root Root angle in radians, finite.
+ * @param washout Tip washout in radians, finite.
+ * @param a0 Section lift slope per radian, finite and above 0.
+ * @param n Dimensionless integer, in [1, 500]. The wrapper allocates the work space.
+ * @returns One row: CL, CDi, e, all dimensionless.
+ */
+export function lifting_line(
+  aspect_ratio: number,
+  taper: number,
+  alpha_root: number,
+  washout: number,
+  a0: number,
+  n: number,
+): number[][] {
+  return call(() => {
+    const { f64 } = engine();
+    const r = f64.liftingLine(aspect_ratio, taper, alpha_root, washout, a0, integer("n", n));
+    return row(r, "CL", "CDi", "e");
+  });
+}
+/**
+ * Returns the lift of an elliptic wing.
+ * @customfunction ELLIPTIC_WING
+ * @param aspect_ratio Dimensionless, finite and above 0.
+ * @param a0 Section lift slope per radian, finite and above 0.
+ * @param alpha Angle of attack in radians, finite.
+ * @returns One row: CL, CDi, both dimensionless.
+ */
+export function elliptic_wing(aspect_ratio: number, a0: number, alpha: number): number[][] {
+  return call(() => row(engine().f64.ellipticWing(aspect_ratio, a0, alpha), "CL", "CDi"));
+}
+/**
+ * Returns the constants of a NACA 5-digit mean line.
+ * @customfunction NACA5_CONSTANTS
+ * @param design_cl Design lift coefficient, dimensionless, finite in (0, 2].
+ * @param p Camber position in chord units, finite in [0.05, 0.4].
+ * @returns One row: m in chord units, k1 dimensionless.
+ */
+export function naca5_constants(design_cl: number, p: number): number[][] {
+  return call(() => row(engine().f64.naca5Constants(design_cl, p), "m", "k1"));
+}
+/**
+ * Returns the NACA 5-digit mean line and slope.
+ * @customfunction NACA5_CAMBER
+ * @param design_cl Design lift coefficient, dimensionless, finite in (0, 2].
+ * @param p Camber position in chord units, finite in [0.05, 0.4].
+ * @param x Position in chord units, finite in [0, 1].
+ * @returns One row: yc in chord units, slope dimensionless.
+ */
+export function naca5_camber(design_cl: number, p: number, x: number): number[][] {
+  return call(() => row(engine().f64.naca5Camber(design_cl, p, x), "yc", "slope"));
+}
+/**
+ * Returns the upper and lower NACA 5-digit surface points.
+ * @customfunction NACA5_SURFACE
+ * @param design_cl Design lift coefficient, dimensionless, finite in (0, 2].
+ * @param p Camber position in chord units, finite in [0.05, 0.4].
+ * @param t Thickness/chord, finite in (0, 1].
+ * @param x Mean-line position in chord units, finite in [0, 1].
+ * @param te Dimensionless trailing edge: 0 (open), 1 (closed).
+ * @returns One row: xu, yu, xl, yl in chord units.
+ */
+export function naca5_surface(
+  design_cl: number,
+  p: number,
+  t: number,
+  x: number,
+  te: number,
+): number[][] {
+  return call(() =>
+    row(engine().f64.naca5Surface(design_cl, p, t, x, trailingEdge(te)), "xu", "yu", "xl", "yl"),
+  );
+}
+/**
+ * Returns the nodes of a NACA 4-digit section.
+ * @customfunction NACA4_NODES
+ * @param m Camber/chord, finite in [0, 0.5].
+ * @param p Camber position in chord units, finite in [0, 1); positive when m > 0.
+ * @param t Thickness/chord, finite in (0, 1].
+ * @param te Dimensionless trailing edge: 0 (open), 1 (closed).
+ * @param n Dimensionless even panel count in [4, 100000]; wrapper allocates the output.
+ * @returns Rows of x, y in chord units, one row per node.
+ */
+export function naca4_nodes(m: number, p: number, t: number, te: number, n: number): number[][] {
+  return call(() => {
+    const nodes = engine().f64.naca4Nodes(m, p, t, trailingEdge(te), integer("n", n));
+    return nodes.map(([x, y]) => [x, y]);
+  });
+}
+/**
+ * Solves the Hess-Smith panel method for a section given as nodes.
+ * @customfunction HESS_SMITH
+ * @param nodes Range of x, y node pairs in chord units, row by row, finite.
+ * @param alpha Angle of attack in radians, finite.
+ * @returns One row: cl_circulation, cl_pressure, cm_origin, then cp per panel, dimensionless.
+ */
+export function hess_smith(nodes: number[][], alpha: number): number[][] {
+  return call(() => {
+    if (nodes.some((row) => row.length !== 2)) invalid("nodes", "must have 2 columns");
+    const { cl_circulation, cl_pressure, cm_origin, cp } = engine().f64.hessSmith(alpha, nodes);
+    return [[cl_circulation, cl_pressure, cm_origin, ...cp]];
+  });
+}
+/**
+ * Returns the thin-airfoil results of a NACA 4-digit mean line.
+ * @customfunction THIN_NACA4
+ * @param m Camber/chord, finite in [0, 0.5].
+ * @param p Camber position in chord units, finite in [0, 1); positive when m > 0.
+ * @param alpha Angle of attack in radians, finite.
+ * @returns One row: alpha_l0 in radians, cl, cm_le, cm_c4, dimensionless.
+ */
+export function thin_naca4(m: number, p: number, alpha: number): number[][] {
+  return call(() => row(engine().f64.thinNaca4(m, p, alpha), "alpha_l0", "cl", "cm_le", "cm_c4"));
+}
+/**
+ * Returns a Fourier coefficient of a NACA 4-digit mean line.
+ * @customfunction THIN_NACA4_FOURIER
+ * @param m Camber/chord, finite in [0, 0.5].
+ * @param p Camber position in chord units, finite in [0, 1); positive when m > 0.
+ * @param n Dimensionless integer in [1, 100000].
+ * @returns Coefficient A_n in radians.
+ */
+export function thin_naca4_fourier(m: number, p: number, n: number): number {
+  return call(() => engine().f64.thinNaca4Fourier(m, p, integer("n", n)));
+}
+/**
+ * Solves the vortex lattice method for a tapered, swept wing.
+ * @customfunction VLM
+ * @param aspect_ratio Dimensionless, finite and above 0.
+ * @param taper Tip/root chord ratio, finite in [0, 10].
+ * @param sweep Sweep angle in radians, finite in [-1.4, 1.4].
+ * @param alpha Angle of attack in radians, finite.
+ * @param n Dimensionless even panel count in [2, 500]; wrapper allocates the work space.
+ * @returns One row: CL, CDi, both dimensionless.
+ */
+export function vlm(
+  aspect_ratio: number,
+  taper: number,
+  sweep: number,
+  alpha: number,
+  n: number,
+): number[][] {
+  return call(() =>
+    row(engine().f64.vlm(aspect_ratio, taper, sweep, alpha, integer("n", n)), "CL", "CDi"),
+  );
+}

@@ -33,11 +33,19 @@
 //! assert!(yu > 0.07 && yl < -0.04);
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
-#![forbid(unsafe_code)]
+// Only the module `simd::x86_64` has `unsafe` code, and only with the feature `simd`.
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
 
 mod error;
 mod float;
+#[cfg(feature = "simd")]
+mod simd;
 mod solve;
+
+pub mod batch;
+pub use batch::{
+    BatchError, batch_kernel, elliptic_wing_batch, naca4_camber_batch, naca4_thickness_batch,
+};
 
 pub mod linalg;
 pub mod naca4;

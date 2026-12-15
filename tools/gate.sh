@@ -84,6 +84,10 @@ step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py --self-test
 python3 -I tools/check_versions.py
 
+step "user pages: plain words of every function, Languages line, footer (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
 import json
@@ -136,10 +140,11 @@ ALLOWED = (
     "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
     "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
 )
-FOLDERS = ("src/", "tests/", "examples/")
+FOLDERS = ("src/", "tests/", "examples/", "benches/")
 # Files outside FOLDERS that a test reads (Cargo.toml `include`, docs/release-checklist-0.1.md).
 EXTRA = (
     "PLAN.md", "docs/guide/", "docs/validation-report.json", "docs/c-api.md", "docs/wasm.md",
+    "docs/benchmarks.md",
     "spec/",
 )
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
@@ -198,6 +203,19 @@ cargo fmt --all --check
 
 step "cargo clippy -D warnings"
 cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
+
+step "cargo clippy for aarch64-unknown-linux-gnu with the feature simd"
+require_target aarch64-unknown-linux-gnu
+cargo clippy --offline --locked $J --features simd --target aarch64-unknown-linux-gnu --all-targets -- -D warnings
+
+step "batch tests for ARM64 under qemu-aarch64 with the feature simd"
+if command -v qemu-aarch64 >/dev/null 2>&1 && command -v aarch64-linux-gnu-gcc >/dev/null 2>&1; then
+  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+    CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" \
+    cargo test --offline --locked $J --features simd --target aarch64-unknown-linux-gnu --test batch
+else
+  echo "SKIPPED: qemu-aarch64 or aarch64-linux-gnu-gcc is not installed"
+fi
 
 step "lint standard v1"
 python3 -I tools/lint/check_lints.py
@@ -324,4 +342,154 @@ python3 -m venv --without-pip --system-site-packages "$wheel_dir/venv"
   venv/bin/python -m pytest -q -p no:cacheprovider --rootdir . \
   "$OLDPWD"/python/tests/test_wheel.py "$OLDPWD"/python/tests/test_replay.py "$OLDPWD"/python/tests/test_api.py)
 
+PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+
+need_tool() { command -v "$1" >/dev/null 2>&1 || { echo "FAILED: missing tool $1"; exit 1; }; }
+perl_files=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
+perl_pm=$(find perl -type f -name '*.pm' | sort)
+
+step "Perl: perl -c and podchecker (perl/)"
+need_tool perl; need_tool podchecker
+for f in $perl_files; do perl -Iperl/lib -c "$f"; done
+for f in $perl_pm; do
+  pod_out=$(podchecker -warnings -warnings "$f" 2>&1) || { echo "$pod_out"; exit 1; }
+  if printf '%s\n' "$pod_out" | grep -q '^\*\*\* \(ERROR\|WARNING\)'; then echo "$pod_out"; exit 1; fi
+done
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+need_tool perlcritic
+perlcritic --profile perl/.perlcriticrc $perl_files
+if grep -nE '##[[:space:]]*no[[:space:]]+critic' $perl_files \
+  | grep -vE '##[[:space:]]*no[[:space:]]+critic[[:space:]]*\([A-Za-z:]+\)[[:space:]]+--[[:space:]]+[^[:space:]]'; then
+  echo "FAILED: ## no critic needs a policy and a reason"; exit 1
+fi
+
+step "Perl: perltidy -st shows no change"
+need_tool perltidy
+for f in $perl_files; do perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -; done
+
+step "Perl: tests under prove"
+need_tool prove
+perl -MFFI::Platypus=2.00 -e1 || { echo "FAILED: missing module FFI::Platypus"; exit 1; }
+perl -MTest2::V0 -e1 || { echo "FAILED: missing module Test2::V0"; exit 1; }
+cargo build --offline --locked $J --release -p ricemath-aero-basic-capi
+mkdir -p target/perl
+cargo run --offline --locked $J --quiet -p ricemath-aero-basic-wasm --example fixture_results > target/perl/fixture_results.tsv
+RICEMATH_AERO_BASIC_LIB="$PWD/target/release/libricemath_aero_basic_capi.so" \
+  RICEMATH_AERO_BASIC_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+export PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+
+step "Excel: functions.json matches the JSDoc"
+require_tool node
+if [ -f excel/tools/addin.mjs ]; then
+  node excel/tools/addin.mjs functions-json --check
+else echo "SKIPPED: excel/tools/addin.mjs is not present yet"; fi
+
+step "Excel: tsc --strict --noEmit"
+require_tool tsc
+tsc -p excel/tsconfig.json --noEmit
+[ -d "$JS_TOOLS/node_modules/@types/node" ] || fail "required tool @types/node is not installed"
+tsc --noEmit --strict --target ES2022 --module NodeNext --erasableSyntaxOnly \
+  --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess \
+  --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+python3 -I - <<'EXCEL_LINT'
+import re
+from pathlib import Path
+
+for path in sorted(Path("excel").rglob("*")):
+    if path.suffix not in (".ts", ".js", ".mjs"):
+        continue
+    for line, text in enumerate(path.read_text().splitlines(), 1):
+        if re.search(r"(^|\s)(?://|/\*|\*)\s*eslint-disable\b", text) and not re.fullmatch(
+            r"\s*// eslint-disable-next-line [@\w/-]+(?:,\s*[@\w/-]+)* -- \S.*", text
+        ):
+            raise SystemExit(f"{path}:{line}: eslint-disable needs a rule and -- <reason>")
+EXCEL_LINT
+require_tool eslint
+[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "required tool typescript-eslint is not installed"
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+require_tool prettier
+prettier --config excel/package.json --check excel
+
+step "Excel: manifest check"
+if [ -f excel/manifest.xml ]; then
+  node excel/tools/addin.mjs check-manifest
+else echo "SKIPPED: excel/manifest.xml is not present yet"; fi
+
+step "Excel: custom functions under Node over the wasm module"
+require_tool node
+require_target wasm32-unknown-unknown
+[ -f target/wasm/ricemath_aero_basic_wasm.wasm ] || fail "required wasm module is not built"
+RICEMATH_AERO_BASIC_WASM="$PWD/target/wasm/ricemath_aero_basic_wasm.wasm" \
+  RICEMATH_AERO_BASIC_RESULTS="$PWD/target/wasm/fixture_results.tsv" \
+  node --experimental-strip-types --test excel/tests/*.test.ts
+
+step "Excel: add-in build"
+if [ -f excel/tools/addin.mjs ]; then
+  require_tool tsc
+  node excel/tools/addin.mjs build target/excel/dist
+else echo "SKIPPED: excel/tools/addin.mjs is not present yet"; fi
+
+step "MATLAB: generated files match the C header"
+python3 -I tools/matlab/gen_mex.py --check
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+M_T0=$SECONDS
+for t in mh_style mh_lint mh_metric; do
+  need_tool "$t"
+  if [ "$t" = mh_metric ]; then "$t" --ci matlab; else "$t" matlab; fi
+done
+if grep -rnE 'mh:ignore_style' matlab --include='*.m' | grep -vE 'mh:ignore_style[[:space:]]+--[[:space:]]+[^[:space:]]'; then
+  echo "FAILED: mh:ignore_style needs a reason after --"; exit 1
+fi
+if grep -rnE 'pragma[[:space:]]+Justify' matlab --include='*.m' | grep -vE 'Justify\([^,]+,[^,]+,[[:space:]]*"[^"]+"\)'; then
+  echo "FAILED: pragma Justify needs a reason"; exit 1
+fi
+echo "MATLAB lint seconds: $((SECONDS - M_T0))"
+step "MATLAB: MEX gateway C lint"
+need_tool mkoctfile
+M_OCT="$(mkoctfile -p OCTINCLUDEDIR)"
+M_FLAGS="-Icapi/include -Imatlab/src -Imatlab/generated -isystem $M_OCT"
+gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $M_FLAGS -c matlab/src/mex_core.c -o /dev/null
+if command -v clang-tidy >/dev/null 2>&1; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_FLAGS; else echo "FAILED: missing tool clang-tidy"; exit 1; fi
+if command -v cppcheck >/dev/null 2>&1; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c; else echo "FAILED: missing tool cppcheck"; exit 1; fi
+step "MATLAB: mkoctfile --mex build and Octave tests"
+M_T1=$SECONDS
+need_tool octave
+cargo build --offline --locked $J --release -p ricemath-aero-basic-capi
+mkdir -p target/matlab
+CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_aero_basic_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_aerobasic_mex.mex
+cargo run --offline --locked $J --quiet -p ricemath-aero-basic-wasm --example fixture_results > target/matlab/fixture_results.tsv
+RICEMATH_AERO_BASIC_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+echo "MATLAB build and test seconds: $((SECONDS - M_T1))"
+step "XLL: capi static library (windows-gnu)"
+XLL_CC=x86_64-w64-mingw32-gcc
+XLL_TARGET=x86_64-pc-windows-gnu
+need_tool "$XLL_CC"
+[ -d "$(rustc --print sysroot)/lib/rustlib/$XLL_TARGET" ] || { echo "FAILED: missing Rust target $XLL_TARGET"; exit 1; }
+XLL_T0=$SECONDS
+XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -Icapi/include -Iexcel-xll/src"
+cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-aero-basic-capi
+step "XLL: cross build with -Werror"
+XLL_LIB="target/$XLL_TARGET/release/libricemath_aero_basic_capi.a"
+XLL_NATIVE="$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-aero-basic-capi --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p' | head -n 1)"
+[ -n "$XLL_NATIVE" ] || XLL_NATIVE="-lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt -ldbghelp -lsynchronization"
+mkdir -p target/xll
+$XLL_CC $XLL_FLAGS -shared -static-libgcc excel-xll/src/xll.c "$XLL_LIB" $XLL_NATIVE -o target/xll/ricemath_aerobasic.xll
+$XLL_CC $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $XLL_NATIVE -o target/xll/harness.exe
+step "XLL: clang-tidy and cppcheck"
+need_tool clang-tidy
+need_tool cppcheck
+XLL_INC=/usr/x86_64-w64-mingw32/include
+clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -isystem "$XLL_INC" -std=c11 -Icapi/include -Iexcel-xll/src
+cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --platform=win64 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
+step "XLL: UDF harness under wine"
+need_tool wine
+cargo run --offline --locked $J --quiet -p ricemath-aero-basic-wasm --example fixture_results > target/xll/fixture_results.tsv
+mkdir -p target/xll/wine target/xll/tmp
+TMPDIR="$PWD/target/xll/tmp" XDG_RUNTIME_DIR="$PWD/target/xll/tmp" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_aerobasic.xll target/xll/fixture_results.tsv tests/fixtures
+echo "XLL step seconds: $((SECONDS - XLL_T0))"
 printf '\nGATE GREEN\n'

@@ -1,0 +1,150 @@
+/* Console Excel callback double: registration, bit equality, errors and coercion. */
+#include <stdbool.h>
+#include <stdint.h>
+#include <stddef.h>
+#include <wchar.h>
+#include <stdio.h>
+#include <string.h>
+#include <minwindef.h>
+#include <libloaderapi.h>
+#include "ricemath_aerobasic.h"
+#include "xll_abi.h"
+/* Independent constants catch a mutually consistent but incorrect shared declaration. */
+_Static_assert(sizeof(XLOPER12) == 32u, "Excel x64 operand size");
+_Static_assert(offsetof(XLOPER12, xltype) == 24u, "Excel x64 type offset");
+_Static_assert(xlFree == 0x4000 && xlCoerce == 0x4002 && xlGetName == 0x4009, "Excel special calls");
+#define PATH_CAP 32768u
+static const char *const k_expect[][6] = {
+#define UDF(fn, name, shape, type, argtext, help) {"xll_" #fn, type, "AEROBASIC." name, argtext, "ricemath aerobasic", help},
+#include "udf_list.h"
+#undef UDF
+};
+#define ROWS (sizeof k_expect / sizeof k_expect[0])
+static size_t g_reg_count = 0;
+static int g_free_count = 0, g_coerce_count = 0;
+static XLOPER12 *g_coerce_payload = NULL;
+static int g_failures = 0;
+__declspec(dllexport) int MdCallBack12(int fn, int count, XLOPER12 **opers, XLOPER12 *res);
+static void check(bool ok, const char *what) {
+  if (ok) { return; }
+  (void)printf("FAIL: %s\n", what);
+  g_failures++;
+}
+static bool text_equals(const XLOPER12 *op, const char *text) {
+  if (op->xltype != xltypeStr || op->val.str == NULL || op->val.str[0] != strlen(text)) { return false; }
+  for (size_t i = 0; i < strlen(text); i++) {
+    if (op->val.str[i + 1u] != (XCHAR)(unsigned char)text[i]) { return false; }
+  }
+  return true;
+}
+int MdCallBack12(int fn, int count, XLOPER12 **opers, XLOPER12 *res) {
+  static XCHAR module[] = {11, 'h', 'a', 'r', 'n', 'e', 's', 's', '.', 'e', 'x', 'e'};
+  if (fn == xlGetName && res != NULL) {
+    *res = (XLOPER12){.val.str = module, .xltype = xltypeStr};
+    return xlretSuccess;
+  }
+  if (fn == xlfRegister) { check(g_reg_count < ROWS, "no extra registrations"); }
+  if (fn == xlfRegister && res != NULL && count == 10 && g_reg_count < ROWS) {
+    const size_t fields[] = {1, 2, 3, 4, 6, 9};
+    for (size_t i = 0; i < 6u; i++) { check(text_equals(opers[fields[i]], k_expect[g_reg_count][i]), "registered metadata"); }
+    const char *type = k_expect[g_reg_count][1];
+    check(type[strlen(type) - 1u] == '$', "thread safe type text");
+    g_reg_count++;
+    *res = (XLOPER12){.val.num = 1.0, .xltype = xltypeNum};
+    return xlretSuccess;
+  }
+  if (fn == xlCoerce && res != NULL && count == 2 && g_coerce_payload != NULL) {
+    g_coerce_count++;
+    *res = *g_coerce_payload;
+    return xlretSuccess;
+  }
+  if (fn == xlFree) {
+    g_free_count++;
+    return xlretSuccess;
+  }
+  return xlretFailed;
+}
+typedef XLOPER12 *(*FnD3)(double, double, double);
+typedef XLOPER12 *(*FnD5)(double, double, double, double, double);
+typedef XLOPER12 *(*FnSolve)(XLOPER12 *, double);
+typedef int (*FnOpen)(void);
+static HMODULE g_xll = NULL;
+static void *symbol(const char *name, size_t size, void *dst) {
+  FARPROC proc = GetProcAddress(g_xll, name);
+  check(proc != NULL, name);
+  if (proc == NULL) { return NULL; }
+  memcpy(dst, (const void *)&proc, size);
+  return dst;
+}
+static uint64_t bits(double d) { uint64_t u = 0; memcpy(&u, &d, sizeof u); return u; }
+static bool is_num(const XLOPER12 *r, double want) { return r->xltype == xltypeNum && bits(r->val.num) == bits(want); }
+static bool is_err(const XLOPER12 *r, int32_t err) { return r->xltype == xltypeErr && r->val.err == err; }
+static bool is_multi(const XLOPER12 *r, const double *want, int32_t rows, int32_t cols) {
+  if (r->xltype != xltypeMulti || r->val.array.rows != rows || r->val.array.columns != cols) { return false; }
+  for (int32_t i = 0; i < rows * cols; i++) {
+    if (!is_num(&r->val.array.lparray[i], want[i])) { return false; }
+  }
+  return true;
+}
+static void own_cases(void) {
+  FnD3 thickness = NULL;
+  FnD3 camber = NULL;
+  FnD5 surface = NULL;
+  FnSolve solve = NULL;
+  if (symbol("xll_naca4_thickness", sizeof thickness, (void *)&thickness) == NULL ||
+      symbol("xll_naca4_camber", sizeof camber, (void *)&camber) == NULL ||
+      symbol("xll_naca4_surface", sizeof surface, (void *)&surface) == NULL ||
+      symbol("xll_solve_dense", sizeof solve, (void *)&solve) == NULL) { return; }
+  double one = 0.0;
+  double row[4] = {0.0, 0.0, 0.0, 0.0};
+  check(rm_aerobasic_naca4_thickness(0.12, 0.3, 0, &one, NULL) == 0 && is_num(thickness(0.12, 0.3, 0.0), one), "thickness bits");
+  check(is_err(thickness(-0.12, 0.3, 0.0), xlerrNum), "thickness invalid t");
+  check(is_err(thickness(0.12, 0.3, 0.5), xlerrNum), "thickness fractional te");
+  check(is_err(thickness(0.12, 0.3, 4294967296.0), xlerrNum), "thickness te out of range");
+  check(rm_aerobasic_naca4_camber(0.02, 0.4, 0.3, row, NULL) == 0 && is_multi(camber(0.02, 0.4, 0.3), row, 1, 2), "camber bits");
+  check(is_err(camber(0.9, 0.4, 0.3), xlerrNum), "camber invalid m");
+  check(rm_aerobasic_naca4_surface(0.02, 0.4, 0.12, 0.3, 1, row, NULL) == 0 && is_multi(surface(0.02, 0.4, 0.12, 0.3, 1.0), row, 1, 4), "surface bits");
+  check(is_err(surface(0.02, 0.4, 0.12, 2.0, 1.0), xlerrNum), "surface invalid x");
+  XLOPER12 cells[6] = {0};
+  double a[6] = {2.0, 0.0, 4.0, 1.0, 3.0, 5.0};
+  for (size_t i = 0; i < 6u; i++) {
+    cells[i] = (XLOPER12){.val.num = a[i], .xltype = xltypeNum};
+  }
+  XLOPER12 matrix = {.val.array = {cells, 2, 3}, .xltype = xltypeMulti};
+  double sol[2] = {0.0, 0.0};
+  check(rm_aerobasic_solve_dense(a, 6, 2, sol, NULL) == 0 && is_multi(solve(&matrix, 2.0), sol, 2, 1), "solve bits");
+  check(is_err(solve(NULL, 2.0), xlerrValue), "solve null input");
+  matrix.val.array.lparray = NULL;
+  check(is_err(solve(&matrix, 2.0), xlerrValue), "solve null matrix storage");
+  matrix.val.array.lparray = cells;
+  check(is_err(solve(&matrix, 0.0), xlerrNum), "solve n zero");
+  check(is_err(solve(&matrix, 9007199254740994.0), xlerrNum), "solve n above 2^53");
+  check(is_err(solve(&matrix, 3.0), xlerrValue), "solve wrong shape");
+  XLOPER12 ref = {.xltype = xltypeSRef};
+  g_coerce_payload = &matrix;
+  const int before_free = g_free_count;
+  const XLOPER12 *r = solve(&ref, 2.0);
+  check(g_coerce_count == 1 && g_free_count == before_free + 1, "solve coerces and frees a reference");
+  check(is_multi(r, sol, 2, 1), "solve valid after coerce");
+  g_coerce_payload = NULL;
+}
+static void widen(wchar_t *dst, const char *src, size_t cap) {
+  size_t i = 0;
+  for (; i + 1u < cap && src[i] != '\0'; i++) { dst[i] = src[i] == '/' ? L'\\' : (wchar_t)(unsigned char)src[i]; }
+  dst[i] = L'\0';
+}
+int main(int argc, char **argv) {
+  if (argc < 4) { return 2; }
+  wchar_t path[PATH_CAP];
+  widen(path, argv[1], PATH_CAP);
+  g_xll = LoadLibraryW(path);
+  check(g_xll != NULL, "load XLL");
+  if (g_xll == NULL) { return 1; }
+  FnOpen open_fn = NULL;
+  if (symbol("xlAutoOpen", sizeof open_fn, (void *)&open_fn) == NULL) { return 1; }
+  check(open_fn() == 1, "xlAutoOpen returns 1");
+  check(g_reg_count == ROWS, "every row registered once");
+  own_cases();
+  (void)printf("harness: %d registered, %d failures\n", (int)g_reg_count, g_failures);
+  return g_failures == 0 ? 0 : 1;
+}

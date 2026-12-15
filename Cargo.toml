@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-aero-basic"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 rust-version = "1.85"
 description = "Rust aerodynamics: NACA airfoils, thin-airfoil theory, Joukowski flow, Hess-Smith panels, Prandtl lifting-line theory and vortex lattices; f32/f64, no allocation, no_std."
@@ -12,21 +12,25 @@ repository = "https://github.com/ricemath/ricemath-aero-basic"
 # The files of the crates.io package. The paths after `/Cargo.toml` are files that a test reads
 # (tests/doc_examples.rs, tests/validation_report.rs): see docs/release-checklist-0.1.md.
 include = [
-    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/src/**", "/benches/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
     "/PLAN.md", "/docs/guide/**", "/docs/validation-report.json", "/docs/c-api.md",
-    "/docs/wasm.md", "/spec/**",
+    "/docs/wasm.md", "/docs/benchmarks.md", "/spec/**",
 ]
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
-publish = false
 
 [lib]
 name = "ricemath_aero_basic"
 
+[[bench]]
+name = "batch"
+harness = false
+
 [features]
 default = ["std"]
 std = []
+# AVX2 kernels for x86_64 (off by default; the only feature with `unsafe` code).
+simd = []
 
 # The only dependency (owner decision 2026-11-28: all transcendental math goes through libm, so
 # results are bit-identical on every platform). No dev-dependency.

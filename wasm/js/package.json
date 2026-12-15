@@ -1,6 +1,6 @@
 {
   "name": "@ricemath/aero-basic",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "JavaScript wrapper of the WebAssembly module of ricemath-aero-basic",
   "type": "module",
   "main": "./aero-basic.js",

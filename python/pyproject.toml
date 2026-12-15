@@ -8,23 +8,29 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathaerobasic"
-version = "0.1.1"
-description = "Basic aerodynamics: NACA airfoils, thin-airfoil theory, panels, lifting line and vortex lattice."
+version = "0.1.2"
+description = "Calculate lift and drag of airfoils and wings: NACA sections, panels, lifting line and vortex lattice."
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.11"
 readme = "README.md"
 dependencies = []
-keywords = ["aerodynamics", "airfoil", "naca", "panel-method", "lifting-line", "vortex-lattice"]
+keywords = ["aerodynamics", "airfoil", "wing", "lift", "drag", "naca", "panel-method", "lifting-line", "vortex-lattice", "aerospace"]
 classifiers = [
     "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Education",
     "Intended Audience :: Science/Research",
     "Operating System :: MacOS",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering",
     "Topic :: Scientific/Engineering :: Physics",
     "Typing :: Typed",
 ]

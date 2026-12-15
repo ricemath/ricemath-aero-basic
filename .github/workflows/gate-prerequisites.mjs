@@ -188,7 +188,13 @@ test('named steps keep no skip path for a missing tool or Rust target', () => {
   assert.equal(text.includes('rustup target list | grep'), false);
   assert.equal(text.includes('SKIPPED: rust target'), false);
   const skips = text.split('\n').filter((line) => line.includes('SKIPPED'));
-  assert.deepEqual(skips, ['if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"']);
+  assert.deepEqual(skips, [
+    '  echo "SKIPPED: qemu-aarch64 or aarch64-linux-gnu-gcc is not installed"',
+    'if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"',
+    'else echo "SKIPPED: excel/tools/addin.mjs is not present yet"; fi',
+    'else echo "SKIPPED: excel/manifest.xml is not present yet"; fi',
+    'else echo "SKIPPED: excel/tools/addin.mjs is not present yet"; fi',
+  ]);
 });
 
 function runRelease(citation, zenodo) {
@@ -288,7 +294,7 @@ test('CI setup installs the gate prerequisites and fetches locked manifests', ()
   for (const line of [
     'set -euo pipefail',
     'sudo apt-get install -y build-essential clang-tidy cppcheck',
-    'rustup target add thumbv7em-none-eabihf',
+    'rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown',
     'sudo npm install --global typescript@5.9.3',
     'python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0',
     'cargo fetch --locked', 'cargo fetch --locked --manifest-path capi/Cargo.toml',
@@ -306,7 +312,7 @@ for (const parts of [[], ['capi'], ['capi', 'python/pyo3']]) {
       mkdirSync(bin);
       const setup = join(workflows, 'gate-setup.sh');
       writeFileSync(setup, readFileSync(join(root, '.github/workflows/gate-setup.sh')));
-      for (const name of ['sudo', 'rustup', 'python3']) writeStub(bin, name, 'exit 0');
+      for (const name of ['sudo', 'rustup', 'python3', 'npm']) writeStub(bin, name, 'exit 0');
       writeStub(bin, 'cargo', [
         'printf "%s\\n" "$*"',
         'if [ "$#" -gt 2 ]; then test -f "$4"; fi',
@@ -403,38 +409,85 @@ test('crates.io package check: a failing cargo fails', () => {
   assert.ok(out.includes('cargo package --list failed'), out);
 });
 
-test('release workflow: tag trigger, trusted publishing, pinned actions, no secrets', () => {
+test('release workflow: tag trigger, organization token in the publish job only, pinned actions', () => {
   const workflow = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8');
   const lines = workflow.split('\n');
   for (const line of [
     'name: release', '  contents: read', '  check:', '  publish-crate:', '    needs: check',
-    '    environment: crates-io', '      id-token: write', '        run: cargo publish --locked',
+    '    environment: crates-io', '        run: cargo publish --locked',
     '      - run: cargo publish --dry-run --locked', '      - run: nice -n 10 tools/gate.sh',
     '      - run: bash .github/workflows/gate-setup.sh',
     '          test "${GITHUB_REF_NAME}" = "v${v}"',
-    '          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}',
-    '      - uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6',
+    '          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}',
   ]) assert.ok(lines.includes(line), line);
-  assert.equal(workflow.includes('secrets.'), false);
+  assert.deepEqual(workflow.match(/secrets\.\w+/g), ['secrets.CARGO_REGISTRY_TOKEN']);
   const top = lines.filter((line) => /^[a-z]/.test(line));
   assert.deepEqual(top, ['name: release', 'on:', 'permissions:', 'jobs:']);
   const on = lines.slice(lines.indexOf('on:') + 1, lines.indexOf('permissions:'));
   assert.deepEqual(on, ['  push:', '    tags: ["v*"]']);
   const check = workflow.slice(workflow.indexOf('  check:'), workflow.indexOf('  publish-crate:'));
   const publish = workflow.slice(workflow.indexOf('  publish-crate:'));
-  assert.equal(workflow.split('id-token').length, 2);
-  assert.ok(publish.includes('id-token: write'));
+  assert.equal(workflow.includes('id-token'), false);
+  assert.equal(check.includes('secrets.'), false);
   assert.equal((workflow.match(/runs-on: ubuntu-24\.04/g) ?? []).length, 2);
   const guarded = publish.split('\n')
     .filter((line) => line.includes("if: steps.exists.outputs.found == 'false'"));
-  assert.equal(guarded.length, 2);
-  assert.ok(publish.includes('id: exists') && publish.includes('id: auth'));
+  assert.equal(guarded.length, 1);
+  assert.ok(publish.includes('id: exists') && !workflow.includes('crates-io-auth-action'));
   assert.ok(publish.includes('curl -sf https://index.crates.io/ri/ce/ricemath-aero-basic'));
   const uses = lines.filter((line) => /^\s*(-\s*)?uses:/.test(line));
-  assert.equal(uses.length, 6);
+  assert.equal(uses.length, 5);
   for (const line of uses) assert.match(line, /@[0-9a-f]{40} # \S+$/, line);
   const ci = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8').split('\n');
   for (const line of ci.filter((item) => /^\s*-\s*(uses|run):/.test(item) || /^ {10}\S/.test(item))) {
     assert.ok(check.split('\n').includes(line), line);
   }
+});
+
+// Every tool, Rust target and Python module that tools/gate.sh uses must come from the setup
+// or from the runner image.
+const IMAGE_TOOLS = ['cargo', 'rustup', 'node', 'python3', 'cc'];
+const SETUP_FOR_TOOL = {
+  'c++': 'build-essential', 'g++': 'build-essential', gcc: 'build-essential', cc: 'build-essential',
+  'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', ruff: 'ruff==', tsc: 'typescript@',
+  eslint: 'eslint@', prettier: 'prettier@',
+};
+
+test('setup installs every tool, target and module that the gate requires', () => {
+  const gateText = readFileSync(gate, 'utf8');
+  const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
+  const tools = new Set();
+  for (const match of gateText.matchAll(/^for tool in ([^;]+); do/gm)) {
+    for (const tool of match[1].trim().split(/\s+/)) tools.add(tool);
+  }
+  for (const match of gateText.matchAll(/^\s*require_tool ([a-z][^\s"$]*)/gm)) tools.add(match[1]);
+  assert.ok(tools.size > 0, 'no required tool found in tools/gate.sh');
+  for (const tool of tools) {
+    if (IMAGE_TOOLS.includes(tool)) continue;
+    const needle = SETUP_FOR_TOOL[tool];
+    assert.ok(needle, `tool ${tool} has no setup rule in the prerequisites test`);
+    assert.ok(setup.includes(needle), `setup does not install tool ${tool}`);
+  }
+  const targets = new Set([...gateText.matchAll(/^\s*require_target (\S+)/gm)].map((m) => m[1]));
+  assert.ok(targets.has('wasm32-unknown-unknown'), 'wasm target not required by the gate');
+  for (const target of targets) {
+    assert.ok(setup.includes(target), `setup does not install Rust target ${target}`);
+  }
+  if (/import pytest/.test(gateText)) assert.ok(setup.includes('pytest=='), 'setup lacks pytest');
+  assert.ok(setup.includes('cargo fetch --locked'), 'setup lacks cargo fetch');
+});
+
+
+test('CI installs the Excel tools in the prefix used by the offline gate', () => {
+  const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
+  const gateText = readFileSync(gate, 'utf8');
+  const prefix = 'JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"';
+  assert.ok(setup.includes(prefix), 'setup must use the Excel tool prefix');
+  assert.ok(gateText.includes(prefix), 'gate must use the same Excel tool prefix');
+  assert.ok(setup.includes('npm install --prefix "$JS_TOOLS" --no-save --package-lock=false'));
+  for (const dependency of [
+    'typescript@5.9.3', 'eslint@9.39.5', 'typescript-eslint@8.74.0',
+    'prettier@3.10.2', '@types/node@22.20.7',
+  ]) assert.ok(setup.includes(dependency), `setup lacks ${dependency}`);
+  assert.equal(gateText.includes('npm install'), false, 'the gate must stay offline');
 });

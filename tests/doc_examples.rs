@@ -21,14 +21,14 @@ fn readme_indexes_every_root_function() {
             .map(str::trim)
             .filter(|name| name.starts_with(char::is_lowercase))
         {
-            assert_eq!(readme.matches(&format!("| `{name}` | ")).count(), 1);
+            assert_eq!(readme.matches(&format!("- [`{name}`](#{name})")).count(), 1);
             count += 1;
         }
     }
     assert_eq!(
         readme
             .lines()
-            .filter(|line| line.starts_with("| `"))
+            .filter(|line| line.starts_with("- [`"))
             .count(),
         count
     );
@@ -47,10 +47,129 @@ fn check_blocks(page: &str) {
     }
 }
 
-/// Given README Rust blocks, when examples change, then their bodies still match these tests.
+/// Collect Rust libraries from the profile's dependency and build-output folders.
+fn libraries(
+    directory: &std::path::Path,
+    paths: &mut Vec<std::path::PathBuf>,
+) -> std::io::Result<()> {
+    for entry in std::fs::read_dir(directory)? {
+        let path = entry?.path();
+        if path.is_file() && path.extension().is_some_and(|ext| ext == "rlib") {
+            paths.push(path);
+        } else if path.is_dir()
+            && path.file_name().is_some_and(|name| {
+                name != "incremental" && name != "examples" && name != ".fingerprint"
+            })
+        {
+            libraries(&path, paths)?;
+        }
+    }
+    Ok(())
+}
+
+/// Extract complete programs and their adjacent output blocks into one compilation unit.
+fn readme_programs(readme: &str) -> Result<(String, Vec<&str>), Box<dyn core::error::Error>> {
+    use core::fmt::Write;
+
+    let mut source = String::new();
+    let mut expected = Vec::new();
+    for (index, block) in readme.split("```rust\n").skip(1).enumerate() {
+        let (body, rest) = block.split_once("```").ok_or("unclosed Rust block")?;
+        let rest = rest.trim_start();
+        let rest = rest
+            .strip_prefix("```text\n")
+            .ok_or("example needs an output block")?;
+        let (output, _) = rest.split_once("```").ok_or("unclosed output block")?;
+        expected.push(output);
+        writeln!(
+            source,
+            "mod example_{index} {{ {} }}",
+            body.replace("fn main()", "pub fn main()")
+        )?;
+    }
+    source.push_str("fn main() -> Result<(), ricemath_aero_basic::Error> { match std::env::args().nth(1).as_deref() {");
+    for index in 0..expected.len() {
+        write!(source, "Some(\"{index}\") => example_{index}::main(),")?;
+    }
+    source.push_str("_ => Ok(()) } }");
+    Ok((source, expected))
+}
+
+/// Given incomplete example blocks, when extracting programs, then a missing output is rejected.
 #[test]
-fn readme_rust_blocks_match_tests() {
-    check_blocks(include_str!("../README.md"));
+fn readme_examples_require_closed_blocks_and_output() {
+    for page in [
+        "```rust\nfn main() {}",
+        "```rust\nfn main() {}\n```",
+        "```rust\nfn main() {}\n```\n\n```text\nmissing close",
+    ] {
+        assert!(readme_programs(page).is_err());
+    }
+}
+
+/// Given every README example, when compiled and run, then stdout equals its next output block.
+#[test]
+fn readme_examples_print_documented_results() -> Result<(), Box<dyn core::error::Error>> {
+    use std::process::Command;
+
+    let (source, expected) = readme_programs(include_str!("../README.md"))?;
+    assert_eq!(expected.len(), 20, "two quick starts and 18 functions");
+    let executable = std::env::current_exe()?;
+    let profile = executable
+        .ancestors()
+        .find(|path| path.join("incremental").is_dir())
+        .ok_or("missing Cargo profile directory")?;
+    let mut paths = Vec::new();
+    libraries(profile, &mut paths)?;
+    let library = paths
+        .iter()
+        .find(|path| {
+            path.file_name().is_some_and(|name| {
+                let name = name.to_string_lossy();
+                name.starts_with("libricemath_aero_basic-") && name.ends_with(".rlib")
+            })
+        })
+        .ok_or("missing crate library")?;
+    let directory = std::env::temp_dir().join(format!("aero-readme-{}", std::process::id()));
+    std::fs::create_dir_all(&directory)?;
+    let input = directory.join("examples.rs");
+    let binary = directory.join(format!("examples{}", std::env::consts::EXE_SUFFIX));
+    std::fs::write(&input, source)?;
+    let mut command = Command::new("rustc");
+    command
+        .arg("--edition=2024")
+        .arg(&input)
+        .arg("--extern")
+        .arg(format!("ricemath_aero_basic={}", library.display()))
+        .arg("-o")
+        .arg(&binary);
+    for path in &paths {
+        if let Some(parent) = path.parent() {
+            command
+                .arg("-L")
+                .arg(format!("dependency={}", parent.display()));
+        }
+    }
+    let compiled = command.output()?;
+    assert!(
+        compiled.status.success(),
+        "{}",
+        String::from_utf8_lossy(&compiled.stderr)
+    );
+    for (index, expected) in expected.iter().enumerate() {
+        let output = Command::new(&binary).arg(index.to_string()).output()?;
+        assert!(
+            output.status.success(),
+            "example {index}: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert_eq!(
+            String::from_utf8(output.stdout)?,
+            *expected,
+            "example {index}"
+        );
+    }
+    Ok(())
 }
 
 /// Given NACA 2412 parameters, when computing surface points, then upper lies above lower.
@@ -221,12 +340,12 @@ fn guide_index_covers_readme_task_groups() -> Result<(), Box<dyn core::error::Er
         .ok_or("missing question map")?;
     let readme = include_str!("../README.md");
     let (_, tasks) = readme
-        .split_once("## What you can calculate")
+        .split_once("### What you can calculate")
         .ok_or("missing task groups")?;
-    let (tasks, _) = tasks.split_once("\n## ").ok_or("missing next section")?;
+    let (tasks, _) = tasks.split_once("\n### ").ok_or("missing next section")?;
     for line in tasks.lines().filter(|line| line.starts_with("- [")) {
         let (_, target) = line
-            .split_once("](docs/guide/")
+            .split_once("](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/guide/")
             .ok_or("missing guide link")?;
         let (page, _) = target.split_once(')').ok_or("unclosed guide link")?;
         assert!(
@@ -261,7 +380,24 @@ fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
         for link in text.split("](").skip(1) {
             let (target, _) = link.split_once(')').ok_or("unclosed Markdown link")?;
             let target = target.split('#').next().ok_or("missing link target")?;
-            let path = page.parent().ok_or("missing page parent")?.join(target);
+            if target.starts_with("https://")
+                && !target.starts_with("https://github.com/ricemath/ricemath-aero-basic/blob/main/")
+            {
+                continue;
+            }
+            let path = if let Some(relative) =
+                target.strip_prefix("https://github.com/ricemath/ricemath-aero-basic/blob/main/")
+            {
+                root.join(relative)
+            } else {
+                assert!(
+                    page != root.join("README.md")
+                        || target.is_empty()
+                        || target == "docs/matlab.md",
+                    "README link must be absolute: {target}"
+                );
+                page.parent().ok_or("missing page parent")?.join(target)
+            };
             assert!(path.exists(), "broken link in {}: {target}", page.display());
             assert!(
                 path.canonicalize()?.starts_with(&root),
