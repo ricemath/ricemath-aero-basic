@@ -18,11 +18,7 @@ func TestSolveDenseReplay(t *testing.T) {
 func TestSolveDenseResidualIsSmall(t *testing.T) {
 	m := [3][3]float64{{4, -1, 0.5}, {1, 3, -2}, {0.25, 2, 5}}
 	b := [3]float64{1, -2, 3}
-	a := make([]float64, 0, 12)
-	for i, r := range m {
-		a = append(a, r[:]...)
-		a = append(a, b[i])
-	}
+	a := []float64{4, -1, 0.5, 1, 1, 3, -2, -2, 0.25, 2, 5, 3}
 	require(t, SolveDense(a, 3) == nil, "solve failed")
 	for i, r := range m {
 		s := 0.0
@@ -77,8 +73,11 @@ func (r *replayRecorder) Errorf(format string, args ...any) {
 func TestReplayRejectsChangedValue(t *testing.T) {
 	r := &replayRecorder{}
 	replay[float64](t, r, "solve_dense", func(c replayCase) ([]float64, error) {
+		if c.want == "Singular" {
+			return nil, &SingularError{}
+		}
 		if c.want != "-" {
-			return nil, c.expectedError()
+			return nil, &InvalidInputError{Name: strings.TrimPrefix(c.want, "InvalidInput:")}
 		}
 		out := make([]float64, c.index+1)
 		out[c.index] = c.o * (1 + 1e-6)

@@ -45,13 +45,6 @@ func arg[T Float](c replayCase, i int) T {
 	return fromF64[T](c.args[i])
 }
 
-func (c replayCase) expectedError() error {
-	if name, ok := strings.CutPrefix(c.want, "InvalidInput:"); ok {
-		return &InvalidInputError{Name: name}
-	}
-	return map[string]error{"NotFinite": &NotFiniteError{}, "NotConverged": &NotConvergedError{}, "Singular": &SingularError{}}[c.want]
-}
-
 func errorMatches(c replayCase, err error) bool {
 	var invalid *InvalidInputError
 	if name, ok := strings.CutPrefix(c.want, "InvalidInput:"); ok {
@@ -64,9 +57,7 @@ func errorMatches(c replayCase, err error) bool {
 func number(t *testing.T, s string) float64 {
 	t.Helper()
 	v, ok, err := fixture.Float(s)
-	if err != nil {
-		t.Fatal(err)
-	}
+	require(t, err == nil, err)
 	if !ok {
 		return math.NaN()
 	}
@@ -80,23 +71,15 @@ func readReplay[T Float](t *testing.T) (string, []replayCase) {
 		name = "cases_f32.tsv"
 	}
 	table, err := fixture.Read("../tests/fixtures/" + name)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if strings.Join(table.Columns, ",") != "function,method,case,args,index,error,o,scale,k,x" {
-		t.Fatal("bad columns")
-	}
+	require(t, err == nil, err)
+	require(t, strings.Join(table.Columns, ",") == "function,method,case,args,index,error,o,scale,k,x", "bad columns")
 	cases := make([]replayCase, 0, len(table.Rows))
 	seen := make(map[string]bool)
 	for _, r := range table.Rows {
 		args, err := fixture.Floats(r[3], ",")
-		if err != nil {
-			t.Fatal(err)
-		}
+		require(t, err == nil, err)
 		index, err := strconv.Atoi(r[4])
-		if err != nil || index < 0 {
-			t.Fatal("bad index")
-		}
+		require(t, err == nil && index >= 0, "bad index")
 		c := replayCase{r[0], r[1], r[2], r[5], args, index, number(t, r[6]), number(t, r[7]), number(t, r[8]), number(t, r[9])}
 		valid := c.k >= 16 && c.scale > 0 && isFinite(c.o)
 		if c.want != "-" {
@@ -104,18 +87,14 @@ func readReplay[T Float](t *testing.T) (string, []replayCase) {
 		}
 		_, count, hasCount := strings.Cut(c.method, ":")
 		parsed, parseErr := strconv.ParseUint(count, 10, 64)
-		if !valid || len(args) == 0 || (hasCount && (parseErr != nil || uint64(c.count()) != parsed)) {
-			t.Fatalf("bad row: %v", r)
-		}
+		require(t, valid && len(args) > 0 && (!hasCount || (parseErr == nil && uint64(c.count()) == parsed)), r)
 		_ = arg[T](c, 0)
 		_ = c.trailingEdge()
 		cases = append(cases, c)
 		seen[c.function] = true
 	}
 	for _, fn := range strings.Fields("naca4_thickness naca4_camber naca4_surface naca4_thickness_max solve_dense thin_naca4 thin_naca4_fourier naca5_constants naca5_camber naca5_surface joukowski_point joukowski_lift joukowski_cp hess_smith naca4_nodes lifting_line elliptic_wing vlm") {
-		if !seen[fn] {
-			t.Fatalf("%s: no rows of %s", name, fn)
-		}
+		require(t, seen[fn], name+": no rows of "+fn)
 	}
 	return name, cases
 }
