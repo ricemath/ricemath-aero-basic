@@ -1,0 +1,3 @@
+AERO-GO-3-NACA4-AND-JOUKOWSKI: Go port of naca4, joukowski and bisect with replays and tests
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
