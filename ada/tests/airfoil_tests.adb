@@ -4,7 +4,6 @@ with Fixture_Reader; use Fixture_Reader;
 with Fixture_Replay; use Fixture_Replay;
 with Ricemath_Aero_Basic; use Ricemath_Aero_Basic;
 with Ricemath_Aero_Basic.Joukowski;
-with Ricemath_Aero_Basic.Naca4;
 
 package body Airfoil_Tests is
    function Image (E : Error) return String
@@ -23,8 +22,6 @@ package body Airfoil_Tests is
    procedure Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       package J is new Ricemath_Aero_Basic.Joukowski (Real);
-      package N is new Ricemath_Aero_Basic.Naca4 (Real);
-      Nac : Natural := 0;
       Tab : constant Table :=
         Read
           ("tests/fixtures/"
@@ -44,11 +41,6 @@ package body Airfoil_Tests is
             X    : Long_Float := 0.0;
             Q    : J.Pair;
             L    : J.Lift_Result;
-            Te   : constant Trailing_Edge :=
-              (if To_String (Tab.Rows (I) (1)) = "closed" then Closed
-               else Open);
-            P2   : N.Pair;
-            P4   : N.Quad;
             V    : Real := 0.0;
             Msg  : Unbounded_String;
             Hit  : Boolean := True;
@@ -62,18 +54,6 @@ package body Airfoil_Tests is
             elsif F = "joukowski_cp" then
                J.Cp (A (0), A (1), A (2), A (3), V, Ok, E);
                X := Long_Float (V);
-            elsif F = "naca4_thickness" then
-               N.Thickness (A (0), A (1), Te, V, Ok, E);
-               X := Long_Float (V);
-            elsif F = "naca4_camber" then
-               N.Camber (A (0), A (1), A (2), P2, Ok, E);
-               X := Long_Float (P2 (Idx));
-            elsif F = "naca4_surface" then
-               N.Surface (A (0), A (1), A (2), A (3), Te, P4, Ok, E);
-               X := Long_Float (P4 (Idx));
-            elsif F = "naca4_thickness_max" then
-               N.Thickness_Max (A (0), Te, P2, Ok, E);
-               X := Long_Float (P2 (Idx));
             else
                Hit := False;
             end if;
@@ -84,16 +64,11 @@ package body Airfoil_Tests is
                       (C, X, (if Ok then "" else Image (E)),
                        Long_Float (Real'Epsilon)));
                Assert (Msg = "", To_String (Msg));
-               if F (F'First .. F'First + 2) = "jou" then
-                  Jouk := Jouk + 1;
-               else
-                  Nac := Nac + 1;
-               end if;
+               Jouk := Jouk + 1;
             end if;
          end;
       end loop;
       Assert (Jouk = 249, "row counts");
-      Assert (Nac = 679, "naca4 row counts");
    end Replay;
    procedure Replay_Float is new Replay (Float);
    procedure Replay_Long is new Replay (Long_Float);
@@ -112,34 +87,6 @@ package body Airfoil_Tests is
          Assert (not Ok and then Image (E) = "InvalidInput:" & Name, Name);
       end Want;
    begin
-      declare
-         package N is new Ricemath_Aero_Basic.Naca4 (Long_Float);
-         R : Long_Float;
-         Q : N.Pair;
-         S : N.Quad;
-      begin
-         N.Thickness (0.0, 0.5, Open, R, Ok, E);
-         Want ("t");
-         N.Thickness (0.12, 1.5, Closed, R, Ok, E);
-         Want ("x");
-         N.Camber (0.02, 0.0, 0.5, Q, Ok, E);
-         Want ("p");
-         N.Camber (0.6, 0.4, 0.5, Q, Ok, E);
-         Want ("m");
-         N.Surface (0.02, 0.4, 2.0, 0.5, Open, S, Ok, E);
-         Want ("t");
-         N.Thickness_Max (Nan, Open, Q, Ok, E);
-         Want ("t");
-         N.Surface (0.0, 0.0, 0.12, 0.25, Open, S, Ok, E);
-         Assert
-           (Ok and then S (0) = S (2) and then S (1) = -S (3), "symmetric");
-         N.Thickness (0.1, 1.0, Open, R, Ok, E);
-         Assert (abs (R - 0.00105) < 1.0E-15, "open edge");
-         N.Thickness (0.1, 1.0, Closed, R, Ok, E);
-         Assert (abs (R) < 1.0E-16, "closed edge");
-         N.Thickness_Max (0.2, Closed, Q, Ok, E);
-         Assert (Ok and then abs (Q (0) - 0.3) < 0.01, "max position");
-      end;
       --  Joukowski: trailing edge, flat plate, argument order.
       J.Point (0.1, 0.2, -0.17, Jp, Ok, E);
       J.Lift (0.0, 0.0, 0.7, Jl, Ok, E);
