@@ -5,7 +5,7 @@ package body Fixture_Replay is
       C : Row;
       P : Boolean;
    begin
-      C.Line := Natural (T.Lines (I));
+      C.Line := Natural (T.Lines.Element (I));
       C.Func := F (0);
       C.Label := F (2);
       C.Args := Floats (To_String (F (3)));
