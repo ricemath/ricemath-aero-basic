@@ -451,4 +451,31 @@ CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/
 cargo run --offline --locked $J --quiet -p ricemath-aero-basic-wasm --example fixture_results > target/matlab/fixture_results.tsv
 RICEMATH_AERO_BASIC_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 echo "MATLAB build and test seconds: $((SECONDS - M_T1))"
+step "XLL: capi static library (windows-gnu)"
+XLL_CC=x86_64-w64-mingw32-gcc
+XLL_TARGET=x86_64-pc-windows-gnu
+need_tool "$XLL_CC"
+[ -d "$(rustc --print sysroot)/lib/rustlib/$XLL_TARGET" ] || { echo "FAILED: missing Rust target $XLL_TARGET"; exit 1; }
+XLL_T0=$SECONDS
+XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -Icapi/include -Iexcel-xll/src"
+cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-aero-basic-capi
+step "XLL: cross build with -Werror"
+XLL_LIB="target/$XLL_TARGET/release/libricemath_aero_basic_capi.a"
+XLL_NATIVE="$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-aero-basic-capi --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p' | head -n 1)"
+[ -n "$XLL_NATIVE" ] || XLL_NATIVE="-lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt"
+mkdir -p target/xll
+$XLL_CC $XLL_FLAGS -shared -static-libgcc excel-xll/src/xll.c "$XLL_LIB" $XLL_NATIVE -o target/xll/ricemath_aerobasic.xll
+$XLL_CC $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $XLL_NATIVE -o target/xll/harness.exe
+step "XLL: clang-tidy and cppcheck"
+need_tool clang-tidy
+need_tool cppcheck
+XLL_INC=/usr/x86_64-w64-mingw32/include
+clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -isystem "$XLL_INC" -std=c11 -Icapi/include -Iexcel-xll/src
+cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --platform=win64 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
+step "XLL: UDF harness under wine"
+need_tool wine
+cargo run --offline --locked $J --quiet -p ricemath-aero-basic-wasm --example fixture_results > target/xll/fixture_results.tsv
+mkdir -p target/xll/wine target/xll/tmp
+TMPDIR="$PWD/target/xll/tmp" XDG_RUNTIME_DIR="$PWD/target/xll/tmp" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_aerobasic.xll target/xll/fixture_results.tsv tests/fixtures
+echo "XLL step seconds: $((SECONDS - XLL_T0))"
 printf '\nGATE GREEN\n'
