@@ -8,8 +8,8 @@ is
    package Ops is new Ricemath_Aero_Basic.Float_Ops (Real);
    package Elementary is new Ada.Numerics.Generic_Elementary_Functions (Real);
 
-   Pi_R   : constant Real := Real (Ada.Numerics.Pi);
-   Limit  : constant Long_Float := 1.4;
+   Pi_R      : constant Real := Real (Ada.Numerics.Pi);
+   Limit     : constant Long_Float := 1.4;
    Sweep_Max : constant Real := Real (Limit);
 
    type Point is array (0 .. 1) of Real;
@@ -71,7 +71,8 @@ is
             for K in 0 .. N - 1 loop
                Sys (Base + K) :=
                  Horseshoe
-                   (P, At_Fraction (W, Edge_Y (K, N), 0.25),
+                   (P,
+                    At_Fraction (W, Edge_Y (K, N), 0.25),
                     At_Fraction (W, Edge_Y (K + 1, N), 0.25));
             end loop;
             Sys (Base + N) := -Ops.Sin (Alpha);
@@ -80,8 +81,7 @@ is
    end Fill;
 
    --  The Trefftz plane sum of Gamma_i w_i dy of the solved system.
-   function Trefftz
-     (Sys : Lin.Real_Array; N : Positive; Dy : Real) return Real
+   function Trefftz (Sys : Lin.Real_Array; N : Positive; Dy : Real) return Real
    is
       Di : Real := 0.0;
    begin
@@ -94,7 +94,8 @@ is
                Wi :=
                  Wi
                  + Sys (Sys'First + K * (N + 1) + N)
-                   * (1.0 / (Yi - Edge_Y (K + 1, N))
+                   * (1.0
+                      / (Yi - Edge_Y (K + 1, N))
                       - 1.0 / (Yi - Edge_Y (K, N)))
                    / (Pi_R + Pi_R);
             end loop;
@@ -146,8 +147,9 @@ is
       declare
          Area : constant Real := 4.0 / Aspect_Ratio;
          W    : constant Wing :=
-           (Cr => Area / (1.0 + Taper), Taper => Taper,
-            Tl => Elementary.Tan (Sweep));
+           (Cr    => Area / (1.0 + Taper),
+            Taper => Taper,
+            Tl    => Elementary.Tan (Sweep));
          Last : constant Natural := Work'First + N * (N + 1) - 1;
          Dy   : constant Real := 2.0 / Real (N);
          Tot  : Real := 0.0;
