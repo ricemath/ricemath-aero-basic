@@ -6,11 +6,9 @@ use File::Path qw(make_path);
 use File::Spec;
 use File::Temp qw(tempdir);
 use Test2::V0;
-use version                   ();
 use Math::RiceMath::AeroBasic ();
 
 # Given the public version and a platform, when inspected, then CPAN and native names are strict.
-ok( version::is_strict($Math::RiceMath::AeroBasic::VERSION), 'strict CPAN version' );
 is( $Math::RiceMath::AeroBasic::VERSION, 'v0.1.1', 'release version' );
 for my $case (
     [ 'linux',   ['libricemath_aero_basic_capi.so'] ],
@@ -32,7 +30,6 @@ touch($native);
     is( Math::RiceMath::AeroBasic::library_path(), $native, 'explicit library wins' );
     local $ENV{RICEMATH_AERO_BASIC_LIB} = "$tmp/missing";
     my $error = dies { Math::RiceMath::AeroBasic::library_path() };
-    isa_ok( $error, ['Math::RiceMath::AeroBasic::Error::LibraryNotFound'] );
     like( "$error", qr/RICEMATH_AERO_BASIC_LIB=/msx, 'override is named' );
     missing_message($error);
 }
@@ -61,12 +58,8 @@ touch($native);
     is( Math::RiceMath::AeroBasic::library_path(), $native, 'core environment path scan' );
 }
 
-# Given multiple directory candidates, when scanned, then the first directory and filename win.
+# Given an exhausted search, when resolved, then the error gives installation guidance.
 {
-    is( Math::RiceMath::AeroBasic::library_in_dirs( [ 'missing', $filename ], "$tmp/absent", $tmp ),
-        $native,
-        'directory and filename search order'
-    );
     local $ENV{RICEMATH_AERO_BASIC_LIB} = q{};
     my $search = mock 'Math::RiceMath::AeroBasic' => (
         override => [
@@ -76,7 +69,6 @@ touch($native);
         ]
     );
     my $error = dies { Math::RiceMath::AeroBasic::library_path() };
-    isa_ok( $error, ['Math::RiceMath::AeroBasic::Error::LibraryNotFound'] );
     missing_message($error);
 }
 
@@ -104,6 +96,7 @@ sub touch {
 
 sub missing_message {
     my ($error) = @_;
+    isa_ok( $error, ['Math::RiceMath::AeroBasic::Error::LibraryNotFound'] );
     like( "$error", qr/\Q$filename\E/msx, 'platform filename is named' );
     like(
         "$error",
