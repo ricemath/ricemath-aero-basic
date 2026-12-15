@@ -82,9 +82,11 @@ func TestUserPageShapeAndBannedTerms(t *testing.T) {
 	if !strings.Contains(text, "https://justanyone.com") {
 		t.Error("the footer is missing")
 	}
-	order := []string{"# ", "**Languages:**", "## Install", "## Quick start", "## Functions",
+	order := []string{
+		"# ", "**Languages:**", "## Install", "## Quick start", "## Functions",
 		"## Errors", "## Number types", "## Accuracy", "## Release notes", "## Help",
-		"## Technical notes"}
+		"## Technical notes",
+	}
 	at := -1
 	for _, mark := range order {
 		i := strings.Index(text, "\n"+mark)
