@@ -31,7 +31,7 @@ func TestJoukowskiInputErrorsFollowArgumentOrder(t *testing.T) {
 func TestJoukowskiLiftNarrowingKeepsSignNaNAndBoundaries(t *testing.T) {
 	minN := math.Float64bits(float64(math.SmallestNonzeroFloat32 * 0x1p23))
 	vs := []float64{0, 1, math.MaxFloat32, math.Inf(1), 1e300, 1e-300, math.Float64frombits(0x7ff8_0000_0000_0000), math.Float64frombits(0xfff0_0000_0000_0001), math.Float64frombits(0x7ff0_0000_2000_0000)}
-	for k := uint64(0); k < 8; k++ {
+	for k := uint64(0); k < 64; k++ {
 		vs = append(vs, math.Float64frombits(minN+k<<26), math.Float64frombits(minN-k<<26))
 	}
 	for _, v := range append(vs, -vs[0], -vs[1], -vs[2], -vs[3], -vs[4], -vs[5]) {
@@ -47,7 +47,8 @@ func TestJoukowskiLiftNarrowingKeepsSignNaNAndBoundaries(t *testing.T) {
 
 func chordCheck[T Float](t *testing.T) {
 	t.Helper()
-	for _, c := range [][2]float64{{0, 0}, {0.5, 0.5}, {0.25, 0.25}} {
+	for k := 0; k < 121; k++ {
+		c := [2]float64{float64(k/11)*0.05, float64(k%11)*0.05}
 		mux, muy := fromF64[T](c[0]), fromF64[T](c[1])
 		l, err := JoukowskiLift(mux, muy, fromF64[T](0.1))
 		minX := math.Inf(1)
