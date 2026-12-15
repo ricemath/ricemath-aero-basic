@@ -44,12 +44,11 @@ func checkMP[T Float](m, p T) error {
 
 // thickness evaluates the half thickness in float64 and rounds once to T.
 func thickness[T Float](t, x T, te TrailingEdge) T {
-	tf, xf := toF64(t), toF64(x)
+	xf := toF64(x)
 	p := 0.2843 + float64(xf*edgeCoef[te][0])
 	p = -0.3516 + float64(xf*p)
 	p = -0.1260 + float64(xf*p)
-	s := float64(0.2969*math.Sqrt(xf)) + float64(xf*p)
-	return fromF64[T](float64(5.0*tf) * s)
+	return fromF64[T](float64(5.0*toF64(t)) * (float64(0.2969*math.Sqrt(xf)) + float64(xf*p)))
 }
 
 func allFinite[T Float](v []T) error {
@@ -61,9 +60,9 @@ func allFinite[T Float](v []T) error {
 	return nil
 }
 
-// Naca4Thickness gives the half thickness yt at x, in chord units:
+// Naca4Thickness gives the half thickness yt in chord units at x in [0, 1], for t in (0, 1]:
 // yt = 5 t (0.2969 sqrt(x) - 0.1260 x - 0.3516 x^2 + 0.2843 x^3 + a4 x^4), a4 by edge.
-// t is in (0, 1], x in [0, 1]. It returns InvalidInputError "t", then "x".
+// It returns InvalidInputError "t", then "x".
 func Naca4Thickness[T Float](t T, x T, te TrailingEdge) (T, error) {
 	if err := firstErr(checkT(t), checkIn("x", x, 0, 1)); err != nil {
 		return 0, err
@@ -71,9 +70,8 @@ func Naca4Thickness[T Float](t T, x T, te TrailingEdge) (T, error) {
 	return thickness(t, x, te), nil
 }
 
-// Naca4Camber gives the mean line [yc, dyc/dx] at x, in chord units (the slope has no unit):
-// yc = m/p^2 (2 p x - x^2) for x < p, else m/q^2 (1 - 2 p + 2 p x - x^2) with q = 1-p;
-// slope 2 m/p^2 (p - x) or 2 m/q^2 (p - x). m is in [0, 0.5], p in [0, 1), x in [0, 1].
+// Naca4Camber gives the mean line [yc, dyc/dx] at x in [0, 1] (chord units; the slope has no unit):
+// yc = m/p^2 (2 p x - x^2) for x < p, else m/q^2 (1 - 2 p + 2 p x - x^2), q = 1-p; m in [0, 0.5].
 // It returns InvalidInputError "m", "p", then "x", and NotFiniteError for an overflow.
 func Naca4Camber[T Float](m T, p T, x T) ([2]T, error) {
 	if err := firstErr(checkMP(m, p), checkIn("x", x, 0, 1)); err != nil {
@@ -90,9 +88,8 @@ func Naca4Camber[T Float](m T, p T, x T) ([2]T, error) {
 	return c, allFinite(c[:])
 }
 
-// Naca4Surface gives [xu, yu, xl, yl] at the mean-line position x, in chord units:
-// x -/+ yt sin(theta) and yc +/- yt cos(theta), with theta = atan(dyc/dx).
-// It returns InvalidInputError "m", "p", "t", then "x", and NotFiniteError for an overflow.
+// Naca4Surface gives [xu, yu, xl, yl] in chord units: x -/+ yt sin(theta), yc +/- yt cos(theta),
+// theta = atan(dyc/dx). It returns InvalidInputError "m", "p", "t", then "x", and NotFiniteError.
 func Naca4Surface[T Float](m T, p T, t T, x T, te TrailingEdge) ([4]T, error) {
 	if err := firstErr(checkMP(m, p), checkT(t)); err != nil {
 		return [4]T{}, err
@@ -107,9 +104,8 @@ func Naca4Surface[T Float](m T, p T, t T, x T, te TrailingEdge) ([4]T, error) {
 	return pts, allFinite(pts[:])
 }
 
-// Naca4ThicknessMax gives the point of largest thickness [xMax, ytMax] in chord units, near
-// x = 0.2998; xMax is the root of the slope of yt, found by bisection on [0.1, 0.5].
-// It returns InvalidInputError "t" and NotConvergedError (not for a valid t).
+// Naca4ThicknessMax gives [xMax, ytMax] in chord units; xMax (near 0.2998) is the root of the
+// slope of yt, found by bisection on [0.1, 0.5]. It returns InvalidInputError "t", NotConvergedError.
 func Naca4ThicknessMax[T Float](t T, te TrailingEdge) ([2]T, error) {
 	if err := checkT(t); err != nil {
 		return [2]T{}, err
