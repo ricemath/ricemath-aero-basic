@@ -1,5 +1,7 @@
 /* Excel XLL over the C API; thread-local results require no xlbitDLLFree. */
 #include <stdbool.h>
+#include <stdint.h>
+#include <stddef.h>
 #include <string.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
@@ -21,10 +23,7 @@ static int excel12v(int fn, XLOPER12 *res, int count, XLOPER12 **opers) {
   if (g_excel12v == NULL) { return xlretFailed; }
   return g_excel12v(fn, count, opers, res);
 }
-static XLOPER12 *error_result(int32_t err) {
-  t_result = (XLOPER12){.val.err = err, .xltype = xltypeErr};
-  return &t_result;
-}
+static XLOPER12 *error_result(int32_t err) { t_result = (XLOPER12){.val.err = err, .xltype = xltypeErr}; return &t_result; }
 static XLOPER12 *status_result(int32_t code) {
   const int32_t kind = rm_aerobasic_error_kind(code);
   return error_result(kind >= RM_AEROBASIC_INVALID_INPUT && kind <= RM_AEROBASIC_SINGULAR ? xlerrNum : xlerrValue);
@@ -60,9 +59,7 @@ static XLOPER12 *shape_d3_scalar(D3Fn fn, double t, double x, double te) {
   if (!checked_int32(te, &edge)) { return error_result(xlerrNum); }
   return publish(fn(t, x, edge, t_out, NULL), 0, 1);
 }
-static XLOPER12 *shape_d3_row2(D3TwoFn fn, double a, double b, double c) {
-  return publish(fn(a, b, c, t_out, NULL), 1, 2);
-}
+static XLOPER12 *shape_d3_row2(D3TwoFn fn, double a, double b, double c) { return publish(fn(a, b, c, t_out, NULL), 1, 2); }
 static XLOPER12 *shape_d5_row4(D5Fn fn, double m, double p, double t, double x, double te) {
   int32_t edge = 0;
   if (!checked_int32(te, &edge)) { return error_result(xlerrNum); }
@@ -83,16 +80,15 @@ static XLOPER12 *shape_solve(SolveCFn fn, XLOPER12 *a, double nd) {
   const size_t n = (size_t)nd;
   XLOPER12 coerced = {0};
   const XLOPER12 *src = a;
-  bool owned = false;
-  if ((a->xltype & xlTypeMask) != xltypeMulti) {
+  const bool owned = (a->xltype & xlTypeMask) != xltypeMulti;
+  if (owned) {
     XLOPER12 want = {.val.w = xltypeMulti, .xltype = xltypeInt};
     XLOPER12 *args[2] = {a, &want};
     if (excel12v(xlCoerce, &coerced, 2, args) != xlretSuccess) { return error_result(xlerrValue); }
     src = &coerced;
-    owned = true;
   }
   XLOPER12 *result = NULL;
-  if ((src->xltype & xlTypeMask) != xltypeMulti || src->val.array.rows < 0 || src->val.array.columns < 0 ||
+  if ((src->xltype & xlTypeMask) != xltypeMulti ||
       src->val.array.lparray == NULL || (size_t)src->val.array.rows != n || (size_t)src->val.array.columns != n + 1u || !read_matrix(src, n)) {
     result = error_result(xlerrValue);
   } else {

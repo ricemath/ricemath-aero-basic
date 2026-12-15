@@ -1,5 +1,7 @@
 /* Console Excel callback double: registration, bit equality, errors and coercion. */
 #include <stdbool.h>
+#include <stdint.h>
+#include <stddef.h>
 #include <wchar.h>
 #include <stdio.h>
 #include <string.h>
@@ -77,7 +79,8 @@ static void *symbol(const char *name, size_t size, void *dst) {
   memcpy(dst, (const void *)&proc, size);
   return dst;
 }
-static bool is_num(const XLOPER12 *r, double want) { return r->xltype == xltypeNum && memcmp(&r->val.num, &want, sizeof want) == 0; }
+static uint64_t bits(double d) { uint64_t u = 0; memcpy(&u, &d, sizeof u); return u; }
+static bool is_num(const XLOPER12 *r, double want) { return r->xltype == xltypeNum && bits(r->val.num) == bits(want); }
 static bool is_err(const XLOPER12 *r, int32_t err) { return r->xltype == xltypeErr && r->val.err == err; }
 static bool is_multi(const XLOPER12 *r, const double *want, int32_t rows, int32_t cols) {
   if (r->xltype != xltypeMulti || r->val.array.rows != rows || r->val.array.columns != cols) { return false; }
@@ -97,28 +100,22 @@ static void own_cases(void) {
       symbol("xll_solve_dense", sizeof solve, (void *)&solve) == NULL) { return; }
   double one = 0.0;
   double row[4] = {0.0, 0.0, 0.0, 0.0};
-  check(rm_aerobasic_naca4_thickness(0.12, 0.3, 0, &one, NULL) == 0, "C thickness");
-  check(is_num(thickness(0.12, 0.3, 0.0), one), "thickness valid");
+  check(rm_aerobasic_naca4_thickness(0.12, 0.3, 0, &one, NULL) == 0 && is_num(thickness(0.12, 0.3, 0.0), one), "thickness bits");
   check(is_err(thickness(-0.12, 0.3, 0.0), xlerrNum), "thickness invalid t");
   check(is_err(thickness(0.12, 0.3, 0.5), xlerrNum), "thickness fractional te");
   check(is_err(thickness(0.12, 0.3, 4294967296.0), xlerrNum), "thickness te out of range");
-  check(rm_aerobasic_naca4_camber(0.02, 0.4, 0.3, row, NULL) == 0, "C camber");
-  check(is_multi(camber(0.02, 0.4, 0.3), row, 1, 2), "camber valid");
+  check(rm_aerobasic_naca4_camber(0.02, 0.4, 0.3, row, NULL) == 0 && is_multi(camber(0.02, 0.4, 0.3), row, 1, 2), "camber bits");
   check(is_err(camber(0.9, 0.4, 0.3), xlerrNum), "camber invalid m");
-  check(rm_aerobasic_naca4_surface(0.02, 0.4, 0.12, 0.3, 1, row, NULL) == 0, "C surface");
-  check(is_multi(surface(0.02, 0.4, 0.12, 0.3, 1.0), row, 1, 4), "surface valid");
+  check(rm_aerobasic_naca4_surface(0.02, 0.4, 0.12, 0.3, 1, row, NULL) == 0 && is_multi(surface(0.02, 0.4, 0.12, 0.3, 1.0), row, 1, 4), "surface bits");
   check(is_err(surface(0.02, 0.4, 0.12, 2.0, 1.0), xlerrNum), "surface invalid x");
   XLOPER12 cells[6] = {0};
-  const double values[6] = {2.0, 0.0, 4.0, 1.0, 3.0, 5.0};
+  double a[6] = {2.0, 0.0, 4.0, 1.0, 3.0, 5.0};
   for (size_t i = 0; i < 6u; i++) {
-    cells[i] = (XLOPER12){.val.num = values[i], .xltype = xltypeNum};
+    cells[i] = (XLOPER12){.val.num = a[i], .xltype = xltypeNum};
   }
   XLOPER12 matrix = {.val.array = {cells, 2, 3}, .xltype = xltypeMulti};
-  double a[6] = {2.0, 0.0, 4.0, 1.0, 3.0, 5.0};
   double sol[2] = {0.0, 0.0};
-  check(rm_aerobasic_solve_dense(a, 6, 2, sol, NULL) == 0, "C solve");
-  const XLOPER12 *r = solve(&matrix, 2.0);
-  check(is_multi(r, sol, 2, 1), "solve valid");
+  check(rm_aerobasic_solve_dense(a, 6, 2, sol, NULL) == 0 && is_multi(solve(&matrix, 2.0), sol, 2, 1), "solve bits");
   check(is_err(solve(NULL, 2.0), xlerrValue), "solve null input");
   matrix.val.array.lparray = NULL;
   check(is_err(solve(&matrix, 2.0), xlerrValue), "solve null matrix storage");
@@ -129,7 +126,7 @@ static void own_cases(void) {
   XLOPER12 ref = {.xltype = xltypeSRef};
   g_coerce_payload = &matrix;
   const int before_free = g_free_count;
-  r = solve(&ref, 2.0);
+  const XLOPER12 *r = solve(&ref, 2.0);
   check(g_coerce_count == 1 && g_free_count == before_free + 1, "solve coerces and frees a reference");
   check(is_multi(r, sol, 2, 1), "solve valid after coerce");
   g_coerce_payload = NULL;
