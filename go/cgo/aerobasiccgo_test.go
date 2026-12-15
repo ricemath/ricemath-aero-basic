@@ -135,6 +135,13 @@ func call[T float](r row, a api[T]) ([]T, error) {
 	case "elliptic_wing":
 		v, err := a.ell(x(0), x(1), x(2))
 		return v[:], err
+	}
+	return callMore(r, a, x, te, n)
+}
+
+// callMore runs the functions of call that are not in its first switch.
+func callMore[T float](r row, a api[T], x func(int) T, te aerobasic.TrailingEdge, n int) ([]T, error) {
+	switch r.fn {
 	case "naca5_constants":
 		v, err := a.n5c(x(0), x(1))
 		return v[:], err
@@ -147,7 +154,11 @@ func call[T float](r row, a api[T]) ([]T, error) {
 	case "naca4_nodes":
 		out := make([][2]T, n+1)
 		err := a.nodes(x(0), x(1), x(2), te, out)
-		return unsafe.Slice(&out[0][0], 2*len(out)), err
+		flat := make([]T, 0, 2*len(out))
+		for _, p := range out {
+			flat = append(flat, p[0], p[1])
+		}
+		return flat, err
 	case "hess_smith":
 		nodes := make([][2]T, (len(r.args)-1)/2)
 		for i := range nodes {
@@ -161,7 +172,7 @@ func call[T float](r row, a api[T]) ([]T, error) {
 		v, err := a.thin(x(0), x(1), x(2))
 		return v[:], err
 	case "thin_naca4_fourier":
-		v, err := a.fourier(x(0), x(1), uint32(n))
+		v, err := a.fourier(x(0), x(1), uint32(n&math.MaxInt32))
 		return []T{v}, err
 	case "vlm":
 		v, err := a.vlm(x(0), x(1), x(2), x(3), n, make([]T, max(n*(n+1), 1)))
@@ -204,7 +215,7 @@ func agree[T float](t *testing.T, file string, c api[T]) {
 		at := fmt.Sprintf("%s %s %v", r.fn, r.method, r.args)
 		gv, gerr := call(r, goAPI[T]())
 		cv, cerr := call(r, c)
-		if (r.want != "-") != (cerr != nil) || !(gerr == nil && cerr == nil || gerr != nil && cerr != nil && sameError(gerr, cerr)) {
+		if (r.want != "-") != (cerr != nil) || (gerr == nil) != (cerr == nil) || gerr != nil && !sameError(gerr, cerr) {
 			t.Errorf("%s: want %s, go %v, cgo %v", at, r.want, gerr, cerr)
 			continue
 		}
@@ -250,7 +261,7 @@ func TestCgoCallsFromEightGoroutinesKeepTheirOwnResult(t *testing.T) {
 			defer wg.Done()
 			for range 500 {
 				v, err := Naca4Camber(args[g][0], args[g][1], args[g][2])
-				if wantE[g] != nil && !(err != nil && sameError(wantE[g], err)) || wantE[g] == nil && (err != nil || v != wantV[g]) {
+				if wantE[g] != nil && (err == nil || !sameError(wantE[g], err)) || wantE[g] == nil && (err != nil || v != wantV[g]) {
 					t.Errorf("goroutine %d: got %v, %v; want %v, %v", g, v, err, wantV[g], wantE[g])
 					return
 				}
