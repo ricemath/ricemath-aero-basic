@@ -23,7 +23,7 @@ type (
 
 // ptr gives the C pointer of the first value of s; an empty nil slice gives nil.
 func ptr[E, T any](s []T) *E {
-	return (*E)(unsafe.Pointer(unsafe.SliceData(s))) //nolint:gosec // the C boundary: Go and C layouts of float and double are equal
+	return (*E)(unsafe.Pointer(unsafe.SliceData(s))) // the C boundary: Go and C layouts of float and double are equal
 }
 
 // run calls f with the C pointer of out and maps the status to an error.
