@@ -57,7 +57,8 @@ is
       function Integral_N (S : Factors; N : Natural) return T is
          F     : constant T := T (N);
          Nt    : constant T := F * S.Theta;
-         Numer : constant T := S.Cos_B * Fn.Sin (Nt) / F - S.Sin_B * Fn.Cos (Nt);
+         Numer : constant T :=
+           S.Cos_B * Fn.Sin (Nt) / F - S.Sin_B * Fn.Cos (Nt);
          Denom : constant T := 2.0 * (F * F - 1.0);
       begin
          return (S.Fore - S.Aft) * (Numer / Denom);
@@ -78,7 +79,8 @@ is
          end;
       end Integral;
 
-      function Direct (S : Factors) return T is (Integral_0 (S) - Integral_1 (S));
+      function Direct (S : Factors) return T
+      is (Integral_0 (S) - Integral_1 (S));
 
       --  (sin t (2 + cos t) - t (1 + 2 cos t)) / 4 by its Taylor series.
       function Gap_Series (X : T) return T is
