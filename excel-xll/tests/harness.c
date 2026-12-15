@@ -207,8 +207,22 @@ static void export_rows(void) {
   for (size_t i = 0; i < REPLAY_FNS; i++) {
     bool found = false;
     for (size_t j = 0; j < ROWS; j++) { found = found || strcmp(k_expect[j][0], k_replay[i].name) == 0; }
-    if (!found) { (void)printf("FAIL: no UDF row for %s\n", k_replay[i].name + 4); }
+    if (!found) { (void)printf("FAIL: no UDF row for rm_aerobasic_%s\n", k_replay[i].name + 4); }
     check(found, "every C export has a UDF row");
+  }
+}
+/* Given invalid count arguments, when UDFs run, then they return the specified Excel error. */
+static void count_cases(void) {
+  const double ll[7] = {6, 1, 0.1, 0, 6, 9007199254740994.0, 72};
+  const double vlm[6] = {6, 1, 0, 0.1, 2.5, 110};
+  const double nodes[5] = {0.02, 0.4, 0.12, 0, 9007199254740994.0};
+  const double fourier[3] = {0.02, 0.4, 4294967296.0};
+  const char *names[] = {"xll_lifting_line", "xll_vlm", "xll_naca4_nodes", "xll_thin_naca4_fourier"};
+  const double *args[] = {ll, vlm, nodes, fourier};
+  const size_t counts[] = {7, 6, 5, 3};
+  for (size_t j = 0; j < 4u; j++) {
+    FARPROC proc = GetProcAddress(g_xll, names[j]);
+    check(proc != NULL && is_err(call_doubles(proc, args[j], counts[j]), xlerrNum), names[j]);
   }
 }
 static void widen(wchar_t *dst, const char *src, size_t cap) {
@@ -233,6 +247,7 @@ int main(int argc, char **argv) {
   ll_cases();
   shape_cases();
   panel_cases();
+  count_cases();
   replay_results(argv[2]);
   (void)printf("harness: %d registered, %d failures\n", (int)g_reg_count, g_failures);
   return g_failures == 0 ? 0 : 1;
