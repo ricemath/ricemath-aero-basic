@@ -17,13 +17,11 @@ func circle[T Float](mux, muy, r, theta T) [2]T {
 	return [2]T{T(r*cos(theta)) - mux, muy + T(r*sin(theta))}
 }
 
-// mapZeta maps a circle point by z = zeta + 1/zeta.
 func mapZeta[T Float](xi, eta T) [2]T {
 	d := T(xi*xi) + T(eta*eta)
 	return [2]T{xi + xi/d, eta - eta/d}
 }
 
-// dxdTheta is the derivative of the mapped x with respect to the circle angle.
 func dxdTheta[T Float](mux, muy, r, theta T) T {
 	c := circle(mux, muy, r, theta)
 	dxi, deta := T(-r*sin(theta)), T(r*cos(theta))

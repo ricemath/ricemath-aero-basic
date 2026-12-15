@@ -11,7 +11,6 @@ const (
 	TrailingEdgeClosed
 )
 
-// edgeCoef holds the x^4 coefficient of yt and the x^3 coefficient of its slope, per edge.
 var edgeCoef = [2][2]float64{{-0.1015, -0.406}, {-0.1036, -0.4144}}
 
 // String gives "Open" or "Closed".
@@ -24,7 +23,6 @@ func checkT[T Float](t T) error {
 	return &InvalidInputError{Name: "t", Reason: "must be at most 1"}
 }
 
-// firstErr returns the first non-nil error of errs.
 func firstErr(errs ...error) error {
 	for _, e := range errs {
 		if e != nil {

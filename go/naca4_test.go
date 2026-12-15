@@ -81,9 +81,6 @@ func TestNaca4SurfaceSymmetricSectionAndTrailingEdges(t *testing.T) {
 	closed, _ := Naca4Thickness(float32(0.1), 1.0, TrailingEdgeClosed)
 	require(t, math.Abs(open-0.00105) < 1e-15 && math.Abs(float64(closed)) < 1e-7, open)
 	require(t, TrailingEdgeOpen.String() == "Open" && TrailingEdgeClosed.String() == "Closed", "String")
-}
-
-func TestNaca4CamberContinuityAndSurfaceNormals(t *testing.T) {
 	below, e1 := Naca4Camber(0.04, 0.4, 0.4-1e-9)
 	at, e2 := Naca4Camber(0.04, 0.4, 0.4)
 	require(t, e1 == nil && e2 == nil && math.Abs(below[0]-at[0]) < 1e-15 && math.Abs(below[1]) < 1e-9, below)
