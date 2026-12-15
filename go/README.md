@@ -877,7 +877,7 @@ The Go package follows the same formulas as the other languages of this library.
 
 ## Release notes
 
-Version 0.1.1: the Go package has the 20 functions of this page.
+Version 0.1.1: the Go package has the 17 functions of this page.
 
 ## Help
 
