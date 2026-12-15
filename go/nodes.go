@@ -19,7 +19,7 @@ func Naca4Nodes[T Float](m T, p T, t T, te TrailingEdge, out [][2]T) error {
 		if k < 0 {
 			k = -k
 		}
-		s := sin(T(T(math.Pi)*fromU32[T](uint32(k))) / fromU32[T](uint32(n)))
+		s := sin(T(T(math.Pi)*T(k)) / T(n))
 		v, err := Naca4Surface(m, p, t, T(s*s), te)
 		if err != nil {
 			return err
