@@ -1,0 +1,57 @@
+import { load } from "../../wasm/js/aero-basic.js";
+import { setEngine, setErrorFactory } from "./engine.ts";
+import type { ExcelErrorCode } from "./engine.ts";
+import * as fns from "./functions.ts";
+
+// The few Office.js declarations this page needs (no typings package).
+declare const Office: { onReady: (callback?: () => void) => Promise<unknown> };
+declare const CustomFunctions: {
+  associate: (id: string, fn: (...args: never[]) => unknown) => void;
+  Error: new (code: string, message?: string) => Error;
+};
+declare const ErrorCode: Readonly<{
+  invalidNumber: string;
+  notAvailable: string;
+  invalidValue: string;
+}>;
+
+/** Every custom function id of functions.json, mapped to its implementation. */
+export const FUNCTION_MAP: Readonly<Record<string, (...args: never[]) => unknown>> = {
+  SOLVE_DENSE: fns.solve_dense,
+  NACA4_THICKNESS: fns.naca4_thickness,
+  NACA4_CAMBER: fns.naca4_camber,
+  NACA4_SURFACE: fns.naca4_surface,
+  NACA4_THICKNESS_MAX: fns.naca4_thickness_max,
+  JOUKOWSKI_POINT: fns.joukowski_point,
+  JOUKOWSKI_LIFT: fns.joukowski_lift,
+  JOUKOWSKI_CP: fns.joukowski_cp,
+  LIFTING_LINE: fns.lifting_line,
+  ELLIPTIC_WING: fns.elliptic_wing,
+  NACA5_CONSTANTS: fns.naca5_constants,
+  NACA5_CAMBER: fns.naca5_camber,
+  NACA5_SURFACE: fns.naca5_surface,
+  NACA4_NODES: fns.naca4_nodes,
+  HESS_SMITH: fns.hess_smith,
+  THIN_NACA4: fns.thin_naca4,
+  THIN_NACA4_FOURIER: fns.thin_naca4_fourier,
+  VLM: fns.vlm,
+};
+
+const CODES: Readonly<Record<ExcelErrorCode, string>> = {
+  "#NUM!": "invalidNumber",
+  "#N/A": "notAvailable",
+  "#VALUE!": "invalidValue",
+};
+
+async function start(): Promise<void> {
+  await Office.onReady();
+  const response = await fetch(new URL("ricemath_aero_basic_wasm.wasm", import.meta.url));
+  setEngine(await load(await response.arrayBuffer()));
+  setErrorFactory((code, message) => {
+    const name = CODES[code] as keyof typeof ErrorCode;
+    return new CustomFunctions.Error(ErrorCode[name], message);
+  });
+  for (const [id, fn] of Object.entries(FUNCTION_MAP)) CustomFunctions.associate(id, fn);
+}
+
+if (typeof Office !== "undefined") await start();
