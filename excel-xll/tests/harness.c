@@ -404,6 +404,6 @@ int main(int argc, char **argv) {
   }
   check(checked > 0, "fixture rows replayed");
   free(g_tsv);
-  (void)printf("harness: %zu registered, %d fixture rows, %d failures\n", g_reg_count, checked, g_failures);
+  (void)printf("harness: %d registered, %d fixture rows, %d failures\n", (int)g_reg_count, checked, g_failures);
   return g_failures == 0 ? 0 : 1;
 }
