@@ -20,11 +20,13 @@ func replayNodes[T Float](t *testing.T) replayReport {
 		return values, err
 	})
 }
+
 func TestNaca4NodesRows(t *testing.T) {
 	a, b := replayNodes[float64](t), replayNodes[float32](t)
 	t.Logf("float64: %+v; float32: %+v", a, b)
 	require(t, a.rows == 52 && b.rows == 52 && a.errorRows == 3 && b.errorRows == 3, a)
 }
+
 func nodesGeometry[T Float](t *testing.T) {
 	for _, n := range []int{4, 16, 24} {
 		for _, te := range []TrailingEdge{TrailingEdgeOpen, TrailingEdgeClosed} {
@@ -46,10 +48,12 @@ func nodesGeometry[T Float](t *testing.T) {
 		}
 	}
 }
+
 func TestNaca4NodesSymmetricGeometry(t *testing.T) {
 	nodesGeometry[float64](t)
 	nodesGeometry[float32](t)
 }
+
 func TestNaca4NodesCamberedTraversal(t *testing.T) {
 	out := make([][2]float64, 25)
 	require(t, Naca4Nodes(0.02, 0.4, 0.12, TrailingEdgeOpen, out) == nil, "nodes")
@@ -63,6 +67,7 @@ func TestNaca4NodesCamberedTraversal(t *testing.T) {
 		require(t, err == nil && out[i] == want, i)
 	}
 }
+
 func nodesInvalid[T Float](t *testing.T) {
 	nan, inf := T(math.NaN()), T(math.Inf(1))
 	cases := []struct {
@@ -70,9 +75,22 @@ func nodesInvalid[T Float](t *testing.T) {
 		size    int
 		name    string
 	}{
-		{0, 0, .12, 0, "out"}, {0, 0, .12, 1, "out"}, {0, 0, .12, 3, "out"}, {0, 0, .12, 8, "out"}, {0, 0, .12, 100003, "out"},
-		{0, 0, -.12, 5, "t"}, {0, 0, 0, 0, "t"}, {0, 0, 1.01, 0, "t"}, {0, 0, inf, 0, "t"}, {0, 0, nan, 0, "t"},
-		{.02, 0, -.12, 0, "p"}, {0, 1, .12, 0, "p"}, {0, nan, .12, 0, "p"}, {-.01, 0, .12, 0, "m"}, {.51, 0, .12, 0, "m"}, {nan, nan, nan, 8, "m"},
+		{0, 0, .12, 0, "out"},
+		{0, 0, .12, 1, "out"},
+		{0, 0, .12, 3, "out"},
+		{0, 0, .12, 8, "out"},
+		{0, 0, .12, 100003, "out"},
+		{0, 0, -.12, 5, "t"},
+		{0, 0, 0, 0, "t"},
+		{0, 0, 1.01, 0, "t"},
+		{0, 0, inf, 0, "t"},
+		{0, 0, nan, 0, "t"},
+		{.02, 0, -.12, 0, "p"},
+		{0, 1, .12, 0, "p"},
+		{0, nan, .12, 0, "p"},
+		{-.01, 0, .12, 0, "m"},
+		{.51, 0, .12, 0, "m"},
+		{nan, nan, nan, 8, "m"},
 	}
 	for _, c := range cases {
 		out := make([][2]T, c.size)
@@ -85,10 +103,12 @@ func nodesInvalid[T Float](t *testing.T) {
 		}
 	}
 }
+
 func TestNaca4NodesInvalidArgumentOrderBeforeWriting(t *testing.T) {
 	nodesInvalid[float64](t)
 	nodesInvalid[float32](t)
 }
+
 func TestNaca4NodesMaximumPanelCount(t *testing.T) {
 	out := make([][2]float32, 100001)
 	require(t, Naca4Nodes(float32(0), 0, .12, TrailingEdgeClosed, out) == nil, "maximum")

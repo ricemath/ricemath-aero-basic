@@ -25,6 +25,7 @@ func (p hsPanel[T]) influence(q hsPanel[T], same bool, d [2]T) (T, T) {
 	tx, ty, nx, ny := q.tangent[0], q.tangent[1], q.normal[0], q.normal[1]
 	return hsDot([2]T{T(us*tx) + T(vs*nx), T(us*ty) + T(vs*ny)}, d), hsDot([2]T{T(vs*tx) - T(us*nx), T(vs*ty) - T(us*ny)}, d)
 }
+
 func checkHSNodes[T Float](nodes [][2]T) error {
 	if len(nodes) < 4 {
 		return &InvalidInputError{Name: "nodes", Reason: "must contain at least four points"}
@@ -43,6 +44,7 @@ func checkHSNodes[T Float](nodes [][2]T) error {
 	}
 	return nil
 }
+
 func assembleHS[T Float](nodes [][2]T, u [2]T, work []T) {
 	n, w := len(nodes)-1, len(nodes)+1
 	for i := 0; i < n; i++ {
@@ -66,6 +68,7 @@ func assembleHS[T Float](nodes [][2]T, u [2]T, work []T) {
 	}
 	work[n*w+n], work[n*w+n+1] = g, -(hsDot(u, first.tangent) + hsDot(u, last.tangent))
 }
+
 func pressuresHS[T Float](nodes [][2]T, u [2]T, work, cp []T) (T, error) {
 	n, w := len(nodes)-1, len(nodes)+1
 	g := work[len(work)-1]
@@ -74,7 +77,7 @@ func pressuresHS[T Float](nodes [][2]T, u [2]T, work, cp []T) (T, error) {
 		vt := hsDot(u, p.tangent)
 		for j := 0; j < n; j++ {
 			s, v := p.influence(newHSPanel(nodes[j], nodes[j+1]), i == j, p.tangent)
-			vt += T(T(work[j*w+n]*s) + T(g*v))
+			vt += T(T(work[j*w+n+1]*s) + T(g*v))
 		}
 		value, err := finite(T(1) - T(vt*vt))
 		if err != nil {
@@ -84,6 +87,7 @@ func pressuresHS[T Float](nodes [][2]T, u [2]T, work, cp []T) (T, error) {
 	}
 	return g, nil
 }
+
 func coefficientsHS[T Float](nodes [][2]T, u [2]T, g T, cp []T) ([3]T, error) {
 	chord, total, fx, fy, mz := T(0), T(0), T(0), T(0), T(0)
 	for _, p := range nodes {

@@ -18,16 +18,19 @@ func replayPanel[T Float](t *testing.T) replayReport {
 		return append(v[:], cp...), err
 	})
 }
+
 func TestHessSmithRows(t *testing.T) {
 	a, b := replayPanel[float64](t), replayPanel[float32](t)
 	t.Logf("float64: %+v; float32: %+v", a, b)
 	require(t, a.rows == 56 && b.rows == 56 && a.errorRows == 4 && b.errorRows == 4, a)
 }
+
 func panelTestNodes(t *testing.T, m float64, n int) [][2]float64 {
 	out := make([][2]float64, n+1)
 	require(t, Naca4Nodes(m, .4, .12, TrailingEdgeClosed, out) == nil, "nodes")
 	return out
 }
+
 func panelSolution(t *testing.T, nodes [][2]float64, alpha float64) ([3]float64, []float64) {
 	n := len(nodes) - 1
 	cp := make([]float64, n)
@@ -35,6 +38,7 @@ func panelSolution(t *testing.T, nodes [][2]float64, alpha float64) ([3]float64,
 	require(t, err == nil, err)
 	return v, cp
 }
+
 func TestHessSmithSymmetricLiftAndStagnationPressure(t *testing.T) {
 	nodes := panelTestNodes(t, 0, 40)
 	zero, cp := panelSolution(t, nodes, 0)
@@ -48,10 +52,12 @@ func TestHessSmithSymmetricLiftAndStagnationPressure(t *testing.T) {
 	high, _ := panelSolution(t, nodes, .1)
 	require(t, zero[0] < middle[0] && middle[0] < high[0], high)
 }
+
 func TestHessSmithPressureAndCirculationLiftAgree(t *testing.T) {
 	v, _ := panelSolution(t, panelTestNodes(t, .02, 80), .07)
 	require(t, math.Abs(v[0]-v[1]) < .03*math.Abs(v[0]), v)
 }
+
 func TestHessSmithInvalidArgumentOrder(t *testing.T) {
 	nodes := panelTestNodes(t, 0, 40)
 	work, cp := make([]float64, 41*42), make([]float64, 40)
@@ -61,19 +67,24 @@ func TestHessSmithInvalidArgumentOrder(t *testing.T) {
 		work, cp []float64
 		name     string
 	}{
-		{nodes[:3], math.NaN(), nil, nil, "nodes"}, {make([][2]float64, 4), 0, work, cp, "nodes"},
-		{nodes, math.NaN(), nil, nil, "alpha"}, {nodes, 0, nil, nil, "work"}, {nodes, 0, work, nil, "cp"},
+		{nodes[:3], math.NaN(), nil, nil, "nodes"},
+		{make([][2]float64, 4), 0, work, cp, "nodes"},
+		{nodes, math.NaN(), nil, nil, "alpha"},
+		{nodes, 0, nil, nil, "work"},
+		{nodes, 0, work, nil, "cp"},
 	} {
 		wantInvalid(t, errOf(HessSmith(c.nodes, c.alpha, c.work, c.cp)), c.name)
 	}
 	nodes[1][0] = math.Inf(1)
 	wantInvalid(t, errOf(HessSmith(nodes, 0, work, cp)), "nodes")
 }
+
 func TestHessSmithAssemblyOverflowIsNotFinite(t *testing.T) {
 	nodes := [][2]float64{{1e308, 0}, {1e308, 1e292}, {1e308 - 1e292, 0}, {1e308, 0}}
 	var nf *NotFiniteError
 	require(t, errors.As(errOf(HessSmith(nodes, 0, make([]float64, 20), make([]float64, 3))), &nf), "overflow")
 }
+
 func TestHessSmithSurplusWorkIsUntouched(t *testing.T) {
 	nodes := panelTestNodes(t, 0, 40)
 	work := make([]float64, 41*42+1)
