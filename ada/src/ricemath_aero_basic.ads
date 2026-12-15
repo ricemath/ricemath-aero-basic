@@ -1,4 +1,4 @@
---  Ricemath_Aero_Basic: error values and shared types. The Rust crate in src/ is the
+--  Ricemath_Aero_Basic: error values and shared types. src/ is the definition.
 --  definition. An error is a value, not an exception.
 package Ricemath_Aero_Basic
   with SPARK_Mode => On, Pure
@@ -16,9 +16,9 @@ is
       case Kind is
          when Invalid_Input =>
             Name_Length   : Natural range 0 .. Max_Name := 0;
-            Name          : String (1 .. Max_Name) := (others => ' ');
+            Name          : String (1 .. Max_Name) := [others => ' '];
             Reason_Length : Natural range 0 .. Max_Reason := 0;
-            Reason        : String (1 .. Max_Reason) := (others => ' ');
+            Reason        : String (1 .. Max_Reason) := [others => ' '];
          when Not_Converged =>
             Steps : Natural := 0;
          when Not_Finite | Singular =>

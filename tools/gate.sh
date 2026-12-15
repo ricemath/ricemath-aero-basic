@@ -49,6 +49,9 @@ fi
 
 # Tool folders this gate uses, once, before any build.
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+if [[ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]]; then
+  export PATH="$PATH:$HOME/.local/opt/gnatcheck/gate-bin"
+fi
 script_dir="${BASH_SOURCE[0]}"
 case "$script_dir" in
   */*) script_dir="${script_dir%/*}" ;;
@@ -564,4 +567,22 @@ done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
 echo "Go step seconds: $((SECONDS - GO_T0))"
+ADA_T0=$SECONDS
+for tool in gnat gprbuild gnatformat gnatcheck gnatprove; do
+  require_tool "$tool"
+done
+gprls -P aunit >/dev/null 2>&1 || fail "required tool AUnit is not installed (project aunit not found)"
+export ADA_OBJ_DIR="$PWD/target/ada"
+step "Ada: build with warnings as errors (ada/)"
+gprbuild -q -P ada/ricemath_aero_basic.gpr
+step "Ada: gnatformat --check"
+gnatformat --check -P ada/ricemath_aero_basic.gpr
+step "Ada: gnatcheck"
+gnatcheck -q -P ada/ricemath_aero_basic.gpr -rules -from=ada/gnatcheck.rules
+step "Ada: gnatprove level 2 (silver) on the SPARK units"
+gnatprove -q -P ada/ricemath_aero_basic.gpr --level=2 --mode=all --report=fail
+step "Ada: AUnit tests for Float and Long_Float"
+gprbuild -q -P ada/tests/ricemath_aero_basic_tests.gpr
+"$ADA_OBJ_DIR/tests/test_runner"
+echo "Ada step seconds: $((SECONDS - ADA_T0))"
 printf '\nGATE GREEN\n'

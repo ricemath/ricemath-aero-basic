@@ -1,5 +1,5 @@
 with AUnit.Assertions; use AUnit.Assertions;
-with AUnit.Test_Cases;
+with Ada.Text_IO;
 with Ricemath_Aero_Basic; use Ricemath_Aero_Basic;
 with Ricemath_Aero_Basic.Constants;
 
@@ -35,8 +35,22 @@ package body Basic_Tests is
    --  The Version of Cargo.toml.
    procedure Version_Test (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
+      File : Ada.Text_IO.File_Type;
+      Found : Boolean := False;
    begin
-      Assert (Version = "0.1.1", "version");
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "Cargo.toml");
+      while not Found and then not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+         begin
+            if Line'Length > 11 and then Line (1 .. 11) = "version = """ then
+               Found := True;
+               Assert (Line (12 .. Line'Last - 1) = Version, "version");
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Found, "Cargo.toml has a version");
    end Version_Test;
 
    --  The Display texts of src/error.rs.
