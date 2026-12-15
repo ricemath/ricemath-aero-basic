@@ -46,7 +46,7 @@ close $fh or croak "close: $!";
     local $INC{'Alien/RiceMath.pm'} = __FILE__;
     local $INC{'FFI/CheckLib.pm'}   = __FILE__;
     my $alien = mock 'Alien::RiceMath' => ( add => [ dynamic_libs => sub { return $native; } ] );
-    my $check = mock 'FFI::CheckLib' => ( override => [ find_lib => sub { return $native; } ] );
+    my $check = mock 'FFI::CheckLib' => ( add => [ find_lib => sub { return $native; } ] );
     is( Math::RiceMath::AeroBasic::_library_path(), $native, 'optional Alien provider' );
     $alien->override( dynamic_libs => sub { return; } );
     my $share = File::Spec->catdir( $tmp, qw(auto share dist Math-RiceMath-AeroBasic) );

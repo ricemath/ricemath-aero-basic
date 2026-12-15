@@ -5,6 +5,7 @@ use warnings;
 use Carp qw(croak);
 use Test2::V0;
 use File::Find;
+use version ();
 
 my $perl_dir = -d 'perl'       ? 'perl'       : q{.};
 my $cargo    = -e 'Cargo.toml' ? 'Cargo.toml' : '../Cargo.toml';
@@ -24,6 +25,8 @@ find(
         wanted   => sub {
             return if -d $_;
             ( my $rel = $File::Find::name ) =~ s{\A\Q$perl_dir\E/}{}msx;
+            return if $rel =~ m{\A (?: META[.](?:yml|json) | MYMETA[.](?:yml|json)
+                | Makefile | pm_to_blib | blib/.* ) \z}msx;
             $found{$rel} = 1;
         },
     },
@@ -33,16 +36,19 @@ find(
 is( [ sort grep { !$listed{$_} } keys %found ],        [], 'every file of perl/ is in MANIFEST' );
 is( [ sort grep { !-e "$perl_dir/$_" } keys %listed ], [], 'every MANIFEST line exists' );
 
-my $cargo_version;
-open my $cfh, '<', $cargo or croak "Cargo.toml: $!";
-while ( my $line = <$cfh> ) {
-    if ( $line =~ m{\A version \s* = \s* "([^"]+)"}msx ) { $cargo_version = $1; last; }
-}
-close $cfh or croak "close: $!";
-
 use lib 'perl/lib', 'lib';
 require Math::RiceMath::AeroBasic;
-is( $Math::RiceMath::AeroBasic::VERSION, $cargo_version, '$VERSION equals Cargo.toml' );
+ok( version::is_strict($Math::RiceMath::AeroBasic::VERSION), 'strict version' );
+if ( -f $cargo ) {
+    my $cargo_version;
+    open my $cfh, '<', $cargo or croak "Cargo.toml: $!";
+    while ( my $line = <$cfh> ) {
+        if ( $line =~ m{\A version \s* = \s* "([^"]+)"}msx ) { $cargo_version = $1; last; }
+    }
+    close $cfh or croak "close: $!";
+    ( my $plain = $Math::RiceMath::AeroBasic::VERSION ) =~ s/\Av//msx;
+    is( $plain, $cargo_version, '$VERSION equals Cargo.toml' );
+}
 ok( Math::RiceMath::AeroBasic->can('import'), 'the module loads' );
 
 done_testing;

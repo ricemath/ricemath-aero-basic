@@ -6,6 +6,8 @@ use Cwd     qw(abs_path);
 use FindBin qw($Bin);
 use Test2::V0;
 
+plan( skip_all => 'repository checkout required' ) if !-e "$Bin/../../.git";
+
 my $root        = abs_path("$Bin/../..");
 my $doc         = slurp("$root/docs/perl.md");
 my $script_path = "$root/perl/examples/example.pl";
