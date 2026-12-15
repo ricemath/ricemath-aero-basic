@@ -1,0 +1,10 @@
+AERO-GO-9: optional cgo package go/cgo, agreement test, benchmarks
+
+Adds package aerobasiccgo over the C library of capi/ (18 functions, float64
+and F32), a fixture test that cgo and pure Go agree, a goroutine test and the
+four benchmarks. docs/go.md has the cgo section.
+
+Agreement on cases.tsv: 1369 values, 1257 with equal bits (float64);
+cases_f32.tsv: 1369 values, 1284 with equal bits (float32).
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
