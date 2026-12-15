@@ -1,0 +1,186 @@
+# Excel XLL
+
+## Status
+
+The XLL supports **64-bit Excel for Windows only**. It is not signed and is
+not published. It calls the double precision C library locally. The models cover
+incompressible, inviscid flow; they do not predict viscosity, stall or compressibility.
+
+## Which route
+
+Use the Office.js add-in where it is available on Excel for the web, Mac and
+Windows. Use the XLL for Windows desktop Excel when you want local calculations
+with no web server. It is intended to be faster on large sheets by avoiding the
+JavaScript/WebAssembly boundary; no speed benchmark is claimed here.
+Both routes use the same names, `AEROBASIC.<ID>`, so **load only one**.
+
+## Functions
+
+All 18 registered UDFs are listed below. Enter a formula with a leading `=`.
+Arguments are in call order. `1` means dimensionless, `rad` means radians,
+`rad⁻¹` means per radian, and counts have no physical unit.
+Airfoil coordinates use a chord of 1. Joukowski coordinates and offsets use the
+map's length scale (`z = zeta + 1/zeta`); its chord is not 1. Free-stream speed is 1.
+The C column links to the double precision export described in [the C API](c-api.md).
+
+| Excel name | Arguments with units | C function |
+| --- | --- | --- |
+| `AEROBASIC.SOLVE_DENSE` | `a` augmented range (caller equation units), `n` count | `rm_aerobasic_solve_dense` |
+| `AEROBASIC.NACA4_THICKNESS` | `t` (1), `x` (chord), `te` enum | `rm_aerobasic_naca4_thickness` |
+| `AEROBASIC.NACA4_CAMBER` | `m` (1), `p`, `x` (chord) | `rm_aerobasic_naca4_camber` |
+| `AEROBASIC.NACA4_SURFACE` | `m` (1), `p` (chord), `t` (1), `x` (chord), `te` enum | `rm_aerobasic_naca4_surface` |
+| `AEROBASIC.NACA4_THICKNESS_MAX` | `t` (1), `te` enum | `rm_aerobasic_naca4_thickness_max` |
+| `AEROBASIC.JOUKOWSKI_POINT` | `mux`, `muy` (map length), `theta` (rad) | `rm_aerobasic_joukowski_point` |
+| `AEROBASIC.JOUKOWSKI_LIFT` | `mux`, `muy` (map length), `alpha` (rad) | `rm_aerobasic_joukowski_lift` |
+| `AEROBASIC.JOUKOWSKI_CP` | `mux`, `muy` (map length), `alpha`, `theta` (rad) | `rm_aerobasic_joukowski_cp` |
+| `AEROBASIC.LIFTING_LINE` | `aspect_ratio`, `taper` (1), `alpha_root`, `washout` (rad), `a0` (rad⁻¹), `n`, `work` counts | `rm_aerobasic_lifting_line` |
+| `AEROBASIC.ELLIPTIC_WING` | `aspect_ratio` (1), `a0` (rad⁻¹), `alpha` (rad) | `rm_aerobasic_elliptic_wing` |
+| `AEROBASIC.NACA5_CONSTANTS` | `design_cl` (1), `p` (chord) | `rm_aerobasic_naca5_constants` |
+| `AEROBASIC.NACA5_CAMBER` | `design_cl` (1), `p`, `x` (chord) | `rm_aerobasic_naca5_camber` |
+| `AEROBASIC.NACA5_SURFACE` | `design_cl` (1), `p` (chord), `t` (1), `x` (chord), `te` enum | `rm_aerobasic_naca5_surface` |
+| `AEROBASIC.NACA4_NODES` | `m` (1), `p` (chord), `t` (1), `te` enum, `out` point count | `rm_aerobasic_naca4_nodes` |
+| `AEROBASIC.HESS_SMITH` | `nodes` numeric range (chord), `alpha` (rad), `work`, `cp` counts | `rm_aerobasic_hess_smith` |
+| `AEROBASIC.THIN_NACA4` | `m` (1), `p` (chord), `alpha` (rad) | `rm_aerobasic_thin_naca4` |
+| `AEROBASIC.THIN_NACA4_FOURIER` | `m` (1), `p` (chord), `n` Fourier order | `rm_aerobasic_thin_naca4_fourier` |
+| `AEROBASIC.VLM` | `aspect_ratio`, `taper` (1), `sweep`, `alpha` (rad), `n`, `work` counts | `rm_aerobasic_vlm` |
+
+The trailing-edge enum is numeric: `te = 0` is open, `te = 1` is closed.
+There are no other input enums. Scalar arguments are Excel numbers.
+Counts must be whole numbers, at most 2^53 (Fourier order must also fit uint32).
+The [C API](c-api.md) gives the domain limits for each calculation.
+
+Scalar results are half thickness, pressure coefficient and Fourier coefficient.
+Other results spill horizontally, except `SOLVE_DENSE`, which returns a column.
+Keep the spill area empty. Result order is:
+
+- `NACA4_CAMBER`, `NACA5_CAMBER`: height (chord), slope (1).
+- `NACA4_SURFACE`, `NACA5_SURFACE`: upper x, upper y, lower x, lower y (chord).
+- `NACA4_THICKNESS_MAX`: x, half thickness (chord).
+- `JOUKOWSKI_POINT`: x, y (map length).
+- `JOUKOWSKI_LIFT`: lift coefficient (1), chord (map length), clockwise circulation (map length × unit speed).
+- `LIFTING_LINE`: CL, CDi, span efficiency (all 1).
+- `ELLIPTIC_WING`, `VLM`: CL, CDi (all 1).
+- `NACA5_CONSTANTS`: m, k1 (all 1; m here is the mean-line breakpoint).
+- `NACA4_NODES`: consecutive x, y pairs (chord), from the lower trailing edge
+  through the leading edge to the upper trailing edge.
+- `HESS_SMITH`: circulation lift, pressure lift, moment about origin, then
+  pressure coefficient per panel (all 1).
+- `THIN_NACA4`: zero-lift angle (rad), cl, leading-edge moment, quarter-chord moment (all 1).
+
+`SOLVE_DENSE(a,n)` needs an n by n+1 numeric range, with the right-hand side in
+its last column, and n from 1 to 128. The solution uses the unknowns' units.
+`LIFTING_LINE` and `VLM` need `work >= n*(n+1)` values. `work` is a count;
+the XLL provides the actual scratch storage, limited to 16512 values.
+`NACA4_NODES` takes an odd point count `out` from 5 to 63 and returns `2*out` cells.
+`HESS_SMITH` reads numeric nodes row by row as x,y pairs, at most 128 points;
+use clockwise ordering and a closed outline. For P points, supply `work >= P*(P+1)`
+and `cp = P-1`. Its result has `3+cp` cells, limited to 128 (so P is at most 126
+for a successful result). To use `NACA4_NODES` output, pass its whole spilled row
+as the nodes range. Ranges must contain numbers, without blanks, text or error cells.
+
+## Errors
+
+`#NUM!` means an invalid numeric input, a non-finite value, a convergence failure
+or a singular system. It also covers fractional or unrepresentable enum/count
+arguments, including integer counts above 2^53.
+`#VALUE!` means a range cannot be coerced to numbers, its shape is wrong, storage
+limits are exceeded, or a C ABI buffer/pointer contract fails.
+The XLL maps C errors to these cells; it does not expose the C error detail record.
+
+## Build
+
+From the repository root on the gate's Linux cross-build host, run:
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+The gate requires its full tool set, including mingw-w64
+(`x86_64-w64-mingw32-gcc`), the Rust `x86_64-pc-windows-gnu` target, clang-tidy,
+cppcheck and Wine. Missing tools or targets fail the gate.
+The XLL steps build the C static library with:
+
+```sh
+cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-aero-basic-capi
+```
+
+The gate links `excel-xll/src/xll.c` against that library and the Rust native
+system libraries using MinGW GCC, `-shared -static-libgcc`.
+The output is `target/xll/ricemath_aerobasic.xll`; the console test is
+`target/xll/harness.exe`. There is no signing step or certificate placeholder.
+A successful gate exits 0 and ends with `GATE GREEN`.
+
+## Install and unblock (owner steps)
+
+The add-in is **never code-signed** (owner decision D55). It is not signed now
+and signing is not part of a future build step.
+
+1. Copy `ricemath_aerobasic.xll` to a trusted folder that you control on Windows.
+2. For a downloaded file, right-click the XLL, choose **Properties**, tick
+   **Unblock**, and select **Apply**, then **OK**. If Unblock is absent, Windows
+   may already regard the file as local. Do this before adding the XLL to Excel.
+3. Open 64-bit Excel. Choose **File > Options > Add-ins**. At **Manage**, select
+   **Excel Add-ins**, then **Go > Browse**. Select the XLL and enable its checkbox.
+4. Enter `=AEROBASIC.NACA4_THICKNESS(0.12,0.3,0)` to check that Excel loads it.
+
+Windows SmartScreen or Excel may warn about an unsigned add-in. Verify the file's
+origin before enabling it. Organization policy can still block unsigned add-ins;
+ask the administrator if Unblock does not permit loading. Loading or configuring
+Excel is an owner action, not a gate action.
+
+## The declarations
+
+`excel-xll/src/xll_abi.h` contains our own interoperability declarations from the
+public Excel C API reference, as recorded in [PROVENANCE.md](../PROVENANCE.md).
+No Microsoft SDK file is in the tree or fetched by the build, and no SDK header,
+sample code or documentation text was copied. These declarations are project
+text under the repository's MIT OR Apache-2.0 licence, not a redistributed SDK.
+No additional source text was read for this document.
+Compile-time size checks pin `XLOPER12` to 32 bytes, the type field to offset 24
+and the UTF-16 code unit to 2 bytes. The harness independently checks layout
+and callback constants and verifies registration through its Excel callback double.
+
+## Lint and tests
+
+The gate uses GCC `-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror` and
+`-Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes
+-Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla`.
+It runs clang-tidy with `excel-xll/.clang-tidy`, warnings as errors, and cppcheck
+with `--enable=warning,style,performance,portability --error-exitcode=1
+--inline-suppr --std=c11 --platform=win64`.
+Exceptions use `// NOLINT(<check>): <reason>` or
+`// cppcheck-suppress <id> ; <reason>`. An include-specific next-line annotation
+is counted per included `.c` file in `tools/lint/baseline.txt`.
+The replay and document checks share the harness unit so the existing gate
+compiles and lints them along with `harness.c`.
+
+The Wine harness checks all 18 registrations, bit equality with C exports,
+input errors, coercion and fixture replay. It skips f32 rows (Excel uses double)
+and exactly those fixture rows whose integer count exceeds 2^53, with a separate
+boundary/error test for that rule. It reads generated reference results, not logs.
+`excel-xll/tests/docs.c` calls exported UDFs for the example, compares the text
+block below exactly, checks every registered Excel id has a table row, and prints
+the first differing example line. A negative test supplies a changed line in a
+temporary stream and verifies rejection.
+
+The gate uses the Wine prefix `target/xll/wine`, `WINEDEBUG=-all`, and
+`WINEDLLOVERRIDES="mscoree,mshtml="`. It sets `TMPDIR` and `XDG_RUNTIME_DIR` to
+`target/xll/tmp`. After building, its harness command from the repository root is:
+
+```sh
+TMPDIR="$PWD/target/xll/tmp" XDG_RUNTIME_DIR="$PWD/target/xll/tmp" \
+  WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all \
+  WINEDLLOVERRIDES="mscoree,mshtml=" \
+  wine target/xll/harness.exe target/xll/ricemath_aerobasic.xll target/xll/fixture_results.tsv tests/fixtures/cases.tsv
+```
+
+## Example
+
+These are three scalar results from different modules and one invalid-thickness
+case. The harness prints numeric values with 12 significant digits (`%.12g`).
+Use a leading `=` in Excel; locales that use semicolons need that separator in
+place of commas. The block is checked from the repository root.
+
+<!-- expected output of the XLL harness example -->
+```text
+```
