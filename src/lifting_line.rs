@@ -207,11 +207,10 @@ pub fn elliptic_wing<T: Float>(aspect_ratio: T, a0: T, alpha: T) -> Result<[T; 2
 /// # Usage
 ///
 /// `wing` is `[aspect_ratio, taper, alpha_root, washout, a0]` as in [`lifting_line()`].
-/// `control` is `[aileron, eta_inner, eta_outer, roll_rate]`: `aileron` (rad) is added to the
-/// incidence on the left (`y < 0`) and subtracted on the right for
-/// `0 <= eta_inner <= |2 y / b| <= eta_outer <= 1`; `roll_rate` is `p b / (2 U)`, positive right
-/// wing down, as is `Cl` (rolling moment over `q S b`). `n` is in `2..=500`; `work` needs
-/// `n * (n + 2)` entries. Aileron ends make convergence in `n` slow. Citation not read.
+/// `control` is `[aileron, eta_inner, eta_outer, roll_rate]`: `aileron` (rad) is added on the
+/// left (`y < 0`), subtracted on the right, for `0 <= eta_inner <= |2 y / b| <= eta_outer <= 1`;
+/// `roll_rate` is `p b / (2 U)`, positive right wing down, as is `Cl` (moment over `q S b`).
+/// `n` is in `2..=500`; `work` needs `n * (n + 2)` entries. Citation not read.
 ///
 /// # Precision
 ///
@@ -219,8 +218,7 @@ pub fn elliptic_wing<T: Float>(aspect_ratio: T, a0: T, alpha: T) -> Result<[T; 2
 ///
 /// # Errors
 ///
-/// `InvalidInput` names the argument outside its range; `Singular` and `NotFinite` as in
-/// [`lifting_line()`].
+/// `InvalidInput` names the bad argument; `Singular`, `NotFinite` as in [`lifting_line()`].
 ///
 /// # Examples
 ///
@@ -264,10 +262,9 @@ pub fn lifting_line_asymmetric<T: Float>(
 /// # Usage
 ///
 /// `wing` is `[aspect_ratio, taper, alpha_root, washout]` as in [`lifting_line()`]. The tables
-/// have one length, at least 2; angles are finite and strictly increasing; lifts are finite and
-/// nondecreasing (a falling curve has no unique solution). The solved effective incidences must
-/// be inside the table. `n` is in `2..=500`; `work` needs `n * (n + 2)` entries. Newton
-/// iteration on the table segments of the lifting-line equation (citation not read).
+/// have one length, at least 2, of finite values; angles rise strictly, lifts do not fall. The
+/// solved effective incidences must be inside the table. `n` is in `2..=500`; `work` needs
+/// `n * (n + 2)` entries. Newton iteration on the table segments (citation not read).
 ///
 /// # Precision
 ///
@@ -275,8 +272,8 @@ pub fn lifting_line_asymmetric<T: Float>(
 ///
 /// # Errors
 ///
-/// `InvalidInput` names the argument outside its range. `NotConverged` when the segments still
-/// change after 100 solves. `Singular` and `NotFinite` as in [`lifting_line()`].
+/// `InvalidInput` names the bad argument; `NotConverged` after 100 solves; `Singular` and
+/// `NotFinite` as in [`lifting_line()`].
 ///
 /// # Examples
 ///
@@ -302,26 +299,14 @@ pub fn lifting_line_nonlinear<T: Float>(
     check_curve(alpha_table, cl_table)?;
     let (matrix, effective) = split_work(n, work)?;
     effective.fill(T::ZERO);
-    let control = [T::ZERO, T::ZERO, T::ONE, T::ZERO];
     for _ in 0..SOLVES {
-        solve_full(wing, control, matrix, n, |j, alpha| {
+        solve_full(wing, [T::ZERO; 4], matrix, n, |j, alpha| {
             let at = effective.get(j - 1).copied().unwrap_or(T::NAN);
             let (_, [x, y], slope) = segment(alpha_table, cl_table, at);
             [slope, y + slope * (alpha - x)]
         })?;
-        let mut changed = false;
-        for (j, at) in (1..=n).zip(effective.iter_mut()) {
-            let (theta, alpha) = station(wing, control, n, j)?;
-            let mut next = alpha;
-            for (k, a) in (1..=n).zip(solution(matrix, n)) {
-                let term = count::<T>(k)?;
-                next = next - term * a * (term * theta).sin() / theta.sin();
-            }
-            changed |=
-                segment(alpha_table, cl_table, next).0 != segment(alpha_table, cl_table, *at).0;
-            *at = next;
-        }
-        if !changed {
+        let index = |at| segment(alpha_table, cl_table, at).0;
+        if !update_incidence(wing, matrix, effective, index)? {
             let low = alpha_table.first().copied().unwrap_or(T::NAN);
             let high = alpha_table.last().copied().unwrap_or(T::NAN);
             if effective.iter().any(|&a| a < low || a > high) {
@@ -335,6 +320,28 @@ pub fn lifting_line_nonlinear<T: Float>(
 
 /// The largest number of linear solves of the nonlinear iteration.
 const SOLVES: u32 = 100;
+
+/// Stores the effective incidence of each station; tells whether a table segment changed.
+fn update_incidence<T: Float>(
+    wing: [T; 4],
+    matrix: &[T],
+    effective: &mut [T],
+    index: impl Fn(T) -> usize,
+) -> Result<bool, Error> {
+    let n = effective.len();
+    let mut changed = false;
+    for (j, at) in (1..=n).zip(effective.iter_mut()) {
+        // No aileron and no roll rate here.
+        let (theta, mut next) = station(wing, [T::ZERO; 4], n, j)?;
+        for (k, a) in (1..=n).zip(solution(matrix, n)) {
+            let term = count::<T>(k)?;
+            next = next - term * a * (term * theta).sin() / theta.sin();
+        }
+        changed |= index(next) != index(*at);
+        *at = next;
+    }
+    Ok(changed)
+}
 
 /// Checks `[aspect_ratio, taper, alpha_root, washout]`.
 fn check_planform<T: Float>(wing: [T; 4]) -> Result<(), Error> {
@@ -429,24 +436,16 @@ fn lift_and_drag<T: Float>(
 /// Checks the section curve.
 fn check_curve<T: Float>(alpha_table: &[T], cl_table: &[T]) -> Result<(), Error> {
     let rising = |t: &[T], strict: bool| {
-        t.iter()
-            .zip(t.iter().skip(1))
-            .all(|(&a, &b)| b > a || (!strict && b >= a))
+        t.iter().all(|v| v.is_finite())
+            && t.iter()
+                .zip(t.iter().skip(1))
+                .all(|(&a, &b)| b > a || (!strict && b >= a))
     };
-    if alpha_table.len() < 2
-        || alpha_table.iter().any(|a| !a.is_finite())
-        || !rising(alpha_table, true)
-    {
+    if alpha_table.len() < 2 || !rising(alpha_table, true) {
         return Err(invalid("alpha_table", "needs 2 or more rising values"));
     }
-    if cl_table.len() != alpha_table.len()
-        || cl_table.iter().any(|c| !c.is_finite())
-        || !rising(cl_table, false)
-    {
-        return Err(invalid(
-            "cl_table",
-            "needs one nondecreasing value per angle",
-        ));
+    if cl_table.len() != alpha_table.len() || !rising(cl_table, false) {
+        return Err(invalid("cl_table", "needs a nondecreasing value per angle"));
     }
     Ok(())
 }

@@ -4,30 +4,26 @@ Run: python3 -I tests/reference/lifting_line_x37.py > tests/reference/lifting_li
 Columns: case name, then the inputs, then the reference results.
 """
 
-from __future__ import annotations
-
 import sys
 
 import mpmath as mp
 
 
-def wing(planform: list, curve: list, control: list, n: int) -> list:
-    """Return CL, CDi, Cl; planform = [ar, taper, root, washout], curve = [knots, values]."""
-    ar, taper, root, washout = planform
-    delta, inner, outer, rate = control
-    knots, values = curve
+def wing(row: tuple, curve: list, control: list) -> list:
+    """Return CL, CDi, Cl; row = (ar, taper, root, washout, ..., n), curve = [knots, values]."""
+    ar, taper, root, washout = [mp.mpf(v) for v in row[:4]]
+    n, (delta, inner, outer, rate), (knots, values) = row[-1], control, curve
     theta = [mp.pi * j / (n + 1) for j in range(1, n + 1)]
     eta = [-mp.cos(t) for t in theta]
-    alphas = [root - washout * abs(e) + rate * e for e in eta]
-    for j, e in enumerate(eta):
-        if 2 * j + 1 != n and inner <= abs(e) <= outer:
-            alphas[j] -= mp.sign(e) * delta
-    segment, new = [], [0] * n
+    alphas = [
+        root - washout * abs(e) + rate * e
+        - (mp.sign(e) * delta if 2 * j + 1 != n and inner <= abs(e) <= outer else 0)
+        for j, e in enumerate(eta)
+    ]
+    segment, new, a = [], [0] * n, []
     while segment != new:
-        segment = new
-        matrix, rhs = mp.matrix(n, n), mp.matrix(n, 1)
-        for j, t in enumerate(theta):
-            s = segment[j]
+        segment, matrix, rhs = new, mp.matrix(n, n), mp.matrix(n, 1)
+        for j, (t, s) in enumerate(zip(theta, segment, strict=True)):
             mu = (1 - (1 - taper) * abs(eta[j])) / (2 * ar * (1 + taper))
             slope = (values[s + 1] - values[s]) / (knots[s + 1] - knots[s])
             for k in range(1, n + 1):
@@ -36,15 +32,15 @@ def wing(planform: list, curve: list, control: list, n: int) -> list:
         a = list(mp.lu_solve(matrix, rhs))
         new = []
         for alpha, t in zip(alphas, theta, strict=True):
-            induced = sum(k * v * mp.sin(k * t) for k, v in enumerate(a, 1)) / mp.sin(t)
-            new.append(max([0] + [i for i in range(len(knots) - 1) if knots[i] <= alpha - induced]))
+            at = alpha - sum(k * v * mp.sin(k * t) for k, v in enumerate(a, 1)) / mp.sin(t)
+            new.append(max([0] + [i for i in range(len(knots) - 1) if knots[i] <= at]))
     cdi = mp.pi * ar * sum(k * v * v for k, v in enumerate(a, 1))
     return [mp.pi * ar * a[0], cdi, mp.pi * ar * a[1] / 4]
 
 
-def emit(name: str, inputs: list, outputs: list) -> None:
+def emit(name: str, inputs: tuple, outputs: list) -> None:
     """Print one row."""
-    cells = [str(mp.nstr(mp.mpf(v), 20)) for v in inputs + outputs]
+    cells = [str(mp.nstr(mp.mpf(v), 20)) for v in [*inputs, *outputs]]
     sys.stdout.write("\t".join([name, *cells]) + "\n")
 
 
@@ -57,20 +53,18 @@ def main() -> None:
         ("6", "1", "0.05", "0", "5.7", "0", "0", "1", "0.05", 12),
         ("10", "0.3", "-0.02", "-0.01", "6.0", "-0.07", "0.4", "1", "-0.03", 30),
     ):
-        *planform, a0, delta, inner, outer, rate = [mp.mpf(v) for v in row[:9]]
-        curve = [[-10, 10], [-10 * a0, 10 * a0]]
-        emit("asymmetric", list(row), wing(planform, curve, [delta, inner, outer, rate], row[9]))
+        a0, *control = [mp.mpf(v) for v in row[4:9]]
+        emit("asymmetric", row, wing(row, [[-10, 10], [-10 * a0, 10 * a0]], control))
     # ar, taper, root, washout, n; the curve is the one of the test file
-    knots = [mp.mpf(v) for v in ("-0.5", "0.15", "0.25", "0.9")]
-    curve = [knots, [mp.mpf(v) for v in ("-3", "0.9", "1.2", "1.2")]]
+    curve = [[mp.mpf(v) for v in ("-0.5", "0.15", "0.25", "0.9")],
+             [mp.mpf(v) for v in ("-3", "0.9", "1.2", "1.2")]]
     for row in (("8", "0.5", "0.22", "0.02", 15), ("6", "1", "0.35", "0", 11)):
-        planform = [mp.mpf(v) for v in row[:4]]
-        emit("nonlinear", list(row), wing(planform, curve, [0, 0, 1, 0], row[4])[:2])
+        emit("nonlinear", row, wing(row, curve, [0, 0, 1, 0])[:2])
     # ar, half-chord sweep, a0
     for row in (("6", "0.5", "6.283185307179586"), ("2", "-0.9", "5.9"), ("12", "0", "6.0")):
         ar, angle, a0 = [mp.mpf(v) for v in row]
-        diederich = mp.pi * ar / (1 + mp.sqrt(1 + (mp.pi * ar / (a0 * mp.cos(angle))) ** 2))
-        emit("sweep", list(row), [diederich])
+        root = mp.sqrt(1 + (mp.pi * ar / (a0 * mp.cos(angle))) ** 2)
+        emit("sweep", row, [mp.pi * ar / (1 + root)])
 
 
 with mp.workdps(40):
