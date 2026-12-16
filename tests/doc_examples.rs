@@ -469,7 +469,7 @@ fn numerical_public_docs_state_precision() {
             .count();
         sections += source.matches("/// # Precision").count();
     }
-    assert_eq!(functions, 18);
+    assert_eq!(functions, 21);
     assert_eq!(sections, functions);
 }
 

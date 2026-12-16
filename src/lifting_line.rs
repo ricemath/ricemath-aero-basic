@@ -218,6 +218,10 @@ pub fn elliptic_wing<T: Float>(aspect_ratio: T, a0: T, alpha: T) -> Result<[T; 2
 ///
 /// Method: Prandtl lifting-line theory, Fourier collocation (citation not read).
 ///
+/// # Precision
+///
+/// Evaluated entirely in `T`, with no promotion to `f64`. No error bound is stated.
+///
 /// # Errors
 ///
 /// `InvalidInput` names the first argument outside its range (`"aspect_ratio"`, `"taper"`,
@@ -350,6 +354,11 @@ const SWEEPS: u32 = 20_000;
 ///
 /// Method: Multhopp-type station-by-station iteration of the lifting-line equation
 /// (citation not read).
+///
+/// # Precision
+///
+/// Evaluated entirely in `T`, with no promotion to `f64`. The iteration stops at a residual of
+/// `(16 + 4 n)` machine epsilons of `T` times the largest loading. No error bound is stated.
 ///
 /// # Errors
 ///
@@ -519,6 +528,10 @@ fn section_lift<T: Float>(alpha_table: &[T], cl_table: &[T], alpha: T) -> T {
 /// half-chord sweep in radians, `|sweep| <= 1.4`; `a0 > 0` is the unswept section lift slope
 /// per radian. The Polhamus (DATCOM) formula at Mach 0 is algebraically the same.
 /// Citation not read.
+///
+/// # Precision
+///
+/// Evaluated entirely in `T`, with no promotion to `f64`. No error bound is stated.
 ///
 /// # Errors
 ///
