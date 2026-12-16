@@ -429,7 +429,7 @@ impl<T: Float> Section<'_, T> {
         let spacing = T::PI / count::<T>(n + 1)?;
         let scale = T::TWO / count::<T>(n + 1)?;
         let root_chord = T::HALF / (aspect_ratio * (T::ONE + taper));
-        let [mut residual, mut size, mut outside] = [T::ZERO; 3];
+        let [mut residual, mut largest, mut outside] = [T::ZERO; 3];
         for (j, value) in (1..=n).zip(values.iter_mut()) {
             let theta = spacing * count::<T>(j)?;
             let span = theta.cos().abs();
@@ -457,9 +457,9 @@ impl<T: Float> Section<'_, T> {
                 *a = *a + scale * step * (count::<T>(k)? * theta).sin();
             }
             residual = residual.max(error.abs());
-            size = size.max(value.abs());
+            largest = largest.max(value.abs());
         }
-        Ok([residual, size, outside])
+        Ok([residual, largest, outside])
     }
 }
 
