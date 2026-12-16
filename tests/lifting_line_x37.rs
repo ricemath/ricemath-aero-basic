@@ -76,15 +76,8 @@ fn input_errors_name_the_argument() {
     assert_eq!(bad([0.1, 0.0, 1.0, f64::INFINITY], 4, 60), "roll_rate");
     assert_eq!(bad([0.1, 0.0, 1.0, 0.0], 1, 60), "n");
     assert_eq!(bad([0.1, 0.0, 1.0, 0.0], 4, 23), "work");
-    let mut bad = |a, c| {
-        name(lifting_line_nonlinear(
-            [8.0, 0.5, 0.1, 0.0],
-            a,
-            c,
-            4,
-            &mut work,
-        ))
-    };
+    let w = [8.0, 0.5, 0.1, 0.0];
+    let mut bad = |a, c| name(lifting_line_nonlinear(w, a, c, 4, &mut work));
     assert_eq!(bad(&[0.0], &[0.0]), "alpha_table");
     assert_eq!(bad(&[0.0, 0.0], &[0.0, 1.0]), "alpha_table");
     assert_eq!(bad(&[0.0, 1.0], &[0.0]), "cl_table");

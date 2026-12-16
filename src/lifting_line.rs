@@ -276,6 +276,7 @@ pub fn lifting_line_nonlinear<T: Float>(
     check_curve(alpha_table, cl_table)?;
     let (matrix, effective) = split_work(n, work)?;
     effective.fill(T::ZERO);
+    const SOLVES: u32 = 100;
     for _ in 0..SOLVES {
         solve_full(wing, [T::ZERO; 4], matrix, n, |j, alpha| {
             let at = effective.get(j - 1).copied().unwrap_or(T::NAN);
@@ -294,9 +295,6 @@ pub fn lifting_line_nonlinear<T: Float>(
     }
     Err(Error::NotConverged { steps: SOLVES })
 }
-
-/// The largest number of linear solves of the nonlinear iteration.
-const SOLVES: u32 = 100;
 
 /// Stores the effective incidence of each station; tells whether a table segment changed.
 fn update_incidence<T: Float>(

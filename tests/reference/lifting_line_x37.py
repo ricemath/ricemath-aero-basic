@@ -21,6 +21,7 @@ sweep 6 0.5 6.283185307179586
 sweep 2 -0.9 5.9
 sweep 12 0 6.0"""
 
+sys.stdout.write(f"# mpmath {mp.__version__}, 40 digits, lifting_line_x37.py\n")
 for name, *cells in (line.split() for line in ROWS.splitlines()):
     v = [mp.mpf(cell) for cell in cells]
     if name == "sweep":
