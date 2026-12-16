@@ -7,13 +7,13 @@ Columns: case name, then the inputs, then the reference results.
 from __future__ import annotations
 
 import sys
-from typing import Any
 
 import mpmath as mp
 
 
-def wing(ar: Any, taper: Any, root: Any, washout: Any, curve: list, control: list, n: int) -> list:
-    """Return CL, CDi, Cl; the section curve is piecewise linear, curve = [knots, values]."""
+def wing(planform: list, curve: list, control: list, n: int) -> list:
+    """Return CL, CDi, Cl; planform = [ar, taper, root, washout], curve = [knots, values]."""
+    ar, taper, root, washout = planform
     delta, inner, outer, rate = control
     knots, values = curve
     theta = [mp.pi * j / (n + 1) for j in range(1, n + 1)]
@@ -57,15 +57,15 @@ def main() -> None:
         ("6", "1", "0.05", "0", "5.7", "0", "0", "1", "0.05", 12),
         ("10", "0.3", "-0.02", "-0.01", "6.0", "-0.07", "0.4", "1", "-0.03", 30),
     ):
-        ar, taper, root, washout, a0, *control = [mp.mpf(v) for v in row[:9]]
+        *planform, a0, delta, inner, outer, rate = [mp.mpf(v) for v in row[:9]]
         curve = [[-10, 10], [-10 * a0, 10 * a0]]
-        emit("asymmetric", list(row), wing(ar, taper, root, washout, curve, control, row[9]))
+        emit("asymmetric", list(row), wing(planform, curve, [delta, inner, outer, rate], row[9]))
     # ar, taper, root, washout, n; the curve is the one of the test file
     knots = [mp.mpf(v) for v in ("-0.5", "0.15", "0.25", "0.9")]
     curve = [knots, [mp.mpf(v) for v in ("-3", "0.9", "1.2", "1.2")]]
     for row in (("8", "0.5", "0.22", "0.02", 15), ("6", "1", "0.35", "0", 11)):
-        ar, taper, root, washout = [mp.mpf(v) for v in row[:4]]
-        emit("nonlinear", list(row), wing(ar, taper, root, washout, curve, [0, 0, 1, 0], row[4])[:2])
+        planform = [mp.mpf(v) for v in row[:4]]
+        emit("nonlinear", list(row), wing(planform, curve, [0, 0, 1, 0], row[4])[:2])
     # ar, half-chord sweep, a0
     for row in (("6", "0.5", "6.283185307179586"), ("2", "-0.9", "5.9"), ("12", "0", "6.0")):
         ar, angle, a0 = [mp.mpf(v) for v in row]
