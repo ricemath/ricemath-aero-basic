@@ -6,6 +6,7 @@ Columns: case name, then the inputs, then the reference results.
 
 from __future__ import annotations
 
+import pathlib
 import sys
 
 import mpmath as mp
@@ -53,7 +54,7 @@ def incidence(n: int, root: mp.mpf, washout: mp.mpf, control: list) -> list:
     out = []
     for j in range(1, n + 1):
         eta = -mp.cos(mp.pi * j / (n + 1))
-        side = -mp.sign(eta) if inner <= abs(eta) <= outer else 0
+        side = -mp.sign(eta) if 2 * j != n + 1 and inner <= abs(eta) <= outer else 0
         out.append(root - washout * abs(eta) + side * delta + rate * eta)
     return out
 
@@ -95,11 +96,11 @@ def sweep() -> None:
         ar, angle, a0 = [mp.mpf(v) for v in row]
         section = a0 * mp.cos(angle)
         diederich = mp.pi * ar / (1 + mp.sqrt(1 + (mp.pi * ar / section) ** 2))
-        eta = a0 / (2 * mp.pi)
-        root = mp.sqrt(4 + (ar / eta) ** 2 * (1 + mp.tan(angle) ** 2))
-        emit("sweep", list(row), [diederich, 2 * mp.pi * ar / (2 + root)])
+        emit("sweep", list(row), [diederich])
 
 
+if len(sys.argv) > 1:
+    sys.stdout = pathlib.Path(sys.argv[1]).open("w", encoding="utf-8")  # noqa: SIM115
 sys.stdout.write("# mpmath " + mp.__version__ + ", 40 digits, lifting_line_x37.py\n")
 asymmetric()
 nonlinear()

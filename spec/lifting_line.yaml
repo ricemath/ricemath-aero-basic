@@ -3,8 +3,11 @@ name: lifting_line
 module: lifting_line
 status: implemented
 row: LIFTING-LINE
-items: [lifting_line, elliptic_wing]
+items: [lifting_line, elliptic_wing, lifting_line_asymmetric, lifting_line_nonlinear, swept_lift_slope]
 signatures: |
+  pub fn lifting_line_asymmetric<T: Float>(wing: [T; 5], control: [T; 4], n: usize, work: &mut [T]) -> Result<[T; 3], Error>
+  pub fn lifting_line_nonlinear<T: Float>(wing: [T; 4], alpha_table: &[T], cl_table: &[T], n: usize, work: &mut [T]) -> Result<[T; 2], Error>
+  pub fn swept_lift_slope<T: Float>(aspect_ratio: T, sweep: T, a0: T) -> Result<T, Error>
   pub fn lifting_line<T: Float>(aspect_ratio: T, taper: T, alpha_root: T, washout: T, a0: T, n: usize, work: &mut [T]) -> Result<[T; 3], Error>
   pub fn elliptic_wing<T: Float>(aspect_ratio: T, a0: T, alpha: T) -> Result<[T; 2], Error>
 summary: "Prandtl lifting-line theory of a tapered, twisted wing by collocation (CL, CDi, span efficiency e), and the elliptic wing in closed form"
