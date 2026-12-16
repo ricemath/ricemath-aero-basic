@@ -6,6 +6,7 @@ Columns: case name, then the inputs, then the reference results.
 
 from __future__ import annotations
 
+import contextlib
 import pathlib
 import sys
 
@@ -99,9 +100,19 @@ def sweep() -> None:
         emit("sweep", list(row), [diederich])
 
 
+def main() -> None:
+    """Write all rows to standard output."""
+    sys.stdout.write("# mpmath " + mp.__version__ + ", 40 digits, lifting_line_x37.py\n")
+    asymmetric()
+    nonlinear()
+    sweep()
+
+
 if len(sys.argv) > 1:
-    sys.stdout = pathlib.Path(sys.argv[1]).open("w", encoding="utf-8")  # noqa: SIM115
-sys.stdout.write("# mpmath " + mp.__version__ + ", 40 digits, lifting_line_x37.py\n")
-asymmetric()
-nonlinear()
-sweep()
+    with (
+        pathlib.Path(sys.argv[1]).open("w", encoding="utf-8") as out,
+        contextlib.redirect_stdout(out),
+    ):
+        main()
+else:
+    main()
