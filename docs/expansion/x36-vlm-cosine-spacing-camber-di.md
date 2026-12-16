@@ -8,6 +8,8 @@ Its doc says: equal strip widths, one chordwise row, flat wing, no camber, no mo
 
 None.
 
+C ABI (`capi/`) and wasm/JavaScript/TypeScript (`wasm/`): no export added, because nothing is listed as built.
+
 ## Already present
 
 - `vlm` (`src/vlm.rs`): flat swept tapered wing, equal strips, one chordwise row, `[CL, CDi]`.
