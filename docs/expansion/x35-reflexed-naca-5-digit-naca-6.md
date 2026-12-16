@@ -9,6 +9,8 @@ None.
 
 C ABI (`capi/`) and wasm/TypeScript (`wasm/`): nothing is built in Rust for this part, so no export was added (checked 2026-12-15).
 
+Python (`python/`, ctypes and pyo3): nothing is built in Rust for this part, so no binding was added (checked 2026-12-16).
+
 ## Already present
 
 - Standard NACA 5-digit mean line: `naca5_constants`, `naca5_camber`, `naca5_surface`
