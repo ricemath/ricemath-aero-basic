@@ -444,8 +444,14 @@ impl<T: Float> Section<'_, T> {
                 diagonal = diagonal + scale * term * wave * wave / sine;
             }
             let effective = alpha_root - washout * span - induced;
-            let inside = self.alpha_table.first().is_some_and(|&low| effective >= low)
-                && self.alpha_table.last().is_some_and(|&high| effective <= high);
+            let inside = self
+                .alpha_table
+                .first()
+                .is_some_and(|&low| effective >= low)
+                && self
+                    .alpha_table
+                    .last()
+                    .is_some_and(|&high| effective <= high);
             if !inside {
                 outside = T::ONE;
             }

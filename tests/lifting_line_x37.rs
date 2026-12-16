@@ -66,7 +66,11 @@ fn sweep<T: Float>(relative: f64) {
     assert_eq!(all.len(), 3);
     for r in all {
         let [ar, angle, a0]: [T; 3] = convert(&r);
-        close(&[swept_lift_slope(ar, angle, a0).unwrap()], &r[3..], relative);
+        close(
+            &[swept_lift_slope(ar, angle, a0).unwrap()],
+            &r[3..],
+            relative,
+        );
     }
 }
 
