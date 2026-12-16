@@ -272,11 +272,11 @@ pub fn lifting_line_nonlinear<T: Float>(
     n: usize,
     work: &mut [T],
 ) -> Result<[T; 2], Error> {
+    const SOLVES: u32 = 100;
     check_planform(wing)?;
     check_curve(alpha_table, cl_table)?;
     let (matrix, effective) = split_work(n, work)?;
     effective.fill(T::ZERO);
-    const SOLVES: u32 = 100;
     for _ in 0..SOLVES {
         solve_full(wing, [T::ZERO; 4], matrix, n, |j, alpha| {
             let at = effective.get(j - 1).copied().unwrap_or(T::NAN);
