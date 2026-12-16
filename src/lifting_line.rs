@@ -365,7 +365,11 @@ fn station<T: Float>(wing: [T; 4], control: [T; 4], n: usize, j: usize) -> Resul
     let mut alpha = alpha_root - washout * span + roll_rate * eta;
     // The centre station belongs to neither aileron.
     if 2 * j != n + 1 && span >= inner && span <= outer {
-        alpha = alpha - aileron.copysign(eta);
+        alpha = if eta < T::ZERO {
+            alpha + aileron
+        } else {
+            alpha - aileron
+        };
     }
     Ok((theta, alpha))
 }
