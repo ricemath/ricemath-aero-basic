@@ -69,27 +69,27 @@ fn name<R: core::fmt::Debug>(result: Result<R, Error>) -> &'static str {
 fn input_errors_name_the_argument() {
     let mut work = [0.0_f64; 60];
     let wing = [8.0, 0.5, 0.1, 0.0, 6.0];
-    for (control, n, len, want) in [
-        ([f64::NAN, 0.0, 1.0, 0.0], 4, 60, "aileron"),
-        ([0.1, -0.1, 1.0, 0.0], 4, 60, "eta_inner"),
-        ([0.1, 0.5, 0.4, 0.0], 4, 60, "eta_outer"),
-        ([0.1, 0.0, 1.0, f64::INFINITY], 4, 60, "roll_rate"),
-        ([0.1, 0.0, 1.0, 0.0], 1, 60, "n"),
-        ([0.1, 0.0, 1.0, 0.0], 4, 23, "work"),
-    ] {
-        let got = lifting_line_asymmetric(wing, control, n, &mut work[..len]);
-        assert_eq!(name(got), want);
-    }
-    for (alpha, cl, want) in [
-        (&[0.0][..], &[0.0][..], "alpha_table"),
-        (&[0.0, 0.0], &[0.0, 1.0], "alpha_table"),
-        (&[0.0, 1.0], &[0.0], "cl_table"),
-        (&[0.0, 1.0], &[1.0, 0.0], "cl_table"),
-        (&[0.5, 1.0], &[0.0, 1.0], "alpha_table"),
-    ] {
-        let got = lifting_line_nonlinear([8.0, 0.5, 0.1, 0.0], alpha, cl, 4, &mut work);
-        assert_eq!(name(got), want);
-    }
+    let mut bad = |c, n, len| name(lifting_line_asymmetric(wing, c, n, &mut work[..len]));
+    assert_eq!(bad([f64::NAN, 0.0, 1.0, 0.0], 4, 60), "aileron");
+    assert_eq!(bad([0.1, -0.1, 1.0, 0.0], 4, 60), "eta_inner");
+    assert_eq!(bad([0.1, 0.5, 0.4, 0.0], 4, 60), "eta_outer");
+    assert_eq!(bad([0.1, 0.0, 1.0, f64::INFINITY], 4, 60), "roll_rate");
+    assert_eq!(bad([0.1, 0.0, 1.0, 0.0], 1, 60), "n");
+    assert_eq!(bad([0.1, 0.0, 1.0, 0.0], 4, 23), "work");
+    let mut bad = |a, c| {
+        name(lifting_line_nonlinear(
+            [8.0, 0.5, 0.1, 0.0],
+            a,
+            c,
+            4,
+            &mut work,
+        ))
+    };
+    assert_eq!(bad(&[0.0], &[0.0]), "alpha_table");
+    assert_eq!(bad(&[0.0, 0.0], &[0.0, 1.0]), "alpha_table");
+    assert_eq!(bad(&[0.0, 1.0], &[0.0]), "cl_table");
+    assert_eq!(bad(&[0.0, 1.0], &[1.0, 0.0]), "cl_table");
+    assert_eq!(bad(&[0.5, 1.0], &[0.0, 1.0]), "alpha_table");
     assert_eq!(name(swept_lift_slope(0.0, 0.0, 6.0)), "aspect_ratio");
     assert_eq!(name(swept_lift_slope(6.0, 1.5, 6.0)), "sweep");
     assert_eq!(name(swept_lift_slope(6.0, 0.0, 0.0)), "a0");
