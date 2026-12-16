@@ -443,7 +443,10 @@ fn check_curve<T: Float>(alpha_table: &[T], cl_table: &[T]) -> Result<(), Error>
         || cl_table.iter().any(|c| !c.is_finite())
         || !rising(cl_table, false)
     {
-        return Err(invalid("cl_table", "needs one nondecreasing value per angle"));
+        return Err(invalid(
+            "cl_table",
+            "needs one nondecreasing value per angle",
+        ));
     }
     Ok(())
 }
