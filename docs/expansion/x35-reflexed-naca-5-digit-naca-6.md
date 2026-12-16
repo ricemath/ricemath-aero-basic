@@ -7,6 +7,8 @@ and `6-series` finds no code. `src/naca5.rs` holds only the standard (not reflex
 
 None.
 
+C ABI (`capi/`) and wasm/TypeScript (`wasm/`): nothing is built in Rust for this part, so no export was added (checked 2026-12-15).
+
 ## Already present
 
 - Standard NACA 5-digit mean line: `naca5_constants`, `naca5_camber`, `naca5_surface`
