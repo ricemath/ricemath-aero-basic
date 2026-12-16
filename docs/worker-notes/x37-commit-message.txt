@@ -1,0 +1,6 @@
+AERO-X37: shorten the lifting-line change and fix lint findings
+
+The nonlinear solver reuses the matrix assembly and solve_dense. The reference
+script passes the ruff baseline check. Reference values are unchanged.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
