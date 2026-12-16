@@ -99,10 +99,7 @@ pub fn lifting_line<T: Float>(
     n: usize,
     work: &mut [T],
 ) -> Result<[T; 3], Error> {
-    check_positive("aspect_ratio", aspect_ratio)?;
-    check_in("taper", taper, T::ZERO, T::from_f64(10.0))?;
-    check_finite("alpha_root", alpha_root)?;
-    check_finite("washout", washout)?;
+    check_planform([aspect_ratio, taper, alpha_root, washout])?;
     check_positive("a0", a0)?;
     if !(1..=500).contains(&n) {
         return Err(invalid("n", "must be in 1..=500"));
@@ -203,25 +200,17 @@ pub fn elliptic_wing<T: Float>(aspect_ratio: T, a0: T, alpha: T) -> Result<[T; 2
 }
 
 /// Returns `[CL, CDi, Cl]` of a trapezoidal wing with ailerons and roll rate (all Fourier terms).
-///
 /// # Usage
-///
 /// `wing` is `[aspect_ratio, taper, alpha_root, washout, a0]` as in [`lifting_line()`].
 /// `control` is `[aileron, eta_inner, eta_outer, roll_rate]`: `aileron` (rad) is added on the
 /// left (`y < 0`), subtracted on the right, for `0 <= eta_inner <= |2 y / b| <= eta_outer <= 1`;
 /// `roll_rate` is `p b / (2 U)`, positive right wing down, as is `Cl` (moment over `q S b`).
 /// `n` is in `2..=500`; `work` needs `n * (n + 2)` entries. Citation not read.
-///
 /// # Precision
-///
 /// Evaluated entirely in `T`. No error bound is stated.
-///
 /// # Errors
-///
 /// `InvalidInput` names the bad argument; `Singular`, `NotFinite` as in [`lifting_line()`].
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_aero_basic::lifting_line::lifting_line_asymmetric;
 /// let mut work = [0.0_f64; 440];
@@ -229,9 +218,7 @@ pub fn elliptic_wing<T: Float>(aspect_ratio: T, a0: T, alpha: T) -> Result<[T; 2
 ///     [0.1, 0.5, 0.95, 0.0], 20, &mut work).unwrap();
 /// assert!(roll > 0.0);
 /// ```
-///
 /// # See also
-///
 /// - [`crate::lifting_line()`] — symmetric loading.
 pub fn lifting_line_asymmetric<T: Float>(
     wing: [T; 5],
@@ -258,25 +245,17 @@ pub fn lifting_line_asymmetric<T: Float>(
 
 /// Returns `[CL, CDi]` of a trapezoidal wing with the section curve `cl(alpha)` of the caller,
 /// linear between the points of `alpha_table` (rad) and `cl_table`.
-///
 /// # Usage
-///
 /// `wing` is `[aspect_ratio, taper, alpha_root, washout]` as in [`lifting_line()`]. The tables
 /// have one length, at least 2, of finite values; angles rise strictly, lifts do not fall. The
 /// solved effective incidences must be inside the table. `n` is in `2..=500`; `work` needs
 /// `n * (n + 2)` entries. Newton iteration on the table segments (citation not read).
-///
 /// # Precision
-///
 /// Evaluated entirely in `T`. No error bound is stated.
-///
 /// # Errors
-///
 /// `InvalidInput` names the bad argument; `NotConverged` after 100 solves; `Singular` and
 /// `NotFinite` as in [`lifting_line()`].
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_aero_basic::lifting_line::lifting_line_nonlinear;
 /// let mut work = [0.0_f64; 255];
@@ -284,9 +263,7 @@ pub fn lifting_line_asymmetric<T: Float>(
 ///     &[-0.5, 0.2, 0.9], &[-3.0, 1.2, 1.2], 15, &mut work).unwrap();
 /// assert!(cl > 0.0 && cl < 1.2 && cdi > 0.0);
 /// ```
-///
 /// # See also
-///
 /// - [`crate::lifting_line()`] — linear section curve.
 pub fn lifting_line_nonlinear<T: Float>(
     wing: [T; 4],
@@ -465,32 +442,21 @@ fn segment<T: Float>(alpha_table: &[T], cl_table: &[T], alpha: T) -> (usize, [T;
 
 /// Returns the lift-curve slope (per radian) of a swept wing:
 /// `pi AR / (1 + sqrt(1 + (pi AR / (a0 cos(sweep)))^2))`.
-///
 /// # Usage
-///
 /// Helmbold-Diederich formula for incompressible flow (citation not read). `aspect_ratio > 0`;
 /// `sweep` is the half-chord sweep in radians, `|sweep| <= 1.4`; `a0 > 0` is the unswept
 /// section lift slope per radian.
-///
 /// # Precision
-///
 /// Evaluated entirely in `T`. No error bound is stated.
-///
 /// # Errors
-///
-/// `InvalidInput` names `"aspect_ratio"`, `"sweep"` or `"a0"`; `NotFinite` for a result that
-/// is not finite.
-///
+/// `InvalidInput` names `"aspect_ratio"`, `"sweep"` or `"a0"`; `NotFinite` as named.
 /// # Examples
-///
 /// ```
 /// use ricemath_aero_basic::lifting_line::swept_lift_slope;
 /// let straight = swept_lift_slope(6.0_f64, 0.0, 6.28).unwrap();
 /// assert!(swept_lift_slope(6.0, 0.6, 6.28).unwrap() < straight);
 /// ```
-///
 /// # See also
-///
 /// - [`crate::vlm()`] — vortex lattice of a swept wing.
 pub fn swept_lift_slope<T: Float>(aspect_ratio: T, sweep: T, a0: T) -> Result<T, Error> {
     check_positive("aspect_ratio", aspect_ratio)?;
