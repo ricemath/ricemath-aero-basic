@@ -688,13 +688,10 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `thwaites_theta`
-
 **In plain words:** Tells you how thick the boundary layer is along a surface, from the speed of the flow at the edge of the layer. The thickness is the momentum thickness at the last place. You need it to start a laminar boundary-layer estimate.
-
 - **Call:** `m.f64.thwaitesTheta(nu, x, u)` gives `number`. TypeScript: `thwaitesTheta(nu: number, x: ArrayLike<number>, u: ArrayLike<number>): number`.
 - **Inputs:** nu (above 0, finite); x (at least 2 values); u (above 0, finite).
-- **Result:** `number`: the momentum thickness at the last place, in the length unit of `x`.
-- **Errors:** `AeroBasicError`, code `not_finite` or `invalid_input`. `nu` is not above 0, the lists have a different length or fewer than 2 values, the first `x` is not 0, `x` does not increase, or a speed is not above 0.
+- **Result:** `number`: the momentum thickness at the last place, in the length unit of `x`. **Errors:** `AeroBasicError`, code `not_finite` or `invalid_input`. `nu` is not above 0, the lists have a different length or fewer than 2 values, the first `x` is not 0, `x` does not increase, or a speed is not above 0.
 - **Method:** It integrates the fifth power of the edge speed with the trapezoid rule, as in the laminar integral method of Thwaites (1949).
 - **Example:**
 
@@ -707,13 +704,10 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `thwaites_lambda`
-
 **In plain words:** Tells you the pressure-gradient parameter of the Thwaites method at one place. A positive value means the flow speeds up, and a negative value means it slows down. You need it to find the shear and the shape of the layer.
-
 - **Call:** `m.f64.thwaitesLambda(theta, nu, dudx)` gives `number`. TypeScript: `thwaitesLambda(theta: number, nu: number, dudx: number): number`.
 - **Inputs:** theta (0 or above, finite); nu (above 0, finite); dudx (finite).
-- **Result:** `number`: the parameter, with no unit.
-- **Errors:** `AeroBasicError`, code `not_finite` or `invalid_input`. `theta` is below 0, `nu` is not above 0, or an input is not finite.
+- **Result:** `number`: the parameter, with no unit. **Errors:** `AeroBasicError`, code `not_finite` or `invalid_input`. `theta` is below 0, `nu` is not above 0, or an input is not finite.
 - **Method:** It is the square of `theta`, divided by `nu`, times `dudx`.
 - **Example:**
 
@@ -726,13 +720,10 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `thwaites_l_cb`
-
 **In plain words:** Gives you the shear number of the Thwaites method for a pressure-gradient parameter. You need it to find the wall shear of a laminar layer.
-
 - **Call:** `m.f64.thwaitesLCb(lambda)` gives `number`. TypeScript: `thwaitesLCb(lambda: number): number`.
 - **Inputs:** lambda (-0.09 to 0.1).
-- **Result:** `number`: the shear number, with no unit.
-- **Errors:** `AeroBasicError`, code `not_finite` or `invalid_input`. `lambda` is outside -0.09 to 0.1, or is not finite.
+- **Result:** `number`: the shear number, with no unit. **Errors:** `AeroBasicError`, code `not_finite` or `invalid_input`. `lambda` is outside -0.09 to 0.1, or is not finite.
 - **Method:** It uses the curve fit of Cebeci and Bradshaw (1977) to the table of Thwaites.
 - **Example:**
 
@@ -745,13 +736,10 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `thwaites_h_cb`
-
 **In plain words:** Gives you the shape factor of a laminar boundary layer for a pressure-gradient parameter. The shape factor is the displacement thickness divided by the momentum thickness. You need it to see how near the layer is to separation.
-
 - **Call:** `m.f64.thwaitesHCb(lambda)` gives `number`. TypeScript: `thwaitesHCb(lambda: number): number`.
 - **Inputs:** lambda (-0.09 to 0.1).
-- **Result:** `number`: the shape factor, with no unit. It is about 2.59 when `lambda` is 0.
-- **Errors:** `AeroBasicError`, code `not_finite` or `invalid_input`. `lambda` is outside -0.09 to 0.1, or is not finite.
+- **Result:** `number`: the shape factor, with no unit. It is about 2.59 when `lambda` is 0. **Errors:** `AeroBasicError`, code `not_finite` or `invalid_input`. `lambda` is outside -0.09 to 0.1, or is not finite.
 - **Method:** It uses the polynomial fit of Cebeci and Bradshaw (1977).
 - **Example:**
 
@@ -764,13 +752,10 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `kp_delta_star_ratio`
-
 **In plain words:** Gives you the displacement thickness divided by the layer thickness for the quartic profile of Karman and Pohlhausen. You need it to size a laminar layer with a simple profile.
-
 - **Call:** `m.f64.kpDeltaStarRatio(lambda)` gives `number`. TypeScript: `kpDeltaStarRatio(lambda: number): number`.
 - **Inputs:** lambda (-12 to 12).
-- **Result:** `number`: the ratio, with no unit. It is 0.3 when `lambda` is 0.
-- **Errors:** `AeroBasicError`, code `not_finite` or `invalid_input`. `lambda` is outside -12 to 12, or is not finite.
+- **Result:** `number`: the ratio, with no unit. It is 0.3 when `lambda` is 0. **Errors:** `AeroBasicError`, code `not_finite` or `invalid_input`. `lambda` is outside -12 to 12, or is not finite.
 - **Method:** It uses the exact result for the quartic velocity profile of Pohlhausen (1921).
 - **Example:**
 
@@ -783,13 +768,10 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `kp_theta_ratio`
-
 **In plain words:** Gives you the momentum thickness divided by the layer thickness for the quartic profile of Karman and Pohlhausen. You need it to size a laminar layer with a simple profile.
-
 - **Call:** `m.f64.kpThetaRatio(lambda)` gives `number`. TypeScript: `kpThetaRatio(lambda: number): number`.
 - **Inputs:** lambda (-12 to 12).
-- **Result:** `number`: the ratio, with no unit. It is 37/315 when `lambda` is 0.
-- **Errors:** `AeroBasicError`, code `not_finite` or `invalid_input`. `lambda` is outside -12 to 12, or is not finite.
+- **Result:** `number`: the ratio, with no unit. It is 37/315 when `lambda` is 0. **Errors:** `AeroBasicError`, code `not_finite` or `invalid_input`. `lambda` is outside -12 to 12, or is not finite.
 - **Method:** It uses the exact result for the quartic velocity profile of Pohlhausen (1921).
 - **Example:**
 
@@ -802,13 +784,10 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `kp_wall_shear_parameter`
-
 **In plain words:** Gives you the wall shear of the quartic profile of Karman and Pohlhausen, in a form with no unit. The value is 0 at -12, where the layer separates. You need it to find the shear at the wall.
-
 - **Call:** `m.f64.kpWallShearParameter(lambda)` gives `number`. TypeScript: `kpWallShearParameter(lambda: number): number`.
 - **Inputs:** lambda (-12 to 12).
-- **Result:** `number`: the wall shear times the layer thickness, divided by the viscosity times the edge speed, with no unit.
-- **Errors:** `AeroBasicError`, code `not_finite` or `invalid_input`. `lambda` is outside -12 to 12, or is not finite.
+- **Result:** `number`: the wall shear times the layer thickness, divided by the viscosity times the edge speed, with no unit. **Errors:** `AeroBasicError`, code `not_finite` or `invalid_input`. `lambda` is outside -12 to 12, or is not finite.
 - **Method:** It uses the exact result for the quartic velocity profile of Pohlhausen (1921): 2 plus `lambda` over 6.
 - **Example:**
 
@@ -821,13 +800,10 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `head_h1_cb`
-
 **In plain words:** Gives you the entrainment shape parameter of a turbulent boundary layer from its shape factor. You need it with the method of Head.
-
 - **Call:** `m.f64.headH1Cb(h)` gives `number`. TypeScript: `headH1Cb(h: number): number`.
 - **Inputs:** h (above 1.1, finite).
-- **Result:** `number`: the parameter H1, with no unit.
-- **Errors:** `AeroBasicError`, code `not_finite` or `invalid_input`. `h` is 1.1 or below, or is not finite.
+- **Result:** `number`: the parameter H1, with no unit. **Errors:** `AeroBasicError`, code `not_finite` or `invalid_input`. `h` is 1.1 or below, or is not finite.
 - **Method:** It uses the curve fit of Cebeci and Bradshaw (1977) to the data of Head (1958).
 - **Example:**
 
@@ -840,13 +816,10 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `head_entrainment_f_cb`
-
 **In plain words:** Gives you the entrainment rate of a turbulent boundary layer from its shape parameter H1. You need it to grow the layer step by step with the method of Head.
-
 - **Call:** `m.f64.headEntrainmentFCb(h1)` gives `number`. TypeScript: `headEntrainmentFCb(h1: number): number`.
 - **Inputs:** h1 (above 3, finite).
-- **Result:** `number`: the entrainment function F, with no unit.
-- **Errors:** `AeroBasicError`, code `not_finite` or `invalid_input`. `h1` is 3 or below, or is not finite.
+- **Result:** `number`: the entrainment function F, with no unit. **Errors:** `AeroBasicError`, code `not_finite` or `invalid_input`. `h1` is 3 or below, or is not finite.
 - **Method:** It uses the curve fit of Head (1958), as in Cebeci and Bradshaw (1977).
 - **Example:**
 
@@ -859,13 +832,10 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `ludwieg_tillmann_cf`
-
 **In plain words:** Gives you the skin-friction coefficient of a turbulent boundary layer. You need it to find the drag of the surface.
-
 - **Call:** `m.f64.ludwiegTillmannCf(h, re_theta)` gives `number`. TypeScript: `ludwiegTillmannCf(h: number, re_theta: number): number`.
 - **Inputs:** h (above 1, finite); re_theta (above 0, finite).
-- **Result:** `number`: the skin-friction coefficient, with no unit. The fit is made for `re_theta` from 250 to 10000 and `h` from 1.2 to 2.8, and there is no warning outside that range.
-- **Errors:** `AeroBasicError`, code `not_finite` or `invalid_input`. `h` is 1 or below, `re_theta` is not above 0, or an input is not finite.
+- **Result:** `number`: the skin-friction coefficient, with no unit. The fit is made for `re_theta` from 250 to 10000 and `h` from 1.2 to 2.8, and there is no warning outside that range. **Errors:** `AeroBasicError`, code `not_finite` or `invalid_input`. `h` is 1 or below, `re_theta` is not above 0, or an input is not finite.
 - **Method:** It uses the law of Ludwieg and Tillmann (1949).
 - **Example:**
 
