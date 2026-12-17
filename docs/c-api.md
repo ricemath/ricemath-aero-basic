@@ -931,7 +931,7 @@ Do not edit the header by hand. `python3 -I tools/gen_capi.py` writes it from `c
 
 <!-- expected output of capi/examples/example.c -->
 ```text
-version 0.1.1
+version 0.1.2
 naca4_thickness t=0.12 x=0.3: 0.0600172663939703
 naca5_camber cl=0.3 p=0.15 x=0.25: 0.0165687213739599 -0.0220916284986132
 joukowski_lift mu=(0.1,0.1) alpha=0.05: 0.964858691990419 4.03360419291089 1.94592903278954
