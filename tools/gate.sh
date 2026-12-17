@@ -379,7 +379,7 @@ cargo build --offline --locked $J --release -p ricemath-aero-basic-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-aero-basic-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_AERO_BASIC_LIB="$PWD/target/release/libricemath_aero_basic_capi.so" \
-  RICEMATH_AERO_BASIC_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+  RICEMATH_AERO_BASIC_REQUIRE=1 RICEMATH_AERO_BASIC_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
 step "Perl: standalone CPAN tarball outside the repository"
 need_tool make; need_tool tar
