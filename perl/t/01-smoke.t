@@ -9,7 +9,7 @@ use Test2::V0;
 use Math::RiceMath::AeroBasic ();
 
 # Given the public version and a platform, when inspected, then CPAN and native names are strict.
-is( $Math::RiceMath::AeroBasic::VERSION, 'v0.1.1', 'release version' );
+is( $Math::RiceMath::AeroBasic::VERSION, 'v0.1.2', 'release version' );
 for my $case (
     [ 'linux',   ['libricemath_aero_basic_capi.so'] ],
     [ 'darwin',  ['libricemath_aero_basic_capi.dylib'] ],
@@ -77,7 +77,7 @@ subtest 'live FFI' => sub {
     my $path = eval { Math::RiceMath::AeroBasic::library_path() };
     if ( !$path ) {
         diag("Native library unavailable: $@");
-        plan( skip_all => 'native library is not installed' );
+        plan( skip_all => 'native C library is not installed: set RICEMATH_AERO_BASIC_LIB to its path (build it with cargo build --release -p ricemath-aero-basic-capi from the ricemath-aero-basic repository)' );
     }
     ok( Math::RiceMath::AeroBasic::naca4_thickness( 0.12, 0.3, 0 ) > 0, 'positive thickness' );
     is( Math::RiceMath::AeroBasic::naca4_camber( 0, 0, 0.3 ),

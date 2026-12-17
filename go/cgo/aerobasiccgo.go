@@ -13,7 +13,7 @@ import (
 	"fmt"
 	"unsafe"
 
-	aerobasic "github.com/ricemath/ricemath-aero-basic/go"
+	aerobasic "ricemath.com/aero-basic"
 )
 
 type (

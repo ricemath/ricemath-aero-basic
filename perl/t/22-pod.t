@@ -73,7 +73,7 @@ subtest 'execute SYNOPSIS' => sub {
         && $error->isa('Math::RiceMath::AeroBasic::Error::LibraryNotFound')
         && !length( $ENV{RICEMATH_AERO_BASIC_LIB} // q{} ) )
     {
-        plan( skip_all => 'native library is not installed' );
+        plan( skip_all => 'native C library is not installed: set RICEMATH_AERO_BASIC_LIB to its path (build it with cargo build --release -p ricemath-aero-basic-capi from the ricemath-aero-basic repository)' );
     }
     ok( defined $path, 'configured native library exists' ) or return;
     my ( $fh, $script ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );

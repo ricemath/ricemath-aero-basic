@@ -12,7 +12,7 @@ my $native_lib = eval { Math::RiceMath::AeroBasic::library_path() };
 my $results    = $ENV{RICEMATH_AERO_BASIC_RESULTS} // 'target/perl/fixture_results.tsv';
 if ( !$native_lib || !-f $results ) {
     my $why
-        = $native_lib ? "results file $results is missing" : 'native C library is not installed';
+        = $native_lib ? "results file $results is missing" : 'native C library is not installed: set RICEMATH_AERO_BASIC_LIB to its path (build it with cargo build --release -p ricemath-aero-basic-capi from the ricemath-aero-basic repository)';
     die "$why (RICEMATH_AERO_BASIC_REQUIRE is set)\n" if $ENV{RICEMATH_AERO_BASIC_REQUIRE};
     plan( skip_all => $why );
 }

@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	aero "github.com/ricemath/ricemath-aero-basic/go"
+	aero "ricemath.com/aero-basic"
 )
 
 func ExampleNaca4Thickness() {
