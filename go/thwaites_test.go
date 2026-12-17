@@ -10,7 +10,7 @@ import (
 
 func thwaitesRel[T Float]() float64 {
 	if is32[T]() {
-		return 1e-5
+		return 1e-3 // the fit has a pole at H = 1.1, so a rounded f32 input is amplified
 	}
 	return 1e-12
 }
@@ -62,8 +62,8 @@ func thwaitesKnownPoints[T Float](t *testing.T) {
 	x := []T{0, 0.25, 0.5, 1}
 	u := []T{5, 5, 5, 5}
 	th, err := ThwaitesTheta(x, u, 1e-5)
-	near(T(float64(th)/math.Sqrt(1e-5/5)), err, 0.664*1.0)
-	_ = th
+	// Blasius: theta = 0.664 sqrt(nu x / U) within 2 percent, as the Rust test.
+	require(t, err == nil && math.Abs(float64(th)/math.Sqrt(1e-5/5)/0.664-1) < 0.02, th)
 	l, err := ThwaitesLambda(T(math.Sqrt(0.075*1e-5/2)), 1e-5, 2)
 	near(l, err, 0.075)
 	h, err := ThwaitesHCb(T(0))
