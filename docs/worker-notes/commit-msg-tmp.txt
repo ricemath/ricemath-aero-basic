@@ -1,5 +1,0 @@
-AERO-PLATFORM-1: remove root .gitattributes (post-check new-root-file)
-
-The launcher does not save a new file in the repository root.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
