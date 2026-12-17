@@ -6,6 +6,8 @@ Each new public function gets a Rust signature, units, valid range, citation, an
 
 Project rules say pytest-bdd does not apply; prove the Given/When/Then lines with a Rust test under tests/. Do not change the Petri net, do not read the whole board, and do not read logfiles.
 
+2026-12-17: Public functions are the ten in src/thwaites.rs (RS-1 Thwaites, RS-2 KP/Head/Ludwieg-Tillmann). Oracle rows exist for four of them. Next: write the expansion doc and tests/x38_boundary_layer_doc.rs, then cargo test that file, then tools/gate.sh.
+
 - 2026-12-17T21:41:05Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-bf8532f40ebd46aba3df2fd8743a2f3e.md.
 - 2026-12-17T21:42:07Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: docs/worker-notes/demand-bf8532f40ebd46aba3df2fd8743a2f3e.md.
 - 2026-12-17T21:43:08Z launcher: no commit for 60 s; 214 s elapsed. Files changed so far: docs/worker-notes/demand-bf8532f40ebd46aba3df2fd8743a2f3e.md.
