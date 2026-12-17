@@ -12,12 +12,11 @@ const SWEEP: [f64; 18] = [-0.2, -0.09, -0.05, 0.0, 0.05, 0.1, 0.11, 1.0, 1.1, 1.
 /// Checks one call: a value has the core bits, a failure has a non-zero code and leaves `out`.
 #[rustfmt::skip]
 fn same<T: Float + Bits>(code: i32, detail: &Detail, out: T, want: Result<T, Error>, what: &str) {
-    match want {
-        Ok(v) => assert!(code == 0 && out.to_bits_u64() == v.to_bits_u64(), "{what}: value"),
-        Err(_) => {
-            let keep = out.to_bits_u64() == T::from_f64(99.0).to_bits_u64();
-            assert!(code != 0 && detail.code == code && keep, "{what}: failure");
-        }
+    let keep = out.to_bits_u64() == T::from_f64(99.0).to_bits_u64();
+    if let Ok(v) = want {
+        assert!(code == 0 && out.to_bits_u64() == v.to_bits_u64(), "{what}: value");
+    } else {
+        assert!(code != 0 && detail.code == code && keep, "{what}: failure");
     }
 }
 trait Bits {
