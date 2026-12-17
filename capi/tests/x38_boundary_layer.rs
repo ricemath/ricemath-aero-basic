@@ -2,10 +2,10 @@
 //! bad inputs, then the value bits and the failure agree with the Rust core (f64 and f32).
 #![cfg(test)]
 
+use core::ptr;
 use ricemath_aero_basic::thwaites as t;
 use ricemath_aero_basic::{Error, Float};
 use ricemath_aero_basic_capi as c;
-use std::ptr;
 
 type Detail = c::RmAerobasicErrorDetail;
 
