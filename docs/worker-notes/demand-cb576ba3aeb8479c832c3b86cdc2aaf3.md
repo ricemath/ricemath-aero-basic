@@ -1,0 +1,3 @@
+# Worker notes: demand-cb576ba3aeb8479c832c3b86cdc2aaf3
+
+- 2026-12-17T04:46:05Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: go/cgo/aerobasiccgo.go, go/example_test.go.
