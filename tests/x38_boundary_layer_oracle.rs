@@ -34,7 +34,7 @@ fn has_case(fixture: &str, function: &str, case: &str) -> bool {
 #[test]
 fn oracle_writes_independent_rows_for_the_four_functions() {
     let generator = read("tools/oracle/x38_boundary_layer.py");
-    assert!(!generator.is_empty());
+    assert_ne!(generator, "");
     assert!(!generator.contains("ricemath"));
     assert!(!generator.contains("cargo"));
     let fixture = read("tests/fixtures/x38_boundary_layer.tsv");
@@ -153,6 +153,6 @@ fn oracle_output_is_reproducible() {
     }
     let ta = fs::read(&a).unwrap_or_default();
     let tb = fs::read(&b).unwrap_or_default();
-    assert!(!ta.is_empty());
+    assert!(ta.len() > 10);
     assert_eq!(ta, tb);
 }
