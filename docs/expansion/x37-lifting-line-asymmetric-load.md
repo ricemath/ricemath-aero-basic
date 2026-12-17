@@ -11,6 +11,8 @@ None.
 
 Go, C ABI, wasm, Python, Ada, Perl: nothing added, because nothing is listed as built.
 
+AERO-X37-LIFTING-LINE-ASYMMETRIC-LOAD-C (2026-12-16): no C ABI or wasm/JavaScript/TypeScript export added, because this file lists nothing built.
+
 ## Already present
 
 - `lifting_line` (`src/lifting_line.rs`): symmetric loading, no sweep, linear section curve.
