@@ -12,6 +12,8 @@ C ABI (`capi/`) and wasm/JavaScript/TypeScript (`wasm/`): no export added, becau
 
 Python (`python/`, ctypes and pyo3): no support added, because nothing is listed as built.
 
+Ada (`ada/`) and Perl (`perl/`): no support added, because nothing is listed as built.
+
 ## Already present
 
 - `vlm` (`src/vlm.rs`): flat swept tapered wing, equal strips, one chordwise row, `[CL, CDi]`.
