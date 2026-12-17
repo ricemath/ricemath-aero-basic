@@ -51,3 +51,5 @@ Go (`go/`): nothing is listed as built for this part, so no Go port was added (c
   fixed-point iteration on `cl_j = f(alpha_j - alpha_induced_j)`, with the curve as a caller input
   (no data table in the crate). Sweep changes the induced-angle kernel; if two published methods
   are built, each name carries its method abbreviation.
+
+AERO-X37-LIFTING-LINE-ASYMMETRIC-LOAD-PY (2026-12-17): no Python (ctypes or pyo3) support added, because this file lists nothing built.
