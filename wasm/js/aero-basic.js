@@ -86,6 +86,16 @@ const MEMBERS = [
   ['thinNaca4', 'thin_naca4', ['m', 'p', 'alpha'], ['alpha_l0', 'cl', 'cm_le', 'cm_c4']],
   ['thinNaca4Fourier', 'thin_naca4_fourier', ['m', 'p', 'n'], 'value'],
   ['vlm', 'vlm', ['aspect_ratio', 'taper', 'sweep', 'alpha', 'n'], ['CL', 'CDi']],
+  ['thwaitesTheta', 'thwaites_theta', ['nu', 'x', 'u'], 'value'],
+  ['thwaitesLambda', 'thwaites_lambda', ['theta', 'nu', 'dudx'], 'value'],
+  ['thwaitesLCb', 'thwaites_l_cb', ['lambda'], 'value'],
+  ['thwaitesHCb', 'thwaites_h_cb', ['lambda'], 'value'],
+  ['kpDeltaStarRatio', 'kp_delta_star_ratio', ['lambda'], 'value'],
+  ['kpThetaRatio', 'kp_theta_ratio', ['lambda'], 'value'],
+  ['kpWallShearParameter', 'kp_wall_shear_parameter', ['lambda'], 'value'],
+  ['headH1Cb', 'head_h1_cb', ['h'], 'value'],
+  ['headEntrainmentFCb', 'head_entrainment_f_cb', ['h1'], 'value'],
+  ['ludwiegTillmannCf', 'ludwieg_tillmann_cf', ['h', 're_theta'], 'value'],
 ];
 
 const DECODER = new TextDecoder();
