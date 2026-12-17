@@ -91,6 +91,19 @@ static void solvers_##TAG(void) \
     check(isfinite(out[0]) && isfinite(cp[0]), "panel finite results " #TAG); \
     check(rm_aerobasic_lifting_line##SUFFIX(8, 1, (T)0.05, 0, (T)6.283185307179586, 4, work, 4096, out, &detail) == 0, "lifting line " #TAG); \
     check(out[0] > 0 && out[1] > 0, "lifting line positive " #TAG); \
+    { T bx[3] = {0, 1, 2}; T bu[3] = {1, 1, 1}; \
+      check(rm_aerobasic_thwaites_theta##SUFFIX(bx, bu, 3, (T)1.5e-5, out, &detail) == 0 && out[0] > 0, "thwaites theta " #TAG); \
+      check(rm_aerobasic_thwaites_theta##SUFFIX(bx, bu, 1, (T)1.5e-5, out, &detail) != 0, "thwaites theta short " #TAG); } \
+    check(rm_aerobasic_thwaites_lambda##SUFFIX((T)0.001, (T)1.5e-5, 10, out, &detail) == 0 && out[0] > 0, "thwaites lambda " #TAG); \
+    check(rm_aerobasic_thwaites_l_cb##SUFFIX(0, out, &detail) == 0 && fabs((double)out[0] - 0.22) < 1e-6, "thwaites l " #TAG); \
+    check(rm_aerobasic_thwaites_h_cb##SUFFIX(0, out, &detail) == 0 && fabs((double)out[0] - 2.59) < 0.02, "thwaites h " #TAG); \
+    check(rm_aerobasic_kp_delta_star_ratio##SUFFIX(0, out, &detail) == 0 && fabs((double)out[0] - 0.3) < 1e-6, "kp delta star " #TAG); \
+    check(rm_aerobasic_kp_theta_ratio##SUFFIX(0, out, &detail) == 0 && fabs((double)out[0] - 37.0 / 315.0) < 1e-6, "kp theta " #TAG); \
+    check(rm_aerobasic_kp_wall_shear_parameter##SUFFIX(0, out, &detail) == 0 && out[0] == 2, "kp wall shear " #TAG); \
+    check(rm_aerobasic_head_h1_cb##SUFFIX((T)1.4, out, &detail) == 0 && out[0] > 3.3, "head h1 " #TAG); \
+    check(rm_aerobasic_head_entrainment_f_cb##SUFFIX((T)4, out, &detail) == 0 && out[0] > 0, "head f " #TAG); \
+    check(rm_aerobasic_ludwieg_tillmann_cf##SUFFIX((T)1.4, 1000, out, &detail) == 0 && out[0] > 0, "ludwieg tillmann " #TAG); \
+    check(rm_aerobasic_head_h1_cb##SUFFIX((T)1.1, out, &detail) != 0 && detail.code == 257, "head h1 pole " #TAG); \
     check(rm_aerobasic_vlm##SUFFIX(8, 1, 0, (T)0.05, 4, work, 4096, out, &detail) == 0, "vlm " #TAG); \
     check(out[0] > 0 && out[1] > 0, "vlm positive " #TAG); \
 } \

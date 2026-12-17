@@ -114,6 +114,46 @@ int32_t rm_aerobasic_thin_naca4_fourier_f32(float m, float p, uint32_t n, float 
 int32_t rm_aerobasic_vlm(double aspect_ratio, double taper, double sweep, double alpha, size_t n, double *work, size_t work_len, double *out, RmAerobasicErrorDetail *detail);
 /* Writes the vortex-lattice lift and induced drag to out (2 values); work has `work_len` entries. */
 int32_t rm_aerobasic_vlm_f32(float aspect_ratio, float taper, float sweep, float alpha, size_t n, float *work, size_t work_len, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the momentum thickness at the last station to out (1 value); x and u have `len` entries. */
+int32_t rm_aerobasic_thwaites_theta(const double *x, const double *u, size_t len, double nu, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the momentum thickness at the last station to out (1 value); x and u have `len` entries. */
+int32_t rm_aerobasic_thwaites_theta_f32(const float *x, const float *u, size_t len, float nu, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the Thwaites pressure-gradient parameter to out (1 value). */
+int32_t rm_aerobasic_thwaites_lambda(double theta, double nu, double dudx, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the Thwaites pressure-gradient parameter to out (1 value). */
+int32_t rm_aerobasic_thwaites_lambda_f32(float theta, float nu, float dudx, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the Thwaites shear correlation l to out (1 value). */
+int32_t rm_aerobasic_thwaites_l_cb(double lambda, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the Thwaites shear correlation l to out (1 value). */
+int32_t rm_aerobasic_thwaites_l_cb_f32(float lambda, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the shape factor H of the Thwaites method to out (1 value). */
+int32_t rm_aerobasic_thwaites_h_cb(double lambda, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the shape factor H of the Thwaites method to out (1 value). */
+int32_t rm_aerobasic_thwaites_h_cb_f32(float lambda, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the displacement thickness ratio of the quartic profile to out (1 value). */
+int32_t rm_aerobasic_kp_delta_star_ratio(double lambda, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the displacement thickness ratio of the quartic profile to out (1 value). */
+int32_t rm_aerobasic_kp_delta_star_ratio_f32(float lambda, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the momentum thickness ratio of the quartic profile to out (1 value). */
+int32_t rm_aerobasic_kp_theta_ratio(double lambda, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the momentum thickness ratio of the quartic profile to out (1 value). */
+int32_t rm_aerobasic_kp_theta_ratio_f32(float lambda, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the wall shear parameter of the quartic profile to out (1 value). */
+int32_t rm_aerobasic_kp_wall_shear_parameter(double lambda, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the wall shear parameter of the quartic profile to out (1 value). */
+int32_t rm_aerobasic_kp_wall_shear_parameter_f32(float lambda, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the Head entrainment shape parameter H1 to out (1 value). */
+int32_t rm_aerobasic_head_h1_cb(double h, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the Head entrainment shape parameter H1 to out (1 value). */
+int32_t rm_aerobasic_head_h1_cb_f32(float h, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the Head entrainment function F to out (1 value). */
+int32_t rm_aerobasic_head_entrainment_f_cb(double h1, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the Head entrainment function F to out (1 value). */
+int32_t rm_aerobasic_head_entrainment_f_cb_f32(float h1, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the Ludwieg-Tillmann skin-friction coefficient to out (1 value). */
+int32_t rm_aerobasic_ludwieg_tillmann_cf(double h, double re_theta, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the Ludwieg-Tillmann skin-friction coefficient to out (1 value). */
+int32_t rm_aerobasic_ludwieg_tillmann_cf_f32(float h, float re_theta, float *out, RmAerobasicErrorDetail *detail);
 /* Extracts the low-byte error kind from a packed code. */
 int32_t rm_aerobasic_error_kind(int32_t code);
 /* Returns a static, zero-terminated error kind name. */
