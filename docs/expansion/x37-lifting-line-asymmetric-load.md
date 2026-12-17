@@ -11,6 +11,8 @@ None.
 
 Go, C ABI, wasm, Python, Ada, Perl: nothing added, because nothing is listed as built.
 
+Go (`go/`): nothing is listed as built for this part, so no Go port was added (checked 2026-12-16).
+
 ## Already present
 
 - `lifting_line` (`src/lifting_line.rs`): symmetric loading, no sweep, linear section curve.
