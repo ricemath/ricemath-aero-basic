@@ -6,7 +6,7 @@ import "math"
 // m in [0,.5], p in [0,1) (positive if m>0), and t in (0,1] are chord fractions.
 // InvalidInputError checks m, p, t, then out (even n=len(out)-1 in 4..100000)
 // before writing. NotFiniteError reports a nonfinite surface coordinate.
-func Naca4Nodes[T Float](m T, p T, t T, te TrailingEdge, out [][2]T) error {
+func Naca4Nodes[T Float](m, p, t T, te TrailingEdge, out [][2]T) error {
 	if err := firstErr(checkMP(m, p), checkT(t)); err != nil {
 		return err
 	}

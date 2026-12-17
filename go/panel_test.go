@@ -31,9 +31,9 @@ func panelTestNodes(t *testing.T, m float64, n int) [][2]float64 {
 	return out
 }
 
-func panelSolution(t *testing.T, nodes [][2]float64, alpha float64) ([3]float64, []float64) {
+func panelSolution(t *testing.T, nodes [][2]float64, alpha float64) (v [3]float64, cp []float64) {
 	n := len(nodes) - 1
-	cp := make([]float64, n)
+	cp = make([]float64, n)
 	v, err := HessSmith(nodes, alpha, make([]float64, (n+1)*(n+2)), cp)
 	require(t, err == nil, err)
 	return v, cp
