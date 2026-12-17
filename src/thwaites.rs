@@ -172,12 +172,14 @@ pub fn thwaites_h_cb<T: Float>(lambda: T) -> Result<T, Error> {
 mod tests {
     use super::*;
 
-    fn stations(n: usize) -> ([f64; 201], [f64; 201]) {
+    fn stations() -> ([f64; 201], [f64; 201]) {
         let mut x = [0.0; 201];
         let mut u = [0.0; 201];
-        for i in 0..=n {
-            x[i] = i as f64 / n as f64;
-            u[i] = 3.0 * x[i] + 1.0e-300;
+        let mut k = 0.0_f64;
+        for (xi, ui) in x.iter_mut().zip(u.iter_mut()) {
+            *xi = k / 200.0;
+            *ui = 3.0 * *xi;
+            k += 1.0;
         }
         (x, u)
     }
@@ -195,7 +197,7 @@ mod tests {
 
     #[test]
     fn stagnation_lambda() {
-        let (x, u) = stations(200);
+        let (x, u) = stations();
         let nu = 2.0e-5;
         // U = a x has U = 0 at the start: lift the first station slightly (exact 0 is invalid).
         let mut u2 = u;
