@@ -1,2 +1,3 @@
 - Plan: make perl/ tests skip with reason when C lib/results file absent; keep gate running them against built lib; Makefile.PL NAME/VERSION_FROM.
 - Checking git status, gate.sh, Makefile.PL, perl/t tests.
+- 2026-12-17T08:17:49Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-21ddc97ae3f746d58eb330d69ddb7e73.md.
