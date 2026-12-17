@@ -46,11 +46,19 @@ fn oracle_writes_independent_rows_for_the_four_functions() {
 #[test]
 fn fixture_rows_cover_the_valid_range() {
     let fixture = read("tests/fixtures/x38_boundary_layer.tsv");
-    for f in ["thwaites_l_cb", "head_h1_cb", "head_entrainment_f_cb"] {
+    for f in ["head_h1_cb", "head_entrainment_f_cb"] {
         assert!(has_case(&fixture, f, "edge_min"), "{f}: edge_min");
         assert!(has_case(&fixture, f, "edge_max"), "{f}: edge_max");
         assert!(has_case(&fixture, f, "interior"), "{f}: interior");
     }
+    assert!(
+        has_case(&fixture, "thwaites_l_cb", "edge_min")
+            && has_case(&fixture, "thwaites_l_cb", "edge_max")
+    );
+    assert!(
+        has_case(&fixture, "thwaites_l_cb", "interior_neg")
+            && has_case(&fixture, "thwaites_l_cb", "interior_pos")
+    );
     for c in [
         "edge_h_min_re_min",
         "edge_h_max_re_min",
@@ -82,7 +90,12 @@ fn provenance_names_the_method_source_for_each_function() {
         let pat = format!("| `{f}` |");
         let line = entry.lines().find(|l| l.starts_with(&pat)).unwrap_or("");
         assert!(line.contains("(19"), "{f}: no author and year");
-        assert!(line.contains("Boundary") || line.contains("Reibungsschichten"), "{f}: no title");
+        assert!(
+            line.contains("Boundary")
+                || line.contains("Reibungsschichten")
+                || line.contains("Entrainment"),
+            "{f}: no title"
+        );
     }
     let m = read("tests/fixtures/MANIFEST");
     let sha = m
@@ -111,7 +124,10 @@ fn manifest_carries_the_oracle_generator_sha() {
     }
     // the three seed generator lines and the two seed fixture lines are still listed
     for name in ["formulas.py", "mirror.py", "gen_fixtures.py"] {
-        assert!(m.lines().any(|l| l.ends_with(&format!("tools/oracle/{name}"))));
+        assert!(
+            m.lines()
+                .any(|l| l.ends_with(&format!("tools/oracle/{name}")))
+        );
     }
 }
 
@@ -122,7 +138,12 @@ fn oracle_output_is_reproducible() {
     for p in [&a, &b] {
         let run = Command::new("python3")
             .current_dir(root())
-            .args(["-I", "tools/oracle/x38_boundary_layer.py", "--no-manifest", "--out"])
+            .args([
+                "-I",
+                "tools/oracle/x38_boundary_layer.py",
+                "--no-manifest",
+                "--out",
+            ])
             .arg(p)
             .output();
         match run {
