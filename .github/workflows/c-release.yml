@@ -28,11 +28,11 @@ jobs:
             shared: libricemath_aero_basic_capi.so
             static: libricemath_aero_basic_capi.a
           - target: x86_64-apple-darwin
-            os: macos-14
+            os: macos-15
             shared: libricemath_aero_basic_capi.dylib
             static: libricemath_aero_basic_capi.a
           - target: aarch64-apple-darwin
-            os: macos-14
+            os: macos-15
             shared: libricemath_aero_basic_capi.dylib
             static: libricemath_aero_basic_capi.a
           - target: x86_64-pc-windows-msvc
@@ -99,10 +99,10 @@ jobs:
           else
             system=(-ldl -lpthread -lm)
           fi
-          cc "${flags[@]}" -std=c99 -Wall -Wextra -Werror -pedantic \
+          cc ${flags[@]+"${flags[@]}"} -std=c99 -Wall -Wextra -Werror -pedantic \
             -I "$ARCHIVE_ROOT/include" capi/tests/smoke.c "$ARCHIVE_ROOT/lib/$STATIC" \
-            "${system[@]}" -o "$RUNNER_TEMP/smoke-static"
-          cc "${flags[@]}" -std=c99 -Wall -Wextra -Werror -pedantic \
+            ${system[@]+"${system[@]}"} -o "$RUNNER_TEMP/smoke-static"
+          cc ${flags[@]+"${flags[@]}"} -std=c99 -Wall -Wextra -Werror -pedantic \
             -I "$ARCHIVE_ROOT/include" capi/tests/smoke.c -L "$ARCHIVE_ROOT/lib" \
             -lricemath_aero_basic_capi -Wl,-rpath,"$PWD/$ARCHIVE_ROOT/lib" -o "$RUNNER_TEMP/smoke-shared"
           host=$(rustc -vV | sed -n 's/^host: //p')
