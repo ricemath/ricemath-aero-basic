@@ -1,4 +1,4 @@
-# Build the platform wheels of the Python package `pyrmathaerobasic` with maturin: the pyo3 module
+# Build the platform wheels of the Python package `pyrmathaerobasic` through the shared wheel workflow:
 # pyrmathaerobasic._native_pyo3 (abi3, Python 3.11 and newer) and the ctypes layer with the C library
 # of capi/ inside. On a `py-v*` tag, the publish job uploads the wheels to PyPI by trusted publishing
 # (no token, no secret). A `v*` Rust tag does not start it. A manual run builds the wheels only.
@@ -14,77 +14,14 @@ permissions:
 
 jobs:
   wheels:
-    name: wheels ${{ matrix.os }} ${{ matrix.arch }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: ubuntu-24.04
-            arch: x86_64
-            lib: libricemath_aero_basic_capi.so
-          - os: ubuntu-24.04-arm
-            arch: aarch64
-            lib: libricemath_aero_basic_capi.so
-          - os: macos-15-intel
-            arch: x86_64
-            lib: libricemath_aero_basic_capi.dylib
-          - os: macos-15
-            arch: arm64
-            lib: libricemath_aero_basic_capi.dylib
-          - os: windows-2022
-            arch: AMD64
-            lib: ricemath_aero_basic_capi.dll
-    env:
-      MACOSX_DEPLOYMENT_TARGET: "11.0"
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.11"
-      # The C library goes into the package before maturin packs the wheel. Linux builds it in the
-      # manylinux container (before-script-linux), so that it links the same glibc as the wheel.
-      - name: C library into pyrmathaerobasic/_lib (macOS and Windows)
-        if: runner.os != 'Linux'
-        shell: bash
-        run: |
-          cargo build --release --locked -p ricemath-aero-basic-capi
-          mkdir -p python/pyrmathaerobasic/_lib
-          cp "target/release/${{ matrix.lib }}" python/pyrmathaerobasic/_lib/
-      - name: Build the wheel
-        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
-        with:
-          command: build
-          working-directory: python
-          args: --release --locked --out ../wheelhouse
-          manylinux: auto
-          # This script and maturin run in the same shell, in the folder python/: no `cd` here.
-          before-script-linux: |
-            cargo build --release --locked -p ricemath-aero-basic-capi --manifest-path ../Cargo.toml
-            mkdir -p pyrmathaerobasic/_lib
-            cp ../target/release/${{ matrix.lib }} pyrmathaerobasic/_lib/
-      # The tests run outside the checkout, with no path variable: the wheel loads its own libraries.
-      - name: Install the wheel and test both layers with the bits of the Rust core
-        shell: bash
-        run: |
-          export RICEMATH_AERO_BASIC_RESULTS="$RUNNER_TEMP/fixture_results.tsv"
-          cargo run --release --locked --quiet --target-dir "$RUNNER_TEMP/target" \
-            -p ricemath-aero-basic-wasm --example fixture_results > "$RICEMATH_AERO_BASIC_RESULTS"
-          python -m venv "$RUNNER_TEMP/venv"
-          if [ "$RUNNER_OS" = Windows ]; then py="$RUNNER_TEMP/venv/Scripts/python"; else py="$RUNNER_TEMP/venv/bin/python"; fi
-          "$py" -m pip install pytest==9.2.0
-          "$py" -m pip install --no-deps --no-index --find-links wheelhouse pyrmathaerobasic
-          cd "$RUNNER_TEMP"
-          for test in test_wheel.py test_replay.py test_api.py; do
-            "$py" -m pytest -q -p no:cacheprovider --rootdir . "$GITHUB_WORKSPACE/python/tests/$test"
-          done
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: wheels-${{ matrix.os }}-${{ matrix.arch }}
-          path: wheelhouse/*.whl
-          if-no-files-found: error
+    name: wheels
+    uses: ricemath/ricemath-beams/.github/workflows/platform-wheels.yml@6cf2475ec82d46cb8d273a26d73ce2a2e5d3d3cb
+    with:
+      python-package: pyrmathaerobasic
+      c-library-package: ricemath-aero-basic-capi
+      replay-package: ricemath-aero-basic-wasm
+      replay-results-variable: RICEMATH_AERO_BASIC_RESULTS
+      library-stem: ricemath_aero_basic_capi
 
   publish:
     name: publish to PyPI

@@ -29,13 +29,7 @@ PUBLISH = (
     f"uses: {ACTION}",
     "packages-dir: dist",
 )
-PLATFORMS = {
-    ("ubuntu-24.04", "x86_64"),
-    ("ubuntu-24.04-arm", "aarch64"),
-    ("macos-15-intel", "x86_64"),
-    ("macos-15", "arm64"),
-    ("windows-2022", "AMD64"),
-}
+SHARED = "uses: ricemath/ricemath-beams/.github/workflows/platform-wheels.yml@"
 
 
 def check(text: str) -> list[str]:
@@ -61,8 +55,8 @@ def check(text: str) -> list[str]:
         faults.append("id-token and the publish action must occur once, in publish")
     if re.search(r"secrets\.|password:|twine|maturin upload|command: upload", text):
         faults.append("trusted publishing needs no secret and no other upload")
-    if set(re.findall(r"- os: (\S+)\n\s+arch: (\S+)\n", text)) != PLATFORMS:
-        faults.append("the platforms differ from the list of docs/python-wheels.md")
+    if not re.search(re.escape(SHARED) + r"[0-9a-f]{40}\n", text):
+        faults.append("the wheels job must call the shared workflow at a full commit id")
     return faults
 
 
@@ -77,8 +71,8 @@ def self_test(text: str) -> list[str]:
         "other environment": ("      name: pypi\n", "      name: release\n"),
         "no checkout in publish": (checkout.group(0) if checkout else "", ""),
         "token": ("packages-dir: dist", "packages-dir: dist\n          password: x"),
-        "id-token in wheels": ("    strategy:\n", permission + "    strategy:\n"),
-        "retired runner": ("os: macos-15\n", "os: macos-14\n"),
+        "id-token in wheels": ("    name: wheels\n", "    name: wheels\n" + permission),
+        "shared workflow by branch": ("platform-wheels.yml@", "platform-wheels.yml@main #"),
         "no version check": ("${GITHUB_REF_NAME#py-v}", "0"),
     }
     passed = []
