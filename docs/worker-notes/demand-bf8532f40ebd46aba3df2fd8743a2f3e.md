@@ -10,3 +10,4 @@ Project rules say pytest-bdd does not apply; prove the Given/When/Then lines wit
 - 2026-12-17T21:42:07Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: docs/worker-notes/demand-bf8532f40ebd46aba3df2fd8743a2f3e.md.
 - 2026-12-17T21:43:08Z launcher: no commit for 60 s; 214 s elapsed. Files changed so far: docs/worker-notes/demand-bf8532f40ebd46aba3df2fd8743a2f3e.md.
 - 2026-12-17T21:44:09Z launcher: no commit for 60 s; 275 s elapsed. Files changed so far: docs/worker-notes/demand-bf8532f40ebd46aba3df2fd8743a2f3e.md.
+- 2026-12-17T21:45:11Z launcher: no commit for 60 s; 336 s elapsed. Files changed so far: docs/worker-notes/demand-bf8532f40ebd46aba3df2fd8743a2f3e.md.
