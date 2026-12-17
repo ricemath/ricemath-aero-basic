@@ -133,8 +133,7 @@ fn rows<T: Float>(ty: &str, text: &str, out: &mut String) -> Result<usize, Strin
     Ok(count)
 }
 
-/// Valid inputs for the x38 boundary-layer functions (numbers 18 to 27), which the two case files
-/// do not hold; the results are the native ones, so no expected value is typed here.
+/// Valid inputs for functions 18 to 27; the results are native, so no expected value is typed.
 #[rustfmt::skip]
 const X38_INPUTS: [(u32, &[f64]); 10] = [
     (18, &[1.5e-5, 0.0, 0.5, 1.0, 1.0, 1.1, 1.2]), (19, &[0.001, 1.5e-5, 10.0]), (20, &[0.05]), (21, &[-0.05]),
