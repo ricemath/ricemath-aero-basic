@@ -8,7 +8,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathaerobasic"
-version = "0.1.1"
+version = "0.1.2"
 description = "Calculate lift and drag of airfoils and wings: NACA sections, panels, lifting line and vortex lattice."
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
