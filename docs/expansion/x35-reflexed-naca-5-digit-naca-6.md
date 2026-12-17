@@ -11,6 +11,7 @@ C ABI (`capi/`) and wasm/TypeScript (`wasm/`): nothing is built in Rust for this
 
 Python (`python/`, ctypes and pyo3): nothing is built in Rust for this part, so no binding was added (checked 2026-12-16).
 
+Ada (`ada/`) and Perl (`perl/`): nothing is built in Rust for this part, so no port and no binding was added (checked 2026-12-16).
 Go (`go/`): nothing is built in Rust for this part, so no Go port was added (checked 2026-12-16).
 
 ## Already present
