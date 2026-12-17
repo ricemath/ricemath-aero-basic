@@ -94,3 +94,20 @@ They do not measure agreement with measured airfoil data, and they are not a uni
 | `vlm` | `[CL, CDi]` (1) | Aspect ratio, taper (1), leading-edge sweep, `alpha` (rad), `n`, `work` | Falkner vortex-lattice method: flat wing, one chordwise row, equal-width strips and planar wake. | `\|sweep\| <= 1.4`, `n` even in 2..=500 | 3.327e0 / 6.323e0 |
 
 | Microsoft Excel C API reference (public documentation on Microsoft Learn) | Used for interoperability facts only (XLOPER12 type layout, xltype* and xlf*/xlc* constants, Excel12/Excel12v and xlAutoOpen/xlAutoClose/xlAutoFree12 signatures, calling convention). No documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04. | read: none |
+
+## x38 boundary-layer oracle (PROPOSED for owner approval; not approved by this entry)
+
+Generator: `tools/oracle/x38_boundary_layer.py` (mpmath, 50 digits; it does not import or call the Rust
+crate). Fixture: `tests/fixtures/x38_boundary_layer.tsv`, sha256
+`1bc502832515daef9f5786aaecce3269a52d3f1c065b9dd1a3f71ef6c71598dd`. Each value is computed from the
+published fit named below. The sources were not read in this session (offline), so no table or equation
+number is written: each locator is `missing, not read` and the owner must supply or approve it.
+
+| Function | Source (author, year, title) | Table or equation |
+|---|---|---|
+| `thwaites_l_cb` | Cebeci and Bradshaw (1977), Momentum Transfer in Boundary Layers (fit of Thwaites (1949) l(lambda)) | missing, not read |
+| `head_h1_cb` | Cebeci and Bradshaw (1977), Momentum Transfer in Boundary Layers (fit of Head (1958), ARC R&M 3152) | missing, not read |
+| `head_entrainment_f_cb` | Head (1958), Entrainment in the turbulent boundary layer, ARC R&M 3152 | missing, not read |
+| `ludwieg_tillmann_cf` | Ludwieg and Tillmann (1949), Untersuchungen ueber die Wandschubspannung in turbulenten Reibungsschichten, Ing.-Arch. 17, 288-299 (NACA TM 1285) | missing, not read |
+
+Thwaites (1949) tabulated l(lambda) values are not used: the table was not available.
