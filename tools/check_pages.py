@@ -30,7 +30,8 @@ LANGUAGES = "**Languages:** " + " | ".join(
         f"[Python]({BASE}python/README.md)",
         f"[JavaScript and TypeScript]({BASE}wasm/js/README.md)",
         f"[C]({BASE}docs/c-api.md)",
-        *[_later(label) for label in list(LATER)[1:]],
+        f"[R]({BASE}r/README.md)",
+        *[_later(label) for label in list(LATER)[2:]],
     ]
 )
 MATLAB_BAR = LANGUAGES.replace(
@@ -53,7 +54,7 @@ BANNED = (
     "route O", "route X", "not yet published", "names no overlap",
 )  # fmt: skip
 PAGE_GLOBS = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
-              "docs/*.md", "docs/pages/*.md")  # fmt: skip
+              "r/README.md", "docs/*.md", "docs/pages/*.md")  # fmt: skip
 FUNCTIONS = "docs/pages/functions.md"
 PLAIN = "**In plain words:**"
 
