@@ -1,4 +1,0 @@
-- Task: make perl/ tarball tests skip cleanly without C lib; gate still runs them.
-- Plan: inspect perl/ t/ Makefile.PL and tools/gate.sh; add skip guards; verify git archive + make test.
-- Edited 02/03/10 tests: skip with reason when library or results missing; gate sets RICEMATH_AERO_BASIC_REQUIRE so it dies instead.
-- Could not run prove or the tarball simulation: shell approval was denied for those commands. Unverified.
