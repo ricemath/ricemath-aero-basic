@@ -104,6 +104,16 @@ The package exports `load`, `STATUS` and `AeroBasicError`. `load(source?)` gives
 | [`liftingLine`](#lifting_line) | Tells you the lift and the induced drag of a straight wing with a taper and a twist. |
 | [`ellipticWing`](#elliptic_wing) | Tells you the lift and the induced drag of a wing that has an elliptic lift spread. |
 | [`vlm`](#vlm) | Tells you the lift and the induced drag of a flat wing that can taper and sweep back. |
+| [`thwaitesTheta`](#thwaites_theta) | Tells you how thick the boundary layer is along a surface, from the speed of the flow at the edge of the layer. |
+| [`thwaitesLambda`](#thwaites_lambda) | Tells you the pressure-gradient parameter of the Thwaites method at one place. |
+| [`thwaitesLCb`](#thwaites_l_cb) | Gives you the shear number of the Thwaites method for a pressure-gradient parameter. |
+| [`thwaitesHCb`](#thwaites_h_cb) | Gives you the shape factor of a laminar boundary layer for a pressure-gradient parameter. |
+| [`kpDeltaStarRatio`](#kp_delta_star_ratio) | Gives you the displacement thickness divided by the layer thickness for the quartic profile of Karman and Pohlhausen. |
+| [`kpThetaRatio`](#kp_theta_ratio) | Gives you the momentum thickness divided by the layer thickness for the quartic profile of Karman and Pohlhausen. |
+| [`kpWallShearParameter`](#kp_wall_shear_parameter) | Gives you the wall shear of the quartic profile of Karman and Pohlhausen, in a form with no unit. |
+| [`headH1Cb`](#head_h1_cb) | Gives you the entrainment shape parameter of a turbulent boundary layer from its shape factor. |
+| [`headEntrainmentFCb`](#head_entrainment_f_cb) | Gives you the entrainment rate of a turbulent boundary layer from its shape parameter H1. |
+| [`ludwiegTillmannCf`](#ludwieg_tillmann_cf) | Gives you the skin-friction coefficient of a turbulent boundary layer. |
 | [`solveDense`](#solve_dense) | Solves a set of linear equations. |
 | `call(name, args)` | Calls a function by its name in `functionNames` and gives a list. |
 
@@ -675,6 +685,291 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```text
   { CL: 0.24371510479121172, CDi: 0.0021077046796609137 }
   { CL: 0.2437151074409485, CDi: 0.002107704756781459 }
+  ```
+
+### `thwaites_theta`
+
+**In plain words:** Tells you how thick the boundary layer is along a surface, from the speed of the flow at the edge of the layer. The thickness is the momentum thickness at the last place. You need it to start a laminar boundary-layer estimate.
+
+- **Call:** `m.f64.thwaitesTheta(nu, x, u)` gives `number`. TypeScript: `thwaitesTheta(nu: number, x: ArrayLike<number>, u: ArrayLike<number>): number`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `nu` | `number` | length squared per time | Kinematic viscosity of the fluid. | above 0, finite |
+  | `x` | `list of numbers` | length | Places along the surface. The first is 0 and each is larger than the one before. | at least 2 values |
+  | `u` | `list of numbers` | length per time | Speed at the edge of the layer at each place. It has as many values as `x`. | above 0, finite |
+- **Result:** `number`: the momentum thickness at the last place, in the length unit of `x`.
+- **Errors:** `AeroBasicError` with `code` as below. `nu` is not above 0, the lists have a different length or fewer than 2 values, the first `x` is not 0, `x` does not increase, or a speed is not above 0.
+  - `not_finite`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `invalid_input`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** Use `m.f32.thwaitesTheta(...)` for single precision. It rounds each argument to `f32`, and its results are `f32` values (the second line of the printed result below).
+- **Method:** It integrates the fifth power of the edge speed with the trapezoid rule, as in the laminar integral method of Thwaites (1949).
+- **Example:**
+
+  ```js
+  console.log(m.f64.thwaitesTheta(1.5e-5, [0, 0.5, 1], [1, 1, 1]));
+  console.log(m.f32.thwaitesTheta(1.5e-5, [0, 0.5, 1], [1, 1, 1]));
+  ```
+
+  ```text
+  0.002598076211353316
+  0.0025980761274695396
+  ```
+
+### `thwaites_lambda`
+
+**In plain words:** Tells you the pressure-gradient parameter of the Thwaites method at one place. A positive value means the flow speeds up, and a negative value means it slows down. You need it to find the shear and the shape of the layer.
+
+- **Call:** `m.f64.thwaitesLambda(theta, nu, dudx)` gives `number`. TypeScript: `thwaitesLambda(theta: number, nu: number, dudx: number): number`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `theta` | `number` | length | Momentum thickness of the layer. | 0 or above, finite |
+  | `nu` | `number` | length squared per time | Kinematic viscosity of the fluid. | above 0, finite |
+  | `dudx` | `number` | per time | Slope of the edge speed along the surface. | finite |
+- **Result:** `number`: the parameter, with no unit.
+- **Errors:** `AeroBasicError` with `code` as below. `theta` is below 0, `nu` is not above 0, or an input is not finite.
+  - `not_finite`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `invalid_input`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** Use `m.f32.thwaitesLambda(...)` for single precision. It rounds each argument to `f32`, and its results are `f32` values (the second line of the printed result below).
+- **Method:** It is the square of `theta`, divided by `nu`, times `dudx`.
+- **Example:**
+
+  ```js
+  console.log(m.f64.thwaitesLambda(0.001, 1.5e-5, 10));
+  console.log(m.f32.thwaitesLambda(0.001, 1.5e-5, 10));
+  ```
+
+  ```text
+  0.6666666666666666
+  0.6666667461395264
+  ```
+
+### `thwaites_l_cb`
+
+**In plain words:** Gives you the shear number of the Thwaites method for a pressure-gradient parameter. You need it to find the wall shear of a laminar layer.
+
+- **Call:** `m.f64.thwaitesLCb(lambda)` gives `number`. TypeScript: `thwaitesLCb(lambda: number): number`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `lambda` | `number` | none | Pressure-gradient parameter of Thwaites. | -0.09 to 0.1 |
+- **Result:** `number`: the shear number, with no unit.
+- **Errors:** `AeroBasicError` with `code` as below. `lambda` is outside -0.09 to 0.1, or is not finite.
+  - `not_finite`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `invalid_input`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** Use `m.f32.thwaitesLCb(...)` for single precision. It rounds each argument to `f32`, and its results are `f32` values (the second line of the printed result below).
+- **Method:** It uses the curve fit of Cebeci and Bradshaw (1977) to the table of Thwaites.
+- **Example:**
+
+  ```js
+  console.log(m.f64.thwaitesLCb(0.05));
+  console.log(m.f32.thwaitesLCb(0.05));
+  ```
+
+  ```text
+  0.29583248407643314
+  0.29583248496055603
+  ```
+
+### `thwaites_h_cb`
+
+**In plain words:** Gives you the shape factor of a laminar boundary layer for a pressure-gradient parameter. The shape factor is the displacement thickness divided by the momentum thickness. You need it to see how near the layer is to separation.
+
+- **Call:** `m.f64.thwaitesHCb(lambda)` gives `number`. TypeScript: `thwaitesHCb(lambda: number): number`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `lambda` | `number` | none | Pressure-gradient parameter of Thwaites. | -0.09 to 0.1 |
+- **Result:** `number`: the shape factor, with no unit. It is about 2.59 when `lambda` is 0.
+- **Errors:** `AeroBasicError` with `code` as below. `lambda` is outside -0.09 to 0.1, or is not finite.
+  - `not_finite`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `invalid_input`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** Use `m.f32.thwaitesHCb(...)` for single precision. It rounds each argument to `f32`, and its results are `f32` values (the second line of the printed result below).
+- **Method:** It uses the polynomial fit of Cebeci and Bradshaw (1977).
+- **Example:**
+
+  ```js
+  console.log(m.f64.thwaitesHCb(0));
+  console.log(m.f32.thwaitesHCb(0));
+  ```
+
+  ```text
+  2.59359375
+  2.5935935974121094
+  ```
+
+### `kp_delta_star_ratio`
+
+**In plain words:** Gives you the displacement thickness divided by the layer thickness for the quartic profile of Karman and Pohlhausen. You need it to size a laminar layer with a simple profile.
+
+- **Call:** `m.f64.kpDeltaStarRatio(lambda)` gives `number`. TypeScript: `kpDeltaStarRatio(lambda: number): number`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `lambda` | `number` | none | Pohlhausen parameter: layer thickness squared, divided by `nu`, times the slope of the edge speed. | -12 to 12 |
+- **Result:** `number`: the ratio, with no unit. It is 0.3 when `lambda` is 0.
+- **Errors:** `AeroBasicError` with `code` as below. `lambda` is outside -12 to 12, or is not finite.
+  - `not_finite`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `invalid_input`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** Use `m.f32.kpDeltaStarRatio(...)` for single precision. It rounds each argument to `f32`, and its results are `f32` values (the second line of the printed result below).
+- **Method:** It uses the exact result for the quartic velocity profile of Pohlhausen (1921).
+- **Example:**
+
+  ```js
+  console.log(m.f64.kpDeltaStarRatio(0));
+  console.log(m.f32.kpDeltaStarRatio(0));
+  ```
+
+  ```text
+  0.3
+  0.30000001192092896
+  ```
+
+### `kp_theta_ratio`
+
+**In plain words:** Gives you the momentum thickness divided by the layer thickness for the quartic profile of Karman and Pohlhausen. You need it to size a laminar layer with a simple profile.
+
+- **Call:** `m.f64.kpThetaRatio(lambda)` gives `number`. TypeScript: `kpThetaRatio(lambda: number): number`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `lambda` | `number` | none | Pohlhausen parameter: layer thickness squared, divided by `nu`, times the slope of the edge speed. | -12 to 12 |
+- **Result:** `number`: the ratio, with no unit. It is 37/315 when `lambda` is 0.
+- **Errors:** `AeroBasicError` with `code` as below. `lambda` is outside -12 to 12, or is not finite.
+  - `not_finite`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `invalid_input`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** Use `m.f32.kpThetaRatio(...)` for single precision. It rounds each argument to `f32`, and its results are `f32` values (the second line of the printed result below).
+- **Method:** It uses the exact result for the quartic velocity profile of Pohlhausen (1921).
+- **Example:**
+
+  ```js
+  console.log(m.f64.kpThetaRatio(0));
+  console.log(m.f32.kpThetaRatio(0));
+  ```
+
+  ```text
+  0.11746031746031746
+  0.11746031790971756
+  ```
+
+### `kp_wall_shear_parameter`
+
+**In plain words:** Gives you the wall shear of the quartic profile of Karman and Pohlhausen, in a form with no unit. The value is 0 at -12, where the layer separates. You need it to find the shear at the wall.
+
+- **Call:** `m.f64.kpWallShearParameter(lambda)` gives `number`. TypeScript: `kpWallShearParameter(lambda: number): number`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `lambda` | `number` | none | Pohlhausen parameter: layer thickness squared, divided by `nu`, times the slope of the edge speed. | -12 to 12 |
+- **Result:** `number`: the wall shear times the layer thickness, divided by the viscosity times the edge speed, with no unit.
+- **Errors:** `AeroBasicError` with `code` as below. `lambda` is outside -12 to 12, or is not finite.
+  - `not_finite`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `invalid_input`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** Use `m.f32.kpWallShearParameter(...)` for single precision. It rounds each argument to `f32`, and its results are `f32` values (the second line of the printed result below).
+- **Method:** It uses the exact result for the quartic velocity profile of Pohlhausen (1921): 2 plus `lambda` over 6.
+- **Example:**
+
+  ```js
+  console.log(m.f64.kpWallShearParameter(-3));
+  console.log(m.f32.kpWallShearParameter(-3));
+  ```
+
+  ```text
+  1.5
+  1.5
+  ```
+
+### `head_h1_cb`
+
+**In plain words:** Gives you the entrainment shape parameter of a turbulent boundary layer from its shape factor. You need it with the method of Head.
+
+- **Call:** `m.f64.headH1Cb(h)` gives `number`. TypeScript: `headH1Cb(h: number): number`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `h` | `number` | none | Shape factor of the layer: displacement thickness divided by momentum thickness. | above 1.1, finite |
+- **Result:** `number`: the parameter H1, with no unit.
+- **Errors:** `AeroBasicError` with `code` as below. `h` is 1.1 or below, or is not finite.
+  - `not_finite`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `invalid_input`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** Use `m.f32.headH1Cb(...)` for single precision. It rounds each argument to `f32`, and its results are `f32` values (the second line of the printed result below).
+- **Method:** It uses the curve fit of Cebeci and Bradshaw (1977) to the data of Head (1958).
+- **Example:**
+
+  ```js
+  console.log(m.f64.headH1Cb(1.4));
+  console.log(m.f32.headH1Cb(1.4));
+  ```
+
+  ```text
+  7.177535725326997
+  7.177536487579346
+  ```
+
+### `head_entrainment_f_cb`
+
+**In plain words:** Gives you the entrainment rate of a turbulent boundary layer from its shape parameter H1. You need it to grow the layer step by step with the method of Head.
+
+- **Call:** `m.f64.headEntrainmentFCb(h1)` gives `number`. TypeScript: `headEntrainmentFCb(h1: number): number`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `h1` | `number` | none | Entrainment shape parameter H1. | above 3, finite |
+- **Result:** `number`: the entrainment function F, with no unit.
+- **Errors:** `AeroBasicError` with `code` as below. `h1` is 3 or below, or is not finite.
+  - `not_finite`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `invalid_input`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** Use `m.f32.headEntrainmentFCb(...)` for single precision. It rounds each argument to `f32`, and its results are `f32` values (the second line of the printed result below).
+- **Method:** It uses the curve fit of Head (1958), as in Cebeci and Bradshaw (1977).
+- **Example:**
+
+  ```js
+  console.log(m.f64.headEntrainmentFCb(4));
+  console.log(m.f32.headEntrainmentFCb(4));
+  ```
+
+  ```text
+  0.0306
+  0.03060000017285347
+  ```
+
+### `ludwieg_tillmann_cf`
+
+**In plain words:** Gives you the skin-friction coefficient of a turbulent boundary layer. You need it to find the drag of the surface.
+
+- **Call:** `m.f64.ludwiegTillmannCf(h, re_theta)` gives `number`. TypeScript: `ludwiegTillmannCf(h: number, re_theta: number): number`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `h` | `number` | none | Shape factor of the layer. | above 1, finite |
+  | `re_theta` | `number` | none | Reynolds number based on the momentum thickness. | above 0, finite |
+- **Result:** `number`: the skin-friction coefficient, with no unit. The fit is made for `re_theta` from 250 to 10000 and `h` from 1.2 to 2.8, and there is no warning outside that range.
+- **Errors:** `AeroBasicError` with `code` as below. `h` is 1 or below, `re_theta` is not above 0, or an input is not finite.
+  - `not_finite`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `invalid_input`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** Use `m.f32.ludwiegTillmannCf(...)` for single precision. It rounds each argument to `f32`, and its results are `f32` values (the second line of the printed result below).
+- **Method:** It uses the law of Ludwieg and Tillmann (1949).
+- **Example:**
+
+  ```js
+  console.log(m.f64.ludwiegTillmannCf(1.4, 1000));
+  console.log(m.f32.ludwiegTillmannCf(1.4, 1000));
+  ```
+
+  ```text
+  0.00434245280493329
+  0.004342453088611364
   ```
 
 ### `solve_dense`
