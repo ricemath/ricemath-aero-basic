@@ -43,7 +43,7 @@ func halfPi() *big.Float {
 }
 
 // taylorSinCos returns sin r and cos r for |r| <= pi/4 at 256 bits.
-func taylorSinCos(r *big.Float) (*big.Float, *big.Float) {
+func taylorSinCos(r *big.Float) (sinR, cosR *big.Float) {
 	s := new(big.Float).SetPrec(sincosPrec)
 	c := new(big.Float).SetPrec(sincosPrec).SetInt64(1)
 	term := new(big.Float).SetPrec(sincosPrec).SetInt64(1)
@@ -66,7 +66,7 @@ func taylorSinCos(r *big.Float) (*big.Float, *big.Float) {
 }
 
 // sincosRounded returns sin x and cos x for 0 <= x < 2^30, each rounded once to float64.
-func sincosRounded(x float64) (float64, float64) {
+func sincosRounded(x float64) (sinX, cosX float64) {
 	s, c := sincosBig(new(big.Float).SetPrec(sincosPrec).SetFloat64(x))
 	sf, _ := s.Float64()
 	cf, _ := c.Float64()
@@ -88,7 +88,7 @@ func atan2Rounded(y, x float64) float64 {
 	return r
 }
 
-func sincosBig(bx *big.Float) (*big.Float, *big.Float) {
+func sincosBig(bx *big.Float) (sinB, cosB *big.Float) {
 	hp := halfPi()
 	q := new(big.Float).SetPrec(sincosPrec).Quo(bx, hp)
 	k, _ := new(big.Float).Add(q, big.NewFloat(0.5)).Int64()

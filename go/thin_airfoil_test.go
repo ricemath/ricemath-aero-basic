@@ -14,7 +14,10 @@ func replayThin[T Float](t *testing.T, name string) replayReport {
 			v, e := ThinNaca4(arg[T](c, 0), arg[T](c, 1), arg[T](c, 2))
 			return v[:], e
 		}
-		n, _ := strconv.ParseUint(strings.TrimPrefix(c.method, "n:"), 10, 32)
+		n, perr := strconv.ParseUint(strings.TrimPrefix(c.method, "n:"), 10, 32)
+		if perr != nil {
+			t.Fatal(perr)
+		}
 		v, e := ThinNaca4Fourier(arg[T](c, 0), arg[T](c, 1), uint32(n))
 		return []T{v}, e
 	})
@@ -35,7 +38,10 @@ func TestThinNaca4FourierRowsF64AndF32(t *testing.T) {
 func TestThinFourierF32PreservesAccuracyAtHighOrders(t *testing.T) {
 	for _, mp := range [][2]float32{{0.06, 0.1}, {0.09, 0.9}, {0.02, 0.4}} {
 		for _, n := range []uint32{37, 200, 100000} {
-			ref, _ := ThinNaca4Fourier(float64(mp[0]), float64(mp[1]), n)
+			ref, rerr := ThinNaca4Fourier(float64(mp[0]), float64(mp[1]), n)
+			if rerr != nil {
+				t.Fatal(rerr)
+			}
 			got, err := ThinNaca4Fourier(mp[0], mp[1], n)
 			bound := 64 * float64(0x1p-23) * math.Abs(ref)
 			require(t, err == nil && math.Abs(float64(got)-ref) <= bound, got)
@@ -58,9 +64,18 @@ func TestThinFlatPlateHasNoCamberLoading(t *testing.T) {
 }
 
 func TestThinLiftIsLinearInAlphaAndQuarterChordMomentIsFixed(t *testing.T) {
-	zero, _ := ThinNaca4(0.02, 0.4, 0)
-	mid, _ := ThinNaca4(0.02, 0.4, 0.05)
-	high, _ := ThinNaca4(0.02, 0.4, 0.1)
+	zero, zeroErr := ThinNaca4(0.02, 0.4, 0)
+	if zeroErr != nil {
+		t.Fatal(zeroErr)
+	}
+	mid, midErr := ThinNaca4(0.02, 0.4, 0.05)
+	if midErr != nil {
+		t.Fatal(midErr)
+	}
+	high, highErr := ThinNaca4(0.02, 0.4, 0.1)
+	if highErr != nil {
+		t.Fatal(highErr)
+	}
 	tol := 8 * 0x1p-52
 	require(t, math.Abs(zero[3]-mid[3]) <= tol && math.Abs(zero[3]-high[3]) <= tol, mid)
 	first, second := mid[1]-zero[1], high[1]-mid[1]

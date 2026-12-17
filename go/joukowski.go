@@ -34,7 +34,7 @@ func dxdTheta[T Float](mux, muy, r, theta T) T {
 // zeta = (-mux, muy) + hypot(1+mux, muy) exp(i theta). mux and muy are circle offsets in
 // [0, 0.5] (mapping units), theta is the circle angle in radians; the trailing edge is x = 2.
 // It returns InvalidInputError "mux", "muy", then "theta", and NotFiniteError for a nonfinite point.
-func JoukowskiPoint[T Float](mux T, muy T, theta T) ([2]T, error) {
+func JoukowskiPoint[T Float](mux, muy, theta T) ([2]T, error) {
 	if err := checkJ(mux, muy, "theta", theta, "", theta); err != nil {
 		return [2]T{}, err
 	}
@@ -48,7 +48,7 @@ func JoukowskiPoint[T Float](mux T, muy T, theta T) ([2]T, error) {
 // smallest x of the surface, and cl = 2 gamma / chord (no unit).
 // It returns InvalidInputError "mux", "muy", then "alpha"; NotConvergedError when the
 // leading-edge search fails; NotFiniteError for a nonfinite result.
-func JoukowskiLift[T Float](mux T, muy T, alpha T) ([3]T, error) {
+func JoukowskiLift[T Float](mux, muy, alpha T) ([3]T, error) {
 	if err := checkJ(mux, muy, "alpha", alpha, "", alpha); err != nil {
 		return [3]T{}, err
 	}
@@ -70,7 +70,7 @@ func JoukowskiLift[T Float](mux T, muy T, alpha T) ([3]T, error) {
 // theta = -atan2(muy, 1+mux). alpha and theta are in radians.
 // It returns InvalidInputError "mux", "muy", "alpha", then "theta", and NotFiniteError for a
 // nonfinite result, including 0/0.
-func JoukowskiCp[T Float](mux T, muy T, alpha T, theta T) (T, error) {
+func JoukowskiCp[T Float](mux, muy, alpha, theta T) (T, error) {
 	if err := checkJ(mux, muy, "alpha", alpha, "theta", theta); err != nil {
 		return 0, err
 	}

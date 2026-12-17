@@ -9,7 +9,7 @@ import "math"
 // (1..500), then work (at least n*(n+1) entries). SolveDense may return
 // InvalidInputError "a" or SingularError; nonfinite results, including zero
 // loading efficiency, return NotFiniteError. Extra workspace is untouched.
-func LiftingLine[T Float](aspectRatio T, taper T, alphaRoot T, washout T, a0 T, n int, work []T) ([3]T, error) {
+func LiftingLine[T Float](aspectRatio, taper, alphaRoot, washout, a0 T, n int, work []T) ([3]T, error) {
 	if err := firstErr(checkPositive("aspect_ratio", aspectRatio), checkIn("taper", taper, 0, 10), checkFinite("alpha_root", alphaRoot), checkFinite("washout", washout), checkPositive("a0", a0)); err != nil {
 		return [3]T{}, err
 	}
@@ -53,7 +53,7 @@ func fillLiftingMatrix[T Float](ar, taper, alphaRoot, washout, a0 T, n int, matr
 // CDi = CL²/(pi AR). Alpha is radians; a0 is per radian.
 // InvalidInputError checks positive aspect_ratio, positive a0, then finite alpha.
 // NotFiniteError indicates a nonfinite result.
-func EllipticWing[T Float](aspectRatio T, a0 T, alpha T) ([2]T, error) {
+func EllipticWing[T Float](aspectRatio, a0, alpha T) ([2]T, error) {
 	if err := firstErr(checkPositive("aspect_ratio", aspectRatio), checkPositive("a0", a0), checkFinite("alpha", alpha)); err != nil {
 		return [2]T{}, err
 	}

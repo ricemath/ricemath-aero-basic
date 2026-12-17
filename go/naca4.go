@@ -62,7 +62,7 @@ func allFinite[T Float](v []T) error {
 // Naca4Thickness gives the half thickness yt in chord units at x in [0, 1], for t in (0, 1]:
 // yt = 5 t (0.2969 sqrt(x) - 0.1260 x - 0.3516 x^2 + 0.2843 x^3 + a4 x^4), a4 by edge.
 // It returns InvalidInputError "t", then "x".
-func Naca4Thickness[T Float](t T, x T, te TrailingEdge) (T, error) {
+func Naca4Thickness[T Float](t, x T, te TrailingEdge) (T, error) {
 	if err := firstErr(checkT(t), checkIn("x", x, 0, 1)); err != nil {
 		return 0, err
 	}
@@ -72,7 +72,7 @@ func Naca4Thickness[T Float](t T, x T, te TrailingEdge) (T, error) {
 // Naca4Camber gives the mean line [yc, dyc/dx] at x in [0, 1] (chord units; the slope has no unit):
 // yc = m/p^2 (2 p x - x^2) for x < p, else m/q^2 (1 - 2 p + 2 p x - x^2), q = 1-p; m in [0, 0.5].
 // It returns InvalidInputError "m", "p", then "x", and NotFiniteError for an overflow.
-func Naca4Camber[T Float](m T, p T, x T) ([2]T, error) {
+func Naca4Camber[T Float](m, p, x T) ([2]T, error) {
 	if err := firstErr(checkMP(m, p), checkIn("x", x, 0, 1)); err != nil {
 		return [2]T{}, err
 	}
@@ -87,7 +87,7 @@ func Naca4Camber[T Float](m T, p T, x T) ([2]T, error) {
 
 // Naca4Surface gives [xu, yu, xl, yl] in chord units: x -/+ yt sin(theta), yc +/- yt cos(theta),
 // theta = atan(dyc/dx). It returns InvalidInputError "m", "p", "t", then "x", and NotFiniteError.
-func Naca4Surface[T Float](m T, p T, t T, x T, te TrailingEdge) ([4]T, error) {
+func Naca4Surface[T Float](m T, p T, t, x T, te TrailingEdge) ([4]T, error) {
 	if err := firstErr(checkMP(m, p), checkT(t)); err != nil {
 		return [4]T{}, err
 	}
