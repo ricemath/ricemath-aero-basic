@@ -68,7 +68,7 @@ symbol in the method, not a separate function.
 - Units: `x` length, `u` length/time, `nu` length²/time; result is `theta` at the last station, a length
 - Valid range: `x` and `u` the same length, at least 2; first `x` is 0; `x` strictly increasing; each `u` finite and greater than 0; `nu > 0`. The layer starts at the first station with no thickness. The integral of `U^5` uses the trapezoid rule.
 - Citation: Thwaites (1949), Aeronautical Quarterly 1, 245-280. Formula `theta^2 = 0.45 nu / U^6 * integral(U^5 dx)`.
-- Test reference: PROVENANCE.md has no x38 oracle row for this function. The test `flat_plate_blasius` in `src/thwaites.rs` checks the Blasius flat-plate value `theta = 0.664 sqrt(nu x / U)` within 2 percent. The doc example uses the same relation.
+- Test reference: PROVENANCE.md has no x38 oracle row for this function. The test flat_plate_blasius in `src/thwaites.rs` checks the Blasius flat-plate value theta = 0.664 sqrt(nu x / U) within 2 percent. The doc example uses the same relation.
 
 ### thwaites_lambda
 
@@ -77,7 +77,7 @@ symbol in the method, not a separate function.
 - Units: `theta` length, `nu` length²/time, `dudx` 1/time; result `lambda = theta^2 / nu * dU/dx` is 1
 - Valid range: `theta` finite and `>= 0`; `nu > 0`; `dudx` finite. This function does not clamp `lambda` to the correlation interval.
 - Citation: Thwaites (1949), Aeronautical Quarterly 1, 245-280. A stagnation point `U = a x` has `lambda = 0.075`.
-- Test reference: PROVENANCE.md has no x38 oracle row for this function. The test `stagnation_lambda` in `src/thwaites.rs` checks `lambda = 0.075` within 1 percent. The doc example checks the same value from `theta^2 = 0.075 nu / a`.
+- Test reference: PROVENANCE.md has no x38 oracle row for this function. The test stagnation_lambda in `src/thwaites.rs` checks lambda = 0.075 within 1 percent. The doc example checks the same value from theta^2 = 0.075 nu / a.
 
 ### thwaites_l_cb
 
@@ -86,7 +86,7 @@ symbol in the method, not a separate function.
 - Units: 1; result `l = theta * tau_w / (mu * U)`
 - Valid range: `lambda` in [-0.09, 0.1], closed. Outside that, or not finite, the function returns an error.
 - Citation: Cebeci and Bradshaw (1977), Momentum Transfer in Boundary Layers, fit of Thwaites (1949) `l(lambda)`. Locator missing, not read. `l = 0.22 + 1.402 lambda + 0.018 lambda / (lambda + 0.107)` for `lambda >= 0`, and `l = 0.22 + 1.57 lambda - 1.8 lambda^2` for `lambda < 0`.
-- Test reference: PROVENANCE.md, section "x38 boundary-layer oracle", row `thwaites_l_cb`: Cebeci and Bradshaw (1977), Momentum Transfer in Boundary Layers. Fixture `tests/fixtures/x38_boundary_layer.tsv` from `tools/oracle/x38_boundary_layer.py` (mpmath, 50 digits; it does not call the crate). The test `thwaites_l_matches_oracle_rows` in `tests/thwaites_kph.rs` replays every fixture row. `thwaites_l_range_errors` checks the ends -0.0901, 0.1001 and a non-finite value.
+- Test reference: PROVENANCE.md, section "x38 boundary-layer oracle", row `thwaites_l_cb`: Cebeci and Bradshaw (1977), Momentum Transfer in Boundary Layers. Fixture `tests/fixtures/x38_boundary_layer.tsv` from `tools/oracle/x38_boundary_layer.py` (mpmath, 50 digits; it does not call the crate). The test thwaites_l_matches_oracle_rows in `tests/thwaites_kph.rs` replays every fixture row. thwaites_l_range_errors checks the ends -0.0901, 0.1001 and a non-finite value.
 
 ### thwaites_h_cb
 
@@ -95,7 +95,7 @@ symbol in the method, not a separate function.
 - Units: 1; result `H = delta*/theta`
 - Valid range: `lambda` in [-0.09, 0.1], closed. Outside that, or not finite, the function returns an error.
 - Citation: Cebeci and Bradshaw (1977), Momentum Transfer in Boundary Layers. Locator missing, not read. `H = 2 + 4.14 z - 83.5 z^2 + 854 z^3 - 3337 z^4 + 4576 z^5` with `z = 0.25 - lambda`.
-- Test reference: PROVENANCE.md has no x38 oracle row for this function. The test `correlations_known_points` in `src/thwaites.rs` checks the flat-plate value `H = 2.59` at `lambda = 0` within 0.02, and the direction of `H` at the ends 0.09 and -0.09.
+- Test reference: PROVENANCE.md has no x38 oracle row for this function. The test correlations_known_points in `src/thwaites.rs` checks the flat-plate value H = 2.59 at lambda = 0 within 0.02, and the direction of H at the ends 0.09 and -0.09.
 
 ### kp_delta_star_ratio
 
@@ -104,7 +104,7 @@ symbol in the method, not a separate function.
 - Units: 1; `lambda` here is the Pohlhausen parameter `Lambda = delta^2 / nu * dU/dx`; result `delta*/delta`
 - Valid range: `Lambda` in [-12, 12], closed. Outside that, or not finite, the function returns an error.
 - Citation: Pohlhausen (1921), ZAMM 1, 252-290. Locator of the formula: missing, not read. `delta*/delta = 3/10 - Lambda/120`.
-- Test reference: PROVENANCE.md has no x38 oracle row for this function. The test `kp_zero_gradient_exact_ratios` in `tests/thwaites_kph.rs` checks `3/10` at `Lambda = 0`. `kp_range_errors` checks 12.5, -12.5 and a non-finite value.
+- Test reference: PROVENANCE.md has no x38 oracle row for this function. The test kp_zero_gradient_exact_ratios in `tests/thwaites_kph.rs` checks 3/10 at Lambda = 0. kp_range_errors checks 12.5, -12.5 and a non-finite value.
 
 ### kp_theta_ratio
 
@@ -113,7 +113,7 @@ symbol in the method, not a separate function.
 - Units: 1; result `theta/delta`
 - Valid range: `Lambda` in [-12, 12], closed.
 - Citation: Pohlhausen (1921), ZAMM 1, 252-290. Locator of the formula: missing, not read. `theta/delta = 37/315 - Lambda/945 - Lambda^2/9072`.
-- Test reference: PROVENANCE.md has no x38 oracle row for this function. `kp_zero_gradient_exact_ratios` checks `37/315` at `Lambda = 0`. `kp_flat_plate_theta` checks `theta sqrt(U / (nu x)) = sqrt(46620/99225)` from `delta^2 = (1260/37) nu x / U`. The figure 0.686 is that value rounded; the test allows 1e-3 around 0.686 and 1e-12 around the exact root.
+- Test reference: PROVENANCE.md has no x38 oracle row for this function. kp_zero_gradient_exact_ratios checks 37/315 at Lambda = 0. kp_flat_plate_theta checks theta sqrt(U / (nu x)) = sqrt(46620/99225) from delta^2 = (1260/37) nu x / U. The figure 0.686 is that value rounded; the test allows 1e-3 around 0.686 and 1e-12 around the exact root.
 
 ### kp_wall_shear_parameter
 
@@ -122,7 +122,7 @@ symbol in the method, not a separate function.
 - Units: 1; result `tau_w * delta / (mu * U)`. The wall shear is this value times `mu * U / delta`.
 - Valid range: `Lambda` in [-12, 12], closed. The value is 0 at -12 (separation).
 - Citation: Pohlhausen (1921), ZAMM 1, 252-290. Locator of the formula: missing, not read. `tau_w * delta / (mu * U) = 2 + Lambda/6`.
-- Test reference: PROVENANCE.md has no x38 oracle row for this function. `kp_zero_gradient_exact_ratios` checks 2 at `Lambda = 0`. `kp_range_errors` checks that the value at -12 is 0.
+- Test reference: PROVENANCE.md has no x38 oracle row for this function. kp_zero_gradient_exact_ratios checks 2 at Lambda = 0. kp_range_errors checks that the value at -12 is 0.
 
 ### head_h1_cb
 
@@ -131,7 +131,7 @@ symbol in the method, not a separate function.
 - Units: 1; result `H1(H)`
 - Valid range: finite `H > 1.1`. `H = 1.1` is an error (the fit has a pole there). `H <= 1` is an error. The two pieces of the fit meet at `H = 1.6` (the lower piece is used at 1.6).
 - Citation: Head (1958), ARC R&M 3152; fit of Cebeci and Bradshaw (1977). Locators missing, not read. For `H <= 1.6`, `H1 = 3.3 + 0.8234 (H - 1.1)^-1.287`. Above 1.6, `H1 = 3.3 + 1.5501 (H - 0.6778)^-3.064`.
-- Test reference: PROVENANCE.md, section "x38 boundary-layer oracle", row `head_h1_cb`: Cebeci and Bradshaw (1977), Momentum Transfer in Boundary Layers (fit of Head (1958), ARC R&M 3152). Fixture `tests/fixtures/x38_boundary_layer.tsv` from `tools/oracle/x38_boundary_layer.py`. The test `head_h1_matches_oracle_rows` in `tests/thwaites_kph.rs` replays every fixture row. `shape_errors` checks `H = 1`, `H = 0.5` and a non-finite value, and that `H = 2` is accepted for `f32`.
+- Test reference: PROVENANCE.md, section "x38 boundary-layer oracle", row `head_h1_cb`: Cebeci and Bradshaw (1977), Momentum Transfer in Boundary Layers (fit of Head (1958), ARC R&M 3152). Fixture `tests/fixtures/x38_boundary_layer.tsv` from `tools/oracle/x38_boundary_layer.py`. The test head_h1_matches_oracle_rows in `tests/thwaites_kph.rs` replays every fixture row. shape_errors checks H = 1, H = 0.5 and a non-finite value, and that H = 2 is accepted for f32.
 
 ### head_entrainment_f_cb
 
@@ -140,7 +140,7 @@ symbol in the method, not a separate function.
 - Units: 1; result `F(H1)`, with `F = (1/U) d(U * theta * H1)/dx`
 - Valid range: finite `H1 > 3`. `H1 = 3` is an error.
 - Citation: Head (1958), Entrainment in the turbulent boundary layer, ARC R&M 3152. Locator missing, not read. `F = 0.0306 (H1 - 3)^-0.6169`.
-- Test reference: PROVENANCE.md, section "x38 boundary-layer oracle", row `head_entrainment_f_cb`: Head (1958), Entrainment in the turbulent boundary layer, ARC R&M 3152. Fixture `tests/fixtures/x38_boundary_layer.tsv` from `tools/oracle/x38_boundary_layer.py`. The test `head_entrainment_matches_oracle_rows` in `tests/thwaites_kph.rs` replays every fixture row. `shape_errors` checks that `H1 = 3` is an error. The doc example checks `F(4) = 0.0306`.
+- Test reference: PROVENANCE.md, section "x38 boundary-layer oracle", row `head_entrainment_f_cb`: Head (1958), Entrainment in the turbulent boundary layer, ARC R&M 3152. Fixture `tests/fixtures/x38_boundary_layer.tsv` from `tools/oracle/x38_boundary_layer.py`. The test head_entrainment_matches_oracle_rows in `tests/thwaites_kph.rs` replays every fixture row. shape_errors checks that H1 = 3 is an error. The doc example checks F(4) = 0.0306.
 
 ### ludwieg_tillmann_cf
 
@@ -149,7 +149,7 @@ symbol in the method, not a separate function.
 - Units: 1; `re_theta` is the momentum-thickness Reynolds number (1); result `cf`
 - Valid range: finite `H > 1` and `re_theta > 0`. The published fit used `re_theta` from 250 to 10000 and `H` from 1.2 to 2.8. Outside that rectangle the function still returns a value when the two checks pass. It does not warn.
 - Citation: Ludwieg and Tillmann (1949), Untersuchungen ueber die Wandschubspannung in turbulenten Reibungsschichten, Ing.-Arch. 17, 288-299 (NACA TM 1285). Locator missing, not read. `cf = 0.246 * 10^(-0.678 H) * Re_theta^-0.268`.
-- Test reference: PROVENANCE.md, section "x38 boundary-layer oracle", row `ludwieg_tillmann_cf`: Ludwieg and Tillmann (1949), the title above. Fixture `tests/fixtures/x38_boundary_layer.tsv` from `tools/oracle/x38_boundary_layer.py`. The test `ludwieg_tillmann_matches_oracle_rows` in `tests/thwaites_kph.rs` replays every fixture row, including the four corners of `H` in {1.2, 2.8} and `re_theta` in {250, 10000} and one interior point. `shape_errors` checks `H = 1` and `re_theta = 0`.
+- Test reference: PROVENANCE.md, section "x38 boundary-layer oracle", row `ludwieg_tillmann_cf`: Ludwieg and Tillmann (1949), the title above. Fixture `tests/fixtures/x38_boundary_layer.tsv` from `tools/oracle/x38_boundary_layer.py`. The test ludwieg_tillmann_matches_oracle_rows in `tests/thwaites_kph.rs` replays every fixture row, including the four corners of H in {1.2, 2.8} and re_theta in {250, 10000} and one interior point. shape_errors checks H = 1 and re_theta = 0.
 
 ## Already present
 
