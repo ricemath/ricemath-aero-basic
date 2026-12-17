@@ -203,6 +203,218 @@ pub fn thwaites_h_cb<T: Float>(lambda: T) -> Result<T, Error> {
     finite(v)
 }
 
+/// Largest `|Lambda|` of the Pohlhausen quartic profile.
+const KP_LAMBDA_MAX: f64 = 12.0;
+
+fn kp_check<T: Float>(lambda: T) -> Result<(), Error> {
+    check_in(
+        "lambda",
+        lambda,
+        T::from_f64(-KP_LAMBDA_MAX),
+        T::from_f64(KP_LAMBDA_MAX),
+    )
+}
+
+/// Karman-Pohlhausen (KP) displacement ratio `delta*/delta = 3/10 - Lambda/120` of the quartic
+/// profile `u/U = 2e - 2e^3 + e^4 + (Lambda/6) e (1-e)^3`, `Lambda = delta^2 / nu dU/dx`.
+///
+/// Non-dimensional. Valid range: `Lambda` in `[-12, 12]`.
+/// Citation: Pohlhausen (1921), ZAMM 1, 252-290 (locator of the formula: missing, not read).
+///
+/// # Usage
+///
+/// Use to get the displacement thickness from the layer thickness.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for `Lambda` outside the range or not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_aero_basic::thwaites::kp_delta_star_ratio;
+/// assert!((kp_delta_star_ratio(0.0_f64).unwrap() - 0.3).abs() < 1e-12);
+/// ```
+///
+/// # See also
+///
+/// - [`kp_theta_ratio`] — momentum thickness ratio.
+pub fn kp_delta_star_ratio<T: Float>(lambda: T) -> Result<T, Error> {
+    kp_check(lambda)?;
+    finite(T::from_f64(0.3) - lambda / T::from_f64(120.0))
+}
+
+/// Karman-Pohlhausen (KP) momentum ratio
+/// `theta/delta = 37/315 - Lambda/945 - Lambda^2/9072`.
+///
+/// Non-dimensional. Valid range: `Lambda` in `[-12, 12]`.
+/// Citation: Pohlhausen (1921), ZAMM 1, 252-290 (locator: missing, not read).
+///
+/// # Usage
+///
+/// Use to get the momentum thickness from the layer thickness.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for `Lambda` outside the range or not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_aero_basic::thwaites::kp_theta_ratio;
+/// assert!((kp_theta_ratio(0.0_f64).unwrap() - 37.0 / 315.0).abs() < 1e-12);
+/// ```
+///
+/// # See also
+///
+/// - [`kp_delta_star_ratio`] — displacement ratio.
+pub fn kp_theta_ratio<T: Float>(lambda: T) -> Result<T, Error> {
+    kp_check(lambda)?;
+    let v = T::from_f64(37.0 / 315.0)
+        - lambda / T::from_f64(945.0)
+        - lambda * lambda / T::from_f64(9072.0);
+    finite(v)
+}
+
+/// Karman-Pohlhausen (KP) wall shear parameter `tau_w delta / (mu U) = 2 + Lambda/6`.
+/// The wall shear is this value times `mu U / delta`.
+///
+/// Non-dimensional. Valid range: `Lambda` in `[-12, 12]` (zero shear at -12, separation).
+/// Citation: Pohlhausen (1921), ZAMM 1, 252-290 (locator: missing, not read).
+///
+/// # Usage
+///
+/// Use to get the wall shear from `delta`, `U` and `mu`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for `Lambda` outside the range or not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_aero_basic::thwaites::kp_wall_shear_parameter;
+/// assert!((kp_wall_shear_parameter(-12.0_f64).unwrap()).abs() < 1e-12);
+/// ```
+///
+/// # See also
+///
+/// - [`kp_theta_ratio`] — momentum thickness ratio.
+pub fn kp_wall_shear_parameter<T: Float>(lambda: T) -> Result<T, Error> {
+    kp_check(lambda)?;
+    finite(T::TWO + lambda / T::from_f64(6.0))
+}
+
+fn pow_f<T: Float>(x: T, e: f64) -> Result<T, Error> {
+    finite(T::from_f64(libm::pow(x.to_f64(), e)))
+}
+
+/// Head (1958) entrainment shape `H1(H)`, curve fit (`_cb`: Cebeci and Bradshaw 1977):
+/// `3.3 + 0.8234 (H-1.1)^-1.287` for `H <= 1.6`, `3.3 + 1.5501 (H-0.6778)^-3.064` above.
+///
+/// Non-dimensional. Valid range: finite `H > 1.1` (the fit has a pole at 1.1).
+/// Citation: Head (1958), ARC R&M 3152; fit: Cebeci and Bradshaw (1977) (locators: missing).
+///
+/// # Usage
+///
+/// Use with `head_entrainment_f_cb` to march Head's method.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for `H` at or below 1.1 (including `H <= 1`) or not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_aero_basic::thwaites::head_h1_cb;
+/// let h1 = head_h1_cb(1.4_f64).unwrap();
+/// assert!(h1 > 3.3 && h1 < 8.0);
+/// ```
+///
+/// # See also
+///
+/// - [`head_entrainment_f_cb`] — entrainment function.
+pub fn head_h1_cb<T: Float>(h: T) -> Result<T, Error> {
+    check_finite("h", h)?;
+    if h <= T::from_f64(1.1) {
+        return Err(invalid("h", "must be greater than 1.1 (and than 1)"));
+    }
+    let v = if h <= T::from_f64(1.6) {
+        T::from_f64(3.3) + T::from_f64(0.8234) * pow_f(h - T::from_f64(1.1), -1.287)?
+    } else {
+        T::from_f64(3.3) + T::from_f64(1.5501) * pow_f(h - T::from_f64(0.6778), -3.064)?
+    };
+    finite(v)
+}
+
+/// Head (1958) entrainment function `F(H1) = 0.0306 (H1 - 3)^-0.6169`, with
+/// `F = (1/U) d(U theta H1)/dx` for the entrainment of a turbulent layer.
+///
+/// Non-dimensional. Valid range: finite `H1 > 3`.
+/// Citation: Head (1958), ARC R&M 3152 (locator: missing, not read).
+///
+/// # Usage
+///
+/// Use with `head_h1_cb` in the marching step of Head's method.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for `H1` at or below 3 or not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_aero_basic::thwaites::head_entrainment_f_cb;
+/// let f = head_entrainment_f_cb(4.0_f64).unwrap();
+/// assert!((f - 0.0306).abs() < 1e-12);
+/// ```
+///
+/// # See also
+///
+/// - [`head_h1_cb`] — the shape relation.
+pub fn head_entrainment_f_cb<T: Float>(h1: T) -> Result<T, Error> {
+    check_finite("h1", h1)?;
+    if h1 <= T::from_f64(3.0) {
+        return Err(invalid("h1", "must be greater than 3"));
+    }
+    finite(T::from_f64(0.0306) * pow_f(h1 - T::from_f64(3.0), -0.6169)?)
+}
+
+/// Ludwieg-Tillmann skin friction `cf = 0.246 * 10^(-0.678 H) * Re_theta^-0.268`.
+///
+/// Non-dimensional. Valid range: finite `H > 1`, finite `Re_theta > 0`
+/// (fitted for `Re_theta` 250 to 10000 and `H` 1.2 to 2.8).
+/// Citation: Ludwieg and Tillmann (1949), Ing.-Arch. 17, 288-299 (locator: missing, not read).
+///
+/// # Usage
+///
+/// Use as the closure of Head's method to get the wall shear.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for `H <= 1`, `Re_theta <= 0` or a non-finite input.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_aero_basic::thwaites::ludwieg_tillmann_cf;
+/// let cf = ludwieg_tillmann_cf(1.4_f64, 1000.0).unwrap();
+/// assert!(cf > 0.001 && cf < 0.01);
+/// ```
+///
+/// # See also
+///
+/// - [`head_h1_cb`] — shape relation.
+pub fn ludwieg_tillmann_cf<T: Float>(h: T, re_theta: T) -> Result<T, Error> {
+    check_finite("h", h)?;
+    if h <= T::ONE {
+        return Err(invalid("h", "must be greater than 1"));
+    }
+    check_positive("re_theta", re_theta)?;
+    let p = libm::pow(10.0, -0.678 * h.to_f64());
+    finite(T::from_f64(0.246 * p) * pow_f(re_theta, -0.268)?)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
