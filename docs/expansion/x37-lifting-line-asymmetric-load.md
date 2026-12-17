@@ -15,6 +15,8 @@ AERO-X37-LIFTING-LINE-ASYMMETRIC-LOAD-C (2026-12-16): no C ABI or wasm/JavaScrip
 
 Go (`go/`): nothing is listed as built for this part, so no Go port was added (checked 2026-12-16).
 
+MATLAB/Octave (`matlab/`), Excel Office.js (`excel/`) and XLL (`excel-xll/`): nothing is listed as built, so no function was added (checked 2026-12-17).
+
 ## Already present
 
 - `lifting_line` (`src/lifting_line.rs`): symmetric loading, no sweep, linear section curve.
