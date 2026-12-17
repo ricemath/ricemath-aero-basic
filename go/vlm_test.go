@@ -25,7 +25,10 @@ func TestVlmRowsF64AndF32(t *testing.T) {
 }
 
 func runVlm(ar, taper, sweep, alpha float64, n int) [2]float64 {
-	v, _ := Vlm(ar, taper, sweep, alpha, n, make([]float64, n*(n+1)))
+	v, err := Vlm(ar, taper, sweep, alpha, n, make([]float64, n*(n+1)))
+	if err != nil {
+		panic(err)
+	}
 	return v
 }
 

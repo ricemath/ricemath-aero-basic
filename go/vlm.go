@@ -81,7 +81,7 @@ func vlmCheck[T Float](ar, taper, sweep, alpha T, n, work int) error {
 // alpha, n, then work (at least n*(n+1) entries, overwritten; extra entries are
 // untouched). SolveDense may return InvalidInputError "a" or SingularError;
 // a nonfinite result returns NotFiniteError.
-func Vlm[T Float](aspectRatio T, taper T, sweep T, alpha T, n int, work []T) ([2]T, error) {
+func Vlm[T Float](aspectRatio, taper, sweep, alpha T, n int, work []T) ([2]T, error) {
 	if err := vlmCheck(aspectRatio, taper, sweep, alpha, n, len(work)); err != nil {
 		return [2]T{}, err
 	}
