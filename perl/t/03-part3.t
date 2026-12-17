@@ -6,8 +6,16 @@ use Test2::V0;
 use FindBin                   qw($Bin);
 use Math::RiceMath::AeroBasic ();
 
-plan( skip_all => 'repository results required' )
-    if !-e "$Bin/../../.git" && !$ENV{RICEMATH_AERO_BASIC_RESULTS};
+# Needs the built C library and a results file; without either it skips with the reason.
+# The gate sets RICEMATH_AERO_BASIC_REQUIRE, so a missing input fails there instead of skipping.
+my $native_lib = eval { Math::RiceMath::AeroBasic::library_path() };
+my $results    = $ENV{RICEMATH_AERO_BASIC_RESULTS} // 'target/perl/fixture_results.tsv';
+if ( !$native_lib || !-f $results ) {
+    my $why
+        = $native_lib ? "results file $results is missing" : 'native C library is not installed';
+    die "$why (RICEMATH_AERO_BASIC_REQUIRE is set)\n" if $ENV{RICEMATH_AERO_BASIC_REQUIRE};
+    plan( skip_all => $why );
+}
 
 my @names = qw(naca5_constants naca5_camber naca5_surface naca4_nodes hess_smith
     thin_naca4 thin_naca4_fourier vlm);

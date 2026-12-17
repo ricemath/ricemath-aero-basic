@@ -6,8 +6,14 @@ use lib "$Bin/lib";
 use Test2::V0;
 use Replay qw(read_results bits_of replay_line @NAMES);
 
-plan( skip_all => 'repository results required' )
-    if !-e "$Bin/../../.git" && !$ENV{RICEMATH_AERO_BASIC_RESULTS};
+# Needs a results file only (no library call here); without it the test skips with the reason.
+# The gate sets RICEMATH_AERO_BASIC_REQUIRE, so a missing file fails there instead of skipping.
+my $results_env = $ENV{RICEMATH_AERO_BASIC_RESULTS};
+if ( !defined $results_env || !-f $results_env ) {
+    my $why = 'results file RICEMATH_AERO_BASIC_RESULTS is not given';
+    die "$why (RICEMATH_AERO_BASIC_REQUIRE is set)\n" if $ENV{RICEMATH_AERO_BASIC_REQUIRE};
+    plan( skip_all => $why );
+}
 
 # Given the fixture results file, when every R line runs through the public subs,
 # then status, result bits and detail field equal those of the Rust core.
