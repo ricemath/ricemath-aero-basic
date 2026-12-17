@@ -56,6 +56,7 @@ pub mod naca5;
 pub mod nodes;
 pub mod panel;
 pub mod thin_airfoil;
+pub mod thwaites;
 pub mod vlm;
 
 pub use error::Error;

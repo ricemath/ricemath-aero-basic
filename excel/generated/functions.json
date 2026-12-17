@@ -1,0 +1,574 @@
+{
+  "functions": [
+    {
+      "id": "SOLVE_DENSE",
+      "name": "SOLVE_DENSE",
+      "description": "Solves a dense linear system from an augmented matrix.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Finite augmented matrix, n rows of n+1 columns; caller equation units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "Dimensionless integer, at least 1, at most 2^53-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NACA4_THICKNESS",
+      "name": "NACA4_THICKNESS",
+      "description": "Returns the NACA 4-digit half thickness.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Thickness/chord, finite in (0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Position in chord units, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "te",
+          "description": "Dimensionless trailing edge: 0 (open), 1 (closed).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NACA4_CAMBER",
+      "name": "NACA4_CAMBER",
+      "description": "Returns the NACA 4-digit mean line and slope.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Camber/chord, finite in [0, 0.5].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Camber position in chord units, finite in [0, 1); positive when m > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Position in chord units, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NACA4_SURFACE",
+      "name": "NACA4_SURFACE",
+      "description": "Returns the upper and lower NACA 4-digit surface points.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Camber/chord, finite in [0, 0.5].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Camber position in chord units, finite in [0, 1); positive when m > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Thickness/chord, finite in (0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Mean-line position in chord units, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "te",
+          "description": "Dimensionless trailing edge: 0 (open), 1 (closed).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NACA4_THICKNESS_MAX",
+      "name": "NACA4_THICKNESS_MAX",
+      "description": "Returns the maximum half thickness of a NACA 4-digit section.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Thickness/chord, finite in (0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "te",
+          "description": "Dimensionless trailing edge: 0 (open), 1 (closed).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "JOUKOWSKI_POINT",
+      "name": "JOUKOWSKI_POINT",
+      "description": "Returns a point of the Joukowski airfoil.",
+      "parameters": [
+        {
+          "name": "mux",
+          "description": "Circle offset in mapping units, finite in [0, 0.5].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "muy",
+          "description": "Circle offset in mapping units, finite in [0, 0.5].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "theta",
+          "description": "Circle angle in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "JOUKOWSKI_LIFT",
+      "name": "JOUKOWSKI_LIFT",
+      "description": "Returns the lift of the Joukowski airfoil.",
+      "parameters": [
+        {
+          "name": "mux",
+          "description": "Circle offset in mapping units, finite in [0, 0.5].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "muy",
+          "description": "Circle offset in mapping units, finite in [0, 0.5].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Angle of attack in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "JOUKOWSKI_CP",
+      "name": "JOUKOWSKI_CP",
+      "description": "Returns the pressure coefficient on the Joukowski airfoil.",
+      "parameters": [
+        {
+          "name": "mux",
+          "description": "Circle offset in mapping units, finite in [0, 0.5].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "muy",
+          "description": "Circle offset in mapping units, finite in [0, 0.5].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Angle of attack in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "theta",
+          "description": "Circle angle in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LIFTING_LINE",
+      "name": "LIFTING_LINE",
+      "description": "Solves the lifting line of a tapered wing.",
+      "parameters": [
+        {
+          "name": "aspect_ratio",
+          "description": "Dimensionless, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "taper",
+          "description": "Tip/root chord ratio, finite in [0, 10].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha_root",
+          "description": "Root angle in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "washout",
+          "description": "Tip washout in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a0",
+          "description": "Section lift slope per radian, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Dimensionless integer, in [1, 500]. The wrapper allocates the work space.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ELLIPTIC_WING",
+      "name": "ELLIPTIC_WING",
+      "description": "Returns the lift of an elliptic wing.",
+      "parameters": [
+        {
+          "name": "aspect_ratio",
+          "description": "Dimensionless, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a0",
+          "description": "Section lift slope per radian, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Angle of attack in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NACA5_CONSTANTS",
+      "name": "NACA5_CONSTANTS",
+      "description": "Returns the constants of a NACA 5-digit mean line.",
+      "parameters": [
+        {
+          "name": "design_cl",
+          "description": "Design lift coefficient, dimensionless, finite in (0, 2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Camber position in chord units, finite in [0.05, 0.4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NACA5_CAMBER",
+      "name": "NACA5_CAMBER",
+      "description": "Returns the NACA 5-digit mean line and slope.",
+      "parameters": [
+        {
+          "name": "design_cl",
+          "description": "Design lift coefficient, dimensionless, finite in (0, 2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Camber position in chord units, finite in [0.05, 0.4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Position in chord units, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NACA5_SURFACE",
+      "name": "NACA5_SURFACE",
+      "description": "Returns the upper and lower NACA 5-digit surface points.",
+      "parameters": [
+        {
+          "name": "design_cl",
+          "description": "Design lift coefficient, dimensionless, finite in (0, 2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Camber position in chord units, finite in [0.05, 0.4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Thickness/chord, finite in (0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Mean-line position in chord units, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "te",
+          "description": "Dimensionless trailing edge: 0 (open), 1 (closed).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NACA4_NODES",
+      "name": "NACA4_NODES",
+      "description": "Returns the nodes of a NACA 4-digit section.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Camber/chord, finite in [0, 0.5].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Camber position in chord units, finite in [0, 1); positive when m > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Thickness/chord, finite in (0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "te",
+          "description": "Dimensionless trailing edge: 0 (open), 1 (closed).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Dimensionless even panel count in [4, 100000]; wrapper allocates the output.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HESS_SMITH",
+      "name": "HESS_SMITH",
+      "description": "Solves the Hess-Smith panel method for a section given as nodes.",
+      "parameters": [
+        {
+          "name": "nodes",
+          "description": "Range of x, y node pairs in chord units, row by row, finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "alpha",
+          "description": "Angle of attack in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THIN_NACA4",
+      "name": "THIN_NACA4",
+      "description": "Returns the thin-airfoil results of a NACA 4-digit mean line.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Camber/chord, finite in [0, 0.5].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Camber position in chord units, finite in [0, 1); positive when m > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Angle of attack in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THIN_NACA4_FOURIER",
+      "name": "THIN_NACA4_FOURIER",
+      "description": "Returns a Fourier coefficient of a NACA 4-digit mean line.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Camber/chord, finite in [0, 0.5].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Camber position in chord units, finite in [0, 1); positive when m > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Dimensionless integer in [1, 100000].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "VLM",
+      "name": "VLM",
+      "description": "Solves the vortex lattice method for a tapered, swept wing.",
+      "parameters": [
+        {
+          "name": "aspect_ratio",
+          "description": "Dimensionless, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "taper",
+          "description": "Tip/root chord ratio, finite in [0, 10].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sweep",
+          "description": "Sweep angle in radians, finite in [-1.4, 1.4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Angle of attack in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Dimensionless even panel count in [2, 500]; wrapper allocates the work space.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    }
+  ]
+}

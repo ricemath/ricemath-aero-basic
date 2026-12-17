@@ -48,7 +48,10 @@ if [[ "${BASH_SOURCE[0]}" != "$0" ]]; then
 fi
 
 # Tool folders this gate uses, once, before any build.
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/rlang/bin"
+if [[ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]]; then
+  export PATH="$PATH:$HOME/.local/opt/gnatcheck/gate-bin"
+fi
 script_dir="${BASH_SOURCE[0]}"
 case "$script_dir" in
   */*) script_dir="${script_dir%/*}" ;;
@@ -58,7 +61,7 @@ cd "$script_dir/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
-for tool in c++ cargo clang-tidy cppcheck g++ gcc node ruff rustup tsc; do
+for tool in c++ cargo clang-tidy cppcheck g++ gcc gnat gnatcheck gnatformat gnatprove gprbuild node ruff rustup tsc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
@@ -376,7 +379,43 @@ cargo build --offline --locked $J --release -p ricemath-aero-basic-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-aero-basic-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_AERO_BASIC_LIB="$PWD/target/release/libricemath_aero_basic_capi.so" \
-  RICEMATH_AERO_BASIC_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+  RICEMATH_AERO_BASIC_REQUIRE=1 RICEMATH_AERO_BASIC_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+step "Perl: standalone CPAN tarball outside the repository"
+need_tool make; need_tool tar
+perl_dist_tmp=$(mktemp -d)
+perl_unpack_tmp=$(mktemp -d)
+cp -R perl "$perl_dist_tmp/dist"
+(
+  cd "$perl_dist_tmp/dist"
+  perl Makefile.PL
+  make distcheck
+  make dist
+)
+tar -xzf "$perl_dist_tmp/dist/Math-RiceMath-AeroBasic-v0.1.1.tar.gz" -C "$perl_unpack_tmp"
+perl_native_lib="$PWD/target/release/libricemath_aero_basic_capi.so"
+case "$(uname -s)" in
+  Darwin) perl_native_lib="$PWD/target/release/libricemath_aero_basic_capi.dylib" ;;
+  MINGW*|MSYS*) perl_native_lib="$PWD/target/release/ricemath_aero_basic_capi.dll" ;;
+esac
+(
+  cd "$perl_unpack_tmp/Math-RiceMath-AeroBasic-v0.1.1"
+  unset RICEMATH_AERO_BASIC_RESULTS
+  export RICEMATH_AERO_BASIC_LIB="$perl_native_lib"
+  perl Makefile.PL
+  make test
+)
+
+step "R: install r/ and run testthat (r/)"
+require_tool R
+require_tool Rscript
+Rscript -e 'if (!requireNamespace("testthat", quietly = TRUE)) quit(status = 1)' || fail "required R package testthat is not installed"
+cargo build --offline --locked $J --release -p ricemath-aero-basic-capi
+mkdir -p target/r/lib
+cargo run --offline --locked $J --quiet -p ricemath-aero-basic-wasm --example fixture_results > target/r/fixture_results.tsv
+RICEMATH_AERO_BASIC_LIB_DIR="$PWD/target/release" R CMD INSTALL --no-docs --library=target/r/lib r
+RICEMATH_AERO_BASIC_RESULTS="$PWD/target/r/fixture_results.tsv" R_LIBS="$PWD/target/r/lib" \
+  Rscript -e 'library(testthat); library(ricemathaerobasic); r <- as.data.frame(test_dir("r/tests/testthat", stop_on_failure = FALSE)); if (sum(r$failed) > 0 || any(r$error)) quit(status = 1)'
 
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$JS_TOOLS/node_modules/.bin:$PATH"
@@ -492,4 +531,82 @@ cargo run --offline --locked $J --quiet -p ricemath-aero-basic-wasm --example fi
 mkdir -p target/xll/wine target/xll/tmp
 TMPDIR="$PWD/target/xll/tmp" XDG_RUNTIME_DIR="$PWD/target/xll/tmp" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_aerobasic.xll target/xll/fixture_results.tsv tests/fixtures
 echo "XLL step seconds: $((SECONDS - XLL_T0))"
+export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
+export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
+GO_T0=$SECONDS
+have_go() {
+  command -v go >/dev/null 2>&1 && return 0
+  echo "SKIPPED: go is not installed; $1"
+  return 1
+}
+if have_go "Go build and vet"; then
+step "Go: build, vet, standard library only (go/)"
+test ! -e go/go.sum
+! grep -q '^require' go/go.mod
+(cd go && go build ./... && go vet ./...)
+fi
+if have_go "gofumpt and goimports"; then
+step "Go: gofumpt -l and goimports -l print nothing"
+for GO_FMT in gofumpt goimports; do
+  if command -v "$GO_FMT" >/dev/null 2>&1; then
+    GO_OUT=$("$GO_FMT" -l go)
+    [ -z "$GO_OUT" ] || { printf '%s\n' "$GO_OUT"; fail "$GO_FMT lists files"; }
+  else echo "SKIPPED: $GO_FMT is not installed"; fi
+done
+fi
+if have_go "staticcheck and golangci-lint"; then
+step "Go: staticcheck and golangci-lint"
+if command -v staticcheck >/dev/null 2>&1; then (cd go && staticcheck ./...)
+else echo "SKIPPED: staticcheck is not installed"; fi
+if command -v golangci-lint >/dev/null 2>&1; then (cd go && golangci-lint run ./...)
+else echo "SKIPPED: golangci-lint is not installed"; fi
+fi
+if have_go "Go tests"; then
+step "Go: tests with the race detector, benchmarks once"
+if command -v cc >/dev/null 2>&1; then
+  (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
+else
+  echo "SKIPPED: cc is not installed; Go race detector and cgo package"
+  (cd go && CGO_ENABLED=0 go test -count=1 ./... && CGO_ENABLED=0 go test -run '^$' -bench . -benchtime 1x ./...)
+fi
+fi
+if have_go "Go cross builds"; then
+step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
+for GO_PAIR in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
+  (cd go && CGO_ENABLED=0 GOOS="${GO_PAIR%/*}" GOARCH="${GO_PAIR#*/}" go build ./...)
+done
+(cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
+fi
+echo "Go step seconds: $((SECONDS - GO_T0))"
+ADA_T0=$SECONDS
+ADA_TESTS_GPR="$PWD/target/ada/tests.gpr"
+mkdir -p target/ada
+cat >"$ADA_TESTS_GPR" <<GPR
+with "aunit";
+with "$PWD/ada/ricemath_aero_basic.gpr";
+project Tests is
+   for Source_Dirs use ("$PWD/ada/tests", "$PWD/ada/examples");
+   for Object_Dir use "$PWD/target/ada/tests";
+   for Exec_Dir use "$PWD/target/ada/tests";
+   for Main use ("test_runner.adb");
+   package Compiler is
+      for Default_Switches ("Ada") use ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata", "-gnatVa", "-gnatVF", "-ffp-contract=off", "-O1");
+   end Compiler;
+end Tests;
+GPR
+export ADA_OBJ_DIR="$PWD/target/ada"
+mkdir -p target/ada/tests target/ada/lib
+gprls -P "$ADA_TESTS_GPR" -u >/dev/null || fail "required tool AUnit is not installed (project aunit not found)"
+step "Ada: build with warnings as errors (ada/)"
+gprbuild -q -P ada/ricemath_aero_basic.gpr
+step "Ada: gnatformat --check"
+gnatformat --check -P ada/ricemath_aero_basic.gpr
+step "Ada: gnatcheck"
+gnatcheck -q -P ada/ricemath_aero_basic.gpr
+step "Ada: gnatprove level 2 (silver) on the SPARK units"
+gnatprove -q -P ada/ricemath_aero_basic.gpr --level=2 --mode=all --report=fail
+step "Ada: AUnit tests for Float and Long_Float"
+gprbuild -q -P "$ADA_TESTS_GPR"
+"$ADA_OBJ_DIR/tests/test_runner"
+echo "Ada step seconds: $((SECONDS - ADA_T0))"
 printf '\nGATE GREEN\n'

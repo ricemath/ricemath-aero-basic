@@ -3,7 +3,19 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use Test2::V0;
+use FindBin                   qw($Bin);
 use Math::RiceMath::AeroBasic ();
+
+# Needs the built C library and a results file; without either it skips with the reason.
+# The gate sets RICEMATH_AERO_BASIC_REQUIRE, so a missing input fails there instead of skipping.
+my $native_lib = eval { Math::RiceMath::AeroBasic::library_path() };
+my $results    = $ENV{RICEMATH_AERO_BASIC_RESULTS} // 'target/perl/fixture_results.tsv';
+if ( !$native_lib || !-f $results ) {
+    my $why
+        = $native_lib ? "results file $results is missing" : 'native C library is not installed';
+    die "$why (RICEMATH_AERO_BASIC_REQUIRE is set)\n" if $ENV{RICEMATH_AERO_BASIC_REQUIRE};
+    plan( skip_all => $why );
+}
 
 my @names = qw(naca5_constants naca5_camber naca5_surface naca4_nodes hess_smith
     thin_naca4 thin_naca4_fourier vlm);
@@ -139,7 +151,7 @@ for my $suffix ( q{}, '_f32' ) {
 }
 
 # Given public exports, when POD is inspected, then every export has a function heading.
-open my $pod, '<', 'perl/lib/Math/RiceMath/AeroBasic.pm' or croak "POD: $!";
+open my $pod, '<', "$Bin/../lib/Math/RiceMath/AeroBasic.pm" or croak "POD: $!";
 my $text = do { local $/ = undef; <$pod> };
 close $pod or croak "close: $!";
 for my $name (@Math::RiceMath::AeroBasic::EXPORT_OK) {

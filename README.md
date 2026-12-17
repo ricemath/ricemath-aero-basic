@@ -1,8 +1,12 @@
 # ricemath-aero-basic
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-aero-basic/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-aero-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-aero-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#r) | [Perl (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#perl) | [Java (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-aero-basic/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-aero-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-aero-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-aero-basic/blob/main/r/README.md) | [Perl (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#perl) | [Java (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#vb)
 
 This library does basic math for the shape and the lift of wings. A wing, or an airfoil (the shape of a wing seen from the side), makes lift when air flows past it. Lift is the force that holds an aircraft up. A person who designs a model glider, a drone wing or a wind turbine blade needs to know the outline of the wing and how much lift it gives. This library gives you the outline and the lift from a few numbers. For example, you give the thickness and the curve of a standard wing shape, and the library gives you the points of its top and bottom surface. Then you give the angle of the wing to the air, and the library tells you the lift. All the functions run without a network and without extra packages.
+
+A pure Go port of every function is in `go/` (package `aerobasic`, standard library only, `float32` and `float64`); see [docs/go.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/go.md).
+
+A native Ada 2022 port is in `ada/` (Alire crate `ricemath_aero_basic`); see [docs/ada.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/ada.md).
 
 - `no_std`: disable the default `std` feature.
 - No allocation: the caller supplies the output and work buffers.
@@ -10,9 +14,13 @@ This library does basic math for the shape and the lift of wings. A wing, or an 
 - Each function accepts `f32` or `f64`.
 - The same bits on every platform: all transcendental functions go through the sole dependency, `libm`.
 - Perl: see [docs/perl.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/perl.md).
+- [Excel XLL](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/excel-xll.md)
+- [Excel add-in](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/excel.md)
 - MATLAB/Octave: see [docs/matlab.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/matlab.md).
 
 ## Install
+
+Perl users can install `Math::RiceMath::AeroBasic` with `cpanm`. See [docs/perl.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/perl.md).
 
 ```sh
 cargo add ricemath-aero-basic
@@ -48,7 +56,8 @@ use ricemath_aero_basic::{Error, TrailingEdge, naca4_surface};
 
 fn main() -> Result<(), Error> {
     // NACA 2412 at 30 percent of the chord.
-    let [xu, yu, xl, yl] = naca4_surface(0.02_f64, 0.4, 0.12, 0.3, TrailingEdge::Open)?;
+    let [xu, yu, xl, yl] =
+        naca4_surface(0.02_f64, 0.4, 0.12, 0.3, TrailingEdge::Open)?;
     assert!(xu < xl && yu > yl);
     println!("{:.6?}", [xu, yu, xl, yl]);
     Ok(())
@@ -145,16 +154,18 @@ The [guide index](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs
 **Call:**
 
 ```text
-pub fn naca4_thickness<T: Float>(t: T, x: T, te: TrailingEdge) -> Result<T, Error>
+pub fn naca4_thickness<T: Float>(
+    t: T,
+    x: T,
+    te: TrailingEdge,
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t` | `T` | 1 | Full thickness divided by chord. | (0, 1] |
-| `x` | `T` | chord | Position along the mean line. | [0, 1] |
-| `te` | `TrailingEdge` | — | Back-edge shape. | Open or Closed |
+- `t`: type `T`; unit 1; limits (0, 1]. Full thickness divided by chord.
+- `x`: type `T`; unit chord; limits [0, 1]. Position along the mean line.
+- `te`: type `TrailingEdge`; unit —; limits Open or Closed. Back-edge shape.
 
 `Error` is an enum that describes a failed call. It is non-exhaustive: a `match` needs a fallback arm.
 `InvalidInput` has `name` and `reason` fields of type `&'static str`.
@@ -204,11 +215,9 @@ pub fn naca4_camber<T: Float>(m: T, p: T, x: T) -> Result<[T; 2], Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `m` | `T` | 1 | Maximum camber divided by chord. | [0, 0.5] |
-| `p` | `T` | chord | Position of maximum camber. | [0, 1); positive if m > 0 |
-| `x` | `T` | chord | Position along the mean line. | [0, 1] |
+- `m`: type `T`; unit 1; limits [0, 0.5]. Maximum camber divided by chord.
+- `p`: type `T`; unit chord; limits [0, 1); positive if m > 0. Position of maximum camber.
+- `x`: type `T`; unit chord; limits [0, 1]. Position along the mean line.
 
 Scalar geometry inputs and input coordinates must be finite. NaN means “not a number.” Infinity is not finite.
 
@@ -244,18 +253,22 @@ fn main() -> Result<(), Error> {
 **Call:**
 
 ```text
-pub fn naca4_surface<T: Float>(m: T, p: T, t: T, x: T, te: TrailingEdge) -> Result<[T; 4], Error>
+pub fn naca4_surface<T: Float>(
+    m: T,
+    p: T,
+    t: T,
+    x: T,
+    te: TrailingEdge,
+) -> Result<[T; 4], Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `m` | `T` | 1 | Maximum camber divided by chord. | [0, 0.5] |
-| `p` | `T` | chord | Position of maximum camber. | [0, 1); positive if m > 0 |
-| `t` | `T` | 1 | Full thickness divided by chord. | (0, 1] |
-| `x` | `T` | chord | Position along the mean line. | [0, 1] |
-| `te` | `TrailingEdge` | — | Back-edge shape. | Open or Closed |
+- `m`: type `T`; unit 1; limits [0, 0.5]. Maximum camber divided by chord.
+- `p`: type `T`; unit chord; limits [0, 1); positive if m > 0. Position of maximum camber.
+- `t`: type `T`; unit 1; limits (0, 1]. Full thickness divided by chord.
+- `x`: type `T`; unit chord; limits [0, 1]. Position along the mean line.
+- `te`: type `TrailingEdge`; unit —; limits Open or Closed. Back-edge shape.
 
 Scalar geometry inputs and input coordinates must be finite. NaN means “not a number.” Infinity is not finite.
 
@@ -272,7 +285,8 @@ Scalar geometry inputs and input coordinates must be finite. NaN means “not a 
 use ricemath_aero_basic::{Error, naca4_surface, TrailingEdge};
 
 fn main() -> Result<(), Error> {
-    let result = naca4_surface(0.02_f64, 0.4, 0.12, 0.3, TrailingEdge::Open)?;
+    let result =
+        naca4_surface(0.02_f64, 0.4, 0.12, 0.3, TrailingEdge::Open)?;
     println!("{result:.6?}");
     Ok(())
 }
@@ -291,15 +305,16 @@ fn main() -> Result<(), Error> {
 **Call:**
 
 ```text
-pub fn naca4_thickness_max<T: Float>(t: T, te: TrailingEdge) -> Result<[T; 2], Error>
+pub fn naca4_thickness_max<T: Float>(
+    t: T,
+    te: TrailingEdge,
+) -> Result<[T; 2], Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t` | `T` | 1 | Full thickness divided by chord. | (0, 1] |
-| `te` | `TrailingEdge` | — | Back-edge shape. | Open or Closed |
+- `t`: type `T`; unit 1; limits (0, 1]. Full thickness divided by chord.
+- `te`: type `TrailingEdge`; unit —; limits Open or Closed. Back-edge shape.
 
 Scalar geometry inputs and input coordinates must be finite. NaN means “not a number.” Infinity is not finite.
 
@@ -340,10 +355,8 @@ pub fn solve_dense<T: Float>(a: &mut [T], n: usize) -> Result<(), Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `a` | `&mut [T]` | caller units | Row-major augmented matrix: n coefficients then right-hand side per row. | exactly n * (n + 1) finite entries |
-| `n` | `usize` | count | Number of unknowns. | >= 1 |
+- `a`: type `&mut [T]`; unit caller units; limits exactly n * (n + 1) finite entries. Row-major augmented matrix: n coefficients then right-hand side per row.
+- `n`: type `usize`; unit count; limits >= 1. Number of unknowns.
 
 Scalar geometry inputs and input coordinates must be finite. NaN means “not a number.” Infinity is not finite.
 
@@ -382,16 +395,18 @@ fn main() -> Result<(), Error> {
 **Call:**
 
 ```text
-pub fn thin_naca4<T: Float>(m: T, p: T, alpha: T) -> Result<[T; 4], Error>
+pub fn thin_naca4<T: Float>(
+    m: T,
+    p: T,
+    alpha: T,
+) -> Result<[T; 4], Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `m` | `T` | 1 | Maximum camber divided by chord. | [0, 0.5] |
-| `p` | `T` | chord | Position of maximum camber. | [0, 1); positive if m > 0 |
-| `alpha` | `T` | rad | Angle of attack. | finite |
+- `m`: type `T`; unit 1; limits [0, 0.5]. Maximum camber divided by chord.
+- `p`: type `T`; unit chord; limits [0, 1); positive if m > 0. Position of maximum camber.
+- `alpha`: type `T`; unit rad; limits finite. Angle of attack.
 
 Scalar geometry inputs and input coordinates must be finite. NaN means “not a number.” Infinity is not finite.
 
@@ -427,16 +442,18 @@ fn main() -> Result<(), Error> {
 **Call:**
 
 ```text
-pub fn thin_naca4_fourier<T: Float>(m: T, p: T, n: u32) -> Result<T, Error>
+pub fn thin_naca4_fourier<T: Float>(
+    m: T,
+    p: T,
+    n: u32,
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `m` | `T` | 1 | Maximum camber divided by chord. | [0, 0.5] |
-| `p` | `T` | chord | Position of maximum camber. | [0, 1); positive if m > 0 |
-| `n` | `u32` | count | Fourier term number; starts at 1. | 1..=100000 |
+- `m`: type `T`; unit 1; limits [0, 0.5]. Maximum camber divided by chord.
+- `p`: type `T`; unit chord; limits [0, 1); positive if m > 0. Position of maximum camber.
+- `n`: type `u32`; unit count; limits 1..=100000. Fourier term number; starts at 1.
 
 Scalar geometry inputs and input coordinates must be finite. NaN means “not a number.” Infinity is not finite.
 
@@ -472,15 +489,16 @@ fn main() -> Result<(), Error> {
 **Call:**
 
 ```text
-pub fn naca5_constants<T: Float>(design_cl: T, p: T) -> Result<[T; 2], Error>
+pub fn naca5_constants<T: Float>(
+    design_cl: T,
+    p: T,
+) -> Result<[T; 2], Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `design_cl` | `T` | 1 | Design lift coefficient. | (0, 2] |
-| `p` | `T` | chord | Position of maximum camber. | [0.05, 0.4] |
+- `design_cl`: type `T`; unit 1; limits (0, 2]. Design lift coefficient.
+- `p`: type `T`; unit chord; limits [0.05, 0.4]. Position of maximum camber.
 
 Scalar geometry inputs and input coordinates must be finite. NaN means “not a number.” Infinity is not finite.
 
@@ -517,16 +535,18 @@ fn main() -> Result<(), Error> {
 **Call:**
 
 ```text
-pub fn naca5_camber<T: Float>(design_cl: T, p: T, x: T) -> Result<[T; 2], Error>
+pub fn naca5_camber<T: Float>(
+    design_cl: T,
+    p: T,
+    x: T,
+) -> Result<[T; 2], Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `design_cl` | `T` | 1 | Design lift coefficient. | (0, 2] |
-| `p` | `T` | chord | Position of maximum camber. | [0.05, 0.4] |
-| `x` | `T` | chord | Position along the mean line. | [0, 1] |
+- `design_cl`: type `T`; unit 1; limits (0, 2]. Design lift coefficient.
+- `p`: type `T`; unit chord; limits [0.05, 0.4]. Position of maximum camber.
+- `x`: type `T`; unit chord; limits [0, 1]. Position along the mean line.
 
 Scalar geometry inputs and input coordinates must be finite. NaN means “not a number.” Infinity is not finite.
 
@@ -574,13 +594,11 @@ pub fn naca5_surface<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `design_cl` | `T` | 1 | Design lift coefficient. | (0, 2] |
-| `p` | `T` | chord | Position of maximum camber. | [0.05, 0.4] |
-| `t` | `T` | 1 | Full thickness divided by chord. | (0, 1] |
-| `x` | `T` | chord | Position along the mean line. | [0, 1] |
-| `te` | `TrailingEdge` | — | Back-edge shape. | Open or Closed |
+- `design_cl`: type `T`; unit 1; limits (0, 2]. Design lift coefficient.
+- `p`: type `T`; unit chord; limits [0.05, 0.4]. Position of maximum camber.
+- `t`: type `T`; unit 1; limits (0, 1]. Full thickness divided by chord.
+- `x`: type `T`; unit chord; limits [0, 1]. Position along the mean line.
+- `te`: type `TrailingEdge`; unit —; limits Open or Closed. Back-edge shape.
 
 Scalar geometry inputs and input coordinates must be finite. NaN means “not a number.” Infinity is not finite.
 
@@ -598,7 +616,8 @@ Scalar geometry inputs and input coordinates must be finite. NaN means “not a 
 use ricemath_aero_basic::{Error, naca5_surface, TrailingEdge};
 
 fn main() -> Result<(), Error> {
-    let result = naca5_surface(0.3_f64, 0.15, 0.12, 0.3, TrailingEdge::Open)?;
+    let result =
+        naca5_surface(0.3_f64, 0.15, 0.12, 0.3, TrailingEdge::Open)?;
     println!("{result:.6?}");
     Ok(())
 }
@@ -617,16 +636,18 @@ fn main() -> Result<(), Error> {
 **Call:**
 
 ```text
-pub fn joukowski_point<T: Float>(mux: T, muy: T, theta: T) -> Result<[T; 2], Error>
+pub fn joukowski_point<T: Float>(
+    mux: T,
+    muy: T,
+    theta: T,
+) -> Result<[T; 2], Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `mux` | `T` | map length | Sideways offset of the circle. | [0, 0.5] |
-| `muy` | `T` | map length | Upward offset of the circle. | [0, 0.5] |
-| `theta` | `T` | rad | Angle around the circle. | finite |
+- `mux`: type `T`; unit map length; limits [0, 0.5]. Sideways offset of the circle.
+- `muy`: type `T`; unit map length; limits [0, 0.5]. Upward offset of the circle.
+- `theta`: type `T`; unit rad; limits finite. Angle around the circle.
 
 Scalar geometry inputs and input coordinates must be finite. NaN means “not a number.” Infinity is not finite.
 
@@ -662,16 +683,18 @@ fn main() -> Result<(), Error> {
 **Call:**
 
 ```text
-pub fn joukowski_lift<T: Float>(mux: T, muy: T, alpha: T) -> Result<[T; 3], Error>
+pub fn joukowski_lift<T: Float>(
+    mux: T,
+    muy: T,
+    alpha: T,
+) -> Result<[T; 3], Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `mux` | `T` | map length | Sideways offset of the circle. | [0, 0.5] |
-| `muy` | `T` | map length | Upward offset of the circle. | [0, 0.5] |
-| `alpha` | `T` | rad | Angle of attack. | finite |
+- `mux`: type `T`; unit map length; limits [0, 0.5]. Sideways offset of the circle.
+- `muy`: type `T`; unit map length; limits [0, 0.5]. Upward offset of the circle.
+- `alpha`: type `T`; unit rad; limits finite. Angle of attack.
 
 Scalar geometry inputs and input coordinates must be finite. NaN means “not a number.” Infinity is not finite.
 
@@ -708,17 +731,20 @@ fn main() -> Result<(), Error> {
 **Call:**
 
 ```text
-pub fn joukowski_cp<T: Float>(mux: T, muy: T, alpha: T, theta: T) -> Result<T, Error>
+pub fn joukowski_cp<T: Float>(
+    mux: T,
+    muy: T,
+    alpha: T,
+    theta: T,
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `mux` | `T` | map length | Sideways offset of the circle. | [0, 0.5] |
-| `muy` | `T` | map length | Upward offset of the circle. | [0, 0.5] |
-| `alpha` | `T` | rad | Angle of attack. | finite |
-| `theta` | `T` | rad | Angle around the circle. | finite |
+- `mux`: type `T`; unit map length; limits [0, 0.5]. Sideways offset of the circle.
+- `muy`: type `T`; unit map length; limits [0, 0.5]. Upward offset of the circle.
+- `alpha`: type `T`; unit rad; limits finite. Angle of attack.
+- `theta`: type `T`; unit rad; limits finite. Angle around the circle.
 
 Scalar geometry inputs and input coordinates must be finite. NaN means “not a number.” Infinity is not finite.
 
@@ -767,12 +793,10 @@ pub fn hess_smith<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `nodes` | `&[[T; 2]]` | chord | Input [x, y] points from lower back edge to front edge to upper back edge. | n + 1 clockwise points; n >= 3; nonzero panel lengths |
-| `alpha` | `T` | rad | Angle of attack. | finite |
-| `work` | `&mut [T]` | internal | Caller work storage; overwritten. | at least (n + 1) * (n + 2) entries |
-| `cp` | `&mut [T]` | 1 | Output pressure coefficient for each panel. | exactly n entries |
+- `nodes`: type `&[[T; 2]]`; unit chord; limits n + 1 clockwise points; n >= 3; nonzero panel lengths. Input [x, y] points from lower back edge to front edge to upper back edge.
+- `alpha`: type `T`; unit rad; limits finite. Angle of attack.
+- `work`: type `&mut [T]`; unit internal; limits at least (n + 1) * (n + 2) entries. Caller work storage; overwritten.
+- `cp`: type `&mut [T]`; unit 1; limits exactly n entries. Output pressure coefficient for each panel.
 
 Scalar geometry inputs and input coordinates must be finite. NaN means “not a number.” Infinity is not finite.
 The initial contents of output and work buffers do not matter.
@@ -825,13 +849,11 @@ pub fn naca4_nodes<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `m` | `T` | 1 | Maximum camber divided by chord. | [0, 0.5] |
-| `p` | `T` | chord | Position of maximum camber. | [0, 1); positive if m > 0 |
-| `t` | `T` | 1 | Full thickness divided by chord. | (0, 1] |
-| `te` | `TrailingEdge` | — | Back-edge shape. | Open or Closed |
-| `out` | `&mut [[T; 2]]` | chord | Output surface points. | n + 1 points; n even in 4..=100000 |
+- `m`: type `T`; unit 1; limits [0, 0.5]. Maximum camber divided by chord.
+- `p`: type `T`; unit chord; limits [0, 1); positive if m > 0. Position of maximum camber.
+- `t`: type `T`; unit 1; limits (0, 1]. Full thickness divided by chord.
+- `te`: type `TrailingEdge`; unit —; limits Open or Closed. Back-edge shape.
+- `out`: type `&mut [[T; 2]]`; unit chord; limits n + 1 points; n even in 4..=100000. Output surface points.
 
 Scalar geometry inputs and input coordinates must be finite. NaN means “not a number.” Infinity is not finite.
 The initial contents of output and work buffers do not matter.
@@ -883,15 +905,13 @@ pub fn lifting_line<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `aspect_ratio` | `T` | 1 | Span squared divided by wing area. | > 0 |
-| `taper` | `T` | 1 | Tip chord divided by root chord. | [0, 10] |
-| `alpha_root` | `T` | rad | Angle of attack at the root. | finite |
-| `washout` | `T` | rad | Twist; positive values lower the tip angle. | finite |
-| `a0` | `T` | rad⁻¹ | Section lift slope per radian. | > 0 |
-| `n` | `usize` | count | Collocation points along the half span. | 1..=500 |
-| `work` | `&mut [T]` | internal | Caller work storage; overwritten. | at least n * (n + 1) entries |
+- `aspect_ratio`: type `T`; unit 1; limits > 0. Span squared divided by wing area.
+- `taper`: type `T`; unit 1; limits [0, 10]. Tip chord divided by root chord.
+- `alpha_root`: type `T`; unit rad; limits finite. Angle of attack at the root.
+- `washout`: type `T`; unit rad; limits finite. Twist; positive values lower the tip angle.
+- `a0`: type `T`; unit rad⁻¹; limits > 0. Section lift slope per radian.
+- `n`: type `usize`; unit count; limits 1..=500. Collocation points along the half span.
+- `work`: type `&mut [T]`; unit internal; limits at least n * (n + 1) entries. Caller work storage; overwritten.
 
 Scalar geometry inputs and input coordinates must be finite. NaN means “not a number.” Infinity is not finite.
 The initial contents of output and work buffers do not matter.
@@ -913,7 +933,15 @@ use ricemath_aero_basic::{Error, lifting_line};
 
 fn main() -> Result<(), Error> {
     let mut work = [0.0_f64; 12 * 13];
-    let result = lifting_line(8.0, 0.5, 0.0698, 0.01, core::f64::consts::TAU, 12, &mut work)?;
+    let result = lifting_line(
+        8.0,
+        0.5,
+        0.0698,
+        0.01,
+        core::f64::consts::TAU,
+        12,
+        &mut work,
+    )?;
     println!("{result:.6?}");
     Ok(())
 }
@@ -932,16 +960,18 @@ fn main() -> Result<(), Error> {
 **Call:**
 
 ```text
-pub fn elliptic_wing<T: Float>(aspect_ratio: T, a0: T, alpha: T) -> Result<[T; 2], Error>
+pub fn elliptic_wing<T: Float>(
+    aspect_ratio: T,
+    a0: T,
+    alpha: T,
+) -> Result<[T; 2], Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `aspect_ratio` | `T` | 1 | Span squared divided by wing area. | > 0 |
-| `a0` | `T` | rad⁻¹ | Section lift slope per radian. | > 0 |
-| `alpha` | `T` | rad | Angle of attack. | finite |
+- `aspect_ratio`: type `T`; unit 1; limits > 0. Span squared divided by wing area.
+- `a0`: type `T`; unit rad⁻¹; limits > 0. Section lift slope per radian.
+- `alpha`: type `T`; unit rad; limits finite. Angle of attack.
 
 Scalar geometry inputs and input coordinates must be finite. NaN means “not a number.” Infinity is not finite.
 
@@ -958,7 +988,8 @@ Scalar geometry inputs and input coordinates must be finite. NaN means “not a 
 use ricemath_aero_basic::{Error, elliptic_wing};
 
 fn main() -> Result<(), Error> {
-    let result = elliptic_wing(8.0_f64, core::f64::consts::TAU, 0.0698)?;
+    let result =
+        elliptic_wing(8.0_f64, core::f64::consts::TAU, 0.0698)?;
     println!("{result:.6?}");
     Ok(())
 }
@@ -989,14 +1020,12 @@ pub fn vlm<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `aspect_ratio` | `T` | 1 | Span squared divided by wing area. | > 0 |
-| `taper` | `T` | 1 | Tip chord divided by root chord. | [0, 10] |
-| `sweep` | `T` | rad | Leading-edge sweep angle. | [-1.4, 1.4] rad |
-| `alpha` | `T` | rad | Angle of attack. | finite |
-| `n` | `usize` | count | Strips along the full span. | even; 2..=500 |
-| `work` | `&mut [T]` | internal | Caller work storage; overwritten. | at least n * (n + 1) entries |
+- `aspect_ratio`: type `T`; unit 1; limits > 0. Span squared divided by wing area.
+- `taper`: type `T`; unit 1; limits [0, 10]. Tip chord divided by root chord.
+- `sweep`: type `T`; unit rad; limits [-1.4, 1.4] rad. Leading-edge sweep angle.
+- `alpha`: type `T`; unit rad; limits finite. Angle of attack.
+- `n`: type `usize`; unit count; limits even; 2..=500. Strips along the full span.
+- `work`: type `&mut [T]`; unit internal; limits at least n * (n + 1) entries. Caller work storage; overwritten.
 
 Scalar geometry inputs and input coordinates must be finite. NaN means “not a number.” Infinity is not finite.
 The initial contents of output and work buffers do not matter.

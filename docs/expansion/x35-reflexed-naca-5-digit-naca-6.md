@@ -1,0 +1,51 @@
+# X35: reflexed NACA 5-digit and NACA 6-series
+
+Checked on 2026-12-15 against the head of this branch. Search of `src/` for `reflex`, `naca6`
+and `6-series` finds no code. `src/naca5.rs` holds only the standard (not reflexed) mean line.
+
+## Built
+
+None.
+
+C ABI (`capi/`) and wasm/TypeScript (`wasm/`): nothing is built in Rust for this part, so no export was added (checked 2026-12-15).
+
+Python (`python/`, ctypes and pyo3): nothing is built in Rust for this part, so no binding was added (checked 2026-12-16).
+
+Ada (`ada/`) and Perl (`perl/`): nothing is built in Rust for this part, so no port and no binding was added (checked 2026-12-16).
+Go (`go/`): nothing is built in Rust for this part, so no Go port was added (checked 2026-12-16).
+MATLAB/Octave (`matlab/`) and Excel (`excel/` Office.js, `excel-xll/` XLL): nothing is built in Rust for this part, so no function and no add-in entry was added (checked 2026-12-16).
+
+## Already present
+
+- Standard NACA 5-digit mean line: `naca5_constants`, `naca5_camber`, `naca5_surface`
+  (`src/naca5.rs`). Not reflexed.
+
+## Left out, with the reason
+
+| Function | Reason |
+|---|---|
+| Reflexed NACA 5-digit mean line (for example `naca5_reflexed_constants`, `naca5_reflexed_camber`) | See below. |
+| NACA 6-series mean line and thickness (for example `naca6_camber`, `naca6_thickness`) | See below. |
+
+Reasons:
+
+1. `PLAN.md` line 51 records the owner decision that reflexed mean lines and the NACA 6-series are
+   "later", and line 126 lists them under "Later (not 0.1)". The decision defers them. It does not
+   forbid them, so a later row can build them.
+2. `PROVENANCE.md` lists no text source for the reflexed 5-digit constants or for the 6-series
+   (they are defined in NACA reports that were not read). This run is offline, so no report could
+   be read. The values of the reflexed constants and the 6-series ordinates must not come from
+   memory.
+3. `AGENTS.md` section 2 forbids a row to change `tests/fixtures/`, `tools/` or `tests/common/`.
+   The tests need independent fixtures from `tools/oracle` (mpmath), and a typed fixture value is
+   forbidden. `AGENTS.md` section 3.1 also forbids a row to edit `src/lib.rs`, so a new public
+   module cannot be exported. The scope of this task allows neither.
+4. The 6-series needs tabulated or integral-defined data in the original reports. `AGENTS.md`
+   section 1.4 allows no data table of unclear licence.
+
+## Needed before a later row can build them
+
+- Owner approval to add the NACA report(s) to `PROVENANCE.md`, with the text read.
+- A row that may edit `src/lib.rs`, `tools/oracle/formulas.py` and `tools/oracle/gen_fixtures.py`.
+- Then: reflexed 5-digit (two published methods may differ; name each by abbreviation) and the
+  6-series, each with units, valid range, citation and one example.

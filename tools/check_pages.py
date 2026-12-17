@@ -30,9 +30,17 @@ LANGUAGES = "**Languages:** " + " | ".join(
         f"[Python]({BASE}python/README.md)",
         f"[JavaScript and TypeScript]({BASE}wasm/js/README.md)",
         f"[C]({BASE}docs/c-api.md)",
-        *[_later(label) for label in list(LATER)[1:]],
+        f"[R]({BASE}r/README.md)",
+        *[_later(label) for label in list(LATER)[2:]],
     ]
 )
+MATLAB_BAR = LANGUAGES.replace(
+    _later("MATLAB and Octave"), f"[MATLAB and Octave]({BASE}docs/matlab.md)"
+)
+GO_BAR = LANGUAGES.replace(_later("Go"), f"[Go]({BASE}go/README.md)")
+EXCEL_BAR = LANGUAGES.replace(_later("Excel"), f"[Excel]({BASE}docs/excel.md)")
+ADA_BAR = LANGUAGES.replace(_later("Ada"), f"[Ada]({BASE}docs/ada.md)")
+FIELDS = ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method")
 FOOTER = (
     "---\n"
     "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
@@ -46,7 +54,7 @@ BANNED = (
     "route O", "route X", "not yet published", "names no overlap",
 )  # fmt: skip
 PAGE_GLOBS = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
-              "docs/*.md", "docs/pages/*.md")  # fmt: skip
+              "r/README.md", "docs/*.md", "docs/pages/*.md")  # fmt: skip
 FUNCTIONS = "docs/pages/functions.md"
 PLAIN = "**In plain words:**"
 
@@ -105,10 +113,40 @@ def banned_hits(text: str) -> list[str]:
     return [word for word in BANNED if word.lower() in low]
 
 
+def field_faults(name: str, text: str, names: list[str]) -> list[str]:
+    """Return the faults of the per-function sections: each needs the 7 bold fields."""
+    errors = []
+    for part in re.split(r"^(?=#{1,6} )", text, flags=re.MULTILINE):
+        head = re.match(r"### +`?([A-Za-z_][A-Za-z0-9_]*)", part)
+        if head and norm(head.group(1)) in {norm(n) for n in names}:
+            errors.extend(
+                f"{name}: {head.group(1)} has no '**{field}:**' field"
+                for field in FIELDS
+                if f"**{field}:**" not in part
+            )
+    return errors
+
+
+def _bars(name: str) -> tuple[str, ...]:
+    """Return the Languages lines that a page may have."""
+    if name == "go/README.md":
+        return (GO_BAR,)
+    if name.endswith("docs/excel.md"):
+        return (EXCEL_BAR,)
+    if name == "docs/ada.md":
+        return (ADA_BAR,)
+    if name.endswith("matlab.md"):
+        return (MATLAB_BAR,)
+    return (LANGUAGES, MATLAB_BAR)
+
+
 def check_page(name: str, text: str, plain: dict[str, str]) -> list[str]:
     """Return the faults of one user page."""
     errors = []
-    if LANGUAGES not in text:
+    matlab = name.endswith("matlab.md")
+    excel = name.endswith("docs/excel.md")
+    bars = _bars(name)
+    if not any(bar in text for bar in bars):
         errors.append(f"{name}: the Languages line is missing or differs")
     if FOOTER not in text:
         errors.append(f"{name}: the footer text is missing or differs")
@@ -119,6 +157,8 @@ def check_page(name: str, text: str, plain: dict[str, str]) -> list[str]:
     if own:
         return errors
     found, skip = sections(text), omitted(text)
+    if matlab or excel or name in ("go/README.md", "docs/ada.md"):
+        errors += field_faults(name, text, [fn for fn in plain if norm(fn) not in skip])
     for fn, words in plain.items():
         entry = found.get(norm(fn)) or found.get("new" + norm(fn))
         if entry is None and norm(fn) not in skip:

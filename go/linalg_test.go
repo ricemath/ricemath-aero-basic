@@ -1,0 +1,103 @@
+package aerobasic
+
+import (
+	"errors"
+	"fmt"
+	"math"
+	"reflect"
+	"strings"
+	"testing"
+)
+
+func TestSolveDenseReplay(t *testing.T) {
+	a := replayDense(t, SolveDense[float64])
+	b := replayDense(t, SolveDense[float32])
+	t.Logf("float64: %+v; float32: %+v", a, b)
+	require(t, a.rows == 31 && a.errorRows == 4 && b.rows == 31 && b.errorRows == 4, "replay counts")
+}
+
+func TestSolveDenseResidualIsSmall(t *testing.T) {
+	m := [3][3]float64{{4, -1, 0.5}, {1, 3, -2}, {0.25, 2, 5}}
+	b := [3]float64{1, -2, 3}
+	a := []float64{4, -1, 0.5, 1, 1, 3, -2, -2, 0.25, 2, 5, 3}
+	require(t, SolveDense(a, 3) == nil, "solve failed")
+	for i, r := range m {
+		s := 0.0
+		for j, p := range r {
+			s = float64(p*a[j*4+3]) + s
+		}
+		if math.Abs(s-b[i]) >= 1e-14 {
+			t.Errorf("row %d: residual %g", i, s-b[i])
+		}
+	}
+	a = []float64{0, 1, 3, 2, 1, 5}
+	require(t, SolveDense(a, 2) == nil, "solve failed")
+	require(t, a[2] == 1 && a[5] == 3, a)
+	small := []float32{4, 2}
+	require(t, SolveDense(small, 1) == nil, "solve failed")
+	require(t, small[1] == 0.5, small)
+}
+
+func TestSolveDenseErrors(t *testing.T) {
+	for _, c := range []struct {
+		a    []float64
+		n    int
+		want error
+	}{
+		{[]float64{1, 2, 3}, 2, &InvalidInputError{Name: "a", Reason: "length must be n * (n + 1)"}},
+		{nil, 0, &InvalidInputError{Name: "n", Reason: "must be at least 1"}},
+		{nil, -1, &InvalidInputError{Name: "n", Reason: "must be at least 1"}},
+		{nil, int(^uint(0) >> 1), &InvalidInputError{Name: "n", Reason: "n + 1 must fit in usize"}},
+		{nil, int(^uint(0)>>1) - 1, &InvalidInputError{Name: "a", Reason: "length must be n * (n + 1)"}},
+		{[]float64{math.NaN(), 1}, 1, &InvalidInputError{Name: "a", Reason: "must be finite"}},
+		{[]float64{1, math.Inf(1)}, 1, &InvalidInputError{Name: "a", Reason: "must be finite"}},
+		{[]float64{1, 2, 1, 2, 4, 1}, 2, &SingularError{}},
+		{[]float64{1e-300, 1e300}, 1, &NotFiniteError{}},
+	} {
+		got := SolveDense(c.a, c.n)
+		require(t, got.Error() == c.want.Error() && reflect.TypeOf(got) == reflect.TypeOf(c.want), c)
+	}
+}
+
+type replayRecorder struct{ messages []string }
+
+func (r *replayRecorder) Errorf(format string, args ...any) {
+	r.messages = append(r.messages, fmt.Sprintf(format, args...))
+}
+
+func TestReplayRejectsChangedValue(t *testing.T) {
+	r := &replayRecorder{}
+	replay[float64](t, r, "solve_dense", func(c replayCase) ([]float64, error) {
+		err := map[string]error{"Singular": &SingularError{}, "InvalidInput:n": &InvalidInputError{Name: "n"}, "InvalidInput:a": &InvalidInputError{Name: "a"}}[c.want]
+		out := make([]float64, c.index+1)
+		out[c.index] = c.o * (1 + 1e-6)
+		return out, err
+	})
+	require(t, len(r.messages) == 1 && strings.HasPrefix(r.messages[0], "failed rows"), r.messages)
+	empty := &replayRecorder{}
+	replay[float64](t, empty, "missing", func(replayCase) ([]float64, error) { return nil, nil })
+	require(t, len(empty.messages) == 1, "missing function was accepted")
+}
+
+func TestReplayFloatHelpers(t *testing.T) {
+	for _, v := range []float64{abs(-2.0), sqrt(4.0), hypot(0.0, 2), cos(0.0) + 1, sin(0.0) + 2, tan(0.0) + 2, atan2(0.0, 1) + 2, ln(1.0) + 2} {
+		require(t, v == 2, v)
+	}
+	nan := math.NaN()
+	for i, ok := range []bool{
+		is32[float32]() && !is32[float64]() && epsilon[float32]() == 0x1p-23 && epsilon[float64]() == 0x1p-52,
+		toF64(fromU32[float32](16777217)) == 16777216 && fromF64[float32](0.1) == float32(0.1),
+		fmin(nan, 1) == 1 && isNaN(fmin(1, nan)) && fmax(nan, 1) == 1 && isNaN(fmax(1, nan)) && fmin(1.0, 2) == 1 && fmax(2.0, 1) == 2,
+		errors.Is(checkPositive("x", nan), ErrInvalidInput) && errors.Is(checkIn("x", nan, 0, 1), ErrInvalidInput),
+		checkPositive("x", 1.0) == nil && checkIn("x", 0.0, 0, 1) == nil,
+	} {
+		require(t, ok, i)
+	}
+}
+
+func require(t *testing.T, ok bool, detail any) {
+	t.Helper()
+	if !ok {
+		t.Fatal(detail)
+	}
+}

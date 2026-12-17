@@ -1,9 +1,7 @@
 package Math::RiceMath::AeroBasic::FFI;
 use strict;
 use warnings;
-use Carp           qw(croak);
-use File::Basename qw(dirname);
-use File::Spec;
+use Carp qw(croak);
 use FFI::Platypus 2.00;
 use FFI::Platypus::Record;
 record_layout_1(
@@ -17,20 +15,7 @@ my $ffi;
 
 sub instance {
     return $ffi if $ffi;
-    my $root = dirname(
-        dirname( dirname( dirname( dirname( dirname( File::Spec->rel2abs(__FILE__) ) ) ) ) ) );
-    my $extension = $^O eq 'darwin' ? 'dylib' : 'so';
-    my $built     = File::Spec->catfile( $root, 'target', 'release',
-        "libricemath_aero_basic_capi.$extension" );
-    my $configured = $ENV{RICEMATH_AERO_BASIC_LIB};
-    my $path       = defined $configured ? $configured : $built;
-    if ( !-f $path ) {
-        croak
-            bless { message => 'RICEMATH_AERO_BASIC_LIB='
-                . ( $configured // '(unset)' )
-                . "; repository=$built" },
-            'Math::RiceMath::AeroBasic::Error::LibraryNotFound';
-    }
+    my $path = Math::RiceMath::AeroBasic::library_path();
     $ffi = FFI::Platypus->new( api => 2, lib => $path );
     $ffi->type( 'record(Math::RiceMath::AeroBasic::FFI)*' => 'detail' );
     return $ffi;
@@ -104,8 +89,8 @@ Math::RiceMath::AeroBasic::FFI - Internal Platypus loader and call adapter
 
 =head1 DESCRIPTION
 
-Loads RICEMATH_AERO_BASIC_LIB when set, otherwise target/release under the
-repository root. Uses the C header's caller-owned detail record. Numeric C
+Uses the main module to find a configured, Alien, share, system or repository
+library. Uses the C header's caller-owned detail record. Numeric C
 outputs are contiguous arrays, adapted to named Perl hashes where appropriate.
 Every call owns its detail, output and mutable input storage.
 

@@ -3,7 +3,19 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use Test2::V0;
+use FindBin                   qw($Bin);
 use Math::RiceMath::AeroBasic ();
+
+# Needs the built C library and a results file; without either it skips with the reason.
+# The gate sets RICEMATH_AERO_BASIC_REQUIRE, so a missing input fails there instead of skipping.
+my $native_lib = eval { Math::RiceMath::AeroBasic::library_path() };
+my $results    = $ENV{RICEMATH_AERO_BASIC_RESULTS} // 'target/perl/fixture_results.tsv';
+if ( !$native_lib || !-f $results ) {
+    my $why
+        = $native_lib ? "results file $results is missing" : 'native C library is not installed';
+    die "$why (RICEMATH_AERO_BASIC_REQUIRE is set)\n" if $ENV{RICEMATH_AERO_BASIC_REQUIRE};
+    plan( skip_all => $why );
+}
 
 # Given gate-built Rust results, when Perl calls each form, then all result bits agree.
 # fixture_results is one native Rust run; f32 values are compared with pack 'f'.
@@ -100,7 +112,7 @@ is( [ $typed->expected, $typed->found, $typed->index, $typed->expected_value, $t
 );
 {
     local $ENV{RICEMATH_AERO_BASIC_LIB} = '/missing-aerobasic-library';
-    open my $child, '-|', $^X, '-Iperl/lib', '-e',
+    open my $child, '-|', $^X, "-I$Bin/../lib", '-e',
         'use Math::RiceMath::AeroBasic; eval { Math::RiceMath::AeroBasic::naca4_thickness(0.12,0.3,0) }; print ref($@), qq(\n), $@'
         or croak "child: $!";
     my @message = <$child>;
@@ -110,7 +122,7 @@ is( [ $typed->expected, $typed->found, $typed->index, $typed->expected_value, $t
     like( $message, qr/RICEMATH_AERO_BASIC_LIB=\/missing-aerobasic-library/msx, 'configured path' );
     like( $message, qr/repository=.*target\/release/msx,                        'fallback path' );
 }
-open my $pod, '<', 'perl/lib/Math/RiceMath/AeroBasic.pm' or croak "POD: $!";
+open my $pod, '<', "$Bin/../lib/Math/RiceMath/AeroBasic.pm" or croak "POD: $!";
 my $text = do { local $/ = undef; <$pod> };
 close $pod or croak "close: $!";
 $text =~ s/\A .*? __END__ \s* //msx;
