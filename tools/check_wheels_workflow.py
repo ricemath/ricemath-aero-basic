@@ -55,7 +55,7 @@ def check(text: str) -> list[str]:
         faults.append("id-token and the publish action must occur once, in publish")
     if re.search(r"secrets\.|password:|twine|maturin upload|command: upload", text):
         faults.append("trusted publishing needs no secret and no other upload")
-    if not re.search(re.escape(SHARED) + r"[0-9a-f]{40}\n", text):
+    if not re.search(re.escape(SHARED) + r"[0-9a-f]{40}(?: # \S+.*)?\n", text):
         faults.append("the wheels job must call the shared workflow at a full commit id")
     return faults
 
