@@ -1,0 +1,5 @@
+useDynLib(ricemathaerobasic, .registration = TRUE, .fixes = "C_")
+export(aerobasic_version, solve_dense, naca4_thickness, naca4_camber, naca4_surface,
+       naca4_thickness_max, joukowski_point, joukowski_lift, joukowski_cp, lifting_line,
+       elliptic_wing, naca5_constants, naca5_camber, naca5_surface, naca4_nodes,
+       hess_smith, thin_naca4, thin_naca4_fourier, vlm)
