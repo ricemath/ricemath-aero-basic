@@ -1,0 +1,2 @@
+- Task: make perl/ tarball tests skip cleanly without C lib; gate still runs them.
+- Plan: inspect perl/ t/ Makefile.PL and tools/gate.sh; add skip guards; verify git archive + make test.
