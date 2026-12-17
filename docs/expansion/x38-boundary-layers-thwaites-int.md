@@ -22,6 +22,15 @@ length unit. Speeds are length per time. `nu` is length squared per time. A resu
 non-dimensional. "Locator missing, not read" means this session did not read the source text, so
 no table or equation number is added here.
 
+## Go port
+
+The ten built functions are in `go/thwaites.go` as `ThwaitesTheta`, `ThwaitesLambda`,
+`ThwaitesLCb`, `ThwaitesHCb`, `KpDeltaStarRatio`, `KpThetaRatio`, `KpWallShearParameter`,
+`HeadH1Cb`, `HeadEntrainmentFCb` and `LudwiegTillmannCf`. They are generic over `float32` and
+`float64`, and a bad input is `ErrInvalidInput`. `go/thwaites_test.go` replays
+`tests/fixtures/x38_boundary_layer.tsv` for both types (relative 1e-12 for `float64`, 1e-3 for
+`float32`) and repeats the known-point and error tests of the Rust crate.
+
 ## Method abbreviations
 
 Later tasks keep these name parts. A short part is an abbreviation of a method or of a standard
