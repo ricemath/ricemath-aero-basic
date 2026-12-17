@@ -100,7 +100,7 @@ static void solvers_##TAG(void) \
     check(rm_aerobasic_kp_delta_star_ratio##SUFFIX(0, out, &detail) == 0 && fabs((double)out[0] - 0.3) < 1e-6, "kp delta star " #TAG); \
     check(rm_aerobasic_kp_theta_ratio##SUFFIX(0, out, &detail) == 0 && fabs((double)out[0] - 37.0 / 315.0) < 1e-6, "kp theta " #TAG); \
     check(rm_aerobasic_kp_wall_shear_parameter##SUFFIX(0, out, &detail) == 0 && out[0] == 2, "kp wall shear " #TAG); \
-    check(rm_aerobasic_head_h1_cb##SUFFIX((T)1.4, out, &detail) == 0 && out[0] > 3.3, "head h1 " #TAG); \
+    check(rm_aerobasic_head_h1_cb##SUFFIX((T)1.4, out, &detail) == 0 && out[0] > (T)3.3, "head h1 " #TAG); \
     check(rm_aerobasic_head_entrainment_f_cb##SUFFIX((T)4, out, &detail) == 0 && out[0] > 0, "head f " #TAG); \
     check(rm_aerobasic_ludwieg_tillmann_cf##SUFFIX((T)1.4, 1000, out, &detail) == 0 && out[0] > 0, "ludwieg tillmann " #TAG); \
     check(rm_aerobasic_head_h1_cb##SUFFIX((T)1.1, out, &detail) != 0 && detail.code == 257, "head h1 pole " #TAG); \
