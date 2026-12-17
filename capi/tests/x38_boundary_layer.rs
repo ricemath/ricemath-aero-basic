@@ -10,26 +10,8 @@ use ricemath_aero_basic_capi as c;
 type Detail = c::RmAerobasicErrorDetail;
 
 const SENTINEL: u8 = 99;
-const SWEEP: [f64; 18] = [
-    -0.2,
-    -0.09,
-    -0.05,
-    0.0,
-    0.05,
-    0.1,
-    0.11,
-    1.0,
-    1.1,
-    1.3,
-    1.6,
-    2.5,
-    3.0,
-    4.0,
-    11.9,
-    12.0,
-    12.5,
-    f64::NAN,
-];
+#[rustfmt::skip]
+const SWEEP: [f64; 18] = [-0.2, -0.09, -0.05, 0.0, 0.05, 0.1, 0.11, 1.0, 1.1, 1.3, 1.6, 2.5, 3.0, 4.0, 11.9, 12.0, 12.5, f64::NAN];
 
 /// Checks one call: a value has the core bits, a failure has a non-zero code and leaves `out`.
 fn same<T: Float + Bits>(code: i32, detail: &Detail, out: T, want: Result<T, Error>, what: &str) {
@@ -38,12 +20,10 @@ fn same<T: Float + Bits>(code: i32, detail: &Detail, out: T, want: Result<T, Err
             code == 0 && out.to_bits_u64() == v.to_bits_u64(),
             "{what}: value"
         ),
-        Err(_) => assert!(
-            code != 0
-                && detail.code == code
-                && out.to_bits_u64() == T::from_f64(99.0).to_bits_u64(),
-            "{what}: failure"
-        ),
+        Err(_) => {
+            let keep = out.to_bits_u64() == T::from_f64(99.0).to_bits_u64();
+            assert!(code != 0 && detail.code == code && keep, "{what}: failure");
+        }
     }
 }
 
@@ -89,12 +69,13 @@ macro_rules! agree {
                 call!($ty, o, d, $h1(x), t::head_h1_cb(x), "h1");
                 call!($ty, o, d, $f(x), t::head_entrainment_f_cb(x), "f");
                 call!($ty, o, d, $cf(x, re), t::ludwieg_tillmann_cf(x, re), "cf");
+                let (th, nu) = (g(0.001), g(1.5e-5));
                 call!(
                     $ty,
                     o,
                     d,
-                    $lam(g(0.001), g(1.5e-5), x),
-                    t::thwaites_lambda(g(0.001), g(1.5e-5), x),
+                    $lam(th, nu, x),
+                    t::thwaites_lambda(th, nu, x),
                     "lambda"
                 );
             }
@@ -119,15 +100,16 @@ macro_rules! agree {
                 );
             }
             // A null input is a fault and leaves the output alone.
+            let null = Err(Error::InvalidInput {
+                name: "x",
+                reason: "null",
+            });
             call!(
                 $ty,
                 o,
                 d,
                 $theta(ptr::null(), ptr::null(), 2, g(1.5e-5)),
-                Err(Error::InvalidInput {
-                    name: "x",
-                    reason: "null"
-                }),
+                null,
                 "theta null"
             );
         }
