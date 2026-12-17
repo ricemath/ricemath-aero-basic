@@ -14,7 +14,7 @@ test_that("every f64 fixture row agrees with the C library", {
   path <- Sys.getenv("RICEMATH_AERO_BASIC_RESULTS")
   skip_if(path == "", "RICEMATH_AERO_BASIC_RESULTS is not set")
   lines <- readLines(path)
-  declared <- as.integer(sub("^END\t", "", lines[length(lines)]))
+  declared <- as.integer(sub("^END[ \t]", "", lines[length(lines)]))
   rows <- strsplit(lines[-length(lines)], "\t", fixed = TRUE)
   rows <- Filter(function(r) r[1] == "R", rows)
   expect_equal(length(rows), declared)
