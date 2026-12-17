@@ -55,9 +55,18 @@ func pick[T float, F any](cgo bool, g F, c64, c32 any) F {
 	case !cgo:
 		return g
 	case unsafe.Sizeof(z) == 8:
-		return c64.(F)
+		return as[F](c64)
 	}
-	return c32.(F)
+	return as[F](c32)
+}
+
+// as gives v as an F. A wrong type is a fault of this test file.
+func as[F any](v any) F {
+	f, ok := v.(F)
+	if !ok {
+		panic(fmt.Sprintf("pick: %T has the wrong type", v))
+	}
+	return f
 }
 
 // flat gives the values of a scalar or array result.
@@ -69,13 +78,14 @@ func flat[T float](v any, err error) ([]T, error) {
 		return a[:], err
 	case [3]T:
 		return a[:], err
+	case [4]T:
+		return a[:], err
 	}
-	a := v.([4]T)
-	return a[:], err
+	panic(fmt.Sprintf("flat: unexpected result type %T", v))
 }
 
 // call runs the function of row r, with cgo or pure Go, and gives all result values.
-func call[T float](r row, cgo bool) ([]T, error) {
+func call[T float](r *row, cgo bool) ([]T, error) {
 	x := func(i int) T {
 		if i < len(r.args) {
 			return T(r.args[i])
@@ -87,7 +97,9 @@ func call[T float](r row, cgo bool) ([]T, error) {
 		te = aerobasic.TrailingEdgeClosed
 	}
 	_, s, _ := strings.Cut(r.method, ":")
-	n, _ = strconv.Atoi(s)
+	if count, err := strconv.Atoi(s); err == nil {
+		n = count
+	}
 	work := make([]T, max(n*(n+1), 1))
 	switch r.fn {
 	case "naca4_thickness":
@@ -115,7 +127,7 @@ func call[T float](r row, cgo bool) ([]T, error) {
 }
 
 // callWing runs the lifting-line, NACA 5-digit and thin-airfoil rows with the arguments of call.
-func callWing[T float](r row, cgo bool, x func(int) T, te edgeKind, n int, work []T) ([]T, error) {
+func callWing[T float](r *row, cgo bool, x func(int) T, te edgeKind, n int, work []T) ([]T, error) {
 	switch r.fn {
 	case "lifting_line":
 		return flat[T](pick[T](cgo, aerobasic.LiftingLine[T], LiftingLine, LiftingLineF32)(x(0), x(1), x(2), x(3), x(4), n, work))
@@ -136,7 +148,7 @@ func callWing[T float](r row, cgo bool, x func(int) T, te edgeKind, n int, work 
 }
 
 // callNodes runs the naca4_nodes row r with n+1 nodes.
-func callNodes[T float](r row, cgo bool, te edgeKind, n int) ([]T, error) {
+func callNodes[T float](r *row, cgo bool, te edgeKind, n int) ([]T, error) {
 	x := func(i int) T { return T(r.args[i]) }
 	nodes := make([][2]T, n+1)
 	e := pick[T](cgo, aerobasic.Naca4Nodes[T], Naca4Nodes, Naca4NodesF32)(x(0), x(1), x(2), te, nodes)
@@ -148,7 +160,7 @@ func callNodes[T float](r row, cgo bool, te edgeKind, n int) ([]T, error) {
 }
 
 // callHess runs the hess_smith row r.
-func callHess[T float](r row, cgo bool) ([]T, error) {
+func callHess[T float](r *row, cgo bool) ([]T, error) {
 	x := func(i int) T { return T(r.args[i]) }
 	nodes := make([][2]T, (len(r.args)-1)/2)
 	for i := range nodes {
@@ -161,7 +173,7 @@ func callHess[T float](r row, cgo bool) ([]T, error) {
 }
 
 // callSolve runs the solve_dense row r.
-func callSolve[T float](r row, cgo bool) ([]T, error) {
+func callSolve[T float](r *row, cgo bool) ([]T, error) {
 	x := func(i int) T { return T(r.args[i]) }
 	m := int(math.Sqrt(float64(len(r.args)))) // solve_dense: the row has the n by n+1 augmented matrix
 	if m*(m+1) != len(r.args) {
@@ -189,7 +201,8 @@ func sameError(a, b error) bool {
 func agree[T float](t *testing.T, file string, eps float64) {
 	t.Helper()
 	rows, equal, values := loadRows(t, file), 0, 0
-	for _, r := range rows {
+	for i := range rows {
+		r := &rows[i]
 		at := fmt.Sprintf("%s %s %v", r.fn, r.method, r.args)
 		gv, gerr := call[T](r, false)
 		cv, cerr := call[T](r, true)
@@ -243,7 +256,7 @@ func benchmark(b *testing.B, fn string, cgo bool) {
 		}
 	}
 	for range b.N {
-		if _, err := call[float64](r, cgo); err != nil {
+		if _, err := call[float64](&r, cgo); err != nil {
 			b.Fatal(err)
 		}
 	}

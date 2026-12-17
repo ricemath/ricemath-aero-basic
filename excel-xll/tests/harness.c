@@ -130,7 +130,7 @@ static void own_cases(void) {
   g_coerce_payload = NULL;
 }
 /* Replay reuses the helpers above and is compiled into this one unit. */
-// NOLINTNEXTLINE(bugprone-suspicious-include)
+// NOLINTNEXTLINE(bugprone-suspicious-include) -- replay.c uses the static helpers above, so it must be in this translation unit.
 #include "replay.c"
 /* Given corrupt result fields, when parsed, then malformed values cannot replay as zero. */
 static void replay_parser_cases(void) {
@@ -225,7 +225,7 @@ static void count_cases(void) {
     check(proc != NULL && is_err(call_doubles(proc, args[j], counts[j]), xlerrNum), names[j]);
   }
 }
-// NOLINTNEXTLINE(bugprone-suspicious-include) -- Shared harness helpers keep the document check in the gate-built unit.
+// NOLINTNEXTLINE(bugprone-suspicious-include) -- docs.c uses the static helpers above, so it must be in this translation unit.
 #include "docs.c"
 static void widen(wchar_t *dst, const char *src, size_t cap) {
   size_t i = 0;
