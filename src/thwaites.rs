@@ -26,6 +26,10 @@ const LAMBDA_MAX: f64 = 0.1;
 /// `u` finite and greater than 0, `nu > 0`; the layer starts at `x[0]` with no thickness.
 /// Citation: Thwaites (1949), Aeronautical Quarterly 1, 245-280.
 ///
+/// # Usage
+///
+/// Use to get the momentum thickness at the end of a surface from its edge-velocity distribution.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for a bad input, [`Error::NotFinite`] for an overflow.
@@ -40,6 +44,10 @@ const LAMBDA_MAX: f64 = 0.1;
 /// let th = thwaites_theta(&x, &u, 1.5e-5).unwrap();
 /// assert!((th / (0.664 * (1.5e-5_f64 * 1.0 / 10.0).sqrt()) - 1.0).abs() < 0.02);
 /// ```
+///
+/// # See also
+///
+/// - [`thwaites_lambda`] — pressure-gradient parameter from theta.
 pub fn thwaites_theta<T: Float>(x: &[T], u: &[T], nu: T) -> Result<T, Error> {
     check_positive("nu", nu)?;
     if x.len() != u.len() || x.len() < 2 {
@@ -82,6 +90,10 @@ pub fn thwaites_theta<T: Float>(x: &[T], u: &[T], nu: T) -> Result<T, Error> {
 /// Citation: Thwaites (1949), Aeronautical Quarterly 1, 245-280. A stagnation point `U = a x`
 /// has `lambda = 0.075`.
 ///
+/// # Usage
+///
+/// Use after `thwaites_theta` to get lambda at a station.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for a bad input, [`Error::NotFinite`] for an overflow.
@@ -95,6 +107,11 @@ pub fn thwaites_theta<T: Float>(x: &[T], u: &[T], nu: T) -> Result<T, Error> {
 /// let l = thwaites_lambda((0.075 * nu / a).sqrt(), nu, a).unwrap();
 /// assert!((l - 0.075).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`thwaites_theta`] — momentum thickness.
+/// - [`thwaites_l_cb`] — shear correlation.
 pub fn thwaites_lambda<T: Float>(theta: T, nu: T, dudx: T) -> Result<T, Error> {
     check_finite("theta", theta)?;
     if theta < T::ZERO {
@@ -111,6 +128,10 @@ pub fn thwaites_lambda<T: Float>(theta: T, nu: T, dudx: T) -> Result<T, Error> {
 /// Non-dimensional. Valid range: `lambda` in `[-0.09, 0.1]`.
 /// Citation: Cebeci and Bradshaw (1977), Momentum Transfer in Boundary Layers.
 ///
+/// # Usage
+///
+/// Use to get the shear correlation from lambda.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for `lambda` outside the range or not finite.
@@ -121,6 +142,11 @@ pub fn thwaites_lambda<T: Float>(theta: T, nu: T, dudx: T) -> Result<T, Error> {
 /// use ricemath_aero_basic::thwaites::thwaites_l_cb;
 /// assert!((thwaites_l_cb(0.0_f64).unwrap() - 0.22).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`thwaites_h_cb`] — shape factor.
+/// - [`thwaites_lambda`] — the parameter.
 pub fn thwaites_l_cb<T: Float>(lambda: T) -> Result<T, Error> {
     check_in(
         "lambda",
@@ -144,6 +170,10 @@ pub fn thwaites_l_cb<T: Float>(lambda: T) -> Result<T, Error> {
 /// Non-dimensional. Valid range: `lambda` in `[-0.09, 0.1]`.
 /// Citation: Cebeci and Bradshaw (1977), Momentum Transfer in Boundary Layers.
 ///
+/// # Usage
+///
+/// Use to get the shape factor from lambda.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for `lambda` outside the range or not finite.
@@ -155,6 +185,11 @@ pub fn thwaites_l_cb<T: Float>(lambda: T) -> Result<T, Error> {
 /// let h = thwaites_h_cb(0.0_f64).unwrap();
 /// assert!((h - 2.59).abs() < 0.02); // flat plate, Blasius H = 2.59
 /// ```
+///
+/// # See also
+///
+/// - [`thwaites_l_cb`] — shear correlation.
+/// - [`thwaites_lambda`] — the parameter.
 pub fn thwaites_h_cb<T: Float>(lambda: T) -> Result<T, Error> {
     check_in(
         "lambda",
