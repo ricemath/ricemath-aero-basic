@@ -48,7 +48,7 @@ if [[ "${BASH_SOURCE[0]}" != "$0" ]]; then
 fi
 
 # Tool folders this gate uses, once, before any build.
-export PATH="$HOME/.local/bin:$HOME/.local/rlang/bin:$HOME/.cargo/bin:$PATH"
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/rlang/bin"
 if [[ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]]; then
   export PATH="$PATH:$HOME/.local/opt/gnatcheck/gate-bin"
 fi
