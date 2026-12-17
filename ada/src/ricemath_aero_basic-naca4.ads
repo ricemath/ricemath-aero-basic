@@ -1,0 +1,28 @@
+--  NACA 4-digit surface point (src/naca4.rs defines it; go/naca4.go guides).
+--  The thickness and the camber functions come in a later row.
+
+generic
+   type Real is digits <>;
+package Ricemath_Aero_Basic.Naca4 with
+    SPARK_Mode => Off  --  Float arithmetic and math functions.
+is
+   type Quad is array (0 .. 3) of Real;
+
+   --  Check_Mp: the input rules of m and p.
+   --  Errors, in this order: Invalid_Input "m" (not in [0, 0.5]), "p" (not in
+   --  [0, 1], or p = 1, or m > 0 and p <= 0).
+   procedure Check_Mp (M, P : Real; Ok : out Boolean; E : out Error);
+
+   --  Surface: [xu, yu, xl, yl] at chord fraction X.
+   --  Formula: yt = 5 t (0.2969 sqrt x + x (-0.126 + x (-0.3516 + x (0.2843
+   --  + a4 x)))) in Long_Float; point = (x -+ yt s / h, yc +- yt / h) with
+   --  s the mean-line slope and h = hypot (1, s). Units: chord fractions.
+   --  Errors, in this order: Invalid_Input "m", "p", "t" (not in (0, 1]),
+   --  "x" (not in [0, 1]); Not_Finite.
+   procedure Surface
+     (M, P, T, X : Real;
+      Edge       : Trailing_Edge;
+      Result     : out Quad;
+      Ok         : out Boolean;
+      E          : out Error);
+end Ricemath_Aero_Basic.Naca4;
