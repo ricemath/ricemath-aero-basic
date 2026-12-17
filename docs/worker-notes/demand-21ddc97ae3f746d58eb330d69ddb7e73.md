@@ -5,3 +5,4 @@
 - 2026-12-17T08:19:50Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-21ddc97ae3f746d58eb330d69ddb7e73.md.
 - 2026-12-17T08:20:50Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: docs/worker-notes/demand-21ddc97ae3f746d58eb330d69ddb7e73.md.
 - 2026-12-17T08:21:51Z launcher: no commit for 60 s; 331 s elapsed. Files changed so far: docs/worker-notes/demand-21ddc97ae3f746d58eb330d69ddb7e73.md.
+- 2026-12-17T08:23:21Z launcher: no commit for 60 s; 422 s elapsed. Files changed so far: docs/worker-notes/demand-21ddc97ae3f746d58eb330d69ddb7e73.md, perl/t/02-part2.t, perl/t/03-part3.t.
