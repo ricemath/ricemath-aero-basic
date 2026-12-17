@@ -148,7 +148,7 @@ static void fixed_functions(void)
               "kind name");
     }
     check(strcmp(rm_aerobasic_error_kind_name(255), "unknown") == 0, "unknown kind");
-    check(strcmp(rm_aerobasic_version(), "0.1.1") == 0, "version");
+    check(strcmp(rm_aerobasic_version(), "0.1.2") == 0, "version");
 }
 
 int main(void)

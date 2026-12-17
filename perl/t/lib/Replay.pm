@@ -4,7 +4,7 @@ use warnings;
 use Carp                      qw(croak);
 use Math::RiceMath::AeroBasic ();
 
-our $VERSION = 'v0.1.1';
+our $VERSION = 'v0.1.2';
 use Exporter 'import';
 our @EXPORT_OK = qw(read_results bits_of replay_line @NAMES);
 

@@ -12,8 +12,8 @@ import (
 	"testing"
 	"unsafe"
 
-	aerobasic "github.com/ricemath/ricemath-aero-basic/go"
-	"github.com/ricemath/ricemath-aero-basic/go/internal/fixture"
+	aerobasic "ricemath.com/aero-basic"
+	"ricemath.com/aero-basic/internal/fixture"
 )
 
 type float interface{ float32 | float64 }
