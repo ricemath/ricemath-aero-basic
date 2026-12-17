@@ -1,0 +1,814 @@
+! Fortran binding of the ricemath-aero-basic C library (capi/include/ricemath_aerobasic.h).
+! Two layers: the raw interfaces of the header (names rm_aerobasic_*), and wrapper subroutines
+! (names aerobasic_*) that return a status code and, when asked, the name of the bad input.
+module ricemath_aerobasic
+  use, intrinsic :: iso_c_binding
+  implicit none
+  private
+
+  integer(c_int32_t), parameter, public :: RM_AEROBASIC_OK = 0
+  integer(c_int32_t), parameter, public :: RM_AEROBASIC_INVALID_INPUT = 1
+  integer(c_int32_t), parameter, public :: RM_AEROBASIC_NOT_FINITE = 2
+  integer(c_int32_t), parameter, public :: RM_AEROBASIC_NOT_CONVERGED = 3
+  integer(c_int32_t), parameter, public :: RM_AEROBASIC_SINGULAR = 4
+  integer(c_int32_t), parameter, public :: RM_AEROBASIC_NULL_POINTER = 5
+  integer(c_int32_t), parameter, public :: RM_AEROBASIC_PANIC = 6
+  integer(c_int32_t), parameter, public :: RM_AEROBASIC_UNKNOWN_ERROR = 7
+  !> Trailing edge choices for the NACA functions (the C values 0 and 1).
+  integer(c_int32_t), parameter, public :: AEROBASIC_TE_OPEN = 0
+  integer(c_int32_t), parameter, public :: AEROBASIC_TE_CLOSED = 1
+
+  !> The detail struct of the C library; the layout is that of RmAerobasicErrorDetail.
+  type, bind(C), public :: rm_aerobasic_detail
+    integer(c_int32_t) :: code = 0
+    integer(c_int32_t) :: set = 0
+    integer(c_int64_t) :: expected = 0
+    integer(c_int64_t) :: found = 0
+    integer(c_int64_t) :: index = 0
+    real(c_double) :: expected_value = 0
+    real(c_double) :: found_value = 0
+    character(kind=c_char) :: field(32) = c_null_char
+    character(kind=c_char) :: reason(128) = c_null_char
+  end type rm_aerobasic_detail
+
+  interface
+    function rm_aerobasic_solve_dense(a, a_len, n, out, detail) &
+        bind(C, name="rm_aerobasic_solve_dense") result(rc)
+      import
+      real(c_double), intent(inout) :: a(*)
+      integer(c_size_t), value :: a_len
+      integer(c_size_t), value :: n
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_solve_dense
+    function rm_aerobasic_solve_dense_f32(a, a_len, n, out, detail) &
+        bind(C, name="rm_aerobasic_solve_dense_f32") result(rc)
+      import
+      real(c_float), intent(inout) :: a(*)
+      integer(c_size_t), value :: a_len
+      integer(c_size_t), value :: n
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_solve_dense_f32
+    function rm_aerobasic_naca4_thickness(t, x, te, out, detail) &
+        bind(C, name="rm_aerobasic_naca4_thickness") result(rc)
+      import
+      real(c_double), value :: t
+      real(c_double), value :: x
+      integer(c_int32_t), value :: te
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_naca4_thickness
+    function rm_aerobasic_naca4_thickness_f32(t, x, te, out, detail) &
+        bind(C, name="rm_aerobasic_naca4_thickness_f32") result(rc)
+      import
+      real(c_float), value :: t
+      real(c_float), value :: x
+      integer(c_int32_t), value :: te
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_naca4_thickness_f32
+    function rm_aerobasic_naca4_camber(m, p, x, out, detail) &
+        bind(C, name="rm_aerobasic_naca4_camber") result(rc)
+      import
+      real(c_double), value :: m
+      real(c_double), value :: p
+      real(c_double), value :: x
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_naca4_camber
+    function rm_aerobasic_naca4_camber_f32(m, p, x, out, detail) &
+        bind(C, name="rm_aerobasic_naca4_camber_f32") result(rc)
+      import
+      real(c_float), value :: m
+      real(c_float), value :: p
+      real(c_float), value :: x
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_naca4_camber_f32
+    function rm_aerobasic_naca4_surface(m, p, t, x, te, out, detail) &
+        bind(C, name="rm_aerobasic_naca4_surface") result(rc)
+      import
+      real(c_double), value :: m
+      real(c_double), value :: p
+      real(c_double), value :: t
+      real(c_double), value :: x
+      integer(c_int32_t), value :: te
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_naca4_surface
+    function rm_aerobasic_naca4_surface_f32(m, p, t, x, te, out, detail) &
+        bind(C, name="rm_aerobasic_naca4_surface_f32") result(rc)
+      import
+      real(c_float), value :: m
+      real(c_float), value :: p
+      real(c_float), value :: t
+      real(c_float), value :: x
+      integer(c_int32_t), value :: te
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_naca4_surface_f32
+    function rm_aerobasic_naca4_thickness_max(t, te, out, detail) &
+        bind(C, name="rm_aerobasic_naca4_thickness_max") result(rc)
+      import
+      real(c_double), value :: t
+      integer(c_int32_t), value :: te
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_naca4_thickness_max
+    function rm_aerobasic_naca4_thickness_max_f32(t, te, out, detail) &
+        bind(C, name="rm_aerobasic_naca4_thickness_max_f32") result(rc)
+      import
+      real(c_float), value :: t
+      integer(c_int32_t), value :: te
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_naca4_thickness_max_f32
+    function rm_aerobasic_joukowski_point(mux, muy, theta, out, detail) &
+        bind(C, name="rm_aerobasic_joukowski_point") result(rc)
+      import
+      real(c_double), value :: mux
+      real(c_double), value :: muy
+      real(c_double), value :: theta
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_joukowski_point
+    function rm_aerobasic_joukowski_point_f32(mux, muy, theta, out, detail) &
+        bind(C, name="rm_aerobasic_joukowski_point_f32") result(rc)
+      import
+      real(c_float), value :: mux
+      real(c_float), value :: muy
+      real(c_float), value :: theta
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_joukowski_point_f32
+    function rm_aerobasic_joukowski_lift(mux, muy, alpha, out, detail) &
+        bind(C, name="rm_aerobasic_joukowski_lift") result(rc)
+      import
+      real(c_double), value :: mux
+      real(c_double), value :: muy
+      real(c_double), value :: alpha
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_joukowski_lift
+    function rm_aerobasic_joukowski_lift_f32(mux, muy, alpha, out, detail) &
+        bind(C, name="rm_aerobasic_joukowski_lift_f32") result(rc)
+      import
+      real(c_float), value :: mux
+      real(c_float), value :: muy
+      real(c_float), value :: alpha
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_joukowski_lift_f32
+    function rm_aerobasic_joukowski_cp(mux, muy, alpha, theta, out, detail) &
+        bind(C, name="rm_aerobasic_joukowski_cp") result(rc)
+      import
+      real(c_double), value :: mux
+      real(c_double), value :: muy
+      real(c_double), value :: alpha
+      real(c_double), value :: theta
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_joukowski_cp
+    function rm_aerobasic_joukowski_cp_f32(mux, muy, alpha, theta, out, detail) &
+        bind(C, name="rm_aerobasic_joukowski_cp_f32") result(rc)
+      import
+      real(c_float), value :: mux
+      real(c_float), value :: muy
+      real(c_float), value :: alpha
+      real(c_float), value :: theta
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_joukowski_cp_f32
+    function rm_aerobasic_lifting_line(aspect_ratio, taper, alpha_root, washout, a0, n, work, work_len, out, &
+        detail) &
+        bind(C, name="rm_aerobasic_lifting_line") result(rc)
+      import
+      real(c_double), value :: aspect_ratio
+      real(c_double), value :: taper
+      real(c_double), value :: alpha_root
+      real(c_double), value :: washout
+      real(c_double), value :: a0
+      integer(c_size_t), value :: n
+      real(c_double), intent(inout) :: work(*)
+      integer(c_size_t), value :: work_len
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_lifting_line
+    function rm_aerobasic_lifting_line_f32(aspect_ratio, taper, alpha_root, washout, a0, n, work, work_len, out, &
+        detail) &
+        bind(C, name="rm_aerobasic_lifting_line_f32") result(rc)
+      import
+      real(c_float), value :: aspect_ratio
+      real(c_float), value :: taper
+      real(c_float), value :: alpha_root
+      real(c_float), value :: washout
+      real(c_float), value :: a0
+      integer(c_size_t), value :: n
+      real(c_float), intent(inout) :: work(*)
+      integer(c_size_t), value :: work_len
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_lifting_line_f32
+    function rm_aerobasic_elliptic_wing(aspect_ratio, a0, alpha, out, detail) &
+        bind(C, name="rm_aerobasic_elliptic_wing") result(rc)
+      import
+      real(c_double), value :: aspect_ratio
+      real(c_double), value :: a0
+      real(c_double), value :: alpha
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_elliptic_wing
+    function rm_aerobasic_elliptic_wing_f32(aspect_ratio, a0, alpha, out, detail) &
+        bind(C, name="rm_aerobasic_elliptic_wing_f32") result(rc)
+      import
+      real(c_float), value :: aspect_ratio
+      real(c_float), value :: a0
+      real(c_float), value :: alpha
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_elliptic_wing_f32
+    function rm_aerobasic_naca5_constants(design_cl, p, out, detail) &
+        bind(C, name="rm_aerobasic_naca5_constants") result(rc)
+      import
+      real(c_double), value :: design_cl
+      real(c_double), value :: p
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_naca5_constants
+    function rm_aerobasic_naca5_constants_f32(design_cl, p, out, detail) &
+        bind(C, name="rm_aerobasic_naca5_constants_f32") result(rc)
+      import
+      real(c_float), value :: design_cl
+      real(c_float), value :: p
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_naca5_constants_f32
+    function rm_aerobasic_naca5_camber(design_cl, p, x, out, detail) &
+        bind(C, name="rm_aerobasic_naca5_camber") result(rc)
+      import
+      real(c_double), value :: design_cl
+      real(c_double), value :: p
+      real(c_double), value :: x
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_naca5_camber
+    function rm_aerobasic_naca5_camber_f32(design_cl, p, x, out, detail) &
+        bind(C, name="rm_aerobasic_naca5_camber_f32") result(rc)
+      import
+      real(c_float), value :: design_cl
+      real(c_float), value :: p
+      real(c_float), value :: x
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_naca5_camber_f32
+    function rm_aerobasic_naca5_surface(design_cl, p, t, x, te, out, detail) &
+        bind(C, name="rm_aerobasic_naca5_surface") result(rc)
+      import
+      real(c_double), value :: design_cl
+      real(c_double), value :: p
+      real(c_double), value :: t
+      real(c_double), value :: x
+      integer(c_int32_t), value :: te
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_naca5_surface
+    function rm_aerobasic_naca5_surface_f32(design_cl, p, t, x, te, out, detail) &
+        bind(C, name="rm_aerobasic_naca5_surface_f32") result(rc)
+      import
+      real(c_float), value :: design_cl
+      real(c_float), value :: p
+      real(c_float), value :: t
+      real(c_float), value :: x
+      integer(c_int32_t), value :: te
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_naca5_surface_f32
+    function rm_aerobasic_naca4_nodes(m, p, t, te, out, out_len, detail) &
+        bind(C, name="rm_aerobasic_naca4_nodes") result(rc)
+      import
+      real(c_double), value :: m
+      real(c_double), value :: p
+      real(c_double), value :: t
+      integer(c_int32_t), value :: te
+      real(c_double), intent(inout) :: out(*)
+      integer(c_size_t), value :: out_len
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_naca4_nodes
+    function rm_aerobasic_naca4_nodes_f32(m, p, t, te, out, out_len, detail) &
+        bind(C, name="rm_aerobasic_naca4_nodes_f32") result(rc)
+      import
+      real(c_float), value :: m
+      real(c_float), value :: p
+      real(c_float), value :: t
+      integer(c_int32_t), value :: te
+      real(c_float), intent(inout) :: out(*)
+      integer(c_size_t), value :: out_len
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_naca4_nodes_f32
+    function rm_aerobasic_hess_smith(nodes, nodes_len, alpha, work, work_len, cp, cp_len, out, detail) &
+        bind(C, name="rm_aerobasic_hess_smith") result(rc)
+      import
+      real(c_double), intent(in) :: nodes(*)
+      integer(c_size_t), value :: nodes_len
+      real(c_double), value :: alpha
+      real(c_double), intent(inout) :: work(*)
+      integer(c_size_t), value :: work_len
+      real(c_double), intent(inout) :: cp(*)
+      integer(c_size_t), value :: cp_len
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_hess_smith
+    function rm_aerobasic_hess_smith_f32(nodes, nodes_len, alpha, work, work_len, cp, cp_len, out, detail) &
+        bind(C, name="rm_aerobasic_hess_smith_f32") result(rc)
+      import
+      real(c_float), intent(in) :: nodes(*)
+      integer(c_size_t), value :: nodes_len
+      real(c_float), value :: alpha
+      real(c_float), intent(inout) :: work(*)
+      integer(c_size_t), value :: work_len
+      real(c_float), intent(inout) :: cp(*)
+      integer(c_size_t), value :: cp_len
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_hess_smith_f32
+    function rm_aerobasic_thin_naca4(m, p, alpha, out, detail) &
+        bind(C, name="rm_aerobasic_thin_naca4") result(rc)
+      import
+      real(c_double), value :: m
+      real(c_double), value :: p
+      real(c_double), value :: alpha
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_thin_naca4
+    function rm_aerobasic_thin_naca4_f32(m, p, alpha, out, detail) &
+        bind(C, name="rm_aerobasic_thin_naca4_f32") result(rc)
+      import
+      real(c_float), value :: m
+      real(c_float), value :: p
+      real(c_float), value :: alpha
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_thin_naca4_f32
+    function rm_aerobasic_thin_naca4_fourier(m, p, n, out, detail) &
+        bind(C, name="rm_aerobasic_thin_naca4_fourier") result(rc)
+      import
+      real(c_double), value :: m
+      real(c_double), value :: p
+      integer(c_int32_t), value :: n
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_thin_naca4_fourier
+    function rm_aerobasic_thin_naca4_fourier_f32(m, p, n, out, detail) &
+        bind(C, name="rm_aerobasic_thin_naca4_fourier_f32") result(rc)
+      import
+      real(c_float), value :: m
+      real(c_float), value :: p
+      integer(c_int32_t), value :: n
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_thin_naca4_fourier_f32
+    function rm_aerobasic_vlm(aspect_ratio, taper, sweep, alpha, n, work, work_len, out, detail) &
+        bind(C, name="rm_aerobasic_vlm") result(rc)
+      import
+      real(c_double), value :: aspect_ratio
+      real(c_double), value :: taper
+      real(c_double), value :: sweep
+      real(c_double), value :: alpha
+      integer(c_size_t), value :: n
+      real(c_double), intent(inout) :: work(*)
+      integer(c_size_t), value :: work_len
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_vlm
+    function rm_aerobasic_vlm_f32(aspect_ratio, taper, sweep, alpha, n, work, work_len, out, detail) &
+        bind(C, name="rm_aerobasic_vlm_f32") result(rc)
+      import
+      real(c_float), value :: aspect_ratio
+      real(c_float), value :: taper
+      real(c_float), value :: sweep
+      real(c_float), value :: alpha
+      integer(c_size_t), value :: n
+      real(c_float), intent(inout) :: work(*)
+      integer(c_size_t), value :: work_len
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_vlm_f32
+    function rm_aerobasic_error_kind(code) &
+        bind(C, name="rm_aerobasic_error_kind") result(rc)
+      import
+      integer(c_int32_t), value :: code
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_error_kind
+    function c_error_kind_name(code) bind(C, name="rm_aerobasic_error_kind_name") result(p)
+      import
+      integer(c_int32_t), value :: code
+      type(c_ptr) :: p
+    end function c_error_kind_name
+    function c_version() bind(C, name="rm_aerobasic_version") result(p)
+      import
+      type(c_ptr) :: p
+    end function c_version
+    function c_strlen(s) bind(C, name="strlen") result(n)
+      import
+      type(c_ptr), value :: s
+      integer(c_size_t) :: n
+    end function c_strlen
+  end interface
+
+  public :: aerobasic_version, aerobasic_error_kind_name, aerobasic_kind
+  public :: aerobasic_solve_dense, aerobasic_lifting_line, aerobasic_vlm
+  public :: aerobasic_naca4_nodes, aerobasic_hess_smith
+  public :: aerobasic_naca4_thickness, aerobasic_naca4_camber, aerobasic_naca4_surface
+  public :: aerobasic_naca4_thickness_max, aerobasic_joukowski_point, aerobasic_joukowski_lift
+  public :: aerobasic_joukowski_cp, aerobasic_elliptic_wing, aerobasic_naca5_constants
+  public :: aerobasic_naca5_camber, aerobasic_naca5_surface, aerobasic_thin_naca4
+  public :: aerobasic_thin_naca4_fourier
+  public :: rm_aerobasic_solve_dense, rm_aerobasic_solve_dense_f32
+  public :: rm_aerobasic_naca4_thickness, rm_aerobasic_naca4_thickness_f32
+  public :: rm_aerobasic_naca4_camber, rm_aerobasic_naca4_camber_f32
+  public :: rm_aerobasic_naca4_surface, rm_aerobasic_naca4_surface_f32
+  public :: rm_aerobasic_naca4_thickness_max, rm_aerobasic_naca4_thickness_max_f32
+  public :: rm_aerobasic_joukowski_point, rm_aerobasic_joukowski_point_f32
+  public :: rm_aerobasic_joukowski_lift, rm_aerobasic_joukowski_lift_f32
+  public :: rm_aerobasic_joukowski_cp, rm_aerobasic_joukowski_cp_f32
+  public :: rm_aerobasic_lifting_line, rm_aerobasic_lifting_line_f32
+  public :: rm_aerobasic_elliptic_wing, rm_aerobasic_elliptic_wing_f32
+  public :: rm_aerobasic_naca5_constants, rm_aerobasic_naca5_constants_f32
+  public :: rm_aerobasic_naca5_camber, rm_aerobasic_naca5_camber_f32
+  public :: rm_aerobasic_naca5_surface, rm_aerobasic_naca5_surface_f32
+  public :: rm_aerobasic_naca4_nodes, rm_aerobasic_naca4_nodes_f32
+  public :: rm_aerobasic_hess_smith, rm_aerobasic_hess_smith_f32
+  public :: rm_aerobasic_thin_naca4, rm_aerobasic_thin_naca4_f32
+  public :: rm_aerobasic_thin_naca4_fourier, rm_aerobasic_thin_naca4_fourier_f32
+  public :: rm_aerobasic_vlm, rm_aerobasic_vlm_f32, rm_aerobasic_error_kind
+
+contains
+
+  !> Copies a zero-terminated C string to a Fortran string.
+  function from_c(p) result(s)
+    type(c_ptr), intent(in) :: p
+    character(len=:), allocatable :: s
+    character(kind=c_char), pointer :: chars(:)
+    integer :: i, n
+    n = int(c_strlen(p))
+    call c_f_pointer(p, chars, [n])
+    allocate (character(len=n) :: s)
+    do i = 1, n
+      s(i:i) = chars(i)
+    end do
+  end function from_c
+
+  !> The version of the C library.
+  function aerobasic_version() result(s)
+    character(len=:), allocatable :: s
+    s = from_c(c_version())
+  end function aerobasic_version
+
+  !> The name of the error kind of a status code, for example "invalid input".
+  function aerobasic_error_kind_name(status) result(s)
+    integer(c_int32_t), intent(in) :: status
+    character(len=:), allocatable :: s
+    s = from_c(c_error_kind_name(status))
+  end function aerobasic_error_kind_name
+
+  !> The kind (low byte) of a status code.
+  pure function aerobasic_kind(status) result(k)
+    integer(c_int32_t), intent(in) :: status
+    integer(c_int32_t) :: k
+    k = iand(status, 255_c_int32_t)
+  end function aerobasic_kind
+
+  subroutine finish(status, det, field)
+    integer(c_int32_t), intent(in) :: status
+    type(rm_aerobasic_detail), intent(in) :: det
+    character(len=*), intent(out), optional :: field
+    integer :: i
+    if (.not. present(field)) return
+    field = ' '
+    if (status == 0) return
+    do i = 1, min(len(field), 32)
+      if (det%field(i) == c_null_char) exit
+      field(i:i) = det%field(i)
+    end do
+  end subroutine finish
+
+  subroutine short_output(status, field)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    status = RM_AEROBASIC_INVALID_INPUT
+    if (present(field)) field = 'out'
+  end subroutine short_output
+
+  !> Solves a dense system; a has n*n matrix values and n right-hand sides (n*(n+1) values).
+  !> a is overwritten. out has n values.
+  subroutine aerobasic_solve_dense(a, n, out, status, field)
+    real(c_double), intent(inout) :: a(:)
+    integer, intent(in) :: n
+    real(c_double), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    type(rm_aerobasic_detail) :: det
+    if (n < 0 .or. size(out) < n) then
+      call short_output(status, field)
+      return
+    end if
+    status = rm_aerobasic_solve_dense(a, int(size(a), c_size_t), int(n, c_size_t), out, det)
+    call finish(status, det, field)
+  end subroutine aerobasic_solve_dense
+
+  !> Lifting-line results (cl, chord, gamma) for n terms. out has 3 values or more.
+  subroutine aerobasic_lifting_line(aspect_ratio, taper, alpha_root, washout, a0, n, out, status, field)
+    real(c_double), intent(in) :: aspect_ratio, taper, alpha_root, washout, a0
+    integer, intent(in) :: n
+    real(c_double), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double), allocatable :: work(:)
+    type(rm_aerobasic_detail) :: det
+    if (n < 0 .or. size(out) < 3) then
+      call short_output(status, field)
+      return
+    end if
+    allocate (work(int(n) * (int(n) + 1) + 1))
+    status = rm_aerobasic_lifting_line(aspect_ratio, taper, alpha_root, washout, a0, int(n, c_size_t), &
+                                       work, int(size(work) - 1, c_size_t), out, det)
+    call finish(status, det, field)
+  end subroutine aerobasic_lifting_line
+
+  !> Vortex-lattice lift and induced drag for n panels. out has 2 values or more.
+  subroutine aerobasic_vlm(aspect_ratio, taper, sweep, alpha, n, out, status, field)
+    real(c_double), intent(in) :: aspect_ratio, taper, sweep, alpha
+    integer, intent(in) :: n
+    real(c_double), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double), allocatable :: work(:)
+    type(rm_aerobasic_detail) :: det
+    if (n < 0 .or. size(out) < 2) then
+      call short_output(status, field)
+      return
+    end if
+    allocate (work(int(n) * (int(n) + 1) + 1))
+    status = rm_aerobasic_vlm(aspect_ratio, taper, sweep, alpha, int(n, c_size_t), &
+                              work, int(size(work) - 1, c_size_t), out, det)
+    call finish(status, det, field)
+  end subroutine aerobasic_vlm
+
+  !> Nodes of a NACA 4-digit airfoil as x, y pairs; out has 2 values for each node.
+  subroutine aerobasic_naca4_nodes(m, p, t, te, out, status, field)
+    real(c_double), intent(in) :: m, p, t
+    integer(c_int32_t), intent(in) :: te
+    real(c_double), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    type(rm_aerobasic_detail) :: det
+    status = rm_aerobasic_naca4_nodes(m, p, t, te, out, int(size(out) / 2, c_size_t), det)
+    call finish(status, det, field)
+  end subroutine aerobasic_naca4_nodes
+
+  !> Panel flow. nodes holds x, y pairs; cp gets one value for each panel (nodes - 1);
+  !> out has 3 values or more.
+  subroutine aerobasic_hess_smith(nodes, alpha, cp, out, status, field)
+    real(c_double), intent(in) :: nodes(:), alpha
+    real(c_double), intent(inout) :: cp(:), out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double), allocatable :: work(:)
+    type(rm_aerobasic_detail) :: det
+    integer :: nn
+    nn = size(nodes) / 2
+    if (size(out) < 3) then
+      call short_output(status, field)
+      return
+    end if
+    allocate (work(nn * (nn + 1) + 1))
+    status = rm_aerobasic_hess_smith(nodes, int(nn, c_size_t), alpha, work, int(size(work) - 1, c_size_t), &
+                                     cp, int(size(cp), c_size_t), out, det)
+    call finish(status, det, field)
+  end subroutine aerobasic_hess_smith
+
+  subroutine aerobasic_naca4_thickness(t, x, te, out, status, field)
+    real(c_double), intent(in) :: t, x
+    integer(c_int32_t), intent(in) :: te
+    real(c_double), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    type(rm_aerobasic_detail) :: det
+    if (size(out) < 1) then
+      call short_output(status, field)
+      return
+    end if
+    status = rm_aerobasic_naca4_thickness(t, x, te, out, det)
+    call finish(status, det, field)
+  end subroutine aerobasic_naca4_thickness
+
+  subroutine aerobasic_naca4_camber(m, p, x, out, status, field)
+    real(c_double), intent(in) :: m, p, x
+    real(c_double), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    type(rm_aerobasic_detail) :: det
+    if (size(out) < 2) then
+      call short_output(status, field)
+      return
+    end if
+    status = rm_aerobasic_naca4_camber(m, p, x, out, det)
+    call finish(status, det, field)
+  end subroutine aerobasic_naca4_camber
+
+  subroutine aerobasic_naca4_surface(m, p, t, x, te, out, status, field)
+    real(c_double), intent(in) :: m, p, t, x
+    integer(c_int32_t), intent(in) :: te
+    real(c_double), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    type(rm_aerobasic_detail) :: det
+    if (size(out) < 4) then
+      call short_output(status, field)
+      return
+    end if
+    status = rm_aerobasic_naca4_surface(m, p, t, x, te, out, det)
+    call finish(status, det, field)
+  end subroutine aerobasic_naca4_surface
+
+  subroutine aerobasic_naca4_thickness_max(t, te, out, status, field)
+    real(c_double), intent(in) :: t
+    integer(c_int32_t), intent(in) :: te
+    real(c_double), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    type(rm_aerobasic_detail) :: det
+    if (size(out) < 2) then
+      call short_output(status, field)
+      return
+    end if
+    status = rm_aerobasic_naca4_thickness_max(t, te, out, det)
+    call finish(status, det, field)
+  end subroutine aerobasic_naca4_thickness_max
+
+  subroutine aerobasic_joukowski_point(mux, muy, theta, out, status, field)
+    real(c_double), intent(in) :: mux, muy, theta
+    real(c_double), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    type(rm_aerobasic_detail) :: det
+    if (size(out) < 2) then
+      call short_output(status, field)
+      return
+    end if
+    status = rm_aerobasic_joukowski_point(mux, muy, theta, out, det)
+    call finish(status, det, field)
+  end subroutine aerobasic_joukowski_point
+
+  subroutine aerobasic_joukowski_lift(mux, muy, alpha, out, status, field)
+    real(c_double), intent(in) :: mux, muy, alpha
+    real(c_double), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    type(rm_aerobasic_detail) :: det
+    if (size(out) < 3) then
+      call short_output(status, field)
+      return
+    end if
+    status = rm_aerobasic_joukowski_lift(mux, muy, alpha, out, det)
+    call finish(status, det, field)
+  end subroutine aerobasic_joukowski_lift
+
+  subroutine aerobasic_joukowski_cp(mux, muy, alpha, theta, out, status, field)
+    real(c_double), intent(in) :: mux, muy, alpha, theta
+    real(c_double), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    type(rm_aerobasic_detail) :: det
+    if (size(out) < 1) then
+      call short_output(status, field)
+      return
+    end if
+    status = rm_aerobasic_joukowski_cp(mux, muy, alpha, theta, out, det)
+    call finish(status, det, field)
+  end subroutine aerobasic_joukowski_cp
+
+  subroutine aerobasic_elliptic_wing(aspect_ratio, a0, alpha, out, status, field)
+    real(c_double), intent(in) :: aspect_ratio, a0, alpha
+    real(c_double), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    type(rm_aerobasic_detail) :: det
+    if (size(out) < 2) then
+      call short_output(status, field)
+      return
+    end if
+    status = rm_aerobasic_elliptic_wing(aspect_ratio, a0, alpha, out, det)
+    call finish(status, det, field)
+  end subroutine aerobasic_elliptic_wing
+
+  subroutine aerobasic_naca5_constants(design_cl, p, out, status, field)
+    real(c_double), intent(in) :: design_cl, p
+    real(c_double), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    type(rm_aerobasic_detail) :: det
+    if (size(out) < 2) then
+      call short_output(status, field)
+      return
+    end if
+    status = rm_aerobasic_naca5_constants(design_cl, p, out, det)
+    call finish(status, det, field)
+  end subroutine aerobasic_naca5_constants
+
+  subroutine aerobasic_naca5_camber(design_cl, p, x, out, status, field)
+    real(c_double), intent(in) :: design_cl, p, x
+    real(c_double), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    type(rm_aerobasic_detail) :: det
+    if (size(out) < 2) then
+      call short_output(status, field)
+      return
+    end if
+    status = rm_aerobasic_naca5_camber(design_cl, p, x, out, det)
+    call finish(status, det, field)
+  end subroutine aerobasic_naca5_camber
+
+  subroutine aerobasic_naca5_surface(design_cl, p, t, x, te, out, status, field)
+    real(c_double), intent(in) :: design_cl, p, t, x
+    integer(c_int32_t), intent(in) :: te
+    real(c_double), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    type(rm_aerobasic_detail) :: det
+    if (size(out) < 4) then
+      call short_output(status, field)
+      return
+    end if
+    status = rm_aerobasic_naca5_surface(design_cl, p, t, x, te, out, det)
+    call finish(status, det, field)
+  end subroutine aerobasic_naca5_surface
+
+  subroutine aerobasic_thin_naca4(m, p, alpha, out, status, field)
+    real(c_double), intent(in) :: m, p, alpha
+    real(c_double), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    type(rm_aerobasic_detail) :: det
+    if (size(out) < 4) then
+      call short_output(status, field)
+      return
+    end if
+    status = rm_aerobasic_thin_naca4(m, p, alpha, out, det)
+    call finish(status, det, field)
+  end subroutine aerobasic_thin_naca4
+
+  subroutine aerobasic_thin_naca4_fourier(m, p, n, out, status, field)
+    real(c_double), intent(in) :: m, p
+    integer(c_int32_t), intent(in) :: n
+    real(c_double), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    type(rm_aerobasic_detail) :: det
+    if (size(out) < 1) then
+      call short_output(status, field)
+      return
+    end if
+    status = rm_aerobasic_thin_naca4_fourier(m, p, n, out, det)
+    call finish(status, det, field)
+  end subroutine aerobasic_thin_naca4_fourier
+
+end module ricemath_aerobasic
