@@ -29,27 +29,86 @@ fn kp_range_errors() {
     assert!(kp_wall_shear_parameter(-12.0_f64).unwrap().abs() < 1e-12);
 }
 
-#[test]
-fn head_points() {
-    // Closed-form evaluation of the Head fit pieces (route P).
-    let h1 = head_h1_cb(2.1_f64).unwrap();
-    assert!((h1 - (3.3 + 1.5501 * 1.4222_f64.powf(-3.064))).abs() < 1e-9);
-    let h1b = head_h1_cb(1.3_f64).unwrap();
-    assert!((h1b - (3.3 + 0.8234 * 0.2_f64.powf(-1.287))).abs() < 1e-9);
-    let h1c = head_h1_cb(1.6_f64).unwrap();
-    assert!((h1c - (3.3 + 0.8234 * 0.5_f64.powf(-1.287))).abs() < 1e-9);
-    assert!(h1b > h1c);
-    assert!((head_entrainment_f_cb(4.0_f64).unwrap() - 0.0306).abs() < 1e-12);
-    let f5 = head_entrainment_f_cb(5.0_f64).unwrap();
-    assert!((f5 - 0.0306 * 2.0_f64.powf(-0.6169)).abs() < 1e-12);
+/// Reference rows of the oracle fixture `tests/fixtures/x38_boundary_layer.tsv` for one function:
+/// (case, arguments, value). Sources are in `PROVENANCE.md`, section "x38 boundary-layer oracle".
+fn fixture_rows(function: &str) -> Vec<(String, Vec<f64>, f64)> {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/fixtures/x38_boundary_layer.tsv"
+    );
+    let text = std::fs::read_to_string(path).unwrap();
+    let rows: Vec<_> = text
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+        .map(|l| l.split('\t').collect::<Vec<_>>())
+        .filter(|c| c.len() == 4 && c[0] == function)
+        .map(|c| {
+            let args = c[2].split(',').map(|v| v.parse().unwrap()).collect();
+            (c[1].to_owned(), args, c[3].parse().unwrap())
+        })
+        .collect();
+    assert!(rows.len() >= 4, "fixture rows missing for {function}");
+    rows
+}
+
+/// Relative tolerance 1e-12 (absolute 1e-15 near zero); the fixture values are 50-digit mpmath results.
+fn close(got: f64, want: f64) -> bool {
+    (got - want).abs() <= 1e-12 * want.abs() + 1e-15
 }
 
 #[test]
-fn ludwieg_tillmann_points() {
-    let cf = ludwieg_tillmann_cf(1.4_f64, 1000.0).unwrap();
-    assert!((cf - 0.246 * 10.0_f64.powf(-0.678 * 1.4) * 1000.0_f64.powf(-0.268)).abs() < 1e-12);
-    let cf2 = ludwieg_tillmann_cf(2.0_f64, 5000.0).unwrap();
-    assert!((cf2 - 0.246 * 10.0_f64.powf(-1.356) * 5000.0_f64.powf(-0.268)).abs() < 1e-12);
+fn head_h1_matches_oracle_rows() {
+    // Source: Cebeci and Bradshaw (1977), fit of Head (1958) H1(H) (PROVENANCE.md).
+    for (case, a, want) in fixture_rows("head_h1_cb") {
+        let got = head_h1_cb(a[0]).unwrap();
+        assert!(
+            close(got, want),
+            "head_h1_cb {case}: {got} vs {want} (Cebeci and Bradshaw 1977)"
+        );
+    }
+}
+
+#[test]
+fn head_entrainment_matches_oracle_rows() {
+    // Source: Head (1958), ARC R&M 3152 (PROVENANCE.md).
+    for (case, a, want) in fixture_rows("head_entrainment_f_cb") {
+        let got = head_entrainment_f_cb(a[0]).unwrap();
+        assert!(
+            close(got, want),
+            "head_entrainment_f_cb {case}: {got} vs {want} (Head 1958)"
+        );
+    }
+}
+
+#[test]
+fn ludwieg_tillmann_matches_oracle_rows() {
+    // Source: Ludwieg and Tillmann (1949), Ing.-Arch. 17 (PROVENANCE.md).
+    for (case, a, want) in fixture_rows("ludwieg_tillmann_cf") {
+        let got = ludwieg_tillmann_cf(a[0], a[1]).unwrap();
+        assert!(
+            close(got, want),
+            "ludwieg_tillmann_cf {case}: {got} vs {want} (Ludwieg and Tillmann 1949)"
+        );
+    }
+}
+
+#[test]
+fn thwaites_l_matches_oracle_rows() {
+    // Source: Cebeci and Bradshaw (1977), fit of Thwaites (1949) l(lambda) (PROVENANCE.md).
+    for (case, a, want) in fixture_rows("thwaites_l_cb") {
+        let got = thwaites_l_cb(a[0]).unwrap();
+        assert!(
+            close(got, want),
+            "thwaites_l_cb {case}: {got} vs {want} (Cebeci and Bradshaw 1977)"
+        );
+    }
+}
+
+#[test]
+fn thwaites_l_range_errors() {
+    for l in [-0.0901_f64, 0.1001, f64::NAN] {
+        assert!(thwaites_l_cb(l).is_err());
+    }
 }
 
 #[test]
