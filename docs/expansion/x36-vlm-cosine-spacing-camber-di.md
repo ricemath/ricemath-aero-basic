@@ -12,6 +12,8 @@ Go (`go/`): no function added, because nothing is listed as built.
 
 C ABI (`capi/`) and wasm/JavaScript/TypeScript (`wasm/`): no export added, because nothing is listed as built.
 
+MATLAB/Octave (`matlab/`) and Excel (`excel/`, `excel-xll/`): no function added, because nothing is listed as built.
+
 Python (`python/`, ctypes and pyo3): no support added, because nothing is listed as built.
 
 Ada (`ada/`) and Perl (`perl/`): no support added, because nothing is listed as built.
