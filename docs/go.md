@@ -18,13 +18,13 @@ The pure Go package `aerobasic` is in the `go/` folder. It has a Go function for
 
 ## Use
 
-The module path is `github.com/ricemath/ricemath-aero-basic/go`. The package is `aerobasic`. It needs Go 1.24 or newer and uses the standard library only.
+The module path is `ricemath.com/aero-basic`. The package is `aerobasic`. It needs Go 1.24 or newer and uses the standard library only.
 
 The package is not published. Use it from a clone with a `replace` line in your `go.mod`:
 
 ```text
-require github.com/ricemath/ricemath-aero-basic/go v0.0.0
-replace github.com/ricemath/ricemath-aero-basic/go => ../ricemath-aero-basic/go
+require ricemath.com/aero-basic v0.0.0
+replace ricemath.com/aero-basic => ../ricemath-aero-basic/go
 ```
 
 ## API
@@ -109,7 +109,7 @@ invalid input t: must be at most 1
 
 ## cgo package
 
-The package `github.com/ricemath/ricemath-aero-basic/go/cgo` (package name `aerobasiccgo`) is optional. It calls the Rust code itself through the C library of `capi/`, so a Go program that needs the exact Rust results can have them. The pure Go package `aerobasic` stays the default.
+The package `ricemath.com/aero-basic/cgo` (package name `aerobasiccgo`) is optional. It calls the Rust code itself through the C library of `capi/`, so a Go program that needs the exact Rust results can have them. The pure Go package `aerobasic` stays the default.
 
 Build the static library first, from the repository root:
 

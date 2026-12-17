@@ -392,14 +392,14 @@ cp -R perl "$perl_dist_tmp/dist"
   make distcheck
   make dist
 )
-tar -xzf "$perl_dist_tmp/dist/Math-RiceMath-AeroBasic-v0.1.1.tar.gz" -C "$perl_unpack_tmp"
+tar -xzf "$perl_dist_tmp/dist/Math-RiceMath-AeroBasic-v0.1.2.tar.gz" -C "$perl_unpack_tmp"
 perl_native_lib="$PWD/target/release/libricemath_aero_basic_capi.so"
 case "$(uname -s)" in
   Darwin) perl_native_lib="$PWD/target/release/libricemath_aero_basic_capi.dylib" ;;
   MINGW*|MSYS*) perl_native_lib="$PWD/target/release/ricemath_aero_basic_capi.dll" ;;
 esac
 (
-  cd "$perl_unpack_tmp/Math-RiceMath-AeroBasic-v0.1.1"
+  cd "$perl_unpack_tmp/Math-RiceMath-AeroBasic-v0.1.2"
   unset RICEMATH_AERO_BASIC_RESULTS
   export RICEMATH_AERO_BASIC_LIB="$perl_native_lib"
   perl Makefile.PL

@@ -87,7 +87,7 @@ func Naca4Camber[T Float](m, p, x T) ([2]T, error) {
 
 // Naca4Surface gives [xu, yu, xl, yl] in chord units: x -/+ yt sin(theta), yc +/- yt cos(theta),
 // theta = atan(dyc/dx). It returns InvalidInputError "m", "p", "t", then "x", and NotFiniteError.
-func Naca4Surface[T Float](m T, p T, t, x T, te TrailingEdge) ([4]T, error) {
+func Naca4Surface[T Float](m, p, t, x T, te TrailingEdge) ([4]T, error) {
 	if err := firstErr(checkMP(m, p), checkT(t)); err != nil {
 		return [4]T{}, err
 	}

@@ -11,8 +11,10 @@ use Math::RiceMath::AeroBasic ();
 my $native_lib = eval { Math::RiceMath::AeroBasic::library_path() };
 my $results    = $ENV{RICEMATH_AERO_BASIC_RESULTS} // 'target/perl/fixture_results.tsv';
 if ( !$native_lib || !-f $results ) {
-    my $why
-        = $native_lib ? "results file $results is missing" : 'native C library is not installed';
+    my $why = "results file $results is missing";
+    if ( !$native_lib ) {
+        $why = 'no C library: set RICEMATH_AERO_BASIC_LIB (build ricemath-aero-basic-capi)';
+    }
     die "$why (RICEMATH_AERO_BASIC_REQUIRE is set)\n" if $ENV{RICEMATH_AERO_BASIC_REQUIRE};
     plan( skip_all => $why );
 }

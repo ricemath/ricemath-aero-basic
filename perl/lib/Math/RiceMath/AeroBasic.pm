@@ -3,7 +3,7 @@ package Math::RiceMath::AeroBasic;
 use strict;
 use warnings;
 
-our $VERSION = 'v0.1.1';
+our $VERSION = 'v0.1.2';
 
 use Carp           qw(croak);
 use File::Basename qw(dirname);
@@ -127,7 +127,7 @@ Math::RiceMath::AeroBasic - Airfoil shapes, wing lift and potential flow calcula
 
 =head1 VERSION
 
-Version v0.1.1.
+Version v0.1.2.
 
 =head1 SYNOPSIS
 

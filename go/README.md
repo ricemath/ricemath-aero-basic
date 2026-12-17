@@ -11,7 +11,7 @@ The methods assume smooth, steady, incompressible air with no friction: no bound
 ## Install
 
 ```sh
-go get github.com/ricemath/ricemath-aero-basic/go
+go get ricemath.com/aero-basic
 ```
 
 - The package needs Go 1.24 or newer.
@@ -21,7 +21,7 @@ go get github.com/ricemath/ricemath-aero-basic/go
 Use this line in your program:
 
 ```go
-import aerobasic "github.com/ricemath/ricemath-aero-basic/go"
+import aerobasic "ricemath.com/aero-basic"
 ```
 
 ## Quick start
@@ -34,7 +34,7 @@ package main
 import (
 	"fmt"
 
-	aerobasic "github.com/ricemath/ricemath-aero-basic/go"
+	aerobasic "ricemath.com/aero-basic"
 )
 
 func main() {
@@ -58,7 +58,7 @@ import (
 	"errors"
 	"fmt"
 
-	aerobasic "github.com/ricemath/ricemath-aero-basic/go"
+	aerobasic "ricemath.com/aero-basic"
 )
 
 func main() {
@@ -134,7 +134,7 @@ package main
 import (
 	"fmt"
 
-	aerobasic "github.com/ricemath/ricemath-aero-basic/go"
+	aerobasic "ricemath.com/aero-basic"
 )
 
 func main() {
@@ -177,7 +177,7 @@ package main
 import (
 	"fmt"
 
-	aerobasic "github.com/ricemath/ricemath-aero-basic/go"
+	aerobasic "ricemath.com/aero-basic"
 )
 
 func main() {
@@ -222,7 +222,7 @@ package main
 import (
 	"fmt"
 
-	aerobasic "github.com/ricemath/ricemath-aero-basic/go"
+	aerobasic "ricemath.com/aero-basic"
 )
 
 func main() {
@@ -264,7 +264,7 @@ package main
 import (
 	"fmt"
 
-	aerobasic "github.com/ricemath/ricemath-aero-basic/go"
+	aerobasic "ricemath.com/aero-basic"
 )
 
 func main() {
@@ -306,7 +306,7 @@ package main
 import (
 	"fmt"
 
-	aerobasic "github.com/ricemath/ricemath-aero-basic/go"
+	aerobasic "ricemath.com/aero-basic"
 )
 
 func main() {
@@ -349,7 +349,7 @@ package main
 import (
 	"fmt"
 
-	aerobasic "github.com/ricemath/ricemath-aero-basic/go"
+	aerobasic "ricemath.com/aero-basic"
 )
 
 func main() {
@@ -394,7 +394,7 @@ package main
 import (
 	"fmt"
 
-	aerobasic "github.com/ricemath/ricemath-aero-basic/go"
+	aerobasic "ricemath.com/aero-basic"
 )
 
 func main() {
@@ -437,7 +437,7 @@ package main
 import (
 	"fmt"
 
-	aerobasic "github.com/ricemath/ricemath-aero-basic/go"
+	aerobasic "ricemath.com/aero-basic"
 )
 
 func main() {
@@ -480,7 +480,7 @@ package main
 import (
 	"fmt"
 
-	aerobasic "github.com/ricemath/ricemath-aero-basic/go"
+	aerobasic "ricemath.com/aero-basic"
 )
 
 func main() {
@@ -523,7 +523,7 @@ package main
 import (
 	"fmt"
 
-	aerobasic "github.com/ricemath/ricemath-aero-basic/go"
+	aerobasic "ricemath.com/aero-basic"
 )
 
 func main() {
@@ -566,7 +566,7 @@ package main
 import (
 	"fmt"
 
-	aerobasic "github.com/ricemath/ricemath-aero-basic/go"
+	aerobasic "ricemath.com/aero-basic"
 )
 
 func main() {
@@ -610,7 +610,7 @@ package main
 import (
 	"fmt"
 
-	aerobasic "github.com/ricemath/ricemath-aero-basic/go"
+	aerobasic "ricemath.com/aero-basic"
 )
 
 func main() {
@@ -655,7 +655,7 @@ package main
 import (
 	"fmt"
 
-	aerobasic "github.com/ricemath/ricemath-aero-basic/go"
+	aerobasic "ricemath.com/aero-basic"
 )
 
 func main() {
@@ -701,7 +701,7 @@ package main
 import (
 	"fmt"
 
-	aerobasic "github.com/ricemath/ricemath-aero-basic/go"
+	aerobasic "ricemath.com/aero-basic"
 )
 
 func main() {
@@ -752,7 +752,7 @@ package main
 import (
 	"fmt"
 
-	aerobasic "github.com/ricemath/ricemath-aero-basic/go"
+	aerobasic "ricemath.com/aero-basic"
 )
 
 func main() {
@@ -796,7 +796,7 @@ package main
 import (
 	"fmt"
 
-	aerobasic "github.com/ricemath/ricemath-aero-basic/go"
+	aerobasic "ricemath.com/aero-basic"
 )
 
 func main() {
@@ -838,7 +838,7 @@ package main
 import (
 	"fmt"
 
-	aerobasic "github.com/ricemath/ricemath-aero-basic/go"
+	aerobasic "ricemath.com/aero-basic"
 )
 
 func main() {
