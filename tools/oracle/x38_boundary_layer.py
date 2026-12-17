@@ -15,10 +15,12 @@ import argparse
 import hashlib
 import pathlib
 import sys
+from typing import Any
 
 import mpmath as mp
 
-VERSION = "1.0"
+Num = Any
+VERSION = "1.1"
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 FIXTURE = "tests/fixtures/x38_boundary_layer.tsv"
 GENERATOR = "tools/oracle/x38_boundary_layer.py"
@@ -26,7 +28,7 @@ GENERATOR = "tools/oracle/x38_boundary_layer.py"
 HEADER_PREFIX = "# generator: tools/oracle/gen_fixtures.py "
 
 
-def thwaites_l(lam: mp.mpf) -> mp.mpf:
+def thwaites_l(lam: Num) -> Num:
     """Cebeci and Bradshaw (1977) fit of Thwaites' l(lambda), lambda in [-0.09, 0.1]."""
     if lam >= 0:
         extra = mp.mpf("0.018") * lam / (lam + mp.mpf("0.107"))
@@ -34,41 +36,39 @@ def thwaites_l(lam: mp.mpf) -> mp.mpf:
     return mp.mpf("0.22") + mp.mpf("1.57") * lam - mp.mpf("1.8") * lam * lam
 
 
-def head_h1(h: mp.mpf) -> mp.mpf:
+def head_h1(h: Num) -> Num:
     """Cebeci and Bradshaw (1977) fit of Head's H1(H), H > 1.1."""
     if h <= mp.mpf("1.6"):
         return mp.mpf("3.3") + mp.mpf("0.8234") * (h - mp.mpf("1.1")) ** mp.mpf("-1.287")
     return mp.mpf("3.3") + mp.mpf("1.5501") * (h - mp.mpf("0.6778")) ** mp.mpf("-3.064")
 
 
-def head_f(h1: mp.mpf) -> mp.mpf:
+def head_f(h1: Num) -> Num:
     """Head (1958) entrainment function F(H1), H1 > 3."""
     return mp.mpf("0.0306") * (h1 - 3) ** mp.mpf("-0.6169")
 
 
-def lt_cf(h: mp.mpf, re_theta: mp.mpf) -> mp.mpf:
+def lt_cf(h: Num, re_theta: Num) -> Num:
     """Ludwieg and Tillmann (1949) skin friction, H > 1, Re_theta > 0."""
     return mp.mpf("0.246") * mp.mpf(10) ** (mp.mpf("-0.678") * h) * re_theta ** mp.mpf("-0.268")
 
 
-def rows() -> list[tuple[str, str, list[str], mp.mpf]]:
+def rows() -> list[tuple[str, str, list[str], Num]]:
     """Return (function, case, args, value); inputs are decimal strings read exactly by mpmath."""
-    out = []
-    for case, a in [("edge_min", "-0.09"), ("interior_neg", "-0.04"), ("zero", "0"),
-                    ("interior_pos", "0.05"), ("edge_max", "0.1")]:
-        out.append(("thwaites_l_cb", case, [a], thwaites_l(mp.mpf(a))))
-    for case, a in [("edge_min", "1.101"), ("low", "1.2"), ("branch", "1.6"),
-                    ("interior", "2.0"), ("edge_max", "3.0")]:
-        out.append(("head_h1_cb", case, [a], head_h1(mp.mpf(a))))
-    for case, a in [("edge_min", "3.01"), ("interior", "4.0"), ("mid", "5.5"),
-                    ("edge_max", "8.0")]:
-        out.append(("head_entrainment_f_cb", case, [a], head_f(mp.mpf(a))))
-    for case, h, re in [("edge_h_min_re_min", "1.2", "250"),
-                        ("edge_h_max_re_min", "2.8", "250"),
-                        ("edge_h_min_re_max", "1.2", "10000"),
-                        ("edge_h_max_re_max", "2.8", "10000"),
-                        ("interior", "1.4", "1000")]:
-        out.append(("ludwieg_tillmann_cf", case, [h, re], lt_cf(mp.mpf(h), mp.mpf(re))))
+    single = (
+        ("thwaites_l_cb", thwaites_l, (("edge_min", "-0.09"), ("interior_neg", "-0.04"),
+                                       ("zero", "0"), ("interior_pos", "0.05"),
+                                       ("edge_max", "0.1"))),
+        ("head_h1_cb", head_h1, (("edge_min", "1.101"), ("low", "1.2"), ("branch", "1.6"),
+                                 ("interior", "2.0"), ("edge_max", "3.0"))),
+        ("head_entrainment_f_cb", head_f, (("edge_min", "3.01"), ("interior", "4.0"),
+                                           ("mid", "5.5"), ("edge_max", "8.0"))),
+    )
+    out = [(name, case, [a], fn(mp.mpf(a))) for name, fn, cases in single for case, a in cases]
+    pairs = (("edge_h_min_re_min", "1.2", "250"), ("edge_h_max_re_min", "2.8", "250"),
+             ("edge_h_min_re_max", "1.2", "10000"), ("edge_h_max_re_max", "2.8", "10000"),
+             ("interior", "1.4", "1000"))
+    out += [("ludwieg_tillmann_cf", c, [h, r], lt_cf(mp.mpf(h), mp.mpf(r))) for c, h, r in pairs]
     return out
 
 
@@ -81,7 +81,7 @@ def render() -> str:
              "function\tcase\targs\tvalue"]
     with mp.workdps(50):
         for fn, case, args, v in rows():
-            lines.append("\t".join([fn, case, ",".join(args), mp.nstr(v, 40)]))
+            lines.append("\t".join([fn, case, ",".join(args), str(mp.nstr(v, 40))]))
     return "\n".join(lines) + "\n"
 
 
