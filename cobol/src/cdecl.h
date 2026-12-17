@@ -8,7 +8,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
-double strtod(const void *nptr, void *endptr);
+/* COBOL RETURNING stores an int, so the scanned double is written through a pointer. */
+int rm_cobol_scan_f64(const void *text, void *out);
 
 int rm_aerobasic_solve_dense(void *a, size_t a_len, size_t n, void *out, void *detail);
 int rm_aerobasic_solve_dense_f32(void *a, size_t a_len, size_t n, void *out, void *detail);
