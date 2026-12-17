@@ -15,7 +15,11 @@ type replayReport struct {
 	rows, errorRows, xRows int
 	worst                  float64
 }
-type replayCase struct {
+
+// replayCase is small to pass by value: the row itself is behind one pointer.
+type replayCase struct{ *replayRow }
+
+type replayRow struct {
 	function, method, label, want string
 	args                          []float64
 	index                         int
@@ -25,7 +29,10 @@ type replaySink interface{ Errorf(string, ...any) }
 
 func (c replayCase) count() int {
 	_, s, _ := strings.Cut(c.method, ":")
-	n, _ := strconv.Atoi(s)
+	n, err := strconv.Atoi(s)
+	if err != nil {
+		return 0 // no count in the method name
+	}
 	return n
 }
 
@@ -71,7 +78,7 @@ func readReplay[T Float](t *testing.T) (string, []replayCase) {
 		require(t, err == nil, err)
 		index, err := strconv.Atoi(r[4])
 		require(t, err == nil && index >= 0, "bad index")
-		c := replayCase{r[0], r[1], r[2], r[5], args, index, number(t, r[6]), number(t, r[7]), number(t, r[8]), number(t, r[9])}
+		c := replayCase{&replayRow{r[0], r[1], r[2], r[5], args, index, number(t, r[6]), number(t, r[7]), number(t, r[8]), number(t, r[9])}}
 		valid := c.k >= 16 && c.scale > 0 && isFinite(c.o)
 		if c.want != "-" {
 			valid = isNaN(c.o) && isNaN(c.k) && r[9] == "-"
