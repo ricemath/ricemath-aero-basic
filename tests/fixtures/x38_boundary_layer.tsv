@@ -1,5 +1,5 @@
 # generator: tools/oracle/gen_fixtures.py is not the writer; written by tools/oracle/x38_boundary_layer.py 1.0; mpmath 1.3.0; 50 digits
-# file: independent x38 boundary-layer reference values; inputs are exact decimal strings
+# file: independent x38 boundary-layer reference values; inputs are exact decimals
 function	case	args	value
 thwaites_l_cb	edge_min	-0.09	0.06412
 thwaites_l_cb	interior_neg	-0.04	0.15432

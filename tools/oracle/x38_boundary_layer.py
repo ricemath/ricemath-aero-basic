@@ -29,7 +29,8 @@ HEADER_PREFIX = "# generator: tools/oracle/gen_fixtures.py "
 def thwaites_l(lam: mp.mpf) -> mp.mpf:
     """Cebeci and Bradshaw (1977) fit of Thwaites' l(lambda), lambda in [-0.09, 0.1]."""
     if lam >= 0:
-        return mp.mpf("0.22") + mp.mpf("1.402") * lam + mp.mpf("0.018") * lam / (lam + mp.mpf("0.107"))
+        extra = mp.mpf("0.018") * lam / (lam + mp.mpf("0.107"))
+        return mp.mpf("0.22") + mp.mpf("1.402") * lam + extra
     return mp.mpf("0.22") + mp.mpf("1.57") * lam - mp.mpf("1.8") * lam * lam
 
 
@@ -62,8 +63,10 @@ def rows() -> list[tuple[str, str, list[str], mp.mpf]]:
     for case, a in [("edge_min", "3.01"), ("interior", "4.0"), ("mid", "5.5"),
                     ("edge_max", "8.0")]:
         out.append(("head_entrainment_f_cb", case, [a], head_f(mp.mpf(a))))
-    for case, h, re in [("edge_h_min_re_min", "1.2", "250"), ("edge_h_max_re_min", "2.8", "250"),
-                        ("edge_h_min_re_max", "1.2", "10000"), ("edge_h_max_re_max", "2.8", "10000"),
+    for case, h, re in [("edge_h_min_re_min", "1.2", "250"),
+                        ("edge_h_max_re_min", "2.8", "250"),
+                        ("edge_h_min_re_max", "1.2", "10000"),
+                        ("edge_h_max_re_max", "2.8", "10000"),
                         ("interior", "1.4", "1000")]:
         out.append(("ludwieg_tillmann_cf", case, [h, re], lt_cf(mp.mpf(h), mp.mpf(re))))
     return out
@@ -74,7 +77,7 @@ def render() -> str:
     head = HEADER_PREFIX + "is not the writer; written by " + GENERATOR + " " + VERSION
     head += "; mpmath " + mp.__version__ + "; 50 digits"
     lines = [head,
-             "# file: independent x38 boundary-layer reference values; inputs are exact decimal strings",
+             "# file: independent x38 boundary-layer reference values; inputs are exact decimals",
              "function\tcase\targs\tvalue"]
     with mp.workdps(50):
         for fn, case, args, v in rows():

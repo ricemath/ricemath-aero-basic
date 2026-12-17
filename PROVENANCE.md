@@ -99,7 +99,7 @@ They do not measure agreement with measured airfoil data, and they are not a uni
 
 Generator: `tools/oracle/x38_boundary_layer.py` (mpmath, 50 digits; it does not import or call the Rust
 crate). Fixture: `tests/fixtures/x38_boundary_layer.tsv`, sha256
-`0f69cbb40c4fa453c51c755a92a6bb9f82748e46c02f22edcacc8a488537e4ab`. Each value is computed from the
+`cb401d7899d9f5b59f5adf5dcce494779373e92c3b3db847f3dc3df06a680b62`. Each value is computed from the
 published fit named below. The sources were not read in this session (offline), so no table or equation
 number is written: each locator is `missing, not read` and the owner must supply or approve it.
 
