@@ -48,7 +48,7 @@ if [[ "${BASH_SOURCE[0]}" != "$0" ]]; then
 fi
 
 # Tool folders this gate uses, once, before any build.
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+export PATH="$HOME/.local/bin:$HOME/.local/rlang/bin:$HOME/.cargo/bin:$PATH"
 if [[ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]]; then
   export PATH="$PATH:$HOME/.local/opt/gnatcheck/gate-bin"
 fi
@@ -405,6 +405,17 @@ esac
   perl Makefile.PL
   make test
 )
+
+step "R: install r/ and run testthat (r/)"
+require_tool R
+require_tool Rscript
+Rscript -e 'if (!requireNamespace("testthat", quietly = TRUE)) quit(status = 1)' || fail "required R package testthat is not installed"
+cargo build --offline --locked $J --release -p ricemath-aero-basic-capi
+mkdir -p target/r/lib
+cargo run --offline --locked $J --quiet -p ricemath-aero-basic-wasm --example fixture_results > target/r/fixture_results.tsv
+RICEMATH_AERO_BASIC_LIB_DIR="$PWD/target/release" R CMD INSTALL --no-docs --library=target/r/lib r
+RICEMATH_AERO_BASIC_RESULTS="$PWD/target/r/fixture_results.tsv" R_LIBS="$PWD/target/r/lib" \
+  Rscript -e 'library(testthat); library(ricemathaerobasic); r <- as.data.frame(test_dir("r/tests/testthat", stop_on_failure = FALSE)); if (sum(r$failed) > 0 || any(r$error)) quit(status = 1)'
 
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$JS_TOOLS/node_modules/.bin:$PATH"
