@@ -14,7 +14,7 @@ func newHSPanel[T Float](a, b [2]T) hsPanel[T] {
 	return hsPanel[T]{a, b, [2]T{tx, ty}, [2]T{-ty, tx}, [2]T{T(a[0]+b[0]) * .5, T(a[1]+b[1]) * .5}, length}
 }
 func hsDot[T Float](a, b [2]T) T { return T(a[0]*b[0]) + T(a[1]*b[1]) }
-func (p hsPanel[T]) influence(q hsPanel[T], same bool, d [2]T) (T, T) {
+func (p hsPanel[T]) influence(q hsPanel[T], same bool, d [2]T) (along, across T) {
 	ax, ay, bx, by := p.mid[0]-q.start[0], p.mid[1]-q.start[1], p.mid[0]-q.end[0], p.mid[1]-q.end[1]
 	lr, beta := T(0), T(math.Pi)
 	if !same {
@@ -112,7 +112,7 @@ func coefficientsHS[T Float](nodes [][2]T, u [2]T, g T, cp []T) ([3]T, error) {
 // InvalidInputError checks nodes (>=4, finite, positive panel lengths), alpha (finite),
 // work (at least len(nodes)*(len(nodes)+1)), then cp (len(nodes)-1). Extra work is untouched.
 // SingularError reports a zero pivot; NotFiniteError reports nonfinite assembly or results.
-func HessSmith[T Float](nodes [][2]T, alpha T, work []T, cp []T) ([3]T, error) {
+func HessSmith[T Float](nodes [][2]T, alpha T, work, cp []T) ([3]T, error) {
 	if err := firstErr(checkHSNodes(nodes), checkFinite("alpha", alpha)); err != nil {
 		return [3]T{}, err
 	}

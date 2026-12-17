@@ -43,7 +43,7 @@ func naca5MeanLine[T Float](m, k1, x T) [2]T {
 // k1=designCl/(2 I1). Lengths use chord units; lift and k1 are dimensionless.
 // InvalidInputError checks design_cl in (0,2], then p in [0.05,0.4], both finite.
 // Root failure returns NotConvergedError; nonfinite output returns NotFiniteError.
-func Naca5Constants[T Float](designCl T, p T) ([2]T, error) {
+func Naca5Constants[T Float](designCl, p T) ([2]T, error) {
 	if err := checkNaca5(designCl, p); err != nil {
 		return [2]T{}, err
 	}
@@ -58,7 +58,7 @@ func Naca5Constants[T Float](designCl T, p T) ([2]T, error) {
 // else yc=k1*m³/6*(1-x). Coordinates use chord units; slope is dimensionless.
 // InvalidInputError checks design_cl, p as in Naca5Constants, then x in [0,1].
 // Root failure returns NotConvergedError; nonfinite output returns NotFiniteError.
-func Naca5Camber[T Float](designCl T, p T, x T) ([2]T, error) {
+func Naca5Camber[T Float](designCl, p, x T) ([2]T, error) {
 	if err := firstErr(checkNaca5(designCl, p), checkIn("x", x, 0, 1)); err != nil {
 		return [2]T{}, err
 	}
@@ -74,7 +74,7 @@ func Naca5Camber[T Float](designCl T, p T, x T) ([2]T, error) {
 // normal to the mean line: x ∓ yt*slope/h, yc ± yt/h, h=hypot(1,slope).
 // InvalidInputError checks design_cl, p, thickness t in (0,1], then x in [0,1].
 // Root failure returns NotConvergedError; nonfinite output returns NotFiniteError.
-func Naca5Surface[T Float](designCl T, p T, t T, x T, te TrailingEdge) ([4]T, error) {
+func Naca5Surface[T Float](designCl T, p T, t, x T, te TrailingEdge) ([4]T, error) {
 	if err := checkNaca5(designCl, p); err != nil {
 		return [4]T{}, err
 	}

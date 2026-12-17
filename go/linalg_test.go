@@ -54,7 +54,8 @@ func TestSolveDenseErrors(t *testing.T) {
 		{[]float64{1, 2, 1, 2, 4, 1}, 2, &SingularError{}},
 		{[]float64{1e-300, 1e300}, 1, &NotFiniteError{}},
 	} {
-		require(t, reflect.DeepEqual(SolveDense(c.a, c.n), c.want), c)
+		got := SolveDense(c.a, c.n)
+		require(t, got.Error() == c.want.Error() && reflect.TypeOf(got) == reflect.TypeOf(c.want), c)
 	}
 }
 

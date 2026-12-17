@@ -18,12 +18,16 @@ type Table struct {
 
 // Read reads a fixture file. Lines that start with # are skipped; the first
 // other line holds the column names.
-func Read(path string) (*Table, error) {
+func Read(path string) (tbl *Table, rerr error) {
 	f, err := os.Open(filepath.Clean(path))
 	if err != nil {
 		return nil, fmt.Errorf("fixture: %w", err)
 	}
-	defer func() { _ = f.Close() }()
+	defer func() {
+		if cerr := f.Close(); cerr != nil && rerr == nil {
+			tbl, rerr = nil, fmt.Errorf("fixture: %w", cerr)
+		}
+	}()
 	t := &Table{}
 	sc := bufio.NewScanner(f)
 	sc.Buffer(make([]byte, 1<<20), 1<<24)
