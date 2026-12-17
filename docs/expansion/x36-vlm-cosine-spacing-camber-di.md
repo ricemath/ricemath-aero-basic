@@ -8,6 +8,8 @@ Its doc says: equal strip widths, one chordwise row, flat wing, no camber, no mo
 
 None.
 
+Go (`go/`): no function added, because nothing is listed as built.
+
 C ABI (`capi/`) and wasm/JavaScript/TypeScript (`wasm/`): no export added, because nothing is listed as built.
 
 Python (`python/`, ctypes and pyo3): no support added, because nothing is listed as built.
