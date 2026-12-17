@@ -1,0 +1,6 @@
+AERO-X38-BOUNDARY-LAYERS-THWAITES-INT-GO: Go port of the ten built thwaites functions
+
+Adds go/thwaites.go and go/thwaites_test.go (fixture replay for float64 and
+float32, known points, error cases) and a Go section in the x38 doc.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
