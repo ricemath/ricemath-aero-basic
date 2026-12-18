@@ -48,6 +48,16 @@ Angles are in radians. `te` is a `TrailingEdge` value or its number.
 | `thin_naca4`, `thin_naca4_f32` | `m, p, alpha` | `ThinAirfoil` | Zero-lift angle, lift and moments |
 | `thin_naca4_fourier`, `thin_naca4_fourier_f32` | `m, p, n` | `float` | Fourier coefficient `n` of the camber slope |
 | `vlm`, `vlm_f32` | `aspect_ratio, taper, sweep, alpha, n` | `WingLift` | Lift and induced drag of a swept wing with `n` strips |
+| `thwaites_theta`, `thwaites_theta_f32` | `x, u, nu` | `float` | Momentum thickness at the last station (Thwaites) |
+| `thwaites_lambda`, `thwaites_lambda_f32` | `theta, nu, dudx` | `float` | Thwaites pressure-gradient parameter |
+| `thwaites_l_cb`, `thwaites_l_cb_f32` | `lam` | `float` | Thwaites shear correlation l |
+| `thwaites_h_cb`, `thwaites_h_cb_f32` | `lam` | `float` | Thwaites shape factor H |
+| `kp_delta_star_ratio`, `kp_delta_star_ratio_f32` | `lam` | `float` | Displacement thickness ratio of the Kármán-Pohlhausen method |
+| `kp_theta_ratio`, `kp_theta_ratio_f32` | `lam` | `float` | Momentum thickness ratio of the Kármán-Pohlhausen method |
+| `kp_wall_shear_parameter`, `kp_wall_shear_parameter_f32` | `lam` | `float` | Wall shear parameter of the Kármán-Pohlhausen method |
+| `head_h1_cb`, `head_h1_cb_f32` | `h` | `float` | Head shape factor H1 from H |
+| `head_entrainment_f_cb`, `head_entrainment_f_cb_f32` | `h1` | `float` | Head entrainment function from H1 |
+| `ludwieg_tillmann_cf`, `ludwieg_tillmann_cf_f32` | `h, re_theta` | `float` | Ludwieg-Tillmann skin friction coefficient |
 
 | Result type | Fields |
 |---|---|
