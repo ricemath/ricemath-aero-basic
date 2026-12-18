@@ -207,6 +207,9 @@ cargo fmt --all --check
 step "cargo clippy -D warnings"
 cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
 
+step "cargo clippy with the feature simd (host target)"
+cargo clippy --offline --locked $J --workspace --all-targets --features simd -- -D warnings
+
 step "cargo clippy for aarch64-unknown-linux-gnu with the feature simd"
 require_target aarch64-unknown-linux-gnu
 cargo clippy --offline --locked $J --features simd --target aarch64-unknown-linux-gnu --all-targets -- -D warnings
