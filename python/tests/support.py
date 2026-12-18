@@ -52,6 +52,9 @@ def arguments(row: list[str]) -> tuple:
     if name == "solve_dense":
         n = (isqrt(4 * len(values) + 1) - 1) // 2
         return values, n if n * (n + 1) == len(values) else 0
+    if name == "thwaites_theta":
+        half = (len(values) - 1) // 2
+        return values[1 : 1 + half], values[1 + half :], values[0]
     if name == "hess_smith":
         return values[1:], values[0]
     if name in {"lifting_line", "naca4_nodes", "thin_naca4_fourier", "vlm"}:
