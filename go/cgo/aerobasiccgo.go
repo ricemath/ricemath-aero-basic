@@ -11,7 +11,6 @@ import "C"
 
 import (
 	"fmt"
-	"unsafe"
 
 	aerobasic "ricemath.com/aero-basic"
 )
@@ -32,11 +31,6 @@ type (
 	edge   = aerobasic.TrailingEdge
 )
 
-// ptr gives the C pointer of the first value of s; an empty nil slice gives nil.
-func ptr[E, T any](s []T) *E {
-	return (*E)(unsafe.Pointer(unsafe.SliceData(s))) // the C boundary: Go and C layouts of float and double are equal
-}
-
 // run calls f with the C pointer of out and maps the status to an error.
 func run[E, T any](out []T, f func(*E, *detail) C.int32_t) error {
 	var d detail
@@ -46,7 +40,7 @@ func run[E, T any](out []T, f func(*E, *detail) C.int32_t) error {
 // out calls f with the C pointer of a new result o (an array or a scalar).
 func out[A, E any](f func(*E, *detail) C.int32_t) (o A, err error) {
 	var d detail
-	err = status(f((*E)(unsafe.Pointer(&o)), &d), &d) // the C boundary: o has the layout of the C result array
+	err = status(f(addr[E](&o), &d), &d)
 	return o, err
 }
 
