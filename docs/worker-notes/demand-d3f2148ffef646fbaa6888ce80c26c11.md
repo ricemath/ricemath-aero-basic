@@ -1,0 +1,2 @@
+- Plan: split unsafe block in src/simd/x86_64.rs thickness_math into two blocks with SAFETY comments; add host clippy simd step to tools/gate.sh before aarch64 step; run clippy and gate.
+- Host clippy simd: clean. Running tools/gate.sh.

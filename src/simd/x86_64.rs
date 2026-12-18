@@ -227,8 +227,10 @@ lanes!(
 /// The half thickness of 4 lanes in `f64`, as the scalar code (`T` values are widened first).
 #[target_feature(enable = "avx2")]
 fn thickness_math(t: &[f64; 4], x: &[f64; 4], a4: f64) -> [f64; 4] {
-    // SAFETY: each array has exactly the 4 lanes that an unaligned load reads.
-    let (t, x) = unsafe { (_mm256_loadu_pd(t.as_ptr()), _mm256_loadu_pd(x.as_ptr())) };
+    // SAFETY: the array has exactly the 4 lanes that an unaligned load reads.
+    let t = unsafe { _mm256_loadu_pd(t.as_ptr()) };
+    // SAFETY: the array has exactly the 4 lanes that an unaligned load reads.
+    let x = unsafe { _mm256_loadu_pd(x.as_ptr()) };
     let c = |v: f64| _mm256_set1_pd(v);
     let mut r = _mm256_add_pd(c(0.2843), _mm256_mul_pd(x, c(a4)));
     r = _mm256_add_pd(c(-0.3516), _mm256_mul_pd(x, r));
