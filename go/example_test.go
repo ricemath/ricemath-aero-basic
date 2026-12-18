@@ -195,7 +195,10 @@ func ExampleEllipticWing() {
 func ExampleSolveDense() {
 	// docs:start
 	a := []float64{2, 1, 5, 1, 3, 10}
-	_ = aero.SolveDense(a, 2)
+	if err := aero.SolveDense(a, 2); err != nil {
+		fmt.Println(err)
+		return
+	}
 	fmt.Printf("%.4f %.4f\n", a[2], a[5])
 	// docs:end
 	// Output:
