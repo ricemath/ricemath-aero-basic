@@ -8,6 +8,7 @@ import sys
 from collections.abc import Callable, Iterable
 from operator import index
 from pathlib import Path
+from typing import Any
 
 from . import _types
 
@@ -183,7 +184,7 @@ def _flat(values: Iterable, width: int) -> list[float]:
     return out
 
 
-def _scalar(name: str, suffix: str, real: type) -> Callable:
+def _scalar(name: str, suffix: str, real: Any) -> Callable:
     """Make a function that has scalar arguments only."""
     text, result = _SCALAR[name]
     names = text.split()
@@ -208,7 +209,7 @@ def _scalar(name: str, suffix: str, real: type) -> Callable:
     return function
 
 
-def _arrays(suffix: str, real: type) -> dict[str, Callable]:
+def _arrays(suffix: str, real: Any) -> dict[str, Callable]:
     """Make the functions that have an array argument or an array result."""
 
     def solve_dense(a: Iterable, n: int) -> tuple[float, ...]:
