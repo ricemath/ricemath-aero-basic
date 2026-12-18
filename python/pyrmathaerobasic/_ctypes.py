@@ -8,7 +8,6 @@ import sys
 from collections.abc import Callable, Iterable
 from operator import index
 from pathlib import Path
-from typing import Any
 
 from . import _types
 
@@ -55,16 +54,6 @@ _CODES = {
     "thin_naca4": "rrrp",
     "thin_naca4_fourier": "rrup",
     "vlm": "rrrrzpzp",
-    "thwaites_theta": "ppzrp",
-    "thwaites_lambda": "rrrp",
-    "thwaites_l_cb": "rp",
-    "thwaites_h_cb": "rp",
-    "kp_delta_star_ratio": "rp",
-    "kp_theta_ratio": "rp",
-    "kp_wall_shear_parameter": "rp",
-    "head_h1_cb": "rp",
-    "head_entrainment_f_cb": "rp",
-    "ludwieg_tillmann_cf": "rrp",
 }
 
 # The functions with scalar arguments only: Python parameters and result type. The core needs a
@@ -85,15 +74,6 @@ _SCALAR = {
     "thin_naca4_fourier": ("m p n", float),
     "lifting_line": ("aspect_ratio taper alpha_root washout a0 n", _types.LiftingLine),
     "vlm": ("aspect_ratio taper sweep alpha n", _types.WingLift),
-    "thwaites_lambda": ("theta nu dudx", float),
-    "thwaites_l_cb": ("lam", float),
-    "thwaites_h_cb": ("lam", float),
-    "kp_delta_star_ratio": ("lam", float),
-    "kp_theta_ratio": ("lam", float),
-    "kp_wall_shear_parameter": ("lam", float),
-    "head_h1_cb": ("h", float),
-    "head_entrainment_f_cb": ("h1", float),
-    "ludwieg_tillmann_cf": ("h re_theta", float),
 }
 
 
@@ -184,7 +164,7 @@ def _flat(values: Iterable, width: int) -> list[float]:
     return out
 
 
-def _scalar(name: str, suffix: str, real: Any) -> Callable:
+def _scalar(name: str, suffix: str, real: type) -> Callable:
     """Make a function that has scalar arguments only."""
     text, result = _SCALAR[name]
     names = text.split()
@@ -209,7 +189,7 @@ def _scalar(name: str, suffix: str, real: Any) -> Callable:
     return function
 
 
-def _arrays(suffix: str, real: Any) -> dict[str, Callable]:
+def _arrays(suffix: str, real: type) -> dict[str, Callable]:
     """Make the functions that have an array argument or an array result."""
 
     def solve_dense(a: Iterable, n: int) -> tuple[float, ...]:
@@ -240,22 +220,7 @@ def _arrays(suffix: str, real: Any) -> dict[str, Callable]:
         _call("hess_smith" + suffix, points, count, _real(alpha), work, size, cp, panels, out)
         return _types.Panel(*out, tuple(cp))
 
-    def thwaites_theta(x: Iterable, u: Iterable, nu: float) -> float:
-        xs, us = _flat(x, 1), _flat(u, 1)
-        out = (real * 1)()
-        if len(xs) != len(us):  # the C call has one length: give the error of the core
-            raise _types.error_of(257, "x", "x and u need the same length, at least 2", None)
-        _call(
-            "thwaites_theta" + suffix,
-            (real * max(1, len(xs)))(*xs),
-            (real * max(1, len(us)))(*us),
-            len(xs),
-            _real(nu),
-            out,
-        )
-        return out[0]
-
-    return {f.__name__: f for f in (solve_dense, naca4_nodes, hess_smith, thwaites_theta)}
+    return {f.__name__: f for f in (solve_dense, naca4_nodes, hess_smith)}
 
 
 for _suffix, _type in (("", ct.c_double), ("_f32", ct.c_float)):

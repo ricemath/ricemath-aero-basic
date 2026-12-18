@@ -24,16 +24,6 @@ FUNCTION_NAMES = (
     "thin_naca4",
     "thin_naca4_fourier",
     "vlm",
-    "thwaites_theta",
-    "thwaites_lambda",
-    "thwaites_l_cb",
-    "thwaites_h_cb",
-    "kp_delta_star_ratio",
-    "kp_theta_ratio",
-    "kp_wall_shear_parameter",
-    "head_h1_cb",
-    "head_entrainment_f_cb",
-    "ludwieg_tillmann_cf",
 )
 FORMS = tuple(name + suffix for name in FUNCTION_NAMES for suffix in ("", "_f32"))
 
