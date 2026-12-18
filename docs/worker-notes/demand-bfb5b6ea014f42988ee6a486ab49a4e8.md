@@ -1,0 +1,1 @@
+Fixed scan.c prototype, example_test errcheck (docs/go.md synced for docs test). aerobasiccgo dupImport is a cgo false positive (import "C" vs unsafe), left; no baseline entries for these files. cgo test link fails offline (no release lib).
