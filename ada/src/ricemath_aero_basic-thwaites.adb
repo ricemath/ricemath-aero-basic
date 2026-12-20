@@ -59,14 +59,10 @@ package body Ricemath_Aero_Basic.Thwaites is
       end loop;
       U3 := U (U'Last) * U (U'Last) * U (U'Last);
       Theta2 := 0.45 * Nu * Integral / (U3 * U3);
-      Ops.Finite (Theta2, Ok, E);
-      if not Ok then
-         return;
-      end if;
       Result := Elementary.Sqrt (Theta2);
       Ops.Finite (Result, Ok, E);
    exception
-      when Constraint_Error =>
+      when Constraint_Error | Ada.Numerics.Argument_Error =>
          Ok := False;
          E := (Kind => Not_Finite);
    end Thwaites_Theta;
