@@ -135,3 +135,8 @@ await test("bit conversion preserves zero sign and fixture argument bits", (): v
   assert.ok(results.lines.some((line) => line.field === undefined));
   assert.ok(results.lines.some((line) => line.status !== 0 && line.want.length === 0));
 });
+
+await test("station vector lengths are checked before the wasm call", (): void => {
+  assert.throws(() => fns.thwaites_theta([[0, 1]], [[1]], 1e-5), /#NUM!.*x/);
+  assert.throws(() => fns.thwaites_theta([[]], [[]], 1e-5), /#NUM!.*x/);
+});

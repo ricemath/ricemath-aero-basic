@@ -89,6 +89,16 @@ for my $name (@names) {
 }
 replay_results();
 
+# Given unequal station arrays, when either precision runs, then it fails before the C call.
+for my $suffix ( q{}, '_f32' ) {
+    my $name = 'thwaites_theta' . $suffix;
+    for my $args ( [ [ 0, 1 ], [1], 1e-5 ], [ [], [], 1e-5 ] ) {
+        my $error = dies { Math::RiceMath::AeroBasic->can($name)->( @{$args} ) };
+        isa_ok( $error, ['Math::RiceMath::AeroBasic::Error::InvalidInput'] );
+        is( $error->field, 'x', "$name station error field" );
+    }
+}
+
 # Given invalid inputs for each module, when either form runs, then C details survive.
 for my $suffix ( q{}, '_f32' ) {
     for my $case (
