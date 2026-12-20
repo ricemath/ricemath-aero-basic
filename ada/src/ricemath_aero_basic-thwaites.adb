@@ -110,162 +110,78 @@ package body Ricemath_Aero_Basic.Thwaites is
          E := (Kind => Not_Finite);
    end Thwaites_Lambda;
 
-   procedure Thwaites_L_Cb
-     (Lambda : Real; Result : out Real; Ok : out Boolean; E : out Error) is
+   --  Shared checked evaluation for the seven one-argument correlations.
+   generic
+      with function Formula (X : Real) return Real;
+      Name : String := "lambda";
+      Lo, Hi : Real;
+      Open_Lower : Boolean := False;
+   procedure Correlation
+     (X : Real; Result : out Real; Ok : out Boolean; E : out Error);
+   procedure Correlation
+     (X : Real; Result : out Real; Ok : out Boolean; E : out Error) is
    begin
       Result := 0.0;
-      Ops.Check_In ("lambda", Lambda, -0.09, 0.1, Ok, E);
+      Ops.Check_In (Name, X, Lo, Hi, Ok, E);
       if not Ok then
          return;
       end if;
-      Result :=
-        (if Lambda >= 0.0
-         then 0.22 + 1.402 * Lambda + 0.018 * Lambda / (Lambda + 0.107)
-         else 0.22 + 1.57 * Lambda - 1.8 * Lambda * Lambda);
+      if Open_Lower and then X = Lo then
+         Ok := False;
+         E := Invalid (Name, "must be above the lower bound");
+         return;
+      end if;
+      Result := Formula (X);
       Ops.Finite (Result, Ok, E);
    exception
       when Constraint_Error =>
          Ok := False;
          E := (Kind => Not_Finite);
-   end Thwaites_L_Cb;
+   end Correlation;
 
-   procedure Thwaites_H_Cb
-     (Lambda : Real; Result : out Real; Ok : out Boolean; E : out Error)
-   is
-      Coefficients : constant array (1 .. 6) of Real :=
-        [4576.0, -3337.0, 854.0, -83.5, 4.14, 2.0];
-      Z            : Real;
+   function Shear (X : Real) return Real is
+     (if X >= 0.0 then 0.22 + 1.402 * X + 0.018 * X / (X + 0.107)
+      else 0.22 + 1.57 * X - 1.8 * X * X);
+   function Shape (X : Real) return Real is
+      Z : constant Real := 0.25 - X;
+      V : Real := 0.0;
    begin
-      Result := 0.0;
-      Ops.Check_In ("lambda", Lambda, -0.09, 0.1, Ok, E);
-      if not Ok then
-         return;
-      end if;
-      Z := 0.25 - Lambda;
-      Result := 0.0;
-      for C of Coefficients loop
-         Result := Result * Z + C;
+      for C of Real_Array'[4576.0, -3337.0, 854.0, -83.5, 4.14, 2.0] loop
+         V := V * Z + C;
       end loop;
-      Ops.Finite (Result, Ok, E);
-   exception
-      when Constraint_Error =>
-         Ok := False;
-         E := (Kind => Not_Finite);
-   end Thwaites_H_Cb;
+      return V;
+   end Shape;
+   function Displacement (X : Real) return Real is (0.3 - X / 120.0);
+   function Momentum (X : Real) return Real is
+     (Real (37.0 / 315.0) - X / 945.0 - X * X / 9072.0);
+   function Wall_Shear (X : Real) return Real is (2.0 + X / 6.0);
+   function Head_Shape (X : Real) return Real is
+     (if X <= 1.6 then 3.3 + 0.8234 * Power (X - 1.1, -1.287)
+      else 3.3 + 1.5501 * Power (X - 0.6778, -3.064));
+   function Entrainment (X : Real) return Real is
+     (0.0306 * Power (X - 3.0, -0.6169));
 
+   procedure L is new Correlation (Shear, "lambda", -0.09, 0.1);
+   procedure H is new Correlation (Shape, "lambda", -0.09, 0.1);
+   procedure D is new Correlation (Displacement, "lambda", -12.0, 12.0);
+   procedure M is new Correlation (Momentum, "lambda", -12.0, 12.0);
+   procedure W is new Correlation (Wall_Shear, "lambda", -12.0, 12.0);
+   procedure H1 is new Correlation (Head_Shape, "h", 1.1, Real'Last, True);
+   procedure F is new Correlation (Entrainment, "h1", 3.0, Real'Last, True);
+   procedure Thwaites_L_Cb
+     (Lambda : Real; Result : out Real; Ok : out Boolean; E : out Error) renames L;
+   procedure Thwaites_H_Cb
+     (Lambda : Real; Result : out Real; Ok : out Boolean; E : out Error) renames H;
    procedure Kp_Delta_Star_Ratio
-     (Lambda : Real; Result : out Real; Ok : out Boolean; E : out Error) is
-   begin
-      Result := 0.0;
-      Ops.Check_In ("lambda", Lambda, -12.0, 12.0, Ok, E);
-      if not Ok then
-         return;
-      end if;
-      Result := 0.3 - Lambda / 120.0;
-      Ops.Finite (Result, Ok, E);
-   exception
-      when Constraint_Error =>
-         Ok := False;
-         E := (Kind => Not_Finite);
-   end Kp_Delta_Star_Ratio;
-
+     (Lambda : Real; Result : out Real; Ok : out Boolean; E : out Error) renames D;
    procedure Kp_Theta_Ratio
-     (Lambda : Real; Result : out Real; Ok : out Boolean; E : out Error) is
-   begin
-      Result := 0.0;
-      Ops.Check_In ("lambda", Lambda, -12.0, 12.0, Ok, E);
-      if not Ok then
-         return;
-      end if;
-      Result :=
-        Real (37.0 / 315.0) - Lambda / 945.0 - Lambda * Lambda / 9072.0;
-      Ops.Finite (Result, Ok, E);
-   exception
-      when Constraint_Error =>
-         Ok := False;
-         E := (Kind => Not_Finite);
-   end Kp_Theta_Ratio;
-
+     (Lambda : Real; Result : out Real; Ok : out Boolean; E : out Error) renames M;
    procedure Kp_Wall_Shear_Parameter
-     (Lambda : Real; Result : out Real; Ok : out Boolean; E : out Error) is
-   begin
-      Result := 0.0;
-      Ops.Check_In ("lambda", Lambda, -12.0, 12.0, Ok, E);
-      if not Ok then
-         return;
-      end if;
-      Result := 2.0 + Lambda / 6.0;
-      Ops.Finite (Result, Ok, E);
-   exception
-      when Constraint_Error =>
-         Ok := False;
-         E := (Kind => Not_Finite);
-   end Kp_Wall_Shear_Parameter;
-
+     (Lambda : Real; Result : out Real; Ok : out Boolean; E : out Error) renames W;
    procedure Head_H1_Cb
-     (H : Real; Result : out Real; Ok : out Boolean; E : out Error)
-   is
-      P : Real;
-   begin
-      Result := 0.0;
-      Ops.Check_Finite ("h", H, Ok, E);
-      if not Ok then
-         return;
-      end if;
-      if H <= 1.1 then
-         Ok := False;
-         E := Invalid ("h", "must be greater than 1.1 (and than 1)");
-         return;
-      end if;
-      if H <= 1.6 then
-         P := Power (H - 1.1, -1.287);
-         Ops.Finite (P, Ok, E);
-         if not Ok then
-            return;
-         end if;
-         Result := 3.3 + 0.8234 * P;
-      else
-         P := Power (H - 0.6778, -3.064);
-         Ops.Finite (P, Ok, E);
-         if not Ok then
-            return;
-         end if;
-         Result := 3.3 + 1.5501 * P;
-      end if;
-      Ops.Finite (Result, Ok, E);
-   exception
-      when Constraint_Error =>
-         Ok := False;
-         E := (Kind => Not_Finite);
-   end Head_H1_Cb;
-
+     (H : Real; Result : out Real; Ok : out Boolean; E : out Error) renames H1;
    procedure Head_Entrainment_F_Cb
-     (H1 : Real; Result : out Real; Ok : out Boolean; E : out Error)
-   is
-      P : Real;
-   begin
-      Result := 0.0;
-      Ops.Check_Finite ("h1", H1, Ok, E);
-      if not Ok then
-         return;
-      end if;
-      if H1 <= 3.0 then
-         Ok := False;
-         E := Invalid ("h1", "must be greater than 3");
-         return;
-      end if;
-      P := Power (H1 - 3.0, -0.6169);
-      Ops.Finite (P, Ok, E);
-      if not Ok then
-         return;
-      end if;
-      Result := 0.0306 * P;
-      Ops.Finite (Result, Ok, E);
-   exception
-      when Constraint_Error =>
-         Ok := False;
-         E := (Kind => Not_Finite);
-   end Head_Entrainment_F_Cb;
+     (H1 : Real; Result : out Real; Ok : out Boolean; E : out Error) renames F;
 
    procedure Ludwieg_Tillmann_Cf
      (H, Re_Theta : Real; Result : out Real; Ok : out Boolean; E : out Error)
