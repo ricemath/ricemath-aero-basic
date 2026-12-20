@@ -3,6 +3,7 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <wchar.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -511,6 +512,100 @@ static void widen(wchar_t *dst, const char *src, size_t cap) {
   for (; i + 1u < cap && src[i] != '\0'; i++) { dst[i] = src[i] == '/' ? L'\\' : (wchar_t)(unsigned char)src[i]; }
   dst[i] = L'\0';
 }
+/* Boundary-layer replay: oracle rows of tests/fixtures/x38_boundary_layer.tsv (mpmath, 50 digits) and the
+   closed forms of tests/thwaites_kph.rs, called through the UDFs; the Rust tests meet them at relative 1e-12. */
+#define BL_FNS 10u
+#define BL_ROWS_CAP 64u
+#define BL_TOL 1e-12
+static const char *const k_bl_names[BL_FNS] = {
+  "xll_thwaites_theta", "xll_thwaites_lambda", "xll_thwaites_l_cb", "xll_thwaites_h_cb", "xll_kp_delta_star_ratio",
+  "xll_kp_theta_ratio", "xll_kp_wall_shear_parameter", "xll_head_h1_cb", "xll_head_entrainment_f_cb", "xll_ludwieg_tillmann_cf"};
+static size_t bl_index(const char *name) {
+  char full[64];
+  (void)snprintf(full, sizeof full, "xll_%s", name);
+  for (size_t i = 0; i < BL_FNS; i++) { if (strcmp(full, k_bl_names[i]) == 0) { return i; } }
+  return BL_FNS;
+}
+static double fabs_d(double v) { return v < 0.0 ? -v : v; }
+/* Calls one UDF with up to three numbers and compares the number with want; tol is absolute plus relative. */
+static void bl_check(bool *seen, size_t index, const double *a, size_t n, double want, double rel, double abs_tol) {
+  FARPROC proc = GetProcAddress(g_xll, k_bl_names[index]);
+  check(proc != NULL, "boundary-layer function is exported");
+  if (proc == NULL) { return; }
+  const XLOPER12 *r = call_doubles(proc, a, n);
+  const bool ok = r != NULL && r->xltype == xltypeNum && fabs_d(r->val.num - want) <= rel * fabs_d(want) + abs_tol;
+  if (!ok) { (void)printf("DIFF: %s args %g: want %.17g\n", k_bl_names[index], a[0], want); }
+  check(ok, "boundary-layer row agrees with the Rust result");
+  seen[index] = true;
+}
+static void boundary_layer_replay(const char *dir) {
+  char path[PATH_CAP];
+  (void)snprintf(path, sizeof path, "%s/x38_boundary_layer.tsv", dir);
+  FILE *file = fopen(path, "r");
+  check(file != NULL, "x38 oracle fixture opens");
+  if (file == NULL) { return; }
+  bool seen[BL_FNS] = {false};
+  static char line[LINE_CAP];
+  size_t rows = 0;
+  while (fgets(line, (int)sizeof line, file) != NULL) {
+    char *f[4] = {0};
+    size_t n = 0;
+    for (char *p = line; n < 4u; n++) {
+      f[n] = p;
+      p = strpbrk(p, "\t\r\n");
+      if (p == NULL) { n++; break; }
+      const char c = *p;
+      *p++ = '\0';
+      if (c != '\t') { n++; break; }
+    }
+    if (line[0] == '#' || n != 4u || strcmp(f[0], "function") == 0) { continue; }
+    const size_t index = bl_index(f[0]);
+    check(index < BL_FNS, "oracle row names a boundary-layer function");
+    if (index >= BL_FNS) { continue; }
+    double a[3] = {0};
+    size_t na = 0;
+    for (char *p = f[2]; na < 3u && *p != '\0'; ) {
+      char *end = NULL;
+      a[na++] = strtod(p, &end);
+      p = *end == ',' ? end + 1 : end;
+    }
+    bl_check(seen, index, a, na, strtod(f[3], NULL), BL_TOL, 0.0);
+    rows++;
+  }
+  (void)fclose(file);
+  check(rows >= 19u, "all oracle rows replayed");
+  double l3[3] = {0.0, 1e-5, 2.0};
+  l3[0] = sqrt(0.075 * 1e-5 / 2.0);
+  const double zero = 0.0, minus12 = -12.0;
+  bl_check(seen, 4, &zero, 1, 3.0 / 10.0, BL_TOL, BL_TOL);
+  bl_check(seen, 5, &zero, 1, 37.0 / 315.0, BL_TOL, BL_TOL);
+  bl_check(seen, 6, &zero, 1, 2.0, BL_TOL, BL_TOL);
+  bl_check(seen, 6, &minus12, 1, 0.0, BL_TOL, BL_TOL);
+  bl_check(seen, 1, l3, 3, 0.075, BL_TOL, BL_TOL);
+  bl_check(seen, 3, &zero, 1, 2.59, 0.0, 0.02);
+  /* Flat plate: Blasius theta = 0.664 sqrt(nu x / U) within 2 percent, as the Rust doc test. */
+  FARPROC theta = GetProcAddress(g_xll, k_bl_names[0]);
+  check(theta != NULL, "thwaites_theta is exported");
+  if (theta != NULL) {
+    static XLOPER12 x, u;
+    g_cells[0] = (XLOPER12){.val.num = 0.0, .xltype = xltypeNum};
+    g_cells[1] = (XLOPER12){.val.num = 0.5, .xltype = xltypeNum};
+    g_cells[2] = (XLOPER12){.val.num = 1.0, .xltype = xltypeNum};
+    for (size_t i = 3; i < 6u; i++) { g_cells[i] = (XLOPER12){.val.num = 10.0, .xltype = xltypeNum}; }
+    x = (XLOPER12){.val.array = {g_cells, 1, 3}, .xltype = xltypeMulti};
+    u = (XLOPER12){.val.array = {g_cells + 3, 1, 3}, .xltype = xltypeMulti};
+    FnTheta f;
+    memcpy((void *)&f, (const void *)&theta, sizeof f);
+    const XLOPER12 *r = f(&x, &u, 1.5e-5);
+    const double blasius = 0.664 * sqrt(1.5e-5 / 10.0);
+    check(r != NULL && r->xltype == xltypeNum && fabs_d(r->val.num / blasius - 1.0) < 0.02, "thwaites_theta matches Blasius");
+    seen[0] = true;
+  }
+  for (size_t i = 0; i < BL_FNS; i++) {
+    if (!seen[i]) { (void)printf("no replay row for %s\n", k_bl_names[i]); }
+    check(seen[i], "each of the ten boundary-layer functions has a replay row");
+  }
+}
 int main(int argc, char **argv) {
   if (argc < 4) { return 2; }
   wchar_t path[PATH_CAP];
@@ -532,6 +627,7 @@ int main(int argc, char **argv) {
   panel_cases();
   count_cases();
   replay_results(argv[2]);
+  boundary_layer_replay(argv[3]);
   (void)printf("harness: %d registered, %d failures\n", (int)g_reg_count, g_failures);
   return g_failures == 0 ? 0 : 1;
 }
