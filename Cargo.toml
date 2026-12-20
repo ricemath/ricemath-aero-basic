@@ -18,8 +18,6 @@ include = [
     "/PLAN.md", "/docs/guide/**", "/docs/validation-report.json", "/docs/c-api.md",
     "/docs/wasm.md", "/docs/benchmarks.md", "/spec/**",
 ]
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
-publish = false
 
 [lib]
 name = "ricemath_aero_basic"
