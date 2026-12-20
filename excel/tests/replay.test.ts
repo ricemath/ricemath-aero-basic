@@ -170,6 +170,30 @@ await test("bit conversion preserves zero sign and fixture argument bits", (): v
 });
 
 await test("station vector lengths are checked before the wasm call", (): void => {
-  assert.throws(() => fns.thwaites_theta([[0, 1]], [[1]], 1e-5), /#NUM!.*x/);
-  assert.throws(() => fns.thwaites_theta([[]], [[]], 1e-5), /#NUM!.*x/);
+  const calls: [number, number[], number[]][] = [];
+  setEngine({
+    ...loaded,
+    f64: {
+      ...loaded.f64,
+      thwaitesTheta: (nu, x, u): number => {
+        calls.push([nu, [...x], [...u]]);
+        return 0;
+      },
+    },
+  });
+  try {
+    for (const [x, u] of [
+      [[[0, 1]], [[1]]],
+      [[[]], [[]]],
+      [[[0]], [[1]]],
+    ]) {
+      assert.ok(x && u);
+      assert.throws(() => fns.thwaites_theta(x, u, 1e-5), /#NUM!.*x/);
+    }
+    assert.equal(calls.length, 0, "invalid ranges must not reach the engine");
+    assert.equal(fns.thwaites_theta([[0], [1]], [[1, 2]], 1e-5), 0);
+    assert.deepEqual(calls, [[1e-5, [0, 1], [1, 2]]]);
+  } finally {
+    setEngine(loaded);
+  }
 });
