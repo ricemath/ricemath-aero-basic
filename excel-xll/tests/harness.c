@@ -163,7 +163,7 @@ static const ReplayFn k_replay[] = {
 
 };
 #define REPLAY_FNS (sizeof k_replay / sizeof k_replay[0])
-typedef struct { size_t rows, replayed, unregistered, skipped, f32, diffs, end; bool saw_end; } ReplayStats;
+typedef struct { size_t rows, replayed, unregistered, skipped, f32, diffs, end; bool saw_end; bool seen[REPLAY_FNS]; } ReplayStats;
 typedef XLOPER12 *(*FnPanel)(XLOPER12 *, double, double, double);
 typedef XLOPER12 *(*FnD1)(double);
 typedef XLOPER12 *(*FnTheta)(XLOPER12 *, XLOPER12 *, double);
@@ -286,6 +286,7 @@ static void replay_row(char **f, ReplayStats *st) {
   if (has_large_count(fn, a, na)) { st->skipped++; return; }
   const char *why = compare(call_udf(proc, fn, a, na), fn, status, want, nw);
   st->replayed++;
+  st->seen[number] = true;
   if (why != NULL) { report(st, fn->name, f[3], why); }
 }
 static void replay_line(char *line, ReplayStats *st) {
@@ -319,6 +320,10 @@ static void replay_results(const char *path) {
   check(st.diffs == 0u, "replay equals the results file");
   check(st.unregistered == 0u, "every replay function is exported");
   check(st.replayed > 0u, "replay ran rows");
+  for (size_t i = 0; i < REPLAY_FNS; i++) {
+    if (!st.seen[i]) { (void)printf("FAIL: no native replay row for %s\n", k_replay[i].name); }
+    check(st.seen[i], "every function has a native Rust replay row");
+  }
 }
 /* Given corrupt result fields, when parsed, then malformed values cannot replay as zero. */
 static void replay_parser_cases(void) {
