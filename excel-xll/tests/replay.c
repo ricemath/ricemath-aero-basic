@@ -184,5 +184,6 @@ static void replay_results(const char *path) {
                (int)st.rows, (int)st.replayed, (int)st.f32, (int)st.skipped, (int)st.unregistered, (int)st.diffs);
   check(st.saw_end && st.end == st.rows, "END count equals the R lines");
   check(st.diffs == 0u, "replay equals the results file");
+  check(st.unregistered == 0u, "every replay function is exported");
   check(st.replayed > 0u, "replay ran rows");
 }

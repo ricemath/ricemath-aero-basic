@@ -163,8 +163,9 @@ This prints:
 Calculate airfoil shapes, lift, moment, pressure and induced drag.
 Methods include NACA 4-digit and standard 5-digit sections, thin-airfoil theory,
 Joukowski flow, Hess-Smith panels, lifting-line theory and a vortex lattice.
-The library also solves dense linear systems. Flow is incompressible and inviscid.
-The models do not calculate stall or viscous drag.
+The library also solves dense linear systems and estimates boundary layers with
+Thwaites, Karman-Pohlhausen and Head integral methods and Ludwieg-Tillmann skin friction.
+Flow is incompressible. The models do not calculate stall or a coupled viscous drag polar.
 The module calls the verified Rust core through the C<ricemath-aero-basic-capi>
 C shared library via L<FFI::Platypus>.
 

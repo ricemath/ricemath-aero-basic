@@ -4,7 +4,8 @@
 
 The XLL supports **64-bit Excel for Windows only**. It is not signed and is
 not published. It calls the double precision C library locally. The models cover
-incompressible, inviscid flow; they do not predict viscosity, stall or compressibility.
+incompressible potential flow and integral boundary-layer estimates; they do not predict
+stall or compressibility.
 
 ## Which route
 

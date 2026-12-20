@@ -6,7 +6,7 @@ This library does basic math for the shape and the lift of wings. A wing, or an 
 
 ## Install
 
-There are two ways to load the functions into Excel. Both ways give the same 18 functions in the namespace `AEROBASIC`.
+There are two ways to load the functions into Excel. Both ways give the same 28 functions in the namespace `AEROBASIC`.
 
 - **Office.js add-in.** The add-in is a web page and a manifest file. Excel loads it from a web address. It works in Excel for the web, Excel for Windows and Excel for Mac that support custom functions. This page describes this add-in.
 - **XLL.** An XLL is a file that desktop Excel for Windows loads as a native add-in. See [the XLL page](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/excel-xll.md).
