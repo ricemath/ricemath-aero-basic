@@ -7,3 +7,4 @@ The gate has passed metadata, version consistency, lint, ARM64 batch, and C smok
 The first gate passed Rust and no_std tests but npm pack failed on a read-only home cache; I will rerun the unchanged gate with npm_config_cache under /tmp.
 The rerun passed the WebAssembly package tests using the temporary cache; Python binding checks are running, and no additional project edits were needed.
 Python binding lint and release compilation passed; the same gate now runs the Python layer tests before its remaining language bindings.
+The gate passed 103 Python layer tests, 96 installed-wheel tests, and Perl checks; remaining language-binding validation continues.
