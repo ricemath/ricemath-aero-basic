@@ -96,6 +96,37 @@ await test("every f64 R line gives the same bits or the mapped Excel error", ():
   for (const name of Object.keys(bound)) assert.ok(seen.has(name), `no R line for ${name}`);
 });
 
+await test("the ten boundary-layer functions each replay oracle rows against the Rust results", async (): Promise<void> => {
+  const ten = `thwaites_theta thwaites_lambda thwaites_l_cb thwaites_h_cb kp_delta_star_ratio kp_theta_ratio kp_wall_shear_parameter head_h1_cb head_entrainment_f_cb ludwieg_tillmann_cf`.split(
+    " ",
+  );
+  // Oracle rows (mpmath, 50 digits) that the Rust tests compare with at relative 1e-12.
+  const rows: [string, number[], number, number][] = (
+    await readFixtureRows("tests/fixtures/x38_boundary_layer.tsv")
+  ).map((f) => [f[0] ?? "", (f[2] ?? "").split(",").map(Number), Number(f[3]), 1e-12]);
+  // Closed forms of tests/thwaites_kph.rs and the documented points of src/thwaites.rs.
+  rows.push(
+    ["kp_delta_star_ratio", [0], 3 / 10, 1e-12],
+    ["kp_theta_ratio", [0], 37 / 315, 1e-12],
+    ["kp_wall_shear_parameter", [0], 2, 1e-12],
+    ["kp_wall_shear_parameter", [-12], 0, 1e-12],
+    ["thwaites_lambda", [Math.sqrt((0.075 * 1e-5) / 2), 1e-5, 2], 0.075, 1e-12],
+    ["thwaites_h_cb", [0], 2.59, 0.02],
+  );
+  const seen = new Set<string>();
+  for (const [name, a, want, tol] of rows) {
+    const got = bound[name]?.(a);
+    assert.equal(typeof got, "number", `${name} gives no scalar`);
+    assert.ok(Math.abs(Number(got) - want) <= tol * Math.max(Math.abs(want), 1e-3), `${name} ${a.join(",")}`);
+    seen.add(name);
+  }
+  // Flat plate: Blasius theta = 0.664 sqrt(nu x / U) within 2 percent, as the Rust doc test.
+  const th = Number(fns.thwaites_theta([[0, 0.5, 1]], [[10, 10, 10]], 1.5e-5));
+  assert.ok(Math.abs(th / (0.664 * Math.sqrt(1.5e-5 / 10)) - 1) < 0.02);
+  seen.add("thwaites_theta");
+  for (const name of ten) assert.ok(seen.has(name), `no replay row for ${name}`);
+});
+
 await test("new custom functions reject invalid integer counts and enums", (): void => {
   for (const n of [-1, 0.5, NaN, Infinity, 2 ** 32, 2 ** 53]) {
     for (const run of [
