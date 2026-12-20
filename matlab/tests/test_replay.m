@@ -144,6 +144,53 @@ end
 %! assert(rows, finish);
 %! assert(all(seen(:)), true);
 %! assert(sort(ricemath_aerobasic_mex('functions')), sort(function_names()'));
+%!function rows = bl_rows()
+%!  % Oracle rows of the boundary-layer functions, as {function, args, value}; the fixture is the
+%!  % mpmath reference that the Rust tests of this part compare with (relative 1e-12).
+%!  rows = {};
+%!  lines = strsplit(fileread('tests/fixtures/x38_boundary_layer.tsv'), "\n");
+%!  for k = 1:numel(lines)
+%!    f = strsplit(lines{k}, "\t");
+%!    if isempty(lines{k}) || lines{k}(1) == '#' || numel(f) ~= 4 || strcmp(f{1}, 'function')
+%!      continue
+%!    end
+%!    rows(end + 1, :) = {f{1}, str2double(strsplit(f{3}, ',')), str2double(f{4})};
+%!  end
+%!  % Closed forms of tests/thwaites_kph.rs and the documented points of src/thwaites.rs.
+%!  rows(end + 1, :) = {'kp_delta_star_ratio', 0, 3 / 10};
+%!  rows(end + 1, :) = {'kp_theta_ratio', 0, 37 / 315};
+%!  rows(end + 1, :) = {'kp_wall_shear_parameter', 0, 2};
+%!  rows(end + 1, :) = {'kp_wall_shear_parameter', -12, 0};
+%!  rows(end + 1, :) = {'thwaites_lambda', [sqrt(0.075 * 1e-5 / 2), 1e-5, 2], 0.075};
+%!  rows(end + 1, :) = {'thwaites_h_cb', 0, 2.59};
+%!endfunction
+%!test
+%! % Given the ten boundary-layer functions, each has a row and agrees with the Rust result.
+%! ten = {'thwaites_theta', 'thwaites_lambda', 'thwaites_l_cb', 'thwaites_h_cb', ...
+%!        'kp_delta_star_ratio', 'kp_theta_ratio', 'kp_wall_shear_parameter', ...
+%!        'head_h1_cb', 'head_entrainment_f_cb', 'ludwieg_tillmann_cf'};
+%! seen = false(1, numel(ten));
+%! rows = bl_rows();
+%! for k = 1:size(rows, 1)
+%!   name = rows{k, 1};
+%!   a = rows{k, 2};
+%!   want = rows{k, 3};
+%!   [r, err] = call_row(name, a);
+%!   assert(isempty(err), name);
+%!   tol = 1e-12 * abs(want) + 1e-15;
+%!   if strcmp(name, 'thwaites_h_cb')
+%!     tol = 0.02;
+%!   end
+%!   assert(abs(r - want) <= tol, sprintf('%s row %d: %.17g, want %.17g', name, k, r, want));
+%!   seen(strcmp(name, ten)) = true;
+%! end
+%! % Flat plate: Blasius theta = 0.664 sqrt(nu x / U) within 2 percent, as the Rust doc test.
+%! [th, err] = ricemath.aerobasic.thwaites_theta([0, 0.5, 1], [10, 10, 10], 1.5e-5);
+%! assert(isempty(err));
+%! assert(abs(th / (0.664 * sqrt(1.5e-5 / 10)) - 1) < 0.02);
+%! seen(1) = true;
+%! missing = ten(~seen);
+%! assert(isempty(missing), ['no replay row for ' strjoin(missing, ', ')]);
 %!test
 %! % Given the variable unset, the test fails with a message naming it.
 %! saved = getenv('RICEMATH_AERO_BASIC_RESULTS');

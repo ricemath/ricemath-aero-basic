@@ -289,7 +289,14 @@ export function vlm(
  * @returns Momentum thickness, in length units.
  */
 export function thwaites_theta(x: number[][], u: number[][], nu: number): number {
-  return call(() => engine().f64.thwaitesTheta(nu, x.flat(), u.flat()));
+  return call(() => {
+    const stations = x.flat();
+    const speeds = u.flat();
+    if (stations.length < 2 || stations.length !== speeds.length) {
+      invalid("x", "x and u need the same length, at least 2");
+    }
+    return engine().f64.thwaitesTheta(nu, stations, speeds);
+  });
 }
 
 /**
