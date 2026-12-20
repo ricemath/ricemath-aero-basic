@@ -62,7 +62,7 @@ package body Thwaites_Tests is
       while not Ada.Text_IO.End_Of_File (File) loop
          declare
             S : constant String := Ada.Text_IO.Get_Line (File);
-            N : constant Natural := Natural'Value (Field (S, 2));
+            N : constant Natural := (if Field (S, 0) = "R" then Natural'Value (Field (S, 2)) else 0);
             function A (K : Natural) return Real is (Real (Value (Field (Field (S, 4), K, ','))));
          begin
             if Field (S, 0) = "R" and then N in Hits'Range and then

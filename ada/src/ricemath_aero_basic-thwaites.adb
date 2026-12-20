@@ -5,11 +5,9 @@ package body Ricemath_Aero_Basic.Thwaites is
    package Ops is new Ricemath_Aero_Basic.Float_Ops (Real);
    package Elementary is new Ada.Numerics.Generic_Elementary_Functions (Real);
    package Wide is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
-
    --  Rust evaluates noninteger powers in f64, then rounds once to the type.
    function Power (X : Real; Exponent : Long_Float) return Real
    is (Real (Wide."**" (Long_Float (X), Exponent)));
-
    procedure Thwaites_Theta
      (X, U   : Real_Array;
       Nu     : Real;
@@ -77,7 +75,6 @@ package body Ricemath_Aero_Basic.Thwaites is
          Ok := False;
          E := (Kind => Not_Finite);
    end Thwaites_Theta;
-
    procedure Thwaites_Lambda
      (Theta, Nu, Dudx : Real;
       Result          : out Real;
@@ -85,13 +82,8 @@ package body Ricemath_Aero_Basic.Thwaites is
       E               : out Error) is
    begin
       Result := 0.0;
-      Ops.Check_Finite ("theta", Theta, Ok, E);
+      Ops.Check_In ("theta", Theta, 0.0, Real'Last, Ok, E);
       if not Ok then
-         return;
-      end if;
-      if Theta < 0.0 then
-         Ok := False;
-         E := Invalid ("theta", "must not be negative");
          return;
       end if;
       Ops.Check_Positive ("nu", Nu, Ok, E);
@@ -109,13 +101,11 @@ package body Ricemath_Aero_Basic.Thwaites is
          Ok := False;
          E := (Kind => Not_Finite);
    end Thwaites_Lambda;
-
    --  Shared checked evaluation for the seven one-argument correlations.
    generic
       with function Formula (X : Real) return Real;
       Name : String := "lambda";
       Lo, Hi : Real;
-      Open_Lower : Boolean := False;
    procedure Correlation
      (X : Real; Result : out Real; Ok : out Boolean; E : out Error);
    procedure Correlation
@@ -126,11 +116,6 @@ package body Ricemath_Aero_Basic.Thwaites is
       if not Ok then
          return;
       end if;
-      if Open_Lower and then X = Lo then
-         Ok := False;
-         E := Invalid (Name, "must be above the lower bound");
-         return;
-      end if;
       Result := Formula (X);
       Ops.Finite (Result, Ok, E);
    exception
@@ -138,7 +123,6 @@ package body Ricemath_Aero_Basic.Thwaites is
          Ok := False;
          E := (Kind => Not_Finite);
    end Correlation;
-
    function Shear (X : Real) return Real
    is (if X >= 0.0
        then 0.22 + 1.402 * X + 0.018 * X / (X + 0.107)
@@ -164,14 +148,19 @@ package body Ricemath_Aero_Basic.Thwaites is
        else 3.3 + 1.5501 * Power (X - 0.6778, -3.064));
    function Entrainment (X : Real) return Real
    is (0.0306 * Power (X - 3.0, -0.6169));
-
    procedure L is new Correlation (Shear, "lambda", -0.09, 0.1);
    procedure H is new Correlation (Shape, "lambda", -0.09, 0.1);
    procedure D is new Correlation (Displacement, "lambda", -12.0, 12.0);
    procedure M is new Correlation (Momentum, "lambda", -12.0, 12.0);
    procedure W is new Correlation (Wall_Shear, "lambda", -12.0, 12.0);
-   procedure H1 is new Correlation (Head_Shape, "h", 1.1, Real'Last, True);
-   procedure F is new Correlation (Entrainment, "h1", 3.0, Real'Last, True);
+   procedure H1 is new
+     Correlation (Head_Shape, "h", Real'Adjacent (1.1, Real'Last), Real'Last);
+   procedure F is new
+     Correlation
+       (Entrainment,
+        "h1",
+        Real'Adjacent (3.0, Real'Last),
+        Real'Last);
    procedure Thwaites_L_Cb
      (Lambda : Real; Result : out Real; Ok : out Boolean; E : out Error)
    renames L;
@@ -193,37 +182,26 @@ package body Ricemath_Aero_Basic.Thwaites is
    procedure Head_Entrainment_F_Cb
      (H1 : Real; Result : out Real; Ok : out Boolean; E : out Error)
    renames F;
-
    procedure Ludwieg_Tillmann_Cf
      (H, Re_Theta : Real; Result : out Real; Ok : out Boolean; E : out Error)
    is
-      P : Real;
    begin
       Result := 0.0;
-      Ops.Check_Finite ("h", H, Ok, E);
+      Ops.Check_In ("h", H, Real'Adjacent (1.0, Real'Last), Real'Last, Ok, E);
       if not Ok then
-         return;
-      end if;
-      if H <= 1.0 then
-         Ok := False;
-         E := Invalid ("h", "must be greater than 1");
          return;
       end if;
       Ops.Check_Positive ("re_theta", Re_Theta, Ok, E);
       if not Ok then
          return;
       end if;
-      P := Power (Re_Theta, -0.268);
-      Ops.Finite (P, Ok, E);
-      if not Ok then
-         return;
-      end if;
-      Result := Real (0.246 * Wide."**" (10.0, -0.678 * Long_Float (H))) * P;
+      Result :=
+        Real (0.246 * Wide."**" (10.0, -0.678 * Long_Float (H)))
+        * Power (Re_Theta, -0.268);
       Ops.Finite (Result, Ok, E);
    exception
       when Constraint_Error =>
          Ok := False;
          E := (Kind => Not_Finite);
    end Ludwieg_Tillmann_Cf;
-
 end Ricemath_Aero_Basic.Thwaites;

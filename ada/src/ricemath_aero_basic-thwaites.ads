@@ -1,9 +1,4 @@
---  Native port of the equations defined in src/thwaites.rs.
---  Attributions and source reading status are recorded in
---  docs/expansion/x38-boundary-layers-thwaites-int.md.
---  Every scalar input must be finite. Errors follow the Rust argument order.
---  Ok is False for Invalid_Input or Not_Finite (overflow); results have no
---  unit except Thwaites_Theta. No external source text or table is used.
+--  Native equations and contracts: docs/expansion/x38-boundary-layers-thwaites-int.md.
 
 generic
    type Real is digits <>;
