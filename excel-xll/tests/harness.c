@@ -532,7 +532,9 @@ static void bl_check(bool *seen, size_t index, const double *a, size_t n, double
   FARPROC proc = GetProcAddress(g_xll, k_bl_names[index]);
   check(proc != NULL, "boundary-layer function is exported");
   if (proc == NULL) { return; }
-  const XLOPER12 *r = call_doubles(proc, a, n);
+  double u[ARG_MAX + 1u] = {0};
+  memcpy(u, a, n * sizeof u[0]);
+  const XLOPER12 *r = call_doubles(proc, u, n);
   const bool ok = r != NULL && r->xltype == xltypeNum && fabs_d(r->val.num - want) <= rel * fabs_d(want) + abs_tol;
   if (!ok) { (void)printf("DIFF: %s args %g: want %.17g\n", k_bl_names[index], a[0], want); }
   check(ok, "boundary-layer row agrees with the Rust result");
