@@ -97,9 +97,10 @@ await test("every f64 R line gives the same bits or the mapped Excel error", ():
 });
 
 await test("the ten boundary-layer functions each replay oracle rows against the Rust results", async (): Promise<void> => {
-  const ten = `thwaites_theta thwaites_lambda thwaites_l_cb thwaites_h_cb kp_delta_star_ratio kp_theta_ratio kp_wall_shear_parameter head_h1_cb head_entrainment_f_cb ludwieg_tillmann_cf`.split(
-    " ",
-  );
+  const ten =
+    `thwaites_theta thwaites_lambda thwaites_l_cb thwaites_h_cb kp_delta_star_ratio kp_theta_ratio kp_wall_shear_parameter head_h1_cb head_entrainment_f_cb ludwieg_tillmann_cf`.split(
+      " ",
+    );
   // Oracle rows (mpmath, 50 digits) that the Rust tests compare with at relative 1e-12.
   const rows: [string, number[], number, number][] = (
     await readFixtureRows("tests/fixtures/x38_boundary_layer.tsv")
@@ -122,7 +123,7 @@ await test("the ten boundary-layer functions each replay oracle rows against the
     seen.add(name);
   }
   // Flat plate: Blasius theta = 0.664 sqrt(nu x / U) within 2 percent, as the Rust doc test.
-  const th = Number(fns.thwaites_theta([[0, 0.5, 1]], [[10, 10, 10]], 1.5e-5));
+  const th = fns.thwaites_theta([[0, 0.5, 1]], [[10, 10, 10]], 1.5e-5);
   assert.ok(Math.abs(th / (0.664 * Math.sqrt(1.5e-5 / 10)) - 1) < 0.02);
   seen.add("thwaites_theta");
   for (const name of ten) assert.ok(seen.has(name), `no replay row for ${name}`);
