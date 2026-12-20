@@ -44,6 +44,12 @@ The ten built functions are in `go/thwaites.go` as `ThwaitesTheta`, `ThwaitesLam
 `tests/fixtures/x38_boundary_layer.tsv` for both types (relative 1e-12 for `float64`, 1e-3 for
 `float32`) and repeats the known-point and error tests of the Rust crate.
 
+## Ada native port and Perl binding
+
+Instantiate `Ricemath_Aero_Basic.Thwaites (Float)` or `(Long_Float)`. All ten Built functions have same-name Ada procedures with `Result`, `Ok`, `E` outputs; `Real_Array` permits independent vector lower bounds.
+`ada/tests/thwaites_tests.adb` compares both types with native Rust replay results within `64 * Real'Epsilon * abs (Rust result)` and checks domain edges and errors.
+Perl exports all ten names and `_f32` variants; `perl/t/10-replay.t` compares result bits with Rust. Ranges, units and equations follow the Built sections.
+
 ## Method abbreviations
 
 Later tasks keep these name parts. A short part is an abbreviation of a method or of a standard
