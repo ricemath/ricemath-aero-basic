@@ -46,58 +46,13 @@ The ten built functions are in `go/thwaites.go` as `ThwaitesTheta`, `ThwaitesLam
 
 ## Ada native port and Perl binding
 
-Instantiate `Ricemath_Aero_Basic.Thwaites (Float)` or
-`Ricemath_Aero_Basic.Thwaites (Long_Float)`. Each procedure returns `Result`,
-`Ok` and `E`, following the existing Ada API. All inputs must be finite;
-`Invalid_Input` names the first invalid argument in Rust order and `Not_Finite`
-reports overflow. The ranges, units and equations in the Built sections below apply.
-`Real_Array` permits independent lower bounds for the station and speed vectors.
-
-`ada/tests/thwaites_tests.adb` replays all ten native Rust results for both types
-from the gate's generated `target/perl/fixture_results.tsv`, with a bound of
-`64 * Real'Epsilon * abs (Rust result)`, and tests domain edges and errors.
-Perl already binds all ten names, with `_f32` variants; `perl/t/10-replay.t`
-compares their result bits with the same Rust output.
-
-### Ada_Thwaites_Theta
-
-`Thwaites.Thwaites_Theta (X, U, Nu, Result, Ok, E)`
-
-### Ada_Thwaites_Lambda
-
-`Thwaites.Thwaites_Lambda (Theta, Nu, Dudx, Result, Ok, E)`
-
-### Ada_Thwaites_L_Cb
-
-`Thwaites.Thwaites_L_Cb (Lambda, Result, Ok, E)`
-
-### Ada_Thwaites_H_Cb
-
-`Thwaites.Thwaites_H_Cb (Lambda, Result, Ok, E)`
-
-### Ada_Kp_Delta_Star_Ratio
-
-`Thwaites.Kp_Delta_Star_Ratio (Lambda, Result, Ok, E)`
-
-### Ada_Kp_Theta_Ratio
-
-`Thwaites.Kp_Theta_Ratio (Lambda, Result, Ok, E)`
-
-### Ada_Kp_Wall_Shear_Parameter
-
-`Thwaites.Kp_Wall_Shear_Parameter (Lambda, Result, Ok, E)`
-
-### Ada_Head_H1_Cb
-
-`Thwaites.Head_H1_Cb (H, Result, Ok, E)`
-
-### Ada_Head_Entrainment_F_Cb
-
-`Thwaites.Head_Entrainment_F_Cb (H1, Result, Ok, E)`
-
-### Ada_Ludwieg_Tillmann_Cf
-
-`Thwaites.Ludwieg_Tillmann_Cf (H, Re_Theta, Result, Ok, E)`
+Instantiate `Ricemath_Aero_Basic.Thwaites (Float)` or `(Long_Float)`.
+All ten Built functions have same-name Ada procedures with `Result`, `Ok`, `E`
+outputs. `Real_Array` permits independent station and speed lower bounds.
+`ada/tests/thwaites_tests.adb` compares both types with native Rust replay results
+within `64 * Real'Epsilon * abs (Rust result)` and checks domain edges and errors.
+Perl exports all ten names and `_f32` variants; `perl/t/10-replay.t` compares
+result bits with Rust. Ranges, units and equations follow the Built sections.
 
 ## Method abbreviations
 

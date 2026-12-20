@@ -139,9 +139,10 @@ package body Ricemath_Aero_Basic.Thwaites is
          E := (Kind => Not_Finite);
    end Correlation;
 
-   function Shear (X : Real) return Real is
-     (if X >= 0.0 then 0.22 + 1.402 * X + 0.018 * X / (X + 0.107)
-      else 0.22 + 1.57 * X - 1.8 * X * X);
+   function Shear (X : Real) return Real
+   is (if X >= 0.0
+       then 0.22 + 1.402 * X + 0.018 * X / (X + 0.107)
+       else 0.22 + 1.57 * X - 1.8 * X * X);
    function Shape (X : Real) return Real is
       Z : constant Real := 0.25 - X;
       V : Real := 0.0;
@@ -151,15 +152,18 @@ package body Ricemath_Aero_Basic.Thwaites is
       end loop;
       return V;
    end Shape;
-   function Displacement (X : Real) return Real is (0.3 - X / 120.0);
-   function Momentum (X : Real) return Real is
-     (Real (37.0 / 315.0) - X / 945.0 - X * X / 9072.0);
-   function Wall_Shear (X : Real) return Real is (2.0 + X / 6.0);
-   function Head_Shape (X : Real) return Real is
-     (if X <= 1.6 then 3.3 + 0.8234 * Power (X - 1.1, -1.287)
-      else 3.3 + 1.5501 * Power (X - 0.6778, -3.064));
-   function Entrainment (X : Real) return Real is
-     (0.0306 * Power (X - 3.0, -0.6169));
+   function Displacement (X : Real) return Real
+   is (0.3 - X / 120.0);
+   function Momentum (X : Real) return Real
+   is (Real (37.0 / 315.0) - X / 945.0 - X * X / 9072.0);
+   function Wall_Shear (X : Real) return Real
+   is (2.0 + X / 6.0);
+   function Head_Shape (X : Real) return Real
+   is (if X <= 1.6
+       then 3.3 + 0.8234 * Power (X - 1.1, -1.287)
+       else 3.3 + 1.5501 * Power (X - 0.6778, -3.064));
+   function Entrainment (X : Real) return Real
+   is (0.0306 * Power (X - 3.0, -0.6169));
 
    procedure L is new Correlation (Shear, "lambda", -0.09, 0.1);
    procedure H is new Correlation (Shape, "lambda", -0.09, 0.1);
@@ -169,19 +173,26 @@ package body Ricemath_Aero_Basic.Thwaites is
    procedure H1 is new Correlation (Head_Shape, "h", 1.1, Real'Last, True);
    procedure F is new Correlation (Entrainment, "h1", 3.0, Real'Last, True);
    procedure Thwaites_L_Cb
-     (Lambda : Real; Result : out Real; Ok : out Boolean; E : out Error) renames L;
+     (Lambda : Real; Result : out Real; Ok : out Boolean; E : out Error)
+   renames L;
    procedure Thwaites_H_Cb
-     (Lambda : Real; Result : out Real; Ok : out Boolean; E : out Error) renames H;
+     (Lambda : Real; Result : out Real; Ok : out Boolean; E : out Error)
+   renames H;
    procedure Kp_Delta_Star_Ratio
-     (Lambda : Real; Result : out Real; Ok : out Boolean; E : out Error) renames D;
+     (Lambda : Real; Result : out Real; Ok : out Boolean; E : out Error)
+   renames D;
    procedure Kp_Theta_Ratio
-     (Lambda : Real; Result : out Real; Ok : out Boolean; E : out Error) renames M;
+     (Lambda : Real; Result : out Real; Ok : out Boolean; E : out Error)
+   renames M;
    procedure Kp_Wall_Shear_Parameter
-     (Lambda : Real; Result : out Real; Ok : out Boolean; E : out Error) renames W;
+     (Lambda : Real; Result : out Real; Ok : out Boolean; E : out Error)
+   renames W;
    procedure Head_H1_Cb
-     (H : Real; Result : out Real; Ok : out Boolean; E : out Error) renames H1;
+     (H : Real; Result : out Real; Ok : out Boolean; E : out Error)
+   renames H1;
    procedure Head_Entrainment_F_Cb
-     (H1 : Real; Result : out Real; Ok : out Boolean; E : out Error) renames F;
+     (H1 : Real; Result : out Real; Ok : out Boolean; E : out Error)
+   renames F;
 
    procedure Ludwieg_Tillmann_Cf
      (H, Re_Theta : Real; Result : out Real; Ok : out Boolean; E : out Error)
