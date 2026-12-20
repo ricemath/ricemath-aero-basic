@@ -14,3 +14,4 @@ The XLL cross build and Wine harness passed with zero failures and zero differen
 The second gate reached Go but staticcheck could not write its home cache; I will rerun with XDG_CACHE_HOME and npm_config_cache in /tmp, preserving all gate steps.
 With both caches redirected for this command, the full rerun again passed Rust, no_std, C, and WebAssembly checks and continues through bindings.
 The cache-adjusted rerun passed Python layer and installed-wheel tests again; the remaining binding checks continue without project changes.
+The third gate run passed Perl, R, and Excel again and is repeating MATLAB/Octave before the remaining native bindings.
