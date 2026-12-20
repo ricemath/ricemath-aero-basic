@@ -189,6 +189,17 @@ function precision(raw, names, run) {
       if (args.length !== params.length) {
         throw new AeroBasicError(STATUS.BAD_CALL, 'bad_call', '', `${member} takes ${params.length} arguments (${params.join(', ')})`);
       }
+      if (name === 'thwaites_theta') {
+        /** @type {number[]} */
+        const x = [];
+        /** @type {number[]} */
+        const u = [];
+        flatten(args[1] ?? [], x);
+        flatten(args[2] ?? [], u);
+        if (x.length !== u.length) {
+          throw new AeroBasicError(STATUS.INVALID_INPUT, 'invalid_input', 'x', 'x and u need the same length, at least 2');
+        }
+      }
       return shaped(call(name, args), shape);
     };
   }

@@ -532,7 +532,9 @@ step "XLL: UDF harness under wine"
 need_tool wine
 cargo run --offline --locked $J --quiet -p ricemath-aero-basic-wasm --example fixture_results > target/xll/fixture_results.tsv
 mkdir -p target/xll/wine target/xll/tmp
-TMPDIR="$PWD/target/xll/tmp" XDG_RUNTIME_DIR="$PWD/target/xll/tmp" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_aerobasic.xll target/xll/fixture_results.tsv tests/fixtures
+# Unix socket paths have a fixed byte limit; keep Wine runtime paths independent of checkout depth.
+XLL_RUNTIME=$(mktemp -d /tmp/aerobasic-xll-runtime.XXXXXX)
+TMPDIR="$XLL_RUNTIME" XDG_RUNTIME_DIR="$XLL_RUNTIME" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_aerobasic.xll target/xll/fixture_results.tsv tests/fixtures
 echo "XLL step seconds: $((SECONDS - XLL_T0))"
 export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
