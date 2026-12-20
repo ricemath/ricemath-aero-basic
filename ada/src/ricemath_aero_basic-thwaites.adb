@@ -109,12 +109,9 @@ package body Ricemath_Aero_Basic.Thwaites is
    begin
       Result := 0.0;
       Ops.Check_In (Name, X, Lo, Hi, Ok, E);
-      if not Ok then
-         return;
-      end if;
-      if Open_Lower and then X = Lo then
+      if not Ok or else (Open_Lower and then X = Lo) then
          Ok := False;
-         E := Invalid (Name, "must be above the lower bound");
+         E := Invalid (Name, "must be finite and in the stated range");
          return;
       end if;
       Result := Formula (X);
@@ -182,13 +179,10 @@ package body Ricemath_Aero_Basic.Thwaites is
    is
    begin
       Result := 0.0;
-      Ops.Check_Finite ("h", H, Ok, E);
-      if not Ok then
-         return;
-      end if;
-      if H <= 1.0 then
+      Ops.Check_In ("h", H, 1.0, Real'Last, Ok, E);
+      if not Ok or else H = 1.0 then
          Ok := False;
-         E := Invalid ("h", "must be greater than 1");
+         E := Invalid ("h", "must be finite and greater than 1");
          return;
       end if;
       Ops.Check_Positive ("re_theta", Re_Theta, Ok, E);
