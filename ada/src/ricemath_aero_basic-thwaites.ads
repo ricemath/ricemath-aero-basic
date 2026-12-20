@@ -1,4 +1,4 @@
---  Native equations and contracts: docs/expansion/x38-boundary-layers-thwaites-int.md.
+--  Native equations: src/thwaites.rs; contracts: X38 expansion page.
 
 generic
    type Real is digits <>;

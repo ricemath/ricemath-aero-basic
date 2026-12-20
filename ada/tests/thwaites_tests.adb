@@ -14,9 +14,7 @@ package body Thwaites_Tests is
    begin
       for K in 0 .. N loop
          Last := Ada.Strings.Fixed.Index (S, "" & Sep, First);
-         if K = N then
-            return S (First .. (if Last = 0 then S'Last else Last - 1));
-         end if;
+         if K = N then return S (First .. (if Last = 0 then S'Last else Last - 1)); end if;
          First := Last + 1;
       end loop;
       raise Program_Error;
@@ -33,9 +31,7 @@ package body Thwaites_Tests is
       package Ops is new Ricemath_Aero_Basic.Float_Ops (Real);
       File : Ada.Text_IO.File_Type;
       Hits : array (18 .. 27) of Boolean := [others => False];
-      V : Real;
-      Ok : Boolean;
-      E : Error;
+      V : Real; Ok : Boolean; E : Error;
       Nan : constant Real := Ops.Ln (-1.0);
       Inf : constant Real := Ops.Ln (0.0);
       X : B.Real_Array (3 .. 5) := [0.0, 0.5, 1.0];
