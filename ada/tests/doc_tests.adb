@@ -55,12 +55,13 @@ package body Doc_Tests is
       end loop;
    end Compare;
 
-   --  Each public subprogram of a spec in ada/src has a "### Name" section.
+   --  Each public subprogram has a section in the Ada or expansion page.
    procedure Functions_Documented (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       use Ada.Directories;
       Page   : constant String :=
-        Ada.Characters.Handling.To_Lower (Read_File ("docs/ada.md"));
+        Ada.Characters.Handling.To_Lower (Read_File ("docs/ada.md") & Lf
+           & Read_File ("docs/expansion/x38-boundary-layers-thwaites-int.md"));
       Search : Search_Type;
       Item   : Directory_Entry_Type;
    begin
