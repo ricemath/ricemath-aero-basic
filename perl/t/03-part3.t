@@ -159,6 +159,6 @@ close $pod or croak "close: $!";
 for my $name (@Math::RiceMath::AeroBasic::EXPORT_OK) {
     like( $text, qr/^=head2 [^\n]* \b \Q$name\E \(/msx, "$name has POD" );
 }
-is( scalar @Math::RiceMath::AeroBasic::EXPORT_OK, 36, 'all eighteen functions and twins' );
+is( scalar @Math::RiceMath::AeroBasic::EXPORT_OK, 56, 'all twenty-eight functions and twins' );
 done_testing;
 1;

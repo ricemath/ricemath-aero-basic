@@ -35,6 +35,16 @@ export const FUNCTION_MAP: Readonly<Record<string, (...args: never[]) => unknown
   THIN_NACA4: fns.thin_naca4,
   THIN_NACA4_FOURIER: fns.thin_naca4_fourier,
   VLM: fns.vlm,
+  THWAITES_THETA: fns.thwaites_theta,
+  THWAITES_LAMBDA: fns.thwaites_lambda,
+  THWAITES_L_CB: fns.thwaites_l_cb,
+  THWAITES_H_CB: fns.thwaites_h_cb,
+  KP_DELTA_STAR_RATIO: fns.kp_delta_star_ratio,
+  KP_THETA_RATIO: fns.kp_theta_ratio,
+  KP_WALL_SHEAR_PARAMETER: fns.kp_wall_shear_parameter,
+  HEAD_H1_CB: fns.head_h1_cb,
+  HEAD_ENTRAINMENT_F_CB: fns.head_entrainment_f_cb,
+  LUDWIEG_TILLMANN_CF: fns.ludwieg_tillmann_cf,
 };
 
 const CODES: Readonly<Record<ExcelErrorCode, string>> = {

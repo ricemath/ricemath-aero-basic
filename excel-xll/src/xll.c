@@ -188,6 +188,27 @@ static XLOPER12 *shape_solve(SolveCFn fn, XLOPER12 *a, double nd) {
   }
   return result;
 }
+typedef int32_t (*D1Fn)(double, double *, RmAerobasicErrorDetail *);
+typedef int32_t (*ThetaFn)(const double *, const double *, size_t, double, double *, RmAerobasicErrorDetail *);
+static XLOPER12 *shape_d1_scalar(D1Fn fn, double a) { return publish(fn(a, t_out, NULL), 0, 1); }
+static XLOPER12 *shape_d2_scalar(D2Fn fn, double a, double b) { return publish(fn(a, b, t_out, NULL), 0, 1); }
+static XLOPER12 *shape_d3_real_scalar(D3TwoFn fn, double a, double b, double c) { return publish(fn(a, b, c, t_out, NULL), 0, 1); }
+static XLOPER12 *shape_theta(ThetaFn fn, XLOPER12 *x, XLOPER12 *u, double nu) {
+  size_t nx = 0;
+  size_t nu_values = 0;
+  if (x == NULL || u == NULL) { return error_result(xlerrValue); }
+  if (!load_cells(x, t_nodes, MAX_N, &nx) || !load_cells(u, t_cp, MAX_N, &nu_values)) { return error_result(xlerrValue); }
+  if (nx != nu_values) { return error_result(xlerrNum); }
+  return publish(fn(t_nodes, t_cp, nx, nu, t_out, NULL), 0, 1);
+}
+#define SHAPE_D1_SCALAR_ARGS double a
+#define SHAPE_D1_SCALAR_CALL(f) shape_d1_scalar(f, a)
+#define SHAPE_D2_SCALAR_ARGS double a, double b
+#define SHAPE_D2_SCALAR_CALL(f) shape_d2_scalar(f, a, b)
+#define SHAPE_D3_REAL_SCALAR_ARGS double a, double b, double c
+#define SHAPE_D3_REAL_SCALAR_CALL(f) shape_d3_real_scalar(f, a, b, c)
+#define SHAPE_THETA_ARGS XLOPER12 *a, XLOPER12 *b, double c
+#define SHAPE_THETA_CALL(f) shape_theta(f, a, b, c)
 #define SHAPE_D3_SCALAR_ARGS double a, double b, double c
 #define SHAPE_D3_SCALAR_CALL(f) shape_d3_scalar(f, a, b, c)
 #define SHAPE_D3_ROW2_ARGS double a, double b, double c

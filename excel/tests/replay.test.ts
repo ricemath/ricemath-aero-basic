@@ -21,7 +21,9 @@ const bound: Record<string, Bound> = {
 };
 for (const name of `naca4_thickness naca4_camber naca4_surface naca4_thickness_max joukowski_point
   joukowski_lift joukowski_cp lifting_line elliptic_wing naca5_constants naca5_camber naca5_surface
-  naca4_nodes thin_naca4 thin_naca4_fourier vlm thwaites_lambda thwaites_l_cb thwaites_h_cb kp_delta_star_ratio kp_theta_ratio kp_wall_shear_parameter head_h1_cb head_entrainment_f_cb ludwieg_tillmann_cf`.split(/\s+/)) {
+  naca4_nodes thin_naca4 thin_naca4_fourier vlm thwaites_lambda thwaites_l_cb thwaites_h_cb kp_delta_star_ratio kp_theta_ratio kp_wall_shear_parameter head_h1_cb head_entrainment_f_cb ludwieg_tillmann_cf`.split(
+  /\s+/,
+)) {
   const fn = (fns as Record<string, unknown>)[name] as (...x: number[]) => number[][] | number;
   bound[name] = (a): number[][] | number => fn(...a);
 }

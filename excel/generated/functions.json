@@ -569,6 +569,206 @@
         "type": "number",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "THWAITES_THETA",
+      "name": "THWAITES_THETA",
+      "description": "Returns the thwaites theta boundary-layer result.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Increasing stations from zero, in length units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "u",
+          "description": "Positive edge speeds in length per time.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu",
+          "description": "Positive kinematic viscosity, length squared per time.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "THWAITES_LAMBDA",
+      "name": "THWAITES_LAMBDA",
+      "description": "Returns the thwaites lambda boundary-layer result.",
+      "parameters": [
+        {
+          "name": "theta",
+          "description": "Nonnegative momentum thickness, in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Positive kinematic viscosity, length squared per time.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dudx",
+          "description": "Finite speed gradient per time.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "THWAITES_L_CB",
+      "name": "THWAITES_L_CB",
+      "description": "Returns the thwaites l cb boundary-layer result.",
+      "parameters": [
+        {
+          "name": "lambda",
+          "description": "Dimensionless pressure-gradient parameter in the model range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "THWAITES_H_CB",
+      "name": "THWAITES_H_CB",
+      "description": "Returns the thwaites h cb boundary-layer result.",
+      "parameters": [
+        {
+          "name": "lambda",
+          "description": "Dimensionless pressure-gradient parameter in the model range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "KP_DELTA_STAR_RATIO",
+      "name": "KP_DELTA_STAR_RATIO",
+      "description": "Returns the kp delta star ratio boundary-layer result.",
+      "parameters": [
+        {
+          "name": "lambda",
+          "description": "Dimensionless pressure-gradient parameter in the model range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "KP_THETA_RATIO",
+      "name": "KP_THETA_RATIO",
+      "description": "Returns the kp theta ratio boundary-layer result.",
+      "parameters": [
+        {
+          "name": "lambda",
+          "description": "Dimensionless pressure-gradient parameter in the model range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "KP_WALL_SHEAR_PARAMETER",
+      "name": "KP_WALL_SHEAR_PARAMETER",
+      "description": "Returns the kp wall shear parameter boundary-layer result.",
+      "parameters": [
+        {
+          "name": "lambda",
+          "description": "Dimensionless pressure-gradient parameter in the model range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HEAD_H1_CB",
+      "name": "HEAD_H1_CB",
+      "description": "Returns the head h1 cb boundary-layer result.",
+      "parameters": [
+        {
+          "name": "h",
+          "description": "Dimensionless shape factor in the model range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HEAD_ENTRAINMENT_F_CB",
+      "name": "HEAD_ENTRAINMENT_F_CB",
+      "description": "Returns the head entrainment f cb boundary-layer result.",
+      "parameters": [
+        {
+          "name": "h1",
+          "description": "Dimensionless entrainment shape parameter, above 3.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LUDWIEG_TILLMANN_CF",
+      "name": "LUDWIEG_TILLMANN_CF",
+      "description": "Returns the ludwieg tillmann cf boundary-layer result.",
+      "parameters": [
+        {
+          "name": "h",
+          "description": "Dimensionless shape factor in the model range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_theta",
+          "description": "Positive momentum-thickness Reynolds number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
     }
   ]
 }

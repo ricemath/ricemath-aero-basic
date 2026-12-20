@@ -45,6 +45,7 @@ def adapter(name: str, inputs: list[list[str]], *, single: bool) -> str:
 
 # Buffer sizes follow docs/c-api.md; counts are checked before any allocation.
 BUFFERS = {
+    "thwaites_theta": (["x", "u", "nu"], "ddd", "1", "", ["value"]),
     "solve_dense": (["a", "n"], "ds", "n <= len ? n : 0", "", ["value"]),
     "lifting_line": (["aspect_ratio", "taper", "alpha_root", "washout", "a0", "n"],
                      "ddddds", "3", "n <= 500 ? rm_work_length(n) : 0", ["CL", "CDi", "e"]),
@@ -105,8 +106,35 @@ def buffer_calls(name: str, inputs: list[list[str]]) -> list[str]:
         calls.append(f"rm_aerobasic_{name}{'_f32' if single else ''}({', '.join([*actual, 'd'])})")
     return calls
 
+def theta_adapter() -> str:
+    """Generate the two-vector adapter with a shared station count."""
+    return """static int32_t rm_mex_buffer_thwaites_theta(const mxArray *p[], int single,
+    mxArray **result, RmAerobasicErrorDetail *d)
+{
+  const size_t n = rm_vector_length(p[1]);
+  if (n != rm_vector_length(p[2])) {
+    rm_fail("invalid_input", "x", "x and u need the same length, at least 2");
+  }
+  const double nu = rm_scalar(p[3], 'd');
+  mxArray *x = rm_copy_vector(p[1], single);
+  mxArray *u = rm_copy_vector(p[2], single);
+  mxArray *out = rm_buffer(1, single);
+  const int32_t code = single ? rm_aerobasic_thwaites_theta_f32(
+      (const float *)mxGetData(x), (const float *)mxGetData(u), n, (float)nu,
+      (float *)mxGetData(out), d) : rm_aerobasic_thwaites_theta(
+      (const double *)mxGetData(x), (const double *)mxGetData(u), n, nu,
+      (double *)mxGetData(out), d);
+  mxDestroyArray(x);
+  mxDestroyArray(u);
+  const char *keys[] = {"value"};
+  *result = rm_pack(out, 1, keys, NULL);
+  return code;
+}"""
+
 def buffer_adapter(name: str, inputs: list[list[str]]) -> str:
     """Generate buffer ownership and pack the C result into MATLAB values."""
+    if name == "thwaites_theta":
+        return theta_adapter()
     _, _, length, work, fields = BUFFERS[name]
     vector = name in {"solve_dense", "hess_smith"}
     lines = [buffer_prelude(name)]
