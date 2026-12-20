@@ -48,6 +48,18 @@ sub call_arguments {
     return ( \@args, \@buffers );
 }
 
+sub check_theta_lengths {
+    my ( $name, $values ) = @_;
+    return if $name !~ /\A thwaites_theta/msx;
+    my ( $x, $u ) = @{$values};
+    return if ref $x ne 'ARRAY' || ref $u ne 'ARRAY';
+    return if @{$x} == @{$u};
+    my $detail = Math::RiceMath::AeroBasic::FFI->new;
+    $detail->field('x');
+    $detail->reason('x and u need the same length, at least 2');
+    Math::RiceMath::AeroBasic::Error->throw( 257, $detail );
+}
+
 sub binding {
     my ( $name, $names, $fields, $real ) = @_;
     my @names = split /[ ]/msx, $names;
@@ -65,16 +77,7 @@ sub binding {
     return sub {
         croak "$name expects $names" if @_ != @names;
         $native //= instance()->function( "rm_aerobasic_$name", [ @types, @tail ] => 'sint32' );
-        if (   $name =~ /\A thwaites_theta/msx
-            && ref $_[0] eq 'ARRAY'
-            && ref $_[1] eq 'ARRAY'
-            && @{ $_[0] } != @{ $_[1] } )
-        {
-            my $detail = Math::RiceMath::AeroBasic::FFI->new;
-            $detail->field('x');
-            $detail->reason('x and u need the same length, at least 2');
-            Math::RiceMath::AeroBasic::Error->throw( 257, $detail );
-        }
+        check_theta_lengths( $name, \@_ );
         my ( $args, $buffers ) = call_arguments( \@names, \@_ );
         my $count = $dense ? $_[1] : @{$fields} || 1;
         croak 'n must be an integer in 0..100000'

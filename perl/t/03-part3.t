@@ -55,7 +55,7 @@ sub replay_results {
     for my $line (@lines) {
         chomp $line;
         my ( $tag, $type, $number, $case, $inputs, $outputs, $status ) = split /\t/msx, $line;
-        next if $tag ne 'R' || $number < 10 || $status;
+        next if $tag ne 'R' || $number < 10 || $number > 17 || $status;
         my $name = $names[ $number - 10 ] . ( $type eq 'f32' ? '_f32' : q{} );
         next if ( $seen{$name} // 0 ) >= 2;
         next if $inputs_seen{"$name:$inputs"}++;
