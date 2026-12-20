@@ -44,18 +44,13 @@ package body Ricemath_Aero_Basic.Thwaites is
             end if;
             U2 := Ui * Ui;
             F := U2 * U2 * Ui;
-            if K = 0 then
-               if Xi /= 0.0 then
-                  Ok := False;
-                  E := Invalid ("x", "the first station must be 0");
-                  return;
-               end if;
-            else
-               if Xi <= Xp then
-                  Ok := False;
-                  E := Invalid ("x", "must be strictly increasing");
-                  return;
-               end if;
+            if (K = 0 and then Xi /= 0.0) or else (K > 0 and then Xi <= Xp)
+            then
+               Ok := False;
+               E := Invalid ("x", "must start at zero and increase strictly");
+               return;
+            end if;
+            if K > 0 then
                Integral := Integral + (Xi - Xp) * (F + Fp) * 0.5;
             end if;
             Xp := Xi;

@@ -46,10 +46,8 @@ The ten built functions are in `go/thwaites.go` as `ThwaitesTheta`, `ThwaitesLam
 
 ## Ada native port and Perl binding
 
-Instantiate `Ricemath_Aero_Basic.Thwaites (Float)` or `(Long_Float)`.
-All ten Built functions have same-name Ada procedures with `Result`, `Ok`, `E` outputs; `Real_Array` permits independent vector lower bounds.
-`ada/tests/thwaites_tests.adb` compares both types with native Rust replay results
-within `64 * Real'Epsilon * abs (Rust result)` and checks domain edges and errors.
+Instantiate `Ricemath_Aero_Basic.Thwaites (Float)` or `(Long_Float)`. All ten Built functions have same-name Ada procedures with `Result`, `Ok`, `E` outputs; `Real_Array` permits independent vector lower bounds.
+`ada/tests/thwaites_tests.adb` compares both types with native Rust replay results within `64 * Real'Epsilon * abs (Rust result)` and checks domain edges and errors.
 Perl exports all ten names and `_f32` variants; `perl/t/10-replay.t` compares result bits with Rust. Ranges, units and equations follow the Built sections.
 
 ## Method abbreviations
