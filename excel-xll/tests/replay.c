@@ -101,8 +101,10 @@ static XLOPER12 *call_udf(FARPROC proc, const ReplayFn *fn, const double *a, siz
     if (n < 1u || (n - 1u) % 2u != 0u) { return NULL; }
     const size_t count = (n - 1u) / 2u;
     for (size_t i = 0; i < 2u * count; i++) { g_cells[i] = (XLOPER12){.val.num = a[i + 1u], .xltype = xltypeNum}; }
-    XLOPER12 x = {.val.array = {g_cells, 1, (int32_t)count}, .xltype = xltypeMulti};
-    XLOPER12 u = {.val.array = {g_cells + count, 1, (int32_t)count}, .xltype = xltypeMulti};
+    static XLOPER12 x;
+    static XLOPER12 u;
+    x = (XLOPER12){.val.array = {g_cells, 1, (int32_t)count}, .xltype = xltypeMulti};
+    u = (XLOPER12){.val.array = {g_cells + count, 1, (int32_t)count}, .xltype = xltypeMulti};
     FnTheta f;
     memcpy((void *)&f, (const void *)&proc, sizeof f);
     return f(&x, &u, a[0]);
