@@ -106,6 +106,7 @@ package body Ricemath_Aero_Basic.Thwaites is
       with function Formula (X : Real) return Real;
       Name : String := "lambda";
       Lo, Hi : Real;
+      Open_Lower : Boolean := False;
    procedure Correlation
      (X : Real; Result : out Real; Ok : out Boolean; E : out Error);
    procedure Correlation
@@ -114,6 +115,11 @@ package body Ricemath_Aero_Basic.Thwaites is
       Result := 0.0;
       Ops.Check_In (Name, X, Lo, Hi, Ok, E);
       if not Ok then
+         return;
+      end if;
+      if Open_Lower and then X = Lo then
+         Ok := False;
+         E := Invalid (Name, "must be above the lower bound");
          return;
       end if;
       Result := Formula (X);
@@ -153,14 +159,8 @@ package body Ricemath_Aero_Basic.Thwaites is
    procedure D is new Correlation (Displacement, "lambda", -12.0, 12.0);
    procedure M is new Correlation (Momentum, "lambda", -12.0, 12.0);
    procedure W is new Correlation (Wall_Shear, "lambda", -12.0, 12.0);
-   procedure H1 is new
-     Correlation (Head_Shape, "h", Real'Adjacent (1.1, Real'Last), Real'Last);
-   procedure F is new
-     Correlation
-       (Entrainment,
-        "h1",
-        Real'Adjacent (3.0, Real'Last),
-        Real'Last);
+   procedure H1 is new Correlation (Head_Shape, "h", 1.1, Real'Last, True);
+   procedure F is new Correlation (Entrainment, "h1", 3.0, Real'Last, True);
    procedure Thwaites_L_Cb
      (Lambda : Real; Result : out Real; Ok : out Boolean; E : out Error)
    renames L;
@@ -187,8 +187,13 @@ package body Ricemath_Aero_Basic.Thwaites is
    is
    begin
       Result := 0.0;
-      Ops.Check_In ("h", H, Real'Adjacent (1.0, Real'Last), Real'Last, Ok, E);
+      Ops.Check_Finite ("h", H, Ok, E);
       if not Ok then
+         return;
+      end if;
+      if H <= 1.0 then
+         Ok := False;
+         E := Invalid ("h", "must be greater than 1");
          return;
       end if;
       Ops.Check_Positive ("re_theta", Re_Theta, Ok, E);
