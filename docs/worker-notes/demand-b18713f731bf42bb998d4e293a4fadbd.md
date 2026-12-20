@@ -9,3 +9,4 @@ The rerun passed the WebAssembly package tests using the temporary cache; Python
 Python binding lint and release compilation passed; the same gate now runs the Python layer tests before its remaining language bindings.
 The gate passed 103 Python layer tests, 96 installed-wheel tests, and Perl checks; remaining language-binding validation continues.
 R and Excel validation passed; the gate is checking MATLAB/Octave, with only the intended manifest edit and required worker notes in the task diff.
+MATLAB/Octave completed with 2916 replay rows and zero differences; Windows XLL validation is running next.
