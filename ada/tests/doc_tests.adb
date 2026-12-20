@@ -55,11 +55,11 @@ package body Doc_Tests is
       end loop;
    end Compare;
 
-   --  Each public subprogram of a spec in ada/src has a "### Name" section.
+   --  Each public subprogram has a section in its language or expansion page.
    procedure Functions_Documented (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       use Ada.Directories;
-      Page   : constant String :=
+      Main_Page : constant String :=
         Ada.Characters.Handling.To_Lower (Read_File ("docs/ada.md"));
       Search : Search_Type;
       Item   : Directory_Entry_Type;
@@ -69,6 +69,12 @@ package body Doc_Tests is
          Get_Next_Entry (Search, Item);
          declare
             Base : constant String := Base_Name (Simple_Name (Item));
+            Expansion : constant Boolean := Base = "ricemath_aero_basic-thwaites";
+            Page : constant String :=
+              (if Expansion then Ada.Characters.Handling.To_Lower
+                 (Read_File ("docs/expansion/x38-boundary-layers-thwaites-int.md"))
+               else Main_Page);
+            Prefix : constant String := (if Expansion then "ada_" else "");
             Dash : constant Natural := Ada.Strings.Fixed.Index (Base, "-", Going => Ada.Strings.Backward);
             Pkg  : constant String :=
               (if Dash = 0 then "" else Base (Dash + 1 .. Base'Last) & "_");
@@ -91,9 +97,9 @@ package body Doc_Tests is
                begin
                   if Name /= "" and then (Name'Length < 3 or else Name (1 .. 3) /= "gap") then
                      Assert
-                       (Ada.Strings.Fixed.Index (Page, "### " & Name & Lf) > 0
-                        or else Ada.Strings.Fixed.Index (Page, "### " & Pkg & Name & Lf) > 0,
-                        "docs/ada.md has no section for " & Base & " " & Name);
+                       (Ada.Strings.Fixed.Index (Page, "### " & Prefix & Name & Lf) > 0
+                        or else Ada.Strings.Fixed.Index (Page, "### " & Prefix & Pkg & Name & Lf) > 0,
+                        "Ada documentation has no section for " & Base & " " & Name);
                   end if;
                end;
             end loop;
@@ -127,7 +133,7 @@ package body Doc_Tests is
    overriding procedure Register_Tests (T : in out Doc_Case) is
    begin
       AUnit.Test_Cases.Registration.Register_Routine
-        (T, Functions_Documented'Access, "every public function is in docs/ada.md");
+        (T, Functions_Documented'Access, "every public function is documented");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Example_Equals_Page'Access, "the example equals docs/ada.md");
    end Register_Tests;

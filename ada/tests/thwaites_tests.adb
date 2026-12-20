@@ -5,6 +5,7 @@ with Ada.Unchecked_Conversion;
 with Interfaces;
 with Ricemath_Aero_Basic; use Ricemath_Aero_Basic;
 with Ricemath_Aero_Basic.Thwaites;
+with Ricemath_Aero_Basic.Float_Ops;
 
 package body Thwaites_Tests is
    function Decode is new Ada.Unchecked_Conversion
@@ -127,6 +128,118 @@ package body Thwaites_Tests is
    procedure Replay_Float is new Replay (Float);
    procedure Replay_Long is new Replay (Long_Float);
 
+   --  Given domain edges and malformed inputs, preserve the Rust contracts.
+   generic
+      type Real is digits <>;
+   procedure Edges (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Edges (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package B is new Ricemath_Aero_Basic.Thwaites (Real);
+      package Ops is new Ricemath_Aero_Basic.Float_Ops (Real);
+      V, W : Real;
+      Ok : Boolean;
+      E : Error;
+      Nan : constant Real := Ops.Ln (-1.0);
+      Inf : constant Real := Ops.Ln (0.0);
+      X : B.Real_Array (3 .. 5) := [0.0, 0.5, 1.0];
+      U : B.Real_Array (7 .. 9) := [others => 2.0];
+      procedure Invalid_Field (Field : String) is
+      begin
+         Assert (not Ok and then E.Kind = Invalid_Input and then
+                   E.Name (1 .. E.Name_Length) = Field, "invalid " & Field);
+      end Invalid_Field;
+      procedure Scalar (N : Positive; A : Real) is
+      begin
+         case N is
+            when 1 => B.Thwaites_L_Cb (A, V, Ok, E);
+            when 2 => B.Thwaites_H_Cb (A, V, Ok, E);
+            when 3 => B.Kp_Delta_Star_Ratio (A, V, Ok, E);
+            when 4 => B.Kp_Theta_Ratio (A, V, Ok, E);
+            when 5 => B.Kp_Wall_Shear_Parameter (A, V, Ok, E);
+            when 6 => B.Head_H1_Cb (A, V, Ok, E);
+            when others => B.Head_Entrainment_F_Cb (A, V, Ok, E);
+         end case;
+      end Scalar;
+   begin
+      B.Thwaites_Theta (X, U, 1.0E-5, W, Ok, E);
+      Assert (Ok, "independent vector bounds");
+      B.Thwaites_Lambda (W, 1.0E-5, 2.0, V, Ok, E);
+      Assert (Ok and then abs (V - 0.45) < 8.0 * Real'Epsilon, "flat plate");
+      B.Thwaites_Theta (X, U (7 .. 8), 0.0, V, Ok, E);
+      Invalid_Field ("nu");
+      B.Thwaites_Theta (X, U (7 .. 8), 1.0E-5, V, Ok, E);
+      Invalid_Field ("x");
+      B.Thwaites_Theta (X (3 .. 3), U (7 .. 7), 1.0E-5, V, Ok, E);
+      Invalid_Field ("x");
+      X (3) := 0.1;
+      B.Thwaites_Theta (X, U, 1.0E-5, V, Ok, E);
+      Invalid_Field ("x");
+      X := [0.0, 0.5, 0.5];
+      B.Thwaites_Theta (X, U, 1.0E-5, V, Ok, E);
+      Invalid_Field ("x");
+      X := [0.0, 0.5, Nan];
+      B.Thwaites_Theta (X, U, 1.0E-5, V, Ok, E);
+      Invalid_Field ("x");
+      X := [0.0, 0.5, 1.0];
+      U (7) := 0.0;
+      B.Thwaites_Theta (X, U, 1.0E-5, V, Ok, E);
+      Invalid_Field ("u");
+      U (7) := Inf;
+      B.Thwaites_Theta (X, U, 1.0E-5, V, Ok, E);
+      Invalid_Field ("u");
+      U := [others => Real'Last];
+      B.Thwaites_Theta (X, U, 1.0E-5, V, Ok, E);
+      Assert (not Ok and then E.Kind = Not_Finite, "theta overflow");
+      B.Thwaites_Lambda (-1.0, 0.0, Nan, V, Ok, E);
+      Invalid_Field ("theta");
+      B.Thwaites_Lambda (0.0, 0.0, Nan, V, Ok, E);
+      Invalid_Field ("nu");
+      B.Thwaites_Lambda (0.0, 1.0, Nan, V, Ok, E);
+      Invalid_Field ("dudx");
+      B.Thwaites_Lambda (Real'Last, 1.0, 1.0, V, Ok, E);
+      Assert (not Ok and then E.Kind = Not_Finite, "lambda overflow");
+      for N in 1 .. 7 loop
+         Scalar (N, Nan);
+         Assert (not Ok and then E.Kind = Invalid_Input, "scalar nan");
+         Scalar (N, Inf);
+         Assert (not Ok and then E.Kind = Invalid_Input, "scalar inf");
+         if N <= 5 then
+            declare
+               Lo : constant Real := (if N <= 2 then -0.09 else -12.0);
+               Hi : constant Real := (if N <= 2 then 0.1 else 12.0);
+            begin
+               Scalar (N, Lo);
+               Assert (Ok, "closed lower edge");
+               Scalar (N, Hi);
+               Assert (Ok, "closed upper edge");
+               Scalar (N, Lo - 0.01);
+               Invalid_Field ("lambda");
+               Scalar (N, Hi + 0.01);
+               Invalid_Field ("lambda");
+            end;
+         else
+            Scalar (N, (if N = 6 then 1.1 else 3.0));
+            Invalid_Field ((if N = 6 then "h" else "h1"));
+         end if;
+      end loop;
+      B.Head_H1_Cb (1.6, V, Ok, E);
+      Assert (Ok and then V > 3.3, "head join");
+      B.Head_H1_Cb (1.7, V, Ok, E);
+      Assert (Ok and then V > 3.3, "head upper branch");
+      B.Kp_Wall_Shear_Parameter (-12.0, V, Ok, E);
+      Assert (Ok and then V = 0.0, "separation");
+      B.Ludwieg_Tillmann_Cf (1.0, 0.0, V, Ok, E);
+      Invalid_Field ("h");
+      B.Ludwieg_Tillmann_Cf (1.4, 0.0, V, Ok, E);
+      Invalid_Field ("re_theta");
+      B.Ludwieg_Tillmann_Cf (Nan, Inf, V, Ok, E);
+      Invalid_Field ("h");
+      B.Ludwieg_Tillmann_Cf (1.4, Inf, V, Ok, E);
+      Invalid_Field ("re_theta");
+   end Edges;
+   procedure Edges_Float is new Edges (Float);
+   procedure Edges_Long is new Edges (Long_Float);
+
    overriding function Name (T : Thwaites_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
@@ -135,6 +248,8 @@ package body Thwaites_Tests is
    overriding procedure Register_Tests (T : in out Thwaites_Case) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Edges_Float'Access, "boundary layer edges f32");
+      Register_Routine (T, Edges_Long'Access, "boundary layer edges f64");
       Register_Routine (T, Replay_Float'Access, "boundary layers Rust replay f32");
       Register_Routine (T, Replay_Long'Access, "boundary layers Rust replay f64");
    end Register_Tests;
