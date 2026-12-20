@@ -538,6 +538,78 @@ static void bl_check(bool *seen, size_t index, const double *a, size_t n, double
   check(ok, "boundary-layer row agrees with the Rust result");
   seen[index] = true;
 }
+/* Splits one tab line into four fields in place; false when it has fewer. */
+static bool bl_split(char *line, char **f) {
+  size_t n = 0;
+  char *p = line;
+  while (n < 4u && p != NULL) {
+    f[n++] = p;
+    p = strpbrk(p, "\t\r\n");
+    if (p == NULL) { break; }
+    const char c = *p;
+    *p++ = '\0';
+    if (c != '\t') { break; }
+  }
+  return n == 4u;
+}
+static size_t bl_numbers(char *text, double *a) {
+  size_t na = 0;
+  char *p = text;
+  while (na < 3u && *p != '\0') {
+    char *end = NULL;
+    a[na++] = strtod(p, &end);
+    p = *end == ',' ? end + 1 : end;
+  }
+  return na;
+}
+static size_t bl_oracle_rows(FILE *file, bool *seen) {
+  static char line[LINE_CAP];
+  size_t rows = 0;
+  while (fgets(line, (int)sizeof line, file) != NULL) {
+    char *f[4] = {0};
+    if (line[0] == '#' || !bl_split(line, f) || strcmp(f[0], "function") == 0) { continue; }
+    const size_t index = bl_index(f[0]);
+    check(index < BL_FNS, "oracle row names a boundary-layer function");
+    if (index >= BL_FNS) { continue; }
+    double a[3] = {0};
+    const size_t na = bl_numbers(f[2], a);
+    bl_check(seen, index, a, na, strtod(f[3], NULL), BL_TOL, 0.0);
+    rows++;
+  }
+  return rows;
+}
+static void bl_known_points(bool *seen) {
+  double l3[3] = {0.0, 1e-5, 2.0};
+  l3[0] = sqrt(0.075 * 1e-5 / 2.0);
+  const double zero = 0.0;
+  const double minus12 = -12.0;
+  bl_check(seen, 4, &zero, 1, 3.0 / 10.0, BL_TOL, BL_TOL);
+  bl_check(seen, 5, &zero, 1, 37.0 / 315.0, BL_TOL, BL_TOL);
+  bl_check(seen, 6, &zero, 1, 2.0, BL_TOL, BL_TOL);
+  bl_check(seen, 6, &minus12, 1, 0.0, BL_TOL, BL_TOL);
+  bl_check(seen, 1, l3, 3, 0.075, BL_TOL, BL_TOL);
+  bl_check(seen, 3, &zero, 1, 2.59, 0.0, 0.02);
+}
+/* Flat plate: Blasius theta = 0.664 sqrt(nu x / U) within 2 percent, as the Rust doc test. */
+static void bl_blasius(bool *seen) {
+  FARPROC theta = GetProcAddress(g_xll, k_bl_names[0]);
+  check(theta != NULL, "thwaites_theta is exported");
+  if (theta == NULL) { return; }
+  static XLOPER12 x;
+  static XLOPER12 u;
+  g_cells[0] = (XLOPER12){.val.num = 0.0, .xltype = xltypeNum};
+  g_cells[1] = (XLOPER12){.val.num = 0.5, .xltype = xltypeNum};
+  g_cells[2] = (XLOPER12){.val.num = 1.0, .xltype = xltypeNum};
+  for (size_t i = 3; i < 6u; i++) { g_cells[i] = (XLOPER12){.val.num = 10.0, .xltype = xltypeNum}; }
+  x = (XLOPER12){.val.array = {g_cells, 1, 3}, .xltype = xltypeMulti};
+  u = (XLOPER12){.val.array = {g_cells + 3, 1, 3}, .xltype = xltypeMulti};
+  FnTheta f;
+  memcpy((void *)&f, (const void *)&theta, sizeof f);
+  const XLOPER12 *r = f(&x, &u, 1.5e-5);
+  const double blasius = 0.664 * sqrt(1.5e-5 / 10.0);
+  check(r != NULL && r->xltype == xltypeNum && fabs_d(r->val.num / blasius - 1.0) < 0.02, "thwaites_theta matches Blasius");
+  seen[0] = true;
+}
 static void boundary_layer_replay(const char *dir) {
   char path[PATH_CAP];
   (void)snprintf(path, sizeof path, "%s/x38_boundary_layer.tsv", dir);
@@ -545,62 +617,11 @@ static void boundary_layer_replay(const char *dir) {
   check(file != NULL, "x38 oracle fixture opens");
   if (file == NULL) { return; }
   bool seen[BL_FNS] = {false};
-  static char line[LINE_CAP];
-  size_t rows = 0;
-  while (fgets(line, (int)sizeof line, file) != NULL) {
-    char *f[4] = {0};
-    size_t n = 0;
-    for (char *p = line; n < 4u; n++) {
-      f[n] = p;
-      p = strpbrk(p, "\t\r\n");
-      if (p == NULL) { n++; break; }
-      const char c = *p;
-      *p++ = '\0';
-      if (c != '\t') { n++; break; }
-    }
-    if (line[0] == '#' || n != 4u || strcmp(f[0], "function") == 0) { continue; }
-    const size_t index = bl_index(f[0]);
-    check(index < BL_FNS, "oracle row names a boundary-layer function");
-    if (index >= BL_FNS) { continue; }
-    double a[3] = {0};
-    size_t na = 0;
-    for (char *p = f[2]; na < 3u && *p != '\0'; ) {
-      char *end = NULL;
-      a[na++] = strtod(p, &end);
-      p = *end == ',' ? end + 1 : end;
-    }
-    bl_check(seen, index, a, na, strtod(f[3], NULL), BL_TOL, 0.0);
-    rows++;
-  }
+  const size_t rows = bl_oracle_rows(file, seen);
   (void)fclose(file);
   check(rows >= 19u, "all oracle rows replayed");
-  double l3[3] = {0.0, 1e-5, 2.0};
-  l3[0] = sqrt(0.075 * 1e-5 / 2.0);
-  const double zero = 0.0, minus12 = -12.0;
-  bl_check(seen, 4, &zero, 1, 3.0 / 10.0, BL_TOL, BL_TOL);
-  bl_check(seen, 5, &zero, 1, 37.0 / 315.0, BL_TOL, BL_TOL);
-  bl_check(seen, 6, &zero, 1, 2.0, BL_TOL, BL_TOL);
-  bl_check(seen, 6, &minus12, 1, 0.0, BL_TOL, BL_TOL);
-  bl_check(seen, 1, l3, 3, 0.075, BL_TOL, BL_TOL);
-  bl_check(seen, 3, &zero, 1, 2.59, 0.0, 0.02);
-  /* Flat plate: Blasius theta = 0.664 sqrt(nu x / U) within 2 percent, as the Rust doc test. */
-  FARPROC theta = GetProcAddress(g_xll, k_bl_names[0]);
-  check(theta != NULL, "thwaites_theta is exported");
-  if (theta != NULL) {
-    static XLOPER12 x, u;
-    g_cells[0] = (XLOPER12){.val.num = 0.0, .xltype = xltypeNum};
-    g_cells[1] = (XLOPER12){.val.num = 0.5, .xltype = xltypeNum};
-    g_cells[2] = (XLOPER12){.val.num = 1.0, .xltype = xltypeNum};
-    for (size_t i = 3; i < 6u; i++) { g_cells[i] = (XLOPER12){.val.num = 10.0, .xltype = xltypeNum}; }
-    x = (XLOPER12){.val.array = {g_cells, 1, 3}, .xltype = xltypeMulti};
-    u = (XLOPER12){.val.array = {g_cells + 3, 1, 3}, .xltype = xltypeMulti};
-    FnTheta f;
-    memcpy((void *)&f, (const void *)&theta, sizeof f);
-    const XLOPER12 *r = f(&x, &u, 1.5e-5);
-    const double blasius = 0.664 * sqrt(1.5e-5 / 10.0);
-    check(r != NULL && r->xltype == xltypeNum && fabs_d(r->val.num / blasius - 1.0) < 0.02, "thwaites_theta matches Blasius");
-    seen[0] = true;
-  }
+  bl_known_points(seen);
+  bl_blasius(seen);
   for (size_t i = 0; i < BL_FNS; i++) {
     if (!seen[i]) { (void)printf("no replay row for %s\n", k_bl_names[i]); }
     check(seen[i], "each of the ten boundary-layer functions has a replay row");
