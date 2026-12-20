@@ -554,9 +554,9 @@ static bool bl_split(char *line, char **f) {
   }
   return n == 4u;
 }
-static size_t bl_numbers(char *text, double *a) {
+static size_t bl_numbers(const char *text, double *a) {
   size_t na = 0;
-  char *p = text;
+  const char *p = text;
   while (na < 3u && *p != '\0') {
     char *end = NULL;
     a[na++] = strtod(p, &end);
