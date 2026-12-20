@@ -2,7 +2,7 @@ function varargout = kp_wall_shear_parameter(lambda)
 %KP_WALL_SHEAR_PARAMETER Calls the C library.
 %   result = ricemath.aerobasic.kp_wall_shear_parameter(lambda)
 %   [result, err] = ricemath.aerobasic.kp_wall_shear_parameter(lambda)
-%   lambda: Pressure-gradient parameter. Unit: 1. [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile.
+%   lambda: Pressure-gradient parameter. Unit: 1. See the model range.
 %   Gives the wall shear parameter of the quartic profile.
 %   Output fields: value.
 %   Real arrays of one size or scalars broadcast; input shape is kept.

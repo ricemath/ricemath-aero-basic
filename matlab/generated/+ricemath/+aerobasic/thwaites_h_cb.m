@@ -2,7 +2,7 @@ function varargout = thwaites_h_cb(lambda)
 %THWAITES_H_CB Calls the C library.
 %   result = ricemath.aerobasic.thwaites_h_cb(lambda)
 %   [result, err] = ricemath.aerobasic.thwaites_h_cb(lambda)
-%   lambda: Pressure-gradient parameter. Unit: 1. [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile.
+%   lambda: Pressure-gradient parameter. Unit: 1. See the model range.
 %   Gives the laminar shape factor.
 %   Output fields: value.
 %   Real arrays of one size or scalars broadcast; input shape is kept.

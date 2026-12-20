@@ -58,6 +58,7 @@ sub check_theta_lengths {
     $detail->field('x');
     $detail->reason('x and u need the same length, at least 2');
     Math::RiceMath::AeroBasic::Error->throw( 257, $detail );
+    return;
 }
 
 sub binding {

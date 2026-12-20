@@ -38,7 +38,7 @@ def documentation() -> dict[str, Any]:
         )
     info["thwaites_theta"] = (
         {
-            "x": "Station positions. Unit: length. Starts at zero, strictly increasing, at least two stations.",
+            "x": "Stations. Unit: length. From zero, increasing; at least two.",
             "u": "Edge speeds. Unit: length/time. Positive, finite; same length as x.",
             "nu": "Kinematic viscosity. Unit: length²/time. Positive, finite.",
         },
@@ -56,35 +56,35 @@ def documentation() -> dict[str, Any]:
     )
     info["thwaites_l_cb"] = (
         {
-            "lambda": "Pressure-gradient parameter. Unit: 1. [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile."
+            "lambda": "Pressure-gradient parameter. Unit: 1. See the model range."
         },
         ["value"],
         "Gives the laminar shear correlation.",
     )
     info["thwaites_h_cb"] = (
         {
-            "lambda": "Pressure-gradient parameter. Unit: 1. [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile."
+            "lambda": "Pressure-gradient parameter. Unit: 1. See the model range."
         },
         ["value"],
         "Gives the laminar shape factor.",
     )
     info["kp_delta_star_ratio"] = (
         {
-            "lambda": "Pressure-gradient parameter. Unit: 1. [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile."
+            "lambda": "Pressure-gradient parameter. Unit: 1. See the model range."
         },
         ["value"],
         "Gives the displacement thickness divided by layer thickness.",
     )
     info["kp_theta_ratio"] = (
         {
-            "lambda": "Pressure-gradient parameter. Unit: 1. [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile."
+            "lambda": "Pressure-gradient parameter. Unit: 1. See the model range."
         },
         ["value"],
         "Gives the momentum thickness divided by layer thickness.",
     )
     info["kp_wall_shear_parameter"] = (
         {
-            "lambda": "Pressure-gradient parameter. Unit: 1. [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile."
+            "lambda": "Pressure-gradient parameter. Unit: 1. See the model range."
         },
         ["value"],
         "Gives the wall shear parameter of the quartic profile.",

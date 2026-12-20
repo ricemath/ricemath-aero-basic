@@ -2,7 +2,7 @@ function varargout = kp_theta_ratio(lambda)
 %KP_THETA_RATIO Calls the C library.
 %   result = ricemath.aerobasic.kp_theta_ratio(lambda)
 %   [result, err] = ricemath.aerobasic.kp_theta_ratio(lambda)
-%   lambda: Pressure-gradient parameter. Unit: 1. [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile.
+%   lambda: Pressure-gradient parameter. Unit: 1. See the model range.
 %   Gives the momentum thickness divided by layer thickness.
 %   Output fields: value.
 %   Real arrays of one size or scalars broadcast; input shape is kept.

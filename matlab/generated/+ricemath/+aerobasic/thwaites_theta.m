@@ -2,7 +2,7 @@ function varargout = thwaites_theta(x, u, nu)
 %THWAITES_THETA Calls the C library.
 %   result = ricemath.aerobasic.thwaites_theta(x, u, nu)
 %   [result, err] = ricemath.aerobasic.thwaites_theta(x, u, nu)
-%   x: Station positions. Unit: length. Starts at zero, strictly increasing, at least two stations.
+%   x: Stations. Unit: length. From zero, increasing; at least two.
 %   u: Edge speeds. Unit: length/time. Positive, finite; same length as x.
 %   nu: Kinematic viscosity. Unit: length²/time. Positive, finite.
 %   Slice inputs are real vectors; returned buffers are columns.
