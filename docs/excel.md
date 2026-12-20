@@ -732,6 +732,232 @@ The result, row by row:
 
 Not in this language: naca4_thickness_batch, naca4_camber_batch, elliptic_wing_batch, batch_kernel
 
+### `THWAITES_THETA`
+
+**In plain words:** Gives the momentum thickness at the last flow station.
+
+**Call:** `=AEROBASIC.THWAITES_THETA(x, u, nu)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x` | numeric vector | length | Station positions | Starts at zero, strictly increasing, at least two stations |
+| `u` | numeric vector | length/time | Edge speeds | Positive, finite; same length as x |
+| `nu` | number | length²/time | Kinematic viscosity | Positive, finite |
+
+**Result:** Momentum thickness in length units.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`=AEROBASIC.THWAITES_THETA(A1:A3,B1:B3,0.000015)`.
+
+**Method:** Thwaites integral method. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `THWAITES_LAMBDA`
+
+**In plain words:** Gives the pressure-gradient parameter from momentum thickness.
+
+**Call:** `=AEROBASIC.THWAITES_LAMBDA(theta, nu, dudx)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `theta` | number | length | Momentum thickness | Nonnegative, finite |
+| `nu` | number | length²/time | Kinematic viscosity | Positive, finite |
+| `dudx` | number | 1/time | Edge speed gradient | Finite |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`=AEROBASIC.THWAITES_LAMBDA(0.001, 1.5e-5, 10)`.
+
+**Method:** Thwaites integral method. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `THWAITES_L_CB`
+
+**In plain words:** Gives the laminar shear correlation.
+
+**Call:** `=AEROBASIC.THWAITES_L_CB(lambda)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `lambda` | number | 1 | Pressure-gradient parameter | [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`=AEROBASIC.THWAITES_L_CB(0.05)`.
+
+**Method:** Thwaites integral method. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `THWAITES_H_CB`
+
+**In plain words:** Gives the laminar shape factor.
+
+**Call:** `=AEROBASIC.THWAITES_H_CB(lambda)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `lambda` | number | 1 | Pressure-gradient parameter | [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`=AEROBASIC.THWAITES_H_CB(0)`.
+
+**Method:** Thwaites integral method. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `KP_DELTA_STAR_RATIO`
+
+**In plain words:** Gives the displacement thickness divided by layer thickness.
+
+**Call:** `=AEROBASIC.KP_DELTA_STAR_RATIO(lambda)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `lambda` | number | 1 | Pressure-gradient parameter | [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`=AEROBASIC.KP_DELTA_STAR_RATIO(0)`.
+
+**Method:** Karman-Pohlhausen quartic profile. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `KP_THETA_RATIO`
+
+**In plain words:** Gives the momentum thickness divided by layer thickness.
+
+**Call:** `=AEROBASIC.KP_THETA_RATIO(lambda)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `lambda` | number | 1 | Pressure-gradient parameter | [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`=AEROBASIC.KP_THETA_RATIO(0)`.
+
+**Method:** Karman-Pohlhausen quartic profile. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `KP_WALL_SHEAR_PARAMETER`
+
+**In plain words:** Gives the wall shear parameter of the quartic profile.
+
+**Call:** `=AEROBASIC.KP_WALL_SHEAR_PARAMETER(lambda)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `lambda` | number | 1 | Pressure-gradient parameter | [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`=AEROBASIC.KP_WALL_SHEAR_PARAMETER(-12)`.
+
+**Method:** Karman-Pohlhausen quartic profile. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `HEAD_H1_CB`
+
+**In plain words:** Gives the turbulent entrainment shape parameter.
+
+**Call:** `=AEROBASIC.HEAD_H1_CB(h)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `h` | number | 1 | Shape factor | Above 1.1 for Head; above 1 for skin friction, finite |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`=AEROBASIC.HEAD_H1_CB(1.4)`.
+
+**Method:** Head entrainment fit of Cebeci and Bradshaw. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `HEAD_ENTRAINMENT_F_CB`
+
+**In plain words:** Gives the turbulent entrainment function.
+
+**Call:** `=AEROBASIC.HEAD_ENTRAINMENT_F_CB(h1)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `h1` | number | 1 | Entrainment shape parameter | Above 3, finite |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`=AEROBASIC.HEAD_ENTRAINMENT_F_CB(4)`.
+
+**Method:** Head entrainment fit of Cebeci and Bradshaw. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `LUDWIEG_TILLMANN_CF`
+
+**In plain words:** Gives the turbulent skin-friction coefficient.
+
+**Call:** `=AEROBASIC.LUDWIEG_TILLMANN_CF(h, re_theta)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `h` | number | 1 | Shape factor | Above 1.1 for Head; above 1 for skin friction, finite |
+| `re_theta` | number | 1 | Momentum-thickness Reynolds number | Positive, finite |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`=AEROBASIC.LUDWIEG_TILLMANN_CF(1.4, 1000)`.
+
+**Method:** Ludwieg-Tillmann skin-friction law. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+
 ## Errors
 
 The add-in maps an error of the library to an Excel error:

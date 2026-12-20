@@ -16,7 +16,7 @@ Both routes use the same names, `AEROBASIC.<ID>`, so **load only one**.
 
 ## Functions
 
-All 18 registered UDFs are listed below. Enter a formula with a leading `=`.
+All 28 registered UDFs are listed below. Enter a formula with a leading `=`.
 Arguments are in call order. `1` means dimensionless, `rad` means radians,
 `rad⁻¹` means per radian, and counts have no physical unit.
 Airfoil coordinates use a chord of 1. Joukowski coordinates and offsets use the
@@ -43,6 +43,16 @@ The C column links to the double precision export described in [the C API](c-api
 | `AEROBASIC.THIN_NACA4` | `m` (1), `p` (chord), `alpha` (rad) | `rm_aerobasic_thin_naca4` |
 | `AEROBASIC.THIN_NACA4_FOURIER` | `m` (1), `p` (chord), `n` Fourier order | `rm_aerobasic_thin_naca4_fourier` |
 | `AEROBASIC.VLM` | `aspect_ratio`, `taper` (1), `sweep`, `alpha` (rad), `n`, `work` counts | `rm_aerobasic_vlm` |
+| `AEROBASIC.THWAITES_THETA` | `x, u, nu` (length, speed, viscosity) | `rm_aerobasic_thwaites_theta` |
+| `AEROBASIC.THWAITES_LAMBDA` | `theta, nu, dudx` (boundary-layer units) | `rm_aerobasic_thwaites_lambda` |
+| `AEROBASIC.THWAITES_L_CB` | `lambda` (boundary-layer units) | `rm_aerobasic_thwaites_l_cb` |
+| `AEROBASIC.THWAITES_H_CB` | `lambda` (boundary-layer units) | `rm_aerobasic_thwaites_h_cb` |
+| `AEROBASIC.KP_DELTA_STAR_RATIO` | `lambda` (boundary-layer units) | `rm_aerobasic_kp_delta_star_ratio` |
+| `AEROBASIC.KP_THETA_RATIO` | `lambda` (boundary-layer units) | `rm_aerobasic_kp_theta_ratio` |
+| `AEROBASIC.KP_WALL_SHEAR_PARAMETER` | `lambda` (boundary-layer units) | `rm_aerobasic_kp_wall_shear_parameter` |
+| `AEROBASIC.HEAD_H1_CB` | `h` (boundary-layer units) | `rm_aerobasic_head_h1_cb` |
+| `AEROBASIC.HEAD_ENTRAINMENT_F_CB` | `h1` (boundary-layer units) | `rm_aerobasic_head_entrainment_f_cb` |
+| `AEROBASIC.LUDWIEG_TILLMANN_CF` | `h, re_theta` (boundary-layer units) | `rm_aerobasic_ludwieg_tillmann_cf` |
 
 The trailing-edge enum is numeric: `te = 0` is open, `te = 1` is closed.
 There are no other input enums. Scalar arguments are Excel numbers.

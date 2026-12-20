@@ -105,7 +105,7 @@ my @table = (
     [ 'thin_naca4',          'm p alpha',           [qw(alpha_l0 cl cm_le cm_c4)] ],
     [ 'thin_naca4_fourier',  'm p n',               [] ],
     [ 'vlm',                     'aspect_ratio taper sweep alpha n work', [qw(cl cdi)] ],
-    [ 'thwaites_theta',          'x u nu',                                [] ],
+    [ 'thwaites_theta',          'xs us nu',                              [] ],
     [ 'thwaites_lambda',         'theta nu dudx',                         [] ],
     [ 'thwaites_l_cb',           'lambda',                                [] ],
     [ 'thwaites_h_cb',           'lambda',                                [] ],
@@ -193,7 +193,7 @@ Prebuilt libraries need no C compiler or XS code. Tests need C<Test2::V0>.
 =head1 EXPORTS
 
 Nothing is exported by default. C<@Math::RiceMath::AeroBasic::EXPORT_OK>
-lists all 36 calculation functions. Import the names used in each example:
+lists all 56 calculation functions. Import the names used in each example:
 
     use Math::RiceMath::AeroBasic qw(naca4_thickness naca4_thickness_f32);
 
@@ -451,6 +451,146 @@ L</ERRORS> for loader and argument errors.
 =head2 solve_dense_f32(a, n)
 
 Single precision form of L</solve_dense(a, n)>. Example: C<my $x = solve_dense_f32( [ 2, 1, 5, 1, 3, 10 ], 2 );>.
+
+=head2 thwaites_theta(x, u, nu)
+
+Gives the momentum thickness at the last flow station. Inputs follow the ranges in the boundary-layer model.
+The result is momentum thickness in length units.
+Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
+
+=head2 thwaites_theta_f32(x, u, nu)
+
+Gives the momentum thickness at the last flow station. Inputs follow the ranges in the boundary-layer model.
+The result is momentum thickness in length units.
+Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
+
+Single precision form, with the same arguments and ranges.
+
+=head2 thwaites_lambda(theta, nu, dudx)
+
+Gives the pressure-gradient parameter from momentum thickness. Inputs follow the ranges in the boundary-layer model.
+The result is dimensionless.
+Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
+
+=head2 thwaites_lambda_f32(theta, nu, dudx)
+
+Gives the pressure-gradient parameter from momentum thickness. Inputs follow the ranges in the boundary-layer model.
+The result is dimensionless.
+Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
+
+Single precision form, with the same arguments and ranges.
+
+=head2 thwaites_l_cb(lambda)
+
+Gives the laminar shear correlation. Inputs follow the ranges in the boundary-layer model.
+The result is dimensionless.
+Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
+
+=head2 thwaites_l_cb_f32(lambda)
+
+Gives the laminar shear correlation. Inputs follow the ranges in the boundary-layer model.
+The result is dimensionless.
+Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
+
+Single precision form, with the same arguments and ranges.
+
+=head2 thwaites_h_cb(lambda)
+
+Gives the laminar shape factor. Inputs follow the ranges in the boundary-layer model.
+The result is dimensionless.
+Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
+
+=head2 thwaites_h_cb_f32(lambda)
+
+Gives the laminar shape factor. Inputs follow the ranges in the boundary-layer model.
+The result is dimensionless.
+Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
+
+Single precision form, with the same arguments and ranges.
+
+=head2 kp_delta_star_ratio(lambda)
+
+Gives the displacement thickness divided by layer thickness. Inputs follow the ranges in the boundary-layer model.
+The result is dimensionless.
+Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
+
+=head2 kp_delta_star_ratio_f32(lambda)
+
+Gives the displacement thickness divided by layer thickness. Inputs follow the ranges in the boundary-layer model.
+The result is dimensionless.
+Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
+
+Single precision form, with the same arguments and ranges.
+
+=head2 kp_theta_ratio(lambda)
+
+Gives the momentum thickness divided by layer thickness. Inputs follow the ranges in the boundary-layer model.
+The result is dimensionless.
+Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
+
+=head2 kp_theta_ratio_f32(lambda)
+
+Gives the momentum thickness divided by layer thickness. Inputs follow the ranges in the boundary-layer model.
+The result is dimensionless.
+Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
+
+Single precision form, with the same arguments and ranges.
+
+=head2 kp_wall_shear_parameter(lambda)
+
+Gives the wall shear parameter of the quartic profile. Inputs follow the ranges in the boundary-layer model.
+The result is dimensionless.
+Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
+
+=head2 kp_wall_shear_parameter_f32(lambda)
+
+Gives the wall shear parameter of the quartic profile. Inputs follow the ranges in the boundary-layer model.
+The result is dimensionless.
+Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
+
+Single precision form, with the same arguments and ranges.
+
+=head2 head_h1_cb(h)
+
+Gives the turbulent entrainment shape parameter. Inputs follow the ranges in the boundary-layer model.
+The result is dimensionless.
+Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
+
+=head2 head_h1_cb_f32(h)
+
+Gives the turbulent entrainment shape parameter. Inputs follow the ranges in the boundary-layer model.
+The result is dimensionless.
+Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
+
+Single precision form, with the same arguments and ranges.
+
+=head2 head_entrainment_f_cb(h1)
+
+Gives the turbulent entrainment function. Inputs follow the ranges in the boundary-layer model.
+The result is dimensionless.
+Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
+
+=head2 head_entrainment_f_cb_f32(h1)
+
+Gives the turbulent entrainment function. Inputs follow the ranges in the boundary-layer model.
+The result is dimensionless.
+Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
+
+Single precision form, with the same arguments and ranges.
+
+=head2 ludwieg_tillmann_cf(h, re_theta)
+
+Gives the turbulent skin-friction coefficient. Inputs follow the ranges in the boundary-layer model.
+The result is dimensionless.
+Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
+
+=head2 ludwieg_tillmann_cf_f32(h, re_theta)
+
+Gives the turbulent skin-friction coefficient. Inputs follow the ranges in the boundary-layer model.
+The result is dimensionless.
+Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
+
+Single precision form, with the same arguments and ranges.
 
 =head1 ERRORS
 

@@ -875,6 +875,322 @@ x: 1 3
 
 **Method:** It uses Gaussian elimination with row swaps.
 
+### `thwaites_theta`
+
+**In plain words:** Gives the momentum thickness at the last flow station.
+
+**Call:** `ricemath.aerobasic.thwaites_theta(x, u, nu)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x` | numeric vector | length | Station positions | Starts at zero, strictly increasing, at least two stations |
+| `u` | numeric vector | length/time | Edge speeds | Positive, finite; same length as x |
+| `nu` | number | length²/time | Kinematic viscosity | Positive, finite |
+
+**Result:** Momentum thickness in length units.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+```matlab
+[~, err] = ricemath.aerobasic.thwaites_theta([0, 1], [1, 1], -1);
+fprintf('%s\n', err.kind_name);
+```
+
+Printed output:
+
+```text
+invalid_input
+```
+
+**Method:** Thwaites integral method. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `thwaites_lambda`
+
+**In plain words:** Gives the pressure-gradient parameter from momentum thickness.
+
+**Call:** `ricemath.aerobasic.thwaites_lambda(theta, nu, dudx)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `theta` | number | length | Momentum thickness | Nonnegative, finite |
+| `nu` | number | length²/time | Kinematic viscosity | Positive, finite |
+| `dudx` | number | 1/time | Edge speed gradient | Finite |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+```matlab
+[~, err] = ricemath.aerobasic.thwaites_lambda(0.1, -1, 1);
+fprintf('%s\n', err.kind_name);
+```
+
+Printed output:
+
+```text
+invalid_input
+```
+
+**Method:** Thwaites integral method. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `thwaites_l_cb`
+
+**In plain words:** Gives the laminar shear correlation.
+
+**Call:** `ricemath.aerobasic.thwaites_l_cb(lambda)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `lambda` | number | 1 | Pressure-gradient parameter | [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+```matlab
+[~, err] = ricemath.aerobasic.thwaites_l_cb(100);
+fprintf('%s\n', err.kind_name);
+```
+
+Printed output:
+
+```text
+invalid_input
+```
+
+**Method:** Thwaites integral method. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `thwaites_h_cb`
+
+**In plain words:** Gives the laminar shape factor.
+
+**Call:** `ricemath.aerobasic.thwaites_h_cb(lambda)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `lambda` | number | 1 | Pressure-gradient parameter | [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+```matlab
+[~, err] = ricemath.aerobasic.thwaites_h_cb(100);
+fprintf('%s\n', err.kind_name);
+```
+
+Printed output:
+
+```text
+invalid_input
+```
+
+**Method:** Thwaites integral method. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `kp_delta_star_ratio`
+
+**In plain words:** Gives the displacement thickness divided by layer thickness.
+
+**Call:** `ricemath.aerobasic.kp_delta_star_ratio(lambda)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `lambda` | number | 1 | Pressure-gradient parameter | [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+```matlab
+[~, err] = ricemath.aerobasic.kp_delta_star_ratio(100);
+fprintf('%s\n', err.kind_name);
+```
+
+Printed output:
+
+```text
+invalid_input
+```
+
+**Method:** Karman-Pohlhausen quartic profile. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `kp_theta_ratio`
+
+**In plain words:** Gives the momentum thickness divided by layer thickness.
+
+**Call:** `ricemath.aerobasic.kp_theta_ratio(lambda)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `lambda` | number | 1 | Pressure-gradient parameter | [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+```matlab
+[~, err] = ricemath.aerobasic.kp_theta_ratio(100);
+fprintf('%s\n', err.kind_name);
+```
+
+Printed output:
+
+```text
+invalid_input
+```
+
+**Method:** Karman-Pohlhausen quartic profile. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `kp_wall_shear_parameter`
+
+**In plain words:** Gives the wall shear parameter of the quartic profile.
+
+**Call:** `ricemath.aerobasic.kp_wall_shear_parameter(lambda)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `lambda` | number | 1 | Pressure-gradient parameter | [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+```matlab
+[~, err] = ricemath.aerobasic.kp_wall_shear_parameter(100);
+fprintf('%s\n', err.kind_name);
+```
+
+Printed output:
+
+```text
+invalid_input
+```
+
+**Method:** Karman-Pohlhausen quartic profile. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `head_h1_cb`
+
+**In plain words:** Gives the turbulent entrainment shape parameter.
+
+**Call:** `ricemath.aerobasic.head_h1_cb(h)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `h` | number | 1 | Shape factor | Above 1.1 for Head; above 1 for skin friction, finite |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+```matlab
+[~, err] = ricemath.aerobasic.head_h1_cb(0);
+fprintf('%s\n', err.kind_name);
+```
+
+Printed output:
+
+```text
+invalid_input
+```
+
+**Method:** Head entrainment fit of Cebeci and Bradshaw. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `head_entrainment_f_cb`
+
+**In plain words:** Gives the turbulent entrainment function.
+
+**Call:** `ricemath.aerobasic.head_entrainment_f_cb(h1)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `h1` | number | 1 | Entrainment shape parameter | Above 3, finite |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+```matlab
+[~, err] = ricemath.aerobasic.head_entrainment_f_cb(0);
+fprintf('%s\n', err.kind_name);
+```
+
+Printed output:
+
+```text
+invalid_input
+```
+
+**Method:** Head entrainment fit of Cebeci and Bradshaw. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `ludwieg_tillmann_cf`
+
+**In plain words:** Gives the turbulent skin-friction coefficient.
+
+**Call:** `ricemath.aerobasic.ludwieg_tillmann_cf(h, re_theta)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `h` | number | 1 | Shape factor | Above 1.1 for Head; above 1 for skin friction, finite |
+| `re_theta` | number | 1 | Momentum-thickness Reynolds number | Positive, finite |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+```matlab
+[~, err] = ricemath.aerobasic.ludwieg_tillmann_cf(1.4, -1);
+fprintf('%s\n', err.kind_name);
+```
+
+Printed output:
+
+```text
+invalid_input
+```
+
+**Method:** Ludwieg-Tillmann skin-friction law. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+
 ## Errors
 
 Every function has two call forms:

@@ -33,6 +33,16 @@ def documentation() -> dict[str, Any]:
             {name: f"{meaning.strip()} Unit: {unit.strip()}." for name, unit, meaning in rows},
             re.findall(r"`out\[\d+\]` = (\w+)", text) or ["value"], text,
         )
+    info["thwaites_theta"] = ({'x': 'Station positions. Unit: length. Starts at zero, strictly increasing, at least two stations.', 'u': 'Edge speeds. Unit: length/time. Positive, finite; same length as x.', 'nu': 'Kinematic viscosity. Unit: length²/time. Positive, finite.'}, ["value"], 'Gives the momentum thickness at the last flow station.')
+    info["thwaites_lambda"] = ({'theta': 'Momentum thickness. Unit: length. Nonnegative, finite.', 'nu': 'Kinematic viscosity. Unit: length²/time. Positive, finite.', 'dudx': 'Edge speed gradient. Unit: 1/time. Finite.'}, ["value"], 'Gives the pressure-gradient parameter from momentum thickness.')
+    info["thwaites_l_cb"] = ({'lambda': 'Pressure-gradient parameter. Unit: 1. [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile.'}, ["value"], 'Gives the laminar shear correlation.')
+    info["thwaites_h_cb"] = ({'lambda': 'Pressure-gradient parameter. Unit: 1. [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile.'}, ["value"], 'Gives the laminar shape factor.')
+    info["kp_delta_star_ratio"] = ({'lambda': 'Pressure-gradient parameter. Unit: 1. [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile.'}, ["value"], 'Gives the displacement thickness divided by layer thickness.')
+    info["kp_theta_ratio"] = ({'lambda': 'Pressure-gradient parameter. Unit: 1. [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile.'}, ["value"], 'Gives the momentum thickness divided by layer thickness.')
+    info["kp_wall_shear_parameter"] = ({'lambda': 'Pressure-gradient parameter. Unit: 1. [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile.'}, ["value"], 'Gives the wall shear parameter of the quartic profile.')
+    info["head_h1_cb"] = ({'h': 'Shape factor. Unit: 1. Above 1.1 for Head; above 1 for skin friction, finite.'}, ["value"], 'Gives the turbulent entrainment shape parameter.')
+    info["head_entrainment_f_cb"] = ({'h1': 'Entrainment shape parameter. Unit: 1. Above 3, finite.'}, ["value"], 'Gives the turbulent entrainment function.')
+    info["ludwieg_tillmann_cf"] = ({'h': 'Shape factor. Unit: 1. Above 1.1 for Head; above 1 for skin friction, finite.', 're_theta': 'Momentum-thickness Reynolds number. Unit: 1. Positive, finite.'}, ["value"], 'Gives the turbulent skin-friction coefficient.')
     return info
 
 def adapter(name: str, inputs: list[list[str]], *, single: bool) -> str:

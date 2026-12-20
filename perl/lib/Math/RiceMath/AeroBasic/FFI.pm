@@ -23,7 +23,7 @@ sub instance {
 
 sub is_buffer {
     my ($name) = @_;
-    return $name =~ /\A (?: a | work | nodes | cp | out | x | u ) \z/msx;
+    return $name =~ /\A (?: a | work | nodes | cp | out | xs | us ) \z/msx;
 }
 
 sub call_arguments {
@@ -39,9 +39,9 @@ sub call_arguments {
                 croak "$name must contain x, y pairs" if $length % 2;
                 $length /= 2;
             }
-            push @buffers, [ $value, $copy ] if $name ne 'nodes' && $name ne 'x' && $name ne 'u';
+            push @buffers, [ $value, $copy ] if $name ne 'nodes' && $name ne 'xs' && $name ne 'us';
             push @args,    $copy;
-            push @args,    $length if $name ne 'x';
+            push @args,    $length if $name ne 'xs';
         }
         else { push @args, $value; }
     }
@@ -56,7 +56,7 @@ sub binding {
     my @types = map {
               $_ eq 'te'    ? 'sint32'
             : $_ eq 'n'     ? ( $name =~ /\A thin_naca4_fourier/msx ? 'uint32' : 'size_t' )
-            : $_ eq 'x'     ? "${real}[]"
+            : $_ eq 'xs'    ? "${real}[]"
             : is_buffer($_) ? ( "${real}[]", 'size_t' )
             : $real
     } @names;
