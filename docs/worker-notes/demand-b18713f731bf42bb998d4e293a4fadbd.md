@@ -16,3 +16,4 @@ With both caches redirected for this command, the full rerun again passed Rust, 
 The cache-adjusted rerun passed Python layer and installed-wheel tests again; the remaining binding checks continue without project changes.
 The third gate run passed Perl, R, and Excel again and is repeating MATLAB/Octave before the remaining native bindings.
 MATLAB/Octave again reported zero replay differences; XLL analysis continues before Go can verify the redirected analyzer cache.
+The redirected Go analyzer cache works: static analysis reports zero issues and race tests pass; cross builds are running.
