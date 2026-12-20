@@ -17,3 +17,4 @@ The cache-adjusted rerun passed Python layer and installed-wheel tests again; th
 The third gate run passed Perl, R, and Excel again and is repeating MATLAB/Octave before the remaining native bindings.
 MATLAB/Octave again reported zero replay differences; XLL analysis continues before Go can verify the redirected analyzer cache.
 The redirected Go analyzer cache works: static analysis reports zero issues and race tests pass; cross builds are running.
+Go checks and cross builds passed; the gate has reached Ada build, formatting, lint, and SPARK proof checks.
