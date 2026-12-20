@@ -176,7 +176,7 @@ await test("station vector lengths are checked before the wasm call", (): void =
     f64: {
       ...loaded.f64,
       thwaitesTheta: (nu, x, u): number => {
-        calls.push([nu, [...x], [...u]]);
+        calls.push([nu, Array.from(x), Array.from(u)]);
         return 0;
       },
     },
