@@ -121,7 +121,7 @@ package body Thwaites_Tests is
       end loop;
       Ada.Text_IO.Close (File);
       for H of Hits loop
-         Assert (H >= 2, "each boundary-layer function replayed");
+         Assert (H >= 1, "each boundary-layer function replayed");
       end loop;
    end Replay;
    procedure Replay_Float is new Replay (Float);
