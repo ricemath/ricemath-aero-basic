@@ -104,7 +104,18 @@ my @table = (
     [ 'hess_smith',          'nodes alpha work cp', [qw(cl_circulation cl_pressure cm_origin)] ],
     [ 'thin_naca4',          'm p alpha',           [qw(alpha_l0 cl cm_le cm_c4)] ],
     [ 'thin_naca4_fourier',  'm p n',               [] ],
-    [ 'vlm',                 'aspect_ratio taper sweep alpha n work', [qw(cl cdi)] ],
+    [ 'vlm',                     'aspect_ratio taper sweep alpha n work', [qw(cl cdi)] ],
+    [ 'thwaites_theta',          'x u nu',                                [] ],
+    [ 'thwaites_lambda',         'theta nu dudx',                         [] ],
+    [ 'thwaites_l_cb',           'lambda',                                [] ],
+    [ 'thwaites_h_cb',           'lambda',                                [] ],
+    [ 'kp_delta_star_ratio',     'lambda',                                [] ],
+    [ 'kp_theta_ratio',          'lambda',                                [] ],
+    [ 'kp_wall_shear_parameter', 'lambda',                                [] ],
+    [ 'head_h1_cb',              'h',                                     [] ],
+    [ 'head_entrainment_f_cb',   'h1',                                    [] ],
+    [ 'ludwieg_tillmann_cf',     'h re_theta',                            [] ],
+
 );
 my $stash = \%Math::RiceMath::AeroBasic::;
 

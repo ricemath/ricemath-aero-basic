@@ -279,3 +279,108 @@ export function vlm(
     row(engine().f64.vlm(aspect_ratio, taper, sweep, alpha, integer("n", n)), "CL", "CDi"),
   );
 }
+
+/**
+ * Returns the thwaites theta boundary-layer result.
+ * @customfunction THWAITES_THETA
+ * @param x Increasing stations from zero, in length units.
+ * @param u Positive edge speeds in length per time.
+ * @param nu Positive kinematic viscosity, length squared per time.
+ * @returns Momentum thickness, in length units.
+ */
+export function thwaites_theta(x: number[][], u: number[][], nu: number): number {
+  return call(() => engine().f64.thwaitesTheta(nu, x.flat(), u.flat()));
+}
+
+/**
+ * Returns the thwaites lambda boundary-layer result.
+ * @customfunction THWAITES_LAMBDA
+ * @param theta Nonnegative momentum thickness, in length units.
+ * @param nu Positive kinematic viscosity, length squared per time.
+ * @param dudx Finite speed gradient per time.
+ * @returns Dimensionless boundary-layer result.
+ */
+export function thwaites_lambda(theta: number, nu: number, dudx: number): number {
+  return call(() => engine().f64.thwaitesLambda(theta, nu, dudx));
+}
+
+/**
+ * Returns the thwaites l cb boundary-layer result.
+ * @customfunction THWAITES_L_CB
+ * @param lambda Dimensionless pressure-gradient parameter in the model range.
+ * @returns Dimensionless boundary-layer result.
+ */
+export function thwaites_l_cb(lambda: number): number {
+  return call(() => engine().f64.thwaitesLCb(lambda));
+}
+
+/**
+ * Returns the thwaites h cb boundary-layer result.
+ * @customfunction THWAITES_H_CB
+ * @param lambda Dimensionless pressure-gradient parameter in the model range.
+ * @returns Dimensionless boundary-layer result.
+ */
+export function thwaites_h_cb(lambda: number): number {
+  return call(() => engine().f64.thwaitesHCb(lambda));
+}
+
+/**
+ * Returns the kp delta star ratio boundary-layer result.
+ * @customfunction KP_DELTA_STAR_RATIO
+ * @param lambda Dimensionless pressure-gradient parameter in the model range.
+ * @returns Dimensionless boundary-layer result.
+ */
+export function kp_delta_star_ratio(lambda: number): number {
+  return call(() => engine().f64.kpDeltaStarRatio(lambda));
+}
+
+/**
+ * Returns the kp theta ratio boundary-layer result.
+ * @customfunction KP_THETA_RATIO
+ * @param lambda Dimensionless pressure-gradient parameter in the model range.
+ * @returns Dimensionless boundary-layer result.
+ */
+export function kp_theta_ratio(lambda: number): number {
+  return call(() => engine().f64.kpThetaRatio(lambda));
+}
+
+/**
+ * Returns the kp wall shear parameter boundary-layer result.
+ * @customfunction KP_WALL_SHEAR_PARAMETER
+ * @param lambda Dimensionless pressure-gradient parameter in the model range.
+ * @returns Dimensionless boundary-layer result.
+ */
+export function kp_wall_shear_parameter(lambda: number): number {
+  return call(() => engine().f64.kpWallShearParameter(lambda));
+}
+
+/**
+ * Returns the head h1 cb boundary-layer result.
+ * @customfunction HEAD_H1_CB
+ * @param h Dimensionless shape factor in the model range.
+ * @returns Dimensionless boundary-layer result.
+ */
+export function head_h1_cb(h: number): number {
+  return call(() => engine().f64.headH1Cb(h));
+}
+
+/**
+ * Returns the head entrainment f cb boundary-layer result.
+ * @customfunction HEAD_ENTRAINMENT_F_CB
+ * @param h1 Dimensionless entrainment shape parameter, above 3.
+ * @returns Dimensionless boundary-layer result.
+ */
+export function head_entrainment_f_cb(h1: number): number {
+  return call(() => engine().f64.headEntrainmentFCb(h1));
+}
+
+/**
+ * Returns the ludwieg tillmann cf boundary-layer result.
+ * @customfunction LUDWIEG_TILLMANN_CF
+ * @param h Dimensionless shape factor in the model range.
+ * @param re_theta Positive momentum-thickness Reynolds number.
+ * @returns Dimensionless boundary-layer result.
+ */
+export function ludwieg_tillmann_cf(h: number, re_theta: number): number {
+  return call(() => engine().f64.ludwiegTillmannCf(h, re_theta));
+}

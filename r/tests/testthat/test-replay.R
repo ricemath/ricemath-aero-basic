@@ -34,7 +34,7 @@ test_that("every f64 fixture row agrees with the C library", {
       (status != 0L && got[[3]] != sub("^-$", "", r[8]))
     if (bad) diffs <- c(diffs, paste("function", fn, "case", r[4]))
   }
-  expect_equal(sort(seen), 0:17)
+  expect_equal(sort(seen), 0:27)
   expect_equal(diffs, character(0))
 })
 

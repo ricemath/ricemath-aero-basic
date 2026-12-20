@@ -89,3 +89,22 @@ thin_naca4_fourier <- function(m, p, n) .call(16, m, p, n)
 vlm <- function(aspect_ratio, taper, sweep, alpha, n) {
   .named(.call(17, aspect_ratio, taper, sweep, alpha, n), c("cl", "cdi"))
 }
+
+# Momentum thickness from equal-length station and edge-speed vectors.
+thwaites_theta <- function(x, u, nu) {
+  if (length(x) != length(u)) {
+    stop(structure(class = c("aerobasic_error", "error", "condition"),
+                   list(message = "invalid_input (x): x and u must have equal lengths",
+                        call = NULL, kind = "invalid_input", field = "x", status = 257L)))
+  }
+  .call(18, nu, x, u)
+}
+thwaites_lambda <- function(theta, nu, dudx) .call(19, theta, nu, dudx)
+thwaites_l_cb <- function(lambda_) .call(20, lambda_)
+thwaites_h_cb <- function(lambda_) .call(21, lambda_)
+kp_delta_star_ratio <- function(lambda_) .call(22, lambda_)
+kp_theta_ratio <- function(lambda_) .call(23, lambda_)
+kp_wall_shear_parameter <- function(lambda_) .call(24, lambda_)
+head_h1_cb <- function(h) .call(25, h)
+head_entrainment_f_cb <- function(h1) .call(26, h1)
+ludwieg_tillmann_cf <- function(h, re_theta) .call(27, h, re_theta)
