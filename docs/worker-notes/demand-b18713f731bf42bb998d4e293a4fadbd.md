@@ -6,3 +6,4 @@ The gate has passed metadata, version consistency, lint, ARM64 batch, and C smok
 - 2026-12-20T17:59:51Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-b18713f731bf42bb998d4e293a4fadbd.md.
 The first gate passed Rust and no_std tests but npm pack failed on a read-only home cache; I will rerun the unchanged gate with npm_config_cache under /tmp.
 The rerun passed the WebAssembly package tests using the temporary cache; Python binding checks are running, and no additional project edits were needed.
+Python binding lint and release compilation passed; the same gate now runs the Python layer tests before its remaining language bindings.
