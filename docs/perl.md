@@ -885,6 +885,232 @@ x=1.000000 y=3.000000
 
 **Method:** It uses Gaussian elimination with row swaps.
 
+### `thwaites_theta`
+
+**In plain words:** Gives the momentum thickness at the last flow station.
+
+**Call:** `thwaites_theta(x, u, nu)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x` | numeric vector | length | Station positions | Starts at zero, strictly increasing, at least two stations |
+| `u` | numeric vector | length/time | Edge speeds | Positive, finite; same length as x |
+| `nu` | number | length²/time | Kinematic viscosity | Positive, finite |
+
+**Result:** Momentum thickness in length units.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`thwaites_theta` and `thwaites_theta_f32` take the same arguments; use `thwaites_theta([0, 0.5, 1], [1, 1, 1], 1.5e-5)`.
+
+**Method:** Thwaites integral method. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `thwaites_lambda`
+
+**In plain words:** Gives the pressure-gradient parameter from momentum thickness.
+
+**Call:** `thwaites_lambda(theta, nu, dudx)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `theta` | number | length | Momentum thickness | Nonnegative, finite |
+| `nu` | number | length²/time | Kinematic viscosity | Positive, finite |
+| `dudx` | number | 1/time | Edge speed gradient | Finite |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`thwaites_lambda` and `thwaites_lambda_f32` take the same arguments; use `thwaites_lambda(0.001, 1.5e-5, 10)`.
+
+**Method:** Thwaites integral method. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `thwaites_l_cb`
+
+**In plain words:** Gives the laminar shear correlation.
+
+**Call:** `thwaites_l_cb(lambda)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `lambda` | number | 1 | Pressure-gradient parameter | [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`thwaites_l_cb` and `thwaites_l_cb_f32` take the same arguments; use `thwaites_l_cb(0.05)`.
+
+**Method:** Thwaites integral method. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `thwaites_h_cb`
+
+**In plain words:** Gives the laminar shape factor.
+
+**Call:** `thwaites_h_cb(lambda)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `lambda` | number | 1 | Pressure-gradient parameter | [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`thwaites_h_cb` and `thwaites_h_cb_f32` take the same arguments; use `thwaites_h_cb(0)`.
+
+**Method:** Thwaites integral method. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `kp_delta_star_ratio`
+
+**In plain words:** Gives the displacement thickness divided by layer thickness.
+
+**Call:** `kp_delta_star_ratio(lambda)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `lambda` | number | 1 | Pressure-gradient parameter | [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`kp_delta_star_ratio` and `kp_delta_star_ratio_f32` take the same arguments; use `kp_delta_star_ratio(0)`.
+
+**Method:** Karman-Pohlhausen quartic profile. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `kp_theta_ratio`
+
+**In plain words:** Gives the momentum thickness divided by layer thickness.
+
+**Call:** `kp_theta_ratio(lambda)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `lambda` | number | 1 | Pressure-gradient parameter | [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`kp_theta_ratio` and `kp_theta_ratio_f32` take the same arguments; use `kp_theta_ratio(0)`.
+
+**Method:** Karman-Pohlhausen quartic profile. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `kp_wall_shear_parameter`
+
+**In plain words:** Gives the wall shear parameter of the quartic profile.
+
+**Call:** `kp_wall_shear_parameter(lambda)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `lambda` | number | 1 | Pressure-gradient parameter | [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`kp_wall_shear_parameter` and `kp_wall_shear_parameter_f32` take the same arguments; use `kp_wall_shear_parameter(-12)`.
+
+**Method:** Karman-Pohlhausen quartic profile. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `head_h1_cb`
+
+**In plain words:** Gives the turbulent entrainment shape parameter.
+
+**Call:** `head_h1_cb(h)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `h` | number | 1 | Shape factor | Above 1.1 for Head; above 1 for skin friction, finite |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`head_h1_cb` and `head_h1_cb_f32` take the same arguments; use `head_h1_cb(1.4)`.
+
+**Method:** Head entrainment fit of Cebeci and Bradshaw. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `head_entrainment_f_cb`
+
+**In plain words:** Gives the turbulent entrainment function.
+
+**Call:** `head_entrainment_f_cb(h1)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `h1` | number | 1 | Entrainment shape parameter | Above 3, finite |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`head_entrainment_f_cb` and `head_entrainment_f_cb_f32` take the same arguments; use `head_entrainment_f_cb(4)`.
+
+**Method:** Head entrainment fit of Cebeci and Bradshaw. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `ludwieg_tillmann_cf`
+
+**In plain words:** Gives the turbulent skin-friction coefficient.
+
+**Call:** `ludwieg_tillmann_cf(h, re_theta)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `h` | number | 1 | Shape factor | Above 1.1 for Head; above 1 for skin friction, finite |
+| `re_theta` | number | 1 | Momentum-thickness Reynolds number | Positive, finite |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`ludwieg_tillmann_cf` and `ludwieg_tillmann_cf_f32` take the same arguments; use `ludwieg_tillmann_cf(1.4, 1000)`.
+
+**Method:** Ludwieg-Tillmann skin-friction law. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+
 ## Errors
 
 A call that fails throws an object. Its class is a subclass of `Math::RiceMath::AeroBasic::Error`. Catch it with `eval` and test it with `->isa`.

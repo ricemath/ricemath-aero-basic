@@ -12,12 +12,18 @@ const pairs = (flat: number[]): number[][] =>
 
 // Row arguments are in the module order; each entry maps them to one custom function.
 const bound: Record<string, Bound> = {
+  thwaites_theta: (a) => {
+    const n = (a.length - 1) / 2;
+    return fns.thwaites_theta([a.slice(1, 1 + n)], [a.slice(1 + n)], a[0] ?? NaN);
+  },
   solve_dense: (a) => fns.solve_dense(rowsOf(a), rowsOf(a).length),
   hess_smith: (a) => fns.hess_smith(pairs(a.slice(1)), a[0] ?? NaN),
 };
 for (const name of `naca4_thickness naca4_camber naca4_surface naca4_thickness_max joukowski_point
   joukowski_lift joukowski_cp lifting_line elliptic_wing naca5_constants naca5_camber naca5_surface
-  naca4_nodes thin_naca4 thin_naca4_fourier vlm`.split(/\s+/)) {
+  naca4_nodes thin_naca4 thin_naca4_fourier vlm thwaites_lambda thwaites_l_cb thwaites_h_cb kp_delta_star_ratio kp_theta_ratio kp_wall_shear_parameter head_h1_cb head_entrainment_f_cb ludwieg_tillmann_cf`.split(
+  /\s+/,
+)) {
   const fn = (fns as Record<string, unknown>)[name] as (...x: number[]) => number[][] | number;
   bound[name] = (a): number[][] | number => fn(...a);
 }
@@ -86,7 +92,7 @@ await test("every f64 R line gives the same bits or the mapped Excel error", ():
   }
   console.log(`replayed ${String(replayed)} f64 lines; ${String(unbound)} not bound yet`);
   assert.equal(unbound, 0);
-  assert.equal(replayed, 1448);
+  assert.equal(replayed, lines.filter((line) => line.type === "f64").length);
   for (const name of Object.keys(bound)) assert.ok(seen.has(name), `no R line for ${name}`);
 });
 
@@ -128,4 +134,9 @@ await test("bit conversion preserves zero sign and fixture argument bits", (): v
   }
   assert.ok(results.lines.some((line) => line.field === undefined));
   assert.ok(results.lines.some((line) => line.status !== 0 && line.want.length === 0));
+});
+
+await test("station vector lengths are checked before the wasm call", (): void => {
+  assert.throws(() => fns.thwaites_theta([[0, 1]], [[1]], 1e-5), /#NUM!.*x/);
+  assert.throws(() => fns.thwaites_theta([[]], [[]], 1e-5), /#NUM!.*x/);
 });

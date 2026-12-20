@@ -4,6 +4,7 @@
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_aero_basic as aero;
+use ricemath_aero_basic::thwaites;
 use ricemath_aero_basic::{Error, Float, TrailingEdge};
 use ricemath_aero_basic_capi::{self as capi, RmAerobasicErrorDetail};
 /// Status of a bad call: a wrong argument count, an unknown number or a list that is too long.
@@ -12,15 +13,18 @@ pub const RM_AEROBASIC_WASM_BAD_CALL: i32 = 100;
 pub const MAX_VALUES: usize = 16_777_216;
 /// Function names; the index is the function number (the order of the C export lines).
 #[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 18] = [
+pub const FUNCTION_NAMES: [&CStr; 28] = [
     c"solve_dense", c"naca4_thickness", c"naca4_camber", c"naca4_surface", c"naca4_thickness_max",
     c"joukowski_point", c"joukowski_lift", c"joukowski_cp", c"lifting_line", c"elliptic_wing",
     c"naca5_constants", c"naca5_camber", c"naca5_surface", c"naca4_nodes", c"hess_smith",
     c"thin_naca4", c"thin_naca4_fourier", c"vlm",
+    c"thwaites_theta", c"thwaites_lambda", c"thwaites_l_cb", c"thwaites_h_cb", c"kp_delta_star_ratio",
+    c"kp_theta_ratio", c"kp_wall_shear_parameter", c"head_h1_cb", c"head_entrainment_f_cb",
+    c"ludwieg_tillmann_cf",
 ];
 /// C parameter names per function number; a core error gets the C code of its parameter.
 #[rustfmt::skip]
-const PARAMS: [&[&str]; 18] = [
+const PARAMS: [&[&str]; 28] = [
     &["a", "a_len", "n", "out"], &["t", "x", "te", "out"], &["m", "p", "x", "out"],
     &["m", "p", "t", "x", "te", "out"], &["t", "te", "out"], &["mux", "muy", "theta", "out"],
     &["mux", "muy", "alpha", "out"], &["mux", "muy", "alpha", "theta", "out"],
@@ -31,6 +35,9 @@ const PARAMS: [&[&str]; 18] = [
     &["nodes", "nodes_len", "alpha", "work", "work_len", "cp", "cp_len", "out"],
     &["m", "p", "alpha", "out"], &["m", "p", "n", "out"],
     &["aspect_ratio", "taper", "sweep", "alpha", "n", "work", "work_len", "out"],
+    &["x", "u", "len", "nu", "out"], &["theta", "nu", "dudx", "out"], &["lambda", "out"], &["lambda", "out"],
+    &["lambda", "out"], &["lambda", "out"], &["lambda", "out"], &["h", "out"], &["h1", "out"],
+    &["h", "re_theta", "out"],
 ];
 /// Failure of [`call`].
 #[derive(Debug)]
@@ -123,6 +130,16 @@ fn body<T: Float>(f: usize, args: &[f64], out: &mut Vec<f64>) -> Result<(), Inne
             put(out, [aero::thin_naca4_fourier::<T>(g(m), g(p), n)?]); }
         17 => { let [ar, taper, sweep, alpha, n] = fixed(args)?; let n = count(n)?;
             put(out, aero::vlm::<T>(g(ar), g(taper), g(sweep), g(alpha), n, &mut work_of(n)?)?); }
+        18 => theta::<T>(args, out)?,
+        19 => scalar!(args, out, [theta, nu, dudx] => [thwaites::thwaites_lambda::<T>(g(theta), g(nu), g(dudx))?]),
+        20 => scalar!(args, out, [l] => [thwaites::thwaites_l_cb::<T>(g(l))?]),
+        21 => scalar!(args, out, [l] => [thwaites::thwaites_h_cb::<T>(g(l))?]),
+        22 => scalar!(args, out, [l] => [thwaites::kp_delta_star_ratio::<T>(g(l))?]),
+        23 => scalar!(args, out, [l] => [thwaites::kp_theta_ratio::<T>(g(l))?]),
+        24 => scalar!(args, out, [l] => [thwaites::kp_wall_shear_parameter::<T>(g(l))?]),
+        25 => scalar!(args, out, [h] => [thwaites::head_h1_cb::<T>(g(h))?]),
+        26 => scalar!(args, out, [h1] => [thwaites::head_entrainment_f_cb::<T>(g(h1))?]),
+        27 => scalar!(args, out, [h, re] => [thwaites::ludwieg_tillmann_cf::<T>(g(h), g(re))?]),
         _ => return Err(Inner::Bad("unknown function number")),
     }
     Ok(())
@@ -147,6 +164,16 @@ fn panel<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Inner> {
     let mut cp = vec![T::ZERO; nodes.len().saturating_sub(1)];
     put(out, aero::hess_smith(&nodes, g(*alpha), &mut work_of(nodes.len())?, &mut cp)?);
     put(out, cp);
+    Ok(())
+}
+/// `thwaites_theta`: the list is `nu`, then `n` values of `x`, then `n` values of `u`.
+#[rustfmt::skip]
+fn theta<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Inner> {
+    let bad = || Inner::Bad("wrong argument count");
+    let (nu, rest) = args.split_first().filter(|(_, r)| r.len() % 2 == 0).ok_or_else(bad)?;
+    let (x, u) = rest.split_at(rest.len() / 2);
+    let (x, u): (Vec<T>, Vec<T>) = (x.iter().map(|v| g(*v)).collect(), u.iter().map(|v| g(*v)).collect());
+    put(out, [thwaites::thwaites_theta(&x, &u, g(*nu))?]);
     Ok(())
 }
 #[derive(Default)]
@@ -245,6 +272,16 @@ mod tests {
             (15, vec![0.02, 0.4, 0.1], v(aero::thin_naca4(m, p, a).unwrap())),
             (16, vec![0.02, 0.4, 2.0], v([aero::thin_naca4_fourier(m, p, 2).unwrap()])),
             (17, vec![6.0, 0.5, 0.2, 0.1, 6.0], v(aero::vlm(g(6.0), g(0.5), g(0.2), a, 6, w).unwrap())),
+            (18, vec![1.5e-5, 0.0, 0.5, 1.0, 1.0, 1.1, 1.2], v([thwaites::thwaites_theta(&[g::<T>(0.0), g(0.5), g(1.0)], &[g::<T>(1.0), g(1.1), g(1.2)], g(1.5e-5)).unwrap()])),
+            (19, vec![0.001, 1.5e-5, 10.0], v([thwaites::thwaites_lambda(g::<T>(0.001), g(1.5e-5), g(10.0)).unwrap()])),
+            (20, vec![0.05], v([thwaites::thwaites_l_cb(g::<T>(0.05)).unwrap()])),
+            (21, vec![-0.05], v([thwaites::thwaites_h_cb(g::<T>(-0.05)).unwrap()])),
+            (22, vec![3.0], v([thwaites::kp_delta_star_ratio(g::<T>(3.0)).unwrap()])),
+            (23, vec![3.0], v([thwaites::kp_theta_ratio(g::<T>(3.0)).unwrap()])),
+            (24, vec![-3.0], v([thwaites::kp_wall_shear_parameter(g::<T>(-3.0)).unwrap()])),
+            (25, vec![1.4], v([thwaites::head_h1_cb(g::<T>(1.4)).unwrap()])),
+            (26, vec![4.0], v([thwaites::head_entrainment_f_cb(g::<T>(4.0)).unwrap()])),
+            (27, vec![1.4, 1000.0], v([thwaites::ludwieg_tillmann_cf(g::<T>(1.4), g(1000.0)).unwrap()])),
         ]
     }
     fn core_bits<T: Float>() {
@@ -274,6 +311,16 @@ mod tests {
             (14, vec![0.1, 1.0, 0.0], aero::hess_smith(&[[1.0, 0.0]], 0.1, w, &mut []).unwrap_err()),
             (15, vec![0.02, nan, 0.1], aero::thin_naca4(0.02, nan, 0.1).unwrap_err()),
             (17, vec![-6.0, 0.5, 0.2, 0.1, 1.0], aero::vlm(-6.0, 0.5, 0.2, 0.1, 1, w).unwrap_err()),
+            (18, vec![1.5e-5, 0.1, 0.5, 1.0, 1.0], thwaites::thwaites_theta(&[0.1, 0.5], &[1.0, 1.0], 1.5e-5).unwrap_err()),
+            (19, vec![0.001, -1.0, 1.0], thwaites::thwaites_lambda(0.001, -1.0, 1.0).unwrap_err()),
+            (20, vec![0.5], thwaites::thwaites_l_cb(0.5).unwrap_err()),
+            (21, vec![nan], thwaites::thwaites_h_cb(nan).unwrap_err()),
+            (22, vec![13.0], thwaites::kp_delta_star_ratio(13.0).unwrap_err()),
+            (23, vec![13.0], thwaites::kp_theta_ratio(13.0).unwrap_err()),
+            (24, vec![-13.0], thwaites::kp_wall_shear_parameter(-13.0).unwrap_err()),
+            (25, vec![1.1], thwaites::head_h1_cb(1.1).unwrap_err()),
+            (26, vec![3.0], thwaites::head_entrainment_f_cb(3.0).unwrap_err()),
+            (27, vec![1.0, 1000.0], thwaites::ludwieg_tillmann_cf(1.0, 1000.0).unwrap_err()),
         ];
         for (f, args, e) in cases {
             let want = fault_of(f as usize, &e).detail();
@@ -285,7 +332,7 @@ mod tests {
     #[test]
     fn a_wrong_count_or_unknown_number_gives_100_and_an_empty_result() {
         assert_eq!(stored(15, &[0.02, 0.4, 0.1], false).0, 0);
-        let calls = [(15, vec![0.0; 2]), (1, vec![0.1; 4]), (14, vec![0.1, 1.0]), (18, vec![]), (17, vec![6.0, 0.5, 0.2, 0.1, 0.5])];
+        let calls = [(15, vec![0.0; 2]), (1, vec![0.1; 4]), (14, vec![0.1, 1.0]), (28, vec![]), (18, vec![0.0; 2]), (17, vec![6.0, 0.5, 0.2, 0.1, 0.5])];
         for ((f, args), f32) in calls.iter().flat_map(|c| [(c, false), (c, true)]) {
             let (status, out, detail) = stored(*f, args, f32);
             assert_eq!((status, out.len(), detail.code), (100, 0, 100), "function {f}");
@@ -293,14 +340,14 @@ mod tests {
         let mut out = vec![1.0];
         assert!(matches!(call::<f64>(0, &vec![0.0; MAX_VALUES + 1], &mut out), Err(Fault::BadCall(_))) && out.is_empty());
         assert_eq!(rm_aerobasic_wasm_args(u32::try_from(MAX_VALUES + 1).unwrap()), 0);
-        assert_eq!(rm_aerobasic_wasm_function_name(18), 0);
+        assert_eq!(rm_aerobasic_wasm_function_name(28), 0);
     }
     #[test]
     fn function_names_count_the_c_export_lines() {
         let lines = include_str!("../../capi/src/lib.rs").lines();
         let exports: Vec<&str> = lines.filter(|l| l.starts_with("export!(")).collect();
         // Every core function of this row has a C export line, so no core function follows them.
-        assert_eq!((FUNCTION_NAMES.len(), rm_aerobasic_wasm_function_count()), (exports.len(), 18));
+        assert_eq!((FUNCTION_NAMES.len(), rm_aerobasic_wasm_function_count()), (exports.len(), 28));
         for (name, line) in FUNCTION_NAMES.iter().zip(exports) {
             assert!(line.contains(&format!(" rm_aerobasic_{},", name.to_str().unwrap())), "{line}");
         }

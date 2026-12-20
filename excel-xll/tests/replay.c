@@ -5,7 +5,7 @@
 #define VAL_CAP 160u
 #define ARG_MAX 6u
 #define DIFF_SHOWN 10u
-enum { KIND_DIRECT, KIND_WORK, KIND_NODES, KIND_PANEL, KIND_SOLVE };
+enum { KIND_DIRECT, KIND_WORK, KIND_NODES, KIND_PANEL, KIND_SOLVE, KIND_THETA };
 enum { SHAPE_ROW, SHAPE_SCALAR, SHAPE_COLUMN };
 typedef struct { const char *name; int kind; int shape; int count_arg; } ReplayFn;
 /* Index = function number of the results file. count_arg is the integer argument or -1. */
@@ -19,10 +19,23 @@ static const ReplayFn k_replay[] = {
   {"xll_naca5_surface", KIND_DIRECT, SHAPE_ROW, -1}, {"xll_naca4_nodes", KIND_NODES, SHAPE_ROW, 4},
   {"xll_hess_smith", KIND_PANEL, SHAPE_ROW, -1}, {"xll_thin_naca4", KIND_DIRECT, SHAPE_ROW, -1},
   {"xll_thin_naca4_fourier", KIND_DIRECT, SHAPE_SCALAR, 2}, {"xll_vlm", KIND_WORK, SHAPE_ROW, 4},
+  {"xll_thwaites_theta", KIND_THETA, SHAPE_SCALAR, -1},
+  {"xll_thwaites_lambda", KIND_DIRECT, SHAPE_SCALAR, -1},
+  {"xll_thwaites_l_cb", KIND_DIRECT, SHAPE_SCALAR, -1},
+  {"xll_thwaites_h_cb", KIND_DIRECT, SHAPE_SCALAR, -1},
+  {"xll_kp_delta_star_ratio", KIND_DIRECT, SHAPE_SCALAR, -1},
+  {"xll_kp_theta_ratio", KIND_DIRECT, SHAPE_SCALAR, -1},
+  {"xll_kp_wall_shear_parameter", KIND_DIRECT, SHAPE_SCALAR, -1},
+  {"xll_head_h1_cb", KIND_DIRECT, SHAPE_SCALAR, -1},
+  {"xll_head_entrainment_f_cb", KIND_DIRECT, SHAPE_SCALAR, -1},
+  {"xll_ludwieg_tillmann_cf", KIND_DIRECT, SHAPE_SCALAR, -1},
+
 };
 #define REPLAY_FNS (sizeof k_replay / sizeof k_replay[0])
 typedef struct { size_t rows, replayed, unregistered, skipped, f32, diffs, end; bool saw_end; } ReplayStats;
 typedef XLOPER12 *(*FnPanel)(XLOPER12 *, double, double, double);
+typedef XLOPER12 *(*FnD1)(double);
+typedef XLOPER12 *(*FnTheta)(XLOPER12 *, XLOPER12 *, double);
 typedef XLOPER12 *(*FnD2)(double, double);
 typedef XLOPER12 *(*FnD4)(double, double, double, double);
 typedef XLOPER12 *(*FnD6)(double, double, double, double, double, double);
@@ -47,6 +60,7 @@ static size_t parse_hex(const char *field, double *dst) {
 }
 static XLOPER12 *call_doubles(FARPROC proc, const double *u, size_t n) {
   switch (n) {
+    case 1: { FnD1 f; memcpy((void *)&f, (const void *)&proc, sizeof f); return f(u[0]); }
     case 2: { FnD2 f; memcpy((void *)&f, (const void *)&proc, sizeof f); return f(u[0], u[1]); }
     case 3: { FnD3 f; memcpy((void *)&f, (const void *)&proc, sizeof f); return f(u[0], u[1], u[2]); }
     case 4: { FnD4 f; memcpy((void *)&f, (const void *)&proc, sizeof f); return f(u[0], u[1], u[2], u[3]); }
@@ -83,6 +97,18 @@ static XLOPER12 *call_range(FARPROC proc, const ReplayFn *fn, const double *a, s
 }
 /* Maps the arguments of the results file to the arguments of the UDF and calls it. */
 static XLOPER12 *call_udf(FARPROC proc, const ReplayFn *fn, const double *a, size_t n) {
+  if (fn->kind == KIND_THETA) {
+    if (n < 1u || (n - 1u) % 2u != 0u) { return NULL; }
+    const size_t count = (n - 1u) / 2u;
+    for (size_t i = 0; i < 2u * count; i++) { g_cells[i] = (XLOPER12){.val.num = a[i + 1u], .xltype = xltypeNum}; }
+    static XLOPER12 x;
+    static XLOPER12 u;
+    x = (XLOPER12){.val.array = {g_cells, 1, (int32_t)count}, .xltype = xltypeMulti};
+    u = (XLOPER12){.val.array = {g_cells + count, 1, (int32_t)count}, .xltype = xltypeMulti};
+    FnTheta f;
+    memcpy((void *)&f, (const void *)&proc, sizeof f);
+    return f(&x, &u, a[0]);
+  }
   if (fn->kind == KIND_SOLVE || fn->kind == KIND_PANEL) { return call_range(proc, fn, a, n); }
   double u[ARG_MAX + 1u] = {0};
   if (n > ARG_MAX || n == 0u) { return NULL; }
@@ -160,5 +186,6 @@ static void replay_results(const char *path) {
                (int)st.rows, (int)st.replayed, (int)st.f32, (int)st.skipped, (int)st.unregistered, (int)st.diffs);
   check(st.saw_end && st.end == st.rows, "END count equals the R lines");
   check(st.diffs == 0u, "replay equals the results file");
+  check(st.unregistered == 0u, "every replay function is exported");
   check(st.replayed > 0u, "replay ran rows");
 }

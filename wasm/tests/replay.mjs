@@ -83,6 +83,20 @@ if (bits([panel.cl_circulation, panel.cl_pressure, panel.cm_origin, ...panel.cp]
   differ('member hessSmith differs from call');
 }
 
+// Given unequal station vectors, both named precision members reject them before flattening.
+for (const type of /** @type {const} */ (['f64', 'f32'])) {
+  for (const [x, u] of [[[0, 1], [1]], [[0, 1, 2], [1]], [[], []]]) {
+    try {
+      m[type].thwaitesTheta(1e-5, x, u);
+      differ(`${type}: thwaitesTheta accepted invalid station vectors`);
+    } catch (e) {
+      if (!(e instanceof AeroBasicError) || (e.status & 255) !== 1 || e.input !== 'x') {
+        differ(`${type}: thwaitesTheta did not report the station error`);
+      }
+    }
+  }
+}
+
 if (differences.length > 0) {
   for (const d of differences.slice(0, 20)) console.error(`wasm replay: ${d}`);
   console.error(`wasm replay: ${differences.length} differences`);

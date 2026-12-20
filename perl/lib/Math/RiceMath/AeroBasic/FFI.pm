@@ -23,7 +23,7 @@ sub instance {
 
 sub is_buffer {
     my ($name) = @_;
-    return $name =~ /\A (?: a | work | nodes | cp | out ) \z/msx;
+    return $name =~ /\A (?: a | work | nodes | cp | out | xs | us ) \z/msx;
 }
 
 sub call_arguments {
@@ -39,12 +39,26 @@ sub call_arguments {
                 croak "$name must contain x, y pairs" if $length % 2;
                 $length /= 2;
             }
-            push @buffers, [ $value, $copy ] if $name ne 'nodes';
-            push @args, $copy, $length;
+            push @buffers, [ $value, $copy ] if $name ne 'nodes' && $name ne 'xs' && $name ne 'us';
+            push @args,    $copy;
+            push @args,    $length if $name ne 'xs';
         }
         else { push @args, $value; }
     }
     return ( \@args, \@buffers );
+}
+
+sub check_theta_lengths {
+    my ( $name, $values ) = @_;
+    return if $name !~ /\A thwaites_theta/msx;
+    my ( $x, $u ) = @{$values};
+    return if ref $x ne 'ARRAY' || ref $u ne 'ARRAY';
+    return if @{$x} == @{$u};
+    my $detail = Math::RiceMath::AeroBasic::FFI->new;
+    $detail->field('x');
+    $detail->reason('x and u need the same length, at least 2');
+    Math::RiceMath::AeroBasic::Error->throw( 257, $detail );
+    return;
 }
 
 sub binding {
@@ -55,6 +69,7 @@ sub binding {
     my @types = map {
               $_ eq 'te'    ? 'sint32'
             : $_ eq 'n'     ? ( $name =~ /\A thin_naca4_fourier/msx ? 'uint32' : 'size_t' )
+            : $_ eq 'xs'    ? "${real}[]"
             : is_buffer($_) ? ( "${real}[]", 'size_t' )
             : $real
     } @names;
@@ -63,6 +78,7 @@ sub binding {
     return sub {
         croak "$name expects $names" if @_ != @names;
         $native //= instance()->function( "rm_aerobasic_$name", [ @types, @tail ] => 'sint32' );
+        check_theta_lengths( $name, \@_ );
         my ( $args, $buffers ) = call_arguments( \@names, \@_ );
         my $count = $dense ? $_[1] : @{$fields} || 1;
         croak 'n must be an integer in 0..100000'

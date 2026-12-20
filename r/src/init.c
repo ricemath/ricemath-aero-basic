@@ -85,6 +85,27 @@ static int run(int fn, const double *a, size_t na, double *out, size_t *nout, Rm
     w = n * (n + 1); work = zeros(w); if (!work) return STATUS_BAD_CALL;
     *nout = 2; rc = rm_aerobasic_vlm(a[0], a[1], a[2], a[3], n, work, w, out, d);
     free(work); return rc;
+  case 18: if (na < 1 || (na - 1) % 2 != 0) return STATUS_BAD_CALL;
+    n = (na - 1) / 2;
+    *nout = 1; return rm_aerobasic_thwaites_theta(a + 1, a + 1 + n, n, a[0], out, d);
+  case 19: if (na != 3) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_thwaites_lambda(a[0], a[1], a[2], out, d);
+  case 20: if (na != 1) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_thwaites_l_cb(a[0], out, d);
+  case 21: if (na != 1) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_thwaites_h_cb(a[0], out, d);
+  case 22: if (na != 1) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_kp_delta_star_ratio(a[0], out, d);
+  case 23: if (na != 1) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_kp_theta_ratio(a[0], out, d);
+  case 24: if (na != 1) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_kp_wall_shear_parameter(a[0], out, d);
+  case 25: if (na != 1) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_head_h1_cb(a[0], out, d);
+  case 26: if (na != 1) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_head_entrainment_f_cb(a[0], out, d);
+  case 27: if (na != 2) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_ludwieg_tillmann_cf(a[0], a[1], out, d);
   default: return STATUS_BAD_CALL;
   }
 }

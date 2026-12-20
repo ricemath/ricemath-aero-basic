@@ -172,4 +172,43 @@ functions! {
         let mut work = vec![0.0; square(n)];
         aero::vlm(aspect_ratio, taper, sweep, alpha, n, &mut work)
     }, convert::named("WingLift");
+    "Boundary layer function `thwaites_theta` of the core."
+    thwaites_theta thwaites_theta_f32 (x: list, u: list, nu: real) ["x", "u", "len", "nu", "out"]
+    {x = flat(x, 1), u = flat(u, 1)} => aero::thwaites::thwaites_theta(&x, &u, nu), convert::float;
+
+    "Boundary layer function `thwaites_lambda` of the core."
+    thwaites_lambda thwaites_lambda_f32 (theta: real, nu: real, dudx: real) ["theta", "nu", "dudx", "out"]
+    {} => aero::thwaites::thwaites_lambda(theta, nu, dudx), convert::float;
+
+    "Boundary layer function `thwaites_l_cb` of the core."
+    thwaites_l_cb thwaites_l_cb_f32 (lam: real) ["lambda", "out"]
+    {} => aero::thwaites::thwaites_l_cb(lam), convert::float;
+
+    "Boundary layer function `thwaites_h_cb` of the core."
+    thwaites_h_cb thwaites_h_cb_f32 (lam: real) ["lambda", "out"]
+    {} => aero::thwaites::thwaites_h_cb(lam), convert::float;
+
+    "Boundary layer function `kp_delta_star_ratio` of the core."
+    kp_delta_star_ratio kp_delta_star_ratio_f32 (lam: real) ["lambda", "out"]
+    {} => aero::thwaites::kp_delta_star_ratio(lam), convert::float;
+
+    "Boundary layer function `kp_theta_ratio` of the core."
+    kp_theta_ratio kp_theta_ratio_f32 (lam: real) ["lambda", "out"]
+    {} => aero::thwaites::kp_theta_ratio(lam), convert::float;
+
+    "Boundary layer function `kp_wall_shear_parameter` of the core."
+    kp_wall_shear_parameter kp_wall_shear_parameter_f32 (lam: real) ["lambda", "out"]
+    {} => aero::thwaites::kp_wall_shear_parameter(lam), convert::float;
+
+    "Boundary layer function `head_h1_cb` of the core."
+    head_h1_cb head_h1_cb_f32 (h: real) ["h", "out"]
+    {} => aero::thwaites::head_h1_cb(h), convert::float;
+
+    "Boundary layer function `head_entrainment_f_cb` of the core."
+    head_entrainment_f_cb head_entrainment_f_cb_f32 (h1: real) ["h1", "out"]
+    {} => aero::thwaites::head_entrainment_f_cb(h1), convert::float;
+
+    "Boundary layer function `ludwieg_tillmann_cf` of the core."
+    ludwieg_tillmann_cf ludwieg_tillmann_cf_f32 (h: real, re_theta: real) ["h", "re_theta", "out"]
+    {} => aero::thwaites::ludwieg_tillmann_cf(h, re_theta), convert::float;
 }

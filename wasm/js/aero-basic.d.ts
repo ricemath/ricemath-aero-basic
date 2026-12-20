@@ -64,6 +64,16 @@ export interface Functions {
   thinNaca4(m: number, p: number, alpha: number): ThinAirfoil;
   thinNaca4Fourier(m: number, p: number, n: number): number;
   vlm(aspect_ratio: number, taper: number, sweep: number, alpha: number, n: number): WingLift;
+  thwaitesTheta(nu: number, x: ArrayLike<number>, u: ArrayLike<number>): number;
+  thwaitesLambda(theta: number, nu: number, dudx: number): number;
+  thwaitesLCb(lambda: number): number;
+  thwaitesHCb(lambda: number): number;
+  kpDeltaStarRatio(lambda: number): number;
+  kpThetaRatio(lambda: number): number;
+  kpWallShearParameter(lambda: number): number;
+  headH1Cb(h: number): number;
+  headEntrainmentFCb(h1: number): number;
+  ludwiegTillmannCf(h: number, re_theta: number): number;
 }
 
 /** The loaded module. */

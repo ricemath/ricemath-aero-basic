@@ -55,7 +55,7 @@ sub replay_results {
     for my $line (@lines) {
         chomp $line;
         my ( $tag, $type, $number, $case, $inputs, $outputs, $status ) = split /\t/msx, $line;
-        next if $tag ne 'R' || $number < 10 || $status;
+        next if $tag ne 'R' || $number < 10 || $number > 17 || $status;
         my $name = $names[ $number - 10 ] . ( $type eq 'f32' ? '_f32' : q{} );
         next if ( $seen{$name} // 0 ) >= 2;
         next if $inputs_seen{"$name:$inputs"}++;
@@ -88,6 +88,16 @@ for my $name (@names) {
     ok( Math::RiceMath::AeroBasic->can($name), "$name exists" );
 }
 replay_results();
+
+# Given unequal station arrays, when either precision runs, then it fails before the C call.
+for my $suffix ( q{}, '_f32' ) {
+    my $name = 'thwaites_theta' . $suffix;
+    for my $args ( [ [ 0, 1 ], [1], 1e-5 ], [ [], [], 1e-5 ] ) {
+        my $error = dies { Math::RiceMath::AeroBasic->can($name)->( @{$args} ) };
+        isa_ok( $error, ['Math::RiceMath::AeroBasic::Error::InvalidInput'] );
+        is( $error->field, 'x', "$name station error field" );
+    }
+}
 
 # Given invalid inputs for each module, when either form runs, then C details survive.
 for my $suffix ( q{}, '_f32' ) {
@@ -159,6 +169,6 @@ close $pod or croak "close: $!";
 for my $name (@Math::RiceMath::AeroBasic::EXPORT_OK) {
     like( $text, qr/^=head2 [^\n]* \b \Q$name\E \(/msx, "$name has POD" );
 }
-is( scalar @Math::RiceMath::AeroBasic::EXPORT_OK, 36, 'all eighteen functions and twins' );
+is( scalar @Math::RiceMath::AeroBasic::EXPORT_OK, 56, 'all twenty-eight functions and twins' );
 done_testing;
 1;
