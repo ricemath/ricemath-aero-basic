@@ -11,10 +11,14 @@ package body Ricemath_Aero_Basic.Thwaites is
    is (Real (Wide."**" (Long_Float (X), Exponent)));
 
    procedure Thwaites_Theta
-     (X, U : Real_Array; Nu : Real; Result : out Real; Ok : out Boolean; E : out Error)
+     (X, U   : Real_Array;
+      Nu     : Real;
+      Result : out Real;
+      Ok     : out Boolean;
+      E      : out Error)
    is
       Integral, Xp, Fp : Real := 0.0;
-      U3, Theta2 : Real;
+      U3, Theta2       : Real;
    begin
       Result := 0.0;
       Ops.Check_Positive ("nu", Nu, Ok, E);
@@ -28,8 +32,8 @@ package body Ricemath_Aero_Basic.Thwaites is
       end if;
       for K in 0 .. X'Length - 1 loop
          declare
-            Xi : constant Real := X (X'First + K);
-            Ui : constant Real := U (U'First + K);
+            Xi    : constant Real := X (X'First + K);
+            Ui    : constant Real := U (U'First + K);
             U2, F : Real;
          begin
             Ops.Check_Finite ("x", Xi, Ok, E);
@@ -75,8 +79,10 @@ package body Ricemath_Aero_Basic.Thwaites is
    end Thwaites_Theta;
 
    procedure Thwaites_Lambda
-     (Theta, Nu, Dudx : Real; Result : out Real; Ok : out Boolean; E : out Error)
-   is
+     (Theta, Nu, Dudx : Real;
+      Result          : out Real;
+      Ok              : out Boolean;
+      E               : out Error) is
    begin
       Result := 0.0;
       Ops.Check_Finite ("theta", Theta, Ok, E);
@@ -105,8 +111,7 @@ package body Ricemath_Aero_Basic.Thwaites is
    end Thwaites_Lambda;
 
    procedure Thwaites_L_Cb
-     (Lambda : Real; Result : out Real; Ok : out Boolean; E : out Error)
-   is
+     (Lambda : Real; Result : out Real; Ok : out Boolean; E : out Error) is
    begin
       Result := 0.0;
       Ops.Check_In ("lambda", Lambda, -0.09, 0.1, Ok, E);
@@ -114,8 +119,8 @@ package body Ricemath_Aero_Basic.Thwaites is
          return;
       end if;
       Result :=
-        (if Lambda >= 0.0 then
-            0.22 + 1.402 * Lambda + 0.018 * Lambda / (Lambda + 0.107)
+        (if Lambda >= 0.0
+         then 0.22 + 1.402 * Lambda + 0.018 * Lambda / (Lambda + 0.107)
          else 0.22 + 1.57 * Lambda - 1.8 * Lambda * Lambda);
       Ops.Finite (Result, Ok, E);
    exception
@@ -129,7 +134,7 @@ package body Ricemath_Aero_Basic.Thwaites is
    is
       Coefficients : constant array (1 .. 6) of Real :=
         [4576.0, -3337.0, 854.0, -83.5, 4.14, 2.0];
-      Z : Real;
+      Z            : Real;
    begin
       Result := 0.0;
       Ops.Check_In ("lambda", Lambda, -0.09, 0.1, Ok, E);
@@ -149,8 +154,7 @@ package body Ricemath_Aero_Basic.Thwaites is
    end Thwaites_H_Cb;
 
    procedure Kp_Delta_Star_Ratio
-     (Lambda : Real; Result : out Real; Ok : out Boolean; E : out Error)
-   is
+     (Lambda : Real; Result : out Real; Ok : out Boolean; E : out Error) is
    begin
       Result := 0.0;
       Ops.Check_In ("lambda", Lambda, -12.0, 12.0, Ok, E);
@@ -166,16 +170,15 @@ package body Ricemath_Aero_Basic.Thwaites is
    end Kp_Delta_Star_Ratio;
 
    procedure Kp_Theta_Ratio
-     (Lambda : Real; Result : out Real; Ok : out Boolean; E : out Error)
-   is
+     (Lambda : Real; Result : out Real; Ok : out Boolean; E : out Error) is
    begin
       Result := 0.0;
       Ops.Check_In ("lambda", Lambda, -12.0, 12.0, Ok, E);
       if not Ok then
          return;
       end if;
-      Result := Real (37.0 / 315.0) - Lambda / 945.0
-                - Lambda * Lambda / 9072.0;
+      Result :=
+        Real (37.0 / 315.0) - Lambda / 945.0 - Lambda * Lambda / 9072.0;
       Ops.Finite (Result, Ok, E);
    exception
       when Constraint_Error =>
@@ -184,8 +187,7 @@ package body Ricemath_Aero_Basic.Thwaites is
    end Kp_Theta_Ratio;
 
    procedure Kp_Wall_Shear_Parameter
-     (Lambda : Real; Result : out Real; Ok : out Boolean; E : out Error)
-   is
+     (Lambda : Real; Result : out Real; Ok : out Boolean; E : out Error) is
    begin
       Result := 0.0;
       Ops.Check_In ("lambda", Lambda, -12.0, 12.0, Ok, E);
