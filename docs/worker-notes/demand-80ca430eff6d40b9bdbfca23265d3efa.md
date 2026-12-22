@@ -15,3 +15,4 @@ Excel lint and all 21 Node tests pass. MATLAB lint and the reported Octave suite
 MATLAB replay completed with zero differences. The Windows XLL build and Wine harness pass with zero failures. The gate has reached Go checks.
 The second gate stopped in staticcheck because its default cache is read-only. I will rerun with XDG_CACHE_HOME and Go lint caches in the writable temporary directory, as well as the npm cache.
 The final gate rerun uses only writable temporary caches. No workflow, library, fixture or task-plan change was needed for either cache failure.
+The third gate run passes Rust, no_std and WebAssembly again. Binding checks continue with temporary caches and no additional edits.
