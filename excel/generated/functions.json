@@ -769,6 +769,123 @@
         "type": "number",
         "dimensionality": "scalar"
       }
+    },
+    {
+      "id": "LIFTING_LINE_GENERAL",
+      "name": "LIFTING_LINE_GENERAL",
+      "description": "Returns full-span lift, induced drag and rolling moment.",
+      "parameters": [
+        {
+          "name": "aspect_ratio",
+          "description": "Positive finite span squared over area.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "taper",
+          "description": "Finite tip/root chord ratio in [0,10].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a0",
+          "description": "Positive finite section slope per radian.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Station angles in radians, 1 to 500 values, read by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "VLM_GENERAL",
+      "name": "VLM_GENERAL",
+      "description": "Returns lattice lift, induced drag and pitching moment.",
+      "parameters": [
+        {
+          "name": "aspect_ratio",
+          "description": "Positive finite span squared over area.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "taper",
+          "description": "Finite tip/root chord ratio in [0,10].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sweep",
+          "description": "Leading-edge sweep in radians, absolute value at most 1.4.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Finite angle of attack in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "strips",
+          "description": "Even integer in [2,100].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rows",
+          "description": "Chordwise rows in [1,8], strips times rows at most 200.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "spacing",
+          "description": "Optional spacing: 0 equal, 1 cosine; default 0.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        },
+        {
+          "name": "dihedral",
+          "description": "Optional dihedral in radians, absolute value at most 1.2; default 0.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        },
+        {
+          "name": "xref",
+          "description": "Optional moment reference x in half-span units; default 0.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        },
+        {
+          "name": "zref",
+          "description": "Optional moment reference z in half-span units; default 0.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        },
+        {
+          "name": "camber_slope",
+          "description": "Optional panel slopes in [-1,1], read by row; default empty.",
+          "type": "number",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }

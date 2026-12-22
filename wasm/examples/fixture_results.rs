@@ -135,9 +135,11 @@ fn rows<T: Float>(ty: &str, text: &str, out: &mut String) -> Result<usize, Strin
 
 /// Valid inputs for functions 18 to 27; the results are native, so no expected value is typed.
 #[rustfmt::skip]
-const X38_INPUTS: [(u32, &[f64]); 10] = [
+const X38_INPUTS: [(u32, &[f64]); 12] = [
     (18, &[1.5e-5, 0.0, 0.5, 1.0, 1.0, 1.1, 1.2]), (19, &[0.001, 1.5e-5, 10.0]), (20, &[0.05]), (21, &[-0.05]),
     (22, &[3.0]), (23, &[3.0]), (24, &[-3.0]), (25, &[1.4]), (26, &[4.0]), (27, &[1.4, 1000.0]),
+    (28, &[8.0, 0.4, 6.0, 0.06, 0.1, 0.12]),
+    (29, &[6.0, 1.0, 0.0, 0.1, 10.0, 1.0, 0.0, 0.0, 0.0, 0.0]),
 ];
 
 /// Appends one `R` line per x38 input to `out`; gives the row count.

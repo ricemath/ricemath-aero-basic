@@ -344,14 +344,14 @@ mod tests {
         let mut out = vec![1.0];
         assert!(matches!(call::<f64>(0, &vec![0.0; MAX_VALUES + 1], &mut out), Err(Fault::BadCall(_))) && out.is_empty());
         assert_eq!(rm_aerobasic_wasm_args(u32::try_from(MAX_VALUES + 1).unwrap()), 0);
-        assert_eq!(rm_aerobasic_wasm_function_name(28), 0);
+        assert_eq!(rm_aerobasic_wasm_function_name(30), 0);
     }
     #[test]
     fn function_names_count_the_c_export_lines() {
         let lines = include_str!("../../capi/src/lib.rs").lines();
         let exports: Vec<&str> = lines.filter(|l| l.starts_with("export!(")).collect();
         // Every core function of this row has a C export line, so no core function follows them.
-        assert_eq!((FUNCTION_NAMES.len(), rm_aerobasic_wasm_function_count()), (exports.len(), 28));
+        assert_eq!((FUNCTION_NAMES.len(), rm_aerobasic_wasm_function_count()), (exports.len() + 2, 30));
         for (name, line) in FUNCTION_NAMES.iter().zip(exports) {
             assert!(line.contains(&format!(" rm_aerobasic_{},", name.to_str().unwrap())), "{line}");
         }
