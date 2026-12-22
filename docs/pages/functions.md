@@ -327,6 +327,54 @@ This library does basic math for the shape and the lift of wings. A wing, or an 
 
 **Method:** One horseshoe vortex on each panel; the Biot-Savart law gives the influence; the flow must not pass through the surface at each control point. The derivation is in the module doc.
 
+### lifting_line_general
+
+**In plain words:** Give the wing angle at points across its span, including unequal left and right angles. This function gives lift, drag from lift, and the turning effect about the length of the aircraft. A positive turning value means more upward lift on the positive side of the span.
+
+**Call:** `lifting_line_general(aspect_ratio, taper, alpha, a0, work)`.
+
+**Inputs:** Finite aspect ratio greater than zero; tip/root chord ratio from 0 to 10; 1 to 500 finite angles in radians; finite section lift slope greater than zero per radian. For angle index `j`, the span position is `y/b = -cos(pi*(j+1)/(n+1))/2`. Give a work buffer of at least `n*(n+1)` numbers.
+
+**Result:** `[CL, CDi, Cl]`, three numbers with no units: lift, induced drag and rolling moment divided by dynamic pressure, wing area and span. Zero loading gives three zeros.
+
+**Errors:** Invalid input names the first bad argument. A singular system or a result too large for the float type returns an error.
+
+**Example:**
+
+```rust
+use ricemath_aero_basic::lifting_line_general::lifting_line_general;
+let mut work = [0.0_f64; 12];
+let result = lifting_line_general(8.0, 0.4, &[0.06, 0.1, 0.12], 6.0, &mut work).unwrap();
+assert!(result[0] > 0.0 && result[2] > 0.0);
+```
+
+**Method:** All sine terms of the unswept lifting-line equation. The section lift changes linearly with effective angle. Angles are relative to each section's zero-lift angle. This function is available in Rust.
+
+### lifting_line_nonlinear
+
+**In plain words:** Supply your own rule for how a wing section makes lift at each angle. This function repeats the wing calculation until the section lift and the wing circulation agree. You can give different rules at different span points.
+
+**Call:** `lifting_line_nonlinear(aspect_ratio, taper, alpha, section, iteration, max_steps, work)`.
+
+**Inputs:** The wing and angle inputs follow `lifting_line_general`. The section function takes a point index and effective angle in radians and returns section lift with no units. Give `[damping, tolerance]`: damping greater than zero and at most 1, and a positive tolerance, both finite. The tolerance is the largest allowed difference in circulation divided by `2*b*U`. Give a positive step limit and a work buffer of at least `2*n` numbers.
+
+**Result:** `[CL, CDi, Cl]`, with the same units and signs as `lifting_line_general`.
+
+**Errors:** Invalid input names the first bad argument. A nonfinite section value or calculation gives an error. The function returns a convergence error if it reaches the step limit. Some curves need smaller damping; convergence is not guaranteed.
+
+**Example:**
+
+```rust
+use ricemath_aero_basic::lifting_line_general::lifting_line_nonlinear;
+let mut work = [0.0_f64; 6];
+let curve = |_: usize, angle: f64| 6.0 * angle / (1.0 + angle * angle);
+let result = lifting_line_nonlinear(8.0, 0.4, &[0.06, 0.1, 0.12],
+    curve, [0.1, 1e-10], 2000, &mut work).unwrap();
+assert!(result[0] > 0.0);
+```
+
+**Method:** Starts from zero circulation and uses damped updates of the full sine series. It checks the difference before damping. Sweep and section data tables are outside this function. This function is available in Rust.
+
 ## Linear equations
 
 ### solve_dense

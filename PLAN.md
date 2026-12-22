@@ -55,8 +55,9 @@ Adjustments to the plan row FLUID-7 (2026-12-01). The owner can change each one:
    wake, the Trefftz-plane induced drag at the strip centres. `vlm_general` adds cosine spacing, camber
    slopes, dihedral, several chordwise rows and the moment coefficient (row VLM-GENERAL, 2026-12-22).
 5. Lifting line: straight (unswept), symmetric, trapezoidal wing with linear twist; collocation of the
-   symmetric (odd) terms. Asymmetric loading (ailerons), sweep corrections and a nonlinear section lift
-   curve are later.
+   symmetric (odd) terms. The later Rust extension `lifting_line_general` adds all Fourier terms
+   and arbitrary station angles; `lifting_line_nonlinear` adds a caller-supplied section curve.
+   Sweep corrections remain later.
 6. No viscous or compressible effects (no boundary layer, no stall, no Prandtl-Glauert factor): the
    compressibility corrections overlap `ricemath-fluid-compressible` (FLUID-3).
 7. The books of Katz and Plotkin, of Abbott and von Doenhoff and of Anderson, and the NACA reports, were
@@ -126,7 +127,7 @@ rows without a dependency run in parallel without conflicts.
 The standard atmosphere (after a licence note of its source), reflexed 5-digit and 6-series mean lines,
 the linear-strength vortex panel method, a viscous boundary-layer coupling (Thwaites, integral methods),
 compressibility corrections (with FLUID-3), cosine-spaced and multi-row vortex lattices with camber,
-dihedral and moments, asymmetric lifting line, airfoil coordinate files as caller inputs (a parser in a
+dihedral and moments, lifting-line sweep corrections, airfoil coordinate files as caller inputs (a parser in a
 separate `std` module), units, the Python package, calculator pages, C ABI and WebAssembly, the platform
 matrix.
 
