@@ -1144,7 +1144,7 @@ See [NOTICE](https://github.com/ricemath/ricemath-aero-basic/blob/main/NOTICE) f
 The module `ricemath_aero_basic::lifting_line_general` provides
 `lifting_line_general` for unequal station angles and `lifting_line_nonlinear`
 for a caller-supplied section curve. Both return lift, induced drag and rolling moment.
-See the [calls, units and examples](docs/pages/functions.md#lifting_line_general).
+See the [calls, units and examples](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/functions.md#lifting_line_general).
 The functions are available through that Rust module; language bindings follow separately.
 
 ## Release notes

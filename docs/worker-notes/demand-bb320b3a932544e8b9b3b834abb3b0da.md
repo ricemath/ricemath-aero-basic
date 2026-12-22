@@ -8,3 +8,5 @@ Generated 63 component references using mpmath LU/Newton and numpy/scipy roots. 
 Added public specs, expansion contracts and user examples. First gate stopped at the user-page heading convention; corrected new function headings to level three and will rerun the gate.
 The page gate requires root-reexported functions in every language page; retained the new APIs in their public Rust module and documented that import path, keeping other language files untouched. Page checks pass; full gate is running.
 Corrected the test import after moving the APIs to their public module. All six focused tests pass again in 0.65 seconds; the gate has passed page/spec/fixture checks and is running workspace clippy.
+Full gate passed Rust clippy (including SIMD and ARM targets), fixture/spec checks and C lint; it is proceeding through the remaining language and integration checks.
+Gate reached Rust tests and found the README link must be absolute. Corrected it to the repository URL; rerunning focused documentation tests and the full gate.
