@@ -309,6 +309,23 @@ This library does basic math for the shape and the lift of wings. A wing, or an 
 
 **Method:** It puts one horseshoe vortex on each strip and solves the linear equations for the strength of each vortex.
 
+### vlm_general
+
+**Availability:** Rust only.
+
+**In plain words:** Like `vlm`, but with options: strips that are narrower near the tips, several rows along the chord, a bent (cambered) wing section, dihedral, and the pitching moment. Call it with `VlmOptions::plain()` first; add options after.
+
+**Inputs:**
+- `aspect_ratio`, `taper`, `sweep`, `alpha`: as in `vlm`.
+- `strips`: an even number from 2 to 100. `rows`: from 1 to 8 (`strips * rows` at most 200).
+- `options`: `spacing` (`Equal` or `Cosine`), `dihedral` in radians (from -1.2 to 1.2), `camber_slope` (empty, or the slope of the camber line at each control point, `strips * rows` numbers from -1 to 1) and `moment_ref` (the point `[x, z]` of the moment, span is 2).
+- `work`: a work buffer of at least `N * (N + 1)` numbers, `N = strips * rows`.
+
+**Result:** three numbers with no unit: lift coefficient, induced drag coefficient and pitching moment coefficient (nose up is positive, reference chord is area divided by span).
+
+**It fails when:** an input is out of range (the error names it), the equations have no single answer, or a result is not finite.
+
+**Method:** One horseshoe vortex on each panel; the Biot-Savart law gives the influence; the flow must not pass through the surface at each control point. The derivation is in the module doc.
 
 ### lifting_line_general
 

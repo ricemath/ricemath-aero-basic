@@ -59,6 +59,7 @@ pub mod panel;
 pub mod thin_airfoil;
 pub mod thwaites;
 pub mod vlm;
+pub mod vlm_general;
 
 pub use error::Error;
 pub use float::Float;
