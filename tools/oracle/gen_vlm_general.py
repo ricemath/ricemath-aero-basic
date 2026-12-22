@@ -21,25 +21,31 @@ VERSION = "1.0"
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 OUT = ROOT / "tests" / "data" / "vlm_general.tsv"
 FAR = mp.mpf(10) ** 40
+Vector = list[mp.mpf]
+Case = tuple[float, float, float, float, float, int, int, str, float, float, list[float] | None]
 
 
-def vsub(a, b):
-    return [x - y for x, y in zip(a, b)]
+def vsub(a: Vector, b: Vector) -> Vector:
+    """Subtract two vectors."""
+    return [x - y for x, y in zip(a, b, strict=True)]
 
 
-def vdot(a, b):
-    return sum(x * y for x, y in zip(a, b))
+def vdot(a: Vector, b: Vector) -> mp.mpf:
+    """Return the scalar product."""
+    return sum(x * y for x, y in zip(a, b, strict=True))
 
 
-def vcross(a, b):
+def vcross(a: Vector, b: Vector) -> Vector:
+    """Return the vector product."""
     return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 
 
-def vnorm(a):
+def vnorm(a: Vector) -> mp.mpf:
+    """Return the Euclidean norm."""
     return mp.sqrt(vdot(a, a))
 
 
-def segment(p, p1, p2):
+def segment(p: Vector, p1: Vector, p2: Vector) -> Vector:
     """Velocity at p of a unit filament p1 -> p2 (angle form)."""
     r0, r1 = vsub(p2, p1), vsub(p, p1)
     r2 = vsub(p, p2)
@@ -52,27 +58,30 @@ def segment(p, p1, p2):
     return [mag * x for x in direction]
 
 
-def horseshoe(p, a, b):
+def horseshoe(p: Vector, a: Vector, b: Vector) -> Vector:
+    """Sum the three finite filament velocities."""
     far_a = [a[0] + FAR, a[1], a[2]]
     far_b = [b[0] + FAR, b[1], b[2]]
     parts = [segment(p, far_a, a), segment(p, a, b), segment(p, b, far_b)]
     return [sum(v[i] for v in parts) for i in range(3)]
 
 
-def edges(spacing, n):
+def edges(spacing: str, n: int) -> Vector:
+    """Return the full-span strip edges."""
     if spacing == "cosine":
         return [-mp.cos(mp.pi * k / n) for k in range(n + 1)]
     return [-1 + mp.mpf(2) * k / n for k in range(n + 1)]
 
 
-def solve(case):
+def solve(case: Case) -> Vector:
+    """Solve the discrete lattice at reference precision."""
     ar, taper, sweep, alpha, dih, n, m, spacing, xref, zref, slopes = case
     ar, taper, sweep, alpha, dih = (mp.mpf(v) for v in (ar, taper, sweep, alpha, dih))
     area = 4 / ar
     cr = area / (1 + taper)
     tl, td = mp.tan(sweep), mp.tan(dih)
 
-    def pt(y, f):
+    def pt(y: mp.mpf, f: mp.mpf) -> Vector:
         chord = cr * (1 - (1 - taper) * abs(y))
         return [abs(y) * tl + chord * f, y, abs(y) * td]
 
@@ -96,11 +105,11 @@ def solve(case):
     lift = my = 0
     for j in range(nn):
         a, b = bounds[j]
-        l = vsub(b, a)
-        f = vcross(v, l)
-        mid = [(x + y) / 2 for x, y in zip(a, b)]
+        length = vsub(b, a)
+        f = vcross(v, length)
+        mid = [(x + y) / 2 for x, y in zip(a, b, strict=True)]
         rx, rz = mid[0] - mp.mpf(xref), mid[2] - mp.mpf(zref)
-        lift += g[j] * l[1]
+        lift += g[j] * length[1]
         my += g[j] * (rz * f[0] - rx * f[2])
     gs = [sum(g[k * m + r] for r in range(m)) for k in range(n)]
     cdi = 0
@@ -120,36 +129,37 @@ def solve(case):
     return [2 * lift / area, cdi / area, 2 * my / (area * area / 2)]
 
 
-def camber(ar, taper, sweep, n, m, spacing, dih):
+def camber(n: int, m: int) -> Vector:
     """Slopes 0.05 (1 - 2 xi) at the chord fraction xi of each control point (a test input)."""
-    del ar, taper, sweep, dih, spacing
     return [mp.mpf("0.05") * (1 - 2 * (r + mp.mpf(3) / 4) / m) for _ in range(n) for r in range(m)]
 
 
-def cases():
+def cases() -> list[tuple[str, Case]]:
+    """Return reference inputs covering plain and optional geometry."""
     flat = (6.0, 0.5, 0.3, 0.05)
-    out = [
+    return [
         ("plain_1row", (6.0, 1.0, 0.0, 0.1, 0.0, 10, 1, "equal", 0.0, 0.0, None)),
         ("plain_3rows", (*flat, 0.0, 8, 3, "equal", 0.0, 0.0, None)),
         ("cosine_3rows", (*flat, 0.0, 8, 3, "cosine", 0.0, 0.0, None)),
         ("dihedral_cosine", (*flat, 0.15, 8, 2, "cosine", 0.2, 0.05, None)),
         ("dihedral_negative", (4.0, 0.3, -0.2, 0.08, -0.25, 6, 2, "equal", 0.1, -0.02, None)),
         ("camber_2rows", (*flat, 0.0, 6, 2, "equal", 0.3, 0.0,
-                          [float(s) for s in camber(*flat[:3], 6, 2, "equal", 0.0)])),
+                          [float(s) for s in camber(6, 2)])),
         ("all_options", (5.0, 0.4, 0.4, 0.03, 0.1, 8, 3, "cosine", 0.25, 0.0,
-                         [float(s) for s in camber(5.0, 0.4, 0.4, 8, 3, "cosine", 0.1)])),
+                         [float(s) for s in camber(8, 3)])),
         ("converge_4", (6.0, 0.5, 0.2, 0.05, 0.0, 4, 2, "cosine", 0.0, 0.0, None)),
         ("converge_8", (6.0, 0.5, 0.2, 0.05, 0.0, 8, 2, "cosine", 0.0, 0.0, None)),
         ("converge_16", (6.0, 0.5, 0.2, 0.05, 0.0, 16, 2, "cosine", 0.0, 0.0, None)),
     ]
-    return out
 
 
 def main() -> None:
-    lines = [f"# generator: tools/oracle/gen_vlm_general.py {VERSION}; python "
-             f"{sys.version.split()[0]}; mpmath {mp.__version__}; precision 60 digits",
-             "# args: ar,taper,sweep,alpha,dihedral,strips,rows,spacing,xref,zref,slopes (split by ;);"
-             " index 0 CL, 1 CDi, 2 CM",
+    """Write the reference table from independent lattice evaluations."""
+    lines = [(f"# generator: tools/oracle/gen_vlm_general.py {VERSION}; python "
+             f"{sys.version.split()[0]}; mpmath {mp.__version__}; precision 60 digits"),
+             ("# args: ar,taper,sweep,alpha,dihedral,strips,rows,spacing,xref,zref,slopes "
+              "(split by ;);"
+             " index 0 CL, 1 CDi, 2 CM"),
              "function\tcase\targs\tindex\tvalue"]
     for name, c in cases():
         res = solve(c)

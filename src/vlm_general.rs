@@ -75,6 +75,25 @@ pub struct VlmOptions<'a, T> {
 impl<T: Float> VlmOptions<'_, T> {
     /// The plain options: equal strips, no dihedral, no camber, moment about the origin
     /// (the root leading edge).
+    ///
+    /// # Usage
+    ///
+    /// All fields use dimensionless values except `dihedral` (radians) and `moment_ref`
+    /// (wing length units). This constructor has no inputs and cannot fail.
+    /// Set individual fields after constructing the plain options.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_aero_basic::VlmOptions;
+    /// let options = VlmOptions::<f64>::plain();
+    /// assert_eq!(options.dihedral, 0.0);
+    /// assert!(options.camber_slope.is_empty());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`vlm_general()`] applies the options to a lattice.
     #[must_use]
     pub fn plain() -> Self {
         VlmOptions {

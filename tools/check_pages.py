@@ -241,7 +241,9 @@ def self_test() -> list[str]:
         root = Path(tmp)
         (root / "docs" / "pages").mkdir(parents=True)
         (root / "python").mkdir()
-        rust_ref = ref.replace("### roof_pitch\n", "### roof_pitch\n\n**Availability:** Rust only.\n")
+        rust_ref = ref.replace(
+            "### roof_pitch\n", "### roof_pitch\n\n**Availability:** Rust only.\n"
+        )
         (root / FUNCTIONS).write_text(rust_ref, encoding="utf-8")
         (root / "README.md").write_text(page, encoding="utf-8")
         foreign = root / "python" / "README.md"
