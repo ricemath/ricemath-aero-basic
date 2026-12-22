@@ -1139,6 +1139,14 @@ The code was written from the mathematics and independently checked values.
 See [PROVENANCE.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/PROVENANCE.md) for sources, licences and read status.
 See [NOTICE](https://github.com/ricemath/ricemath-aero-basic/blob/main/NOTICE) for attribution notices.
 
+## Full-span lifting line in Rust
+
+The module `ricemath_aero_basic::lifting_line_general` provides
+`lifting_line_general` for unequal station angles and `lifting_line_nonlinear`
+for a caller-supplied section curve. Both return lift, induced drag and rolling moment.
+See the [calls, units and examples](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/functions.md#lifting_line_general).
+The functions are available through that Rust module; language bindings follow separately.
+
 ## Release notes
 
 ### 0.1.1 (2026-12-08)
