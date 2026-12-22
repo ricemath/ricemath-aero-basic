@@ -36,6 +36,9 @@ class ErrorDetail(ct.Structure):
 
 # One letter for each C parameter: r real, p pointer to real, i int32_t, u uint32_t, z size_t.
 _CODES = {
+    "lifting_line_general": "rrpzrpzp",
+    "lifting_line_nonlinear": "rrpzcvrrupzp",
+    "vlm_general": "rrrrzzirp zrrpzp".replace(" ", ""),
     "solve_dense": "pzzp",
     "naca4_thickness": "rrip",
     "naca4_camber": "rrrp",
@@ -117,7 +120,8 @@ def _load() -> ct.CDLL:
     """Load the C library and declare the type of each function."""
     lib = ct.CDLL(str(_find_library()))
     for suffix, real in (("", ct.c_double), ("_f32", ct.c_float)):
-        types = {"r": real, "p": ct.POINTER(real)}
+        types = {"r": real, "p": ct.POINTER(real), "v": ct.c_void_p,
+                 "c": ct.CFUNCTYPE(real, ct.c_size_t, real, ct.c_void_p)}
         types |= {"i": ct.c_int32, "u": ct.c_uint32, "z": ct.c_size_t}
         for name, codes in _CODES.items():
             function = getattr(lib, PREFIX + name + suffix)
@@ -254,7 +258,61 @@ def _arrays(suffix: str, real: type[ct.c_double] | type[ct.c_float]) -> dict[str
         )
         return out[0]
 
-    return {f.__name__: f for f in (solve_dense, naca4_nodes, hess_smith, thwaites_theta)}
+    def lifting_line_general(aspect_ratio, taper, alpha, a0):
+        values = _flat(alpha, 1)
+        n = len(values)
+        size = n * (n + 1) if n <= MAX_STATIONS else 0
+        angles = (real * max(1, n))(*values)
+        work, out = (real * max(1, size))(), (real * 3)()
+        _call("lifting_line_general" + suffix, _real(aspect_ratio), _real(taper),
+              angles, n, _real(a0), work, size, out)
+        return _types.GeneralWing(*out)
+
+    def lifting_line_nonlinear(aspect_ratio, taper, alpha, section, damping, tolerance, max_steps):
+        if not callable(section):
+            raise TypeError("section must be callable")
+        values = _flat(alpha, 1)
+        n = len(values)
+        size = 2 * n if n <= MAX_STATIONS else 0
+        angles = (real * max(1, n))(*values)
+        work, out = (real * max(1, size))(), (real * 3)()
+        failure = []
+
+        def curve(station, angle, ctx):
+            if failure:
+                return float("nan")
+            try:
+                return _real(section(station, angle))
+            except BaseException as error:
+                failure.append(error)
+                return float("nan")
+
+        callback = ct.CFUNCTYPE(real, ct.c_size_t, real, ct.c_void_p)(curve)
+        try:
+            _call("lifting_line_nonlinear" + suffix, _real(aspect_ratio), _real(taper),
+                  angles, n, callback, None, _real(damping), _real(tolerance),
+                  _whole(max_steps, 32), work, size, out)
+        finally:
+            if failure:
+                raise failure[0]
+        return _types.GeneralWing(*out)
+
+    def vlm_general(aspect_ratio, taper, sweep, alpha, strips, rows, spacing, dihedral,
+                    camber_slope, xref, zref):
+        strips, rows = _size(strips), _size(rows)
+        n = strips * rows
+        size = n * (n + 1) if n <= 200 else 0
+        slopes = _flat(camber_slope, 1)
+        values = (real * max(1, len(slopes)))(*slopes)
+        work, out = (real * max(1, size))(), (real * 3)()
+        _call("vlm_general" + suffix, *map(_real, (aspect_ratio, taper, sweep, alpha)),
+              strips, rows, _edge(spacing), _real(dihedral), values, len(slopes),
+              _real(xref), _real(zref), work, size, out)
+        return _types.GeneralWing(*out)
+
+    return {f.__name__: f for f in (solve_dense, naca4_nodes, hess_smith, thwaites_theta,
+                                    lifting_line_general, lifting_line_nonlinear, vlm_general)}
+
 
 
 for _suffix, _type in (("", ct.c_double), ("_f32", ct.c_float)):

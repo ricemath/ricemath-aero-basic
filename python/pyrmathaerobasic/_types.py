@@ -6,6 +6,9 @@ from typing import NamedTuple
 
 # The functions in the order of the C library. Each one also has a form with the suffix `_f32`.
 FUNCTION_NAMES = (
+    "lifting_line_general",
+    "lifting_line_nonlinear",
+    "vlm_general",
     "solve_dense",
     "naca4_thickness",
     "naca4_camber",
@@ -40,6 +43,7 @@ FORMS = tuple(name + suffix for name in FUNCTION_NAMES for suffix in ("", "_f32"
 # The public classes of this file.
 CLASSES = (
     "AeroBasicError",
+    "GeneralWing",
     "Camber",
     "ErrorKind",
     "InvalidInputError",
@@ -227,3 +231,11 @@ _ERRORS = {
 def error_of(status: int, name: str, reason: str, steps: int | None) -> AeroBasicError:
     """Give the exception of a C status that is not 0."""
     return _ERRORS.get(status & 255, UnknownError)(status, name, reason, steps)
+
+
+class GeneralWing(NamedTuple):
+    """Dimensionless lift, induced drag and rolling (lifting line) or pitching (VLM) moment."""
+
+    cl: float
+    cdi: float
+    moment: float
