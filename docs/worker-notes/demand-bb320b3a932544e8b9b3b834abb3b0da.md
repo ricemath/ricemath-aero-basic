@@ -11,3 +11,4 @@ Gate passed Perl and Excel checks and reached MATLAB/Octave tests. No additional
 MATLAB/Octave and XLL passed. Gate then stopped on read-only staticcheck cache; rerunning with XDG_CACHE_HOME and npm cache in /tmp while preserving the existing Go build cache.
 Third gate run passed Rust, wasm, and Python source tests again with writable cache directories; continuing the full gate to verify the Go cache fix and remaining steps.
 Installed-wheel, Perl, and Excel checks passed again. MATLAB/Octave checks are progressing before XLL and Go; no new code failure has appeared.
+Finished: full gate exited 0 with final line GATE GREEN after redirecting npm/XDG caches to /tmp and preserving GOCACHE. Pyright reports zero errors, focused Rust tests all pass, numerical TSV unchanged, and only generator serialization typing/hash changed.
