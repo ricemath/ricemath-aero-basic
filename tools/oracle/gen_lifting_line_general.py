@@ -63,22 +63,24 @@ def reference(ar: str, taper: str, angles: list[str], slope: str,
     if be:
         solved = root(residual_x, start, tol=1e-11)
         if np.max(np.abs(residual_x(solved.x))) > 1e-10:
-            raise ValueError("route X did not converge")
+            msg = "route X did not converge"
+            raise ValueError(msg)
         start = solved.x
     x = [np.pi * float(ar) * start[0],
          np.pi * float(ar) * np.sum(np.arange(1, n + 1) * start**2),
          -np.pi * float(ar) * start[1] / 4 if n > 1 else 0.0]
     for o, coarse in zip(values, x, strict=True):
         if abs(float(o) - coarse) > 1e-10 * max(1, abs(float(o))):
-            raise ValueError("independent routes disagree")
+            msg = "independent routes disagree"
+            raise ValueError(msg)
     return values, list(map(float, x))
 
 
 def render() -> str:
     """Return deterministic TSV references; bounds apply to both float types."""
-    lines = [f"# generator: tools/oracle/gen_lifting_line_general.py {VERSION}; "
+    lines = [(f"# generator: tools/oracle/gen_lifting_line_general.py {VERSION}; "
              f"Python {platform.python_version()}; mpmath {mp.__version__}; "
-             f"numpy {np.__version__}; scipy {scipy.__version__}; 2026-12-22; 60 digits",
+             f"numpy {np.__version__}; scipy {scipy.__version__}; 2026-12-22; 60 digits"),
              "# bound: k * type_epsilon * max(0.01, abs(o)); X bound: 1e-10 * max(1, abs(o))",
              "# curve: slope * effective_angle / (1 + beta * effective_angle**2)",
              "function\tmethod\tcase\targs\tindex\to\tx\tk"]

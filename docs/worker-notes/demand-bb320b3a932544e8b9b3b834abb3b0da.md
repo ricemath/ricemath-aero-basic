@@ -5,3 +5,4 @@ Confirmed only symmetric linear support exists; selected full-span Fourier collo
 - 2026-12-22T19:16:35Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-bb320b3a932544e8b9b3b834abb3b0da.md, tests/lifting_line_general.rs.
 Started with a failing import test; implemented both solvers and their derivations. Three focused tests now pass, including equivalence to the existing symmetric collocation and roll reversal under reflection.
 Generated 63 component references using mpmath LU/Newton and numpy/scipy roots. Six focused tests pass in under one second; clippy passes. Adding specification, user docs, and generator integrity checks before the full gate.
+Added public specs, expansion contracts and user examples. First gate stopped at the user-page heading convention; corrected new function headings to level three and will rerun the gate.
