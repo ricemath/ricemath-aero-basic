@@ -5,10 +5,11 @@ use core::ptr;
 use ricemath_aero_basic::Float;
 use ricemath_aero_basic_capi as c;
 
+#[rustfmt::skip]
 macro_rules! suite {
     ($test:ident, $ty:ty, $linear:ident, $nonlinear:ident, $vlm:ident) => {
-        #[test]
-        fn $test() {
+        mod $test {
+            use super::*;
             extern "C" fn curve(_: usize, angle: $ty, ctx: *mut c_void) -> $ty {
                 // SAFETY: this test passes a live, aligned pair for the duration of the call.
                 let p = unsafe { &*ctx.cast::<[$ty; 2]>() };
@@ -17,6 +18,8 @@ macro_rules! suite {
             extern "C" fn bad_curve(_: usize, _: $ty, _: *mut c_void) -> $ty {
                 <$ty>::NAN
             }
+            #[test]
+            fn lifting_line_references() {
             let real = |v: &str| <$ty as Float>::from_f64(v.parse().unwrap());
             let mut detail = c::RmAerobasicErrorDetail::default();
             let mut out = [0.0; 3];
@@ -33,20 +36,15 @@ macro_rules! suite {
                 // SAFETY: arrays have the stated lengths, are disjoint, and remain live.
                 let status = unsafe {
                     if f[0] == "lifting_line_general" {
-                        c::$linear(
-                            a[0],
+                        c::$linear( a[0],
                             a[1],
                             alpha.as_ptr(),
                             n,
-                            a[2],
-                            work.as_mut_ptr(),
-                            work.len(),
-                            out.as_mut_ptr(),
-                            &raw mut detail,
+                            a[2], work.as_mut_ptr(),
+                            work.len(), out.as_mut_ptr(), &raw mut detail,
                         )
                     } else {
-                        c::$nonlinear(
-                            a[0],
+                        c::$nonlinear( a[0],
                             a[1],
                             alpha.as_ptr(),
                             n,
@@ -54,11 +52,8 @@ macro_rules! suite {
                             (&raw mut ctx).cast(),
                             real("0.025"),
                             <$ty>::EPSILON * 0.5,
-                            20000,
-                            work.as_mut_ptr(),
-                            work.len(),
-                            out.as_mut_ptr(),
-                            &raw mut detail,
+                            20000, work.as_mut_ptr(),
+                            work.len(), out.as_mut_ptr(), &raw mut detail,
                         )
                     }
                 };
@@ -72,6 +67,12 @@ macro_rules! suite {
                 count += 1;
             }
             assert_eq!(count, 63);
+            }
+            #[test]
+            fn vlm_references() {
+            let real = |v: &str| <$ty as Float>::from_f64(v.parse().unwrap());
+            let mut detail = c::RmAerobasicErrorDetail::default();
+            let mut out = [0.0; 3];
             let data = include_str!("../../tests/data/vlm_general.tsv");
             let mut count = 0;
             for line in data.lines().filter(|l| !l.starts_with('#')).skip(1) {
@@ -90,8 +91,7 @@ macro_rules! suite {
                 let mut work = vec![0.0; n * rows * (n * rows + 1)];
                 // SAFETY: arrays have the stated lengths and are disjoint.
                 let status = unsafe {
-                    c::$vlm(
-                        real(a[0]),
+                    c::$vlm( real(a[0]),
                         real(a[1]),
                         real(a[2]),
                         real(a[3]),
@@ -102,11 +102,8 @@ macro_rules! suite {
                         slopes.as_ptr(),
                         slopes.len(),
                         real(a[8]),
-                        real(a[9]),
-                        work.as_mut_ptr(),
-                        work.len(),
-                        out.as_mut_ptr(),
-                        &raw mut detail,
+                        real(a[9]), work.as_mut_ptr(),
+                        work.len(), out.as_mut_ptr(), &raw mut detail,
                     )
                 };
                 assert_eq!(status, 0, "{line}: {detail:?}");
@@ -120,86 +117,56 @@ macro_rules! suite {
                 count += 1;
             }
             assert!(count >= 27);
+            }
+            #[test]
+            fn invalid_arguments() {
+            let real = |v: &str| <$ty as Float>::from_f64(v.parse().unwrap());
+            let mut detail = c::RmAerobasicErrorDetail::default();
+            let mut out = [0.0; 3];
             let alpha = [real("0.1")];
             let mut work = [0.0; 6];
             out.fill(99.0);
             // SAFETY: buffers are live and disjoint; null is deliberately tested at the boundary.
             unsafe {
-                let status = c::$linear(
-                    0.0,
+                let status = c::$linear( 0.0,
                     1.0,
                     alpha.as_ptr(),
                     1,
-                    6.0,
-                    work.as_mut_ptr(),
-                    6,
-                    out.as_mut_ptr(),
-                    &raw mut detail,
+                    6.0, work.as_mut_ptr(), 6, out.as_mut_ptr(), &raw mut detail,
                 );
-                assert_eq!(
-                    c::rm_aerobasic_error_kind(status),
+                assert_eq!( c::rm_aerobasic_error_kind(status),
                     c::RM_AEROBASIC_INVALID_INPUT
                 );
                 assert_eq!(out, [99.0; 3]);
-                let status = c::$nonlinear(
-                    8.0,
+                let status = c::$nonlinear( 8.0,
                     1.0,
                     alpha.as_ptr(),
                     1,
-                    None,
-                    ptr::null_mut(),
-                    0.025,
-                    1e-6,
-                    100,
-                    work.as_mut_ptr(),
-                    6,
-                    out.as_mut_ptr(),
-                    &raw mut detail,
+                    None, ptr::null_mut(), 0.025, 1e-6, 100, work.as_mut_ptr(), 6, out.as_mut_ptr(), &raw mut detail,
                 );
-                assert_eq!(
-                    c::rm_aerobasic_error_kind(status),
+                assert_eq!( c::rm_aerobasic_error_kind(status),
                     c::RM_AEROBASIC_NULL_POINTER
                 );
-                let status = c::$nonlinear(
-                    8.0,
+                let status = c::$nonlinear( 8.0,
                     1.0,
                     alpha.as_ptr(),
                     1,
-                    Some(bad_curve),
-                    ptr::null_mut(),
-                    0.025,
-                    1e-6,
-                    100,
-                    work.as_mut_ptr(),
-                    6,
-                    out.as_mut_ptr(),
-                    &raw mut detail,
+                    Some(bad_curve), ptr::null_mut(), 0.025, 1e-6, 100, work.as_mut_ptr(), 6, out.as_mut_ptr(), &raw mut detail,
                 );
-                assert_eq!(
-                    c::rm_aerobasic_error_kind(status),
+                assert_eq!( c::rm_aerobasic_error_kind(status),
                     c::RM_AEROBASIC_NOT_FINITE
                 );
-                let status = c::$nonlinear(
-                    8.0,
+                let status = c::$nonlinear( 8.0,
                     1.0,
                     alpha.as_ptr(),
                     1,
-                    Some(bad_curve),
-                    ptr::null_mut(),
-                    0.0,
-                    1e-6,
-                    100,
-                    work.as_mut_ptr(),
-                    6,
-                    out.as_mut_ptr(),
-                    &raw mut detail,
+                    Some(bad_curve), ptr::null_mut(),
+                    0.0, 1e-6, 100, work.as_mut_ptr(), 6, out.as_mut_ptr(), &raw mut detail,
                 );
-                assert_eq!(
-                    c::rm_aerobasic_error_kind(status),
+                assert_eq!( c::rm_aerobasic_error_kind(status),
                     c::RM_AEROBASIC_INVALID_INPUT
                 );
-                let status = c::$vlm(
-                    8.0,
+                let status = c::$vlm( 8.0,
                     1.0,
                     0.0,
                     0.1,
@@ -210,33 +177,23 @@ macro_rules! suite {
                     alpha.as_ptr(),
                     0,
                     0.0,
-                    0.0,
-                    work.as_mut_ptr(),
-                    6,
-                    out.as_mut_ptr(),
-                    &raw mut detail,
+                    0.0, work.as_mut_ptr(), 6, out.as_mut_ptr(), &raw mut detail,
                 );
-                assert_eq!(
-                    c::rm_aerobasic_error_kind(status),
+                assert_eq!( c::rm_aerobasic_error_kind(status),
                     c::RM_AEROBASIC_INVALID_INPUT
                 );
                 assert_eq!(out, [99.0; 3]);
                 assert_eq!(detail.code, status);
-                let status = c::$linear(
-                    8.0,
+                let status = c::$linear( 8.0,
                     1.0,
                     ptr::null(),
                     1,
-                    6.0,
-                    work.as_mut_ptr(),
-                    6,
-                    out.as_mut_ptr(),
-                    ptr::null_mut(),
+                    6.0, work.as_mut_ptr(), 6, out.as_mut_ptr(), ptr::null_mut(),
                 );
-                assert_eq!(
-                    c::rm_aerobasic_error_kind(status),
+                assert_eq!( c::rm_aerobasic_error_kind(status),
                     c::RM_AEROBASIC_NULL_POINTER
                 );
+            }
             }
         }
     };
