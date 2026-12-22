@@ -40,10 +40,12 @@ func (l generalLattice[T]) point(y, f T) [3]T {
 	chord := cr * T(1-T(T(1-l.taper)*abs(y)))
 	return [3]T{T(abs(y)*tan(l.sweep)) + T(chord*f), y, abs(y) * tan(l.o.Dihedral)}
 }
+
 func (l generalLattice[T]) bound(k, r int) ([3]T, [3]T) {
 	f := T(T(r)+T(0.25)) / T(l.rows)
 	return l.point(l.edge(k), f), l.point(l.edge(k+1), f)
 }
+
 func (l generalLattice[T]) gamma(sys []T, k int) T {
 	g := T(0)
 	for r := 0; r < l.rows; r++ {
@@ -60,12 +62,14 @@ func generalUnit[T Float](a [3]T) [3]T {
 	n := sqrt(generalDot(a, a))
 	return [3]T{a[0] / n, a[1] / n, a[2] / n}
 }
+
 func generalLeg[T Float](r [3]T, fp T) [3]T {
 	e := [3]T{1, 0, 0}
 	c := generalCross(e, r)
 	k := T(1+generalDot(generalUnit(r), e)) / T(fp*generalDot(c, c))
 	return [3]T{c[0] * k, c[1] * k, c[2] * k}
 }
+
 func generalHorseshoe[T Float](p, a, b [3]T) [3]T {
 	fp := T(4) * T(math.Pi)
 	r1, r2 := generalSub(p, a), generalSub(p, b)
@@ -75,6 +79,7 @@ func generalHorseshoe[T Float](p, a, b [3]T) [3]T {
 	la, lb := generalLeg(r1, fp), generalLeg(r2, fp)
 	return [3]T{T(T(c[0]*k)-la[0]) + lb[0], T(T(c[1]*k)-la[1]) + lb[1], T(T(c[2]*k)-la[2]) + lb[2]}
 }
+
 func checkGeneralLattice[T Float](l generalLattice[T], alpha T, work int) error {
 	if err := firstErr(checkPositive("aspect_ratio", l.ar), checkIn("taper", l.taper, 0, 10), checkIn("sweep", l.sweep, -1.4, 1.4), checkFinite("alpha", alpha)); err != nil {
 		return err
@@ -110,6 +115,7 @@ func checkGeneralLattice[T Float](l generalLattice[T], alpha T, work int) error 
 	}
 	return nil
 }
+
 func (l generalLattice[T]) fill(alpha T, sys []T) {
 	nn := l.n * l.rows
 	v := [3]T{cos(alpha), 0, sin(alpha)}
@@ -132,11 +138,13 @@ func (l generalLattice[T]) fill(alpha T, sys []T) {
 		sys[i*(nn+1)+nn] = -generalDot(normal, v)
 	}
 }
+
 func generalLine[T Float](y, z, ya, za T) [2]T {
 	dy, dz := y-ya, z-za
 	f := T(T(2)*T(math.Pi)) * T(T(dy*dy)+T(dz*dz))
 	return [2]T{-dz / f, dy / f}
 }
+
 func (l generalLattice[T]) drag(sys []T) T {
 	cdi := T(0)
 	for i := 0; i < l.n; i++ {

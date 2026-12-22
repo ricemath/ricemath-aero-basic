@@ -11,7 +11,10 @@ import (
 
 func generalRows(t *testing.T, file string) [][]string {
 	t.Helper()
-	raw, err := os.ReadFile("../tests/data/" + file + ".tsv")
+	raw, err := os.ReadFile("../tests/data/lifting_line_general.tsv")
+	if file == "vlm_general" {
+		raw, err = os.ReadFile("../tests/data/vlm_general.tsv")
+	}
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -24,6 +27,7 @@ func generalRows(t *testing.T, file string) [][]string {
 	}
 	return rows
 }
+
 func generalNumber(t *testing.T, s string) float64 {
 	t.Helper()
 	v, e := strconv.ParseFloat(s, 64)
@@ -32,6 +36,7 @@ func generalNumber(t *testing.T, s string) float64 {
 	}
 	return v
 }
+
 func testGeneralReferences[T Float](t *testing.T) {
 	t.Helper()
 	for _, f := range generalRows(t, "lifting_line_general") {
@@ -60,6 +65,10 @@ func testGeneralReferences[T Float](t *testing.T) {
 			t.Fatalf("%v got %v bound %g", f, v, bound)
 		}
 	}
+}
+
+func testVlmGeneralReferences[T Float](t *testing.T) {
+	t.Helper()
 	for _, f := range generalRows(t, "vlm_general") {
 		if is32[T]() && f[1] == "converge_16" {
 			continue
@@ -101,10 +110,14 @@ func testGeneralReferences[T Float](t *testing.T) {
 		}
 	}
 }
+
 func TestGeneralReferences(t *testing.T) {
 	testGeneralReferences[float64](t)
 	testGeneralReferences[float32](t)
+	testVlmGeneralReferences[float64](t)
+	testVlmGeneralReferences[float32](t)
 }
+
 func TestGeneralInvalid(t *testing.T) {
 	_, e := LiftingLineGeneral(0., 1., []float64{0.1}, 6., make([]float64, 2))
 	if !errors.Is(e, ErrInvalidInput) {

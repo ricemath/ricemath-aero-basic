@@ -16,6 +16,7 @@ func checkGeneralWing[T Float](ar, taper T, alpha []T) error {
 	}
 	return nil
 }
+
 func generalChord[T Float](ar, taper, theta T) T {
 	return T(2) / T(ar*T(1+taper)) * T(1-T(T(1-taper)*abs(cos(theta))))
 }
@@ -95,33 +96,9 @@ func LiftingLineNonlinear[T Float](ar, taper T, alpha []T, section func(int, T) 
 	a, target := work[:n], work[n:2*n]
 	clear(a)
 	for step := uint32(0); step < maxSteps; step++ {
-		clear(target)
-		residual := T(0)
-		for j, angle := range alpha {
-			theta := generalStation[T](j, n)
-			induced, current := T(0), T(0)
-			for k, v := range a {
-				order := T(k + 1)
-				term := v * sin(T(order*theta))
-				current += term
-				induced = T(induced + T(order*term))
-			}
-			effective := angle - induced/sin(theta)
-			if !isFinite(effective) {
-				return [3]T{}, &NotFiniteError{}
-			}
-			cl := section(j, effective)
-			wanted := T(generalChord(ar, taper, theta)*cl) / 4
-			if !isFinite(cl) || !isFinite(wanted) || !isFinite(wanted-current) {
-				return [3]T{}, &NotFiniteError{}
-			}
-			residual = fmax(residual, abs(wanted-current))
-			for k := range target {
-				target[k] = T(target[k] + T(wanted*sin(T(T(k+1)*theta))))
-				if !isFinite(target[k]) {
-					return [3]T{}, &NotFiniteError{}
-				}
-			}
+		residual, err := generalResidual(ar, taper, alpha, section, a, target)
+		if err != nil {
+			return [3]T{}, err
 		}
 		if residual <= iteration[1] {
 			return generalResult(ar, a, 1)
@@ -135,4 +112,37 @@ func LiftingLineNonlinear[T Float](ar, taper T, alpha []T, section func(int, T) 
 		}
 	}
 	return [3]T{}, &NotConvergedError{Steps: maxSteps}
+}
+
+func generalResidual[T Float](ar, taper T, alpha []T, section func(int, T) T, a, target []T) (T, error) {
+	n := len(alpha)
+	clear(target)
+	residual := T(0)
+	for j, angle := range alpha {
+		theta := generalStation[T](j, n)
+		induced, current := T(0), T(0)
+		for k, v := range a {
+			order := T(k + 1)
+			term := v * sin(T(order*theta))
+			current += term
+			induced = T(induced + T(order*term))
+		}
+		effective := angle - induced/sin(theta)
+		if !isFinite(effective) {
+			return 0, &NotFiniteError{}
+		}
+		cl := section(j, effective)
+		wanted := T(generalChord(ar, taper, theta)*cl) / 4
+		if !isFinite(cl) || !isFinite(wanted) || !isFinite(wanted-current) {
+			return 0, &NotFiniteError{}
+		}
+		residual = fmax(residual, abs(wanted-current))
+		for k := range target {
+			target[k] = T(target[k] + T(wanted*sin(T(T(k+1)*theta))))
+			if !isFinite(target[k]) {
+				return 0, &NotFiniteError{}
+			}
+		}
+	}
+	return residual, nil
 }
