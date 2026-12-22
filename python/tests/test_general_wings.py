@@ -40,7 +40,9 @@ def test_lifting_line_references(backend: str, *, small: bool) -> None:
 
             actual = function(a[0], a[1], a[4:], curve, (0.025, epsilon * 0.5, 20000))
         oracle, k = float(f[5]), float(f[7])
-        assert abs(actual[int(f[4])] - oracle) <= k * epsilon * max(0.01, abs(oracle))
+        values = (actual.cl, actual.cdi, actual.moment)
+        assert values == tuple(actual)
+        assert abs(values[int(f[4])] - oracle) <= k * epsilon * max(0.01, abs(oracle))
         count += 1
     assert count == 63
 
@@ -68,7 +70,9 @@ def test_vlm_references(backend: str, *, small: bool) -> None:
         )
         actual = function(*map(float, a[:4]), options=options)
         oracle = float(f[4])
-        assert abs(actual[int(f[3])] - oracle) < (2e-3 if small else 1e-10) * max(1e-3, abs(oracle))
+        values = (actual.cl, actual.cdi, actual.moment)
+        assert values == tuple(actual)
+        assert abs(values[int(f[3])] - oracle) < (2e-3 if small else 1e-10) * max(1e-3, abs(oracle))
 
 
 @pytest.mark.parametrize("backend", LAYERS)
