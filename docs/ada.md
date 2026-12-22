@@ -1,8 +1,8 @@
 # ricemath_aero_basic for Ada
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-aero-basic/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-aero-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-aero-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-aero-basic/blob/main/r/README.md) | [Perl (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#perl) | [Java](https://github.com/ricemath/ricemath-aero-basic/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-aero-basic/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#go) | [Python](https://github. <<cut 1670 chars by kit>>
 
-This library does basic math for the shape and the lift of wings. A wing, or an airfoil (the shape of a wing seen from the side), makes lift when air flows past it. Lift is the force that holds an aircraft up. You give a few numbers, and the library gives you the outline of the wing and how much lift it gives. This Ada package is a native Ada 2022 port. It has no C library and no other package. It gives the same results as the Rust crate, to the last few bits.
+This library does basic math for the shape and the lift of wings. A wing, or an airfoil (the shape of a wing seen from the side), makes lift when air flows past it. Lift is the force that holds an aircraft up. You give a few numbers, and th <<cut 224 chars by kit>>
 
 ## Install
 
@@ -85,13 +85,13 @@ invalid input t: must be at most 1
 
 ## Functions
 
-Each package is generic over a float type `Real`. The examples use `Long_Float` and write `Naca4`, `Naca5`, `Joukowski`, `Thin_Airfoil`, `Nodes`, `Linalg`, `Lifting_Line` and `Vlm` for the instances, for example `package Naca4 is new Ricemath_Aero_Basic.Naca4 (Long_Float);`. Each procedure sets `Ok`. When `Ok` is `False`, `E` holds the error and the result is not valid. Angles are in radians. Lengths are chord fractions. A result of more than one value is an array.
+Each package is generic over a float type `Real`. The examples use `Long_Float` and write `Naca4`, `Naca5`, `Joukowski`, `Thin_Airfoil`, `Nodes`, `Linalg`, `Lifting_Line` and `Vlm` for the instances, for example `package Naca4 is new Ricema <<cut 229 chars by kit>>
 
-Not in this language: batch_kernel, elliptic_wing_batch, hess_smith, naca4_camber, naca4_camber_batch, naca4_thickness, naca4_thickness_batch, naca4_thickness_max, naca5_surface, vlm_general
+Not in this language: batch_kernel, elliptic_wing_batch, hess_smith, naca4_camber, naca4_camber_batch, naca4_thickness, naca4_thickness_batch, naca4_thickness_max, naca5_surface
 
 ### Naca4_Surface
 
-**In plain words:** Gives you one point on the top surface and one point on the bottom surface of a NACA 4-digit airfoil. You need it when you draw the outline of a wing section. The thickness is set at a right angle to the curved centre line.
+**In plain words:** Gives you one point on the top surface and one point on the bottom surface of a NACA 4-digit airfoil. You need it when you draw the outline of a wing section. The thickness is set at a right angle to the curved centre li <<cut 3 chars by kit>>
 
 **Call:** `Naca4.Surface (M, P, T, X, Edge, Result, Ok, E)`
 
@@ -242,7 +242,7 @@ Thin_Airfoil.Thin_Naca4 (0.02, 0.4, 0.0698, Q, Ok, E);
 
 ### Thin_Naca4_Fourier
 
-**In plain words:** Gives you one Fourier coefficient of the slope of the centre line of a NACA 4-digit airfoil. A Fourier coefficient is one term in a sum of cosine waves that describes the curve. You need it when you study the curve term by term.
+**In plain words:** Gives you one Fourier coefficient of the slope of the centre line of a NACA 4-digit airfoil. A Fourier coefficient is one term in a sum of cosine waves that describes the curve. You need it when you study the curve term  <<cut 8 chars by kit>>
 
 **Call:** `Thin_Airfoil.Thin_Naca4_Fourier (M, P, N, Result, Ok, E)`
 
@@ -376,298 +376,4 @@ Joukowski.Cp (0.1, 0.05, 0.0698, 1.0, C, Ok, E);
 | Out_Nodes | Real_Array | chord fraction | 2 (N + 1) values for N panels, x then y | N even, 4 to 100000 |
 
 **Result:** `Out_Nodes` holds the x and y of each node in turn.
-
-**Errors:** `Invalid_Input` with name `m`, `p`, `t` or `out` (fix the length); `Not_Finite`.
-
-**Example:**
-
-```ada
-Nodes.Naca4_Nodes (0.02, 0.4, 0.12, Closed, O, Ok, E);
-```
-
-```text
-0.499413 -0.033414
-```
-
-The example has `O : Nodes.Real_Array (0 .. 49)` (24 panels) and prints `O (12)` and `O (13)`, node 6.
-
-**Method:** Cosine spacing of x, then `Naca4_Surface` at each place.
-
-### Solve_Dense
-
-**In plain words:** Solves a set of linear equations. You need it when you have your own equations with `n` unknowns and you want the unknowns.
-
-**Call:** `Linalg.Solve_Dense (A, N, Ok, E)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| A | Real_Array | of your equations | N rows of N + 1 values: the coefficients, then the right side | length N (N + 1), finite |
-| N | Integer | none | number of unknowns | 1 or more |
-
-**Result:** The last column of `A` holds the solution. The other values change.
-
-**Errors:** `Invalid_Input` with name `n` or `a`; `Singular` when a pivot is 0 (the equations are not independent); `Not_Finite`.
-
-**Example:**
-
-```ada
-A := [2.0, 1.0, 3.0, 1.0, 3.0, 5.0];
-Linalg.Solve_Dense (A, 2, Ok, E);
-```
-
-```text
-0.800000 1.400000
-```
-
-The program prints `A (2)` and `A (5)`.
-
-**Method:** Gaussian elimination with row swaps, then back substitution.
-
-### Lifting_Line
-
-**In plain words:** Tells you the lift and the induced drag of a straight wing with a taper and a twist. You need it to size a wing for a given lift.
-
-**Call:** `Lifting_Line.Lifting_Line (Aspect_Ratio, Taper, Alpha_Root, Washout, A0, N, Work, Result, Ok, E)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| Aspect_Ratio | Real | none | span squared over area | more than 0 |
-| Taper | Real | none | tip chord over root chord | 0 to 10 |
-| Alpha_Root | Real | radian | angle at the root | finite |
-| Washout | Real | radian | twist from root to tip | finite |
-| A0 | Real | per radian | section lift slope | more than 0 |
-| N | Integer | none | number of terms | 1 to 500 |
-| Work | Lin.Real_Array | none | at least N (N + 1) values, changed by the call | - |
-
-**Result:** `Result` is `Triple`: lift coefficient, induced drag coefficient, efficiency e.
-
-**Errors:** `Invalid_Input` with the name of the input; `Singular`; `Not_Finite` (also for zero load).
-
-**Example:**
-
-```ada
-Lifting_Line.Lifting_Line (8.0, 0.5, 0.0698, 0.01, 6.283185307179586, 12, W, R, Ok, E);
-```
-
-```text
-0.325335 0.004270 0.986293
-```
-
-**Method:** The odd sine series of Prandtl, solved with `Solve_Dense`.
-
-### Elliptic_Wing
-
-**In plain words:** Tells you the lift and the induced drag of a wing that has an elliptic lift spread. This is the best case. You need it as a quick estimate or as a check of `lifting_line`.
-
-**Call:** `Lifting_Line.Elliptic_Wing (Aspect_Ratio, A0, Alpha, Result, Ok, E)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| Aspect_Ratio | Real | none | span squared over area | more than 0 |
-| A0 | Real | per radian | section lift slope | more than 0 |
-| Alpha | Real | radian | angle of attack | finite |
-
-**Result:** `Result` is `Pair`: lift coefficient and induced drag coefficient.
-
-**Errors:** `Invalid_Input` with name `aspect_ratio`, `a0` or `alpha`; `Not_Finite`.
-
-**Example:**
-
-```ada
-Lifting_Line.Elliptic_Wing (8.0, 6.283185307179586, 0.0698, R, Ok, E);
-```
-
-```text
-0.350853 0.004898
-```
-
-**Method:** CL = a0 alpha / (1 + a0 / (pi AR)) and CDi = CL squared / (pi AR).
-
-### Vlm
-
-**In plain words:** Tells you the lift and the induced drag of a flat wing that can taper and sweep back. You need it when the wing leans back, so `lifting_line` does not fit.
-
-**Call:** `Vlm.Vlm (Aspect_Ratio, Taper, Sweep, Alpha, N, Work, Result, Ok, E)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| Aspect_Ratio | Real | none | span squared over area | more than 0 |
-| Taper | Real | none | tip chord over root chord | 0 to 10 |
-| Sweep | Real | radian | sweep angle | at most 1.4 in size |
-| Alpha | Real | radian | angle of attack | finite |
-| N | Integer | none | number of vortices | even, 2 to 500 |
-| Work | Lin.Real_Array | none | at least N (N + 1) values, changed by the call | - |
-
-**Result:** `Result` is `Pair`: lift coefficient and induced drag coefficient.
-
-**Errors:** `Invalid_Input` with the name of the input; `Singular`; `Not_Finite`.
-
-**Example:**
-
-```ada
-Vlm.Vlm (8.0, 0.5, 0.2, 0.0698, 24, W, R, Ok, E);
-```
-
-```text
-0.333681 0.004277
-```
-
-**Method:** One row of horseshoe vortices, with the velocity in the Trefftz plane.
-
-### Vlm_Check
-
-**In plain words:** Checks the inputs of `Vlm` and the length of the work array, and does no other work. You need it to find an input error before the big call.
-
-**Call:** `Vlm.Check (Aspect_Ratio, Taper, Sweep, Alpha, N, Work_Length, Ok, E)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| Aspect_Ratio, Taper, Sweep, Alpha, N | as `Vlm` | as `Vlm` | as `Vlm` | as `Vlm` |
-| Work_Length | Integer | none | length of your work array | at least N (N + 1) |
-
-**Result:** `Ok` only.
-
-**Errors:** `Invalid_Input` with name `work` or the name of the input (fix the input).
-
-**Example:**
-
-```ada
-Vlm.Check (8.0, 0.5, 0.2, 0.0698, 24, 100, Ok, E);
-Ada.Text_IO.Put_Line (Ok'Image);
-```
-
-```text
-FALSE
-```
-
-**Method:** The same tests as `Vlm`.
-
-### Solve_Bisect
-
-**In plain words:** Finds the `x` where your function `F` is 0. You need it when you have a function that is negative at one end and positive at the other end of a range.
-
-**Call:** `Solve.Bisect (Lo, Hi, Root, Ok, E)` (a generic procedure with your function `F`)
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| F | function | of your function | the function to solve | `F (Lo) < 0` and `F (Hi) > 0` |
-| Lo | Real | of `x` | start of the range | finite |
-| Hi | Real | of `x` | end of the range | finite |
-
-**Result:** `Root` is the `x` where `F (x)` is 0. `Ok` is `True`.
-
-**Errors:** `Not_Converged` when there is no sign change in the range (steps 0), when `F` gives NaN, or after 2200 steps.
-
-**Example:**
-
-```ada
-Root_Of_Two (1.0, 2.0, Root, Ok, E);
-```
-
-```text
-1.414214
-```
-
-The program prints `Root` for `F (X) = X * X - 2`.
-
-**Method:** Bisection. The range is halved, and the half with the sign change is kept.
-
-### Message
-
-**In plain words:** Gives you the text of an error. You need it to show the user why a call gave no result.
-
-**Call:** `Message (E)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| E | Error | none | the error of a call | - |
-
-**Result:** A `String`, the same text as the Rust crate.
-
-**Errors:** None.
-
-**Example:**
-
-```ada
-Ada.Text_IO.Put_Line (Message (Invalid ("t", "must be at most 1")));
-```
-
-```text
-invalid input t: must be at most 1
-```
-
-**Method:** Joins the kind, the name and the reason.
-
-### Invalid
-
-**In plain words:** Makes an invalid-input error from a name and a reason. You need it when you write a check of your own that gives the same kind of error.
-
-**Call:** `Invalid (Name, Reason)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| Name | String | none | name of the input | cut to 32 characters |
-| Reason | String | none | what is wrong | cut to 64 characters |
-
-**Result:** An `Error` of kind `Invalid_Input`.
-
-**Errors:** None.
-
-**Example:**
-
-```ada
-E := Invalid ("x", "must be at most 1");
-```
-
-```text
-invalid input x: must be at most 1
-```
-
-**Method:** Copies the two strings into the record.
-
-## Errors
-
-`Error` is a record with the kind `Invalid_Input`, `Not_Finite`, `Not_Converged` or `Singular`. `Invalid_Input` has a `Name` and a `Reason`. `Not_Converged` has `Steps`. No procedure raises an exception for bad input. Call `Message (E)` for the text.
-
-## Number types
-
-Each package is generic over `Real`. Use `Float` or `Long_Float`. A result can differ from the Rust result in the last bits, because the math functions of the Ada run time are not the same as the Rust ones.
-
-## Accuracy
-
-The Ada tests keep every result within the bound of the Rust tests. The build has no fused multiply-add (`-ffp-contract=off`).
-
-## Release notes
-
-Version 0.1.1: the first Ada release. It has 13 of the 22 functions of the Rust crate. The other 9 are listed above.
-
-## Help
-
-Write to info@ricemath.com, or read [the home page](https://ricemath.com/aerobasic).
-
-## Technical notes
-
-The Ada code is in `ada/src/`. Its unit tests (AUnit) are in `ada/tests/` and run in `tools/gate.sh`. The helper packages `Float_Ops` and `Constants`, the generic procedure `Solve.Bisect` and the test helpers `Gap_Direct`, `Gap_Series` and `Gap` are part of the packages but are not user functions. The test `Doc_Tests` keeps the function list and the example of this page equal to the code.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-aero-basic/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-aero-basic/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 11194 bytes)
