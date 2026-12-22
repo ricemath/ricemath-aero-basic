@@ -86,6 +86,8 @@ const MEMBERS = [
   ['thinNaca4', 'thin_naca4', ['m', 'p', 'alpha'], ['alpha_l0', 'cl', 'cm_le', 'cm_c4']],
   ['thinNaca4Fourier', 'thin_naca4_fourier', ['m', 'p', 'n'], 'value'],
   ['vlm', 'vlm', ['aspect_ratio', 'taper', 'sweep', 'alpha', 'n'], ['CL', 'CDi']],
+  ['liftingLineGeneral', 'lifting_line_general', ['aspect_ratio', 'taper', 'a0', 'alpha'], ['CL', 'CDi', 'Cl']],
+  ['vlmGeneral', 'vlm_general', ['aspect_ratio', 'taper', 'sweep', 'alpha', 'strips', 'rows', 'spacing', 'dihedral', 'xref', 'zref', 'camber_slope'], ['CL', 'CDi', 'CM']],
   ['thwaitesTheta', 'thwaites_theta', ['nu', 'x', 'u'], 'value'],
   ['thwaitesLambda', 'thwaites_lambda', ['theta', 'nu', 'dudx'], 'value'],
   ['thwaitesLCb', 'thwaites_l_cb', ['lambda'], 'value'],
@@ -186,6 +188,7 @@ function precision(raw, names, run) {
   const members = { call: (...args) => call(String(args[0]), /** @type {ArrayLike<Arg>} */ (args[1] ?? [])) };
   for (const [member, name, params, shape] of MEMBERS) {
     members[member] = (...args) => {
+      if (name === 'vlm_general' && args.length === 6) args = [...args, 0, 0, 0, 0, []];
       if (args.length !== params.length) {
         throw new AeroBasicError(STATUS.BAD_CALL, 'bad_call', '', `${member} takes ${params.length} arguments (${params.join(', ')})`);
       }
