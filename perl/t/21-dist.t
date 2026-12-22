@@ -40,6 +40,7 @@ ok( $validator->is_valid, 'metadata validates' ) or diag( $validator->errors );
 is( $raw->{'meta-spec'}{version}, 2,                                     'meta-spec 2' );
 is( $raw->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'author' );
 is( $raw->{license},              [qw(mit apache_2_0)],                  'dual license' );
+is( $raw->{prereqs}{runtime}{requires}{'Alien::RiceMath'}, 0, 'Alien runtime prerequisite' );
 is( $raw->{resources},
     {   homepage   => 'https://github.com/ricemath/ricemath-aero-basic/blob/HEAD/docs/perl.md',
         repository => {
