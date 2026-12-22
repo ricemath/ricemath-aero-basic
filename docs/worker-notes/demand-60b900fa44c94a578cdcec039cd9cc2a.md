@@ -1,3 +1,4 @@
 I will resolve the retained review and generator post-check findings in the existing VLM implementation.
 I will preserve the Rust API, existing reference results, and the authorized task scope.
 I will check the nine reviewed documentation paths against the implementation parent and run focused validation followed by the declared gate.
+Reproduced four pyright type errors and the vulture precision warning; nine reviewed paths already match b51898d4. Replaced annotations with the concrete mpf type and scoped precision to generation.

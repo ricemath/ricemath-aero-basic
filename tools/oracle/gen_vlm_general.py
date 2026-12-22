@@ -15,13 +15,13 @@ import pathlib
 import sys
 
 import mpmath as mp
+from mpmath.ctx_mp_python import _mpf as MPFloat
 
-mp.mp.dps = 60
 VERSION = "1.0"
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 OUT = ROOT / "tests" / "data" / "vlm_general.tsv"
-FAR = mp.mpf(10) ** 40
-Vector = list[mp.mpf]
+FAR = 10**40
+Vector = list[MPFloat]
 Case = tuple[float, float, float, float, float, int, int, str, float, float, list[float] | None]
 
 
@@ -30,7 +30,7 @@ def vsub(a: Vector, b: Vector) -> Vector:
     return [x - y for x, y in zip(a, b, strict=True)]
 
 
-def vdot(a: Vector, b: Vector) -> mp.mpf:
+def vdot(a: Vector, b: Vector) -> MPFloat:
     """Return the scalar product."""
     return sum(x * y for x, y in zip(a, b, strict=True))
 
@@ -40,7 +40,7 @@ def vcross(a: Vector, b: Vector) -> Vector:
     return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 
 
-def vnorm(a: Vector) -> mp.mpf:
+def vnorm(a: Vector) -> MPFloat:
     """Return the Euclidean norm."""
     return mp.sqrt(vdot(a, a))
 
@@ -81,7 +81,7 @@ def solve(case: Case) -> Vector:
     cr = area / (1 + taper)
     tl, td = mp.tan(sweep), mp.tan(dih)
 
-    def pt(y: mp.mpf, f: mp.mpf) -> Vector:
+    def pt(y: MPFloat, f: MPFloat) -> Vector:
         chord = cr * (1 - (1 - taper) * abs(y))
         return [abs(y) * tl + chord * f, y, abs(y) * td]
 
@@ -153,6 +153,7 @@ def cases() -> list[tuple[str, Case]]:
     ]
 
 
+@mp.workdps(60)
 def main() -> None:
     """Write the reference table from independent lattice evaluations."""
     lines = [(f"# generator: tools/oracle/gen_vlm_general.py {VERSION}; python "
