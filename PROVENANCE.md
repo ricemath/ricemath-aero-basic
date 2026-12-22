@@ -124,3 +124,4 @@ and sine orthogonality, as shown in the module doc. Iteration controls are calle
 numpy and scipy packages for reference values only (their source is not read). It solves
 at 60 digits with LU / multidimensional Newton and checks with numpy / scipy roots.
 Generated references and their generator/data hashes are under `tests/data/`.
+| https://ntrs.nasa.gov/api/citations/19930091610/downloads/19930091610.pdf | 2026-12-22 | 7c2cf31a0923bcca36527eecdcb5a29928a1a3eb93399c0418b04b287396c1df | docs/sources/naca-report-537.pdf |
