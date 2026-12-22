@@ -9,3 +9,4 @@ Gate stopped at wasm README npm pack because the default npm cache is read-only.
 The writable npm cache resolved the gate failure. Rerun passed wasm checks and Python installed-wheel tests (96 passed); remaining language binding checks continue.
 Gate passed Perl and Excel checks and reached MATLAB/Octave tests. No additional source changes; the type fix and regenerated hash remain the only functional edits.
 MATLAB/Octave and XLL passed. Gate then stopped on read-only staticcheck cache; rerunning with XDG_CACHE_HOME and npm cache in /tmp while preserving the existing Go build cache.
+Third gate run passed Rust, wasm, and Python source tests again with writable cache directories; continuing the full gate to verify the Go cache fix and remaining steps.
