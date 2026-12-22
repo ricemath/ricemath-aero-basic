@@ -20,22 +20,39 @@ await test("expanded wing references at Rust tolerances", async (): Promise<void
       if (name === "lifting_line_general") {
         const a = f[3]!.split(",").map(Number);
         got = lifting_line_general(a[0]!, a[1]!, a[2]!, [a.slice(4)])[0]![Number(f[4])]!;
-        want = Number(f[5]); bound = Number(f[7])*Number.EPSILON*Math.max(0.01, Math.abs(want));
+        want = Number(f[5]);
+        bound = Number(f[7]) * Number.EPSILON * Math.max(0.01, Math.abs(want));
       } else {
         const a = f[2]!.split(",");
-        got = vlm_general(Number(a[0]), Number(a[1]), Number(a[2]), Number(a[3]), Number(a[5]), Number(a[6]), a[7] === "cosine" ? 1 : 0, Number(a[4]), Number(a[8]), Number(a[9]), [a[10] === "-" ? [] : a[10]!.split(";").map(Number)])[0]![Number(f[3])]!;
-        want = Number(f[4]); bound = 1e-10*Math.max(1e-3,Math.abs(want));
+        got = vlm_general(
+          Number(a[0]),
+          Number(a[1]),
+          Number(a[2]),
+          Number(a[3]),
+          Number(a[5]),
+          Number(a[6]),
+          a[7] === "cosine" ? 1 : 0,
+          Number(a[4]),
+          Number(a[8]),
+          Number(a[9]),
+          [a[10] === "-" ? [] : a[10]!.split(";").map(Number)],
+        )[0]![Number(f[3])]!;
+        want = Number(f[4]);
+        bound = 1e-10 * Math.max(1e-3, Math.abs(want));
       }
-      assert.ok(Math.abs(got-want) <= bound,line);
+      assert.ok(Math.abs(got - want) <= bound, line);
     }
   }
 });
 await test("expanded wing invalid inputs", (): void => {
-  assert.throws((): unknown => lifting_line_general(0,1,6,[[0.1]]), /aspect_ratio/);
-  assert.throws((): unknown => vlm_general(8,1,0,0.1,3,1), /strips/);
+  assert.throws((): unknown => lifting_line_general(0, 1, 6, [[0.1]]), /aspect_ratio/);
+  assert.throws((): unknown => vlm_general(8, 1, 0, 0.1, 3, 1), /strips/);
 });
 await test("documented expanded wing outputs", (): void => {
   const show = (v: number[][]): string => v[0]!.map((x: number): string => x.toFixed(6)).join(" ");
-  assert.equal(show(lifting_line_general(8, 0.4, 6, [[0.06,0.1,0.12]])), "0.466521 0.009426 0.020240");
-  assert.equal(show(vlm_general(6,1,0,0.1,10,1)), "0.443139 0.009611 -0.110231");
+  assert.equal(
+    show(lifting_line_general(8, 0.4, 6, [[0.06, 0.1, 0.12]])),
+    "0.466521 0.009426 0.020240",
+  );
+  assert.equal(show(vlm_general(6, 1, 0, 0.1, 10, 1)), "0.443139 0.009611 -0.110231");
 });

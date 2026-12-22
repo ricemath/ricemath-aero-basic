@@ -61,6 +61,6 @@ await test("expanded lattice metadata keeps six required and five optional input
   const lattice = doc.functions.find((fn) => fn.id === "VLM_GENERAL");
   assert.ok(lattice);
   assert.equal(lattice.parameters.length, 11);
-  assert.ok(lattice.parameters.slice(0,6).every((p) => p.options === undefined));
+  assert.ok(lattice.parameters.slice(0, 6).every((p) => p.options === undefined));
   assert.ok(lattice.parameters.slice(6).every((p) => p.options?.optional === true));
 });

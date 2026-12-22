@@ -401,8 +401,15 @@ export function ludwieg_tillmann_cf(h: number, re_theta: number): number {
  * @param alpha Station angles in radians, 1 to 500 values, read by row.
  * @returns One row of dimensionless CL, CDi, Cl.
  */
-export function lifting_line_general(aspect_ratio: number, taper: number, a0: number, alpha: number[][]): number[][] {
-  return call(() => row(engine().f64.liftingLineGeneral(aspect_ratio, taper, a0, alpha.flat()), "CL", "CDi", "Cl"));
+export function lifting_line_general(
+  aspect_ratio: number,
+  taper: number,
+  a0: number,
+  alpha: number[][],
+): number[][] {
+  return call(() =>
+    row(engine().f64.liftingLineGeneral(aspect_ratio, taper, a0, alpha.flat()), "CL", "CDi", "Cl"),
+  );
 }
 
 /**
@@ -422,9 +429,36 @@ export function lifting_line_general(aspect_ratio: number, taper: number, a0: nu
  * @returns One row of dimensionless CL, CDi, CM.
  */
 export function vlm_general(
-  aspect_ratio: number, taper: number, sweep: number, alpha: number, strips: number, rows: number,
-  spacing?: number, dihedral?: number, xref?: number, zref?: number, camber_slope?: number[][],
+  aspect_ratio: number,
+  taper: number,
+  sweep: number,
+  alpha: number,
+  strips: number,
+  rows: number,
+  spacing?: number,
+  dihedral?: number,
+  xref?: number,
+  zref?: number,
+  camber_slope?: number[][],
 ): number[][] {
-  return call(() => row(engine().f64.vlmGeneral(aspect_ratio, taper, sweep, alpha, strips, rows,
-    spacing ?? 0, dihedral ?? 0, xref ?? 0, zref ?? 0, camber_slope?.flat() ?? []), "CL", "CDi", "CM"));
+  return call(() =>
+    row(
+      engine().f64.vlmGeneral(
+        aspect_ratio,
+        taper,
+        sweep,
+        alpha,
+        strips,
+        rows,
+        spacing ?? 0,
+        dihedral ?? 0,
+        xref ?? 0,
+        zref ?? 0,
+        camber_slope?.flat() ?? [],
+      ),
+      "CL",
+      "CDi",
+      "CM",
+    ),
+  );
 }

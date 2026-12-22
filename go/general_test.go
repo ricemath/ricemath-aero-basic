@@ -132,3 +132,48 @@ func TestGeneralInvalid(t *testing.T) {
 		t.Fatal(e)
 	}
 }
+
+func TestGeneralEdges(t *testing.T) {
+	alpha := []float64{0.03, 0.06, 0.1, 0.12}
+	work := make([]float64, 24)
+	for i := range work {
+		work[i] = 123
+	}
+	a, e := LiftingLineGeneral(8., 0.4, alpha, 6., work)
+	if e != nil {
+		t.Fatal(e)
+	}
+	b, e := LiftingLineGeneral(8., 0.4, []float64{0.12, 0.1, 0.06, 0.03}, 6., work)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if math.Abs(a[0]-b[0]) > 1e-14 || math.Abs(a[1]-b[1]) > 1e-14 || math.Abs(a[2]+b[2]) > 1e-14 || a[2] <= 0 {
+		t.Fatal(a, b)
+	}
+	for _, v := range work[20:] {
+		if v != 123 {
+			t.Fatal("tail overwritten")
+		}
+	}
+	_, e = LiftingLineNonlinear(8., 1., []float64{0.1}, func(_ int, _ float64) float64 { return math.NaN() }, [2]float64{0.1, 1e-12}, 100, work)
+	if !errors.Is(e, ErrNotFinite) {
+		t.Fatal(e)
+	}
+	_, e = LiftingLineNonlinear(8., 1., []float64{0.1}, func(_ int, a float64) float64 { return 6 * a }, [2]float64{1e-30, 1e-12}, 2, work)
+	var nc *NotConvergedError
+	if !errors.As(e, &nc) || nc.Steps != 2 {
+		t.Fatal(e)
+	}
+	zero, e := LiftingLineGeneral(8., 0., []float64{0}, 6., work)
+	if e != nil || zero != [3]float64{} {
+		t.Fatal(zero, e)
+	}
+	_, e = VlmGeneral(8., 1., 0., 0.1, 2, 1, VlmOptions[float64]{CamberSlope: []float64{0.1}}, work)
+	if !errors.Is(e, ErrInvalidInput) {
+		t.Fatal(e)
+	}
+	_, e = VlmGeneral(8., 1., 0., 0.1, 2, 1, VlmOptions[float64]{Dihedral: 1.21}, work)
+	if !errors.Is(e, ErrInvalidInput) {
+		t.Fatal(e)
+	}
+}
