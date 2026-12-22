@@ -38,7 +38,8 @@ def line(a: mp.mpf, cl: mp.mpf, x: mp.mpf) -> mp.mpf:
 
 def render() -> str:
     """Return deterministic TSV references."""
-    out = [(f"# generator: tools/oracle/gen_naca6.py {VERSION}; Python {platform.python_version()}; "
+    out = [(f"# generator: tools/oracle/gen_naca6.py {VERSION}; "
+            f"Python {platform.python_version()}; "
             f"mpmath {mp.__version__}; 2026-12-22; 60 digits"),
            "# bound: k * type_epsilon * max(0.01, abs(o))",
            "function\tmethod\targs\tindex\to\tk"]
