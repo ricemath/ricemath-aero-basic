@@ -8,7 +8,7 @@ WriteMakefile(
     VERSION_FROM     => 'lib/Math/RiceMath/AeroBasic.pm',
     ABSTRACT_FROM    => 'lib/Math/RiceMath/AeroBasic.pm',
     MIN_PERL_VERSION => '5.020',
-    PREREQ_PM        => { 'FFI::Platypus' => '2.00' },
+    PREREQ_PM        => { 'FFI::Platypus' => '2.00', 'Alien::RiceMath' => 0 },
     TEST_REQUIRES    => { 'Test2::V0'     => 0 },
     LICENSE          => 'mit',
     META_ADD         => { license => [qw(mit apache_2_0)] },
