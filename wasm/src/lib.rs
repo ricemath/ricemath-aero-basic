@@ -350,6 +350,8 @@ mod tests {
             (25, vec![1.4], v([thwaites::head_h1_cb(g::<T>(1.4)).unwrap()])),
             (26, vec![4.0], v([thwaites::head_entrainment_f_cb(g::<T>(4.0)).unwrap()])),
             (27, vec![1.4, 1000.0], v([thwaites::ludwieg_tillmann_cf(g::<T>(1.4), g(1000.0)).unwrap()])),
+            (28, vec![8.0, 0.4, 6.0, 0.06, 0.1, 0.12], v(aero::lifting_line_general::lifting_line_general(g(8.0),g(0.4),&[g::<T>(0.06),g(0.1),g(0.12)],g(6.0),w).unwrap())),
+            (29, vec![6.0, 1.0, 0.0, 0.1, 6.0, 1.0, 0.0, 0.0, 0.0, 0.0], v(aero::vlm_general::vlm_general(g(6.0),g(1.0),g(0.0),g(0.1),6,1,&aero::vlm_general::VlmOptions::plain(),w).unwrap())),
         ]
     }
     fn core_bits<T: Float>() {

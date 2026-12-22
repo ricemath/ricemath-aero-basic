@@ -637,5 +637,13 @@ gnatprove -q -P ada/ricemath_aero_basic.gpr --level=2 --mode=all --report=fail
 step "Ada: AUnit tests for Float and Long_Float"
 gprbuild -q -P "$ADA_TESTS_GPR"
 "$ADA_OBJ_DIR/tests/test_runner"
+gprbuild -q -P "$ADA_TESTS_GPR" general_example.adb
+"$ADA_OBJ_DIR/tests/general_example" > target/ada/general-example.out
+python3 -I - <<'PYEXAMPLE'
+from pathlib import Path
+text = Path("docs/ada.md").read_text()
+expected = text.split("<!-- expanded wing example output -->", 1)[1].split("```text\n", 1)[1].split("```", 1)[0]
+assert Path("target/ada/general-example.out").read_text() == expected
+PYEXAMPLE
 echo "Ada step seconds: $((SECONDS - ADA_T0))"
 printf '\nGATE GREEN\n'

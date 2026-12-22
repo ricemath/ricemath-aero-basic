@@ -34,3 +34,8 @@ await test("expanded wing invalid inputs", (): void => {
   assert.throws((): unknown => lifting_line_general(0,1,6,[[0.1]]), /aspect_ratio/);
   assert.throws((): unknown => vlm_general(8,1,0,0.1,3,1), /strips/);
 });
+await test("documented expanded wing outputs", (): void => {
+  const show = (v: number[][]): string => v[0]!.map((x: number): string => x.toFixed(6)).join(" ");
+  assert.equal(show(lifting_line_general(8, 0.4, 6, [[0.06,0.1,0.12]])), "0.466521 0.009426 0.020240");
+  assert.equal(show(vlm_general(6,1,0,0.1,10,1)), "0.443139 0.009611 -0.110231");
+});

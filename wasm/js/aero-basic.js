@@ -188,7 +188,10 @@ function precision(raw, names, run) {
   const members = { call: (...args) => call(String(args[0]), /** @type {ArrayLike<Arg>} */ (args[1] ?? [])) };
   for (const [member, name, params, shape] of MEMBERS) {
     members[member] = (...args) => {
-      if (name === 'vlm_general' && args.length === 6) args = [...args, 0, 0, 0, 0, []];
+      if (name === 'vlm_general' && args.length >= 6 && args.length <= 11) {
+        while (args.length < 10) args.push(0);
+        if (args.length === 10) args.push([]);
+      }
       if (args.length !== params.length) {
         throw new AeroBasicError(STATUS.BAD_CALL, 'bad_call', '', `${member} takes ${params.length} arguments (${params.join(', ')})`);
       }

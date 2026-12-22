@@ -851,35 +851,45 @@
           "description": "Optional spacing: 0 equal, 1 cosine; default 0.",
           "type": "number",
           "dimensionality": "scalar",
-          "optional": true
+          "options": {
+            "optional": true
+          }
         },
         {
           "name": "dihedral",
           "description": "Optional dihedral in radians, absolute value at most 1.2; default 0.",
           "type": "number",
           "dimensionality": "scalar",
-          "optional": true
+          "options": {
+            "optional": true
+          }
         },
         {
           "name": "xref",
           "description": "Optional moment reference x in half-span units; default 0.",
           "type": "number",
           "dimensionality": "scalar",
-          "optional": true
+          "options": {
+            "optional": true
+          }
         },
         {
           "name": "zref",
           "description": "Optional moment reference z in half-span units; default 0.",
           "type": "number",
           "dimensionality": "scalar",
-          "optional": true
+          "options": {
+            "optional": true
+          }
         },
         {
           "name": "camber_slope",
           "description": "Optional panel slopes in [-1,1], read by row; default empty.",
           "type": "number",
           "dimensionality": "matrix",
-          "optional": true
+          "options": {
+            "optional": true
+          }
         }
       ],
       "result": {

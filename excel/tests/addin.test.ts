@@ -53,3 +53,14 @@ await test("the map of register.ts holds every id of functions.json and no other
   const keys = [...body.matchAll(/^\s+(\w+): fns\./gm)].map((m) => m[1]);
   assert.deepEqual([...keys].sort(), doc.functions.map((f) => f.id).sort());
 });
+
+await test("expanded lattice metadata keeps six required and five optional inputs", (): void => {
+  const doc = JSON.parse(readFileSync(join(excel, "generated/functions.json"), "utf8")) as {
+    functions: { id: string; parameters: { name: string; options?: { optional: boolean } }[] }[];
+  };
+  const lattice = doc.functions.find((fn) => fn.id === "VLM_GENERAL");
+  assert.ok(lattice);
+  assert.equal(lattice.parameters.length, 11);
+  assert.ok(lattice.parameters.slice(0,6).every((p) => p.options === undefined));
+  assert.ok(lattice.parameters.slice(6).every((p) => p.options?.optional === true));
+});
