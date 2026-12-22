@@ -36,7 +36,7 @@ def render() -> str:
     out = [(f"# generator: tools/oracle/gen_naca5_reflexed.py {VERSION}; "
             f"Python {platform.python_version()}; mpmath {mp.__version__}; 2026-12-22; 60 digits"),
            "# bound: k * type_epsilon * max(0.01, abs(o))",
-           "function\tcase\targs\tindex\to\tk",
+           "function\tmethod\targs\tindex\to\tk",
            ]
     with mp.workdps(60):
         for des, (p, m, k1) in TABLE.items():
@@ -51,9 +51,9 @@ def render() -> str:
                     line(des, mp.mpf("0.3"), mp.mpf(1))) > mp.mpf("1e-50"):
                 msg = "end ordinate is not zero"
                 raise ValueError(msg)
-            out.append(f"naca5_reflex_constants\t{des}\t{des}\t0\t{mp.nstr(m_, 50)}\t64")
-            out.append(f"naca5_reflex_constants\t{des}\t{des}\t1\t{mp.nstr(mp.mpf(k1), 50)}\t64")
-            out.append(f"naca5_reflex_constants\t{des}\t{des}\t2\t{mp.nstr(ratio, 50)}\t64")
+            out.append(f"naca5_reflex_constants\t-\t{des}\t0\t{mp.nstr(m_, 50)}\t64")
+            out.append(f"naca5_reflex_constants\t-\t{des}\t1\t{mp.nstr(mp.mpf(k1), 50)}\t64")
+            out.append(f"naca5_reflex_constants\t-\t{des}\t2\t{mp.nstr(ratio, 50)}\t64")
             for cl in ("0.3", "0.15", "0.6"):
                 for xs in ("0", "0.05", "0.1", "0.2", "0.3", "0.45", "0.6", "0.8", "0.95", "1"):
                     x = mp.mpf(xs)
@@ -61,8 +61,8 @@ def render() -> str:
                     dy = mp.diff(lambda t, d=des, c=cl: line(d, mp.mpf(c), t), x,
                                  direction=1 if xs == "0" else (-1 if xs == "1" else 0))
                     args = f"{des},{cl},{xs}"
-                    out.append(f"naca5_reflex_camber\t{des}\t{args}\t0\t{mp.nstr(y, 50)}\t256")
-                    out.append(f"naca5_reflex_camber\t{des}\t{args}\t1\t{mp.nstr(dy, 50)}\t4096")
+                    out.append(f"naca5_reflex_camber\t-\t{args}\t0\t{mp.nstr(y, 50)}\t256")
+                    out.append(f"naca5_reflex_camber\t-\t{args}\t1\t{mp.nstr(dy, 50)}\t4096")
     return "\n".join(out) + "\n"
 
 

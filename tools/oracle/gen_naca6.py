@@ -41,13 +41,13 @@ def render() -> str:
     out = [(f"# generator: tools/oracle/gen_naca6.py {VERSION}; Python {platform.python_version()}; "
             f"mpmath {mp.__version__}; 2026-12-22; 60 digits"),
            "# bound: k * type_epsilon * max(0.01, abs(o))",
-           "function\tcase\targs\tindex\to\tk"]
+           "function\tmethod\targs\tindex\to\tk"]
     with mp.workdps(60):
         for a_s in ("0", "0.5", "0.8", "0.95"):
             a = mp.mpf(a_s)
             g, h = gh(a)
-            out.append(f"naca6_mean_line_g_h\t{a_s}\t{a_s}\t0\t{mp.nstr(g, 50)}\t256")
-            out.append(f"naca6_mean_line_g_h\t{a_s}\t{a_s}\t1\t{mp.nstr(h, 50)}\t256")
+            out.append(f"naca6_mean_line_g_h\t-\t{a_s}\t0\t{mp.nstr(g, 50)}\t256")
+            out.append(f"naca6_mean_line_g_h\t-\t{a_s}\t1\t{mp.nstr(h, 50)}\t256")
             for cl_s in ("0.4", "1.0"):
                 cl = mp.mpf(cl_s)
                 if abs(line(a, cl, mp.mpf(0))) > mp.mpf("1e-50") or abs(
@@ -58,11 +58,11 @@ def render() -> str:
                     x = mp.mpf(x_s)
                     y = line(a, cl, x)
                     args = f"{a_s},{cl_s},{x_s}"
-                    out.append(f"naca6_mean_line\t{a_s}\t{args}\t0\t{mp.nstr(y, 50)}\t512")
+                    out.append(f"naca6_mean_line\t-\t{args}\t0\t{mp.nstr(y, 50)}\t512")
                     if True:
                         dy = mp.diff(lambda t, a=a, c=cl: line(a, c, t), x,
                                      direction=-1 if x_s == "1" else 0)
-                        out.append(f"naca6_mean_line\t{a_s}\t{args}\t1\t{mp.nstr(dy, 50)}\t8192")
+                        out.append(f"naca6_mean_line\t-\t{args}\t1\t{mp.nstr(dy, 50)}\t8192")
     return "\n".join(out) + "\n"
 
 
