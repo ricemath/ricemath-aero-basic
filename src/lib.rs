@@ -65,7 +65,6 @@ pub use float::Float;
 
 pub use joukowski::{joukowski_cp, joukowski_lift, joukowski_point};
 pub use lifting_line::{elliptic_wing, lifting_line};
-pub use lifting_line_general::{lifting_line_general, lifting_line_nonlinear};
 pub use linalg::solve_dense;
 pub use naca4::{TrailingEdge, naca4_camber, naca4_surface, naca4_thickness, naca4_thickness_max};
 

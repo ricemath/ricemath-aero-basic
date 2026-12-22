@@ -325,7 +325,7 @@ This library does basic math for the shape and the lift of wings. A wing, or an 
 **Example:**
 
 ```rust
-use ricemath_aero_basic::lifting_line_general;
+use ricemath_aero_basic::lifting_line_general::lifting_line_general;
 let mut work = [0.0_f64; 12];
 let result = lifting_line_general(8.0, 0.4, &[0.06, 0.1, 0.12], 6.0, &mut work).unwrap();
 assert!(result[0] > 0.0 && result[2] > 0.0);
@@ -348,7 +348,7 @@ assert!(result[0] > 0.0 && result[2] > 0.0);
 **Example:**
 
 ```rust
-use ricemath_aero_basic::lifting_line_nonlinear;
+use ricemath_aero_basic::lifting_line_general::lifting_line_nonlinear;
 let mut work = [0.0_f64; 6];
 let curve = |_: usize, angle: f64| 6.0 * angle / (1.0 + angle * angle);
 let result = lifting_line_nonlinear(8.0, 0.4, &[0.06, 0.1, 0.12],

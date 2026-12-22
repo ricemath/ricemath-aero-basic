@@ -47,7 +47,7 @@ use crate::{Error, Float};
 /// # Examples
 ///
 /// ```
-/// use ricemath_aero_basic::lifting_line_general;
+/// use ricemath_aero_basic::lifting_line_general::lifting_line_general;
 /// let mut work = [0.0_f64; 12];
 /// let [cl, drag, roll] = lifting_line_general(8.0, 0.4,
 ///     &[0.06, 0.1, 0.12], 6.0, &mut work).unwrap();
@@ -115,7 +115,7 @@ pub fn lifting_line_general<T: Float>(
 /// # Examples
 ///
 /// ```
-/// use ricemath_aero_basic::lifting_line_nonlinear;
+/// use ricemath_aero_basic::lifting_line_general::lifting_line_nonlinear;
 /// let mut work = [0.0_f64; 6];
 /// let curve = |_: usize, a: f64| 6.0 * a / (1.0 + a * a);
 /// let result = lifting_line_nonlinear(8.0, 0.4, &[0.06, 0.1, 0.12],

@@ -2,6 +2,8 @@
 
 ## Built in Rust
 
+Both functions are exported through `ricemath_aero_basic::lifting_line_general`.
+
 The straight, unswept trapezoidal wing now supports arbitrary station angles and all
 Fourier terms. Both functions return dimensionless `[CL, CDi, Cl]` (lift, induced drag,
 rolling moment). Existing `lifting_line` and `elliptic_wing` are unchanged.
