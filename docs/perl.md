@@ -8,15 +8,17 @@ This page is for Perl users. The Perl module is `Math::RiceMath::AeroBasic`. It 
 
 ## Install
 
-Install the prebuilt C library for your system from [GitHub Releases](https://github.com/ricemath/ricemath-aero-basic/releases).
-Extract the archive and set `RICEMATH_AERO_BASIC_LIB` to the full path of its shared library.
-You can also install the C library on your system and make it available to the dynamic loader.
-
 Install the Perl module from [MetaCPAN](https://metacpan.org/pod/Math::RiceMath::AeroBasic):
 
 ```sh
 cpanm Math::RiceMath::AeroBasic
 ```
+
+`cpanm` installs the C library through the `Alien::RiceMath` runtime prerequisite.
+You can also install a prebuilt C library from [GitHub Releases](https://github.com/ricemath/ricemath-aero-basic/releases),
+extract it, and set `RICEMATH_AERO_BASIC_LIB` to its full shared-library path.
+An explicit path works without `Alien::RiceMath`.
+Otherwise the loader checks Alien, installed share directories, `FFI::CheckLib`, system paths, and the repository build, in that order.
 
 To build from source, install Rust 1.85 or later and a C compiler.
 Build the C library with `cargo build --release -p ricemath-aero-basic-capi`.
@@ -27,7 +29,7 @@ Use `perl -Iperl/lib` or `use lib 'perl/lib'`, then `use Math::RiceMath::AeroBas
 
 1. Build the C library: `cargo build --release -p ricemath-aero-basic-capi`.
 2. Install the Perl module `FFI::Platypus` (version 2.00 or later) with your package manager or with `cpanm FFI::Platypus`.
-3. Optional: set the variable `RICEMATH_AERO_BASIC_LIB` to the path of the shared library. If you do not set it, the module loads `target/release/libricemath_aero_basic_capi.so` (`.dylib` on macOS) of the repository.
+3. Optional: set the variable `RICEMATH_AERO_BASIC_LIB` to the path of the shared library. If no installed library is found, the module checks `target/release/libricemath_aero_basic_capi.so` (`.dylib` on macOS) of the repository.
 4. Import the functions that you need. Every function is exported on request only:
 
 ```perl

@@ -6,7 +6,7 @@ use warnings;
 our $VERSION = 'v0.1.2';
 
 use Carp           qw(croak);
-use File::Basename qw(dirname);
+use File::Basename qw(basename dirname);
 use File::Spec;
 use Exporter 'import';
 use Math::RiceMath::AeroBasic::FFI;
@@ -32,10 +32,15 @@ sub library_in_dirs {
 
 sub _alien_library {
     my ($names) = @_;
-    my @paths = eval { require Alien::RiceMath; Alien::RiceMath->dynamic_libs() };
+    my @paths = eval {
+        require Alien::RiceMath;
+        Alien::RiceMath->can('library_for')
+            ? Alien::RiceMath->library_for('ricemath_aero_basic_capi')
+            : Alien::RiceMath->dynamic_libs();
+    };
     for my $path (@paths) {
         next         if !defined $path || ref $path;
-        return $path if -f $path;
+        return $path if -f $path && grep { $_ eq basename($path) } @{$names};
         my $found = library_in_dirs( $names, $path );
         return $found if defined $found;
     }
@@ -179,13 +184,15 @@ Mutable arrays are copied back only after success.
 =head1 INSTALLATION
 
 Use Perl 5.20 or later and C<FFI::Platypus> 2.00 or later.
-Install the prebuilt C<ricemath-aero-basic-capi> shared library from
-L<https://github.com/ricemath/ricemath-aero-basic/releases>.
-Set C<RICEMATH_AERO_BASIC_LIB> to its full path. Then install the module:
+Install the module with C<cpanm>; it installs the C library through the
+C<Alien::RiceMath> runtime prerequisite:
 
     cpanm Math::RiceMath::AeroBasic
 
-An explicit path overrides discovery. Without it, discovery checks optional
+You can also install a prebuilt shared library from
+L<https://github.com/ricemath/ricemath-aero-basic/releases> and set
+C<RICEMATH_AERO_BASIC_LIB> to its full path. An explicit path overrides
+discovery and works without C<Alien::RiceMath>. Without it, discovery checks
 C<Alien::RiceMath>, installed share directories, optional C<FFI::CheckLib>,
 system library paths and C<target/release>, in that order.
 Linux uses C<.so>, macOS C<.dylib> and Windows C<.dll>.
