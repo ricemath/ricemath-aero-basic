@@ -55,27 +55,37 @@ def documentation() -> dict[str, Any]:
         "Gives the pressure-gradient parameter from momentum thickness.",
     )
     info["thwaites_l_cb"] = (
-        {"lambda": "Pressure-gradient parameter. Unit: 1. See the model range."},
+        {
+            "lambda": "Pressure-gradient parameter. Unit: 1. See the model range."
+        },
         ["value"],
         "Gives the laminar shear correlation.",
     )
     info["thwaites_h_cb"] = (
-        {"lambda": "Pressure-gradient parameter. Unit: 1. See the model range."},
+        {
+            "lambda": "Pressure-gradient parameter. Unit: 1. See the model range."
+        },
         ["value"],
         "Gives the laminar shape factor.",
     )
     info["kp_delta_star_ratio"] = (
-        {"lambda": "Pressure-gradient parameter. Unit: 1. See the model range."},
+        {
+            "lambda": "Pressure-gradient parameter. Unit: 1. See the model range."
+        },
         ["value"],
         "Gives the displacement thickness divided by layer thickness.",
     )
     info["kp_theta_ratio"] = (
-        {"lambda": "Pressure-gradient parameter. Unit: 1. See the model range."},
+        {
+            "lambda": "Pressure-gradient parameter. Unit: 1. See the model range."
+        },
         ["value"],
         "Gives the momentum thickness divided by layer thickness.",
     )
     info["kp_wall_shear_parameter"] = (
-        {"lambda": "Pressure-gradient parameter. Unit: 1. See the model range."},
+        {
+            "lambda": "Pressure-gradient parameter. Unit: 1. See the model range."
+        },
         ["value"],
         "Gives the wall shear parameter of the quartic profile.",
     )
@@ -97,12 +107,6 @@ def documentation() -> dict[str, Any]:
         ["value"],
         "Gives the turbulent skin-friction coefficient.",
     )
-    for name in ("lifting_line_general", "lifting_line_nonlinear", "vlm_general"):
-        info[name] = (
-            {},
-            ["CL", "CDi", "CM" if name == "vlm_general" else "Cl"],
-            "General wing coefficients. Angles use radians; coefficients have no unit.",
-        )
     return info
 
 
@@ -119,39 +123,6 @@ def adapter(name: str, inputs: list[list[str]], *, single: bool) -> str:
 
 # Buffer sizes follow docs/c-api.md; counts are checked before any allocation.
 BUFFERS = {
-    "lifting_line_general": (
-        ["aspect_ratio", "taper", "alpha", "a0"],
-        "dddd",
-        "3",
-        "",
-        ["CL", "CDi", "Cl"],
-    ),
-    "lifting_line_nonlinear": (
-        ["aspect_ratio", "taper", "alpha", "section", "damping", "tolerance", "max_steps"],
-        "ddddddd",
-        "3",
-        "",
-        ["CL", "CDi", "Cl"],
-    ),
-    "vlm_general": (
-        [
-            "aspect_ratio",
-            "taper",
-            "sweep",
-            "alpha",
-            "strips",
-            "rows",
-            "spacing",
-            "dihedral",
-            "camber_slope",
-            "xref",
-            "zref",
-        ],
-        "ddddssidd dd".replace(" ", ""),
-        "3",
-        "",
-        ["CL", "CDi", "CM"],
-    ),
     "thwaites_theta": (["x", "u", "nu"], "ddd", "1", "", ["value"]),
     "solve_dense": (["a", "n"], "ds", "n <= len ? n : 0", "", ["value"]),
     "lifting_line": (
@@ -269,44 +240,69 @@ def theta_adapter() -> str:
 }"""
 
 
-def wing_adapter(name: str) -> str:
-    """Generate full-span wing adapters, containing callback failures until C returns."""
-    args, _, _, _, fields = BUFFERS[name]
-    lines = [
-        f"static int32_t rm_mex_buffer_{name}(const mxArray *p[], int single,",
-        "    mxArray **result, RmAerobasicErrorDetail *d)",
-        "{",
-        "  const double ar = rm_scalar(p[1], 'd');",
-        "  const double taper = rm_scalar(p[2], 'd');",
+def buffer_adapter(name: str, inputs: list[list[str]]) -> str:
+    """Generate buffer ownership and pack the C result into MATLAB values."""
+    if name == "thwaites_theta":
+        return theta_adapter()
+    _, _, length, work, fields = BUFFERS[name]
+    vector = name in {"solve_dense", "hess_smith"}
+    lines = [buffer_prelude(name)]
+    if vector:
+        lines.append("  mxArray *v = rm_copy_vector(p[1], single);")
+    lines.append(f"  mxArray *out = rm_buffer({length}, single);")
+    if work:
+        lines.append(f"  mxArray *work = rm_buffer({work}, single);")
+    if name == "hess_smith":
+        lines.append("  mxArray *cp = rm_buffer(n > 0 ? n - 1 : 0, single);")
+    calls = buffer_calls(name, inputs)
+    lines += [f"  const int32_t code = single ? {calls[0]}", f"      : {calls[1]};"]
+    if vector:
+        lines.append("  mxDestroyArray(v);")
+    if work:
+        lines.append("  mxDestroyArray(work);")
+    quoted = ", ".join(f'"{f}"' for f in fields)
+    lines += [
+        f"  const char *keys[] = {{{quoted}}};",
+        f"  *result = rm_pack(out, {len(fields)}, keys, "
+        + ("cp" if name == "hess_smith" else "NULL")
+        + ");",
+        "  return code;",
+        "}",
     ]
-    if name == "vlm_general":
-        lines += [
-            "  const double sweep = rm_scalar(p[3], 'd');",
-            "  const double alpha = rm_scalar(p[4], 'd');",
-            "  const size_t strips = (size_t)rm_scalar(p[5], 's');",
-            "  const size_t rows = (size_t)rm_scalar(p[6], 's');",
-            "  const int32_t spacing = (int32_t)rm_scalar(p[7], 'i');",
-            "  const double dihedral = rm_scalar(p[8], 'd');",
-            "  const size_t len = rm_vector_length(p[9]);",
-            "  const double xref = rm_scalar(p[10], 'd');",
-            "  const double zref = rm_scalar(p[11], 'd');",
-            "  const size_t n = strips <= 100 && rows <= 8 ? strips * rows : 0;",
-            "  const size_t size = n <= 200 ? rm_work_length(n) : 0;",
-            "  mxArray *v = rm_copy_vector(p[9], single);",
-        ]
-    else:
-        lines += [
-            "  const size_t n = rm_vector_length(p[3]);",
-            "  mxArray *v = rm_copy_vector(p[3], single);",
-        ]
-        if name == "lifting_line_general":
-            lines += [
-                "  const double a0 = rm_scalar(p[4], 'd');",
-                "  const size_t size = n <= 500 ? rm_work_length(n) : 0;",
-            ]
-        else:
-            lines += [
-                "  const double damping = rm_scalar(p[5], 'd');",
-                "  const double tolerance = rm_scalar(p[6], 'd');",
-                "  const 
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 10452 bytes)
+    return "\n".join(lines)
+
+
+def build() -> tuple[dict[str, str], dict[str, Any], dict[str, str]]:
+    """Build all generated text in memory, returning files, bound names and skipped names."""
+    bound, skipped, files = {}, {}, {"miss_hit.cfg": "enable: false\n"}
+    info = documentation()
+    table = [
+        "/* Generated by tools/matlab/gen_mex.py. Do not edit by hand. */",
+        '#include "ricemath_aerobasic.h"',
+        "typedef struct { const char *name; int nin; const char *kinds; int nout;",
+        "  const char *const *fields;",
+        "  int32_t (*call64)(const double *, double *, RmAerobasicErrorDetail *);",
+        "  int32_t (*call32)(const double *, float *, RmAerobasicErrorDetail *);",
+        "} RmMexEntry;",
+        "#define RM_MEX_MAX_IN 8",
+        "#define RM_MEX_MAX_OUT 8",
+    ]
+    entries = []
+    buffer_entries = []
+    for name, inputs, output_ok in declarations():
+        if name in BUFFERS:
+            args, _, _, _, fields = BUFFERS[name]
+            bound[name] = args
+            table.append(buffer_adapter(name, inputs))
+            buffer_entries.append(f'  {{"{name}", {len(args)}, rm_mex_buffer_{name}}},')
+            files[WRAP + name + ".m"] = wrapper(
+                name,
+                args,
+                [
+                    *[f"{arg}: {info[name][0].get(arg, 'Unit: none.')}" for arg in args],
+                    "Slice inputs are real vectors; returned buffers are columns.",
+                    "Output: "
+                    + (
+                        "column vector."
+                        if len(fields) =
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 4402 bytes)

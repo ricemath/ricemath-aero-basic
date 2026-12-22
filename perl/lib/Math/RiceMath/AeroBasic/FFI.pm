@@ -1,8 +1,7 @@
 package Math::RiceMath::AeroBasic::FFI;
 use strict;
 use warnings;
-use Carp  qw(croak);
-use POSIX qw(nan);
+use Carp qw(croak);
 use FFI::Platypus 2.00;
 use FFI::Platypus::Record;
 record_layout_1(
@@ -64,8 +63,6 @@ sub check_theta_lengths {
 
 sub binding {
     my ( $name, $names, $fields, $real ) = @_;
-    return wing_binding( $name, $real )
-        if $name =~ /(?:lifting_line_(?:general|nonlinear)|vlm_general)/msx;
     my @names = split /[ ]/msx, $names;
     my $nodes = $name =~ /\A naca4_nodes/msx;
     my $dense = $name =~ /\A solve_dense/msx;
@@ -100,79 +97,6 @@ sub binding {
         return \%result;
     };
 }
-
-sub wing_arguments {
-    my ( $name, $values, $real ) = @_;
-    my @args = @{$values};
-    my @types;
-    if ( $name =~ /vlm_general/msx ) {
-        my $slopes = $args[8];
-        croak 'camber_slope must be an array reference' if ref $slopes ne 'ARRAY';
-        splice @args, 9, 0, scalar @{$slopes};
-        @types = (
-            $real,    $real, $real,       $real,    'size_t', 'size_t',
-            'sint32', $real, "${real}[]", 'size_t', $real,    $real
-        );
-    }
-    else {
-        croak 'alpha must be an array reference' if ref $args[2] ne 'ARRAY';
-        splice @args, 3, 0, scalar @{ $args[2] };
-        @types = ( $real, $real, "${real}[]", 'size_t' );
-        push @types,
-            $name =~ /nonlinear/msx
-            ? ( "section_$real", 'opaque', $real, $real, 'uint32' )
-            : ($real);
-    }
-    return ( \@args, \@types );
-}
-
-sub wing_callback {
-    my ( $section, $failure ) = @_;
-    croak 'section must be a code reference' if ref $section ne 'CODE';
-    return instance()->closure(
-        sub {
-            my ( $station, $angle ) = @_;
-            return nan(q{}) if @{$failure};
-            my $value = eval { 0 + $section->( $station, $angle ) };
-            if ($@) { push @{$failure}, $@; return nan(q{}); }
-            return $value;
-        }
-    );
-}
-
-sub wing_binding {
-    my ( $name, $real ) = @_;
-    my $native;
-    my $callback_type = "section_$real";
-    return sub {
-        if ( $name =~ /nonlinear/msx && !$native ) {
-            instance()->type( "(size_t,$real,opaque)->$real" => $callback_type );
-        }
-        my ( $args, $types ) = wing_arguments( $name, \@_, $real );
-        my @failure;
-        if ( $name =~ /nonlinear/msx ) {
-            my $callback = wing_callback( $args->[4], \@failure );
-            splice @{$args}, 4, 1, $callback, undef;
-        }
-        my $work = pop @{$args};
-        croak 'work must be an array reference' if ref $work ne 'ARRAY';
-        my @copy = @{$work};
-        my @out  = ( 0, 0, 0 );
-        $native
-            //= instance()
-            ->function( "rm_aerobasic_$name",
-            [ @{$types}, "${real}[]", 'size_t', "${real}[]", 'detail' ] => 'sint32' );
-        my $detail = Math::RiceMath::AeroBasic::FFI->new;
-        my $status = $native->call( @{$args}, \@copy, scalar @copy, \@out, $detail );
-        die $failure[0]                                             if @failure;
-        Math::RiceMath::AeroBasic::Error->throw( $status, $detail ) if $status;
-        @{$work} = @copy;
-        my %result;
-        @result{qw(cl cdi moment)} = @out;
-        return \%result;
-    };
-}
-
 1;
 __END__
 =head1 NAME

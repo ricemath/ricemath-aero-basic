@@ -92,15 +92,6 @@ sub library_path {
 
 our @EXPORT_OK;
 my @table = (
-    [ 'lifting_line_general', 'aspect_ratio taper alpha a0 work', [qw(cl cdi moment)] ],
-    [   'lifting_line_nonlinear',
-        'aspect_ratio taper alpha section damping tolerance max_steps work',
-        [qw(cl cdi moment)]
-    ],
-    [   'vlm_general',
-        'aspect_ratio taper sweep alpha strips rows spacing dihedral camber_slope xref zref work',
-        [qw(cl cdi moment)]
-    ],
     [ 'solve_dense',         'a n',                 [] ],
     [ 'naca4_thickness',     't x te',              [] ],
     [ 'naca4_camber',        'm p x',               [qw(yc slope)] ],
@@ -210,7 +201,7 @@ Prebuilt libraries need no C compiler or XS code. Tests need C<Test2::V0>.
 =head1 EXPORTS
 
 Nothing is exported by default. C<@Math::RiceMath::AeroBasic::EXPORT_OK>
-lists all 62 calculation functions. Import the names used in each example:
+lists all 56 calculation functions. Import the names used in each example:
 
     use Math::RiceMath::AeroBasic qw(naca4_thickness naca4_thickness_f32);
 
@@ -278,5 +269,17 @@ Single precision form of L</naca4_thickness_max(t, te)>. Example: C<my $r = naca
 =head2 naca5_constants(design_cl, p)
 
 Computes the standard NACA 5-digit mean-line constants. B<Inputs:> C<design_cl> is the design lift coefficient in (0,
-2]. C<p> is its camber position in [0.05, 0.4]. Only standard, non-reflexed mean lines are suppo
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 24616 bytes)
+2]. C<p> is its camber position in [0.05, 0.4]. Only standard, non-reflexed mean lines are supported. B<Result:> A hash
+reference with C<m> and C<k1>, the constants of the standard mean line. B<Errors:> C<NotConverged> if an internal search
+fails.
+
+    my $r = naca5_constants( 0.3, 0.15 );
+
+=head2 naca5_constants_f32(design_cl, p)
+
+Single precision form of L</naca5_constants(design_cl, p)>. Example: C<my $r = naca5_constants_f32( 0.3, 0.15 );>.
+
+=head2 naca5_camber(design_cl, p, x)
+
+
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 18154 bytes)

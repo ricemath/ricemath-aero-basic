@@ -7,30 +7,6 @@ typedef struct { const char *name; int nin; const char *kinds; int nout;
 } RmMexEntry;
 #define RM_MEX_MAX_IN 8
 #define RM_MEX_MAX_OUT 8
-typedef struct { mxArray *function; mxArray *failure; } RmSectionContext;
-static double rm_section_double(size_t station, double angle, void *context)
-{
-  RmSectionContext *ctx = (RmSectionContext *)context;
-  if (ctx->failure != NULL) { return NAN; }
-  mxArray *index = mxCreateDoubleScalar((double)station);
-  mxArray *effective = mxCreateDoubleScalar(angle);
-  mxArray *args[] = {ctx->function, index, effective};
-  mxArray *value = NULL;
-  ctx->failure = mexCallMATLABWithTrap(1, &value, 3, args, "feval");
-  mxDestroyArray(index);
-  mxDestroyArray(effective);
-  double result = NAN;
-  if (ctx->failure == NULL && value != NULL && !mxIsComplex(value) &&
-      !mxIsSparse(value) && (mxIsDouble(value) || mxIsSingle(value)) &&
-      mxGetNumberOfElements(value) == 1) { result = rm_element(value, 0); }
-  if (value != NULL) { mxDestroyArray(value); }
-  return result;
-}
-static float rm_section_float(size_t station, float angle, void *context)
-{
-  return (float)rm_section_double(station, (double)angle, context);
-}
-
 static int32_t rm_mex_buffer_solve_dense(const mxArray *p[], int single,
     mxArray **result, RmAerobasicErrorDetail *d)
 {
@@ -47,82 +23,6 @@ static int32_t rm_mex_buffer_solve_dense(const mxArray *p[], int single,
   *result = rm_pack(out, 1, keys, NULL);
   return code;
 }
-static int32_t rm_mex_buffer_lifting_line_general(const mxArray *p[], int single,
-    mxArray **result, RmAerobasicErrorDetail *d)
-{
-  const double ar = rm_scalar(p[1], 'd');
-  const double taper = rm_scalar(p[2], 'd');
-  const size_t n = rm_vector_length(p[3]);
-  mxArray *v = rm_copy_vector(p[3], single);
-  const double a0 = rm_scalar(p[4], 'd');
-  const size_t size = n <= 500 ? rm_work_length(n) : 0;
-  mxArray *work = rm_buffer(size, single);
-  mxArray *out = rm_buffer(3, single);
-  const int32_t code = single ? rm_aerobasic_lifting_line_general_f32((float)ar, (float)taper, (const float *)mxGetData(v), n, (float)a0, (float *)mxGetData(work), size, (float *)mxGetData(out), d) : rm_aerobasic_lifting_line_general((doubl <<cut 128 chars by kit>>
-  mxDestroyArray(v);
-  mxDestroyArray(work);
-  const char *keys[] = {"CL", "CDi", "Cl"};
-  *result = rm_pack(out, 3, keys, NULL);
-  return code;
-}
-
-static int32_t rm_mex_buffer_lifting_line_nonlinear(const mxArray *p[], int single,
-    mxArray **result, RmAerobasicErrorDetail *d)
-{
-  const double ar = rm_scalar(p[1], 'd');
-  const double taper = rm_scalar(p[2], 'd');
-  const size_t n = rm_vector_length(p[3]);
-  mxArray *v = rm_copy_vector(p[3], single);
-  const double damping = rm_scalar(p[5], 'd');
-  const double tolerance = rm_scalar(p[6], 'd');
-  const uint32_t steps = (uint32_t)rm_scalar(p[7], 'u');
-  const size_t size = n <= 500 ? 2 * n : 0;
-  RmSectionContext ctx = {mxDuplicateArray(p[4]), NULL};
-  mxArray *work = rm_buffer(size, single);
-  mxArray *out = rm_buffer(3, single);
-  const int32_t code = single ? rm_aerobasic_lifting_line_nonlinear_f32((float)ar, (float)taper, (const float *)mxGetData(v), n, rm_section_float, &ctx, (float)damping, (float)tolerance, steps, (float *)mxGetData(work), size, (float *)mxGet <<cut 242 chars by kit>>
-  mxDestroyArray(v);
-  mxDestroyArray(work);
-  mxDestroyArray(ctx.function);
-  if (ctx.failure != NULL) {
-    mxArray *failure = ctx.failure;
-    mxDestroyArray(out);
-    (void)mexCallMATLAB(0, NULL, 1, &failure, "rethrow");
-    mxDestroyArray(failure);
-    rm_fail("invalid_input", "section", "callback failed");
-  }
-  const char *keys[] = {"CL", "CDi", "Cl"};
-  *result = rm_pack(out, 3, keys, NULL);
-  return code;
-}
-
-static int32_t rm_mex_buffer_vlm_general(const mxArray *p[], int single,
-    mxArray **result, RmAerobasicErrorDetail *d)
-{
-  const double ar = rm_scalar(p[1], 'd');
-  const double taper = rm_scalar(p[2], 'd');
-  const double sweep = rm_scalar(p[3], 'd');
-  const double alpha = rm_scalar(p[4], 'd');
-  const size_t strips = (size_t)rm_scalar(p[5], 's');
-  const size_t rows = (size_t)rm_scalar(p[6], 's');
-  const int32_t spacing = (int32_t)rm_scalar(p[7], 'i');
-  const double dihedral = rm_scalar(p[8], 'd');
-  const size_t len = rm_vector_length(p[9]);
-  const double xref = rm_scalar(p[10], 'd');
-  const double zref = rm_scalar(p[11], 'd');
-  const size_t n = strips <= 100 && rows <= 8 ? strips * rows : 0;
-  const size_t size = n <= 200 ? rm_work_length(n) : 0;
-  mxArray *v = rm_copy_vector(p[9], single);
-  mxArray *work = rm_buffer(size, single);
-  mxArray *out = rm_buffer(3, single);
-  const int32_t code = single ? rm_aerobasic_vlm_general_f32((float)ar, (float)taper, (float)sweep, (float)alpha, strips, rows, spacing, (float)dihedral, (const float *)mxGetData(v), len, (float)xref, (float)zref, (float *)mxGetData(work),  <<cut 284 chars by kit>>
-  mxDestroyArray(v);
-  mxDestroyArray(work);
-  const char *keys[] = {"CL", "CDi", "CM"};
-  *result = rm_pack(out, 3, keys, NULL);
-  return code;
-}
-
 static int32_t rm_mex_naca4_thickness(const double *a, double *out,
     RmAerobasicErrorDetail *d)
 {
@@ -293,5 +193,107 @@ static int32_t rm_mex_buffer_naca4_nodes(const mxArray *p[], int single,
   a[0] = rm_scalar(p[1], 'd');
   a[1] = rm_scalar(p[2], 'd');
   a[2] = rm_scalar(p[3], 'd');
-  a[3] = rm_scalar(p[4],
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 12249 bytes)
+  a[3] = rm_scalar(p[4], 'i');
+  a[4] = rm_scalar(p[5], 's');
+  const size_t n = (size_t)a[4];
+  if (n > 100001) {
+    rm_fail("invalid_input", "naca4_nodes", "node count exceeds 100001");
+  }
+  mxArray *out = rm_buffer(2 * n, single);
+  const int32_t code = single ? rm_aerobasic_naca4_nodes_f32((float)a[0], (float)a[1], (float)a[2], (int32_t)a[3], (float *)mxGetData(out), n, d)
+      : rm_aerobasic_naca4_nodes((double)a[0], (double)a[1], (double)a[2], (int32_t)a[3], (double *)mxGetData(out), n, d);
+  const char *keys[] = {"value"};
+  *result = rm_pack(out, 1, keys, NULL);
+  return code;
+}
+static int32_t rm_mex_buffer_hess_smith(const mxArray *p[], int single,
+    mxArray **result, RmAerobasicErrorDetail *d)
+{
+  double a[2] = {0};
+  a[1] = rm_scalar(p[2], 'd');
+  const size_t len = rm_vector_length(p[1]);
+  if (len % 2 != 0) {
+    rm_fail("invalid_input", "hess_smith", "nodes must be x, y pairs");
+  }
+  const size_t n = len / 2;
+  mxArray *v = rm_copy_vector(p[1], single);
+  mxArray *out = rm_buffer(3, single);
+  mxArray *work = rm_buffer(rm_work_length(n), single);
+  mxArray *cp = rm_buffer(n > 0 ? n - 1 : 0, single);
+  const int32_t code = single ? rm_aerobasic_hess_smith_f32((float *)mxGetData(v), n, (float)a[1], (float *)mxGetData(work), rm_work_length(n), (float *)mxGetData(cp), n > 0 ? n - 1 : 0, (float *)mxGetData(out), d)
+      : rm_aerobasic_hess_smith((double *)mxGetData(v), n, (double)a[1], (double *)mxGetData(work), rm_work_length(n), (double *)mxGetData(cp), n > 0 ? n - 1 : 0, (double *)mxGetData(out), d);
+  mxDestroyArray(v);
+  mxDestroyArray(work);
+  const char *keys[] = {"cl_circulation", "cl_pressure", "cm_origin", "cp"};
+  *result = rm_pack(out, 4, keys, cp);
+  return code;
+}
+static int32_t rm_mex_thin_naca4(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_thin_naca4((double)a[0], (double)a[1], (double)a[2], out, d);
+}
+
+static int32_t rm_mex_thin_naca4_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_thin_naca4_f32((float)a[0], (float)a[1], (float)a[2], out, d);
+}
+
+static const char *const rm_mex_fields_thin_naca4[] = {"alpha_l0", "cl", "cm_le", "cm_c4"};
+static int32_t rm_mex_thin_naca4_fourier(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_thin_naca4_fourier((double)a[0], (double)a[1], (uint32_t)a[2], out, d);
+}
+
+static int32_t rm_mex_thin_naca4_fourier_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_thin_naca4_fourier_f32((float)a[0], (float)a[1], (uint32_t)a[2], out, d);
+}
+
+static const char *const rm_mex_fields_thin_naca4_fourier[] = {"coefficient"};
+static int32_t rm_mex_buffer_vlm(const mxArray *p[], int single,
+    mxArray **result, RmAerobasicErrorDetail *d)
+{
+  double a[5] = {0};
+  a[0] = rm_scalar(p[1], 'd');
+  a[1] = rm_scalar(p[2], 'd');
+  a[2] = rm_scalar(p[3], 'd');
+  a[3] = rm_scalar(p[4], 'd');
+  a[4] = rm_scalar(p[5], 's');
+  const size_t n = (size_t)a[4];
+  mxArray *out = rm_buffer(2, single);
+  mxArray *work = rm_buffer(n <= 500 ? rm_work_length(n) : 0, single);
+  const int32_t code = single ? rm_aerobasic_vlm_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], (size_t)a[4], (float *)mxGetData(work), n <= 500 ? rm_work_length(n) : 0, (float *)mxGetData(out), d)
+      : rm_aerobasic_vlm((double)a[0], (double)a[1], (double)a[2], (double)a[3], (size_t)a[4], (double *)mxGetData(work), n <= 500 ? rm_work_length(n) : 0, (double *)mxGetData(out), d);
+  mxDestroyArray(work);
+  const char *keys[] = {"CL", "CDi"};
+  *result = rm_pack(out, 2, keys, NULL);
+  return code;
+}
+static int32_t rm_mex_buffer_thwaites_theta(const mxArray *p[], int single,
+    mxArray **result, RmAerobasicErrorDetail *d)
+{
+  const size_t n = rm_vector_length(p[1]);
+  if (n != rm_vector_length(p[2])) {
+    rm_fail("invalid_input", "x", "x and u need the same length, at least 2");
+  }
+  const double nu = rm_scalar(p[3], 'd');
+  mxArray *x = rm_copy_vector(p[1], single);
+  mxArray *u = rm_copy_vector(p[2], single);
+  mxArray *out = rm_buffer(1, single);
+  const int32_t code = single ? rm_aerobasic_thwaites_theta_f32(
+      (const float *)mxGetData(x), (const float *)mxGetData(u), n, (float)nu,
+      (float *)mxGetData(out), d) : rm_aerobasic_thwaites_theta(
+      (const double *)mxGetData(x), (const double *)mxGetData(u), n, nu,
+      (double *)mxGetData(out), d);
+  mxDestroyArray(x);
+  mxDestroyArray(u);
+  const char *keys[] = {"value"};
+  *result = rm_pack(out, 1, keys, NULL);
+  return code;
+}
+static int32_t rm_mex_thwaites_lambda(const double *a, doub
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 6916 bytes)
