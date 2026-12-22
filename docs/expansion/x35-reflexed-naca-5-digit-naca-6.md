@@ -49,3 +49,29 @@ Reasons:
 - A row that may edit `src/lib.rs`, `tools/oracle/formulas.py` and `tools/oracle/gen_fixtures.py`.
 - Then: reflexed 5-digit (two published methods may differ; name each by abbreviation) and the
   6-series, each with units, valid range, citation and one example.
+
+## Update 2026-12-22 (AERO-NACA-FAMILIES-RS)
+
+Built in Rust (sources: `docs/sources/`, rows in `PROVENANCE.md`; all `read: direct`):
+
+```text
+pub fn naca5_reflex_constants<T: Float>(designation: u16) -> Result<[T; 3], Error>   // [m, k1, k2/k1]
+pub fn naca5_reflex_camber<T: Float>(designation: u16, design_cl: T, x: T) -> Result<[T; 2], Error>
+pub fn naca5_reflex_surface<T: Float>(designation: u16, design_cl: T, t: T, x: T, te: TrailingEdge) -> Result<[T; 4], Error>
+pub fn naca6_mean_line<T: Float>(a: T, design_cl: T, x: T) -> Result<[T; 2], Error>   // [yc, slope]
+pub fn naca6_mean_line_g_h<T: Float>(a: T) -> Result<[T; 2], Error>                   // [g, h]
+```
+
+Modules: `ricemath_aero_basic::naca5_reflexed` and `ricemath_aero_basic::naca6` (not re-exported at the
+crate root). Ranges: designation in 221, 231, 241, 251 (Table I of Report 537 prints only these);
+`a` in [0, 1); `design_cl` in (0, 2]; `x` in [0, 1] (reflexed) or (0, 1] (6-series: infinite slope at 0).
+
+Left out, with the reason:
+
+- 6-series thickness forms (`naca6_thickness`) and 6-series surface points: the forms are defined
+  by the stored psi and epsilon tables of the source program (TM 4741, p. 5) or by tabulated
+  ordinates (Report 824); `AGENTS.md` section 1.4 allows no data table in the crate.
+- The 16-series (`a = 1`) and the 6A modified line: the printed equations were not read with
+  certainty (the `a = 1` limit has a zero divisor).
+- Reflexed designations other than the four printed, and a computed `m` for other positions: Report
+  537 gives `m` and `k1` only through the table; no defining condition for `m` was read.
