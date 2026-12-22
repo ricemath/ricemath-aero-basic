@@ -11,3 +11,4 @@ The gate passed the XLL cross-build, static checks, and replay (0 differences, 0
 The retry stopped at staticcheck because its default cache is also read-only. Starting the gate again with npm, XDG, staticcheck, and golangci-lint caches under /tmp; this changes only the command environment.
 The final gate run has passed the Rust and workflow checks again and is processing language bindings with writable caches. Both previous failures were sandbox cache writes, with no project assertion failure.
 The gate is back at Go static analysis using the writable temporary caches. The earlier XLL and binding checks passed again; no implementation failures have appeared.
+Go static analysis, tests, replay, and cross builds passed. The gate has reached Ada formatting and analysis; no additional repository changes were made.
