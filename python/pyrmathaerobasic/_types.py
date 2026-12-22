@@ -6,10 +6,10 @@ from typing import NamedTuple
 
 # The functions in the order of the C library. Each one also has a form with the suffix `_f32`.
 FUNCTION_NAMES = (
+    "solve_dense",
     "lifting_line_general",
     "lifting_line_nonlinear",
     "vlm_general",
-    "solve_dense",
     "naca4_thickness",
     "naca4_camber",
     "naca4_surface",

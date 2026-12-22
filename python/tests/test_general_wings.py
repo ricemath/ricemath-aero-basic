@@ -5,9 +5,8 @@ import math
 import struct
 
 import pytest
-from support import LAYERS, ROOT, layer
-
 from pyrmathaerobasic import InvalidInputError
+from support import LAYERS, ROOT, layer
 
 
 @pytest.mark.parametrize("backend", LAYERS)
