@@ -517,6 +517,36 @@ Not in this language: batch_kernel — not exported by the C header.
 
 Every function in `ricemath_aerobasic.h`, including every `_f32` form, has a Java method. There are no excluded C functions. The current header declares no callbacks and no struct-valued result functions. The `cb` suffix on boundary-layer names identifies a correlation, not a callback. Multi-value out buffers are returned as records.
 
+
+## General wing solvers
+
+`liftingLineGeneral(8.0, 0.4, new double[]{0.1}, 6.0, new double[2])` returns
+`GeneralWing(0.530973, 0.011218, 0.000000)`, rounded to six decimals.
+It uses full-span station angles in radians and returns dimensionless lift, induced drag and rolling moment.
+
+`liftingLineNonlinear(8.0, 0.4, new double[]{0.1}, (j, a) -> 6*a, 0.025, 1e-16, 20000, new double[2])`
+returns the same coefficients, rounded to six decimals.
+The callback takes a zero-based station index and effective angle in radians.
+It returns dimensionless section lift. A callback exception is rethrown after the native call returns.
+Options are damping in (0,1], positive residual tolerance and positive maximum residual evaluations.
+
+`vlmGeneral(6.0, 1.0, 0.0, 0.1, 10, 1, 0, 0.0, new double[0], 0.0, 0.0, new double[110])`
+returns `GeneralWing(0.443139, 0.009611, -0.110231)`, rounded to six decimals.
+Its result is dimensionless lift, induced drag and pitching moment.
+Options after strip and row counts are spacing (0 equal, 1 cosine), dihedral in radians,
+camber slopes and moment reference (x,z) in span units.
+
+Each method has a float overload returning GeneralWingF; its callback is SectionF.
+Aspect ratio is positive; taper is in [0,10].
+The linear slope is positive per radian. Station angles are finite, with 1..500 entries.
+Linear work needs n*(n+1) entries; nonlinear work needs 2*n.
+VLM needs an even strip count in 2..100, 1..8 rows, and at most 200 panels.
+Absolute sweep is at most 1.4 radians; absolute dihedral at most 1.2 radians.
+Camber slopes are empty or one per panel in [-1,1], in strip-major order.
+VLM work needs N*(N+1) entries. Moment references are finite.
+Invalid inputs, nonfinite results, singular systems and exhausted iterations raise AeroBasicException.
+Nonpositive maxSteps raises IllegalArgumentException.
+
 ## Release notes
 
 The first Java binding includes both precisions, structured errors and the native library loader. It requires Java 22 or later. Native jar packaging is a separate distribution option; source compilation works with the C library shown above.

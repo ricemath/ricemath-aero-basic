@@ -1,5 +1,7 @@
 # Changelog
 
+- Add C and Java general vortex-lattice and full-span linear/nonlinear lifting-line calls.
+
 All notable changes for users of ricemath-aero-basic. Each release has its own header with its date.
 
 ## Unreleased

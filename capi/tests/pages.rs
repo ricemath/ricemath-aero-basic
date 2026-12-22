@@ -131,6 +131,9 @@ fn function_examples_print_the_page_output() {
         panic!("no Functions section")
     };
     let mut source = String::from("#include <stdio.h>\n#include \"ricemath_aerobasic.h\"\n");
+    let callback = PAGE.split("## Wing section callback").nth(1).unwrap();
+    source.push_str(fenced(callback, "```c\n").unwrap().0);
+    source.push('\n');
     let mut main = String::from("int main(void)\n{\n");
     let mut want: Vec<String> = Vec::new();
     for part in functions.split("\n### `").skip(1) {
@@ -170,7 +173,7 @@ fn function_examples_print_the_page_output() {
     }
     assert_eq!(
         want.iter().filter(|l| l.starts_with("@@")).count(),
-        18,
+        21,
         "one example for each function"
     );
     source.push_str(&main);

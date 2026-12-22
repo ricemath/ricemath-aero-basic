@@ -129,6 +129,21 @@ code 257 kind invalid_input
 field t reason must be finite and greater than 0
 ```
 
+## Wing section callback
+
+The nonlinear example uses this section curve. Define it at file scope.
+It receives a zero-based station, an effective angle in radians and the caller's context.
+It returns dimensionless section lift. It must return normally; exceptions must be caught by the caller.
+
+```c
+static double wing_section(size_t station, double angle, void *ctx)
+{
+  (void)station;
+  (void)ctx;
+  return 6.0 * angle;
+}
+```
+
 ## Functions
 
 Every name starts with `rm_aerobasic_` (functions) or `RM_AEROBASIC_` (constants). The part after the prefix is the name of the Rust function. The `double` form has no suffix. The `float` form has the suffix `_f32`. The last argument of every calculation function is `RmAerobasicErrorDetail *detail`, or null. A trailing-edge argument `te` is an `int32_t`: 0 open, 1 closed. Every calculation function returns an `int32_t` code: zero is success.
@@ -857,6 +872,78 @@ The examples in the sections below go inside `main` of a program that starts wit
   ```text
   code 0, solution 1 3
   ```
+
+### `lifting_line_general`
+
+**In plain words:** Computes lift, induced drag and roll for different angles along an unswept wing.
+
+- **Call:** `rm_aerobasic_lifting_line_general(8, 0.4, alpha, 1, 6, work, 2, out, NULL)`. The `_f32` twin uses float, including its callback.
+- **Inputs:** Positive aspect ratio; taper in [0,10]; alpha holds n finite angles in radians, n in 1..500. Positive section slope a0 per radian. Work holds at least n*(n+1) values. All buffers are caller-owned and disjoint.
+- **Result:** Return code. On success, out holds three dimensionless coefficients: CL, CDi and rolling Cl. Positive roll means more lift on the positive span side.
+- **Errors:** Invalid input, nonfinite result, singular system or no convergence. Null required pointers give NULL_POINTER. Failures leave out unchanged. Detail may be null; otherwise it receives the complete error.
+- **Example:**
+
+  ```c
+  double alpha[1] = {0.1}, work[2], out[3];
+  int32_t code = rm_aerobasic_lifting_line_general(8, 0.4, alpha, 1, 6, work, 2, out, NULL);
+  if (code != 0) return;
+  printf("%.6f %.6f %.6f\n", out[0], out[1], out[2]);
+  ```
+
+  ```text
+  0.530973 0.011218 0.000000
+  ```
+
+- **Method:** Full-span Fourier lifting-line collocation.
+
+
+### `lifting_line_nonlinear`
+
+**In plain words:** Computes wing lift, induced drag and roll using your section lift curve.
+
+- **Call:** `rm_aerobasic_lifting_line_nonlinear(8, 0.4, alpha, 1, wing_section, NULL, 0.025, 1e-16, 20000, work, 2, out, NULL)`. The `_f32` twin uses float, including its callback.
+- **Inputs:** Wing and station angles as lifting_line_general. The function pointer takes (station, angle, ctx), returning section lift. Context may be null. Damping in (0,1], positive tolerance on the undamped circulation residual, positive uint32_t max_steps. Work holds at least 2*n values. All buffers are caller-owned and disjoint.
+- **Result:** Return code. On success, out holds three dimensionless coefficients: CL, CDi and rolling Cl. Positive roll means more lift on the positive span side.
+- **Errors:** Invalid input, nonfinite result, singular system or no convergence. Null required pointers give NULL_POINTER. Failures leave out unchanged. Detail may be null; otherwise it receives the complete error.
+- **Example:**
+
+  ```c
+  double alpha[1] = {0.1}, work[2], out[3];
+  int32_t code = rm_aerobasic_lifting_line_nonlinear(8, 0.4, alpha, 1, wing_section, NULL, 0.025, 1e-16, 20000, work, 2, out, NULL);
+  if (code != 0) return;
+  printf("%.6f %.6f %.6f\n", out[0], out[1], out[2]);
+  ```
+
+  ```text
+  0.530973 0.011218 0.000000
+  ```
+
+- **Method:** Full-span Fourier lifting-line collocation.
+
+
+### `vlm_general`
+
+**In plain words:** Computes lift, induced drag and pitching moment with camber, dihedral and several chordwise vortex rows.
+
+- **Call:** `rm_aerobasic_vlm_general(6, 1, 0, 0.1, 10, 1, 0, 0, slopes, 0, 0, 0, work, 110, out, NULL)`. The `_f32` twin uses float, including its callback.
+- **Inputs:** Positive aspect ratio; taper in [0,10]; sweep and incidence in radians, absolute sweep at most 1.4. Even strips in 2..100; rows in 1..8; N=strips*rows at most 200. Spacing 0 equal or 1 cosine; dihedral in radians, absolute value at most 1.2. Camber slopes empty or N finite values in [-1,1], strip-major order. Moment reference (xref,zref) in span units. Work holds at least N*(N+1) values. An empty slopes buffer still needs a non-null pointer. All buffers are caller-owned and disjoint.
+- **Result:** Return code. On success, out holds three dimensionless coefficients: CL, CDi and pitching CM. Positive roll means more lift on the positive span side.
+- **Errors:** Invalid input, nonfinite result, singular system or no convergence. Null required pointers give NULL_POINTER. Failures leave out unchanged. Detail may be null; otherwise it receives the complete error.
+- **Example:**
+
+  ```c
+  double slopes[1] = {0}, work[110], out[3];
+  int32_t code = rm_aerobasic_vlm_general(6, 1, 0, 0.1, 10, 1, 0, 0, slopes, 0, 0, 0, work, 110, out, NULL);
+  if (code != 0) return;
+  printf("%.6f %.6f %.6f\n", out[0], out[1], out[2]);
+  ```
+
+  ```text
+  0.443139 0.009611 -0.110231
+  ```
+
+- **Method:** Horseshoe vortex lattice with a planar wake.
+
 
 ## Errors
 

@@ -34,3 +34,5 @@ tasks do that.
   The task asks for slopes given by the caller.
 - Force on the trailing legs and a wake that follows the free stream: not modelled (wake along `x`).
 - Odd `strips` (a strip would straddle the dihedral kink at `y = 0`).
+
+C and Java now offer the general solvers in both precisions, with caller buffers and callback error containment. Other language bindings remain for continuation.
