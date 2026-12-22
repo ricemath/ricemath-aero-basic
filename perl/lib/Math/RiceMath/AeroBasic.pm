@@ -92,6 +92,9 @@ sub library_path {
 
 our @EXPORT_OK;
 my @table = (
+    ['lifting_line_general', 'aspect_ratio taper alpha a0 work', [qw(cl cdi moment)]],
+    ['lifting_line_nonlinear', 'aspect_ratio taper alpha section damping tolerance max_steps work', [qw(cl cdi moment)]],
+    ['vlm_general', 'aspect_ratio taper sweep alpha strips rows spacing dihedral camber_slope xref zref work', [qw(cl cdi moment)]],
     [ 'solve_dense',         'a n',                 [] ],
     [ 'naca4_thickness',     't x te',              [] ],
     [ 'naca4_camber',        'm p x',               [qw(yc slope)] ],
@@ -201,7 +204,7 @@ Prebuilt libraries need no C compiler or XS code. Tests need C<Test2::V0>.
 =head1 EXPORTS
 
 Nothing is exported by default. C<@Math::RiceMath::AeroBasic::EXPORT_OK>
-lists all 56 calculation functions. Import the names used in each example:
+lists all 62 calculation functions. Import the names used in each example:
 
     use Math::RiceMath::AeroBasic qw(naca4_thickness naca4_thickness_f32);
 
@@ -599,6 +602,114 @@ The result is dimensionless.
 Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
 
 Single precision form, with the same arguments and ranges.
+
+
+=head2 lifting_line_general(...)
+
+    my $wing = lifting_line_general(8, 0.4, [0.1], 6, [0, 0]);
+
+Returns a hash with dimensionless C<cl>, C<cdi> and C<moment>.
+Moment is rolling Cl for lifting line and pitching CM for VLM.
+Angles are radians, moment references use span units. Work is caller-owned.
+Aspect ratio is positive; taper is in [0,10]. Station angles are finite with 1..500 entries.
+Linear slope is positive per radian; linear work needs n*(n+1) entries.
+Nonlinear work needs 2*n entries; damping is in (0,1], tolerance and iteration count are positive.
+Callback exceptions are saved and rethrown after C returns.
+VLM uses even strips in 2..100, rows in 1..8, and at most 200 panels.
+Spacing is 0 equal or 1 cosine; absolute sweep and dihedral are at most 1.4 and 1.2 radians.
+Slopes are empty or one per panel in [-1,1], in strip-major order.
+VLM work needs N*(N+1) entries. Invalid input, nonfinite result, singular system and
+exhausted iteration raise the usual error objects.
+
+
+=head2 lifting_line_general_f32(...)
+
+    my $wing = lifting_line_general_f32(8, 0.4, [0.1], 6, [0, 0]);
+
+Returns a hash with dimensionless C<cl>, C<cdi> and C<moment>.
+Moment is rolling Cl for lifting line and pitching CM for VLM.
+Angles are radians, moment references use span units. Work is caller-owned.
+Aspect ratio is positive; taper is in [0,10]. Station angles are finite with 1..500 entries.
+Linear slope is positive per radian; linear work needs n*(n+1) entries.
+Nonlinear work needs 2*n entries; damping is in (0,1], tolerance and iteration count are positive.
+Callback exceptions are saved and rethrown after C returns.
+VLM uses even strips in 2..100, rows in 1..8, and at most 200 panels.
+Spacing is 0 equal or 1 cosine; absolute sweep and dihedral are at most 1.4 and 1.2 radians.
+Slopes are empty or one per panel in [-1,1], in strip-major order.
+VLM work needs N*(N+1) entries. Invalid input, nonfinite result, singular system and
+exhausted iteration raise the usual error objects.
+
+
+=head2 lifting_line_nonlinear(...)
+
+    my $wing = lifting_line_nonlinear(8, 0.4, [0.1], sub { 6 * $_[1] }, 0.025, 1e-16, 20000, [0, 0]);
+
+Returns a hash with dimensionless C<cl>, C<cdi> and C<moment>.
+Moment is rolling Cl for lifting line and pitching CM for VLM.
+Angles are radians, moment references use span units. Work is caller-owned.
+Aspect ratio is positive; taper is in [0,10]. Station angles are finite with 1..500 entries.
+Linear slope is positive per radian; linear work needs n*(n+1) entries.
+Nonlinear work needs 2*n entries; damping is in (0,1], tolerance and iteration count are positive.
+Callback exceptions are saved and rethrown after C returns.
+VLM uses even strips in 2..100, rows in 1..8, and at most 200 panels.
+Spacing is 0 equal or 1 cosine; absolute sweep and dihedral are at most 1.4 and 1.2 radians.
+Slopes are empty or one per panel in [-1,1], in strip-major order.
+VLM work needs N*(N+1) entries. Invalid input, nonfinite result, singular system and
+exhausted iteration raise the usual error objects.
+
+
+=head2 lifting_line_nonlinear_f32(...)
+
+    my $wing = lifting_line_nonlinear_f32(8, 0.4, [0.1], sub { 6 * $_[1] }, 0.025, 1e-16, 20000, [0, 0]);
+
+Returns a hash with dimensionless C<cl>, C<cdi> and C<moment>.
+Moment is rolling Cl for lifting line and pitching CM for VLM.
+Angles are radians, moment references use span units. Work is caller-owned.
+Aspect ratio is positive; taper is in [0,10]. Station angles are finite with 1..500 entries.
+Linear slope is positive per radian; linear work needs n*(n+1) entries.
+Nonlinear work needs 2*n entries; damping is in (0,1], tolerance and iteration count are positive.
+Callback exceptions are saved and rethrown after C returns.
+VLM uses even strips in 2..100, rows in 1..8, and at most 200 panels.
+Spacing is 0 equal or 1 cosine; absolute sweep and dihedral are at most 1.4 and 1.2 radians.
+Slopes are empty or one per panel in [-1,1], in strip-major order.
+VLM work needs N*(N+1) entries. Invalid input, nonfinite result, singular system and
+exhausted iteration raise the usual error objects.
+
+
+=head2 vlm_general(...)
+
+    my $wing = vlm_general(6, 1, 0, 0.1, 10, 1, 0, 0, [], 0, 0, [(0) x 110]);
+
+Returns a hash with dimensionless C<cl>, C<cdi> and C<moment>.
+Moment is rolling Cl for lifting line and pitching CM for VLM.
+Angles are radians, moment references use span units. Work is caller-owned.
+Aspect ratio is positive; taper is in [0,10]. Station angles are finite with 1..500 entries.
+Linear slope is positive per radian; linear work needs n*(n+1) entries.
+Nonlinear work needs 2*n entries; damping is in (0,1], tolerance and iteration count are positive.
+Callback exceptions are saved and rethrown after C returns.
+VLM uses even strips in 2..100, rows in 1..8, and at most 200 panels.
+Spacing is 0 equal or 1 cosine; absolute sweep and dihedral are at most 1.4 and 1.2 radians.
+Slopes are empty or one per panel in [-1,1], in strip-major order.
+VLM work needs N*(N+1) entries. Invalid input, nonfinite result, singular system and
+exhausted iteration raise the usual error objects.
+
+
+=head2 vlm_general_f32(...)
+
+    my $wing = vlm_general_f32(6, 1, 0, 0.1, 10, 1, 0, 0, [], 0, 0, [(0) x 110]);
+
+Returns a hash with dimensionless C<cl>, C<cdi> and C<moment>.
+Moment is rolling Cl for lifting line and pitching CM for VLM.
+Angles are radians, moment references use span units. Work is caller-owned.
+Aspect ratio is positive; taper is in [0,10]. Station angles are finite with 1..500 entries.
+Linear slope is positive per radian; linear work needs n*(n+1) entries.
+Nonlinear work needs 2*n entries; damping is in (0,1], tolerance and iteration count are positive.
+Callback exceptions are saved and rethrown after C returns.
+VLM uses even strips in 2..100, rows in 1..8, and at most 200 panels.
+Spacing is 0 equal or 1 cosine; absolute sweep and dihedral are at most 1.4 and 1.2 radians.
+Slopes are empty or one per panel in [-1,1], in strip-major order.
+VLM work needs N*(N+1) entries. Invalid input, nonfinite result, singular system and
+exhausted iteration raise the usual error objects.
 
 =head1 ERRORS
 
