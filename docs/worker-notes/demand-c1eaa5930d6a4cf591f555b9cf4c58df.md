@@ -7,3 +7,5 @@ The gate has passed workflow checks and all lint stages and is compiling the Rus
 The first gate run stopped because npm pack tried to write its cache on the read-only home filesystem. Rerunning the unchanged gate with npm_config_cache under /tmp fixes that environment constraint without editing project files.
 The gate retry is running with a writable temporary npm cache. The focused platform checks remain green, and the resolved provenance file has no conflict markers.
 The gate retry passed the Rust suites, including x38 oracle_output_is_reproducible, and progressed beyond Python to the binding checks. The temporary npm cache resolved the previous environment failure.
+The gate passed the XLL cross-build, static checks, and replay (0 differences, 0 failures). It is now running Go checks. No source edits beyond the provenance conflict resolution were required in this attempt.
+The retry stopped at staticcheck because its default cache is also read-only. Starting the gate again with npm, XDG, staticcheck, and golangci-lint caches under /tmp; this changes only the command environment.
