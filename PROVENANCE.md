@@ -111,3 +111,4 @@ number is written: each locator is `missing, not read` and the owner must supply
 | `ludwieg_tillmann_cf` | Ludwieg and Tillmann (1949), Untersuchungen ueber die Wandschubspannung in turbulenten Reibungsschichten, Ing.-Arch. 17, 288-299 (NACA TM 1285) | missing, not read |
 
 Thwaites (1949) tabulated l(lambda) values are not used: the table was not available.
+| https://raw.githubusercontent.com/ricemath/ricemath-roots/15fc77b485c44db343662499f8178473234f911f/docs/ci-template.md | 2026-12-22 | fd27fba2d1f377fa133f9e04ce338f3efc3375f7e29fa2ee2d6e354e838ae625 | docs/sources/ci-template/ci-template.md |
