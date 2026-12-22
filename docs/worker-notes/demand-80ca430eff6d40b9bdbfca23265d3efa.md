@@ -19,3 +19,5 @@ The third gate run passes Rust, no_std and WebAssembly again. Binding checks con
 Python package and installed-wheel checks pass again. Perl packaging and later bindings continue; the source changes remain limited to the guide, regressions, stale workflow cleanup and Python SKIP reporting.
 Excel passes again, and the gate is completing MATLAB/Octave and XLL before the Go cache check. No new failure has appeared in the third run.
 MATLAB and XLL pass again. Go static analysis is now using the redirected writable caches; waiting for completion.
+Go lint reports zero issues, and race-detector tests pass. The gate is now checking Go cross builds; temporary cache redirection resolved the prior failure.
+Go cross builds pass. Ada build, format, lint and SPARK proof checks reached the AUnit suite. Waiting for the final gate result.
