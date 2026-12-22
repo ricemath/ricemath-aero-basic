@@ -120,6 +120,7 @@
 | `tools/lint/` | Lint standard v1 files and `check_lints.py` |
 | `spec/` | One spec per module |
 | `docs/` | Generated reports (made by rows) |
+| `java/` | The Java 22 Foreign Function and Memory binding, plain Java tests and user page |
 | `capi/`, `wasm/` | The C library and the WebAssembly module with its JavaScript wrapper |
 | `python/` | The Python package `pyrmathaerobasic`: `pyo3/` (the compiled module, its own cargo workspace), `pyrmathaerobasic/` (types and the ctypes layer), `tests/`; the release steps are in `docs/python-release.md` |
 
@@ -139,11 +140,3 @@ There is no stored error state.
    `tools/gate.sh`.
 2. A lint exception is a pragma or aspect right at the code it covers, with a one-line reason in a
    comment. No other place holds an exception.
-
-## Java rows
-
-Java bindings live under `java/` and use the final Java 22 Foreign Function and Memory API,
-without JNI or third-party Java dependencies. Binding rows may edit their Java files, the Java
-steps of `tools/gate.sh`, and the user-page links and checks. Compile with `--release 22`,
-`-Xlint:all -Werror`; run plain Java main tests with native access enabled and generate
-Javadoc with `-Xdoclint:all -Werror`. A binding row may add at most 30 new files.

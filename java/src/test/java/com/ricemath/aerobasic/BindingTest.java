@@ -50,7 +50,8 @@ public final class BindingTest {
             throw new AssertionError("short work accepted");
         } catch (AeroBasicException e) {
             check(e.field().equals("work"), "work field");
-            check((e.set() & 3) == 3 && e.expected() == 20 && e.found() == 0, "numeric detail");
+            check(e.set() == 0 && e.expected() == 0 && e.found() == 0 && e.index() == 0
+                && e.expectedValue() == 0 && e.foundValue() == 0, "unset numeric detail");
         }
         double[] bad = {1, 2, 2, 4, 5, 10};
         double[] before = bad.clone();
