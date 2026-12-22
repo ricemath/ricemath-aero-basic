@@ -12,3 +12,4 @@ The retry stopped at staticcheck because its default cache is also read-only. St
 The final gate run has passed the Rust and workflow checks again and is processing language bindings with writable caches. Both previous failures were sandbox cache writes, with no project assertion failure.
 The gate is back at Go static analysis using the writable temporary caches. The earlier XLL and binding checks passed again; no implementation failures have appeared.
 Go static analysis, tests, replay, and cross builds passed. The gate has reached Ada formatting and analysis; no additional repository changes were made.
+Completed: the full tools/gate.sh run exited 0 and ended with GATE GREEN using writable /tmp caches. Both provenance records are retained, all four focused platform tests pass, the wheel publish job is unchanged, and the x38 replay test passes. No git metadata was written.
