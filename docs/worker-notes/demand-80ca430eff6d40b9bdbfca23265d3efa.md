@@ -18,3 +18,4 @@ The final gate rerun uses only writable temporary caches. No workflow, library, 
 The third gate run passes Rust, no_std and WebAssembly again. Binding checks continue with temporary caches and no additional edits.
 Python package and installed-wheel checks pass again. Perl packaging and later bindings continue; the source changes remain limited to the guide, regressions, stale workflow cleanup and Python SKIP reporting.
 Excel passes again, and the gate is completing MATLAB/Octave and XLL before the Go cache check. No new failure has appeared in the third run.
+MATLAB and XLL pass again. Go static analysis is now using the redirected writable caches; waiting for completion.
