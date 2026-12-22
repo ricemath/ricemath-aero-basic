@@ -1,7 +1,5 @@
 package com.ricemath.aerobasic;
 
-import java.nio.file.*;
-import java.util.*;
 
 /** Checks functions without committed reference rows against direct C calls. */
 public final class NativeComparisonTest {

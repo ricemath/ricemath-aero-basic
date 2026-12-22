@@ -53,7 +53,7 @@ public final class BindingTest {
             check(e.set() == 0 && e.expected() == 0 && e.found() == 0 && e.index() == 0
                 && e.expectedValue() == 0 && e.foundValue() == 0, "unset numeric detail");
         }
-        double[] bad = {1, 2, 2, 4, 5, 10};
+        double[] bad = {1, 2, 3, 2, 4, 6};
         double[] before = bad.clone();
         try {
             AeroBasic.solveDense(bad, 2);
