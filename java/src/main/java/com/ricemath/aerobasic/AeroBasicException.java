@@ -25,14 +25,23 @@ public final class AeroBasicException extends RuntimeException {
         /** unknown error. */
         UNKNOWN_ERROR
     }
+    /** Copied C detail code field. */
     private final int code;
+    /** Copied C detail set field. */
     private final int set;
+    /** Copied C detail expected field. */
     private final long expected;
+    /** Copied C detail found field. */
     private final long found;
+    /** Copied C detail index field. */
     private final long index;
+    /** Copied C detail expectedValue field. */
     private final double expectedValue;
+    /** Copied C detail foundValue field. */
     private final double foundValue;
+    /** Copied C detail field field. */
     private final String field;
+    /** Copied C detail reason field. */
     private final String reason;
     private AeroBasicException(int code, MemorySegment d) {
         super(kindOf(code) + ": " + d.getString(48) + ": " + d.getString(80));
