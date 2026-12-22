@@ -32,7 +32,7 @@ fn table(designation: u16) -> Result<(f64, f64, f64), Error> {
     match designation {
         221 => Ok((0.10, 0.1300, 51.99)),
         231 => Ok((0.15, 0.2170, 15.793)),
-        241 => Ok((0.20, 0.3180, 6.520)),
+        241 => Ok((0.20, 318.0 / 1000.0, 6.520)),
         251 => Ok((0.25, 0.4410, 3.191)),
         _ => Err(invalid("designation", "must be one of 221, 231, 241, 251")),
     }
