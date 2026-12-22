@@ -2,3 +2,4 @@ I will resolve the retained review and generator post-check findings in the exis
 I will preserve the Rust API, existing reference results, and the authorized task scope.
 I will check the nine reviewed documentation paths against the implementation parent and run focused validation followed by the declared gate.
 Reproduced four pyright type errors and the vulture precision warning; nine reviewed paths already match b51898d4. Replaced annotations with the concrete mpf type and scoped precision to generation.
+All eight focused Rust tests pass and regenerated reference data is byte-identical. mpmath dynamically installs arithmetic methods, so its concrete base type also fails static checking; resolving annotations against both existing lint policies before rerunning the gate.
