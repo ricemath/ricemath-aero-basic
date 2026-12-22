@@ -104,22 +104,14 @@ def lifting_line_nonlinear(
     taper: float,
     alpha: Iterable[float],
     section: Callable[[int, float], float],
-    damping: float,
-    tolerance: float,
-    max_steps: int,
+    iteration: tuple[float, float, int],
 ) -> GeneralWing: ...
 def vlm_general(
     aspect_ratio: float,
     taper: float,
     sweep: float,
     alpha: float,
-    strips: int,
-    rows: int,
-    spacing: int,
-    dihedral: float,
-    camber_slope: Iterable[float],
-    xref: float,
-    zref: float,
+    options: tuple[int, int, int, float, Iterable[float], float, float],
 ) -> GeneralWing: ...
 def lifting_line_general_f32(
     aspect_ratio: float, taper: float, alpha: Iterable[float], a0: float
@@ -129,20 +121,12 @@ def lifting_line_nonlinear_f32(
     taper: float,
     alpha: Iterable[float],
     section: Callable[[int, float], float],
-    damping: float,
-    tolerance: float,
-    max_steps: int,
+    iteration: tuple[float, float, int],
 ) -> GeneralWing: ...
 def vlm_general_f32(
     aspect_ratio: float,
     taper: float,
     sweep: float,
     alpha: float,
-    strips: int,
-    rows: int,
-    spacing: int,
-    dihedral: float,
-    camber_slope: Iterable[float],
-    xref: float,
-    zref: float,
+    options: tuple[int, int, int, float, Iterable[float], float, float],
 ) -> GeneralWing: ...

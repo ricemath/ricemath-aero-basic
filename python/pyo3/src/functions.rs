@@ -252,11 +252,10 @@ fn lifting_line_nonlinear(
     taper: f64,
     alpha: &Bound<'_, PyAny>,
     section: &Bound<'_, PyAny>,
-    damping: f64,
-    tolerance: f64,
-    max_steps: u32,
+    iteration: (f64, f64, u32),
 ) -> PyResult<Py<PyAny>> {
     use aero::Float;
+    let (damping, tolerance, max_steps) = iteration;
     if !section.is_callable() {
         return Err(pyo3::exceptions::PyTypeError::new_err(
             "section must be callable",
@@ -327,16 +326,19 @@ fn vlm_general(
     taper: f64,
     sweep: f64,
     alpha: f64,
-    strips: usize,
-    rows: usize,
-    spacing: i32,
-    dihedral: f64,
-    camber_slope: &Bound<'_, PyAny>,
-    xref: f64,
-    zref: f64,
+    options: &Bound<'_, PyAny>,
 ) -> PyResult<Py<PyAny>> {
     use aero::Float;
-    let slopes = convert::flat::<f64>(camber_slope, 1)?;
+    let (strips, rows, spacing, dihedral, raw_slopes, xref, zref): (
+        usize,
+        usize,
+        i32,
+        f64,
+        Vec<f64>,
+        f64,
+        f64,
+    ) = options.extract()?;
+    let slopes: Vec<f64> = raw_slopes.into_iter().map(f64::from_f64).collect();
     let spacing = match spacing {
         0 => aero::vlm_general::Spacing::Equal,
         1 => aero::vlm_general::Spacing::Cosine,
@@ -441,11 +443,10 @@ fn lifting_line_nonlinear_f32(
     taper: f64,
     alpha: &Bound<'_, PyAny>,
     section: &Bound<'_, PyAny>,
-    damping: f64,
-    tolerance: f64,
-    max_steps: u32,
+    iteration: (f64, f64, u32),
 ) -> PyResult<Py<PyAny>> {
     use aero::Float;
+    let (damping, tolerance, max_steps) = iteration;
     if !section.is_callable() {
         return Err(pyo3::exceptions::PyTypeError::new_err(
             "section must be callable",
@@ -516,16 +517,19 @@ fn vlm_general_f32(
     taper: f64,
     sweep: f64,
     alpha: f64,
-    strips: usize,
-    rows: usize,
-    spacing: i32,
-    dihedral: f64,
-    camber_slope: &Bound<'_, PyAny>,
-    xref: f64,
-    zref: f64,
+    options: &Bound<'_, PyAny>,
 ) -> PyResult<Py<PyAny>> {
     use aero::Float;
-    let slopes = convert::flat::<f32>(camber_slope, 1)?;
+    let (strips, rows, spacing, dihedral, raw_slopes, xref, zref): (
+        usize,
+        usize,
+        i32,
+        f64,
+        Vec<f64>,
+        f64,
+        f64,
+    ) = options.extract()?;
+    let slopes: Vec<f32> = raw_slopes.into_iter().map(f32::from_f64).collect();
     let spacing = match spacing {
         0 => aero::vlm_general::Spacing::Equal,
         1 => aero::vlm_general::Spacing::Cosine,

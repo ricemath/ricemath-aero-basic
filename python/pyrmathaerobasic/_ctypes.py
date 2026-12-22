@@ -262,7 +262,30 @@ def _arrays(suffix: str, real: type[ct.c_double] | type[ct.c_float]) -> dict[str
         )
         return out[0]
 
-    def lifting_line_general(aspect_ratio, taper, alpha, a0):
+    return {f.__name__: f for f in (solve_dense, naca4_nodes, hess_smith, thwaites_theta)}
+
+
+class _capture:
+    """Catch a callback failure for rethrow after the foreign call returns."""
+
+    def __init__(self, failures: list) -> None:
+        self.failures = failures
+
+    def __enter__(self) -> None:
+        return None
+
+    def __exit__(self, _kind: object, error: BaseException | None, _trace: object) -> bool:
+        if error is not None:
+            self.failures.append(error)
+        return error is not None
+
+
+def _wings(suffix: str, real: type[ct.c_double] | type[ct.c_float]) -> dict[str, Callable]:
+    """Create general wing calls; iteration and lattice controls are tuple options."""
+
+    def lifting_line_general(
+        aspect_ratio: float, taper: float, alpha: Iterable, a0: float
+    ) -> _types.GeneralWing:
         values = _flat(alpha, 1)
         n = len(values)
         size = n * (n + 1) if n <= MAX_STATIONS else 0
@@ -281,9 +304,17 @@ def _arrays(suffix: str, real: type[ct.c_double] | type[ct.c_float]) -> dict[str
         )
         return _types.GeneralWing(*out)
 
-    def lifting_line_nonlinear(aspect_ratio, taper, alpha, section, damping, tolerance, max_steps):
+    def lifting_line_nonlinear(
+        aspect_ratio: float,
+        taper: float,
+        alpha: Iterable,
+        section: Callable,
+        iteration: tuple[float, float, int],
+    ) -> _types.GeneralWing:
+        damping, tolerance, max_steps = iteration
         if not callable(section):
-            raise TypeError("section must be callable")
+            message = "section must be callable"
+            raise TypeError(message)
         values = _flat(alpha, 1)
         n = len(values)
         size = 2 * n if n <= MAX_STATIONS else 0
@@ -291,14 +322,12 @@ def _arrays(suffix: str, real: type[ct.c_double] | type[ct.c_float]) -> dict[str
         work, out = (real * max(1, size))(), (real * 3)()
         failure = []
 
-        def curve(station, angle, ctx):
+        def curve(station: int, angle: float, _ctx: object) -> float:
             if failure:
                 return float("nan")
-            try:
+            with _capture(failure):
                 return _real(section(station, angle))
-            except BaseException as error:
-                failure.append(error)
-                return float("nan")
+            return float("nan")
 
         callback = ct.CFUNCTYPE(real, ct.c_size_t, real, ct.c_void_p)(curve)
         try:
@@ -323,8 +352,9 @@ def _arrays(suffix: str, real: type[ct.c_double] | type[ct.c_float]) -> dict[str
         return _types.GeneralWing(*out)
 
     def vlm_general(
-        aspect_ratio, taper, sweep, alpha, strips, rows, spacing, dihedral, camber_slope, xref, zref
-    ):
+        aspect_ratio: float, taper: float, sweep: float, alpha: float, options: tuple
+    ) -> _types.GeneralWing:
+        strips, rows, spacing, dihedral, camber_slope, xref, zref = options
         strips, rows = _size(strips), _size(rows)
         n = strips * rows
         size = n * (n + 1) if n <= 200 else 0
@@ -348,22 +378,15 @@ def _arrays(suffix: str, real: type[ct.c_double] | type[ct.c_float]) -> dict[str
         )
         return _types.GeneralWing(*out)
 
-    return {
-        f.__name__: f
-        for f in (
-            solve_dense,
-            naca4_nodes,
-            hess_smith,
-            thwaites_theta,
-            lifting_line_general,
-            lifting_line_nonlinear,
-            vlm_general,
-        )
-    }
+    return {f.__name__: f for f in (lifting_line_general, lifting_line_nonlinear, vlm_general)}
 
 
 for _suffix, _type in (("", ct.c_double), ("_f32", ct.c_float)):
-    _made = _arrays(_suffix, _type) | {n: _scalar(n, _suffix, _type) for n in _SCALAR}
+    _made = (
+        _wings(_suffix, _type)
+        | _arrays(_suffix, _type)
+        | {n: _scalar(n, _suffix, _type) for n in _SCALAR}
+    )
     for _name, _function in _made.items():
         _function.__name__ = _function.__qualname__ = _name + _suffix
         _function.__doc__ = f"Call `{PREFIX}{_name}{_suffix}` of the C library."
