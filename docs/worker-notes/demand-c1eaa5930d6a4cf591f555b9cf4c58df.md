@@ -9,3 +9,4 @@ The gate retry is running with a writable temporary npm cache. The focused platf
 The gate retry passed the Rust suites, including x38 oracle_output_is_reproducible, and progressed beyond Python to the binding checks. The temporary npm cache resolved the previous environment failure.
 The gate passed the XLL cross-build, static checks, and replay (0 differences, 0 failures). It is now running Go checks. No source edits beyond the provenance conflict resolution were required in this attempt.
 The retry stopped at staticcheck because its default cache is also read-only. Starting the gate again with npm, XDG, staticcheck, and golangci-lint caches under /tmp; this changes only the command environment.
+The final gate run has passed the Rust and workflow checks again and is processing language bindings with writable caches. Both previous failures were sandbox cache writes, with no project assertion failure.
