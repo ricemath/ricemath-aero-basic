@@ -14,3 +14,4 @@ The full Rust workspace tests, no_std host tests, rustdoc and microcontroller bu
 The gate reached WebAssembly README packaging, which failed only because the default npm cache is read-only. Rerunning with npm_config_cache in /tmp; repository configuration is unchanged.
 With the writable npm cache, WebAssembly package and README tests pass. The full gate has reached Python compiled-module validation; waiting for remaining language checks.
 Python source and installed-wheel tests and Perl checks pass; the gate is running R tests. No additional source changes were needed.
+R, Excel and MATLAB/Octave checks pass. The gate is validating the Windows XLL; all reviewed documentation remains restored to upstream.
