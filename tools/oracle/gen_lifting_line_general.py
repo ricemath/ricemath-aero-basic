@@ -103,7 +103,7 @@ def render() -> str:
                     args = ",".join([ar, taper, slope, beta, *alpha])
                     for index, (value, coarse) in enumerate(zip(o, x, strict=True)):
                         lines.append("\t".join([name, f"n:{len(alpha)}", str(case), args,
-                                                str(index), mp.nstr(value, 50), repr(coarse),
+                                                str(index), str(mp.nstr(value, 50)), repr(coarse),
                                                 "65536" if "nonlinear" in name else "2048"]))
     return "\n".join(lines) + "\n"
 
