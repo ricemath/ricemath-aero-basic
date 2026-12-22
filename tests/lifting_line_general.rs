@@ -3,9 +3,8 @@
 mod common;
 
 use common::Case;
-use ricemath_aero_basic::{
-    Error, Float, lifting_line, lifting_line_general, lifting_line_nonlinear,
-};
+use ricemath_aero_basic::lifting_line_general::{lifting_line_general, lifting_line_nonlinear};
+use ricemath_aero_basic::{Error, Float, lifting_line};
 
 fn symmetric<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
     let n = c.count().unwrap_or(1);

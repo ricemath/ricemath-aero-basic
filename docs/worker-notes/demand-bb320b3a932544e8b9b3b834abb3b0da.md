@@ -6,3 +6,4 @@ Confirmed only symmetric linear support exists; selected full-span Fourier collo
 Started with a failing import test; implemented both solvers and their derivations. Three focused tests now pass, including equivalence to the existing symmetric collocation and roll reversal under reflection.
 Generated 63 component references using mpmath LU/Newton and numpy/scipy roots. Six focused tests pass in under one second; clippy passes. Adding specification, user docs, and generator integrity checks before the full gate.
 Added public specs, expansion contracts and user examples. First gate stopped at the user-page heading convention; corrected new function headings to level three and will rerun the gate.
+The page gate requires root-reexported functions in every language page; retained the new APIs in their public Rust module and documented that import path, keeping other language files untouched. Page checks pass; full gate is running.
