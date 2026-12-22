@@ -16,3 +16,4 @@ With the writable npm cache, WebAssembly package and README tests pass. The full
 Python source and installed-wheel tests and Perl checks pass; the gate is running R tests. No additional source changes were needed.
 R, Excel and MATLAB/Octave checks pass. The gate is validating the Windows XLL; all reviewed documentation remains restored to upstream.
 XLL validation passed. Go staticcheck failed writing its default read-only cache; rerunning the full gate with XDG_CACHE_HOME and npm_config_cache under /tmp. This changes only process environment.
+The cache-adjusted gate has passed Rust, C, Java and WebAssembly again and is building/testing Python. The diff contains only intended Rust-task files, the nine restorations and this required worker note.
