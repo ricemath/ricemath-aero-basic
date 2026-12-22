@@ -3,3 +3,4 @@ I will preserve the Rust API, existing reference results, and the authorized tas
 I will check the nine reviewed documentation paths against the implementation parent and run focused validation followed by the declared gate.
 Reproduced four pyright type errors and the vulture precision warning; nine reviewed paths already match b51898d4. Replaced annotations with the concrete mpf type and scoped precision to generation.
 All eight focused Rust tests pass and regenerated reference data is byte-identical. mpmath dynamically installs arithmetic methods, so its concrete base type also fails static checking; resolving annotations against both existing lint policies before rerunning the gate.
+Pyright, Vulture and Ruff now pass using a structural arithmetic protocol and a scoped 60-digit precision context; regenerated data is unchanged. Starting the full gate with writable temporary caches.
