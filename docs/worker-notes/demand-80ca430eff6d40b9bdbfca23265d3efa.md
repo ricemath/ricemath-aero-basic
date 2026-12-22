@@ -11,3 +11,4 @@ The gate stopped at the wasm README npm-pack test because the default npm cache 
 The second gate run passes all 61 prerequisite checks and the wasm npm-pack tests with a writable npm cache. It is now building the Python binding; the original failure was only the cache location.
 Python binding Clippy and release builds pass. All 103 Python package tests pass. The gate is building and testing the installed wheel next.
 The installed Python wheel passes 96 tests. Perl and R checks pass. The gate is continuing through Excel and the remaining language checks.
+Excel lint and all 21 Node tests pass. MATLAB lint and the reported Octave suites pass. The second gate run continues without a new failure.
