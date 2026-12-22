@@ -7,3 +7,4 @@ Started with a failing import test; implemented both solvers and their derivatio
 Generated 63 component references using mpmath LU/Newton and numpy/scipy roots. Six focused tests pass in under one second; clippy passes. Adding specification, user docs, and generator integrity checks before the full gate.
 Added public specs, expansion contracts and user examples. First gate stopped at the user-page heading convention; corrected new function headings to level three and will rerun the gate.
 The page gate requires root-reexported functions in every language page; retained the new APIs in their public Rust module and documented that import path, keeping other language files untouched. Page checks pass; full gate is running.
+Corrected the test import after moving the APIs to their public module. All six focused tests pass again in 0.65 seconds; the gate has passed page/spec/fixture checks and is running workspace clippy.
