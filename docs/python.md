@@ -30,6 +30,10 @@ Angles are in radians. `te` is a `TrailingEdge` value or its number.
 
 | Functions | Arguments | Result | Content |
 |---|---|---|---|
+| `lifting_line_general`, `lifting_line_general_f32` | `aspect_ratio, taper, alpha, a0` | `GeneralWing` | Full-span lift, induced drag and roll |
+| `lifting_line_nonlinear`, `lifting_line_nonlinear_f32` | `aspect_ratio, taper, alpha, section, iteration` | `GeneralWing` | Full-span wing with a section callback |
+| `vlm_general`, `vlm_general_f32` | `aspect_ratio, taper, sweep, alpha, options` | `GeneralWing` | Lattice lift, induced drag and pitching moment |
+| `GeneralWing` | `cl`, `cdi`, `moment` | Named tuple | Dimensionless coefficients |
 | `solve_dense`, `solve_dense_f32` | `a, n` | `tuple[float, ...]` | Solution of `n` linear equations; `a` holds `n` rows of `n + 1` values |
 | `naca4_thickness`, `naca4_thickness_f32` | `t, x, te` | `float` | Half thickness at `x` |
 | `naca4_camber`, `naca4_camber_f32` | `m, p, x` | `Camber` | Mean line at `x`: ordinate and slope |
@@ -115,3 +119,7 @@ thin_naca4_f32 m=0.02 p=0.4 alpha=0.05: -0.0362547 0.541954 -0.188608 -0.0531195
 failed call naca4_thickness t=0: code 257 kind 1 invalid_input position 0
 detail field "t" reason "must be finite and greater than 0"
 ```
+
+## General wing options
+
+The general wing calls are shown with checked examples on the [Python page](../python/README.md#lifting_line_general).

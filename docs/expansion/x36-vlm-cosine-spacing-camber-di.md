@@ -35,4 +35,4 @@ tasks do that.
 - Force on the trailing legs and a wake that follows the free stream: not modelled (wake along `x`).
 - Odd `strips` (a strip would straddle the dihedral kink at `y = 0`).
 
-C and Java now offer the general solvers in both precisions, with caller buffers and callback error containment. Other language bindings remain for continuation.
+C, Java and Python (ctypes and pyo3) now offer the general solvers in both precisions, with caller buffers and callback error containment. Other language bindings remain for continuation.

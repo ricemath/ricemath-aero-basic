@@ -265,7 +265,7 @@ def _arrays(suffix: str, real: type[ct.c_double] | type[ct.c_float]) -> dict[str
     return {f.__name__: f for f in (solve_dense, naca4_nodes, hess_smith, thwaites_theta)}
 
 
-class _capture:
+class _Capture:
     """Catch a callback failure for rethrow after the foreign call returns."""
 
     def __init__(self, failures: list) -> None:
@@ -325,7 +325,7 @@ def _wings(suffix: str, real: type[ct.c_double] | type[ct.c_float]) -> dict[str,
         def curve(station: int, angle: float, _ctx: object) -> float:
             if failure:
                 return float("nan")
-            with _capture(failure):
+            with _Capture(failure):
                 return _real(section(station, angle))
             return float("nan")
 

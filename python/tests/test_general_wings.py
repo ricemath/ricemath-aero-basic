@@ -67,7 +67,7 @@ def test_vlm_references(backend: str, *, small: bool) -> None:
             float(a[8]),
             float(a[9]),
         )
-        actual = function(*map(float, a[:4]), options)
+        actual = function(*map(float, a[:4]), options=options)
         oracle = float(f[4])
         assert abs(actual[int(f[3])] - oracle) < (2e-3 if small else 1e-10) * max(1e-3, abs(oracle))
 

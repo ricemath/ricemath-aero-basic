@@ -62,4 +62,4 @@ are retained byte for byte and replayed via `common::replay`.
 
 Earlier expansion rows added no bindings because the Rust extension had not yet been built.
 
-C and Java now offer the general solvers in both precisions, with caller buffers and callback error containment. Other language bindings remain for continuation.
+C, Java and Python (ctypes and pyo3) now offer the general solvers in both precisions, with caller buffers and callback error containment. Other language bindings remain for continuation.

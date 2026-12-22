@@ -696,6 +696,78 @@ Words to know:
 
 - **Method:** it uses Gaussian elimination with row swaps.
 
+### `lifting_line_general`
+
+**In plain words:** Computes wing lift, induced drag and roll for different angles along the span.
+
+- **Call:** `aero.lifting_line_general(8, 0.4, [0.1], 6)`. The `_f32` form takes the same arguments.
+- **Inputs:** Positive aspect ratio, taper in [0,10], 1..500 finite station angles in radians, positive section slope per radian. Scratch buffers are allocated by the binding.
+- **Result:** GeneralWing with dimensionless cl, cdi and moment; moment is rolling Cl.
+- **Errors:** InvalidInputError for bad inputs, NotFiniteError for nonfinite results, SingularError for a singular system, NotConvergedError when iterations run out.
+- **Example:**
+
+  ```python
+  import pyrmathaerobasic as aero
+
+  result = aero.lifting_line_general(8, 0.4, [0.1], 6)
+  print(" ".join(f"{v:.6f}" for v in result))
+  ```
+
+  ```text
+  0.530973 0.011218 -0.000000
+  ```
+
+- **Method:** Full-span Fourier lifting-line collocation.
+
+
+### `lifting_line_nonlinear`
+
+**In plain words:** Computes wing lift, induced drag and roll with your section lift curve.
+
+- **Call:** `aero.lifting_line_nonlinear(8, 0.4, [0.1], lambda j, a: 6*a, (0.025, 1e-16, 20000))`. The `_f32` form takes the same arguments.
+- **Inputs:** Wing and station inputs as lifting_line_general. The callback takes a zero-based station and effective angle in radians and returns dimensionless section lift. The iteration tuple gives damping in (0,1], positive residual tolerance and positive maximum evaluations. Callback exceptions return to Python after the call stops. Scratch buffers are allocated by the binding.
+- **Result:** GeneralWing with dimensionless cl, cdi and moment; moment is rolling Cl.
+- **Errors:** InvalidInputError for bad inputs, NotFiniteError for nonfinite results, SingularError for a singular system, NotConvergedError when iterations run out.
+- **Example:**
+
+  ```python
+  import pyrmathaerobasic as aero
+
+  result = aero.lifting_line_nonlinear(8, 0.4, [0.1], lambda j, a: 6 * a, (0.025, 1e-16, 20000))
+  print(" ".join(f"{v:.6f}" for v in result))
+  ```
+
+  ```text
+  0.530973 0.011218 -0.000000
+  ```
+
+- **Method:** Full-span Fourier lifting-line collocation.
+
+
+### `vlm_general`
+
+**In plain words:** Computes lift, induced drag and pitching moment for a lattice with camber, dihedral and several chordwise rows.
+
+- **Call:** `aero.vlm_general(6, 1, 0, 0.1, (10, 1, 0, 0, [], 0, 0))`. The `_f32` form takes the same arguments.
+- **Inputs:** Positive aspect ratio, taper in [0,10], sweep and incidence in radians; absolute sweep at most 1.4. Options are (strips, rows, spacing, dihedral, camber_slope, xref, zref). Strips are even in 2..100, rows in 1..8, at most 200 panels. Spacing is 0 equal or 1 cosine. Absolute dihedral at most 1.2 radians. Camber slopes are empty or one per panel in [-1,1], strip-major order. Finite moment references use span units. Scratch buffers are allocated by the binding.
+- **Result:** GeneralWing with dimensionless cl, cdi and moment; moment is pitching CM.
+- **Errors:** InvalidInputError for bad inputs, NotFiniteError for nonfinite results, SingularError for a singular system, NotConvergedError when iterations run out.
+- **Example:**
+
+  ```python
+  import pyrmathaerobasic as aero
+
+  result = aero.vlm_general(6, 1, 0, 0.1, (10, 1, 0, 0, [], 0, 0))
+  print(" ".join(f"{v:.6f}" for v in result))
+  ```
+
+  ```text
+  0.443139 0.009611 -0.110231
+  ```
+
+- **Method:** Horseshoe vortex lattice with a planar wake.
+
+
 ## Errors
 
 A function returns a `float`, a tuple or a named tuple, or it raises an exception.
