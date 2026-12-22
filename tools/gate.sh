@@ -282,6 +282,8 @@ case "$(uname -s)" in
   Darwin) java_native_lib="$PWD/target/release/libricemath_aero_basic_capi.dylib" ;;
   MINGW*|MSYS*) java_native_lib="$PWD/target/release/ricemath_aero_basic_capi.dll" ;;
 esac
+gcc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include java/src/test/native_results.c target/release/libricemath_aero_basic_capi.a -ldl -lpthread -lm -o target/java/native-results
+java --enable-native-access=ALL-UNNAMED -Dricemath.aero-basic.lib="$java_native_lib" -cp target/java com.ricemath.aerobasic.NativeComparisonTest "$PWD/target/java/native-results"
 for java_test in BindingTest ReplayTest Example; do
   java --enable-native-access=ALL-UNNAMED -Dricemath.aero-basic.lib="$java_native_lib" -cp target/java "com.ricemath.aerobasic.$java_test"
 done
