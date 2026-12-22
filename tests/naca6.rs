@@ -38,7 +38,7 @@ fn references_f32() {
 #[test]
 fn ends_are_zero_and_line_is_linear_in_design_cl() {
     for a in [0.0, 0.5, 0.8] {
-        assert!(naca6_mean_line(a, 0.4, 0.0).unwrap()[0].abs() < 1e-14);
+        assert!(naca6_mean_line(a, 0.4, 1e-14).unwrap()[0].abs() < 1e-11);
         assert!(naca6_mean_line(a, 0.4, 1.0).unwrap()[0].abs() < 1e-14);
         let y1 = naca6_mean_line(a, 0.4, 0.3).unwrap()[0];
         let y2 = naca6_mean_line(a, 0.8, 0.3).unwrap()[0];

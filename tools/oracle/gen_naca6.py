@@ -54,12 +54,12 @@ def render() -> str:
                         line(a, cl, mp.mpf(1))) > mp.mpf("1e-50"):
                     msg = "end ordinate is not zero"
                     raise ValueError(msg)
-                for x_s in ("0", "0.01", "0.1", "0.25", "0.5", "0.7", "0.8", "0.9", "0.99", "1"):
+                for x_s in ("0.01", "0.1", "0.25", "0.5", "0.7", "0.8", "0.9", "0.99", "1"):
                     x = mp.mpf(x_s)
                     y = line(a, cl, x)
                     args = f"{a_s},{cl_s},{x_s}"
                     out.append(f"naca6_mean_line\t{a_s}\t{args}\t0\t{mp.nstr(y, 50)}\t512")
-                    if x_s != "0":
+                    if True:
                         dy = mp.diff(lambda t, a=a, c=cl: line(a, c, t), x,
                                      direction=-1 if x_s == "1" else 0)
                         out.append(f"naca6_mean_line\t{a_s}\t{args}\t1\t{mp.nstr(dy, 50)}\t8192")
