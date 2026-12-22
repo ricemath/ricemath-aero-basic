@@ -107,6 +107,9 @@ def documentation() -> dict[str, Any]:
         ["value"],
         "Gives the turbulent skin-friction coefficient.",
     )
+    for name in ("lifting_line_general", "lifting_line_nonlinear", "vlm_general"):
+        info[name] = ({}, ["CL", "CDi", "CM" if name == "vlm_general" else "Cl"],
+                      "General wing coefficients. Angles use radians; coefficients have no unit.")
     return info
 
 
@@ -123,6 +126,9 @@ def adapter(name: str, inputs: list[list[str]], *, single: bool) -> str:
 
 # Buffer sizes follow docs/c-api.md; counts are checked before any allocation.
 BUFFERS = {
+    "lifting_line_general": (["aspect_ratio", "taper", "alpha", "a0"], "dddd", "3", "", ["CL", "CDi", "Cl"]),
+    "lifting_line_nonlinear": (["aspect_ratio", "taper", "alpha", "section", "damping", "tolerance", "max_steps"], "ddddddd", "3", "", ["CL", "CDi", "Cl"]),
+    "vlm_general": (["aspect_ratio", "taper", "sweep", "alpha", "strips", "rows", "spacing", "dihedral", "camber_slope", "xref", "zref"], "ddddssidd dd".replace(" ", ""), "3", "", ["CL", "CDi", "CM"]),
     "thwaites_theta": (["x", "u", "nu"], "ddd", "1", "", ["value"]),
     "solve_dense": (["a", "n"], "ds", "n <= len ? n : 0", "", ["value"]),
     "lifting_line": (
@@ -240,8 +246,73 @@ def theta_adapter() -> str:
 }"""
 
 
+def wing_adapter(name: str) -> str:
+    """Generate full-span wing adapters, containing callback failures until C returns."""
+    args, _, _, _, fields = BUFFERS[name]
+    lines = [f"static int32_t rm_mex_buffer_{name}(const mxArray *p[], int single,",
+             "    mxArray **result, RmAerobasicErrorDetail *d)", "{",
+             "  const double ar = rm_scalar(p[1], 'd');",
+             "  const double taper = rm_scalar(p[2], 'd');"]
+    if name == "vlm_general":
+        lines += ["  const double sweep = rm_scalar(p[3], 'd');",
+                  "  const double alpha = rm_scalar(p[4], 'd');",
+                  "  const size_t strips = (size_t)rm_scalar(p[5], 's');",
+                  "  const size_t rows = (size_t)rm_scalar(p[6], 's');",
+                  "  const int32_t spacing = (int32_t)rm_scalar(p[7], 'i');",
+                  "  const double dihedral = rm_scalar(p[8], 'd');",
+                  "  const size_t len = rm_vector_length(p[9]);",
+                  "  const double xref = rm_scalar(p[10], 'd');",
+                  "  const double zref = rm_scalar(p[11], 'd');",
+                  "  const size_t n = strips <= 100 && rows <= 8 ? strips * rows : 0;",
+                  "  const size_t size = n <= 200 ? rm_work_length(n) : 0;",
+                  "  mxArray *v = rm_copy_vector(p[9], single);"]
+    else:
+        lines += ["  const size_t n = rm_vector_length(p[3]);",
+                  "  mxArray *v = rm_copy_vector(p[3], single);"]
+        if name == "lifting_line_general":
+            lines += ["  const double a0 = rm_scalar(p[4], 'd');",
+                      "  const size_t size = n <= 500 ? rm_work_length(n) : 0;"]
+        else:
+            lines += ["  const double damping = rm_scalar(p[5], 'd');",
+                      "  const double tolerance = rm_scalar(p[6], 'd');",
+                      "  const uint32_t steps = (uint32_t)rm_scalar(p[7], 'u');",
+                      "  const size_t size = n <= 500 ? 2 * n : 0;",
+                      "  RmSectionContext ctx = {mxDuplicateArray(p[4]), NULL};"]
+    lines += ["  mxArray *work = rm_buffer(size, single);",
+              "  mxArray *out = rm_buffer(3, single);"]
+    calls = []
+    for small, real in ((True, "float"), (False, "double")):
+        prefix = f"({real})ar, ({real})taper, "
+        if name == "vlm_general":
+            prefix += (f"({real})sweep, ({real})alpha, strips, rows, spacing, "
+                       f"({real})dihedral, (const {real} *)mxGetData(v), len, "
+                       f"({real})xref, ({real})zref, ")
+        else:
+            prefix += f"(const {real} *)mxGetData(v), n, "
+            prefix += (f"rm_section_{real}, &ctx, ({real})damping, ({real})tolerance, steps, "
+                       if name.endswith("nonlinear") else f"({real})a0, ")
+        calls.append(f"rm_aerobasic_{name}{'_f32' if small else ''}("
+                     + prefix + f"({real} *)mxGetData(work), size, ({real} *)mxGetData(out), d)")
+    lines += [f"  const int32_t code = single ? {calls[0]} : {calls[1]};",
+              "  mxDestroyArray(v);", "  mxDestroyArray(work);"]
+    if name.endswith("nonlinear"):
+        lines += ["  mxDestroyArray(ctx.function);","  if (ctx.failure != NULL) {",
+                  "    mxArray *failure = ctx.failure;",
+                  "    mxDestroyArray(out);",
+                  '    (void)mexCallMATLAB(0, NULL, 1, &failure, "rethrow");',
+                  "    mxDestroyArray(failure);",
+                  '    rm_fail("invalid_input", "section", "callback failed");',
+                  "  }"]
+    quoted = ", ".join(f'"{field}"' for field in fields)
+    lines += [f"  const char *keys[] = {{{quoted}}};",
+              "  *result = rm_pack(out, 3, keys, NULL);", "  return code;", "}"]
+    return "\n".join(lines) + "\n"
+
+
 def buffer_adapter(name: str, inputs: list[list[str]]) -> str:
     """Generate buffer ownership and pack the C result into MATLAB values."""
+    if name in {"lifting_line_general", "lifting_line_nonlinear", "vlm_general"}:
+        return wing_adapter(name)
     if name == "thwaites_theta":
         return theta_adapter()
     _, _, length, work, fields = BUFFERS[name]
@@ -287,6 +358,7 @@ def build() -> tuple[dict[str, str], dict[str, Any], dict[str, str]]:
         "#define RM_MEX_MAX_IN 8",
         "#define RM_MEX_MAX_OUT 8",
     ]
+    table.append('typedef struct { mxArray *function; mxArray *failure; } RmSectionContext;\nstatic double rm_section_double(size_t station, double angle, void *context)\n{\n  RmSectionContext *ctx = (RmSectionContext *)context;\n  if (ctx->failure != NULL) { return NAN; }\n  mxArray *index = mxCreateDoubleScalar((double)station);\n  mxArray *effective = mxCreateDoubleScalar(angle);\n  mxArray *args[] = {ctx->function, index, effective};\n  mxArray *value = NULL;\n  ctx->failure = mexCallMATLABWithTrap(1, &value, 3, args, "feval");\n  mxDestroyArray(index);\n  mxDestroyArray(effective);\n  double result = NAN;\n  if (ctx->failure == NULL && value != NULL && !mxIsComplex(value) &&\n      !mxIsSparse(value) && (mxIsDouble(value) || mxIsSingle(value)) &&\n      mxGetNumberOfElements(value) == 1) { result = rm_element(value, 0); }\n  if (value != NULL) { mxDestroyArray(value); }\n  return result;\n}\nstatic float rm_section_float(size_t station, float angle, void *context)\n{\n  return (float)rm_section_double(station, (double)angle, context);\n}\n')
     entries = []
     buffer_entries = []
     for name, inputs, output_ok in declarations():

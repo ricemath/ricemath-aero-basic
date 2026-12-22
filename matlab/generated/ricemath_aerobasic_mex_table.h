@@ -7,6 +7,30 @@ typedef struct { const char *name; int nin; const char *kinds; int nout;
 } RmMexEntry;
 #define RM_MEX_MAX_IN 8
 #define RM_MEX_MAX_OUT 8
+typedef struct { mxArray *function; mxArray *failure; } RmSectionContext;
+static double rm_section_double(size_t station, double angle, void *context)
+{
+  RmSectionContext *ctx = (RmSectionContext *)context;
+  if (ctx->failure != NULL) { return NAN; }
+  mxArray *index = mxCreateDoubleScalar((double)station);
+  mxArray *effective = mxCreateDoubleScalar(angle);
+  mxArray *args[] = {ctx->function, index, effective};
+  mxArray *value = NULL;
+  ctx->failure = mexCallMATLABWithTrap(1, &value, 3, args, "feval");
+  mxDestroyArray(index);
+  mxDestroyArray(effective);
+  double result = NAN;
+  if (ctx->failure == NULL && value != NULL && !mxIsComplex(value) &&
+      !mxIsSparse(value) && (mxIsDouble(value) || mxIsSingle(value)) &&
+      mxGetNumberOfElements(value) == 1) { result = rm_element(value, 0); }
+  if (value != NULL) { mxDestroyArray(value); }
+  return result;
+}
+static float rm_section_float(size_t station, float angle, void *context)
+{
+  return (float)rm_section_double(station, (double)angle, context);
+}
+
 static int32_t rm_mex_buffer_solve_dense(const mxArray *p[], int single,
     mxArray **result, RmAerobasicErrorDetail *d)
 {
@@ -23,6 +47,82 @@ static int32_t rm_mex_buffer_solve_dense(const mxArray *p[], int single,
   *result = rm_pack(out, 1, keys, NULL);
   return code;
 }
+static int32_t rm_mex_buffer_lifting_line_general(const mxArray *p[], int single,
+    mxArray **result, RmAerobasicErrorDetail *d)
+{
+  const double ar = rm_scalar(p[1], 'd');
+  const double taper = rm_scalar(p[2], 'd');
+  const size_t n = rm_vector_length(p[3]);
+  mxArray *v = rm_copy_vector(p[3], single);
+  const double a0 = rm_scalar(p[4], 'd');
+  const size_t size = n <= 500 ? rm_work_length(n) : 0;
+  mxArray *work = rm_buffer(size, single);
+  mxArray *out = rm_buffer(3, single);
+  const int32_t code = single ? rm_aerobasic_lifting_line_general_f32((float)ar, (float)taper, (const float *)mxGetData(v), n, (float)a0, (float *)mxGetData(work), size, (float *)mxGetData(out), d) : rm_aerobasic_lifting_line_general((double)ar, (double)taper, (const double *)mxGetData(v), n, (double)a0, (double *)mxGetData(work), size, (double *)mxGetData(out), d);
+  mxDestroyArray(v);
+  mxDestroyArray(work);
+  const char *keys[] = {"CL", "CDi", "Cl"};
+  *result = rm_pack(out, 3, keys, NULL);
+  return code;
+}
+
+static int32_t rm_mex_buffer_lifting_line_nonlinear(const mxArray *p[], int single,
+    mxArray **result, RmAerobasicErrorDetail *d)
+{
+  const double ar = rm_scalar(p[1], 'd');
+  const double taper = rm_scalar(p[2], 'd');
+  const size_t n = rm_vector_length(p[3]);
+  mxArray *v = rm_copy_vector(p[3], single);
+  const double damping = rm_scalar(p[5], 'd');
+  const double tolerance = rm_scalar(p[6], 'd');
+  const uint32_t steps = (uint32_t)rm_scalar(p[7], 'u');
+  const size_t size = n <= 500 ? 2 * n : 0;
+  RmSectionContext ctx = {mxDuplicateArray(p[4]), NULL};
+  mxArray *work = rm_buffer(size, single);
+  mxArray *out = rm_buffer(3, single);
+  const int32_t code = single ? rm_aerobasic_lifting_line_nonlinear_f32((float)ar, (float)taper, (const float *)mxGetData(v), n, rm_section_float, &ctx, (float)damping, (float)tolerance, steps, (float *)mxGetData(work), size, (float *)mxGetData(out), d) : rm_aerobasic_lifting_line_nonlinear((double)ar, (double)taper, (const double *)mxGetData(v), n, rm_section_double, &ctx, (double)damping, (double)tolerance, steps, (double *)mxGetData(work), size, (double *)mxGetData(out), d);
+  mxDestroyArray(v);
+  mxDestroyArray(work);
+  mxDestroyArray(ctx.function);
+  if (ctx.failure != NULL) {
+    mxArray *failure = ctx.failure;
+    mxDestroyArray(out);
+    (void)mexCallMATLAB(0, NULL, 1, &failure, "rethrow");
+    mxDestroyArray(failure);
+    rm_fail("invalid_input", "section", "callback failed");
+  }
+  const char *keys[] = {"CL", "CDi", "Cl"};
+  *result = rm_pack(out, 3, keys, NULL);
+  return code;
+}
+
+static int32_t rm_mex_buffer_vlm_general(const mxArray *p[], int single,
+    mxArray **result, RmAerobasicErrorDetail *d)
+{
+  const double ar = rm_scalar(p[1], 'd');
+  const double taper = rm_scalar(p[2], 'd');
+  const double sweep = rm_scalar(p[3], 'd');
+  const double alpha = rm_scalar(p[4], 'd');
+  const size_t strips = (size_t)rm_scalar(p[5], 's');
+  const size_t rows = (size_t)rm_scalar(p[6], 's');
+  const int32_t spacing = (int32_t)rm_scalar(p[7], 'i');
+  const double dihedral = rm_scalar(p[8], 'd');
+  const size_t len = rm_vector_length(p[9]);
+  const double xref = rm_scalar(p[10], 'd');
+  const double zref = rm_scalar(p[11], 'd');
+  const size_t n = strips <= 100 && rows <= 8 ? strips * rows : 0;
+  const size_t size = n <= 200 ? rm_work_length(n) : 0;
+  mxArray *v = rm_copy_vector(p[9], single);
+  mxArray *work = rm_buffer(size, single);
+  mxArray *out = rm_buffer(3, single);
+  const int32_t code = single ? rm_aerobasic_vlm_general_f32((float)ar, (float)taper, (float)sweep, (float)alpha, strips, rows, spacing, (float)dihedral, (const float *)mxGetData(v), len, (float)xref, (float)zref, (float *)mxGetData(work), size, (float *)mxGetData(out), d) : rm_aerobasic_vlm_general((double)ar, (double)taper, (double)sweep, (double)alpha, strips, rows, spacing, (double)dihedral, (const double *)mxGetData(v), len, (double)xref, (double)zref, (double *)mxGetData(work), size, (double *)mxGetData(out), d);
+  mxDestroyArray(v);
+  mxDestroyArray(work);
+  const char *keys[] = {"CL", "CDi", "CM"};
+  *result = rm_pack(out, 3, keys, NULL);
+  return code;
+}
+
 static int32_t rm_mex_naca4_thickness(const double *a, double *out,
     RmAerobasicErrorDetail *d)
 {
@@ -440,9 +540,12 @@ static const RmMexEntry rm_mex_table[] = {
 typedef struct { const char *name; int nin;
   int32_t (*call)(const mxArray **, int, mxArray **, RmAerobasicErrorDetail *);
 } RmMexBufferEntry;
-#define RM_MEX_BUFFER_COUNT 6
+#define RM_MEX_BUFFER_COUNT 9
 static const RmMexBufferEntry rm_mex_buffers[] = {
   {"solve_dense", 2, rm_mex_buffer_solve_dense},
+  {"lifting_line_general", 4, rm_mex_buffer_lifting_line_general},
+  {"lifting_line_nonlinear", 7, rm_mex_buffer_lifting_line_nonlinear},
+  {"vlm_general", 11, rm_mex_buffer_vlm_general},
   {"lifting_line", 6, rm_mex_buffer_lifting_line},
   {"naca4_nodes", 5, rm_mex_buffer_naca4_nodes},
   {"hess_smith", 2, rm_mex_buffer_hess_smith},
