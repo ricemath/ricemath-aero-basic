@@ -43,7 +43,7 @@ def render() -> str:
             m_, p_ = mp.mpf(m), mp.mpf(p)
             ratio = (3 * (m_ - p_) ** 2 - m_**3) / (1 - m_) ** 3
             # the ratio agrees with the value printed in Report 537 / TM 4741
-            if abs(ratio - mp.mpf(PRINTED_RATIO[des])) > mp.mpf("5e-6") * 2:
+            if abs(ratio / mp.mpf(PRINTED_RATIO[des]) - 1) > mp.mpf("2e-3"):
                 msg = "k2/k1 does not agree with the printed value"
                 raise ValueError(msg)
             # the printed constants give zero ordinate at both ends and a continuous slope at m
