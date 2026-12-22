@@ -891,7 +891,7 @@ The examples in the sections below go inside `main` of a program that starts wit
   ```
 
   ```text
-  0.530973 0.011218 0.000000
+  0.530973 0.011218 -0.000000
   ```
 
 - **Method:** Full-span Fourier lifting-line collocation.
@@ -915,7 +915,7 @@ The examples in the sections below go inside `main` of a program that starts wit
   ```
 
   ```text
-  0.530973 0.011218 0.000000
+  0.530973 0.011218 -0.000000
   ```
 
 - **Method:** Full-span Fourier lifting-line collocation.

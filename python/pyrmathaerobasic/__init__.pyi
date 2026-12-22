@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-from collections.abc import Sequence
+from collections.abc import Callable, Iterable, Sequence
 from typing import TypeAlias
 
 from . import _types
@@ -96,10 +96,53 @@ def ludwieg_tillmann_cf_f32(h: float, re_theta: float) -> float: ...
 
 GeneralWing = _types.GeneralWing
 
-def lifting_line_general(aspect_ratio: float, taper: float, alpha: Iterable[float], a0: float) -> GeneralWing: ...
-def lifting_line_nonlinear(aspect_ratio: float, taper: float, alpha: Iterable[float], section: object, damping: float, tolerance: float, max_steps: int) -> GeneralWing: ...
-def vlm_general(aspect_ratio: float, taper: float, sweep: float, alpha: float, strips: int, rows: int, spacing: int, dihedral: float, camber_slope: Iterable[float], xref: float, zref: float) -> GeneralWing: ...
-
-def lifting_line_general_f32(aspect_ratio: float, taper: float, alpha: Iterable[float], a0: float) -> GeneralWing: ...
-def lifting_line_nonlinear_f32(aspect_ratio: float, taper: float, alpha: Iterable[float], section: object, damping: float, tolerance: float, max_steps: int) -> GeneralWing: ...
-def vlm_general_f32(aspect_ratio: float, taper: float, sweep: float, alpha: float, strips: int, rows: int, spacing: int, dihedral: float, camber_slope: Iterable[float], xref: float, zref: float) -> GeneralWing: ...
+def lifting_line_general(
+    aspect_ratio: float, taper: float, alpha: Iterable[float], a0: float
+) -> GeneralWing: ...
+def lifting_line_nonlinear(
+    aspect_ratio: float,
+    taper: float,
+    alpha: Iterable[float],
+    section: Callable[[int, float], float],
+    damping: float,
+    tolerance: float,
+    max_steps: int,
+) -> GeneralWing: ...
+def vlm_general(
+    aspect_ratio: float,
+    taper: float,
+    sweep: float,
+    alpha: float,
+    strips: int,
+    rows: int,
+    spacing: int,
+    dihedral: float,
+    camber_slope: Iterable[float],
+    xref: float,
+    zref: float,
+) -> GeneralWing: ...
+def lifting_line_general_f32(
+    aspect_ratio: float, taper: float, alpha: Iterable[float], a0: float
+) -> GeneralWing: ...
+def lifting_line_nonlinear_f32(
+    aspect_ratio: float,
+    taper: float,
+    alpha: Iterable[float],
+    section: Callable[[int, float], float],
+    damping: float,
+    tolerance: float,
+    max_steps: int,
+) -> GeneralWing: ...
+def vlm_general_f32(
+    aspect_ratio: float,
+    taper: float,
+    sweep: float,
+    alpha: float,
+    strips: int,
+    rows: int,
+    spacing: int,
+    dihedral: float,
+    camber_slope: Iterable[float],
+    xref: float,
+    zref: float,
+) -> GeneralWing: ...

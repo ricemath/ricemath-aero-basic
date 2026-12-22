@@ -21,6 +21,7 @@ macro_rules! kind {
     (code) => { i32 };
     (order) => { u32 };
     (size) => { usize };
+    (callback) => { &Bound<'_, PyAny> };
     (list) => { &Bound<'_, PyAny> };
 }
 
@@ -64,6 +65,7 @@ macro_rules! functions {
                 m.add_function(wrap_pyfunction!($name, m)?)?;
                 m.add_function(wrap_pyfunction!($name32, m)?)?;
             )*
+            register_wings(m)?;
             Ok(())
         }
     };
@@ -211,4 +213,392 @@ functions! {
     "Boundary layer function `ludwieg_tillmann_cf` of the core."
     ludwieg_tillmann_cf ludwieg_tillmann_cf_f32 (h: real, re_theta: real) ["h", "re_theta", "out"]
     {} => aero::thwaites::ludwieg_tillmann_cf(h, re_theta), convert::float;
+}
+
+/// Full-span linear wing, with angles in radians.
+#[pyfunction]
+fn lifting_line_general(
+    py: Python<'_>,
+    aspect_ratio: f64,
+    taper: f64,
+    alpha: &Bound<'_, PyAny>,
+    a0: f64,
+) -> PyResult<Py<PyAny>> {
+    use aero::Float;
+    let angles = convert::flat::<f64>(alpha, 1)?;
+    let ar = f64::from_f64(aspect_ratio);
+    let taper = f64::from_f64(taper);
+    let a0 = f64::from_f64(a0);
+    let result = py
+        .detach(move || {
+            let mut work = vec![0.0; square(angles.len())];
+            aero::lifting_line_general::lifting_line_general(ar, taper, &angles, a0, &mut work)
+        })
+        .map_err(|e| {
+            convert::raise(
+                py,
+                &e,
+                &["aspect_ratio", "taper", "alpha", "n", "a0", "work"],
+            )
+        })?;
+    convert::named("GeneralWing")(py, result)
+}
+
+/// Full-span nonlinear wing; callback errors return to Python after the solver stops.
+#[pyfunction]
+fn lifting_line_nonlinear(
+    py: Python<'_>,
+    aspect_ratio: f64,
+    taper: f64,
+    alpha: &Bound<'_, PyAny>,
+    section: &Bound<'_, PyAny>,
+    damping: f64,
+    tolerance: f64,
+    max_steps: u32,
+) -> PyResult<Py<PyAny>> {
+    use aero::Float;
+    if !section.is_callable() {
+        return Err(pyo3::exceptions::PyTypeError::new_err(
+            "section must be callable",
+        ));
+    }
+    let angles = convert::flat::<f64>(alpha, 1)?;
+    let mut work = vec![
+        0.0;
+        if angles.len() <= MAX_STATIONS {
+            2 * angles.len()
+        } else {
+            0
+        }
+    ];
+    let mut failure = None;
+    let result = aero::lifting_line_general::lifting_line_nonlinear(
+        f64::from_f64(aspect_ratio),
+        f64::from_f64(taper),
+        &angles,
+        |j, angle| {
+            if failure.is_some() {
+                return f64::NAN;
+            }
+            match section
+                .call1((j, angle.to_f64()))
+                .and_then(|v| v.extract::<f64>())
+            {
+                Ok(value) => f64::from_f64(value),
+                Err(error) => {
+                    failure = Some(error);
+                    f64::NAN
+                }
+            }
+        },
+        [f64::from_f64(damping), f64::from_f64(tolerance)],
+        max_steps,
+        &mut work,
+    );
+    if let Some(error) = failure {
+        return Err(error);
+    }
+    let values = result.map_err(|e| {
+        convert::raise(
+            py,
+            &e,
+            &[
+                "aspect_ratio",
+                "taper",
+                "alpha",
+                "n",
+                "section",
+                "ctx",
+                "damping",
+                "tolerance",
+                "max_steps",
+                "work",
+            ],
+        )
+    })?;
+    convert::named("GeneralWing")(py, values)
+}
+
+/// Vortex lattice with spacing, dihedral, camber and a moment reference.
+#[pyfunction]
+fn vlm_general(
+    py: Python<'_>,
+    aspect_ratio: f64,
+    taper: f64,
+    sweep: f64,
+    alpha: f64,
+    strips: usize,
+    rows: usize,
+    spacing: i32,
+    dihedral: f64,
+    camber_slope: &Bound<'_, PyAny>,
+    xref: f64,
+    zref: f64,
+) -> PyResult<Py<PyAny>> {
+    use aero::Float;
+    let slopes = convert::flat::<f64>(camber_slope, 1)?;
+    let spacing = match spacing {
+        0 => aero::vlm_general::Spacing::Equal,
+        1 => aero::vlm_general::Spacing::Cosine,
+        _ => {
+            return Err(convert::raise(
+                py,
+                &aero::Error::InvalidInput {
+                    name: "spacing",
+                    reason: "must be 0 (equal) or 1 (cosine)",
+                },
+                &[
+                    "aspect_ratio",
+                    "taper",
+                    "sweep",
+                    "alpha",
+                    "strips",
+                    "rows",
+                    "spacing",
+                ],
+            ));
+        }
+    };
+    let result = py
+        .detach(move || {
+            let n = strips.saturating_mul(rows);
+            let mut work = vec![0.0; if n <= 200 { n * (n + 1) } else { 0 }];
+            let options = aero::vlm_general::VlmOptions {
+                spacing,
+                dihedral: f64::from_f64(dihedral),
+                camber_slope: &slopes,
+                moment_ref: [f64::from_f64(xref), f64::from_f64(zref)],
+            };
+            aero::vlm_general::vlm_general(
+                f64::from_f64(aspect_ratio),
+                f64::from_f64(taper),
+                f64::from_f64(sweep),
+                f64::from_f64(alpha),
+                strips,
+                rows,
+                &options,
+                &mut work,
+            )
+        })
+        .map_err(|e| {
+            convert::raise(
+                py,
+                &e,
+                &[
+                    "aspect_ratio",
+                    "taper",
+                    "sweep",
+                    "alpha",
+                    "strips",
+                    "rows",
+                    "spacing",
+                    "dihedral",
+                    "camber_slope",
+                    "camber_len",
+                    "xref",
+                    "zref",
+                    "work",
+                ],
+            )
+        })?;
+    convert::named("GeneralWing")(py, result)
+}
+
+/// Full-span linear wing, with angles in radians.
+#[pyfunction]
+fn lifting_line_general_f32(
+    py: Python<'_>,
+    aspect_ratio: f64,
+    taper: f64,
+    alpha: &Bound<'_, PyAny>,
+    a0: f64,
+) -> PyResult<Py<PyAny>> {
+    use aero::Float;
+    let angles = convert::flat::<f32>(alpha, 1)?;
+    let ar = f32::from_f64(aspect_ratio);
+    let taper = f32::from_f64(taper);
+    let a0 = f32::from_f64(a0);
+    let result = py
+        .detach(move || {
+            let mut work = vec![0.0; square(angles.len())];
+            aero::lifting_line_general::lifting_line_general(ar, taper, &angles, a0, &mut work)
+        })
+        .map_err(|e| {
+            convert::raise(
+                py,
+                &e,
+                &["aspect_ratio", "taper", "alpha", "n", "a0", "work"],
+            )
+        })?;
+    convert::named("GeneralWing")(py, result)
+}
+
+/// Full-span nonlinear wing; callback errors return to Python after the solver stops.
+#[pyfunction]
+fn lifting_line_nonlinear_f32(
+    py: Python<'_>,
+    aspect_ratio: f64,
+    taper: f64,
+    alpha: &Bound<'_, PyAny>,
+    section: &Bound<'_, PyAny>,
+    damping: f64,
+    tolerance: f64,
+    max_steps: u32,
+) -> PyResult<Py<PyAny>> {
+    use aero::Float;
+    if !section.is_callable() {
+        return Err(pyo3::exceptions::PyTypeError::new_err(
+            "section must be callable",
+        ));
+    }
+    let angles = convert::flat::<f32>(alpha, 1)?;
+    let mut work = vec![
+        0.0;
+        if angles.len() <= MAX_STATIONS {
+            2 * angles.len()
+        } else {
+            0
+        }
+    ];
+    let mut failure = None;
+    let result = aero::lifting_line_general::lifting_line_nonlinear(
+        f32::from_f64(aspect_ratio),
+        f32::from_f64(taper),
+        &angles,
+        |j, angle| {
+            if failure.is_some() {
+                return f32::NAN;
+            }
+            match section
+                .call1((j, angle.to_f64()))
+                .and_then(|v| v.extract::<f64>())
+            {
+                Ok(value) => f32::from_f64(value),
+                Err(error) => {
+                    failure = Some(error);
+                    f32::NAN
+                }
+            }
+        },
+        [f32::from_f64(damping), f32::from_f64(tolerance)],
+        max_steps,
+        &mut work,
+    );
+    if let Some(error) = failure {
+        return Err(error);
+    }
+    let values = result.map_err(|e| {
+        convert::raise(
+            py,
+            &e,
+            &[
+                "aspect_ratio",
+                "taper",
+                "alpha",
+                "n",
+                "section",
+                "ctx",
+                "damping",
+                "tolerance",
+                "max_steps",
+                "work",
+            ],
+        )
+    })?;
+    convert::named("GeneralWing")(py, values)
+}
+
+/// Vortex lattice with spacing, dihedral, camber and a moment reference.
+#[pyfunction]
+fn vlm_general_f32(
+    py: Python<'_>,
+    aspect_ratio: f64,
+    taper: f64,
+    sweep: f64,
+    alpha: f64,
+    strips: usize,
+    rows: usize,
+    spacing: i32,
+    dihedral: f64,
+    camber_slope: &Bound<'_, PyAny>,
+    xref: f64,
+    zref: f64,
+) -> PyResult<Py<PyAny>> {
+    use aero::Float;
+    let slopes = convert::flat::<f32>(camber_slope, 1)?;
+    let spacing = match spacing {
+        0 => aero::vlm_general::Spacing::Equal,
+        1 => aero::vlm_general::Spacing::Cosine,
+        _ => {
+            return Err(convert::raise(
+                py,
+                &aero::Error::InvalidInput {
+                    name: "spacing",
+                    reason: "must be 0 (equal) or 1 (cosine)",
+                },
+                &[
+                    "aspect_ratio",
+                    "taper",
+                    "sweep",
+                    "alpha",
+                    "strips",
+                    "rows",
+                    "spacing",
+                ],
+            ));
+        }
+    };
+    let result = py
+        .detach(move || {
+            let n = strips.saturating_mul(rows);
+            let mut work = vec![0.0; if n <= 200 { n * (n + 1) } else { 0 }];
+            let options = aero::vlm_general::VlmOptions {
+                spacing,
+                dihedral: f32::from_f64(dihedral),
+                camber_slope: &slopes,
+                moment_ref: [f32::from_f64(xref), f32::from_f64(zref)],
+            };
+            aero::vlm_general::vlm_general(
+                f32::from_f64(aspect_ratio),
+                f32::from_f64(taper),
+                f32::from_f64(sweep),
+                f32::from_f64(alpha),
+                strips,
+                rows,
+                &options,
+                &mut work,
+            )
+        })
+        .map_err(|e| {
+            convert::raise(
+                py,
+                &e,
+                &[
+                    "aspect_ratio",
+                    "taper",
+                    "sweep",
+                    "alpha",
+                    "strips",
+                    "rows",
+                    "spacing",
+                    "dihedral",
+                    "camber_slope",
+                    "camber_len",
+                    "xref",
+                    "zref",
+                    "work",
+                ],
+            )
+        })?;
+    convert::named("GeneralWing")(py, result)
+}
+/// Register the general wing solvers.
+fn register_wings(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    m.add_function(wrap_pyfunction!(lifting_line_general, m)?)?;
+    m.add_function(wrap_pyfunction!(lifting_line_nonlinear, m)?)?;
+    m.add_function(wrap_pyfunction!(vlm_general, m)?)?;
+    m.add_function(wrap_pyfunction!(lifting_line_general_f32, m)?)?;
+    m.add_function(wrap_pyfunction!(lifting_line_nonlinear_f32, m)?)?;
+    m.add_function(wrap_pyfunction!(vlm_general_f32, m)?)?;
+    Ok(())
 }

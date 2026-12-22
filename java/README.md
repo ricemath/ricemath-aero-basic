@@ -521,7 +521,7 @@ Every function in `ricemath_aerobasic.h`, including every `_f32` form, has a Jav
 ## General wing solvers
 
 `liftingLineGeneral(8.0, 0.4, new double[]{0.1}, 6.0, new double[2])` returns
-`GeneralWing(0.530973, 0.011218, 0.000000)`, rounded to six decimals.
+`GeneralWing(0.530973, 0.011218, -0.000000)`, rounded to six decimals.
 It uses full-span station angles in radians and returns dimensionless lift, induced drag and rolling moment.
 
 `liftingLineNonlinear(8.0, 0.4, new double[]{0.1}, (j, a) -> 6*a, 0.025, 1e-16, 20000, new double[2])`

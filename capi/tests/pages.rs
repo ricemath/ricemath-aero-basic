@@ -131,7 +131,13 @@ fn function_examples_print_the_page_output() {
         panic!("no Functions section")
     };
     let mut source = String::from("#include <stdio.h>\n#include \"ricemath_aerobasic.h\"\n");
-    let callback = PAGE.split("## Wing section callback").nth(1).unwrap().split("## Functions").next().unwrap();
+    let callback = PAGE
+        .split("## Wing section callback")
+        .nth(1)
+        .unwrap()
+        .split("## Functions")
+        .next()
+        .unwrap();
     source.push_str(fenced(callback, "```c\n").unwrap().0);
     source.push('\n');
     let mut main = String::from("int main(void)\n{\n");

@@ -120,8 +120,12 @@ def _load() -> ct.CDLL:
     """Load the C library and declare the type of each function."""
     lib = ct.CDLL(str(_find_library()))
     for suffix, real in (("", ct.c_double), ("_f32", ct.c_float)):
-        types = {"r": real, "p": ct.POINTER(real), "v": ct.c_void_p,
-                 "c": ct.CFUNCTYPE(real, ct.c_size_t, real, ct.c_void_p)}
+        types = {
+            "r": real,
+            "p": ct.POINTER(real),
+            "v": ct.c_void_p,
+            "c": ct.CFUNCTYPE(real, ct.c_size_t, real, ct.c_void_p),
+        }
         types |= {"i": ct.c_int32, "u": ct.c_uint32, "z": ct.c_size_t}
         for name, codes in _CODES.items():
             function = getattr(lib, PREFIX + name + suffix)
@@ -264,8 +268,17 @@ def _arrays(suffix: str, real: type[ct.c_double] | type[ct.c_float]) -> dict[str
         size = n * (n + 1) if n <= MAX_STATIONS else 0
         angles = (real * max(1, n))(*values)
         work, out = (real * max(1, size))(), (real * 3)()
-        _call("lifting_line_general" + suffix, _real(aspect_ratio), _real(taper),
-              angles, n, _real(a0), work, size, out)
+        _call(
+            "lifting_line_general" + suffix,
+            _real(aspect_ratio),
+            _real(taper),
+            angles,
+            n,
+            _real(a0),
+            work,
+            size,
+            out,
+        )
         return _types.GeneralWing(*out)
 
     def lifting_line_nonlinear(aspect_ratio, taper, alpha, section, damping, tolerance, max_steps):
@@ -289,30 +302,64 @@ def _arrays(suffix: str, real: type[ct.c_double] | type[ct.c_float]) -> dict[str
 
         callback = ct.CFUNCTYPE(real, ct.c_size_t, real, ct.c_void_p)(curve)
         try:
-            _call("lifting_line_nonlinear" + suffix, _real(aspect_ratio), _real(taper),
-                  angles, n, callback, None, _real(damping), _real(tolerance),
-                  _whole(max_steps, 32), work, size, out)
+            _call(
+                "lifting_line_nonlinear" + suffix,
+                _real(aspect_ratio),
+                _real(taper),
+                angles,
+                n,
+                callback,
+                None,
+                _real(damping),
+                _real(tolerance),
+                _whole(max_steps, 32),
+                work,
+                size,
+                out,
+            )
         finally:
             if failure:
                 raise failure[0]
         return _types.GeneralWing(*out)
 
-    def vlm_general(aspect_ratio, taper, sweep, alpha, strips, rows, spacing, dihedral,
-                    camber_slope, xref, zref):
+    def vlm_general(
+        aspect_ratio, taper, sweep, alpha, strips, rows, spacing, dihedral, camber_slope, xref, zref
+    ):
         strips, rows = _size(strips), _size(rows)
         n = strips * rows
         size = n * (n + 1) if n <= 200 else 0
         slopes = _flat(camber_slope, 1)
         values = (real * max(1, len(slopes)))(*slopes)
         work, out = (real * max(1, size))(), (real * 3)()
-        _call("vlm_general" + suffix, *map(_real, (aspect_ratio, taper, sweep, alpha)),
-              strips, rows, _edge(spacing), _real(dihedral), values, len(slopes),
-              _real(xref), _real(zref), work, size, out)
+        _call(
+            "vlm_general" + suffix,
+            *map(_real, (aspect_ratio, taper, sweep, alpha)),
+            strips,
+            rows,
+            _edge(spacing),
+            _real(dihedral),
+            values,
+            len(slopes),
+            _real(xref),
+            _real(zref),
+            work,
+            size,
+            out,
+        )
         return _types.GeneralWing(*out)
 
-    return {f.__name__: f for f in (solve_dense, naca4_nodes, hess_smith, thwaites_theta,
-                                    lifting_line_general, lifting_line_nonlinear, vlm_general)}
-
+    return {
+        f.__name__: f
+        for f in (
+            solve_dense,
+            naca4_nodes,
+            hess_smith,
+            thwaites_theta,
+            lifting_line_general,
+            lifting_line_nonlinear,
+            vlm_general,
+        )
+    }
 
 
 for _suffix, _type in (("", ct.c_double), ("_f32", ct.c_float)):
