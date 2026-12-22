@@ -1,1 +1,2 @@
 Copy roots templates into docs/sources/ci-template, adapt to aero-basic, keep publish job, drop macos-13/14. ci-template.md needs fetch.
+- 2026-12-22T17:30:47Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: .github/workflows/c-release.yml, .github/workflows/release-ci.yml, .github/workflows/wheels.yml, .github/workflows/wheels.yml.new, docs/sources/ci-template/c-release.yml, docs/sources/ci-template/release-ci.yml, docs/sources/ci-template/wheels.yml, docs/worker-notes/demand-646ee6bfe37d418f995b4ce978bfd0de.md, tools/check_wheels_workflow.py.
