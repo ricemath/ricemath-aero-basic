@@ -114,6 +114,7 @@ Its chord is not 1.
 - [`lifting_line`](#lifting_line)
 - [`elliptic_wing`](#elliptic_wing)
 - [`vlm`](#vlm)
+- [`vlm_general`](#vlm_general): lattice options and pitching moment.
 
 - **Airfoil:** the shape of a wing, cut across and seen from the side.
 - **Chord:** the straight line from the front edge of an airfoil to the back edge. All lengths in the airfoil functions are fractions of the chord, so the chord is 1.
@@ -357,7 +358,7 @@ fn main() -> Result<(), Error> {
 
 **Result:** three numbers with no unit: lift coefficient, induced drag coefficient and pitching moment coefficient (nose up is positive, reference chord is area divided by span).
 
-**It fails when:** an input is out of range (the error names it), the equations have no single answer, or a result is not finite.
+**Errors:** an input is out of range (the error names it), the equations have no single answer, or a result is not finite.
 
 **Method:** One horseshoe vortex on each panel; the Biot-Savart law gives the influence; the flow must not pass through the surface at each control point. The derivation is in the module doc.
 
@@ -370,10 +371,17 @@ use ricemath_aero_basic::{Error, VlmOptions, vlm_general};
 
 fn main() -> Result<(), Error> {
     let mut work = [0.0_f64; 8 * 9];
-    let result = vlm_general(6.0, 0.5, 0.3, 0.05, 8, 1, &VlmOptions::plain(), &mut work)?;
-    assert!(result[0] > 0.0);
+    let result = vlm_general(
+        6.0, 0.5, 0.3, 0.05, 8, 1,
+        &VlmOptions::plain(), &mut work,
+    )?;
+    println!("positive lift: {}", result[0] > 0.0);
     Ok(())
 }
+```
+
+```text
+positive lift: true
 ```
 
 For cosine spacing, set `spacing: Spacing::Cosine` in `VlmOptions`; add chordwise rows with

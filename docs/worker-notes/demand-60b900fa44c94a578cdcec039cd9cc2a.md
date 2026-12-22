@@ -7,3 +7,4 @@ All eight VLM tests passed. Git output filtering truncated an initial restore; r
 The nine restored pages exactly match upstream. The full gate reached rustfmt and found unfinished formatting in the retained VLM files; formatted them and am checking clippy before restarting the gate.
 Fixed retained oracle lint errors with annotations and docs, simplified the camber input helper, and completed plain-options API docs. Clippy and focused lint checks pass; verifying generator reproducibility and rerunning the full gate.
 Generator reproduces all 30 reference rows byte for byte; all nine reviewed pages match merged upstream byte for byte. The full gate passed page checks, specs, formatting, host/ARM clippy and API docs, and is running C validation.
+The full Rust tests exposed README conventions: every root export needs an index entry, and every example needs an adjacent output block. Added both for vlm_general; rerunning the README tests and gate.
