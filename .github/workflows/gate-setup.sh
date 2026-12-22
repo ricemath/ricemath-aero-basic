@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 
 sudo apt-get update
-sudo apt-get install -y build-essential clang-tidy cppcheck gnat gprbuild libaunit-dev
+sudo apt-get install -y build-essential clang-tidy cppcheck gnat gprbuild libaunit-dev openjdk-22-jdk-headless
 # gnatformat, gnatcheck and gnatprove come from Alire: alr toolchain --select and alr install.
 alr install gnatformat gnatprove gnatcheck
 rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown
