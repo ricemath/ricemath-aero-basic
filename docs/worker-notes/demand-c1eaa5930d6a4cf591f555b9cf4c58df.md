@@ -6,3 +6,4 @@ The four focused platform Node tests pass. Verified all three workflow source co
 The gate has passed workflow checks and all lint stages and is compiling the Rust suite. No additional code changes are needed for the retained review findings: provenance is supplied input, x38 is covered by the Python SKIP requirement, and the wheel checker has the explicit narrow authorization.
 The first gate run stopped because npm pack tried to write its cache on the read-only home filesystem. Rerunning the unchanged gate with npm_config_cache under /tmp fixes that environment constraint without editing project files.
 The gate retry is running with a writable temporary npm cache. The focused platform checks remain green, and the resolved provenance file has no conflict markers.
+The gate retry passed the Rust suites, including x38 oracle_output_is_reproducible, and progressed beyond Python to the binding checks. The temporary npm cache resolved the previous environment failure.
