@@ -10,3 +10,4 @@ The writable npm cache resolved the gate failure. Rerun passed wasm checks and P
 Gate passed Perl and Excel checks and reached MATLAB/Octave tests. No additional source changes; the type fix and regenerated hash remain the only functional edits.
 MATLAB/Octave and XLL passed. Gate then stopped on read-only staticcheck cache; rerunning with XDG_CACHE_HOME and npm cache in /tmp while preserving the existing Go build cache.
 Third gate run passed Rust, wasm, and Python source tests again with writable cache directories; continuing the full gate to verify the Go cache fix and remaining steps.
+Installed-wheel, Perl, and Excel checks passed again. MATLAB/Octave checks are progressing before XLL and Go; no new code failure has appeared.
