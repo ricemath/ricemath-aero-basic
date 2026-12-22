@@ -18,7 +18,7 @@ package Ricemath_Aero_Basic.General with SPARK_Mode => Off is
    end record;
    --  Alpha is radians at theta=pi*(j+1)/(n+1), n in 1..500.
    --  AR>0, taper in [0,10], A0>0 per radian. Work needs n*(n+1).
-   --  Returns [CL, CDi, Cl]. Errors name invalid inputs, singular or nonfinite.
+   --  Returns [CL, CDi, Cl]. Errors: invalid input, singular, nonfinite.
    procedure Lifting_Line_General
      (Aspect_Ratio, Taper : Real;
       Alpha               : Real_Array;

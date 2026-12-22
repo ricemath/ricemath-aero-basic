@@ -44,9 +44,12 @@ export type Panel = Readonly<{ cl_circulation: number; cl_pressure: number; cm_o
 export type Node = readonly [number, number];
 
 /** The functions of one precision (`f64` or `f32`): the members of `load(...).f64`. */
+export type FullSpanLift = Readonly<{ CL: number; CDi: number; Cl: number }>;
+export type LatticeLift = Readonly<{ CL: number; CDi: number; CM: number }>;
+
 export interface Functions {
-  liftingLineGeneral(aspect_ratio: number, taper: number, a0: number, alpha: ArrayLike<number>): Readonly<{CL: number; CDi: number; Cl: number}>;
-  vlmGeneral(aspect_ratio: number, taper: number, sweep: number, alpha: number, strips: number, rows: number, spacing?: number, dihedral?: number, xref?: number, zref?: number, camber_slope?: ArrayLike<number>): Readonly<{CL: number; CDi: number; CM: number}>;
+  liftingLineGeneral(aspect_ratio: number, taper: number, a0: number, alpha: ArrayLike<number>): FullSpanLift;
+  vlmGeneral(aspect_ratio: number, taper: number, sweep: number, alpha: number, strips: number, rows: number, spacing?: number, dihedral?: number, xref?: number, zref?: number, camber_slope?: ArrayLike<number>): LatticeLift;
   call(name: string, args: ArrayLike<Arg>): readonly number[];
   solveDense(a: ArrayLike<number>): readonly number[];
   naca4Thickness(t: number, x: number, te: TrailingEdge): number;
