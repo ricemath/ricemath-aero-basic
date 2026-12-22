@@ -10,3 +10,4 @@ The page gate requires root-reexported functions in every language page; retaine
 Corrected the test import after moving the APIs to their public module. All six focused tests pass again in 0.65 seconds; the gate has passed page/spec/fixture checks and is running workspace clippy.
 Full gate passed Rust clippy (including SIMD and ARM targets), fixture/spec checks and C lint; it is proceeding through the remaining language and integration checks.
 Gate reached Rust tests and found the README link must be absolute. Corrected it to the repository URL; rerunning focused documentation tests and the full gate.
+All 18 documentation tests pass after the absolute-link fix. The complete gate is rerunning with no changes to old solver code or existing reference files.
