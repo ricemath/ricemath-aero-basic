@@ -125,3 +125,16 @@ and sine orthogonality, as shown in the module doc. Iteration controls are calle
 numpy and scipy packages for reference values only (their source is not read). It solves
 at 60 digits with LU / multidimensional Newton and checks with numpy / scipy roots.
 Generated references and their generator/data hashes are under `tests/data/`.
+| https://ntrs.nasa.gov/api/citations/19930091610/downloads/19930091610.pdf | 2026-12-22 | 7c2cf31a0923bcca36527eecdcb5a29928a1a3eb93399c0418b04b287396c1df | docs/sources/naca-report-537.pdf |
+| https://ntrs.nasa.gov/api/citations/19970008124/downloads/19970008124.pdf | 2026-12-22 | e54cefc611505a3821898b49e941b3631f24f605f5b0359e08b972599d8e585a | docs/sources/nasa-tm-4741.pdf |
+| https://ntrs.nasa.gov/api/citations/19930090976/downloads/19930090976.pdf | 2026-12-22 | 9f27283b704821192fc9dba4ed625f62002903b5127bc869cd04ac0a5cc54efd | docs/sources/naca-report-824.pdf |
+
+### Sources of AERO-NACA-FAMILIES-RS (read 2026-12-22)
+
+| Title | Address | Date | sha256 | Terms | What is used |
+|---|---|---|---|---|---|
+| NACA Report 537, Jacobs and Pinkerton, tests of related airfoils with the maximum camber far forward | https://ntrs.nasa.gov/api/citations/19930091610/downloads/19930091610.pdf (docs/sources/naca-report-537.pdf) | 2026-12-22 | 7c2cf31a0923bcca36527eecdcb5a29928a1a3eb93399c0418b04b287396c1df | NASA record: work of the US Government, public use permitted | reflexed mean line equations, the ratio k2/k1 and Table I (m, k1) for 221 to 251; `read: direct` |
+| NASA TM 4741, Ladson, Brooks, Hill and Hicks, computer program to obtain ordinates for NACA airfoils | https://ntrs.nasa.gov/api/citations/19970008124/downloads/19970008124.pdf (docs/sources/nasa-tm-4741.pdf) | 2026-12-22 | e54cefc611505a3821898b49e941b3631f24f605f5b0359e08b972599d8e585a | NASA record: work of the US Government, public use permitted | 3-digit reflex equations and constants table (check of Report 537), 6-series mean line equation with g and h; `read: direct` |
+| NACA Report 824, Abbott, von Doenhoff and Stivers, summary of airfoil data | https://ntrs.nasa.gov/api/citations/19930090976/downloads/19930090976.pdf (docs/sources/naca-report-824.pdf) | 2026-12-22 | 9f27283b704821192fc9dba4ed625f62002903b5127bc869cd04ac0a5cc54efd | NASA record: work of the US Government, public use permitted | not used for a constant; 6-series thickness forms are left out (tables) |
+
+The three PDFs are not in the published package (`Cargo.toml` `include` has no `docs/sources`).

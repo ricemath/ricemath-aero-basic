@@ -1,0 +1,34 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: naca6
+module: naca6
+status: implemented
+row: AERO-NACA-FAMILIES-RS
+items: [naca6_mean_line, naca6_mean_line_g_h]
+signatures: |
+  pub fn naca6_mean_line<T: Float>(a: T, design_cl: T, x: T) -> Result<[T; 2], Error>
+  pub fn naca6_mean_line_g_h<T: Float>(a: T) -> Result<[T; 2], Error>
+summary: "the NACA 6-series mean line with the loading extent a and the design lift coefficient: ordinate, slope and the constants g and h; the 6-series thickness forms are left out (stored tables)"
+fixture: tests/data/naca6.tsv naca6_mean_line
+formula: "yc = cl_i/(2 pi (a+1)) {1/(1-a)[(a-x)^2 ln|a-x|/2 - (1-x)^2 ln(1-x)/2 + (1-x)^2/4 - (a-x)^2/4] - x ln x + g - h x}; g = -1/(1-a)[a^2 (ln a/2 - 1/4) + 1/4]; h = 1/(1-a)[(1-a)^2 ln(1-a)/2 - (1-a)^2/4] + g"
+range_note: "a in [0, 1); design_cl in (0, 2]; x in (0, 1] (the slope is infinite at x = 0); scale floor 0.01"
+citations:
+  - source: "Ladson, C. L. et al., NASA TM 4741 (1996), 6-series camber line equations (docs/sources/nasa-tm-4741.pdf)"
+    locator: "p. 8, the 6-series equation with g and h"
+    read: direct
+  - source: "Abbott, I. H., von Doenhoff, A. E. and Stivers, L. S., NACA Report 824 (1945) (docs/sources/naca-report-824.pdf)"
+    locator: "listed as the origin of the mean lines; equations taken from TM 4741"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.3.0"
+    locator: "route O values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits: the TM 4741 equation; slope by mpmath numerical differentiation; bound k * eps * scale"
+    test: tests/naca6.rs
+  - route: X
+    what: "the ordinate of the generator is checked to be 0 at x = 0 and x = 1 for every a"
+    test: tests/naca6.rs
+  - route: P
+    what: "the ordinate is 0 at both ends; yc is linear in design_cl; the input errors"
+    test: tests/naca6.rs
+types: [f32, f64]

@@ -1,0 +1,35 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: naca5_reflexed
+module: naca5_reflexed
+status: implemented
+row: AERO-NACA-FAMILIES-RS
+items: [naca5_reflex_constants, naca5_reflex_camber, naca5_reflex_surface]
+signatures: |
+  pub fn naca5_reflex_constants<T: Float>(designation: u16) -> Result<[T; 3], Error>
+  pub fn naca5_reflex_camber<T: Float>(designation: u16, design_cl: T, x: T) -> Result<[T; 2], Error>
+  pub fn naca5_reflex_surface<T: Float>(designation: u16, design_cl: T, t: T, x: T, te: TrailingEdge) -> Result<[T; 4], Error>
+summary: "the reflexed NACA 5-digit mean lines 221, 231, 241, 251: the printed junction point m and scale k1, the ratio k2/k1, the mean line and slope, and the surface points"
+fixture: tests/data/naca5_reflexed.tsv naca5_reflex_camber
+formula: "K = k2/k1 = (3 (m - p)^2 - m^3) / (1 - m)^3; yc = (k1/6)[(x-m)^3 - K (1-m)^3 x - m^3 x + m^3] for x < m, (k1/6)[K (x-m)^3 - K (1-m)^3 x - m^3 x + m^3] for x >= m; k1 scales with design_cl / 0.3"
+range_note: "designation in {221, 231, 241, 251}; design_cl in (0, 2]; t in (0, 1]; x in [0, 1]; scale floor 0.01"
+citations:
+  - source: "Jacobs, E. N. and Pinkerton, R. M., NACA Report 537 (1935), reflexed mean line equations and Table I (docs/sources/naca-report-537.pdf; work of the US Government)"
+    locator: "p. 522, the reflexed mean line equations, the ratio k2/k1 and Table I (m, k1)"
+    read: direct
+  - source: "Ladson, C. L. et al., NASA TM 4741 (1996), 3-digit reflex camber line (docs/sources/nasa-tm-4741.pdf)"
+    locator: "p. 8, the 3-digit reflex equations and the table of m, r, k1, k2/k1"
+    read: direct
+  - source: "mpmath (BSD-3-Clause), mpmath 1.3.0"
+    locator: "route O values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits: the Report 537 equations with the printed constants; slope by mpmath numerical differentiation; k2/k1 checked against the printed ratios; bound k * eps * scale"
+    test: tests/naca5_reflexed.rs
+  - route: X
+    what: "the printed k2/k1 of Report 537 Table I and TM 4741 agree with the formula within their printed digits (checked in the generator)"
+    test: tests/naca5_reflexed.rs
+  - route: P
+    what: "the slope is continuous at x = m; the ordinate is 0 at x = 0 and x = 1; yc is linear in design_cl; the surface tends to the mean line for a thin section; the input errors"
+    test: tests/naca5_reflexed.rs
+types: [f32, f64]

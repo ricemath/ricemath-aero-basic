@@ -47,8 +47,8 @@ Adjustments to the plan row FLUID-7 (2026-12-01). The owner can change each one:
 2. NACA 5-digit: the standard (not reflexed) mean lines only, with `m` and `k1` computed from their
    defining conditions (the zero slope at `p`, the ideal lift `design_cl`), not copied from the printed
    table. The computed values differ from the printed ones in the last printed digits (`p = 0.15`:
-   `m = 0.20268`, `k1 = 15.9197`; the printed table has 0.2025 and 15.957). Reflexed mean lines and the
-   NACA 6-series are later. `p` is limited to `[0.05, 0.4]` (below 0.05 the closed form loses digits).
+   `m = 0.20268`, `k1 = 15.9197`; the printed table has 0.2025 and 15.957). Reflexed mean lines (module `naca5_reflexed`, printed constants) and the
+   NACA 6-series mean line (module `naca6`) are built; 6-series thickness is later. `p` is limited to `[0.05, 0.4]` (below 0.05 the closed form loses digits).
 3. Panel method: Hess-Smith (constant sources, one vortex strength). The linear-strength vortex panel
    method of Katz and Plotkin is later; the book was not read.
 4. Vortex lattice: one chordwise row of horseshoe vortices, equal strip widths, flat wing, planar
@@ -124,7 +124,7 @@ rows without a dependency run in parallel without conflicts.
 
 ## Later (not 0.1)
 
-The standard atmosphere (after a licence note of its source), reflexed 5-digit and 6-series mean lines,
+The standard atmosphere (after a licence note of its source), 6-series thickness forms,
 the linear-strength vortex panel method, a viscous boundary-layer coupling (Thwaites, integral methods),
 compressibility corrections (with FLUID-3), cosine-spaced and multi-row vortex lattices with camber,
 dihedral and moments, lifting-line sweep corrections, airfoil coordinate files as caller inputs (a parser in a
