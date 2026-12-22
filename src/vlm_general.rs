@@ -199,7 +199,10 @@ fn check<T: Float>(
     check_finite("moment_ref", o.moment_ref[0])?;
     check_finite("moment_ref", o.moment_ref[1])?;
     if work < n * rows * (n * rows + 1) {
-        return Err(invalid("work", "is shorter than N * (N + 1), N = strips * rows"));
+        return Err(invalid(
+            "work",
+            "is shorter than N * (N + 1), N = strips * rows",
+        ));
     }
     Ok(())
 }

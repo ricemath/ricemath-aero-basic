@@ -3,3 +3,5 @@ I will read the repository plan and rules, then compare the affected documentati
 I will preserve the existing VLM implementation and restore only unintended documentation changes.
 I will run the focused validation and the declared project gate, and report evidence for all findings.
 The nine findings are omission-list edits; restored those files from the merged upstream head. Next: teach the page checker to use documented Rust availability without changing other language pages.
+All eight VLM tests passed. Git output filtering truncated an initial restore; recovered complete documents using the system Git reader and removed only the nine omission entries. Added shared Rust-only availability and checker regressions.
+The nine restored pages exactly match upstream. The full gate reached rustfmt and found unfinished formatting in the retained VLM files; formatted them and am checking clippy before restarting the gate.

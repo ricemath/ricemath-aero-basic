@@ -311,6 +311,8 @@ This library does basic math for the shape and the lift of wings. A wing, or an 
 
 ### vlm_general
 
+**Availability:** Rust only.
+
 **In plain words:** Like `vlm`, but with options: strips that are narrower near the tips, several rows along the chord, a bent (cambered) wing section, dihedral, and the pitching moment. Call it with `VlmOptions::plain()` first; add options after.
 
 **Inputs:**

@@ -343,6 +343,42 @@ fn main() -> Result<(), Error> {
 
 **Method:** It finds the place where the slope of the thickness is zero, with a bisection search.
 
+### `vlm_general`
+
+**Availability:** Rust only.
+
+**In plain words:** Like `vlm`, but with options: strips that are narrower near the tips, several rows along the chord, a bent (cambered) wing section, dihedral, and the pitching moment. Call it with `VlmOptions::plain()` first; add options after.
+
+**Inputs:**
+- `aspect_ratio`, `taper`, `sweep`, `alpha`: as in `vlm`.
+- `strips`: an even number from 2 to 100. `rows`: from 1 to 8 (`strips * rows` at most 200).
+- `options`: `spacing` (`Equal` or `Cosine`), `dihedral` in radians (from -1.2 to 1.2), `camber_slope` (empty, or the slope of the camber line at each control point, `strips * rows` numbers from -1 to 1) and `moment_ref` (the point `[x, z]` of the moment, span is 2).
+- `work`: a work buffer of at least `N * (N + 1)` numbers, `N = strips * rows`.
+
+**Result:** three numbers with no unit: lift coefficient, induced drag coefficient and pitching moment coefficient (nose up is positive, reference chord is area divided by span).
+
+**It fails when:** an input is out of range (the error names it), the equations have no single answer, or a result is not finite.
+
+**Method:** One horseshoe vortex on each panel; the Biot-Savart law gives the influence; the flow must not pass through the surface at each control point. The derivation is in the module doc.
+
+**Call:** `vlm_general(aspect_ratio, taper, sweep, alpha, strips, rows, &options, &mut work)`.
+
+**Example:**
+
+```rust
+use ricemath_aero_basic::{Error, VlmOptions, vlm_general};
+
+fn main() -> Result<(), Error> {
+    let mut work = [0.0_f64; 8 * 9];
+    let result = vlm_general(6.0, 0.5, 0.3, 0.05, 8, 1, &VlmOptions::plain(), &mut work)?;
+    assert!(result[0] > 0.0);
+    Ok(())
+}
+```
+
+For cosine spacing, set `spacing: Spacing::Cosine` in `VlmOptions`; add chordwise rows with
+`rows`, caller camber slopes with `camber_slope`, and a dihedral angle with `dihedral`.
+
 ### `solve_dense`
 
 **In plain words:** Solves a set of linear equations. You need it when you have your own equations with `n` unknowns and you want the unknowns.
