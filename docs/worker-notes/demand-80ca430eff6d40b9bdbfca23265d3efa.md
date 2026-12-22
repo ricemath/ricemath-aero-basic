@@ -10,3 +10,4 @@ The gate stopped at the wasm README npm-pack test because the default npm cache 
 - 2026-12-22T18:30:20Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/wheels.yml.new, docs/ci-template.md, docs/perl.md, docs/worker-notes/demand-80ca430eff6d40b9bdbfca23265d3efa.md, perl/Makefile.PL, perl/lib/Math/RiceMath/AeroBasic.pm, perl/t/01-smoke.t, perl/t/21-dist.t, tests/x38_boundary_layer_oracle.rs.
 The second gate run passes all 61 prerequisite checks and the wasm npm-pack tests with a writable npm cache. It is now building the Python binding; the original failure was only the cache location.
 Python binding Clippy and release builds pass. All 103 Python package tests pass. The gate is building and testing the installed wheel next.
+The installed Python wheel passes 96 tests. Perl and R checks pass. The gate is continuing through Excel and the remaining language checks.
