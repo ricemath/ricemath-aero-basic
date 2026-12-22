@@ -26,3 +26,4 @@ The module-API gate rerun has passed Rust/no_std, Java, C and WebAssembly; Pytho
 R and Excel passed in the module-API rerun; MATLAB checks are in progress. Remaining task is completion of the unchanged full gate.
 MATLAB and XLL passed; Go race tests and benchmarks are running with the unchanged root API and writable cache.
 Go coverage and race tests passed with the new API in its public Rust module. Cross-platform Go builds are running; Ada validation follows.
+Finished: full gate exited 0 with final line GATE GREEN using writable temporary npm/XDG caches. All nine review paths match b51898d4 byte for byte; all retained fixture/reference files are unchanged. No remaining work.
