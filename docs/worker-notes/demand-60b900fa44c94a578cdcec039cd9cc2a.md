@@ -11,3 +11,4 @@ The full Rust tests exposed README conventions: every root export needs an index
 README example execution passes after updating the expected function count. Completed the required typed input-list format and narrow example lines; the gate is rerunning with those documentation fixes.
 All nine scope findings still pass byte-for-byte upstream comparison; diff whitespace check and page-checker regressions pass. The corrected full gate is running.
 The full Rust workspace tests, no_std host tests, rustdoc and microcontroller build passed. The gate has reached Java and remaining language integrations.
+The gate reached WebAssembly README packaging, which failed only because the default npm cache is read-only. Rerunning with npm_config_cache in /tmp; repository configuration is unchanged.
