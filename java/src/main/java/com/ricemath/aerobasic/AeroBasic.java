@@ -2,6 +2,8 @@ package com.ricemath.aerobasic;
 
 import java.lang.foreign.*;
 import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.nio.file.*;
 import java.io.IOException;
 import java.util.*;
@@ -962,5 +964,229 @@ public final class AeroBasic {
     @SuppressWarnings("restricted")
     public static String version() {
         return ((MemorySegment) invoke("version", ADDRESS)).reinterpret(128).getString(0);
+    }
+
+    /** Wing lift, induced drag and moment; all coefficients have no unit.
+     * @param cl lift coefficient
+     * @param cdi induced drag coefficient
+     * @param moment rolling Cl for lifting line, pitching CM for VLM
+     */
+    public record GeneralWing(double cl, double cdi, double moment) {}
+    /** Caller-supplied section lift curve. */
+    @FunctionalInterface
+    public interface Section {
+        /** Returns the dimensionless section lift.
+         * @param station zero-based station index
+         * @param angle effective angle in radians
+         * @return section lift
+         */
+        double lift(int station, double angle);
+    }
+    private static final class Callback {
+        final Section section;
+        Throwable failure;
+        Callback(Section section) { this.section = Objects.requireNonNull(section); }
+        double apply(long station, double angle, MemorySegment context) {
+            if (failure != null) return Double.NaN;
+            try { return section.lift(Math.toIntExact(station), angle); }
+            catch (Throwable e) { failure = e; return Double.NaN; }
+        }
+        double apply32(int station, double angle, MemorySegment context) {
+            return apply(station, angle, context);
+        }
+        void rethrow() {
+            if (failure instanceof RuntimeException e) throw e;
+            if (failure instanceof Error e) throw e;
+            if (failure != null) throw new IllegalStateException("Section callback failed", failure);
+        }
+    }
+    @SuppressWarnings("restricted")
+    private static MemorySegment stub(Call c, Callback callback) {
+        try {
+            boolean narrow = LINKER.canonicalLayouts().get("size_t").byteSize() == 4;
+            MethodHandle method = MethodHandles.lookup().findVirtual(Callback.class,
+                narrow ? "apply32" : "apply",
+                MethodType.methodType(double.class, narrow ? int.class : long.class, double.class, MemorySegment.class));
+            return LINKER.upcallStub(method.bindTo(callback), FunctionDescriptor.of(
+                JAVA_DOUBLE, LINKER.canonicalLayouts().get("size_t"), JAVA_DOUBLE, ADDRESS), c.arena);
+        } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
+    }
+    /** Solves full-span lifting line with arbitrary station angles.
+     * @param aspectRatio positive aspect ratio
+     * @param taper tip/root chord ratio in [0,10]
+     * @param alpha station angles in radians, length 1..500
+     * @param a0 positive section lift slope per radian
+     * @param work caller work, at least n*(n+1) values
+     * @return lift, induced drag and rolling moment coefficients
+     */
+    public static GeneralWing liftingLineGeneral(double aspectRatio, double taper, double[] alpha, double a0, double[] work) {
+        try (var c = new Call()) {
+            double[] out = new double[3];
+            c.run("lifting_line_general", aspectRatio, taper, c.array(alpha), (long) alpha.length,
+                a0, c.array(work), (long) work.length, c.array(out));
+            return new GeneralWing(out[0], out[1], out[2]);
+        }
+    }
+    /** Solves full-span lifting line using a caller section curve.
+     * @param aspectRatio positive aspect ratio
+     * @param taper tip/root chord ratio in [0,10]
+     * @param alpha station angles in radians, length 1..500
+     * @param section section lift curve; exceptions are rethrown after the native call
+     * @param damping update fraction in (0,1]
+     * @param tolerance positive undamped residual bound
+     * @param maxSteps positive number of residual evaluations
+     * @param work caller work, at least 2*n values
+     * @return lift, induced drag and rolling moment coefficients
+     */
+    public static GeneralWing liftingLineNonlinear(double aspectRatio, double taper, double[] alpha, Section section,
+            double damping, double tolerance, int maxSteps, double[] work) {
+        if (maxSteps <= 0) throw new IllegalArgumentException("maxSteps must be positive");
+        try (var c = new Call()) {
+            double[] out = new double[3];
+            var callback = new Callback(section);
+            try {
+                c.run("lifting_line_nonlinear", aspectRatio, taper, c.array(alpha), (long) alpha.length,
+                    stub(c, callback), MemorySegment.NULL, damping, tolerance, maxSteps,
+                    c.array(work), (long) work.length, c.array(out));
+            } finally { callback.rethrow(); }
+            return new GeneralWing(out[0], out[1], out[2]);
+        }
+    }
+    /** Solves a vortex lattice with several chordwise rows.
+     * @param aspectRatio positive aspect ratio
+     * @param taper tip/root chord ratio in [0,10]
+     * @param sweep leading-edge sweep in radians, absolute value at most 1.4
+     * @param alpha incidence in radians
+     * @param strips even spanwise strip count in 2..100
+     * @param rows chordwise row count in 1..8; strips*rows at most 200
+     * @param spacing 0 equal or 1 cosine
+     * @param dihedral radians, absolute value at most 1.2
+     * @param camberSlope empty or strips*rows slopes, each in [-1,1]
+     * @param xref moment reference x in span units
+     * @param zref moment reference z in span units
+     * @param work at least N*(N+1) values, N=strips*rows
+     * @return lift, induced drag and pitching moment coefficients
+     */
+    public static GeneralWing vlmGeneral(double aspectRatio, double taper, double sweep, double alpha, int strips, int rows,
+            int spacing, double dihedral, double[] camberSlope, double xref, double zref, double[] work) {
+        try (var c = new Call()) {
+            double[] out = new double[3];
+            c.run("vlm_general", aspectRatio, taper, sweep, alpha, (long) strips, (long) rows,
+                spacing, dihedral, c.array(camberSlope), (long) camberSlope.length, xref, zref,
+                c.array(work), (long) work.length, c.array(out));
+            return new GeneralWing(out[0], out[1], out[2]);
+        }
+    }
+
+    /** Wing lift, induced drag and moment; all coefficients have no unit.
+     * @param cl lift coefficient
+     * @param cdi induced drag coefficient
+     * @param moment rolling Cl for lifting line, pitching CM for VLM
+     */
+    public record GeneralWingF(float cl, float cdi, float moment) {}
+    /** Caller-supplied section lift curve. */
+    @FunctionalInterface
+    public interface SectionF {
+        /** Returns the dimensionless section lift.
+         * @param station zero-based station index
+         * @param angle effective angle in radians
+         * @return section lift
+         */
+        float lift(int station, float angle);
+    }
+    private static final class CallbackF {
+        final SectionF section;
+        Throwable failure;
+        CallbackF(SectionF section) { this.section = Objects.requireNonNull(section); }
+        float apply(long station, float angle, MemorySegment context) {
+            if (failure != null) return Float.NaN;
+            try { return section.lift(Math.toIntExact(station), angle); }
+            catch (Throwable e) { failure = e; return Float.NaN; }
+        }
+        float apply32(int station, float angle, MemorySegment context) {
+            return apply(station, angle, context);
+        }
+        void rethrow() {
+            if (failure instanceof RuntimeException e) throw e;
+            if (failure instanceof Error e) throw e;
+            if (failure != null) throw new IllegalStateException("Section callback failed", failure);
+        }
+    }
+    @SuppressWarnings("restricted")
+    private static MemorySegment stubF(Call c, CallbackF callback) {
+        try {
+            boolean narrow = LINKER.canonicalLayouts().get("size_t").byteSize() == 4;
+            MethodHandle method = MethodHandles.lookup().findVirtual(CallbackF.class,
+                narrow ? "apply32" : "apply",
+                MethodType.methodType(float.class, narrow ? int.class : long.class, float.class, MemorySegment.class));
+            return LINKER.upcallStub(method.bindTo(callback), FunctionDescriptor.of(
+                JAVA_FLOAT, LINKER.canonicalLayouts().get("size_t"), JAVA_FLOAT, ADDRESS), c.arena);
+        } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
+    }
+    /** Solves full-span lifting line with arbitrary station angles.
+     * @param aspectRatio positive aspect ratio
+     * @param taper tip/root chord ratio in [0,10]
+     * @param alpha station angles in radians, length 1..500
+     * @param a0 positive section lift slope per radian
+     * @param work caller work, at least n*(n+1) values
+     * @return lift, induced drag and rolling moment coefficients
+     */
+    public static GeneralWingF liftingLineGeneral(float aspectRatio, float taper, float[] alpha, float a0, float[] work) {
+        try (var c = new Call()) {
+            float[] out = new float[3];
+            c.run("lifting_line_general_f32", aspectRatio, taper, c.array(alpha), (long) alpha.length,
+                a0, c.array(work), (long) work.length, c.array(out));
+            return new GeneralWingF(out[0], out[1], out[2]);
+        }
+    }
+    /** Solves full-span lifting line using a caller section curve.
+     * @param aspectRatio positive aspect ratio
+     * @param taper tip/root chord ratio in [0,10]
+     * @param alpha station angles in radians, length 1..500
+     * @param section section lift curve; exceptions are rethrown after the native call
+     * @param damping update fraction in (0,1]
+     * @param tolerance positive undamped residual bound
+     * @param maxSteps positive number of residual evaluations
+     * @param work caller work, at least 2*n values
+     * @return lift, induced drag and rolling moment coefficients
+     */
+    public static GeneralWingF liftingLineNonlinear(float aspectRatio, float taper, float[] alpha, SectionF section,
+            float damping, float tolerance, int maxSteps, float[] work) {
+        if (maxSteps <= 0) throw new IllegalArgumentException("maxSteps must be positive");
+        try (var c = new Call()) {
+            float[] out = new float[3];
+            var callback = new CallbackF(section);
+            try {
+                c.run("lifting_line_nonlinear_f32", aspectRatio, taper, c.array(alpha), (long) alpha.length,
+                    stubF(c, callback), MemorySegment.NULL, damping, tolerance, maxSteps,
+                    c.array(work), (long) work.length, c.array(out));
+            } finally { callback.rethrow(); }
+            return new GeneralWingF(out[0], out[1], out[2]);
+        }
+    }
+    /** Solves a vortex lattice with several chordwise rows.
+     * @param aspectRatio positive aspect ratio
+     * @param taper tip/root chord ratio in [0,10]
+     * @param sweep leading-edge sweep in radians, absolute value at most 1.4
+     * @param alpha incidence in radians
+     * @param strips even spanwise strip count in 2..100
+     * @param rows chordwise row count in 1..8; strips*rows at most 200
+     * @param spacing 0 equal or 1 cosine
+     * @param dihedral radians, absolute value at most 1.2
+     * @param camberSlope empty or strips*rows slopes, each in [-1,1]
+     * @param xref moment reference x in span units
+     * @param zref moment reference z in span units
+     * @param work at least N*(N+1) values, N=strips*rows
+     * @return lift, induced drag and pitching moment coefficients
+     */
+    public static GeneralWingF vlmGeneral(float aspectRatio, float taper, float sweep, float alpha, int strips, int rows,
+            int spacing, float dihedral, float[] camberSlope, float xref, float zref, float[] work) {
+        try (var c = new Call()) {
+            float[] out = new float[3];
+            c.run("vlm_general_f32", aspectRatio, taper, sweep, alpha, (long) strips, (long) rows,
+                spacing, dihedral, c.array(camberSlope), (long) camberSlope.length, xref, zref,
+                c.array(work), (long) work.length, c.array(out));
+            return new GeneralWingF(out[0], out[1], out[2]);
+        }
     }
 }
