@@ -16,13 +16,14 @@ fn check<T: Float>(eps: f64) -> usize {
     {
         let f: Vec<&str> = line.split('\t').collect();
         let args: Vec<f64> = f[2].split(',').map(|s| s.parse().unwrap()).collect();
+        let des: u16 = f[2].split(',').next().unwrap().parse().unwrap();
         let index: usize = f[3].parse().unwrap();
         let o: f64 = f[4].parse().unwrap();
         let k: f64 = f[5].parse().unwrap();
         let got = if f[0] == "naca5_reflex_constants" {
-            naca5_reflex_constants::<T>(args[0] as u16).unwrap()[index].to_f64()
+            naca5_reflex_constants::<T>(des).unwrap()[index].to_f64()
         } else {
-            let r = naca5_reflex_camber(args[0] as u16, T::from_f64(args[1]), T::from_f64(args[2]));
+            let r = naca5_reflex_camber(des, T::from_f64(args[1]), T::from_f64(args[2]));
             r.unwrap()[index].to_f64()
         };
         assert!(
