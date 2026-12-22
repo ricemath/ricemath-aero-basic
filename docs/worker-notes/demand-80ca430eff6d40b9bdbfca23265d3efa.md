@@ -13,3 +13,4 @@ Python binding Clippy and release builds pass. All 103 Python package tests pass
 The installed Python wheel passes 96 tests. Perl and R checks pass. The gate is continuing through Excel and the remaining language checks.
 Excel lint and all 21 Node tests pass. MATLAB lint and the reported Octave suites pass. The second gate run continues without a new failure.
 MATLAB replay completed with zero differences. The Windows XLL build and Wine harness pass with zero failures. The gate has reached Go checks.
+The second gate stopped in staticcheck because its default cache is read-only. I will rerun with XDG_CACHE_HOME and Go lint caches in the writable temporary directory, as well as the npm cache.
