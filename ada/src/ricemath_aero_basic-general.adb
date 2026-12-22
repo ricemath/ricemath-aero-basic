@@ -256,9 +256,9 @@ package body Ricemath_Aero_Basic.General is
    function Horseshoe (P, A, B : Triple) return Triple is
       R1 : constant Triple := Sub (P, A);
       R2 : constant Triple := Sub (P, B);
-      C  : constant Triple := Cross (R1, R2);
+      C  : constant Triple := Cross (A => R1, B => R2);
       K  : constant Real :=
-        Dot (Sub (B, A), Sub (Unit (R1), Unit (R2)))
+        Dot (Sub (A => B, B => A), Sub (Unit (R1), Unit (R2)))
         / (4.0 * Pi_R * Dot (C, C));
       La : constant Triple := Leg (R1);
       Lb : constant Triple := Leg (R2);
@@ -426,7 +426,9 @@ package body Ricemath_Aero_Basic.General is
       for J in 0 .. N - 1 loop
          G := Work (Work'First + J * (N + 1) + N);
          Bound (J / Rows, J mod Rows, A, B);
-         Fv := Cross ([Ops.Cos (Alpha), 0.0, Ops.Sin (Alpha)], Sub (B, A));
+         Fv :=
+           Cross
+             ([Ops.Cos (Alpha), 0.0, Ops.Sin (Alpha)], Sub (A => B, B => A));
          Rx := (A (0) + B (0)) / 2.0 - Options.Moment_Ref (0);
          Rz := (A (2) + B (2)) / 2.0 - Options.Moment_Ref (1);
          Lift := Lift + G * (B (1) - A (1));

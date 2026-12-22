@@ -9,7 +9,7 @@ package Ricemath_Aero_Basic.General with SPARK_Mode => Off is
    type Triple is array (0 .. 2) of Real;
    type Pair is array (0 .. 1) of Real;
    type Spacing is (Equal, Cosine);
-   type Vlm_Options (Slope_Count : Natural := 0) is record
+   type Vlm_Options (Slope_Count : Natural range 0 .. 200 := 0) is record
       Strip_Spacing : Spacing := Equal;
       Dihedral      : Real := 0.0;
       Moment_Ref    : Pair := [others => 0.0];
