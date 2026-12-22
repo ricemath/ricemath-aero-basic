@@ -190,6 +190,8 @@ unsafe fn finish(result: Outcome, detail: *mut RmAerobasicErrorDetail) -> i32 {
 /// its length counts nodes. A result is written to `out` (fixed count, in the order of the core
 /// array) and the `Vec`, `Option` and struct forms follow the same pointer-and-length rule. A
 /// callback is a C function pointer with a `void *ctx`. The last argument is the error detail.
+/// Section lift callback; it must return normally, without unwinding across C.
+pub type Section<T> = Option<extern "C" fn(usize, T, *mut core::ffi::c_void) -> T>;
 macro_rules! abi {
     (real, $t:ty) => { $t };
     (code, $t:ty) => { i32 };
@@ -198,9 +200,12 @@ macro_rules! abi {
     (buffer, $t:ty) => { *mut $t };
     (output, $t:ty) => { *mut $t };
     (size, $t:ty) => { usize };
+    (section, $t:ty) => { Section<$t> };
+    (context, $t:ty) => { *mut core::ffi::c_void };
 }
 #[rustfmt::skip]
 macro_rules! null {
+    ($p:ident, section) => { $p.is_none() };
     ($p:ident, input) => { $p.is_null() };
     ($p:ident, buffer) => { $p.is_null() };
     ($p:ident, output) => { $p.is_null() };
@@ -261,6 +266,9 @@ fn solve<T: Float>(a: *mut T, len: usize, n: usize, out: *mut T, p: &[&[&str]]) 
     Ok(())
 }
 export!("Solves a dense system in caller equation units; overwrites a and writes n solution values to out.", rm_aerobasic_solve_dense, rm_aerobasic_solve_dense_f32, (a: buffer, a_len: size, n: size, out: output), solve);
+export!("Writes CL, CDi and rolling Cl to out (3 values); alpha has n radians; work needs n*(n+1) entries.", rm_aerobasic_lifting_line_general, rm_aerobasic_lifting_line_general_f32, (aspect_ratio: real, taper: real, alpha: input, n: size, a0: real, work: buffer, work_len: size, out: output), |ar, taper, alpha, n, a0, work, work_len, out, ps| -> Outcome { let a = view(alpha, n, "alpha", ps)?; let w = view_mut(work, work_len, "work", ps)?; ret(aero::lifting_line_general::lifting_line_general(ar, taper, a, a0, w), out, ps) });
+export!("Writes CL, CDi and rolling Cl to out (3 values); section(j, radians, ctx) returns section lift and must not unwind; work needs 2*n entries.", rm_aerobasic_lifting_line_nonlinear, rm_aerobasic_lifting_line_nonlinear_f32, (aspect_ratio: real, taper: real, alpha: input, n: size, section: section, ctx: context, damping: real, tolerance: real, max_steps: count, work: buffer, work_len: size, out: output), |ar, taper, alpha, n, section: Section<_>, ctx, damping, tolerance, max_steps, work, work_len, out, ps| -> Outcome { let a = view(alpha, n, "alpha", ps)?; let w = view_mut(work, work_len, "work", ps)?; let callback = section.ok_or_else(|| positioned(RM_AEROBASIC_NULL_POINTER, Some("section"), ps, "is null", None))?; ret(aero::lifting_line_general::lifting_line_nonlinear(ar, taper, a, |j, angle| callback(j, angle, ctx), [damping, tolerance], max_steps, w), out, ps) });
+export!("Writes CL, CDi and pitching CM to out (3 values); spacing is 0 equal or 1 cosine; slopes empty or strips*rows; work needs N*(N+1), N=strips*rows.", rm_aerobasic_vlm_general, rm_aerobasic_vlm_general_f32, (aspect_ratio: real, taper: real, sweep: real, alpha: real, strips: size, rows: size, spacing: code, dihedral: real, camber_slope: input, camber_len: size, xref: real, zref: real, work: buffer, work_len: size, out: output), |ar, taper, sweep, alpha, strips, rows, spacing, dihedral, camber_slope, camber_len, xref, zref, work, work_len, out, ps| -> Outcome { let spacing = match spacing { 0 => aero::vlm_general::Spacing::Equal, 1 => aero::vlm_general::Spacing::Cosine, _ => return Err(fault_of(&Error::InvalidInput { name: "spacing", reason: "must be 0 (equal) or 1 (cosine)" }, ps)) }; let slopes = view(camber_slope, camber_len, "camber_slope", ps)?; let w = view_mut(work, work_len, "work", ps)?; let options = aero::vlm_general::VlmOptions { spacing, dihedral, camber_slope: slopes, moment_ref: [xref, zref] }; ret(aero::vlm_general::vlm_general(ar, taper, sweep, alpha, strips, rows, &options, w), out, ps) });
 fn edge(code: i32) -> Result<TrailingEdge, Error> {
     match code {
         0 => Ok(TrailingEdge::Open),

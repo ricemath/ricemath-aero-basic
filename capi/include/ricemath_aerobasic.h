@@ -3,6 +3,8 @@
 #define RICEMATH_AEROBASIC_H
 #include <stddef.h>
 #include <stdint.h>
+typedef double (*RmAerobasicSection_double)(size_t, double, void *);
+typedef float (*RmAerobasicSection_float)(size_t, float, void *);
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -46,6 +48,18 @@ typedef struct {
 int32_t rm_aerobasic_solve_dense(double *a, size_t a_len, size_t n, double *out, RmAerobasicErrorDetail *detail);
 /* Solves a dense system in caller equation units; overwrites a and writes n solution values to out. */
 int32_t rm_aerobasic_solve_dense_f32(float *a, size_t a_len, size_t n, float *out, RmAerobasicErrorDetail *detail);
+/* Writes CL, CDi and rolling Cl to out (3 values); alpha has n radians; work needs n*(n+1) entries. */
+int32_t rm_aerobasic_lifting_line_general(double aspect_ratio, double taper, const double *alpha, size_t n, double a0, double *work, size_t work_len, double *out, RmAerobasicErrorDetail *detail);
+/* Writes CL, CDi and rolling Cl to out (3 values); alpha has n radians; work needs n*(n+1) entries. */
+int32_t rm_aerobasic_lifting_line_general_f32(float aspect_ratio, float taper, const float *alpha, size_t n, float a0, float *work, size_t work_len, float *out, RmAerobasicErrorDetail *detail);
+/* Writes CL, CDi and rolling Cl to out (3 values); section(j, radians, ctx) returns section lift and must not unwind; work needs 2*n entries. */
+int32_t rm_aerobasic_lifting_line_nonlinear(double aspect_ratio, double taper, const double *alpha, size_t n, RmAerobasicSection_double section, void *ctx, double damping, double tolerance, uint32_t max_steps, double *work, size_t work_len, double *out, RmAerobasicErrorDetail *detail);
+/* Writes CL, CDi and rolling Cl to out (3 values); section(j, radians, ctx) returns section lift and must not unwind; work needs 2*n entries. */
+int32_t rm_aerobasic_lifting_line_nonlinear_f32(float aspect_ratio, float taper, const float *alpha, size_t n, RmAerobasicSection_float section, void *ctx, float damping, float tolerance, uint32_t max_steps, float *work, size_t work_len, float *out, RmAerobasicErrorDetail *detail);
+/* Writes CL, CDi and pitching CM to out (3 values); spacing is 0 equal or 1 cosine; slopes empty or strips*rows; work needs N*(N+1), N=strips*rows. */
+int32_t rm_aerobasic_vlm_general(double aspect_ratio, double taper, double sweep, double alpha, size_t strips, size_t rows, int32_t spacing, double dihedral, const double *camber_slope, size_t camber_len, double xref, double zref, double *work, size_t work_len, double *out, RmAerobasicErrorDetail *detail);
+/* Writes CL, CDi and pitching CM to out (3 values); spacing is 0 equal or 1 cosine; slopes empty or strips*rows; work needs N*(N+1), N=strips*rows. */
+int32_t rm_aerobasic_vlm_general_f32(float aspect_ratio, float taper, float sweep, float alpha, size_t strips, size_t rows, int32_t spacing, float dihedral, const float *camber_slope, size_t camber_len, float xref, float zref, float *work, size_t work_len, float *out, RmAerobasicErrorDetail *detail);
 /* Writes the half thickness at x to out (1 value). */
 int32_t rm_aerobasic_naca4_thickness(double t, double x, int32_t te, double *out, RmAerobasicErrorDetail *detail);
 /* Writes the half thickness at x to out (1 value). */

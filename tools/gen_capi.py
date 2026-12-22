@@ -20,6 +20,8 @@ FIELD_TYPES = {
 CONST_TYPES = {"i32": "", "u32": "u"}
 ABI_RHS = {
     "$t": "{real}",
+    "Section<$t>": "RmAerobasicSection_{real}",
+    "*mut core::ffi::c_void": "void *",
     "i32": "int32_t",
     "u32": "uint32_t",
     "*const $t": "const {real} *",
@@ -36,6 +38,8 @@ PROLOGUE = """\
 #define RICEMATH_AEROBASIC_H
 #include <stddef.h>
 #include <stdint.h>
+typedef double (*RmAerobasicSection_double)(size_t, double, void *);
+typedef float (*RmAerobasicSection_float)(size_t, float, void *);
 #ifdef __cplusplus
 extern "C" {
 #endif
