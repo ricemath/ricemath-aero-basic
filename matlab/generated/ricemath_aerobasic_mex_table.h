@@ -295,5 +295,157 @@ static int32_t rm_mex_buffer_thwaites_theta(const mxArray *p[], int single,
   *result = rm_pack(out, 1, keys, NULL);
   return code;
 }
-static int32_t rm_mex_thwaites_lambda(const double *a, doub
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 6916 bytes)
+static int32_t rm_mex_thwaites_lambda(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_thwaites_lambda((double)a[0], (double)a[1], (double)a[2], out, d);
+}
+
+static int32_t rm_mex_thwaites_lambda_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_thwaites_lambda_f32((float)a[0], (float)a[1], (float)a[2], out, d);
+}
+
+static const char *const rm_mex_fields_thwaites_lambda[] = {"value"};
+static int32_t rm_mex_thwaites_l_cb(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_thwaites_l_cb((double)a[0], out, d);
+}
+
+static int32_t rm_mex_thwaites_l_cb_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_thwaites_l_cb_f32((float)a[0], out, d);
+}
+
+static const char *const rm_mex_fields_thwaites_l_cb[] = {"value"};
+static int32_t rm_mex_thwaites_h_cb(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_thwaites_h_cb((double)a[0], out, d);
+}
+
+static int32_t rm_mex_thwaites_h_cb_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_thwaites_h_cb_f32((float)a[0], out, d);
+}
+
+static const char *const rm_mex_fields_thwaites_h_cb[] = {"value"};
+static int32_t rm_mex_kp_delta_star_ratio(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_kp_delta_star_ratio((double)a[0], out, d);
+}
+
+static int32_t rm_mex_kp_delta_star_ratio_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_kp_delta_star_ratio_f32((float)a[0], out, d);
+}
+
+static const char *const rm_mex_fields_kp_delta_star_ratio[] = {"value"};
+static int32_t rm_mex_kp_theta_ratio(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_kp_theta_ratio((double)a[0], out, d);
+}
+
+static int32_t rm_mex_kp_theta_ratio_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_kp_theta_ratio_f32((float)a[0], out, d);
+}
+
+static const char *const rm_mex_fields_kp_theta_ratio[] = {"value"};
+static int32_t rm_mex_kp_wall_shear_parameter(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_kp_wall_shear_parameter((double)a[0], out, d);
+}
+
+static int32_t rm_mex_kp_wall_shear_parameter_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_kp_wall_shear_parameter_f32((float)a[0], out, d);
+}
+
+static const char *const rm_mex_fields_kp_wall_shear_parameter[] = {"value"};
+static int32_t rm_mex_head_h1_cb(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_head_h1_cb((double)a[0], out, d);
+}
+
+static int32_t rm_mex_head_h1_cb_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_head_h1_cb_f32((float)a[0], out, d);
+}
+
+static const char *const rm_mex_fields_head_h1_cb[] = {"value"};
+static int32_t rm_mex_head_entrainment_f_cb(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_head_entrainment_f_cb((double)a[0], out, d);
+}
+
+static int32_t rm_mex_head_entrainment_f_cb_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_head_entrainment_f_cb_f32((float)a[0], out, d);
+}
+
+static const char *const rm_mex_fields_head_entrainment_f_cb[] = {"value"};
+static int32_t rm_mex_ludwieg_tillmann_cf(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_ludwieg_tillmann_cf((double)a[0], (double)a[1], out, d);
+}
+
+static int32_t rm_mex_ludwieg_tillmann_cf_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_ludwieg_tillmann_cf_f32((float)a[0], (float)a[1], out, d);
+}
+
+static const char *const rm_mex_fields_ludwieg_tillmann_cf[] = {"value"};
+#define RM_MEX_COUNT 22
+static const RmMexEntry rm_mex_table[] = {
+  {"naca4_thickness", 3, "ddi", 1, rm_mex_fields_naca4_thickness, rm_mex_naca4_thickness, rm_mex_naca4_thickness_f32},
+  {"naca4_camber", 3, "ddd", 2, rm_mex_fields_naca4_camber, rm_mex_naca4_camber, rm_mex_naca4_camber_f32},
+  {"naca4_surface", 5, "ddddi", 4, rm_mex_fields_naca4_surface, rm_mex_naca4_surface, rm_mex_naca4_surface_f32},
+  {"naca4_thickness_max", 2, "di", 2, rm_mex_fields_naca4_thickness_max, rm_mex_naca4_thickness_max, rm_mex_naca4_thickness_max_f32},
+  {"joukowski_point", 3, "ddd", 2, rm_mex_fields_joukowski_point, rm_mex_joukowski_point, rm_mex_joukowski_point_f32},
+  {"joukowski_lift", 3, "ddd", 3, rm_mex_fields_joukowski_lift, rm_mex_joukowski_lift, rm_mex_joukowski_lift_f32},
+  {"joukowski_cp", 4, "dddd", 1, rm_mex_fields_joukowski_cp, rm_mex_joukowski_cp, rm_mex_joukowski_cp_f32},
+  {"elliptic_wing", 3, "ddd", 2, rm_mex_fields_elliptic_wing, rm_mex_elliptic_wing, rm_mex_elliptic_wing_f32},
+  {"naca5_constants", 2, "dd", 2, rm_mex_fields_naca5_constants, rm_mex_naca5_constants, rm_mex_naca5_constants_f32},
+  {"naca5_camber", 3, "ddd", 2, rm_mex_fields_naca5_camber, rm_mex_naca5_camber, rm_mex_naca5_camber_f32},
+  {"naca5_surface", 5, "ddddi", 4, rm_mex_fields_naca5_surface, rm_mex_naca5_surface, rm_mex_naca5_surface_f32},
+  {"thin_naca4", 3, "ddd", 4, rm_mex_fields_thin_naca4, rm_mex_thin_naca4, rm_mex_thin_naca4_f32},
+  {"thin_naca4_fourier", 3, "ddu", 1, rm_mex_fields_thin_naca4_fourier, rm_mex_thin_naca4_fourier, rm_mex_thin_naca4_fourier_f32},
+  {"thwaites_lambda", 3, "ddd", 1, rm_mex_fields_thwaites_lambda, rm_mex_thwaites_lambda, rm_mex_thwaites_lambda_f32},
+  {"thwaites_l_cb", 1, "d", 1, rm_mex_fields_thwaites_l_cb, rm_mex_thwaites_l_cb, rm_mex_thwaites_l_cb_f32},
+  {"thwaites_h_cb", 1, "d", 1, rm_mex_fields_thwaites_h_cb, rm_mex_thwaites_h_cb, rm_mex_thwaites_h_cb_f32},
+  {"kp_delta_star_ratio", 1, "d", 1, rm_mex_fields_kp_delta_star_ratio, rm_mex_kp_delta_star_ratio, rm_mex_kp_delta_star_ratio_f32},
+  {"kp_theta_ratio", 1, "d", 1, rm_mex_fields_kp_theta_ratio, rm_mex_kp_theta_ratio, rm_mex_kp_theta_ratio_f32},
+  {"kp_wall_shear_parameter", 1, "d", 1, rm_mex_fields_kp_wall_shear_parameter, rm_mex_kp_wall_shear_parameter, rm_mex_kp_wall_shear_parameter_f32},
+  {"head_h1_cb", 1, "d", 1, rm_mex_fields_head_h1_cb, rm_mex_head_h1_cb, rm_mex_head_h1_cb_f32},
+  {"head_entrainment_f_cb", 1, "d", 1, rm_mex_fields_head_entrainment_f_cb, rm_mex_head_entrainment_f_cb, rm_mex_head_entrainment_f_cb_f32},
+  {"ludwieg_tillmann_cf", 2, "dd", 1, rm_mex_fields_ludwieg_tillmann_cf, rm_mex_ludwieg_tillmann_cf, rm_mex_ludwieg_tillmann_cf_f32},
+};
+typedef struct { const char *name; int nin;
+  int32_t (*call)(const mxArray **, int, mxArray **, RmAerobasicErrorDetail *);
+} RmMexBufferEntry;
+#define RM_MEX_BUFFER_COUNT 6
+static const RmMexBufferEntry rm_mex_buffers[] = {
+  {"solve_dense", 2, rm_mex_buffer_solve_dense},
+  {"lifting_line", 6, rm_mex_buffer_lifting_line},
+  {"naca4_nodes", 5, rm_mex_buffer_naca4_nodes},
+  {"hess_smith", 2, rm_mex_buffer_hess_smith},
+  {"vlm", 5, rm_mex_buffer_vlm},
+  {"thwaites_theta", 3, rm_mex_buffer_thwaites_theta},
+};

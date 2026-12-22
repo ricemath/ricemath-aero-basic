@@ -304,5 +304,112 @@ def build() -> tuple[dict[str, str], dict[str, Any], dict[str, str]]:
                     "Output: "
                     + (
                         "column vector."
-                        if len(fields) =
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 4402 bytes)
+                        if len(fields) == 1
+                        else f"struct with fields {', '.join(fields)}."
+                    ),
+                    "Scratch buffers are allocated by the gateway.",
+                ],
+            )
+            continue
+        if not output_ok or any(ty not in SCALAR for ty, _ in inputs):
+            skipped[name] = "unsupported argument"
+            continue
+        bound[name] = inputs
+        units, fields, text = info[name]
+        table.extend(adapter(name, inputs, single=s) for s in (False, True))
+        quoted = ", ".join(f'"{field}"' for field in fields)
+        table.append(f"static const char *const rm_mex_fields_{name}[] = {{{quoted}}};")
+        kinds = "".join(SCALAR[ty] for ty, _ in inputs)
+        entries.append(
+            f'  {{"{name}", {len(inputs)}, "{kinds}", {len(fields)}, '
+            f"rm_mex_fields_{name}, rm_mex_{name}, rm_mex_{name}_f32}},"
+        )
+        help_lines = [f"{arg}: {units.get(arg, 'Unit: none.')}" for _, arg in inputs]
+        help_lines.extend((text, f"Output fields: {', '.join(fields)}."))
+        files[WRAP + name + ".m"] = wrapper(name, [arg for _, arg in inputs], help_lines)
+    table.extend(
+        (
+            f"#define RM_MEX_COUNT {len(entries)}",
+            "static const RmMexEntry rm_mex_table[] = {",
+            *entries,
+            "};",
+        )
+    )
+    table.extend(
+        (
+            "typedef struct { const char *name; int nin;",
+            "  int32_t (*call)(const mxArray **, int, mxArray **, RmAerobasicErrorDetail *);",
+            "} RmMexBufferEntry;",
+            f"#define RM_MEX_BUFFER_COUNT {len(buffer_entries)}",
+            "static const RmMexBufferEntry rm_mex_buffers[] = {",
+            *buffer_entries,
+            "};",
+        )
+    )
+    files["ricemath_aerobasic_mex_table.h"] = "\n".join(table) + "\n"
+    files[WRAP + "version.m"] = wrapper("version", [], ["Output: version text. Errors: none."])
+    return files, bound, skipped
+
+
+def wrapper(name: str, args: list[str], help_lines: list[str]) -> str:
+    """Generate a wrapper with usage, units, outputs and error help."""
+    usage = f"ricemath.aerobasic.{name}({', '.join(args)})"
+    help_lines = [
+        f"result = {usage}",
+        f"[result, err] = {usage}",
+        *help_lines,
+        *(
+            []
+            if name in BUFFERS
+            else ["Real arrays of one size or scalars broadcast; input shape is kept."]
+        ),
+        "Single input calls the single precision C export and gives single.",
+        ("Errors: result = f(...) throws ricemath:aerobasic:<kind>; [result, err] = f(...) gives"),
+        "result = [] and err with status, kind_name, message and detail fields.",
+        COPYRIGHT,
+    ]
+    call = ", ".join([f"'{name}'", *args])
+    return (
+        f"function varargout = {name}({', '.join(args)})\n"
+        f"%{name.upper()} Calls the C library.\n"
+        + "".join(f"%   {line}\n" for line in help_lines)
+        + f"  [varargout{{1:max(nargout, 1)}}] = ricemath_aerobasic_call({call});\nend\n"
+    )
+
+
+def main(argv: list[str]) -> int:
+    """Write generated files or report names and reproducibility differences."""
+    files, bound, skipped = build()
+    if "--list" in argv or "--list-skipped" in argv:
+        names = [n for n in bound if n not in BUFFERS] + [n for n in bound if n in BUFFERS]
+        listing = names if "--list" in argv else [f"{n}: {r}" for n, r in skipped.items()]
+        if listing:
+            print("\n".join(listing))
+        return 0
+    if "--check" in argv:
+        actual = {str(p.relative_to(OUT)): p.read_text() for p in OUT.rglob("*") if p.is_file()}
+        diff = "".join(
+            "".join(
+                difflib.unified_diff(
+                    actual.get(p, "").splitlines(keepends=True),
+                    files.get(p, "").splitlines(keepends=True),
+                    p,
+                    "generated",
+                )
+            )
+            for p in sorted(actual.keys() | files.keys())
+            if actual.get(p) != files.get(p)
+        )
+        for stale in actual.keys() - files.keys():
+            print(f"stale file {stale}")
+        sys.stdout.write(diff)
+        return int(actual != files)
+    for rel, text in files.items():
+        path = OUT / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
