@@ -391,3 +391,74 @@ export function head_entrainment_f_cb(h1: number): number {
 export function ludwieg_tillmann_cf(h: number, re_theta: number): number {
   return call(() => engine().f64.ludwiegTillmannCf(h, re_theta));
 }
+
+/**
+ * Returns full-span lift, induced drag and rolling moment.
+ * @customfunction LIFTING_LINE_GENERAL
+ * @param aspect_ratio Positive finite span squared over area.
+ * @param taper Finite tip/root chord ratio in [0,10].
+ * @param a0 Positive finite section slope per radian.
+ * @param alpha Station angles in radians, 1 to 500 values, read by row.
+ * @returns One row of dimensionless CL, CDi, Cl.
+ */
+export function lifting_line_general(
+  aspect_ratio: number,
+  taper: number,
+  a0: number,
+  alpha: number[][],
+): number[][] {
+  return call(() =>
+    row(engine().f64.liftingLineGeneral(aspect_ratio, taper, a0, alpha.flat()), "CL", "CDi", "Cl"),
+  );
+}
+
+/**
+ * Returns lattice lift, induced drag and pitching moment.
+ * @customfunction VLM_GENERAL
+ * @param aspect_ratio Positive finite span squared over area.
+ * @param taper Finite tip/root chord ratio in [0,10].
+ * @param sweep Leading-edge sweep in radians, absolute value at most 1.4.
+ * @param alpha Finite angle of attack in radians.
+ * @param strips Even integer in [2,100].
+ * @param rows Chordwise rows in [1,8], strips times rows at most 200.
+ * @param spacing Optional spacing: 0 equal, 1 cosine; default 0.
+ * @param dihedral Optional dihedral in radians, absolute value at most 1.2; default 0.
+ * @param xref Optional moment reference x in half-span units; default 0.
+ * @param zref Optional moment reference z in half-span units; default 0.
+ * @param camber_slope Optional panel slopes in [-1,1], read by row; default empty.
+ * @returns One row of dimensionless CL, CDi, CM.
+ */
+export function vlm_general(
+  aspect_ratio: number,
+  taper: number,
+  sweep: number,
+  alpha: number,
+  strips: number,
+  rows: number,
+  spacing?: number,
+  dihedral?: number,
+  xref?: number,
+  zref?: number,
+  camber_slope?: number[][],
+): number[][] {
+  return call(() =>
+    row(
+      engine().f64.vlmGeneral(
+        aspect_ratio,
+        taper,
+        sweep,
+        alpha,
+        strips,
+        rows,
+        spacing ?? 0,
+        dihedral ?? 0,
+        xref ?? 0,
+        zref ?? 0,
+        camber_slope?.flat() ?? [],
+      ),
+      "CL",
+      "CDi",
+      "CM",
+    ),
+  );
+}

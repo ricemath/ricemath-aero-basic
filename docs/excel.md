@@ -958,6 +958,65 @@ Not in this language: naca4_thickness_batch, naca4_camber_batch, elliptic_wing_b
 **Method:** Ludwieg-Tillmann skin-friction law. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
 
 
+### `LIFTING_LINE_GENERAL`
+
+**In plain words:** Finds lift, induced drag and roll for a straight wing with a different angle at each span station.
+
+**Call:** `=AEROBASIC.LIFTING_LINE_GENERAL(8,0.4,6,{0.06,0.1,0.12})`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| ar, taper, a0 | number | none, none, per radian | aspect ratio, tip/root chord ratio, section slope | ar and a0 > 0; taper in [0,10] |
+| alpha | range | radians | full-span station angles | 1..500 finite values |
+| work | range | none | overwritten scratch space | at least n*(n+1) values; tail preserved |
+
+**Result:** One row of [CL, CDi, Cl] with no units.
+
+**Errors:** Invalid inputs and nonfinite arithmetic give #NUM!; singular systems give #VALUE!. The message names the bad argument.
+
+**Example:** `=AEROBASIC.LIFTING_LINE_GENERAL(8,0.4,6,{0.06,0.1,0.12})` gives, rounded to six decimal places:
+
+```text
+0.466521 0.009426 0.020240
+```
+
+**Method:** Full-span Fourier collocation with every integer sine order.
+
+### `VLM_GENERAL`
+
+**In plain words:** Finds lift, induced drag and pitch for a wing with several chord rows, camber slopes and dihedral.
+
+**Call:** `=AEROBASIC.VLM_GENERAL(6,1,0,0.1,10,1)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| ar, taper, sweep, alpha | number | none, none, radians, radians | wing geometry and incidence | ar>0; taper in [0,10]; absolute sweep<=1.4; finite alpha |
+| strips, rows | int | none | span strips and chord rows | even strips in 2..100; rows in 1..8; product<=200 |
+| options | VlmOptions[T] | radians and half-span units | spacing, dihedral, slopes, moment reference | see options below |
+| work | range | none | overwritten scratch space | at least N*(N+1); tail preserved |
+
+**Result:** One row of [CL, CDi, CM] with no units.
+
+**Errors:** Invalid inputs and nonfinite arithmetic give #NUM!; singular systems give #VALUE!. The message names the bad argument.
+
+**Example:** `=AEROBASIC.VLM_GENERAL(6,1,0,0.1,10,1)` gives, rounded to six decimal places:
+
+```text
+0.443139 0.009611 -0.110231
+```
+
+**Method:** Three-dimensional horseshoe influences, a dense solve and Trefftz-plane induced drag.
+
+Station angles are read across rows at theta=pi*(j+1)/(n+1), y/b=-cos(theta)/2, relative to section zero lift. Positive Cl means more lift at positive y. The plain VLM call uses equal spacing and a flat wing. Optional arguments follow rows: spacing (0 equal or 1 cosine), dihedral in [-1.2,1.2] radians, xref, zref in half-span units, and a range with N slopes in [-1,1], ordered by strip then chord row. All default to zero or no slopes.
+
+Not in this language: lifting_line_nonlinear
+
+`lifting_line_nonlinear` requires an arbitrary section callback. Worksheet custom functions and the import-free WebAssembly module have no callback channel. Use native Go, Ada or Rust for caller curves.
+
 ## Errors
 
 The add-in maps an error of the library to an Excel error:

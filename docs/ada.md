@@ -641,6 +641,138 @@ invalid input x: must be at most 1
 
 **Method:** Copies the two strings into the record.
 
+
+## Expanded wing methods
+
+Instantiate `package G is new Ricemath_Aero_Basic.General (Long_Float);`. All three calls are native Ada. Angles are radians and coefficients have no unit.
+
+### lifting_line_general
+
+**In plain words:** Finds lift, induced drag and roll for a straight wing with a different angle at each span station.
+
+**Call:** `G.Lifting_Line_General (8.0, 0.4, Alpha, 6.0, Work, Result, Ok, E);`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| ar, taper, a0 | Real | none, none, per radian | aspect ratio, tip/root chord ratio, section slope | ar and a0 > 0; taper in [0,10] |
+| alpha | G.Real_Array | radians | full-span station angles | 1..500 finite values |
+| work | G.Real_Array | none | overwritten scratch space | at least n*(n+1) values; tail preserved |
+
+**Result:** `G.Triple` gives [CL, CDi, Cl]. `Ok` is true on success.
+
+**Errors:** When `Ok` is false, `E` names invalid input, nonfinite arithmetic, or a singular solve.
+
+**Example:** The call above uses Alpha=[0.06,0.1,0.12] and the buffers in the program below. Its output is:
+
+```text
+0.466521 0.009426 0.020240
+```
+
+**Method:** Full-span Fourier collocation with every integer sine order.
+
+### lifting_line_nonlinear
+
+**In plain words:** Finds lift, induced drag and roll using a section lift curve supplied by the caller.
+
+**Call:** `G.Lifting_Line_Nonlinear (8.0, 0.4, Alpha, Curve'Access, [0.1, 1.0E-10], 2000, Work, Result, Ok, E);`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| ar, taper, alpha | T, T, G.Real_Array | none, none, radians | wing and full-span angles | same as the linear call |
+| section | func(int,T) Real | none | zero-based station and effective angle to section lift | consistent finite curve |
+| iteration, maxSteps | G.Pair, uint32 | none | damping, residual tolerance, evaluations | 0<damping<=1; tolerance>0; steps>0 |
+| work | G.Real_Array | none | overwritten scratch space | at least 2*n values; tail preserved |
+
+**Result:** `G.Triple` gives [CL, CDi, Cl]. `Ok` is true on success.
+
+**Errors:** When `Ok` is false, `E` names invalid input, nonfinite arithmetic, or nonconvergence. Callback exceptions become `Not_Finite` inside Ada.
+
+**Example:** The call above uses Alpha=[0.06,0.1,0.12] and the buffers in the program below. Its output is:
+
+```text
+0.464112 0.009325 0.019985
+```
+
+**Method:** Damped fixed-point iteration from zero, checking the undamped station residual before each update.
+
+### vlm_general
+
+**In plain words:** Finds lift, induced drag and pitch for a wing with several chord rows, camber slopes and dihedral.
+
+**Call:** `G.Vlm_General (6.0, 1.0, 0.0, 0.1, 10, 1, Work, Result, Ok, E);`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| ar, taper, sweep, alpha | Real | none, none, radians, radians | wing geometry and incidence | ar>0; taper in [0,10]; absolute sweep<=1.4; finite alpha |
+| strips, rows | int | none | span strips and chord rows | even strips in 2..100; rows in 1..8; product<=200 |
+| options | G.Vlm_Options | radians and half-span units | spacing, dihedral, slopes, moment reference | see options below |
+| work | G.Real_Array | none | overwritten scratch space | at least N*(N+1); tail preserved |
+
+**Result:** `G.Triple` gives [CL, CDi, CM]. `Ok` is true on success.
+
+**Errors:** When `Ok` is false, `E` names invalid input, nonfinite arithmetic, or a singular solve.
+
+**Example:** The call above uses Alpha=[0.06,0.1,0.12] and the buffers in the program below. Its output is:
+
+```text
+0.443139 0.009611 -0.110231
+```
+
+**Method:** Three-dimensional horseshoe influences, a dense solve and Trefftz-plane induced drag.
+
+For VLM, omit `Options` for a plain wing. Otherwise give `G.Vlm_Options` with `Strip_Spacing` (`Equal` or `Cosine`), `Dihedral` in [-1.2,1.2] radians, `Moment_Ref` as finite [x,z] in half-span units, and zero or N `Camber_Slope` values in [-1,1]. Panel order is strip then chord row. Station positions for lifting line are theta=pi*(j+1)/(n+1), y/b=-cos(theta)/2. Positive roll means more lift at positive y.
+
+The complete example is [general_example.adb](https://github.com/ricemath/ricemath-aero-basic/blob/main/ada/examples/general_example.adb):
+
+```ada
+with Ada.Text_IO;
+with Ricemath_Aero_Basic; use Ricemath_Aero_Basic;
+with Ricemath_Aero_Basic.General;
+procedure General_Example is
+   package G is new Ricemath_Aero_Basic.General (Long_Float);
+   package IO is new Ada.Text_IO.Float_IO (Long_Float);
+   Work : G.Real_Array (0 .. 109) := [others => 0.0];
+   Alpha : constant G.Real_Array := [0.06, 0.1, 0.12];
+   Result : G.Triple;
+   Ok : Boolean;
+   E : Error;
+   function Curve (Station : Natural; Angle : Long_Float) return Long_Float is
+      pragma Unreferenced (Station);
+   begin return 6.0 * Angle / (1.0 + Angle * Angle); end Curve;
+   procedure Print is
+   begin
+      if not Ok then raise Program_Error with Message (E); end if;
+      for I in Result'Range loop
+         if I > 0 then Ada.Text_IO.Put (" "); end if;
+         IO.Put (Result (I), Fore => 1, Aft => 6, Exp => 0);
+      end loop;
+      Ada.Text_IO.New_Line;
+   end Print;
+begin
+   G.Lifting_Line_General (8.0, 0.4, Alpha, 6.0, Work, Result, Ok, E);
+   Print;
+   G.Lifting_Line_Nonlinear (8.0, 0.4, Alpha, Curve'Access,
+     [0.1, 1.0E-10], 2000, Work, Result, Ok, E);
+   Print;
+   G.Vlm_General (6.0, 1.0, 0.0, 0.1, 10, 1, Work, Result, Ok, E);
+   Print;
+end General_Example;
+```
+
+<!-- expanded wing example output -->
+
+```text
+0.466521 0.009426 0.020240
+0.464112 0.009325 0.019985
+0.443139 0.009611 -0.110231
+```
+
 ## Errors
 
 `Error` is a record with the kind `Invalid_Input`, `Not_Finite`, `Not_Converged` or `Singular`. `Invalid_Input` has a `Name` and a `Reason`. `Not_Converged` has `Steps`. No procedure raises an exception for bad input. Call `Message (E)` for the text.

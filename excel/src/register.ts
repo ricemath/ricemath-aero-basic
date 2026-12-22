@@ -17,6 +17,8 @@ declare const ErrorCode: Readonly<{
 
 /** Every custom function id of functions.json, mapped to its implementation. */
 export const FUNCTION_MAP: Readonly<Record<string, (...args: never[]) => unknown>> = {
+  LIFTING_LINE_GENERAL: fns.lifting_line_general,
+  VLM_GENERAL: fns.vlm_general,
   SOLVE_DENSE: fns.solve_dense,
   NACA4_THICKNESS: fns.naca4_thickness,
   NACA4_CAMBER: fns.naca4_camber,

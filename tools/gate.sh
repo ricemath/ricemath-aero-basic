@@ -320,8 +320,9 @@ mkdir -p target/wasm
 cp target/wasm32-unknown-unknown/release/ricemath_aero_basic_wasm.wasm target/wasm/
 node wasm/tests/check-types.mjs target/wasm/ricemath_aero_basic_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-aero-basic-wasm --example fixture_results > target/wasm/fixture_results.tsv
-node wasm/tests/replay.mjs target/wasm/ricemath_aero_basic_wasm.wasm target/wasm/fixture_results.tsv
-node --test wasm/tests/readme.mjs
+cargo run --offline --locked $J --quiet -p ricemath-aero-basic-wasm --example fixture_results -- --expanded > target/wasm/expanded_results.tsv
+node wasm/tests/replay.mjs target/wasm/ricemath_aero_basic_wasm.wasm target/wasm/expanded_results.tsv
+node --test wasm/tests/readme.mjs wasm/tests/general.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 require_tool node
@@ -490,7 +491,7 @@ require_tool node
 require_target wasm32-unknown-unknown
 [ -f target/wasm/ricemath_aero_basic_wasm.wasm ] || fail "required wasm module is not built"
 RICEMATH_AERO_BASIC_WASM="$PWD/target/wasm/ricemath_aero_basic_wasm.wasm" \
-  RICEMATH_AERO_BASIC_RESULTS="$PWD/target/wasm/fixture_results.tsv" \
+  RICEMATH_AERO_BASIC_RESULTS="$PWD/target/wasm/expanded_results.tsv" \
   node --experimental-strip-types --test excel/tests/*.test.ts
 
 step "Excel: add-in build"
@@ -636,5 +637,13 @@ gnatprove -q -P ada/ricemath_aero_basic.gpr --level=2 --mode=all --report=fail
 step "Ada: AUnit tests for Float and Long_Float"
 gprbuild -q -P "$ADA_TESTS_GPR"
 "$ADA_OBJ_DIR/tests/test_runner"
+gprbuild -q -P "$ADA_TESTS_GPR" general_example.adb
+"$ADA_OBJ_DIR/tests/general_example" > target/ada/general-example.out
+python3 -I - <<'PYEXAMPLE'
+from pathlib import Path
+text = Path("docs/ada.md").read_text()
+expected = text.split("<!-- expanded wing example output -->", 1)[1].split("```text\n", 1)[1].split("```", 1)[0]
+assert Path("target/ada/general-example.out").read_text() == expected
+PYEXAMPLE
 echo "Ada step seconds: $((SECONDS - ADA_T0))"
 printf '\nGATE GREEN\n'

@@ -12,7 +12,7 @@ var goFunctions = []string{
 	"Naca4Thickness", "Naca4Camber", "Naca4Surface", "Naca4ThicknessMax",
 	"Naca5Constants", "Naca5Camber", "Naca5Surface", "ThinNaca4", "ThinNaca4Fourier",
 	"JoukowskiPoint", "JoukowskiLift", "JoukowskiCp", "Naca4Nodes", "HessSmith",
-	"LiftingLine", "EllipticWing", "SolveDense",
+	"LiftingLine", "EllipticWing", "SolveDense", "LiftingLineGeneral", "LiftingLineNonlinear", "VlmGeneral",
 }
 
 var pageFields = []string{
@@ -33,8 +33,8 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(allGoFunctions) != 18 {
-		t.Fatalf("%d functions, want 18", len(allGoFunctions))
+	if len(allGoFunctions) != 21 {
+		t.Fatalf("%d functions, want 21", len(allGoFunctions))
 	}
 	for _, name := range allGoFunctions {
 		if !strings.Contains(string(raw), "`"+name+"`") {
