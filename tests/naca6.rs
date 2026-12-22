@@ -7,7 +7,10 @@ const DATA: &str = include_str!("data/naca6.tsv");
 
 fn check<T: Float>(eps: f64) -> usize {
     let mut n = 0;
-    for line in DATA.lines().filter(|l| !l.starts_with('#') && !l.starts_with("function")) {
+    for line in DATA
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+    {
         let f: Vec<&str> = line.split('\t').collect();
         let args: Vec<f64> = f[2].split(',').map(|s| s.parse().unwrap()).collect();
         let index: usize = f[3].parse().unwrap();
@@ -16,10 +19,17 @@ fn check<T: Float>(eps: f64) -> usize {
         let got = if f[0] == "naca6_mean_line_g_h" {
             naca6_mean_line_g_h(T::from_f64(args[0])).unwrap()[index].to_f64()
         } else {
-            let r = naca6_mean_line(T::from_f64(args[0]), T::from_f64(args[1]), T::from_f64(args[2]));
+            let r = naca6_mean_line(
+                T::from_f64(args[0]),
+                T::from_f64(args[1]),
+                T::from_f64(args[2]),
+            );
             r.unwrap()[index].to_f64()
         };
-        assert!((got - o).abs() <= k * eps * o.abs().max(0.01), "{line}: {got}");
+        assert!(
+            (got - o).abs() <= k * eps * o.abs().max(0.01),
+            "{line}: {got}"
+        );
         n += 1;
     }
     n

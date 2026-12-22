@@ -28,7 +28,11 @@ fn t_ln_t<T: Float>(t: T) -> T {
 
 /// `t^2 ln|t|` with the limit 0 at `t = 0`.
 fn t2_ln_abs<T: Float>(t: T) -> T {
-    if t == T::ZERO { T::ZERO } else { t * t * t.abs().ln() }
+    if t == T::ZERO {
+        T::ZERO
+    } else {
+        t * t * t.abs().ln()
+    }
 }
 
 fn check_a<T: Float>(a: T) -> Result<(), Error> {
@@ -120,8 +124,16 @@ pub fn naca6_mean_line<T: Float>(a: T, design_cl: T, x: T) -> Result<[T; 2], Err
         - quarter * ax * ax)
         / oma;
     let yc = scale * (bracket - t_ln_t(x) + g - h * x);
-    let aln = if ax == T::ZERO { T::ZERO } else { ax * ax.abs().ln() };
-    let oln = if omx == T::ZERO { T::ZERO } else { omx * omx.ln() };
+    let aln = if ax == T::ZERO {
+        T::ZERO
+    } else {
+        ax * ax.abs().ln()
+    };
+    let oln = if omx == T::ZERO {
+        T::ZERO
+    } else {
+        omx * omx.ln()
+    };
     let slope = scale * ((oln - aln) / oma - x.ln() - T::ONE - h);
     Ok([finite(yc)?, finite(slope)?])
 }
