@@ -22,3 +22,4 @@ MATLAB and XLL passed again. Go static analysis now passes with the writable cac
 Go coverage exposed the retained new root re-exports. Kept the complete general VLM API in its public module, matching existing expansion modules, and removed only its root re-exports. Updated examples and expansion note; no Go files changed.
 All 35 focused Rust tests pass with the module-only API. That API also makes the proposed page-checker change unnecessary, so restored the existing checker and kept Rust availability as documentation only.
 Original page checker and its self-test pass with the documented public module API. The rerun has passed full Rust workspace tests and is running no_std tests; reviewed pages still exactly match upstream.
+The module-API gate rerun has passed Rust/no_std, Java, C and WebAssembly; Python installed-wheel validation is running. No source edits since restoring the original checker.
