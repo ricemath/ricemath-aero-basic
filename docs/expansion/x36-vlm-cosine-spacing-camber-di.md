@@ -8,6 +8,8 @@ Its doc says: equal strip widths, one chordwise row, flat wing, no camber, no mo
 
 New module `src/vlm_general.rs`, spec `spec/vlm_general.yaml`, tests `tests/vlm_general.rs`, reference
 values `tests/data/vlm_general.tsv` from `tools/oracle/gen_vlm_general.py` (mpmath). `vlm` is unchanged.
+The new API is public through `ricemath_aero_basic::vlm_general`; it is not re-exported at the
+crate root, whose API remains compatible with existing language-coverage checks.
 Signatures for the later language tasks:
 
 ```text

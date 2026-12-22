@@ -73,7 +73,6 @@ pub use nodes::naca4_nodes;
 pub use panel::hess_smith;
 pub use thin_airfoil::{thin_naca4, thin_naca4_fourier};
 pub use vlm::vlm;
-pub use vlm_general::{Spacing, VlmOptions, vlm_general};
 
 /// The crate version, from `Cargo.toml`.
 ///

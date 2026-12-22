@@ -19,3 +19,5 @@ XLL validation passed. Go staticcheck failed writing its default read-only cache
 The cache-adjusted gate has passed Rust, C, Java and WebAssembly again and is building/testing Python. The diff contains only intended Rust-task files, the nine restorations and this required worker note.
 Python, Perl, R and Excel passed in the cache-adjusted run; MATLAB/Octave is running. No new failures or code edits.
 MATLAB and XLL passed again. Go static analysis now passes with the writable cache; race tests and benchmarks are running before Ada checks.
+Go coverage exposed the retained new root re-exports. Kept the complete general VLM API in its public module, matching existing expansion modules, and removed only its root re-exports. Updated examples and expansion note; no Go files changed.
+All 35 focused Rust tests pass with the module-only API. That API also makes the proposed page-checker change unnecessary, so restored the existing checker and kept Rust availability as documentation only.

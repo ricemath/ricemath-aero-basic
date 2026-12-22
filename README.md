@@ -114,7 +114,6 @@ Its chord is not 1.
 - [`lifting_line`](#lifting_line)
 - [`elliptic_wing`](#elliptic_wing)
 - [`vlm`](#vlm)
-- [`vlm_general`](#vlm_general): lattice options and pitching moment.
 
 - **Airfoil:** the shape of a wing, cut across and seen from the side.
 - **Chord:** the straight line from the front edge of an airfoil to the back edge. All lengths in the airfoil functions are fractions of the chord, so the chord is 1.
@@ -376,7 +375,8 @@ Options: `spacing` is `Equal` or `Cosine`; `dihedral` is finite and in [-1.2, 1.
 **Example:**
 
 ```rust
-use ricemath_aero_basic::{Error, VlmOptions, vlm_general};
+use ricemath_aero_basic::Error;
+use ricemath_aero_basic::vlm_general::{VlmOptions, vlm_general};
 
 fn main() -> Result<(), Error> {
     let mut work = [0.0_f64; 8 * 9];

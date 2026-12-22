@@ -174,14 +174,7 @@ def check_root(root: Path, functions: list[str]) -> list[str]:
     reference = root / FUNCTIONS
     if not reference.is_file():
         return [f"{FUNCTIONS}: the file is missing"]
-    reference_text = reference.read_text(encoding="utf-8")
-    ref = sections(reference_text)
-    rust_only = {
-        norm(match.group(1))
-        for part in re.split(r"^(?=#{1,6} )", reference_text, flags=re.MULTILINE)
-        if (match := re.match(r"### +`?([A-Za-z_][A-Za-z0-9_]*)", part))
-        and "**Availability:** Rust only." in part.splitlines()
-    }
+    ref = sections(reference.read_text(encoding="utf-8"))
     errors, plain = [], {}
     for fn in functions:
         entry = ref.get(norm(fn))
@@ -194,13 +187,7 @@ def check_root(root: Path, functions: list[str]) -> list[str]:
     for page in sorted({p for pattern in PAGE_GLOBS for p in root.glob(pattern)}):
         text = page.read_text(encoding="utf-8")
         if MARK in text:
-            name = page.relative_to(root).as_posix()
-            found = sections(text)
-            required = {
-                fn: words for fn, words in plain.items()
-                if name == "README.md" or norm(fn) not in rust_only or norm(fn) in found
-            }
-            errors += check_page(name, text, required)
+            errors += check_page(page.relative_to(root).as_posix(), text, plain)
     return errors
 
 
@@ -237,27 +224,6 @@ def self_test() -> list[str]:
             failures.append(f"case '{label}' must pass: {text}")
         elif expect is not None and (expect not in text or "md:" not in text):
             failures.append(f"case '{label}' must fail with '{expect}': {text or 'no error'}")
-    with tempfile.TemporaryDirectory() as tmp:
-        root = Path(tmp)
-        (root / "docs" / "pages").mkdir(parents=True)
-        (root / "python").mkdir()
-        rust_ref = ref.replace(
-            "### roof_pitch\n", "### roof_pitch\n\n**Availability:** Rust only.\n"
-        )
-        (root / FUNCTIONS).write_text(rust_ref, encoding="utf-8")
-        (root / "README.md").write_text(page, encoding="utf-8")
-        foreign = root / "python" / "README.md"
-        foreign.write_text(hidden, encoding="utf-8")
-        if check_root(root, funcs):
-            failures.append("Rust-only function must not require a foreign language section")
-        (root / "README.md").write_text(hidden, encoding="utf-8")
-        if not any("README.md: no section for roof_pitch" in e for e in check_root(root, funcs)):
-            failures.append("Rust-only function must still require a Rust section")
-        (root / "README.md").write_text(page, encoding="utf-8")
-        foreign.write_text(page.replace("a slope", "a size"), encoding="utf-8")
-        if not any("python/README.md: the plain words of roof_pitch differ" in e
-                   for e in check_root(root, funcs)):
-            failures.append("Existing foreign language sections must still match the reference")
     return failures
 
 

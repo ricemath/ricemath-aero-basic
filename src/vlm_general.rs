@@ -85,7 +85,7 @@ impl<T: Float> VlmOptions<'_, T> {
     /// # Examples
     ///
     /// ```
-    /// use ricemath_aero_basic::VlmOptions;
+    /// use ricemath_aero_basic::vlm_general::VlmOptions;
     /// let options = VlmOptions::<f64>::plain();
     /// assert_eq!(options.dihedral, 0.0);
     /// assert!(options.camber_slope.is_empty());
