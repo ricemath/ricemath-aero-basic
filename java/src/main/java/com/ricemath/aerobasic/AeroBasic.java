@@ -600,15 +600,16 @@ public final class AeroBasic {
             return new Naca5ReflexConstants(out[0], out[1], out[2]);
         }
     }
-    /** Calls the C naca5_reflex_constants function. See the user page for units and input ranges.
+    /** Calls the C naca5_reflex_constants_f32 function. The single precision form fills a caller array, because the arguments alone do not tell the precision.
      * @param designation the C designation argument
-     * @return the computed result
+     * @param out the array that receives m, k1 and k2/k1 (3 values)
      */
-    public static Naca5ReflexConstantsF naca5ReflexConstants(int designation) {
+    public static void naca5ReflexConstants(int designation, float[] out) {
+        if (out.length < 3) throw new IllegalArgumentException("out needs 3 values");
         try (var c = new Call()) {
-            float[] out = new float[3];
-            c.run("naca5_reflex_constants_f32", designation, c.array(out));
-            return new Naca5ReflexConstantsF(out[0], out[1], out[2]);
+            float[] r = new float[3];
+            c.run("naca5_reflex_constants_f32", designation, c.array(r));
+            System.arraycopy(r, 0, out, 0, 3);
         }
     }
     /** Calls the C naca5_reflex_camber function. See the user page for units and input ranges.
