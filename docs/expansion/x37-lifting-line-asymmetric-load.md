@@ -61,3 +61,7 @@ are retained byte for byte and replayed via `common::replay`.
 - Section data tables and viscous models: the section curve is entirely caller supplied.
 
 Earlier expansion rows added no bindings because the Rust extension had not yet been built.
+
+## Native and WebAssembly ports (2026-12-22)
+
+Go and Ada now provide all functions of this note as native ports. WebAssembly/JavaScript and the Excel add-in provide `vlm_general` and `lifting_line_general`. The nonlinear section-callback solver is native-only: the import-free wasm ABI and worksheet calls have no callback channel. Existing plain solvers are unchanged. Reference files are replayed in place at the Rust test tolerances.

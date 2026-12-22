@@ -856,6 +856,130 @@ It prints:
 
 **Method:** It uses Gaussian elimination with row swaps.
 
+### `LiftingLineGeneral`
+
+**In plain words:** Finds lift, induced drag and roll for a straight wing with a different angle at each span station.
+
+**Call:**
+
+```go
+r, err := aero.LiftingLineGeneral(8.0, 0.4, []float64{0.06, 0.1, 0.12}, 6.0, make([]float64, 12))
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| ar, taper, a0 | T | none, none, per radian | aspect ratio, tip/root chord ratio, section slope | ar and a0 > 0; taper in [0,10] |
+| alpha | []T | radians | full-span station angles | 1..500 finite values |
+| work | []T | none | overwritten scratch space | at least n*(n+1) values; tail preserved |
+
+**Result:** `[3]T` holds [CL, CDi, Cl], with no units. Positive roll means more lift on the positive-y half.
+
+**Errors:** Invalid inputs return `InvalidInputError` with the argument name. Nonfinite arithmetic returns `NotFiniteError`. A zero pivot returns `SingularError`.
+
+**Example:** With imports `fmt` and `aero "ricemath.com/aero-basic"`:
+
+```go
+r, err := aero.LiftingLineGeneral(8.0, 0.4, []float64{0.06, 0.1, 0.12}, 6.0, make([]float64, 12))
+if err != nil { panic(err) }
+fmt.Printf("%.6f %.6f %.6f\n", r[0], r[1], r[2])
+```
+
+It prints:
+
+```text
+0.466521 0.009426 0.020240
+```
+
+**Method:** Full-span Fourier collocation with every integer sine order.
+
+Station j is at theta=pi*(j+1)/(n+1), y/b=-cos(theta)/2. Alpha is relative to section zero lift.
+
+### `LiftingLineNonlinear`
+
+**In plain words:** Finds lift, induced drag and roll using a section lift curve supplied by the caller.
+
+**Call:**
+
+```go
+r, err := aero.LiftingLineNonlinear(8.0, 0.4, []float64{0.06, 0.1, 0.12},
+    func(_ int, a float64) float64 { return 6*a/(1+a*a) },
+    [2]float64{0.1, 1e-10}, 2000, make([]float64, 6))
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| ar, taper, alpha | T, T, []T | none, none, radians | wing and full-span angles | same as the linear call |
+| section | func(int,T) T | none | zero-based station and effective angle to section lift | consistent finite curve |
+| iteration, maxSteps | [2]T, uint32 | none | damping, residual tolerance, evaluations | 0<damping<=1; tolerance>0; steps>0 |
+| work | []T | none | overwritten scratch space | at least 2*n values; tail preserved |
+
+**Result:** `[3]T` holds [CL, CDi, Cl], with no units. Positive roll means more lift on the positive-y half.
+
+**Errors:** Invalid inputs return `InvalidInputError` with the argument name. Nonfinite arithmetic returns `NotFiniteError`. Failure to converge returns `NotConvergedError` with the evaluation count. The native callback does not cross C.
+
+**Example:** With imports `fmt` and `aero "ricemath.com/aero-basic"`:
+
+```go
+r, err := aero.LiftingLineNonlinear(8.0, 0.4, []float64{0.06, 0.1, 0.12},
+    func(_ int, a float64) float64 { return 6*a/(1+a*a) },
+    [2]float64{0.1, 1e-10}, 2000, make([]float64, 6))
+if err != nil { panic(err) }
+fmt.Printf("%.6f %.6f %.6f\n", r[0], r[1], r[2])
+```
+
+It prints:
+
+```text
+0.464112 0.009325 0.019985
+```
+
+**Method:** Damped fixed-point iteration from zero, checking the undamped station residual before each update.
+
+### `VlmGeneral`
+
+**In plain words:** Finds lift, induced drag and pitch for a wing with several chord rows, camber slopes and dihedral.
+
+**Call:**
+
+```go
+r, err := aero.VlmGeneral(6.0, 1.0, 0.0, 0.1, 10, 1, aero.VlmOptions[float64]{}, make([]float64, 110))
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| ar, taper, sweep, alpha | T | none, none, radians, radians | wing geometry and incidence | ar>0; taper in [0,10]; absolute sweep<=1.4; finite alpha |
+| strips, rows | int | none | span strips and chord rows | even strips in 2..100; rows in 1..8; product<=200 |
+| options | VlmOptions[T] | radians and half-span units | spacing, dihedral, slopes, moment reference | see options below |
+| work | []T | none | overwritten scratch space | at least N*(N+1); tail preserved |
+
+**Result:** `[3]T` holds [CL, CDi, CM], with no units. Positive roll means more lift on the positive-y half.
+
+**Errors:** Invalid inputs return `InvalidInputError` with the argument name. Nonfinite arithmetic returns `NotFiniteError`. A zero pivot returns `SingularError`.
+
+**Example:** With imports `fmt` and `aero "ricemath.com/aero-basic"`:
+
+```go
+r, err := aero.VlmGeneral(6.0, 1.0, 0.0, 0.1, 10, 1, aero.VlmOptions[float64]{}, make([]float64, 110))
+if err != nil { panic(err) }
+fmt.Printf("%.6f %.6f %.6f\n", r[0], r[1], r[2])
+```
+
+It prints:
+
+```text
+0.443139 0.009611 -0.110231
+```
+
+**Method:** Three-dimensional horseshoe influences, a dense solve and Trefftz-plane induced drag.
+
+The zero options value gives equal spacing and a flat wing. Set `Spacing: aero.Cosine`, `Dihedral` in [-1.2,1.2], `CamberSlope` to N slopes in [-1,1] in strip-major order, and `MomentRef` to finite [x,z] in half-span units. Slopes may be empty. The default moment reference is the root leading edge.
+
 ## Errors
 
 Every function returns an `error`. It is `nil` when the call works. The package has four kinds of error. Each kind has a sentinel value for `errors.Is` and a type for `errors.As`.
