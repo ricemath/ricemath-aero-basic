@@ -20,3 +20,4 @@ The gate has progressed through Python and into Perl checks with the temporary n
 Perl and MATLAB/Octave stages passed; gate is cross-building the Windows XLL checks. New Rust tests still complete in less than one second.
 Windows XLL harness passed all 28 registrations; Go staticcheck then failed writing its home-directory cache. Rerunning the full gate with writable XDG and golangci caches as well as npm cache, without changing gate behavior.
 Full gate rerun continues with writable temporary npm/XDG/golangci caches. All earlier failures were either corrected documentation conventions or external cache permissions; solver tests and code checks passed.
+The final rerun has passed the earlier Rust, C, wasm, Python and Perl stages again. Waiting for MATLAB, XLL, Go and final gate completion with writable caches.
