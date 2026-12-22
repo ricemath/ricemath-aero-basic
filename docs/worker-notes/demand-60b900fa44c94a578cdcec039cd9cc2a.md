@@ -23,3 +23,4 @@ Go coverage exposed the retained new root re-exports. Kept the complete general 
 All 35 focused Rust tests pass with the module-only API. That API also makes the proposed page-checker change unnecessary, so restored the existing checker and kept Rust availability as documentation only.
 Original page checker and its self-test pass with the documented public module API. The rerun has passed full Rust workspace tests and is running no_std tests; reviewed pages still exactly match upstream.
 The module-API gate rerun has passed Rust/no_std, Java, C and WebAssembly; Python installed-wheel validation is running. No source edits since restoring the original checker.
+R and Excel passed in the module-API rerun; MATLAB checks are in progress. Remaining task is completion of the unchanged full gate.
