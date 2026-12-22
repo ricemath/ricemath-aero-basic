@@ -111,3 +111,16 @@ number is written: each locator is `missing, not read` and the owner must supply
 | `ludwieg_tillmann_cf` | Ludwieg and Tillmann (1949), Untersuchungen ueber die Wandschubspannung in turbulenten Reibungsschichten, Ing.-Arch. 17, 288-299 (NACA TM 1285) | missing, not read |
 
 Thwaites (1949) tabulated l(lambda) values are not used: the table was not available.
+
+## Full-span lifting-line extension
+
+`lifting_line_general` and `lifting_line_nonlinear`: method is Fourier lifting-line collocation
+and a damped fixed point; source is the derivation in `src/lifting_line_general.rs`;
+locator: missing; read: none. No external text, aerodynamic code, fitted constants or data tables
+were used. The factors 2 and 4 follow from the circulation normalization, dynamic pressure
+and sine orthogonality, as shown in the module doc. Iteration controls are caller inputs.
+
+`tools/oracle/gen_lifting_line_general.py` uses the already listed BSD-3-Clause mpmath,
+numpy and scipy packages for reference values only (their source is not read). It solves
+at 60 digits with LU / multidimensional Newton and checks with numpy / scipy roots.
+Generated references and their generator/data hashes are under `tests/data/`.

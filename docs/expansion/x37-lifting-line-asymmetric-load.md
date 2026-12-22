@@ -1,58 +1,61 @@
 # X37: lifting line asymmetric loading, sweep, nonlinear section curve
 
-Checked on 2026-12-16 against the head of this branch. Search of `src/` finds no such code.
-`src/lifting_line.rs` has two functions: `lifting_line(aspect_ratio, taper, alpha_root, washout, a0, n,
-work) -> [CL, CDi, e]` and `elliptic_wing(aspect_ratio, a0, alpha) -> [CL, CDi]`. Its doc says:
-straight wing, symmetric (odd) terms only, constant section lift slope `a0`.
+## Built in Rust
 
-## Built
+The straight, unswept trapezoidal wing now supports arbitrary station angles and all
+Fourier terms. Both functions return dimensionless `[CL, CDi, Cl]` (lift, induced drag,
+rolling moment). Existing `lifting_line` and `elliptic_wing` are unchanged.
 
-None.
+```rust
+pub fn lifting_line_general<T: Float>(
+    aspect_ratio: T, taper: T, alpha: &[T], a0: T, work: &mut [T],
+) -> Result<[T; 3], Error>
 
-Go, C ABI, wasm, Python, Ada, Perl: nothing added, because nothing is listed as built.
+pub fn lifting_line_nonlinear<T: Float, F: FnMut(usize, T) -> T>(
+    aspect_ratio: T, taper: T, alpha: &[T], section: F,
+    iteration: [T; 2], max_steps: u32, work: &mut [T],
+) -> Result<[T; 3], Error>
+```
 
-AERO-X37-LIFTING-LINE-ASYMMETRIC-LOAD-C (2026-12-16): no C ABI or wasm/JavaScript/TypeScript export added, because this file lists nothing built.
+`n = alpha.len()` is in `1..=500`. Station `j` (zero based) is at
+`theta = pi*(j+1)/(n+1)`, `y/b = -cos(theta)/2`. Angles are in radians.
+The section callback takes `(station_index, effective_angle)` and returns dimensionless
+section lift, so the caller can supply different curves or zero-lift offsets by station.
+Linear `alpha` is relative to section zero lift. Aspect ratio is positive and finite;
+tip/root taper is finite in `[0,10]`; linear section slope `a0` is finite and positive
+per radian. Every station angle is finite.
 
-Go (`go/`): nothing is listed as built for this part, so no Go port was added (checked 2026-12-16).
+Linear work length is at least `n*(n+1)`; nonlinear work length is at least `2*n`.
+Only those prefixes are overwritten. Both methods allocate nothing, support `f32` and
+`f64`, use the crate's `Float` math and work without `std`.
 
-AERO-X37-LIFTING-LINE-ASYMMETRIC-LOAD-ADAPL (2026-12-17): no Ada port and no Perl binding added, because this file lists nothing built.
-MATLAB/Octave (`matlab/`), Excel Office.js (`excel/`) and XLL (`excel-xll/`): nothing is listed as built, so no function was added (checked 2026-12-17).
+`iteration = [damping, tolerance]`: finite `0 < damping <= 1` and finite tolerance > 0.
+The latter bounds the maximum absolute undamped station residual in `Gamma/(2*b*U)`.
+The solver starts at zero. `max_steps > 0` counts residual evaluations, including the
+initial state. Failure to meet tolerance gives `NotConverged { steps: max_steps }`.
+A nonfinite callback result or intermediate gives `NotFinite`. Arbitrary curves are not
+guaranteed to converge; the caller chooses damping and resolution. Convergence is tested
+before updating, so tiny damping cannot cause false convergence. A successful zero-loaded
+wing returns zeros (there is no undefined efficiency output).
 
-## Already present
+Roll is `integral y dL/(q*S*b) = -pi*AR*A_2/4`: extra upward lift on the positive-y
+half-span gives positive roll. Positive lift and induced drag follow the existing conventions.
+The module doc derives the equations, including the rolling moment and discrete sine inverse,
+without reading a source (method citation read: none, locator: missing).
 
-- `lifting_line` (`src/lifting_line.rs`): symmetric loading, no sweep, linear section curve.
-- `elliptic_wing` (`src/lifting_line.rs`): closed form.
+Independent references: `tools/oracle/gen_lifting_line_general.py` solves the equations
+with mpmath at 60 digits using LU and multidimensional Newton, and cross-checks with
+numpy/scipy linear solves and roots. It shares no Rust code or fixed-point algorithm.
+`tests/lifting_line_general.rs` replays linear and rational nonlinear curves in both types,
+checks all bounded arguments, reflection, zero lift, station-dependent curves, work tails,
+nonconvergence, and equivalence to the existing symmetric collocation. The existing fixtures
+are retained byte for byte and replayed via `common::replay`.
 
 ## Left out, with the reason
 
-| Function | Reason |
-|---|---|
-| Asymmetric loading (aileron; even terms of the Fourier series) | See below. |
-| Sweep correction | See below. |
-| Nonlinear section lift curve (iterated `a0(alpha)`) | See below. |
+- Sweep correction: excluded by this task; it requires a different induced-angle kernel.
+- C ABI and other language bindings: excluded by this Rust task; later binding tasks can use
+  the signatures and station, callback, workspace and error contracts above.
+- Section data tables and viscous models: the section curve is entirely caller supplied.
 
-1. `PLAN.md` item 5 records the owner decision that these three are "later". It defers them. It does
-   not forbid them, so a later row can build them.
-2. `AGENTS.md` section 2 forbids a row to change `tests/fixtures/`, `tools/` or `tests/common/`, and
-   forbids a typed fixture value. Tests need independent mpmath fixtures from `tools/oracle`. The
-   scope of this task has no `tests/`, `spec/` or `tools/oracle` path, so no test with a named
-   independent reference value can be added.
-3. `AGENTS.md` section 3.1 forbids a row to edit `src/lib.rs` and requires a spec entry in
-   `spec/*.yaml`; neither is in scope, so a new item has no export and no spec.
-4. The method sources (Prandtl, Anderson, and a text for sweep) are not in `PROVENANCE.md` and were
-   not read. This run is offline. The code of AeroSandbox, AVL, XFLR5 or other programs must not be
-   written from memory.
-
-## Needed before a later row can build them
-
-- A row whose scope has `src/lifting_line.rs`, `src/lib.rs`, `tests/lifting_line.rs`,
-  `spec/lifting_line.yaml` and `tools/oracle`, so that fixtures come from mpmath.
-- Owner approval to add the text sources to `PROVENANCE.md`, with the text read.
-- Design notes: asymmetric loading uses all `k = 1..n` in `Gamma = 2 b U sum A_k sin(k th)`, with an
-  aileron term in the angle `alpha_j` and `n` collocation points over `(0, pi)` (matrix `n x (n+1)`,
-  same workspace rule); the rolling moment is proportional to `A_2`. A nonlinear section curve is a
-  fixed-point iteration on `cl_j = f(alpha_j - alpha_induced_j)`, with the curve as a caller input
-  (no data table in the crate). Sweep changes the induced-angle kernel; if two published methods
-  are built, each name carries its method abbreviation.
-
-AERO-X37-LIFTING-LINE-ASYMMETRIC-LOAD-PY (2026-12-17): no Python (ctypes or pyo3) support added, because this file lists nothing built.
+Earlier expansion rows added no bindings because the Rust extension had not yet been built.
