@@ -74,6 +74,7 @@ public final class BindingTest {
             });
             for (var result : pool.invokeAll(jobs)) result.get();
         }
+        generalWingReferences();
         System.out.println("BindingTest: " + count + " header functions, errors, 4 threads PASS");
     }
 
@@ -90,5 +91,136 @@ public final class BindingTest {
 
     static void check(boolean condition, String message) {
         if (!condition) throw new AssertionError(message);
+    }
+
+    private static void generalWingReferences() throws Exception {
+        {
+            int count = 0;
+            for (String line : Files.readAllLines(Path.of("tests/data/lifting_line_general.tsv"))) {
+                if (line.startsWith("#") || line.startsWith("function")) continue;
+                String[] f = line.split("\t");
+                String[] raw = f[3].split(",");
+                double[] a = new double[raw.length];
+                for (int i = 0; i < a.length; i++) a[i] = Double.parseDouble(raw[i]);
+                double[] alpha = Arrays.copyOfRange(a, 4, a.length);
+                double[] work = new double[alpha.length * (alpha.length + 1)];
+                AeroBasic.GeneralWing result;
+                if (f[0].equals("lifting_line_general"))
+                    result = AeroBasic.liftingLineGeneral(a[0], a[1], alpha, a[2], work);
+                else result = AeroBasic.liftingLineNonlinear(a[0], a[1], alpha,
+                    (j, angle) -> a[2] * angle / (1 + a[3] * angle * angle),
+                    0.025, Math.ulp(1.0) * 0.5, 20000, work);
+                double[] values = {result.cl(), result.cdi(), result.moment()};
+                double oracle = Double.parseDouble(f[5]);
+                double bound = Double.parseDouble(f[7]) * Math.ulp(1.0) * Math.max(0.01, Math.abs(oracle));
+                check(Math.abs(values[Integer.parseInt(f[4])] - oracle) <= bound, line);
+                count++;
+            }
+            check(count == 63, "lifting-line reference count");
+            for (String line : Files.readAllLines(Path.of("tests/data/vlm_general.tsv"))) {
+                if (line.startsWith("#") || line.startsWith("function")) continue;
+                String[] f = line.split("\t");
+                if (false && f[1].equals("converge_16")) continue;
+                String[] a = f[2].split(",");
+                int strips = Integer.parseInt(a[5]), rows = Integer.parseInt(a[6]);
+                String[] raw = a[10].equals("-") ? new String[0] : a[10].split(";");
+                double[] slopes = new double[raw.length];
+                for (int i = 0; i < raw.length; i++) slopes[i] = Double.parseDouble(raw[i]);
+                var result = AeroBasic.vlmGeneral(
+                    Double.parseDouble(a[0]), Double.parseDouble(a[1]),
+                    Double.parseDouble(a[2]), Double.parseDouble(a[3]),
+                    strips, rows, a[7].equals("cosine") ? 1 : 0,
+                    Double.parseDouble(a[4]), slopes,
+                    Double.parseDouble(a[8]), Double.parseDouble(a[9]),
+                    new double[strips * rows * (strips * rows + 1)]);
+                double[] values = {result.cl(), result.cdi(), result.moment()};
+                double oracle = Double.parseDouble(f[4]);
+                check(Math.abs(values[Integer.parseInt(f[3])] - oracle)
+                    < 1e-10 * Math.max(1e-3, Math.abs(oracle)), line);
+            }
+            try {
+                AeroBasic.liftingLineGeneral(0, 1, new double[]{0.1}, 6, new double[2]);
+                throw new AssertionError("invalid wing");
+            } catch (AeroBasicException e) { check(e.field().equals("aspect_ratio"), "wing field"); }
+            try {
+                AeroBasic.vlmGeneral(8, 1, 0, 0.1, 2, 1, 9, 0, new double[0], 0, 0, new double[6]);
+                throw new AssertionError("invalid spacing");
+            } catch (AeroBasicException e) { check(e.field().equals("spacing"), "spacing field"); }
+            var original = new IllegalStateException("curve");
+            try {
+                AeroBasic.liftingLineNonlinear(8, 1, new double[]{0.1},
+                    (j, angle) -> { throw original; }, 0.025, 1e-6, 100, new double[2]);
+                throw new AssertionError("callback exception lost");
+            } catch (IllegalStateException e) { check(e == original, "callback identity"); }
+            try {
+                AeroBasic.liftingLineNonlinear(8, 1, new double[]{0.1},
+                    (j, angle) -> angle, 0, 1e-6, 100, new double[2]);
+                throw new AssertionError("invalid damping");
+            } catch (AeroBasicException e) { check(e.field().equals("damping"), "damping field"); }
+        }
+        {
+            int count = 0;
+            for (String line : Files.readAllLines(Path.of("tests/data/lifting_line_general.tsv"))) {
+                if (line.startsWith("#") || line.startsWith("function")) continue;
+                String[] f = line.split("\t");
+                String[] raw = f[3].split(",");
+                float[] a = new float[raw.length];
+                for (int i = 0; i < a.length; i++) a[i] = Float.parseFloat(raw[i]);
+                float[] alpha = Arrays.copyOfRange(a, 4, a.length);
+                float[] work = new float[alpha.length * (alpha.length + 1)];
+                AeroBasic.GeneralWingF result;
+                if (f[0].equals("lifting_line_general"))
+                    result = AeroBasic.liftingLineGeneral(a[0], a[1], alpha, a[2], work);
+                else result = AeroBasic.liftingLineNonlinear(a[0], a[1], alpha,
+                    (j, angle) -> a[2] * angle / (1f + a[3] * angle * angle),
+                    0.025f, Math.ulp(1.0f) * 0.5f, 20000, work);
+                double[] values = {result.cl(), result.cdi(), result.moment()};
+                double oracle = Double.parseDouble(f[5]);
+                double bound = Double.parseDouble(f[7]) * Math.ulp(1.0f) * Math.max(0.01, Math.abs(oracle));
+                check(Math.abs(values[Integer.parseInt(f[4])] - oracle) <= bound, line);
+                count++;
+            }
+            check(count == 63, "lifting-line reference count");
+            for (String line : Files.readAllLines(Path.of("tests/data/vlm_general.tsv"))) {
+                if (line.startsWith("#") || line.startsWith("function")) continue;
+                String[] f = line.split("\t");
+                if (true && f[1].equals("converge_16")) continue;
+                String[] a = f[2].split(",");
+                int strips = Integer.parseInt(a[5]), rows = Integer.parseInt(a[6]);
+                String[] raw = a[10].equals("-") ? new String[0] : a[10].split(";");
+                float[] slopes = new float[raw.length];
+                for (int i = 0; i < raw.length; i++) slopes[i] = Float.parseFloat(raw[i]);
+                var result = AeroBasic.vlmGeneral(
+                    Float.parseFloat(a[0]), Float.parseFloat(a[1]),
+                    Float.parseFloat(a[2]), Float.parseFloat(a[3]),
+                    strips, rows, a[7].equals("cosine") ? 1 : 0,
+                    Float.parseFloat(a[4]), slopes,
+                    Float.parseFloat(a[8]), Float.parseFloat(a[9]),
+                    new float[strips * rows * (strips * rows + 1)]);
+                double[] values = {result.cl(), result.cdi(), result.moment()};
+                double oracle = Double.parseDouble(f[4]);
+                check(Math.abs(values[Integer.parseInt(f[3])] - oracle)
+                    < 2e-3 * Math.max(1e-3, Math.abs(oracle)), line);
+            }
+            try {
+                AeroBasic.liftingLineGeneral(0f, 1f, new float[]{0.1f}, 6f, new float[2]);
+                throw new AssertionError("invalid wing");
+            } catch (AeroBasicException e) { check(e.field().equals("aspect_ratio"), "wing field"); }
+            try {
+                AeroBasic.vlmGeneral(8f, 1f, 0f, 0.1f, 2, 1, 9, 0f, new float[0], 0f, 0f, new float[6]);
+                throw new AssertionError("invalid spacing");
+            } catch (AeroBasicException e) { check(e.field().equals("spacing"), "spacing field"); }
+            var original = new IllegalStateException("curve");
+            try {
+                AeroBasic.liftingLineNonlinear(8f, 1f, new float[]{0.1f},
+                    (j, angle) -> { throw original; }, 0.025f, 1e-6f, 100, new float[2]);
+                throw new AssertionError("callback exception lost");
+            } catch (IllegalStateException e) { check(e == original, "callback identity"); }
+            try {
+                AeroBasic.liftingLineNonlinear(8f, 1f, new float[]{0.1f},
+                    (j, angle) -> angle, 0f, 1e-6f, 100, new float[2]);
+                throw new AssertionError("invalid damping");
+            } catch (AeroBasicException e) { check(e.field().equals("damping"), "damping field"); }
+        }
     }
 }
