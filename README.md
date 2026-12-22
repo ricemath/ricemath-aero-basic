@@ -1250,6 +1250,8 @@ It makes some batch calls faster. The gain is small: see `docs/benchmarks.md` fo
 
 **In plain words:** Tells you which method the batch functions use to process the list. Returns `"scalar"`.
 
+Expanded VLM and full-span linear/nonlinear lifting line are available as native Go and Ada calls. WebAssembly/JavaScript and the Excel add-in offer the general linear and lattice calls; their pages explain the callback limit for nonlinear lifting line.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
@@ -1257,4 +1259,3 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
-Expanded VLM and full-span linear/nonlinear lifting line are available as native Go and Ada calls. WebAssembly/JavaScript and the Excel add-in offer the general linear and lattice calls; their pages explain the callback limit for nonlinear lifting line.
