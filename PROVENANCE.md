@@ -126,3 +126,4 @@ at 60 digits with LU / multidimensional Newton and checks with numpy / scipy roo
 Generated references and their generator/data hashes are under `tests/data/`.
 | https://ntrs.nasa.gov/api/citations/19930091610/downloads/19930091610.pdf | 2026-12-22 | 7c2cf31a0923bcca36527eecdcb5a29928a1a3eb93399c0418b04b287396c1df | docs/sources/naca-report-537.pdf |
 | https://ntrs.nasa.gov/api/citations/19970008124/downloads/19970008124.pdf | 2026-12-22 | e54cefc611505a3821898b49e941b3631f24f605f5b0359e08b972599d8e585a | docs/sources/nasa-tm-4741.pdf |
+| https://ntrs.nasa.gov/api/citations/19930090976/downloads/19930090976.pdf | 2026-12-22 | 9f27283b704821192fc9dba4ed625f62002903b5127bc869cd04ac0a5cc54efd | docs/sources/naca-report-824.pdf |
