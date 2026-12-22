@@ -1,6 +1,6 @@
 # ricemath-aero-basic
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-aero-basic/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-aero-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-aero-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-aero-basic/blob/main/r/README.md) | [Perl (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#perl) | [Java (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-aero-basic/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-aero-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-aero-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-aero-basic/blob/main/r/README.md) | [Perl (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#perl) | [Java](https://github.com/ricemath/ricemath-aero-basic/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#vb)
 
 This library does basic math for the shape and the lift of wings. A wing, or an airfoil (the shape of a wing seen from the side), makes lift when air flows past it. Lift is the force that holds an aircraft up. A person who designs a model glider, a drone wing or a wind turbine blade needs to know the outline of the wing and how much lift it gives. This library gives you the outline and the lift from a few numbers. For example, you give the thickness and the curve of a standard wing shape, and the library gives you the points of its top and bottom surface. Then you give the angle of the wing to the air, and the library tells you the lift. All the functions run without a network and without extra packages.
 
@@ -342,6 +342,59 @@ fn main() -> Result<(), Error> {
 ```
 
 **Method:** It finds the place where the slope of the thickness is zero, with a bisection search.
+
+### `vlm_general`
+
+**Availability:** Rust only.
+
+**In plain words:** Like `vlm`, but with options: strips that are narrower near the tips, several rows along the chord, a bent (cambered) wing section, dihedral, and the pitching moment. Call it with `VlmOptions::plain()` first; add options after.
+
+**Inputs:**
+
+- `aspect_ratio`: type `T`; unit 1; limits > 0. Span squared divided by area.
+- `taper`: type `T`; unit 1; limits [0, 10]. Tip chord divided by root chord.
+- `sweep`: type `T`; unit rad; limits [-1.4, 1.4]. Leading-edge sweep.
+- `alpha`: type `T`; unit rad; limits finite. Angle of attack.
+- `strips`: type `usize`; unit count; limits even, 2..=100. Spanwise strips.
+- `rows`: type `usize`; unit count; limits 1..=8 and strips * rows <= 200. Chordwise rows.
+- `options`: type `&VlmOptions<T>`; unit mixed; limits below. Wing and moment options.
+- `work`: type `&mut [T]`; unit internal; limits at least N * (N + 1), N = strips * rows. Workspace.
+
+Options: `spacing` is `Equal` or `Cosine`; `dihedral` is finite and in [-1.2, 1.2] radians;
+`camber_slope` is empty or has N finite slopes in [-1, 1]; `moment_ref` is a finite point
+`[x, z]` in wing length units (span 2). All scalar geometry inputs are finite.
+
+**Result:** three numbers with no unit: lift coefficient, induced drag coefficient and pitching moment coefficient (nose up is positive, reference chord is area divided by span).
+
+**Errors:** an input is out of range (the error names it), the equations have no single answer, or a result is not finite.
+
+**Method:** One horseshoe vortex on each panel; the Biot-Savart law gives the influence; the flow must not pass through the surface at each control point. The derivation is in the module doc.
+
+**Call:** `vlm_general(aspect_ratio, taper, sweep, alpha, strips, rows, &options, &mut work)`.
+
+**Example:**
+
+```rust
+use ricemath_aero_basic::Error;
+use ricemath_aero_basic::vlm_general::{VlmOptions, vlm_general};
+
+fn main() -> Result<(), Error> {
+    let mut work = [0.0_f64; 8 * 9];
+    let result = vlm_general(
+        6.0, 0.5, 0.3, 0.05, 8, 1,
+        &VlmOptions::plain(), &mut work,
+    )?;
+    println!("positive lift: {}", result[0] > 0.0);
+    Ok(())
+}
+```
+
+```text
+positive lift: true
+```
+
+For cosine spacing, set `spacing: Spacing::Cosine` in `VlmOptions`; add chordwise rows with
+`rows`, caller camber slopes with `camber_slope`, and a dihedral angle with `dihedral`.
 
 ### `solve_dense`
 
@@ -1138,6 +1191,14 @@ They are not library dependencies.
 The code was written from the mathematics and independently checked values.
 See [PROVENANCE.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/PROVENANCE.md) for sources, licences and read status.
 See [NOTICE](https://github.com/ricemath/ricemath-aero-basic/blob/main/NOTICE) for attribution notices.
+
+## Full-span lifting line in Rust
+
+The module `ricemath_aero_basic::lifting_line_general` provides
+`lifting_line_general` for unequal station angles and `lifting_line_nonlinear`
+for a caller-supplied section curve. Both return lift, induced drag and rolling moment.
+See the [calls, units and examples](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/functions.md#lifting_line_general).
+The functions are available through that Rust module; language bindings follow separately.
 
 ## Release notes
 

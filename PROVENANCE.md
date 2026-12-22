@@ -112,3 +112,16 @@ number is written: each locator is `missing, not read` and the owner must supply
 
 Thwaites (1949) tabulated l(lambda) values are not used: the table was not available.
 | https://raw.githubusercontent.com/ricemath/ricemath-roots/15fc77b485c44db343662499f8178473234f911f/docs/ci-template.md | 2026-12-22 | fd27fba2d1f377fa133f9e04ce338f3efc3375f7e29fa2ee2d6e354e838ae625 | docs/sources/ci-template/ci-template.md |
+
+## Full-span lifting-line extension
+
+`lifting_line_general` and `lifting_line_nonlinear`: method is Fourier lifting-line collocation
+and a damped fixed point; source is the derivation in `src/lifting_line_general.rs`;
+locator: missing; read: none. No external text, aerodynamic code, fitted constants or data tables
+were used. The factors 2 and 4 follow from the circulation normalization, dynamic pressure
+and sine orthogonality, as shown in the module doc. Iteration controls are caller inputs.
+
+`tools/oracle/gen_lifting_line_general.py` uses the already listed BSD-3-Clause mpmath,
+numpy and scipy packages for reference values only (their source is not read). It solves
+at 60 digits with LU / multidimensional Newton and checks with numpy / scipy roots.
+Generated references and their generator/data hashes are under `tests/data/`.

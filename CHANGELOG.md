@@ -4,6 +4,9 @@ All notable changes for users of ricemath-aero-basic. Each release has its own h
 
 ## Unreleased
 
+- Add Rust `vlm_general` and `VlmOptions`: vortex lattice with cosine strips, chordwise rows, camber slopes, dihedral and the pitching moment (`CL`, `CDi`, `CM`).
+- Add Rust full-span asymmetric lifting line with rolling moment and a nonlinear section-curve callback.
+
 - Add Rust batch thickness, camber and elliptic-wing functions with scalar results.
 - Add typed batch length errors and scalar kernel identification.
 - Plain-words pages for the library and for every function: `docs/pages/functions.md`.

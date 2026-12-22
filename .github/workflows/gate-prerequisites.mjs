@@ -13,7 +13,7 @@ const gate = join(root, 'tools', 'gate.sh');
 
 const TOOLS = [
   'c++', 'cargo', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'gnat', 'gnatcheck', 'gnatformat',
-  'gnatprove', 'gprbuild', 'node', 'ruff', 'rustup', 'tsc',
+  'gnatprove', 'gprbuild', 'java', 'javac', 'javadoc', 'node', 'ruff', 'rustup', 'tsc',
 ];
 const TARGETS = ['thumbv7em-none-eabihf'];
 const HASH = '0123456789abcdef0123456789abcdef01234567';
@@ -299,7 +299,7 @@ test('CI setup installs the gate prerequisites and fetches locked manifests', ()
   const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
   for (const line of [
     'set -euo pipefail',
-    'sudo apt-get install -y build-essential clang-tidy cppcheck gnat gprbuild libaunit-dev',
+    'sudo apt-get install -y build-essential clang-tidy cppcheck gnat gprbuild libaunit-dev openjdk-22-jdk-headless',
     'rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown',
     'sudo npm install --global typescript@5.9.3',
     'python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0',
@@ -487,7 +487,7 @@ const SETUP_FOR_TOOL = {
   'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', ruff: 'ruff==', tsc: 'typescript@',
   eslint: 'eslint@', prettier: 'prettier@',
   gnat: 'gnat', gprbuild: 'gprbuild', gnatformat: 'gnatformat', gnatcheck: 'gnatcheck',
-  gnatprove: 'gnatprove',
+  gnatprove: 'gnatprove', java: 'openjdk-22-jdk', javac: 'openjdk-22-jdk', javadoc: 'openjdk-22-jdk',
 };
 
 test('setup installs every tool, target and module that the gate requires', () => {

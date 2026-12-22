@@ -52,12 +52,14 @@ pub mod naca4;
 
 pub mod joukowski;
 pub mod lifting_line;
+pub mod lifting_line_general;
 pub mod naca5;
 pub mod nodes;
 pub mod panel;
 pub mod thin_airfoil;
 pub mod thwaites;
 pub mod vlm;
+pub mod vlm_general;
 
 pub use error::Error;
 pub use float::Float;
