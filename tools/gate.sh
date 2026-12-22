@@ -61,7 +61,7 @@ cd "$script_dir/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
-for tool in c++ cargo clang-tidy cppcheck g++ gcc gnat gnatcheck gnatformat gnatprove gprbuild node ruff rustup tsc; do
+for tool in c++ cargo clang-tidy cppcheck g++ gcc gnat gnatcheck gnatformat gnatprove gprbuild javac java javadoc node ruff rustup tsc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
@@ -272,6 +272,29 @@ RUSTDOCFLAGS="-D warnings" cargo doc --offline --locked $J --workspace --no-deps
 
 step "no_std build for a microcontroller target (thumbv7em-none-eabihf)"
 cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
+
+step "Java: Java 22 API, header coverage, reference replay and Javadoc"
+mkdir -p target/java target/java-doc
+javac --release 22 -Xlint:all -Werror -d target/java $(find java/src -name '*.java' | sort)
+javadoc --release 22 -quiet -Xdoclint:all -Werror -d target/java-doc java/src/main/java/com/ricemath/aerobasic/*.java
+java_native_lib="$PWD/target/release/libricemath_aero_basic_capi.so"
+case "$(uname -s)" in
+  Darwin) java_native_lib="$PWD/target/release/libricemath_aero_basic_capi.dylib" ;;
+  MINGW*|MSYS*) java_native_lib="$PWD/target/release/ricemath_aero_basic_capi.dll" ;;
+esac
+gcc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include java/src/test/native_results.c target/release/libricemath_aero_basic_capi.a -ldl -lpthread -lm -o target/java/native-results
+java --enable-native-access=ALL-UNNAMED -Dricemath.aero-basic.lib="$java_native_lib" -cp target/java com.ricemath.aerobasic.NativeComparisonTest "$PWD/target/java/native-results"
+java --enable-native-access=ALL-UNNAMED -Dricemath.aero-basic.lib="$java_native_lib" -cp target/java com.ricemath.aerobasic.LoaderTest "$java_native_lib"
+for java_test in BindingTest ReplayTest Example; do
+  java --enable-native-access=ALL-UNNAMED -Dricemath.aero-basic.lib="$java_native_lib" -cp target/java "com.ricemath.aerobasic.$java_test"
+done
+awk '/^<!-- expected output of Java Example -->$/ { m = 1; next }
+  m == 1 && /^```text$/ { m = 2; next }
+  m == 2 && /^```$/ { exit }
+  m == 2 { print }' java/README.md > target/java/example.expected
+test -s target/java/example.expected || fail "Java example expected output is missing"
+java --enable-native-access=ALL-UNNAMED -Dricemath.aero-basic.lib="$java_native_lib" -cp target/java com.ricemath.aerobasic.Example > target/java/example.out
+diff -u target/java/example.expected target/java/example.out
 
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
 require_tool cc
