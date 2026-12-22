@@ -92,9 +92,15 @@ sub library_path {
 
 our @EXPORT_OK;
 my @table = (
-    ['lifting_line_general', 'aspect_ratio taper alpha a0 work', [qw(cl cdi moment)]],
-    ['lifting_line_nonlinear', 'aspect_ratio taper alpha section damping tolerance max_steps work', [qw(cl cdi moment)]],
-    ['vlm_general', 'aspect_ratio taper sweep alpha strips rows spacing dihedral camber_slope xref zref work', [qw(cl cdi moment)]],
+    [ 'lifting_line_general', 'aspect_ratio taper alpha a0 work', [qw(cl cdi moment)] ],
+    [   'lifting_line_nonlinear',
+        'aspect_ratio taper alpha section damping tolerance max_steps work',
+        [qw(cl cdi moment)]
+    ],
+    [   'vlm_general',
+        'aspect_ratio taper sweep alpha strips rows spacing dihedral camber_slope xref zref work',
+        [qw(cl cdi moment)]
+    ],
     [ 'solve_dense',         'a n',                 [] ],
     [ 'naca4_thickness',     't x te',              [] ],
     [ 'naca4_camber',        'm p x',               [qw(yc slope)] ],
