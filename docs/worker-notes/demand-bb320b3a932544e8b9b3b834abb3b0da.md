@@ -11,3 +11,5 @@ Corrected the test import after moving the APIs to their public module. All six 
 Full gate passed Rust clippy (including SIMD and ARM targets), fixture/spec checks and C lint; it is proceeding through the remaining language and integration checks.
 Gate reached Rust tests and found the README link must be absolute. Corrected it to the repository URL; rerunning focused documentation tests and the full gate.
 All 18 documentation tests pass after the absolute-link fix. The complete gate is rerunning with no changes to old solver code or existing reference files.
+The rerun passed workspace clippy and documentation tests and is replaying the remaining Rust validation suites. Focused solver tests and independent reference checks remain green.
+Gate passed Rust workspace/no_std/doc tests and reached wasm documentation tests, where npm pack failed because the home npm cache is read-only. Rerunning with npm_config_cache in writable /tmp; no gate checks or repository settings changed.
