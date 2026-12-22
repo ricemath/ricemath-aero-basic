@@ -15,13 +15,13 @@ import pathlib
 import sys
 
 import mpmath as mp
-from mpmath.ctx_mp_python import _mpf as MPFloat
 
 VERSION = "1.0"
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 OUT = ROOT / "tests" / "data" / "vlm_general.tsv"
 FAR = 10**40
-Vector = list[MPFloat]
+# mpmath constructs its numeric class dynamically; keep scalar types inferred.
+Vector = list
 Case = tuple[float, float, float, float, float, int, int, str, float, float, list[float] | None]
 
 
@@ -30,7 +30,7 @@ def vsub(a: Vector, b: Vector) -> Vector:
     return [x - y for x, y in zip(a, b, strict=True)]
 
 
-def vdot(a: Vector, b: Vector) -> MPFloat:
+def vdot(a: Vector, b: Vector):
     """Return the scalar product."""
     return sum(x * y for x, y in zip(a, b, strict=True))
 
@@ -40,7 +40,7 @@ def vcross(a: Vector, b: Vector) -> Vector:
     return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 
 
-def vnorm(a: Vector) -> MPFloat:
+def vnorm(a: Vector):
     """Return the Euclidean norm."""
     return mp.sqrt(vdot(a, a))
 
@@ -81,7 +81,7 @@ def solve(case: Case) -> Vector:
     cr = area / (1 + taper)
     tl, td = mp.tan(sweep), mp.tan(dih)
 
-    def pt(y: MPFloat, f: MPFloat) -> Vector:
+    def pt(y, f) -> Vector:
         chord = cr * (1 - (1 - taper) * abs(y))
         return [abs(y) * tl + chord * f, y, abs(y) * td]
 
