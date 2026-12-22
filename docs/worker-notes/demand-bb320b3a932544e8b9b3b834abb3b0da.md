@@ -3,3 +3,4 @@ Implement missing asymmetric and nonlinear Rust functions with independent gener
 Preserve existing APIs and fixtures, document derived equations, and run focused tests and the project gate.
 Confirmed only symmetric linear support exists; selected full-span Fourier collocation and a damped section-curve fixed point, with caller-owned buffers and independently solved mpmath references.
 - 2026-12-22T19:16:35Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-bb320b3a932544e8b9b3b834abb3b0da.md, tests/lifting_line_general.rs.
+Started with a failing import test; implemented both solvers and their derivations. Three focused tests now pass, including equivalence to the existing symmetric collocation and roll reversal under reflection.
