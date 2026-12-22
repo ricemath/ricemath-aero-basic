@@ -16,6 +16,8 @@ const bound: Record<string, Bound> = {
     const n = (a.length - 1) / 2;
     return fns.thwaites_theta([a.slice(1, 1 + n)], [a.slice(1 + n)], a[0] ?? NaN);
   },
+  lifting_line_general: (a) => fns.lifting_line_general(a[0] ?? NaN, a[1] ?? NaN, a[2] ?? NaN, [a.slice(3)]),
+  vlm_general: (a) => fns.vlm_general(a[0] ?? NaN,a[1] ?? NaN,a[2] ?? NaN,a[3] ?? NaN,a[4] ?? NaN,a[5] ?? NaN,a[6],a[7],a[8],a[9],[a.slice(10)]),
   solve_dense: (a) => fns.solve_dense(rowsOf(a), rowsOf(a).length),
   hess_smith: (a) => fns.hess_smith(pairs(a.slice(1)), a[0] ?? NaN),
 };

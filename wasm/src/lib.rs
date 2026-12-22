@@ -238,6 +238,70 @@ exports! {
     /// Gives the address of the zero-terminated crate version.
     fn rm_aerobasic_wasm_version() -> u32 { addr(capi::rm_aerobasic_version()) }
 }
+/// Full-span angles follow the three scalar inputs [AR, taper, a0].
+fn general_lifting<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Inner> {
+    let (head, tail) = args
+        .split_at_checked(3)
+        .ok_or(Inner::Bad("expected AR, taper, a0, then station angles"))?;
+    let [ar, taper, a0] = fixed(head)?;
+    let alpha: Vec<T> = tail.iter().copied().map(g).collect();
+    let result = aero::lifting_line_general::lifting_line_general(
+        g(ar),
+        g(taper),
+        &alpha,
+        g(a0),
+        &mut work_of(alpha.len())?,
+    )?;
+    put(out, result);
+    Ok(())
+}
+/// Lattice scalar inputs followed by optional panel slopes.
+fn general_vlm<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Inner> {
+    let (head, tail) = args.split_at_checked(10).ok_or(Inner::Bad(
+        "expected ten lattice inputs, then optional slopes",
+    ))?;
+    let [
+        ar,
+        taper,
+        sweep,
+        alpha,
+        strips,
+        rows,
+        spacing,
+        dihedral,
+        xref,
+        zref,
+    ] = fixed(head)?;
+    let spacing = match whole(spacing) {
+        Some(0) => aero::vlm_general::Spacing::Equal,
+        Some(1) => aero::vlm_general::Spacing::Cosine,
+        _ => return Err(Inner::Bad("spacing must be 0 (equal) or 1 (cosine)")),
+    };
+    let slopes: Vec<T> = tail.iter().copied().map(g).collect();
+    let options = aero::vlm_general::VlmOptions {
+        spacing,
+        dihedral: g(dihedral),
+        camber_slope: &slopes,
+        moment_ref: [g(xref), g(zref)],
+    };
+    let (n, m) = (count(strips)?, count(rows)?);
+    let size = sized(n.checked_mul(m))?;
+    put(
+        out,
+        aero::vlm_general::vlm_general(
+            g(ar),
+            g(taper),
+            g(sweep),
+            g(alpha),
+            n,
+            m,
+            &options,
+            &mut work_of(size)?,
+        )?,
+    );
+    Ok(())
+}
+
 #[cfg(test)]
 #[rustfmt::skip]
 mod tests {
@@ -350,74 +414,11 @@ mod tests {
     fn function_names_count_the_c_export_lines() {
         let lines = include_str!("../../capi/src/lib.rs").lines();
         let exports: Vec<&str> = lines.filter(|l| l.starts_with("export!(")).collect();
-        // Every core function of this row has a C export line, so no core function follows them.
+        // The stable C prefix is retained; expanded wing exports follow it.
         assert_eq!((FUNCTION_NAMES.len(), rm_aerobasic_wasm_function_count()), (exports.len() + 2, 30));
+        assert_eq!(FUNCTION_NAMES[28..], [c"lifting_line_general", c"vlm_general"]);
         for (name, line) in FUNCTION_NAMES.iter().zip(exports) {
             assert!(line.contains(&format!(" rm_aerobasic_{},", name.to_str().unwrap())), "{line}");
         }
     }
-}
-
-/// Full-span angles follow the three scalar inputs [AR, taper, a0].
-fn general_lifting<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Inner> {
-    let (head, tail) = args
-        .split_at_checked(3)
-        .ok_or(Inner::Bad("expected AR, taper, a0, then station angles"))?;
-    let [ar, taper, a0] = fixed(head)?;
-    let alpha: Vec<T> = tail.iter().copied().map(g).collect();
-    let result = aero::lifting_line_general::lifting_line_general(
-        g(ar),
-        g(taper),
-        &alpha,
-        g(a0),
-        &mut work_of(alpha.len())?,
-    )?;
-    put(out, result);
-    Ok(())
-}
-/// Lattice scalar inputs followed by optional panel slopes.
-fn general_vlm<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Inner> {
-    let (head, tail) = args.split_at_checked(10).ok_or(Inner::Bad(
-        "expected ten lattice inputs, then optional slopes",
-    ))?;
-    let [
-        ar,
-        taper,
-        sweep,
-        alpha,
-        strips,
-        rows,
-        spacing,
-        dihedral,
-        xref,
-        zref,
-    ] = fixed(head)?;
-    let spacing = match whole(spacing) {
-        Some(0) => aero::vlm_general::Spacing::Equal,
-        Some(1) => aero::vlm_general::Spacing::Cosine,
-        _ => return Err(Inner::Bad("spacing must be 0 (equal) or 1 (cosine)")),
-    };
-    let slopes: Vec<T> = tail.iter().copied().map(g).collect();
-    let options = aero::vlm_general::VlmOptions {
-        spacing,
-        dihedral: g(dihedral),
-        camber_slope: &slopes,
-        moment_ref: [g(xref), g(zref)],
-    };
-    let (n, m) = (count(strips)?, count(rows)?);
-    let size = sized(n.checked_mul(m))?;
-    put(
-        out,
-        aero::vlm_general::vlm_general(
-            g(ar),
-            g(taper),
-            g(sweep),
-            g(alpha),
-            n,
-            m,
-            &options,
-            &mut work_of(size)?,
-        )?,
-    );
-    Ok(())
 }
