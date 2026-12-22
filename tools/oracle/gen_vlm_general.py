@@ -148,18 +148,19 @@ def cases():
 def main() -> None:
     lines = [f"# generator: tools/oracle/gen_vlm_general.py {VERSION}; python "
              f"{sys.version.split()[0]}; mpmath {mp.__version__}; precision 60 digits",
-             "# case\targs (ar,taper,sweep,alpha,dihedral,strips,rows,spacing,xref,zref,slopes;"
-             " slopes split by ;)\tindex (0 CL, 1 CDi, 2 CM)\tvalue"]
+             "# args: ar,taper,sweep,alpha,dihedral,strips,rows,spacing,xref,zref,slopes (split by ;);"
+             " index 0 CL, 1 CDi, 2 CM",
+             "function\tcase\targs\tindex\tvalue"]
     for name, c in cases():
         res = solve(c)
         slopes = ";".join(repr(s) for s in c[10]) if c[10] else "-"
         args = ",".join([*(repr(float(v)) if isinstance(v, float) else str(v) for v in c[:10]),
                          slopes])
         for idx, val in enumerate(res):
-            lines.append(f"{name}\t{args}\t{idx}\t{mp.nstr(val, 30)}")
+            lines.append(f"vlm_general\t{name}\t{args}\t{idx}\t{mp.nstr(val, 30)}")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"wrote {OUT.relative_to(ROOT)}: {len(lines) - 2} rows")
+    print(f"wrote {OUT.relative_to(ROOT)}: {len(lines) - 3} rows")
 
 
 if __name__ == "__main__":

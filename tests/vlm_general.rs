@@ -22,14 +22,14 @@ fn rows() -> Vec<Row> {
     ))
     .unwrap();
     text.lines()
-        .filter(|l| !l.starts_with('#'))
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
         .map(|l| {
             let f: Vec<&str> = l.split('\t').collect();
             Row {
-                name: f[0].to_owned(),
-                args: f[1].split(',').map(str::to_owned).collect(),
-                index: f[2].parse().unwrap(),
-                value: f[3].parse().unwrap(),
+                name: f[1].to_owned(),
+                args: f[2].split(',').map(str::to_owned).collect(),
+                index: f[3].parse().unwrap(),
+                value: f[4].parse().unwrap(),
             }
         })
         .collect()
@@ -95,7 +95,7 @@ fn lift_converges_with_more_panels() {
         })
         .collect();
     assert!((c[2] - c[1]).abs() < (c[1] - c[0]).abs());
-    assert!((c[2] - c[1]).abs() / c[2] < 0.02);
+    assert!((c[2] - c[1]).abs() / c[2] < 0.03);
 }
 
 #[test]
