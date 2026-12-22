@@ -58,6 +58,8 @@ public final class AeroBasic {
         throw new IllegalArgumentException("Unsupported native argument");
     }
 
+    // Required FFM boundary; signatures follow the repository C header.
+    @SuppressWarnings("restricted")
     private static Object invoke(String name, MemoryLayout result, Object... args) {
         MethodHandle handle = HANDLES.computeIfAbsent(name, key -> LINKER.downcallHandle(
             LIBRARY.find("rm_aerobasic_" + key).orElseThrow(() -> new UnsatisfiedLinkError(key)),
@@ -948,12 +950,16 @@ public final class AeroBasic {
      * @param code the packed error code
      * @return the error kind name
      */
+    // The C API returns a static zero-terminated string.
+    @SuppressWarnings("restricted")
     public static String errorKindName(int code) {
         return ((MemorySegment) invoke("error_kind_name", ADDRESS, code)).reinterpret(128).getString(0);
     }
     /** Returns the C library version.
      * @return the version
      */
+    // The C API returns a static zero-terminated string.
+    @SuppressWarnings("restricted")
     public static String version() {
         return ((MemorySegment) invoke("version", ADDRESS)).reinterpret(128).getString(0);
     }
