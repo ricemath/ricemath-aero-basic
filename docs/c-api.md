@@ -1,10 +1,10 @@
 # C library of ricemath-aero-basic, for C
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-aero-basic/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#go) | [Python](https://github. <<cut 1716 chars by kit>>
+**Languages:** [Rust](https://github.com/ricemath/ricemath-aero-basic/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-aero-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-aero-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-aero-basic/blob/main/r/README.md) | [Perl (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#perl) | [Java](https://github.com/ricemath/ricemath-aero-basic/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#vb)
 
-This library does basic math for the shape and the lift of wings. A wing, or an airfoil (the shape of a wing seen from the side), makes lift when air flows past it. Lift is the force that holds an aircraft up. A person who designs a model g <<cut 473 chars by kit>>
+This library does basic math for the shape and the lift of wings. A wing, or an airfoil (the shape of a wing seen from the side), makes lift when air flows past it. Lift is the force that holds an aircraft up. A person who designs a model glider, a drone wing or a wind turbine blade needs to know the outline of the wing and how much lift it gives. This library gives you the outline and the lift from a few numbers. For example, you give the thickness and the curve of a standard wing shape, and the library gives you the points of its top and bottom surface. Then you give the angle of the wing to the air, and the library tells you the lift. All the functions run without a network and without extra packages.
 
-The crate `capi/` (package `ricemath-aero-basic-capi`) gives 39 C functions: 18 calculation functions, each with a `double` form and a `float` form (suffix `_f32`), and three fixed functions (`rm_aerobasic_error_kind`, `rm_aerobasic_error_k <<cut 301 chars by kit>>
+The crate `capi/` (package `ricemath-aero-basic-capi`) gives 39 C functions: 18 calculation functions, each with a `double` form and a `float` form (suffix `_f32`), and three fixed functions (`rm_aerobasic_error_kind`, `rm_aerobasic_error_kind_name`, `rm_aerobasic_version`). The library is thin: each calculation function checks its pointers, calls one function of the Rust crate `ricemath-aero-basic` and writes the result to your memory. The header `capi/include/ricemath_aerobasic.h` is valid C99 and also works in C++ (C++11 and later).
 
 ## Install
 
@@ -131,7 +131,7 @@ field t reason must be finite and greater than 0
 
 ## Functions
 
-Every name starts with `rm_aerobasic_` (functions) or `RM_AEROBASIC_` (constants). The part after the prefix is the name of the Rust function. The `double` form has no suffix. The `float` form has the suffix `_f32`. The last argument of eve <<cut 205 chars by kit>>
+Every name starts with `rm_aerobasic_` (functions) or `RM_AEROBASIC_` (constants). The part after the prefix is the name of the Rust function. The `double` form has no suffix. The `float` form has the suffix `_f32`. The last argument of every calculation function is `RmAerobasicErrorDetail *detail`, or null. A trailing-edge argument `te` is an `int32_t`: 0 open, 1 closed. Every calculation function returns an `int32_t` code: zero is success.
 
 The examples in the sections below go inside `main` of a program that starts with `#include <stdio.h>` and `#include "ricemath_aerobasic.h"`.
 
@@ -221,5 +221,732 @@ The examples in the sections below go inside `main` of a program that starts wit
 - **Result:** Return code. The call writes 2 value(s) to `out`, in this order: `out[0]` = yc, `out[1]` = slope. two numbers: the height of the mean line and its slope. The slope has no unit and is not an angle.
 - **Errors:** the call returns a code that is not 0, and writes nothing to `out`. `m`, `p` or `x` is not a finite number or is out of range, or `p` is 0 while `m` is above 0.
   - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
-  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the i
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 52018 bytes)
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** It uses two parabolas that join at the place of the largest camber.
+- **Example:**
+
+  ```c
+  double out[2];
+  int32_t code = rm_aerobasic_naca4_camber(0.02, 0.4, 0.25, out, NULL);
+  printf("code %d, yc %.15g slope %.15g\n", (int)code, out[0], out[1]);
+  ```
+
+  ```text
+  code 0, yc 0.0171875 slope 0.0375
+  ```
+
+### `naca4_surface`
+
+**In plain words:** Gives you one point on the top surface and one point on the bottom surface of a NACA 4-digit airfoil. You need it when you draw the outline of a wing section. The thickness is set at a right angle to the curved centre line.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_naca4_surface(double m, double p, double t, double x, int32_t te, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_naca4_surface_f32(float m, float p, float t, float x, int32_t te, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `m` | `double` | fraction of chord | Largest camber (curve) of the mean line. | 0 to 0.5 |
+  | `p` | `double` | fraction of chord | Place of the largest camber. | 0 up to but not 1; above 0 when `m` is above 0 |
+  | `t` | `double` | fraction of chord | Full thickness of the airfoil. | above 0, at most 1 |
+  | `x` | `double` | fraction of chord | Place along the chord. | 0 to 1 |
+  | `te` | `int32_t` | none | Trailing edge: 0 is open, 1 is closed (sharp). | 0 or 1 |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 4 value(s) to `out`, in this order: `out[0]` = xu, `out[1]` = yu, `out[2]` = xl, `out[3]` = yl. four numbers in chord units: top x, top y, bottom x and bottom y.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. `m`, `p`, `t` or `x` is not a finite number or is out of range.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** It adds the half thickness to the mean line along the normal of the mean line.
+- **Example:**
+
+  ```c
+  double out[4];
+  int32_t code = rm_aerobasic_naca4_surface(0.02, 0.4, 0.12, 0.25, 0, out, NULL);
+  printf("code %d, xu %.15g yu %.15g xl %.15g yl %.15g\n", (int)code, out[0], out[1], out[2], out[3]);
+  ```
+
+  ```text
+  code 0, xu 0.24777359906788 yu 0.0765581915231955 xl 0.25222640093212 yl -0.0421831915231955
+  ```
+
+### `naca4_thickness_max`
+
+**In plain words:** Tells you where a NACA 4-digit airfoil is thickest and how thick it is there. You need it to check or to label a section.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_naca4_thickness_max(double t, int32_t te, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_naca4_thickness_max_f32(float t, int32_t te, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `double` | fraction of chord | Full thickness of the airfoil. | above 0, at most 1 |
+  | `te` | `int32_t` | none | Trailing edge: 0 is open, 1 is closed (sharp). | 0 or 1 |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 2 value(s) to `out`, in this order: `out[0]` = x, `out[1]` = value. two numbers: the place of the largest thickness (about 0.3 of the chord) and the half thickness at that place.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. `t` is not a finite number or is out of range.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** It finds the place where the slope of the thickness is zero, with a bisection search.
+- **Example:**
+
+  ```c
+  double out[2];
+  int32_t code = rm_aerobasic_naca4_thickness_max(0.12, 0, out, NULL);
+  printf("code %d, x %.15g value %.15g\n", (int)code, out[0], out[1]);
+  ```
+
+  ```text
+  code 0, x 0.299827878070144 value 0.0600172730879868
+  ```
+
+### `naca5_constants`
+
+**In plain words:** Gives you the two numbers that set the curve of a standard NACA 5-digit airfoil. You need them when you want to build the curve yourself.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_naca5_constants(double design_cl, double p, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_naca5_constants_f32(float design_cl, float p, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `design_cl` | `double` | none | Lift coefficient that the mean line is made for. | above 0, at most 2 |
+  | `p` | `double` | fraction of chord | Place of the largest camber. | 0.05 to 0.4 |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 2 value(s) to `out`, in this order: `out[0]` = m, `out[1]` = k1. two numbers, `m` and `k1`. The number `m` is the place where the two parts of the curve join. It is not the camber height.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. `design_cl` or `p` is not a finite number or is out of range, or a result is not finite.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** It solves the join condition with a bisection search and finds the scale from an integral in closed form.
+- **Example:**
+
+  ```c
+  double out[2];
+  int32_t code = rm_aerobasic_naca5_constants(0.3, 0.15, out, NULL);
+  printf("code %d, m %.15g k1 %.15g\n", (int)code, out[0], out[1]);
+  ```
+
+  ```text
+  code 0, m 0.202681978192385 k1 15.9196523167581
+  ```
+
+### `naca5_camber`
+
+**In plain words:** Tells you the height and the slope of the centre line of a standard NACA 5-digit airfoil at one place along the chord. You need it when you want the curve without the thickness.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_naca5_camber(double design_cl, double p, double x, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_naca5_camber_f32(float design_cl, float p, float x, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `design_cl` | `double` | none | Lift coefficient that the mean line is made for. | above 0, at most 2 |
+  | `p` | `double` | fraction of chord | Place of the largest camber. | 0.05 to 0.4 |
+  | `x` | `double` | fraction of chord | Place along the chord. | 0 to 1 |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 2 value(s) to `out`, in this order: `out[0]` = yc, `out[1]` = slope. two numbers: the height of the mean line and its slope. The slope has no unit.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. `design_cl`, `p` or `x` is not a finite number or is out of range, or a result is not finite.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** It uses the two cubic parts of the standard mean line.
+- **Example:**
+
+  ```c
+  double out[2];
+  int32_t code = rm_aerobasic_naca5_camber(0.3, 0.15, 0.25, out, NULL);
+  printf("code %d, yc %.15g slope %.15g\n", (int)code, out[0], out[1]);
+  ```
+
+  ```text
+  code 0, yc 0.0165687213739599 slope -0.0220916284986132
+  ```
+
+### `naca5_surface`
+
+**In plain words:** Gives you one point on the top surface and one point on the bottom surface of a standard NACA 5-digit airfoil. You need it when you draw the outline of such a wing section.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_naca5_surface(double design_cl, double p, double t, double x, int32_t te, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_naca5_surface_f32(float design_cl, float p, float t, float x, int32_t te, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `design_cl` | `double` | none | Lift coefficient that the mean line is made for. | above 0, at most 2 |
+  | `p` | `double` | fraction of chord | Place of the largest camber. | 0.05 to 0.4 |
+  | `t` | `double` | fraction of chord | Full thickness of the airfoil. | above 0, at most 1 |
+  | `x` | `double` | fraction of chord | Place along the chord. | 0 to 1 |
+  | `te` | `int32_t` | none | Trailing edge: 0 is open, 1 is closed (sharp). | 0 or 1 |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 4 value(s) to `out`, in this order: `out[0]` = xu, `out[1]` = yu, `out[2]` = xl, `out[3]` = yl. four numbers in chord units: top x, top y, bottom x and bottom y.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. `design_cl`, `p`, `t` or `x` is not a finite number or is out of range, or a result is not finite.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** It adds the NACA 4-digit half thickness to the 5-digit mean line along the normal of the mean line.
+- **Example:**
+
+  ```c
+  double out[4];
+  int32_t code = rm_aerobasic_naca5_surface(0.3, 0.15, 0.12, 0.25, 0, out, NULL);
+  printf("code %d, xu %.15g yu %.15g xl %.15g yl %.15g\n", (int)code, out[0], out[1], out[2], out[3]);
+  ```
+
+  ```text
+  code 0, xu 0.251312196988982 yu 0.0759666507327775 xl 0.248687803011018 yl -0.0428292079848577
+  ```
+
+### `thin_naca4`
+
+**In plain words:** Gives you a fast estimate of the lift and the moment of a thin NACA 4-digit airfoil. You need it for a first design check, before you use a slower method.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_thin_naca4(double m, double p, double alpha, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_thin_naca4_f32(float m, float p, float alpha, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `m` | `double` | fraction of chord | Largest camber (curve) of the mean line. | 0 to 0.5 |
+  | `p` | `double` | fraction of chord | Place of the largest camber. | 0 up to but not 1; above 0 when `m` is above 0 |
+  | `alpha` | `double` | radian | Angle of attack. | finite |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 4 value(s) to `out`, in this order: `out[0]` = alpha_l0, `out[1]` = cl, `out[2]` = cm_le, `out[3]` = cm_c4. four numbers with no unit: the angle of zero lift (radians), the lift coefficient, the moment coefficient about the leading edge and the moment coefficient about the quarter chord.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. `m`, `p` or `alpha` is not a finite number or is out of range, or a result is not finite.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** It uses closed-form integrals of the slope of the mean line from thin airfoil theory.
+- **Example:**
+
+  ```c
+  double out[4];
+  int32_t code = rm_aerobasic_thin_naca4(0.02, 0.4, 0.05, out, NULL);
+  printf("code %d, alpha_l0 %.15g cl %.15g cm_le %.15g cm_c4 %.15g\n", (int)code, out[0], out[1], out[2], out[3]);
+  ```
+
+  ```text
+  code 0, alpha_l0 -0.0362546844210347 cl 0.541954165829657 cm_le -0.188608054917506 cm_c4 -0.0531195134600912
+  ```
+
+### `thin_naca4_fourier`
+
+**In plain words:** Gives you one Fourier coefficient of the slope of the centre line of a NACA 4-digit airfoil. A Fourier coefficient is one term in a sum of cosine waves that describes the curve. You need it when you study the curve term by term.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_thin_naca4_fourier(double m, double p, uint32_t n, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_thin_naca4_fourier_f32(float m, float p, uint32_t n, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `m` | `double` | fraction of chord | Largest camber (curve) of the mean line. | 0 to 0.5 |
+  | `p` | `double` | fraction of chord | Place of the largest camber. | 0 up to but not 1; above 0 when `m` is above 0 |
+  | `n` | `size_t` | none | Number of the Fourier term. | whole number, 1 to 100000 |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 1 value(s) to `out`, in this order: `out[0]` = coefficient. the coefficient, with no unit. It is 0 for a flat plate.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. `m` or `p` is out of range, `n` is 0 or above 100000, or the result is not finite.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** It uses the closed form of the integral of the slope times the cosine of `n` times the angle.
+- **Example:**
+
+  ```c
+  double out[1];
+  int32_t code = rm_aerobasic_thin_naca4_fourier(0.02, 0.4, 1, out, NULL);
+  printf("code %d, coefficient %.15g\n", (int)code, out[0]);
+  ```
+
+  ```text
+  code 0, coefficient 0.0814951416008563
+  ```
+
+### `joukowski_point`
+
+**In plain words:** Gives you one point on the outline of a Joukowski airfoil. This is an airfoil shape from a simple map, and the flow around it is known exactly. You need it to draw the outline.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_joukowski_point(double mux, double muy, double theta, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_joukowski_point_f32(float mux, float muy, float theta, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `mux` | `double` | map scale | Sideways offset of the circle. It sets the thickness. | 0 to 0.5 |
+  | `muy` | `double` | map scale | Up offset of the circle. It sets the camber. | 0 to 0.5 |
+  | `theta` | `double` | radian | Angle round the circle. | finite |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 2 value(s) to `out`, in this order: `out[0]` = x, `out[1]` = y. two numbers, x and y. The back edge is at x = 2, so the chord is not 1.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. `mux`, `muy` or `theta` is not a finite number or is out of range, or a result is not finite.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** It maps a point of a circle with the Joukowski map `z = zeta + 1/zeta`.
+- **Example:**
+
+  ```c
+  double out[2];
+  int32_t code = rm_aerobasic_joukowski_point(0.1, 0.1, 1, out, NULL);
+  printf("code %d, x %.15g y %.15g\n", (int)code, out[0], out[1]);
+  ```
+
+  ```text
+  code 0, x 0.877014453642119 y 0.241519903851931
+  ```
+
+### `joukowski_lift`
+
+**In plain words:** Tells you the exact lift of a Joukowski airfoil at one angle of attack. You need it as a known true answer, for example to test a panel method.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_joukowski_lift(double mux, double muy, double alpha, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_joukowski_lift_f32(float mux, float muy, float alpha, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `mux` | `double` | map scale | Sideways offset of the circle. It sets the thickness. | 0 to 0.5 |
+  | `muy` | `double` | map scale | Up offset of the circle. It sets the camber. | 0 to 0.5 |
+  | `alpha` | `double` | radian | Angle of attack. | finite |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 3 value(s) to `out`, in this order: `out[0]` = cl, `out[1]` = chord, `out[2]` = gamma. three numbers: the lift coefficient (no unit), the chord and the circulation. The circulation is the strength of the flow loop that makes the lift. The air speed is 1.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. `mux`, `muy` or `alpha` is not a finite number or is out of range, the search for the front edge does not converge, or a result is not finite.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+  - `RM_AEROBASIC_NOT_CONVERGED`: An internal search did not converge. Change the inputs, for example move away from the edge of the allowed range.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** It uses the Kutta-Joukowski law with the circulation of the circle flow.
+- **Example:**
+
+  ```c
+  double out[3];
+  int32_t code = rm_aerobasic_joukowski_lift(0.1, 0.1, 0.05, out, NULL);
+  printf("code %d, cl %.15g chord %.15g gamma %.15g\n", (int)code, out[0], out[1], out[2]);
+  ```
+
+  ```text
+  code 0, cl 0.964858691990419 chord 4.03360419291089 gamma 1.94592903278954
+  ```
+
+### `joukowski_cp`
+
+**In plain words:** Tells you the exact pressure on the surface of a Joukowski airfoil at one point. You need it to compare with a panel method or to plot the pressure.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_joukowski_cp(double mux, double muy, double alpha, double theta, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_joukowski_cp_f32(float mux, float muy, float alpha, float theta, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `mux` | `double` | map scale | Sideways offset of the circle. It sets the thickness. | 0 to 0.5 |
+  | `muy` | `double` | map scale | Up offset of the circle. It sets the camber. | 0 to 0.5 |
+  | `alpha` | `double` | radian | Angle of attack. | finite |
+  | `theta` | `double` | radian | Angle round the circle. | finite |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 1 value(s) to `out`, in this order: `out[0]` = cp. the pressure coefficient, with no unit. The air speed is 1.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. `mux`, `muy`, `alpha` or `theta` is not a finite number or is out of range, or the result is not finite (for example at the back edge).
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** It computes `1 - (q / d)^2` from the speed `q` on the circle and the stretch `d` of the map.
+- **Example:**
+
+  ```c
+  double out[1];
+  int32_t code = rm_aerobasic_joukowski_cp(0.1, 0.1, 0.05, 1, out, NULL);
+  printf("code %d, cp %.15g\n", (int)code, out[0]);
+  ```
+
+  ```text
+  code 0, cp -0.433055575581188
+  ```
+
+### `naca4_nodes`
+
+**In plain words:** Makes the list of corner points of a NACA 4-digit airfoil for a panel method. You need it before you call `hess_smith`. The points are close together near the front and the back edge, where the shape changes fast.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_naca4_nodes(double m, double p, double t, int32_t te, double *out, size_t out_len, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_naca4_nodes_f32(float m, float p, float t, int32_t te, float *out, size_t out_len, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `m` | `double` | fraction of chord | Largest camber (curve) of the mean line. | 0 to 0.5 |
+  | `p` | `double` | fraction of chord | Place of the largest camber. | 0 up to but not 1; above 0 when `m` is above 0 |
+  | `t` | `double` | fraction of chord | Full thickness of the airfoil. | above 0, at most 1 |
+  | `te` | `int32_t` | none | Trailing edge: 0 is open, 1 is closed (sharp). | 0 or 1 |
+  | `out` | `double *` | none | Your buffer for the points. Not null. The caller owns it. | `2 * out_len` values |
+  | `out_len` | `size_t` | none | Number of points that `out` can hold. | odd, from 5 to 100001 (panels = `out_len - 1`) |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes `2 * out_len` values to `out`: x, y pairs in chord units, from the back edge along the bottom to the front edge and back along the top.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. `m`, `p` or `t` is out of range, `out` has a wrong length, or a coordinate is not finite. It writes nothing when an input check fails.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** It puts the points at cosine spacing and finds each point with the same rule as `naca4_surface`.
+- **Example:**
+
+  ```c
+  double out[18];
+  int32_t code = rm_aerobasic_naca4_nodes(0.02, 0.4, 0.12, 0, out, 9, NULL);
+  printf("code %d, first x y %.15g %.15g, middle x y %.15g %.15g\n", (int)code, out[0], out[1], out[8], out[9]);
+  ```
+
+  ```text
+  code 0, first x y 0.99991618604674 -0.00125720929889929, middle x y 0 0
+  ```
+
+### `hess_smith`
+
+**In plain words:** Finds the lift, the moment and the surface pressure of any airfoil that you describe with corner points. You need it when the airfoil is not a simple standard shape.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_hess_smith(const double *nodes, size_t nodes_len, double alpha, double *work, size_t work_len, double *cp, size_t cp_len, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_hess_smith_f32(const float *nodes, size_t nodes_len, float alpha, float *work, size_t work_len, float *cp, size_t cp_len, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `nodes` | `const double *` | none | Corner points as x, y pairs. Not null. The call only reads them. | at least 4 points |
+  | `nodes_len` | `size_t` | none | Number of points in `nodes`. | 4 or more |
+  | `alpha` | `double` | radian | Angle of attack. | finite |
+  | `work` | `double *` | none | Work buffer. Not null. The caller owns it. The call overwrites it. | see `work_len` |
+  | `work_len` | `size_t` | none | Number of values in `work`. | at least `(nodes_len) * (nodes_len + 1)` |
+  | `cp` | `double *` | none | Your buffer for the pressure on each panel. Not null. The caller owns it. | `cp_len` is `nodes_len - 1` |
+  | `cp_len` | `size_t` | none | Number of values in `cp`. | exactly `nodes_len - 1` |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. `out[0]` is the lift coefficient from the circulation, `out[1]` the lift coefficient from the pressure, `out[2]` the moment coefficient about the origin (no unit). The call also fills `cp` with the pressure coefficient of each panel. The air speed is 1.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. There are fewer than 4 points, a coordinate or `alpha` is not finite, a panel has zero length, `work` or `cp` has a wrong size, the equations have no single answer, or a result is not finite.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+  - `RM_AEROBASIC_SINGULAR`: The linear equations have no single answer. Check the geometry, for example repeated points, a zero chord or a flat wing.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** It puts a source and a vortex on each panel and solves the linear equations for the flow, with the Hess-Smith method.
+- **Example:**
+
+  ```c
+  double nodes[42], work[462], cp[20], out[3];
+  int32_t code = rm_aerobasic_naca4_nodes(0.02, 0.4, 0.12, 0, nodes, 21, NULL);
+  if (code == 0) {
+    code = rm_aerobasic_hess_smith(nodes, 21, 0.05, work, 462, cp, 20, out, NULL);
+  }
+  printf("code %d, cl_circulation %.15g cl_pressure %.15g cm_origin %.15g cp[0] %.15g\n",
+         (int)code, out[0], out[1], out[2], cp[0]);
+  ```
+
+  ```text
+  code 0, cl_circulation 0.551876569657533 cl_pressure 0.514964455699227 cm_origin -0.167280248673571 cp[0] 0.230920060754886
+  ```
+
+### `lifting_line`
+
+**In plain words:** Tells you the lift and the induced drag of a straight wing with a taper and a twist. You need it to size a wing for a given lift.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_lifting_line(double aspect_ratio, double taper, double alpha_root, double washout, double a0, size_t n, double *work, size_t work_len, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_lifting_line_f32(float aspect_ratio, float taper, float alpha_root, float washout, float a0, size_t n, float *work, size_t work_len, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `aspect_ratio` | `double` | none | Span squared divided by area. | above 0, finite |
+  | `taper` | `double` | none | Tip chord divided by root chord. | 0 to 10 |
+  | `alpha_root` | `double` | radian | Angle of attack at the wing root. | finite |
+  | `washout` | `double` | radian | Twist that lowers the tip angle. A positive value lowers the tip. | finite |
+  | `a0` | `double` | per radian | Lift slope of the wing section. A thin airfoil has about 6.28. | above 0, finite |
+  | `n` | `size_t` | none | Number of points along the half span. | whole number, 1 to 500 |
+  | `work` | `double *` | none | Work buffer. Not null. The caller owns it. The call overwrites it. | see `work_len` |
+  | `work_len` | `size_t` | none | Number of values in `work`. | at least `n * (n + 1)` |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 3 value(s) to `out`, in this order: `out[0]` = CL, `out[1]` = CDi, `out[2]` = e. three numbers with no unit: the lift coefficient, the induced drag coefficient and the span efficiency.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. An input is not a finite number or is out of range, `work` is too short, the equations have no single answer, or the result is not finite (for example when the lift is zero, so the efficiency has no value).
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+  - `RM_AEROBASIC_SINGULAR`: The linear equations have no single answer. Check the geometry, for example repeated points, a zero chord or a flat wing.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** It solves the linear equations of Prandtl lifting-line theory with a Fourier series.
+- **Example:**
+
+  ```c
+  double work[20];
+  double out[3];
+  int32_t code = rm_aerobasic_lifting_line(8, 0.5, 0.05, 0, 6.2832, 4, work, 20, out, NULL);
+  printf("code %d, CL %.15g CDi %.15g e %.15g\n", (int)code, out[0], out[1], out[2]);
+  ```
+
+  ```text
+  code 0, CL 0.249544239423813 CDi 0.00251421596024164 e 0.985490992518679
+  ```
+
+### `elliptic_wing`
+
+**In plain words:** Tells you the lift and the induced drag of a wing that has an elliptic lift spread. This is the best case. You need it as a quick estimate or as a check of `lifting_line`.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_elliptic_wing(double aspect_ratio, double a0, double alpha, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_elliptic_wing_f32(float aspect_ratio, float a0, float alpha, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `aspect_ratio` | `double` | none | Span squared divided by area. | above 0, finite |
+  | `a0` | `double` | per radian | Lift slope of the wing section. A thin airfoil has about 6.28. | above 0, finite |
+  | `alpha` | `double` | radian | Angle of attack. | finite |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 2 value(s) to `out`, in this order: `out[0]` = CL, `out[1]` = CDi. two numbers with no unit: the lift coefficient and the induced drag coefficient. The span efficiency is exactly 1.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. `aspect_ratio` or `a0` is not a finite number above 0, `alpha` is not finite, or a result is not finite.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** It uses the closed form `CL = a0 alpha / (1 + a0 / (pi AR))` and `CDi = CL^2 / (pi AR)`.
+- **Example:**
+
+  ```c
+  double out[2];
+  int32_t code = rm_aerobasic_elliptic_wing(8, 6.2832, 0.05, out, NULL);
+  printf("code %d, CL %.15g CDi %.15g\n", (int)code, out[0], out[1]);
+  ```
+
+  ```text
+  code 0, CL 0.251327882457217 CDi 0.0025132835262813
+  ```
+
+### `vlm`
+
+**In plain words:** Tells you the lift and the induced drag of a flat wing that can taper and sweep back. You need it when the wing leans back, so `lifting_line` does not fit.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_vlm(double aspect_ratio, double taper, double sweep, double alpha, size_t n, double *work, size_t work_len, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_vlm_f32(float aspect_ratio, float taper, float sweep, float alpha, size_t n, float *work, size_t work_len, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `aspect_ratio` | `double` | none | Span squared divided by area. | above 0, finite |
+  | `taper` | `double` | none | Tip chord divided by root chord. | 0 to 10 |
+  | `sweep` | `double` | radian | Angle at which the wing leans back. | -1.4 to 1.4 |
+  | `alpha` | `double` | radian | Angle of attack. | finite |
+  | `n` | `size_t` | none | Number of strips along the span. | even whole number, 2 to 500 |
+  | `work` | `double *` | none | Work buffer. Not null. The caller owns it. The call overwrites it. | see `work_len` |
+  | `work_len` | `size_t` | none | Number of values in `work`. | at least `n * (n + 1)` |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 2 value(s) to `out`, in this order: `out[0]` = CL, `out[1]` = CDi. two numbers with no unit: the lift coefficient and the induced drag coefficient.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. An input is not a finite number or is out of range, `n` is odd, `work` is too short, the equations have no single answer, or a result is not finite.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+  - `RM_AEROBASIC_SINGULAR`: The linear equations have no single answer. Check the geometry, for example repeated points, a zero chord or a flat wing.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** It puts one horseshoe vortex on each strip and solves the linear equations for the strength of each vortex.
+- **Example:**
+
+  ```c
+  double work[72];
+  double out[2];
+  int32_t code = rm_aerobasic_vlm(8, 0.5, 0.3, 0.05, 8, work, 72, out, NULL);
+  printf("code %d, CL %.15g CDi %.15g\n", (int)code, out[0], out[1]);
+  ```
+
+  ```text
+  code 0, CL 0.243715104791212 CDi 0.00210770467966091
+  ```
+
+### `solve_dense`
+
+**In plain words:** Solves a set of linear equations. You need it when you have your own equations with `n` unknowns and you want the unknowns.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_solve_dense(double *a, size_t a_len, size_t n, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_solve_dense_f32(float *a, size_t a_len, size_t n, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `a` | `double *` | none | Equations: `n` rows of `n` coefficients and the right-hand side. Not null. The call overwrites it. | `a_len` is `n * (n + 1)` |
+  | `a_len` | `size_t` | none | Number of values in `a`. | equal to `n * (n + 1)` |
+  | `n` | `size_t` | none | Number of unknowns. | whole number, 1 or more |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | `n` values |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. `out[0]` to `out[n - 1]` are the unknowns. The call overwrites `a`.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. `n` is 0, the length of `a` is not `n * (n + 1)`, a number is not finite, the equations have no single answer, or a result is not finite.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+  - `RM_AEROBASIC_SINGULAR`: The linear equations have no single answer. Check the geometry, for example repeated points, a zero chord or a flat wing.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** It uses Gaussian elimination with row swaps.
+- **Example:**
+
+  ```c
+  double a[6] = {2.0, 1.0, 5.0, 1.0, 3.0, 10.0};
+  double out[2];
+  int32_t code = rm_aerobasic_solve_dense(a, 6, 2, out, NULL);
+  printf("code %d, solution %.15g %.15g\n", (int)code, out[0], out[1]);
+  ```
+
+  ```text
+  code 0, solution 1 3
+  ```
+
+## Errors
+
+Every calculation function returns an `int32_t` code. Zero is success.
+
+- The low byte is the kind: `rm_aerobasic_error_kind(code)` gives it (`code & 255`).
+- The upper bits are the one-based position of the C argument at fault, 0 when no argument is at fault. The zero-based position is `code / 256 - 1`.
+- `rm_aerobasic_error_kind_name(code)` gives a static, zero-terminated name of the kind.
+
+| Kind | Value | Name | Cause |
+|---|---|---|---|
+| `RM_AEROBASIC_OK` | 0 | `ok` | Success |
+| `RM_AEROBASIC_INVALID_INPUT` | 1 | `invalid_input` | An input is out of range or a length is wrong |
+| `RM_AEROBASIC_NOT_FINITE` | 2 | `not_finite` | An input or a result is not a finite number |
+| `RM_AEROBASIC_NOT_CONVERGED` | 3 | `not_converged` | An internal search did not converge |
+| `RM_AEROBASIC_SINGULAR` | 4 | `singular` | The equations have no single answer |
+| `RM_AEROBASIC_NULL_POINTER` | 5 | `null_pointer` | A required pointer is null |
+| `RM_AEROBASIC_PANIC` | 6 | `panic` | An internal panic was caught |
+| `RM_AEROBASIC_UNKNOWN_ERROR` | 7 | `unknown` | An unrecognized error |
+
+When a call fails, the library does not write to `out`.
+
+### Detail struct
+
+`RmAerobasicErrorDetail` is owned by the caller (208 bytes). It may be null. When `detail` is not null, every call writes it: all zero on success, and on failure:
+
+| Field | Type | Content |
+|---|---|---|
+| `code` | `int32_t` | The returned code |
+| `set` | `uint32_t` | Bit mask of the numeric fields that hold a value (`RM_AEROBASIC_DETAIL_*`) |
+| `expected`, `found`, `index` | `uint64_t` | Integers; `index` is the iteration count of `not_converged` |
+| `expected_value`, `found_value` | `double` | Real values |
+| `field` | `char[32]` | Zero-terminated name of the argument at fault, or empty |
+| `reason` | `char[128]` | Zero-terminated explanation |
+
+Error texts cross the boundary only through the detail struct.
+
+## Number types
+
+- `double` forms calculate in double precision. `_f32` forms take and give `float`.
+- Counts and lengths are `size_t`. The flag `te` is `int32_t`.
+- Angles are in radians. Airfoil lengths are in chord units. Wing geometry is in span units. The free-stream speed is 1. Lift, moment, pressure and drag coefficients have no unit.
+- The caller owns every buffer. The library allocates no memory. It keeps no state between calls: a call reads only its arguments and writes only its outputs, its buffers and its detail struct. Calls from different threads are safe when their buffers, outputs and detail structs do not overlap.
+
+## Accuracy
+
+Every result of the library was compared with a reference. The reference evaluates the same formulas or equations with mpmath (a Python library for exact decimal arithmetic) at 60 digits. The checks cover all 18 functions in double precision and in single precision.
+The report of the checks gives each function a number called `worst`. It is the largest absolute error, divided by the machine rounding step (`eps`) times a scale of the row. The largest `worst` value over all functions is 170. A value of a few units means that the error is a few rounding steps.
+The tests of the repository call the C functions with the same data rows and compare each result bit for bit with the Rust result. The values are the bits of the Rust result.
+These checks measure agreement with the mathematical models. They do not measure agreement with measured airfoil data. The methods assume incompressible, inviscid flow (air that does not change its density and has no friction).
+
+## Release notes
+
+- **Unreleased:** this page. It has a section for each function, with plain words and examples.
+- **0.1.1 (2026-12-08):** the C library: 39 functions, a header and this document. It is in this repository only, in no package registry.
+
+The full list of changes is in [CHANGELOG.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/CHANGELOG.md).
+
+## Help
+
+Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-aero-basic/issues).
+
+## Technical notes
+
+### Header generator
+
+Do not edit the header by hand. `python3 -I tools/gen_capi.py` writes it from `capi/src/lib.rs`, and `python3 -I tools/gen_capi.py --check` (a step of `tools/gate.sh`) fails when the header is not current.
+
+### Example program
+
+[`capi/examples/example.c`](https://github.com/ricemath/ricemath-aero-basic/blob/main/capi/examples/example.c) makes typical calls of different modules and one failed call. A step of `tools/gate.sh` builds it against the static and the shared library and compares the output of both programs with the block below, so this block stays current. The examples of the function sections are tested too: `capi/tests/pages.rs` builds each one and compares its output with the block after it.
+
+<!-- expected output of capi/examples/example.c -->
+```text
+version 0.1.2
+naca4_thickness t=0.12 x=0.3: 0.0600172663939703
+naca5_camber cl=0.3 p=0.15 x=0.25: 0.0165687213739599 -0.0220916284986132
+joukowski_lift mu=(0.1,0.1) alpha=0.05: 0.964858691990419 4.03360419291089 1.94592903278954
+lifting_line AR=8 taper=0.5 n=4: 0.249543773468314 0.00251420667175845 0.985490953036822
+thin_naca4_f32 m=0.02 p=0.4 alpha=0.05: -0.0362547 0.541954 -0.188608 -0.0531195
+failed call naca4_thickness t=0: code 257 kind 1 invalid_input position 0
+detail field "t" reason "must be finite and greater than 0"
+```
+
+The batch functions and `batch_kernel` are available only in the Rust library.
+Not in this language: batch_kernel, elliptic_wing_batch, naca4_camber_batch, naca4_thickness_batch
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-aero-basic/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-aero-basic/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

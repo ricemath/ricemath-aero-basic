@@ -1,8 +1,8 @@
 # Use ricemath-aero-basic in Excel
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-aero-basic/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#go) | [Python](https://github. <<cut 1670 chars by kit>>
+**Languages:** [Rust](https://github.com/ricemath/ricemath-aero-basic/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-aero-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-aero-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-aero-basic/blob/main/r/README.md) | [Perl (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#perl) | [Java](https://github.com/ricemath/ricemath-aero-basic/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#vb)
 
-This library does basic math for the shape and the lift of wings. A wing, or an airfoil (the shape of a wing seen from the side), makes lift when air flows past it. Lift is the force that holds an aircraft up. This page shows how to call th <<cut 301 chars by kit>>
+This library does basic math for the shape and the lift of wings. A wing, or an airfoil (the shape of a wing seen from the side), makes lift when air flows past it. Lift is the force that holds an aircraft up. This page shows how to call the library from Excel. You type a formula in a cell. Excel shows the result in the cell, or in the cells next to it. For the words used in the library (chord, camber, angle of attack and more), see [the function guide](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/functions.md).
 
 ## Install
 
@@ -17,7 +17,7 @@ Nothing is published yet: there is no AppSource entry. You build the add-in from
 node excel/tools/addin.mjs build target/excel/dist
 ```
 
-Then serve the folder over HTTPS on `localhost:3000`. In Excel, choose Insert > Add-ins > Upload My Add-in, and choose the manifest of the build. The web addresses in `excel/manifest.xml` are placeholders. Replace them before real use. Afte <<cut 76 chars by kit>>
+Then serve the folder over HTTPS on `localhost:3000`. In Excel, choose Insert > Add-ins > Upload My Add-in, and choose the manifest of the build. The web addresses in `excel/manifest.xml` are placeholders. Replace them before real use. After the add-in loads, type `=AEROBASIC.` in a cell and Excel offers the names.
 
 ## Quick start
 
@@ -26,7 +26,7 @@ Type these formulas in cells. Angles are in radians. The result of a formula wit
 - `=AEROBASIC.NACA4_THICKNESS(0.12, 0.3, 0)` gives `0.060017266394`.
 - `=AEROBASIC.LIFTING_LINE(8, 0.5, 0.05, 0, 6.283185307179586, 4)` gives three cells: `0.249543773468`, `0.00251420667176` and `0.985490953037`.
 
-The Node program [`excel/examples/example.ts`](https://github.com/ricemath/ricemath-aero-basic/blob/main/excel/examples/example.ts) calls the same functions as an Excel user sees them, with 12 significant digits. It also shows two error cel <<cut 186 chars by kit>>
+The Node program [`excel/examples/example.ts`](https://github.com/ricemath/ricemath-aero-basic/blob/main/excel/examples/example.ts) calls the same functions as an Excel user sees them, with 12 significant digits. It also shows two error cells: a thickness of 0 gives `#NUM!`, and a singular system of equations gives `#VALUE!`. The test `excel/tests/docs.test.ts` runs the program and compares its output with the block below.
 
 <!-- expected output of excel/examples/example.ts -->
 ```text
@@ -141,12 +141,12 @@ A matrix argument is a range of cells, such as `A1:C2`. A scalar argument is one
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | range of numbers | your own | the equations as one list of numbers. Each of the n rows holds the n coefficients and then the right-hand side, so the list has n * (n + 1) finite numbers. | Finite augmented matrix, n rows of n+1 colum <<cut 28 chars by kit>>
+| `a` | range of numbers | your own | the equations as one list of numbers. Each of the n rows holds the n coefficients and then the right-hand side, so the list has n * (n + 1) finite numbers. | Finite augmented matrix, n rows of n+1 columns; caller equation units. |
 | `n` | number | none | the number of unknowns, 1 or more. | Dimensionless integer, at least 1, at most 2^53-1. |
 
 **Result:** A column of n numbers: the answer for each unknown, in the units of your equations.
 
-**Errors:** The cell shows `#NUM!` when the library finds an input that is not finite or is out of range. The cell shows `#VALUE!` for any other failure of the library, for example a singular system. The cause is one of these: `n` is 0, the <<cut 261 chars by kit>>
+**Errors:** The cell shows `#NUM!` when the library finds an input that is not finite or is out of range. The cell shows `#VALUE!` for any other failure of the library, for example a singular system. The cause is one of these: `n` is 0, the range does not have `n` rows of `n + 1` columns, a number is not finite, the equations have no single answer, or a result is not finite. To fix it, change the input so that it meets the Limits column. Point at the error cell to read the message of the library.
 
 **Example:**
 
@@ -181,7 +181,7 @@ The result, row by row:
 
 **Result:** the half thickness, as a fraction of the chord.
 
-**Errors:** The cell shows `#NUM!` when the library finds an input that is not finite or is out of range. The cell shows `#VALUE!` for any other failure of the library, for example a singular system. The cause is one of these: `t` or `x` is <<cut 164 chars by kit>>
+**Errors:** The cell shows `#NUM!` when the library finds an input that is not finite or is out of range. The cell shows `#VALUE!` for any other failure of the library, for example a singular system. The cause is one of these: `t` or `x` is not a finite number or is out of range. To fix it, change the input so that it meets the Limits column. Point at the error cell to read the message of the library.
 
 **Example:**
 
@@ -208,12 +208,12 @@ The result, row by row:
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `m` | number | fraction of chord | largest camber as a fraction of the chord, no unit. It must be from 0 to 0.5. Use 0.02 for a NACA 2412. | Camber/chord, finite in [0, 0.5]. |
-| `p` | number | fraction of chord | place of the largest camber as a fraction of the chord. It must be from 0 up to but not including 1. It must be above 0 when m is above 0. | Camber position in chord units, finite in [0, 1); positive whe <<cut 10 chars by kit>>
+| `p` | number | fraction of chord | place of the largest camber as a fraction of the chord. It must be from 0 up to but not including 1. It must be above 0 when m is above 0. | Camber position in chord units, finite in [0, 1); positive when m > 0. |
 | `x` | number | fraction of chord | place along the chord, from 0 to 1. | Position in chord units, finite in [0, 1]. |
 
 **Result:** two numbers: the height of the mean line and its slope. The slope has no unit and is not an angle.
 
-**Errors:** The cell shows `#NUM!` when the library finds an input that is not finite or is out of range. The cell shows `#VALUE!` for any other failure of the library, for example a singular system. The cause is one of these: `m`, `p` or ` <<cut 203 chars by kit>>
+**Errors:** The cell shows `#NUM!` when the library finds an input that is not finite or is out of range. The cell shows `#VALUE!` for any other failure of the library, for example a singular system. The cause is one of these: `m`, `p` or `x` is not a finite number or is out of range, or `p` is 0 while `m` is above 0. To fix it, change the input so that it meets the Limits column. Point at the error cell to read the message of the library.
 
 **Example:**
 
@@ -231,7 +231,7 @@ The result, row by row:
 
 ### `NACA4_SURFACE`
 
-**In plain words:** Gives you one point on the top surface and one point on the bottom surface of a NACA 4-digit airfoil. You need it when you draw the outline of a wing section. The thickness is set at a right angle to the curved centre li <<cut 3 chars by kit>>
+**In plain words:** Gives you one point on the top surface and one point on the bottom surface of a NACA 4-digit airfoil. You need it when you draw the outline of a wing section. The thickness is set at a right angle to the curved centre line.
 
 **Call:** `=AEROBASIC.NACA4_SURFACE(m, p, t, x, te)`. Returns the upper and lower NACA 4-digit surface points. The result spills over several cells.
 
@@ -239,5 +239,769 @@ The result, row by row:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `m` | number | fraction of chord | largest camber, fraction of the chord, from 0 to 0.5. | Ca
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 40075 bytes)
+| `m` | number | fraction of chord | largest camber, fraction of the chord, from 0 to 0.5. | Camber/chord, finite in [0, 0.5]. |
+| `p` | number | fraction of chord | place of the largest camber, fraction of the chord, from 0 up to but not including 1. It must be above 0 when m is above 0. | Camber position in chord units, finite in [0, 1); positive when m > 0. |
+| `t` | number | fraction of chord | full thickness, fraction of the chord, above 0 and at most 1. | Thickness/chord, finite in (0, 1]. |
+| `x` | number | fraction of chord | place on the mean line, from 0 to 1. | Mean-line position in chord units, finite in [0, 1]. |
+| `te` | number | none | Back edge of the airfoil: 0 is open, 1 is closed (sharp). | Dimensionless trailing edge: 0 (open), 1 (closed). |
+
+**Result:** four numbers in chord units: top x, top y, bottom x and bottom y.
+
+**Errors:** The cell shows `#NUM!` when the library finds an input that is not finite or is out of range. The cell shows `#VALUE!` for any other failure of the library, for example a singular system. The cause is one of these: `m`, `p`, `t` or `x` is not a finite number or is out of range. To fix it, change the input so that it meets the Limits column. Point at the error cell to read the message of the library.
+
+**Example:**
+
+```text
+=AEROBASIC.NACA4_SURFACE(0.02, 0.4, 0.12, 0.3, 0)
+```
+
+The result, row by row:
+
+```text
+0.298500037005  0.0787485197852  0.301499962995  -0.0412485197852
+```
+
+**Method:** It adds the half thickness to the mean line along the normal of the mean line.
+
+### `NACA4_THICKNESS_MAX`
+
+**In plain words:** Tells you where a NACA 4-digit airfoil is thickest and how thick it is there. You need it to check or to label a section.
+
+**Call:** `=AEROBASIC.NACA4_THICKNESS_MAX(t, te)`. Returns the maximum half thickness of a NACA 4-digit section. The result spills over several cells.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `t` | number | fraction of chord | full thickness, fraction of the chord, above 0 and at most 1. | Thickness/chord, finite in (0, 1]. |
+| `te` | number | none | Back edge of the airfoil: 0 is open, 1 is closed (sharp). | Dimensionless trailing edge: 0 (open), 1 (closed). |
+
+**Result:** two numbers: the place of the largest thickness (about 0.3 of the chord) and the half thickness at that place.
+
+**Errors:** The cell shows `#NUM!` when the library finds an input that is not finite or is out of range. The cell shows `#VALUE!` for any other failure of the library, for example a singular system. The cause is one of these: `t` is not a finite number or is out of range. To fix it, change the input so that it meets the Limits column. Point at the error cell to read the message of the library.
+
+**Example:**
+
+```text
+=AEROBASIC.NACA4_THICKNESS_MAX(0.12, 0)
+```
+
+The result, row by row:
+
+```text
+0.29982787807  0.060017273088
+```
+
+**Method:** It finds the place where the slope of the thickness is zero, with a bisection search.
+
+### `JOUKOWSKI_POINT`
+
+**In plain words:** Gives you one point on the outline of a Joukowski airfoil. This is an airfoil shape from a simple map, and the flow around it is known exactly. You need it to draw the outline.
+
+**Call:** `=AEROBASIC.JOUKOWSKI_POINT(mux, muy, theta)`. Returns a point of the Joukowski airfoil. The result spills over several cells.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mux` | number | mapping units | the sideways offset of the circle, from 0 to 0.5. It sets the thickness. | Circle offset in mapping units, finite in [0, 0.5]. |
+| `muy` | number | mapping units | the up offset of the circle, from 0 to 0.5. It sets the camber. | Circle offset in mapping units, finite in [0, 0.5]. |
+| `theta` | number | radian | the angle round the circle, in radians. It must be a finite number. | Circle angle in radians, finite. |
+
+**Result:** two numbers, x and y. The back edge is at x = 2, so the chord is not 1.
+
+**Errors:** The cell shows `#NUM!` when the library finds an input that is not finite or is out of range. The cell shows `#VALUE!` for any other failure of the library, for example a singular system. The cause is one of these: `mux`, `muy` or `theta` is not a finite number or is out of range, or a result is not finite. To fix it, change the input so that it meets the Limits column. Point at the error cell to read the message of the library.
+
+**Example:**
+
+```text
+=AEROBASIC.JOUKOWSKI_POINT(0.1, 0.1, 1)
+```
+
+The result, row by row:
+
+```text
+0.877014453642  0.241519903852
+```
+
+**Method:** It maps a point of a circle with the Joukowski map `z = zeta + 1/zeta`.
+
+### `JOUKOWSKI_LIFT`
+
+**In plain words:** Tells you the exact lift of a Joukowski airfoil at one angle of attack. You need it as a known true answer, for example to test a panel method.
+
+**Call:** `=AEROBASIC.JOUKOWSKI_LIFT(mux, muy, alpha)`. Returns the lift of the Joukowski airfoil. The result spills over several cells.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mux` | number | mapping units | sideways offset of the circle, from 0 to 0.5. | Circle offset in mapping units, finite in [0, 0.5]. |
+| `muy` | number | mapping units | up offset of the circle, from 0 to 0.5. | Circle offset in mapping units, finite in [0, 0.5]. |
+| `alpha` | number | radian | angle of attack in radians. It must be a finite number. | Angle of attack in radians, finite. |
+
+**Result:** three numbers: the lift coefficient (no unit), the chord and the circulation. The circulation is the strength of the flow loop that makes the lift. The air speed is 1.
+
+**Errors:** The cell shows `#NUM!` when the library finds an input that is not finite or is out of range. The cell shows `#VALUE!` for any other failure of the library, for example a singular system. The cause is one of these: `mux`, `muy` or `alpha` is not a finite number or is out of range, the search for the front edge does not converge, or a result is not finite. To fix it, change the input so that it meets the Limits column. Point at the error cell to read the message of the library.
+
+**Example:**
+
+```text
+=AEROBASIC.JOUKOWSKI_LIFT(0.1, 0.1, 0.05)
+```
+
+The result, row by row:
+
+```text
+0.96485869199  4.03360419291  1.94592903279
+```
+
+**Method:** It uses the Kutta-Joukowski law with the circulation of the circle flow.
+
+### `JOUKOWSKI_CP`
+
+**In plain words:** Tells you the exact pressure on the surface of a Joukowski airfoil at one point. You need it to compare with a panel method or to plot the pressure.
+
+**Call:** `=AEROBASIC.JOUKOWSKI_CP(mux, muy, alpha, theta)`. Returns the pressure coefficient on the Joukowski airfoil. The result is one number in the cell.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mux` | number | mapping units | sideways offset of the circle, from 0 to 0.5. | Circle offset in mapping units, finite in [0, 0.5]. |
+| `muy` | number | mapping units | up offset of the circle, from 0 to 0.5. | Circle offset in mapping units, finite in [0, 0.5]. |
+| `alpha` | number | radian | angle of attack in radians. It must be a finite number. | Angle of attack in radians, finite. |
+| `theta` | number | radian | the angle round the circle, in radians. Do not use the back edge angle, where the formula has no value. | Circle angle in radians, finite. |
+
+**Result:** the pressure coefficient, with no unit. The air speed is 1.
+
+**Errors:** The cell shows `#NUM!` when the library finds an input that is not finite or is out of range. The cell shows `#VALUE!` for any other failure of the library, for example a singular system. The cause is one of these: `mux`, `muy`, `alpha` or `theta` is not a finite number or is out of range, or the result is not finite (for example at the back edge). To fix it, change the input so that it meets the Limits column. Point at the error cell to read the message of the library.
+
+**Example:**
+
+```text
+=AEROBASIC.JOUKOWSKI_CP(0.1, 0.1, 0.05, 1)
+```
+
+The result, row by row:
+
+```text
+-0.433055575581
+```
+
+**Method:** It computes `1 - (q / d)^2` from the speed `q` on the circle and the stretch `d` of the map.
+
+### `LIFTING_LINE`
+
+**In plain words:** Tells you the lift and the induced drag of a straight wing with a taper and a twist. You need it to size a wing for a given lift.
+
+**Call:** `=AEROBASIC.LIFTING_LINE(aspect_ratio, taper, alpha_root, washout, a0, n)`. Solves the lifting line of a tapered wing. The result spills over several cells.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `aspect_ratio` | number | none | span squared divided by area, no unit, above 0. | Dimensionless, finite and above 0. |
+| `taper` | number | fraction of chord | tip chord divided by root chord, from 0 to 10. | Tip/root chord ratio, finite in [0, 10]. |
+| `alpha_root` | number | radian | angle of attack at the wing root, in radians. | Root angle in radians, finite. |
+| `washout` | number | radian | twist that lowers the tip angle, in radians. A positive value lowers the tip. | Tip washout in radians, finite. |
+| `a0` | number | radian | lift slope of the wing section, per radian, above 0. A thin airfoil has about 6.28. | Section lift slope per radian, finite and above 0. |
+| `n` | number | none | the number of points along the half span, from 1 to 500. | Dimensionless integer, in [1, 500]. The wrapper allocates the work space. |
+
+**Result:** three numbers with no unit: the lift coefficient, the induced drag coefficient and the span efficiency.
+
+**Errors:** The cell shows `#NUM!` when the library finds an input that is not finite or is out of range. The cell shows `#VALUE!` for any other failure of the library, for example a singular system. The cause is one of these: an input is not a finite number or is out of range, `work` is too short, the equations have no single answer, or the result is not finite (for example when the lift is zero, so the efficiency has no value). To fix it, change the input so that it meets the Limits column. Point at the error cell to read the message of the library.
+
+**Example:**
+
+```text
+=AEROBASIC.LIFTING_LINE(8, 0.5, 0.05, 0, 6.283185307179586, 4)
+```
+
+The result, row by row:
+
+```text
+0.249543773468  0.00251420667176  0.985490953037
+```
+
+**Method:** It solves the linear equations of Prandtl lifting-line theory with a Fourier series.
+
+### `ELLIPTIC_WING`
+
+**In plain words:** Tells you the lift and the induced drag of a wing that has an elliptic lift spread. This is the best case. You need it as a quick estimate or as a check of `lifting_line`.
+
+**Call:** `=AEROBASIC.ELLIPTIC_WING(aspect_ratio, a0, alpha)`. Returns the lift of an elliptic wing. The result spills over several cells.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `aspect_ratio` | number | none | span squared divided by area, no unit, above 0. | Dimensionless, finite and above 0. |
+| `a0` | number | radian | lift slope of the wing section, per radian, above 0. | Section lift slope per radian, finite and above 0. |
+| `alpha` | number | radian | angle of attack in radians. It must be a finite number. | Angle of attack in radians, finite. |
+
+**Result:** two numbers with no unit: the lift coefficient and the induced drag coefficient. The span efficiency is exactly 1.
+
+**Errors:** The cell shows `#NUM!` when the library finds an input that is not finite or is out of range. The cell shows `#VALUE!` for any other failure of the library, for example a singular system. The cause is one of these: `aspect_ratio` or `a0` is not a finite number above 0, `alpha` is not finite, or a result is not finite. To fix it, change the input so that it meets the Limits column. Point at the error cell to read the message of the library.
+
+**Example:**
+
+```text
+=AEROBASIC.ELLIPTIC_WING(8, 6.283185307179586, 0.05)
+```
+
+The result, row by row:
+
+```text
+0.251327412287  0.00251327412287
+```
+
+**Method:** It uses the closed form `CL = a0 alpha / (1 + a0 / (pi AR))` and `CDi = CL^2 / (pi AR)`.
+
+### `NACA5_CONSTANTS`
+
+**In plain words:** Gives you the two numbers that set the curve of a standard NACA 5-digit airfoil. You need them when you want to build the curve yourself.
+
+**Call:** `=AEROBASIC.NACA5_CONSTANTS(design_cl, p)`. Returns the constants of a NACA 5-digit mean line. The result spills over several cells.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `design_cl` | number | none | the lift coefficient that the curve is made for, no unit, above 0 and at most 2. | Design lift coefficient, dimensionless, finite in (0, 2]. |
+| `p` | number | fraction of chord | place of the largest camber, fraction of the chord, from 0.05 to 0.4. | Camber position in chord units, finite in [0.05, 0.4]. |
+
+**Result:** two numbers, `m` and `k1`. The number `m` is the place where the two parts of the curve join. It is not the camber height.
+
+**Errors:** The cell shows `#NUM!` when the library finds an input that is not finite or is out of range. The cell shows `#VALUE!` for any other failure of the library, for example a singular system. The cause is one of these: `design_cl` or `p` is not a finite number or is out of range, or a result is not finite. To fix it, change the input so that it meets the Limits column. Point at the error cell to read the message of the library.
+
+**Example:**
+
+```text
+=AEROBASIC.NACA5_CONSTANTS(0.3, 0.15)
+```
+
+The result, row by row:
+
+```text
+0.202681978192  15.9196523168
+```
+
+**Method:** It solves the join condition with a bisection search and finds the scale from an integral in closed form.
+
+### `NACA5_CAMBER`
+
+**In plain words:** Tells you the height and the slope of the centre line of a standard NACA 5-digit airfoil at one place along the chord. You need it when you want the curve without the thickness.
+
+**Call:** `=AEROBASIC.NACA5_CAMBER(design_cl, p, x)`. Returns the NACA 5-digit mean line and slope. The result spills over several cells.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `design_cl` | number | none | design lift coefficient, above 0 and at most 2. | Design lift coefficient, dimensionless, finite in (0, 2]. |
+| `p` | number | fraction of chord | place of the largest camber, fraction of the chord, from 0.05 to 0.4. | Camber position in chord units, finite in [0.05, 0.4]. |
+| `x` | number | fraction of chord | place along the chord, from 0 to 1. | Position in chord units, finite in [0, 1]. |
+
+**Result:** two numbers: the height of the mean line and its slope. The slope has no unit.
+
+**Errors:** The cell shows `#NUM!` when the library finds an input that is not finite or is out of range. The cell shows `#VALUE!` for any other failure of the library, for example a singular system. The cause is one of these: `design_cl`, `p` or `x` is not a finite number or is out of range, or a result is not finite. To fix it, change the input so that it meets the Limits column. Point at the error cell to read the message of the library.
+
+**Example:**
+
+```text
+=AEROBASIC.NACA5_CAMBER(0.3, 0.15, 0.25)
+```
+
+The result, row by row:
+
+```text
+0.016568721374  -0.0220916284986
+```
+
+**Method:** It uses the two cubic parts of the standard mean line.
+
+### `NACA5_SURFACE`
+
+**In plain words:** Gives you one point on the top surface and one point on the bottom surface of a standard NACA 5-digit airfoil. You need it when you draw the outline of such a wing section.
+
+**Call:** `=AEROBASIC.NACA5_SURFACE(design_cl, p, t, x, te)`. Returns the upper and lower NACA 5-digit surface points. The result spills over several cells.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `design_cl` | number | none | design lift coefficient, above 0 and at most 2. | Design lift coefficient, dimensionless, finite in (0, 2]. |
+| `p` | number | fraction of chord | place of the largest camber, fraction of the chord, from 0.05 to 0.4. | Camber position in chord units, finite in [0.05, 0.4]. |
+| `t` | number | fraction of chord | full thickness, fraction of the chord, above 0 and at most 1. | Thickness/chord, finite in (0, 1]. |
+| `x` | number | fraction of chord | place on the mean line, from 0 to 1. | Mean-line position in chord units, finite in [0, 1]. |
+| `te` | number | none | Back edge of the airfoil: 0 is open, 1 is closed (sharp). | Dimensionless trailing edge: 0 (open), 1 (closed). |
+
+**Result:** four numbers in chord units: top x, top y, bottom x and bottom y.
+
+**Errors:** The cell shows `#NUM!` when the library finds an input that is not finite or is out of range. The cell shows `#VALUE!` for any other failure of the library, for example a singular system. The cause is one of these: `design_cl`, `p`, `t` or `x` is not a finite number or is out of range, or a result is not finite. To fix it, change the input so that it meets the Limits column. Point at the error cell to read the message of the library.
+
+**Example:**
+
+```text
+=AEROBASIC.NACA5_SURFACE(0.3, 0.15, 0.12, 0.25, 0)
+```
+
+The result, row by row:
+
+```text
+0.251312196989  0.0759666507328  0.248687803011  -0.0428292079849
+```
+
+**Method:** It adds the NACA 4-digit half thickness to the 5-digit mean line along the normal of the mean line.
+
+### `NACA4_NODES`
+
+**In plain words:** Makes the list of corner points of a NACA 4-digit airfoil for a panel method. You need it before you call `hess_smith`. The points are close together near the front and the back edge, where the shape changes fast.
+
+**Call:** `=AEROBASIC.NACA4_NODES(m, p, t, te, n)`. Returns the nodes of a NACA 4-digit section. The result spills over several cells.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | number | fraction of chord | largest camber, fraction of the chord, from 0 to 0.5. | Camber/chord, finite in [0, 0.5]. |
+| `p` | number | fraction of chord | place of the largest camber, fraction of the chord, from 0 up to but not including 1. It must be above 0 when m is above 0. | Camber position in chord units, finite in [0, 1); positive when m > 0. |
+| `t` | number | fraction of chord | full thickness, fraction of the chord, above 0 and at most 1. | Thickness/chord, finite in (0, 1]. |
+| `te` | number | none | Back edge of the airfoil: 0 is open, 1 is closed (sharp). | Dimensionless trailing edge: 0 (open), 1 (closed). |
+| `n` | number | none | Dimensionless even panel count in [4, 100000]; wrapper allocates the output. | Dimensionless even panel count in [4, 100000]; wrapper allocates the output. |
+
+**Result:** A block of x and y values with 9 rows when n is 8 (n + 1 rows, 2 columns). The points run from the back edge along the bottom to the front edge and back along the top. All values are fractions of the chord.
+
+**Errors:** The cell shows `#NUM!` when the library finds an input that is not finite or is out of range. The cell shows `#VALUE!` for any other failure of the library, for example a singular system. The cause is one of these: `m`, `p` or `t` is out of range, `n` is odd or not from 4 to 100000, or a coordinate is not finite. To fix it, change the input so that it meets the Limits column. Point at the error cell to read the message of the library.
+
+**Example:**
+
+```text
+=AEROBASIC.NACA4_NODES(0, 0, 0.12, 1, 8)
+```
+
+The result has 9 rows of 2 columns: an x value and a y value for each point.
+
+The result, row by row:
+
+```text
+1  3.33066907388e-17
+0.853553390593  -0.0194384764402
+0.5  -0.0528615020006
+0.146446609407  -0.0530826501229
+0  0
+0.146446609407  0.0530826501229
+0.5  0.0528615020006
+0.853553390593  0.0194384764402
+1  -3.33066907388e-17
+```
+
+**Method:** It puts the points at cosine spacing and finds each point with the same rule as `naca4_surface`.
+
+### `HESS_SMITH`
+
+**In plain words:** Finds the lift, the moment and the surface pressure of any airfoil that you describe with corner points. You need it when the airfoil is not a simple standard shape.
+
+**Call:** `=AEROBASIC.HESS_SMITH(nodes, alpha)`. Solves the Hess-Smith panel method for a section given as nodes. The result spills over several cells.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nodes` | range of numbers | fraction of chord | the corner points as x and y pairs, in one length unit. You need at least 4 points. They run from the back edge along the bottom to the front edge and back along the top. No two next points may be the same. | Range of x, y node pairs in chord units, row by row, finite. |
+| `alpha` | number | radian | angle of attack in radians. It must be a finite number. | Angle of attack in radians, finite. |
+
+**Result:** One row of numbers with no unit: the lift coefficient from the circulation, the lift coefficient from the pressure, the moment coefficient about the origin, and then the pressure coefficient of each panel.
+
+**Errors:** The cell shows `#NUM!` when the library finds an input that is not finite or is out of range. The cell shows `#VALUE!` for any other failure of the library, for example a singular system. The cause is one of these: `nodes` has fewer than 4 points or a bad shape, a coordinate or `alpha` is not finite, a panel has zero length, the equations have no single answer, or a result is not finite. To fix it, change the input so that it meets the Limits column. Point at the error cell to read the message of the library.
+
+**Example:**
+
+```text
+=AEROBASIC.HESS_SMITH(A1:B9, 0.05)
+```
+
+Cells A1:B9 hold the 9 points that the `AEROBASIC.NACA4_NODES` example above gives (`0, 0, 0.12, 1, 8`). The result has 3 coefficients and then the pressure on each of the 8 panels.
+
+The result, row by row:
+
+```text
+0.354618014633  0.366811766754  -0.0869952960695  0.0639312065213  -0.0650348579027  -0.102096678031  0.460849887815  -0.841454734672  -0.483385663904  -0.181083464276  0.0639312065213
+```
+
+**Method:** It puts a source and a vortex on each panel and solves the linear equations for the flow, with the Hess-Smith method.
+
+### `THIN_NACA4`
+
+**In plain words:** Gives you a fast estimate of the lift and the moment of a thin NACA 4-digit airfoil. You need it for a first design check, before you use a slower method.
+
+**Call:** `=AEROBASIC.THIN_NACA4(m, p, alpha)`. Returns the thin-airfoil results of a NACA 4-digit mean line. The result spills over several cells.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | number | fraction of chord | largest camber, fraction of the chord, from 0 to 0.5. | Camber/chord, finite in [0, 0.5]. |
+| `p` | number | fraction of chord | place of the largest camber, fraction of the chord, from 0 up to but not including 1. It must be above 0 when m is above 0. | Camber position in chord units, finite in [0, 1); positive when m > 0. |
+| `alpha` | number | radian | angle of attack in radians. It must be a finite number. | Angle of attack in radians, finite. |
+
+**Result:** four numbers with no unit: the angle of zero lift (radians), the lift coefficient, the moment coefficient about the leading edge and the moment coefficient about the quarter chord.
+
+**Errors:** The cell shows `#NUM!` when the library finds an input that is not finite or is out of range. The cell shows `#VALUE!` for any other failure of the library, for example a singular system. The cause is one of these: `m`, `p` or `alpha` is not a finite number or is out of range, or a result is not finite. To fix it, change the input so that it meets the Limits column. Point at the error cell to read the message of the library.
+
+**Example:**
+
+```text
+=AEROBASIC.THIN_NACA4(0.02, 0.4, 0.05)
+```
+
+The result, row by row:
+
+```text
+-0.036254684421  0.54195416583  -0.188608054918  -0.0531195134601
+```
+
+**Method:** It uses closed-form integrals of the slope of the mean line from thin airfoil theory.
+
+### `THIN_NACA4_FOURIER`
+
+**In plain words:** Gives you one Fourier coefficient of the slope of the centre line of a NACA 4-digit airfoil. A Fourier coefficient is one term in a sum of cosine waves that describes the curve. You need it when you study the curve term by term.
+
+**Call:** `=AEROBASIC.THIN_NACA4_FOURIER(m, p, n)`. Returns a Fourier coefficient of a NACA 4-digit mean line. The result is one number in the cell.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | number | fraction of chord | largest camber, fraction of the chord, from 0 to 0.5. | Camber/chord, finite in [0, 0.5]. |
+| `p` | number | fraction of chord | place of the largest camber, fraction of the chord, from 0 up to but not including 1. It must be above 0 when m is above 0. | Camber position in chord units, finite in [0, 1); positive when m > 0. |
+| `n` | number | none | the number of the term, a whole number from 1 to 100000. | Dimensionless integer in [1, 100000]. |
+
+**Result:** the coefficient, with no unit. It is 0 for a flat plate.
+
+**Errors:** The cell shows `#NUM!` when the library finds an input that is not finite or is out of range. The cell shows `#VALUE!` for any other failure of the library, for example a singular system. The cause is one of these: `m` or `p` is out of range, `n` is 0 or above 100000, or the result is not finite. To fix it, change the input so that it meets the Limits column. Point at the error cell to read the message of the library.
+
+**Example:**
+
+```text
+=AEROBASIC.THIN_NACA4_FOURIER(0.02, 0.4, 4)
+```
+
+The result, row by row:
+
+```text
+-0.00210691402289
+```
+
+**Method:** It uses the closed form of the integral of the slope times the cosine of `n` times the angle.
+
+### `VLM`
+
+**In plain words:** Tells you the lift and the induced drag of a flat wing that can taper and sweep back. You need it when the wing leans back, so `lifting_line` does not fit.
+
+**Call:** `=AEROBASIC.VLM(aspect_ratio, taper, sweep, alpha, n)`. Solves the vortex lattice method for a tapered, swept wing. The result spills over several cells.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `aspect_ratio` | number | none | span squared divided by area, no unit, above 0. The span is 2. | Dimensionless, finite and above 0. |
+| `taper` | number | fraction of chord | tip chord divided by root chord, from 0 to 10. | Tip/root chord ratio, finite in [0, 10]. |
+| `sweep` | number | radian | the angle of lean, in radians, from -1.4 to 1.4. | Sweep angle in radians, finite in [-1.4, 1.4]. |
+| `alpha` | number | radian | angle of attack in radians. It must be a finite number. | Angle of attack in radians, finite. |
+| `n` | number | none | the number of strips along the span, an even number from 2 to 500. | Dimensionless even panel count in [2, 500]; wrapper allocates the work space. |
+
+**Result:** two numbers with no unit: the lift coefficient and the induced drag coefficient.
+
+**Errors:** The cell shows `#NUM!` when the library finds an input that is not finite or is out of range. The cell shows `#VALUE!` for any other failure of the library, for example a singular system. The cause is one of these: an input is not a finite number or is out of range, `n` is odd, `work` is too short, the equations have no single answer, or a result is not finite. To fix it, change the input so that it meets the Limits column. Point at the error cell to read the message of the library.
+
+**Example:**
+
+```text
+=AEROBASIC.VLM(8, 0.5, 0.3, 0.05, 4)
+```
+
+The result, row by row:
+
+```text
+0.250603302306  0.00199931395577
+```
+
+**Method:** It puts one horseshoe vortex on each strip and solves the linear equations for the strength of each vortex.
+
+Not in this language: naca4_thickness_batch, naca4_camber_batch, elliptic_wing_batch, batch_kernel
+
+### `THWAITES_THETA`
+
+**In plain words:** Gives the momentum thickness at the last flow station.
+
+**Call:** `=AEROBASIC.THWAITES_THETA(x, u, nu)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x` | numeric vector | length | Station positions | Starts at zero, strictly increasing, at least two stations |
+| `u` | numeric vector | length/time | Edge speeds | Positive, finite; same length as x |
+| `nu` | number | length²/time | Kinematic viscosity | Positive, finite |
+
+**Result:** Momentum thickness in length units.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`=AEROBASIC.THWAITES_THETA(A1:A3,B1:B3,0.000015)`.
+
+**Method:** Thwaites integral method. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `THWAITES_LAMBDA`
+
+**In plain words:** Gives the pressure-gradient parameter from momentum thickness.
+
+**Call:** `=AEROBASIC.THWAITES_LAMBDA(theta, nu, dudx)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `theta` | number | length | Momentum thickness | Nonnegative, finite |
+| `nu` | number | length²/time | Kinematic viscosity | Positive, finite |
+| `dudx` | number | 1/time | Edge speed gradient | Finite |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`=AEROBASIC.THWAITES_LAMBDA(0.001, 1.5e-5, 10)`.
+
+**Method:** Thwaites integral method. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `THWAITES_L_CB`
+
+**In plain words:** Gives the laminar shear correlation.
+
+**Call:** `=AEROBASIC.THWAITES_L_CB(lambda)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `lambda` | number | 1 | Pressure-gradient parameter | [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`=AEROBASIC.THWAITES_L_CB(0.05)`.
+
+**Method:** Thwaites integral method. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `THWAITES_H_CB`
+
+**In plain words:** Gives the laminar shape factor.
+
+**Call:** `=AEROBASIC.THWAITES_H_CB(lambda)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `lambda` | number | 1 | Pressure-gradient parameter | [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`=AEROBASIC.THWAITES_H_CB(0)`.
+
+**Method:** Thwaites integral method. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `KP_DELTA_STAR_RATIO`
+
+**In plain words:** Gives the displacement thickness divided by layer thickness.
+
+**Call:** `=AEROBASIC.KP_DELTA_STAR_RATIO(lambda)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `lambda` | number | 1 | Pressure-gradient parameter | [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`=AEROBASIC.KP_DELTA_STAR_RATIO(0)`.
+
+**Method:** Karman-Pohlhausen quartic profile. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `KP_THETA_RATIO`
+
+**In plain words:** Gives the momentum thickness divided by layer thickness.
+
+**Call:** `=AEROBASIC.KP_THETA_RATIO(lambda)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `lambda` | number | 1 | Pressure-gradient parameter | [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`=AEROBASIC.KP_THETA_RATIO(0)`.
+
+**Method:** Karman-Pohlhausen quartic profile. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `KP_WALL_SHEAR_PARAMETER`
+
+**In plain words:** Gives the wall shear parameter of the quartic profile.
+
+**Call:** `=AEROBASIC.KP_WALL_SHEAR_PARAMETER(lambda)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `lambda` | number | 1 | Pressure-gradient parameter | [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`=AEROBASIC.KP_WALL_SHEAR_PARAMETER(-12)`.
+
+**Method:** Karman-Pohlhausen quartic profile. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `HEAD_H1_CB`
+
+**In plain words:** Gives the turbulent entrainment shape parameter.
+
+**Call:** `=AEROBASIC.HEAD_H1_CB(h)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `h` | number | 1 | Shape factor | Above 1.1 for Head; above 1 for skin friction, finite |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`=AEROBASIC.HEAD_H1_CB(1.4)`.
+
+**Method:** Head entrainment fit of Cebeci and Bradshaw. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `HEAD_ENTRAINMENT_F_CB`
+
+**In plain words:** Gives the turbulent entrainment function.
+
+**Call:** `=AEROBASIC.HEAD_ENTRAINMENT_F_CB(h1)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `h1` | number | 1 | Entrainment shape parameter | Above 3, finite |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`=AEROBASIC.HEAD_ENTRAINMENT_F_CB(4)`.
+
+**Method:** Head entrainment fit of Cebeci and Bradshaw. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `LUDWIEG_TILLMANN_CF`
+
+**In plain words:** Gives the turbulent skin-friction coefficient.
+
+**Call:** `=AEROBASIC.LUDWIEG_TILLMANN_CF(h, re_theta)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `h` | number | 1 | Shape factor | Above 1.1 for Head; above 1 for skin friction, finite |
+| `re_theta` | number | 1 | Momentum-thickness Reynolds number | Positive, finite |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`=AEROBASIC.LUDWIEG_TILLMANN_CF(1.4, 1000)`.
+
+**Method:** Ludwieg-Tillmann skin-friction law. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+
+## Errors
+
+The add-in maps an error of the library to an Excel error:
+
+| Library status | Excel error |
+|---|---|
+| invalid input, not finite | `#NUM!` |
+| any other status (for example a singular system) | `#VALUE!` |
+
+The message of the error is the text of the library: the code, the input name and the reason. Excel shows it when you point at the error cell. A wrong value of `te` or `n`, a wrong range shape and a wrong count are `#NUM!` with the argument name in the message.
+
+## Number types
+
+All functions use double precision (64 bits). There is no single-precision function in Excel. Angles are in radians. All lengths of airfoil shapes are fractions of the chord.
+
+## Accuracy
+
+The add-in does no math of its own. It calls the library through WebAssembly, so a result is the same as the result of the library in other languages. The examples on this page show 12 significant digits.
+
+## Release notes
+
+Version 0.1: the first release of the Excel add-in, with 18 functions. Nothing is published yet.
+
+## Help
+
+If a function gives an error you do not expect, point at the error cell and read the message. Then check the inputs against the Limits column of the function. For other questions, see [justanyone.com](https://justanyone.com).
+
+## Technical notes
+
+- One shared runtime page (`excel/src/functions.html`) loads the wasm module once and calls `setEngine` with it. `excel/src/register.ts` associates every function with its id.
+- `excel/generated/functions.json` is generated from the JSDoc of `excel/src/functions.ts` by `node excel/tools/addin.mjs functions-json`. The gate checks it with `--check`.
+- The Rust code is the library in `src/`, reached through the C ABI of `wasm/` and the JavaScript wrapper `wasm/js/aero-basic.js` (see `docs/wasm.md`).
+- These steps are owner steps. The gate does not run them, except the build: build, serve over HTTPS on `localhost:3000`, and upload the manifest. The online `office-addin-manifest validate` check is an owner check.
+- The gate runs these steps: the check of `functions.json`, `tsc --strict --noEmit`, eslint with typescript-eslint strict and `prettier --check`, the manifest check, the Node tests `excel/tests/*.test.ts` over the wasm module and the add-in build. The host tools are in a prefix that the gate never installs:
+
+```text
+npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node
+```
+
+A lint exception is written only as `// eslint-disable-next-line <rule> -- <reason>`.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-aero-basic/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-aero-basic/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

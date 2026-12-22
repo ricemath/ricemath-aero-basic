@@ -1,6 +1,6 @@
 # ricemathaerobasic
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-aero-basic/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#go) | [Python](https://github. <<cut 1716 chars by kit>>
+**Languages:** [Rust](https://github.com/ricemath/ricemath-aero-basic/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-aero-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-aero-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-aero-basic/blob/main/r/README.md) | [Perl (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#perl) | [Java](https://github.com/ricemath/ricemath-aero-basic/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#vb)
 
 This library does basic math for the shape and the lift of wings. A wing, or an airfoil (the shape of a wing seen from the side), makes lift when air flows past it. Lift is the force that holds an aircraft up.
 
@@ -32,7 +32,7 @@ half thickness = 0.06001
 All lengths are in chord units (the chord is the straight line from the front to the back of the airfoil). All angles are in radians.
 
 ## Functions
-Each function takes plain numbers and gives a number, a vector, a matrix or a named list. The argument `te` is `"open"` (a small thickness at the back edge) or `"closed"` (a sharp back edge). `aerobasic_version()` gives the version of the l <<cut 15 chars by kit>>
+Each function takes plain numbers and gives a number, a vector, a matrix or a named list. The argument `te` is `"open"` (a small thickness at the back edge) or `"closed"` (a sharp back edge). `aerobasic_version()` gives the version of the library as text.
 
 ### `elliptic_wing`
 
@@ -59,7 +59,7 @@ Each function takes plain numbers and gives a number, a vector, a matrix or a na
 
   | Name | Unit | Meaning | Limits |
   | --- | --- | --- | --- |
-  | `nodes` | one length unit | the corner points: a sequence of (x, y) pairs, or one flat sequence x0, y0, x1, y1, ... A tuple from `naca4_nodes` works | at least 4 points. They run from the back edge along the bottom to the front edge and <<cut 54 chars by kit>>
+  | `nodes` | one length unit | the corner points: a sequence of (x, y) pairs, or one flat sequence x0, y0, x1, y1, ... A tuple from `naca4_nodes` works | at least 4 points. They run from the back edge along the bottom to the front edge and back along the top. No two next points are the same |
   | `alpha` | radian | angle of attack | finite |
 
 - **Result:** A named list with `cl_circulation`, `cl_pressure`, `cm_origin`, `cp`.
@@ -169,7 +169,7 @@ Each function takes plain numbers and gives a number, a vector, a matrix or a na
 
 ### `naca4_surface`
 
-**In plain words:** Gives you one point on the top surface and one point on the bottom surface of a NACA 4-digit airfoil. You need it when you draw the outline of a wing section. The thickness is set at a right angle to the curved centre li <<cut 3 chars by kit>>
+**In plain words:** Gives you one point on the top surface and one point on the bottom surface of a NACA 4-digit airfoil. You need it when you draw the outline of a wing section. The thickness is set at a right angle to the curved centre line.
 
 - **Call:** `naca4_surface(m, p, t, x, te = "open")`
 - **Inputs:**
@@ -257,5 +257,105 @@ Each function takes plain numbers and gives a number, a vector, a matrix or a na
   | Name | Unit | Meaning | Limits |
   | --- | --- | --- | --- |
   | `design_cl` | none | design lift coefficient | above 0, at most 2 |
-  | `p` | chord | place of the l
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 6316 bytes)
+  | `p` | chord | place of the largest camber | 0.05 to 0.4 |
+  | `t` | chord | full thickness | above 0, at most 1 |
+  | `x` | chord | place on the mean line | 0 to 1 |
+  | `te` | none | `"open"` keeps a small thickness at the back edge. `"closed"` makes it sharp | `"open"` or `"closed"` |
+
+- **Result:** A named list with `xu`, `yu`, `xl`, `yl`.
+- **Errors:** an `aerobasic_error` when an input is NaN, infinite or out of its limits.
+
+### `solve_dense`
+
+**In plain words:** Solves a set of linear equations. You need it when you have your own equations with `n` unknowns and you want the unknowns.
+
+- **Call:** `solve_dense(a, b)`
+- **Inputs:**
+
+  | Name | Unit | Meaning | Limits |
+  | --- | --- | --- | --- |
+  | `a` | none | the equations. Each of the `n` rows holds the `n` coefficients and then the right-hand side. Give a list of rows or one flat sequence | `n * (n + 1)` finite numbers |
+  | `n` | none | the number of unknowns | 1 or more |
+
+- **Result:** A numeric vector with the solution `x` of `a x = b`.
+- **Errors:** an `aerobasic_error` when an input is NaN, infinite or out of its limits.
+
+### `thin_naca4`
+
+**In plain words:** Gives you a fast estimate of the lift and the moment of a thin NACA 4-digit airfoil. You need it for a first design check, before you use a slower method.
+
+- **Call:** `thin_naca4(m, p, alpha)`
+- **Inputs:**
+
+  | Name | Unit | Meaning | Limits |
+  | --- | --- | --- | --- |
+  | `m` | chord | largest camber | 0 to 0.5 |
+  | `p` | chord | place of the largest camber | 0 up to but not including 1. Above 0 when `m` is above 0 |
+  | `alpha` | radian | angle of attack | finite |
+
+- **Result:** A named list with `alpha_l0`, `cl`, `cm_le`, `cm_c4`.
+- **Errors:** an `aerobasic_error` when an input is NaN, infinite or out of its limits.
+
+### `thin_naca4_fourier`
+
+**In plain words:** Gives you one Fourier coefficient of the slope of the centre line of a NACA 4-digit airfoil. A Fourier coefficient is one term in a sum of cosine waves that describes the curve. You need it when you study the curve term by term.
+
+- **Call:** `thin_naca4_fourier(m, p, n)`
+- **Inputs:**
+
+  | Name | Unit | Meaning | Limits |
+  | --- | --- | --- | --- |
+  | `m` | chord | largest camber | 0 to 0.5 |
+  | `p` | chord | place of the largest camber | 0 up to but not including 1. Above 0 when `m` is above 0 |
+  | `n` | none | the number of the term | whole number, 1 to 100000 |
+
+- **Result:** A single number.
+- **Errors:** an `aerobasic_error` when an input is NaN, infinite or out of its limits.
+
+### `vlm`
+
+**In plain words:** Tells you the lift and the induced drag of a flat wing that can taper and sweep back. You need it when the wing leans back, so `lifting_line` does not fit.
+
+- **Call:** `vlm(aspect_ratio, taper, sweep, alpha, n)`
+- **Inputs:**
+
+  | Name | Unit | Meaning | Limits |
+  | --- | --- | --- | --- |
+  | `aspect_ratio` | none | span squared divided by area. The span is 2 | above 0 |
+  | `taper` | none | tip chord divided by root chord | 0 to 10 |
+  | `sweep` | radian | the angle of lean | -1.4 to 1.4 |
+  | `alpha` | radian | angle of attack | finite |
+  | `n` | none | the number of strips along the span | even, 2 to 500 |
+
+- **Result:** A named list with `cl`, `cdi`.
+- **Errors:** an `aerobasic_error` when an input is NaN, infinite or out of its limits.
+
+Not in this language: batch_kernel, elliptic_wing_batch, naca4_camber_batch, naca4_thickness_batch
+
+## Errors
+When the C library rejects an input, the function stops with an error of class `aerobasic_error`. The message starts with the kind of fault and the name of the input, for example `invalid_input (a): the matrix must be square and fit b`. The error also has the fields `kind`, `field` and `status`. R goes on running, so you can catch the error with `tryCatch`.
+
+```r
+e <- tryCatch(naca4_thickness(1.5, 0.5), error = function(e) e)
+e$kind
+```
+
+```text
+[1] "invalid_input"
+```
+
+A number that is NaN, infinite or out of its limits gives `invalid_input`. A matrix with no solution gives an error, not a wrong answer.
+
+## Release notes
+### 0.1.1
+First release of the R package. It has the same functions as the C library, except the batch functions.
+
+## Source
+The source is in the folder [r](https://github.com/ricemath/ricemath-aero-basic/tree/main/r).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-aero-basic/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-aero-basic/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
