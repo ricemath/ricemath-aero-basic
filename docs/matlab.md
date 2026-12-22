@@ -143,7 +143,7 @@ Rules for all functions:
 - Two call forms work for every function: `result = f(...)` throws an error, and `[result, err] = f(...)` gives `result = []` and a struct `err`. See [Errors](#errors).
 - `ricemath.aerobasic.version()` returns the version text of the library. It has no inputs and no errors.
 
-Not in this language: naca4_thickness_batch naca4_camber_batch elliptic_wing_batch batch_kernel
+Not in this language: naca4_thickness_batch naca4_camber_batch elliptic_wing_batch batch_kernel, vlm_general
 
 ### `naca4_thickness`
 

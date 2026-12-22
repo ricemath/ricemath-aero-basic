@@ -942,7 +942,7 @@ detail field "t" reason "must be finite and greater than 0"
 ```
 
 The batch functions and `batch_kernel` are available only in the Rust library.
-Not in this language: batch_kernel, elliptic_wing_batch, naca4_camber_batch, naca4_thickness_batch
+Not in this language: batch_kernel, elliptic_wing_batch, naca4_camber_batch, naca4_thickness_batch, vlm_general
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

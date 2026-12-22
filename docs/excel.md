@@ -730,7 +730,7 @@ The result, row by row:
 
 **Method:** It puts one horseshoe vortex on each strip and solves the linear equations for the strength of each vortex.
 
-Not in this language: naca4_thickness_batch, naca4_camber_batch, elliptic_wing_batch, batch_kernel
+Not in this language: naca4_thickness_batch, naca4_camber_batch, elliptic_wing_batch, batch_kernel, vlm_general
 
 ### `THWAITES_THETA`
 

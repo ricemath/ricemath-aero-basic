@@ -330,7 +330,7 @@ Each function takes plain numbers and gives a number, a vector, a matrix or a na
 - **Result:** A named list with `cl`, `cdi`.
 - **Errors:** an `aerobasic_error` when an input is NaN, infinite or out of its limits.
 
-Not in this language: batch_kernel, elliptic_wing_batch, naca4_camber_batch, naca4_thickness_batch
+Not in this language: batch_kernel, elliptic_wing_batch, naca4_camber_batch, naca4_thickness_batch, vlm_general
 
 ## Errors
 When the C library rejects an input, the function stops with an error of class `aerobasic_error`. The message starts with the kind of fault and the name of the input, for example `invalid_input (a): the matrix must be square and fit b`. The error also has the fields `kind`, `field` and `status`. R goes on running, so you can catch the error with `tryCatch`.

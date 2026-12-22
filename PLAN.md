@@ -52,8 +52,8 @@ Adjustments to the plan row FLUID-7 (2026-12-01). The owner can change each one:
 3. Panel method: Hess-Smith (constant sources, one vortex strength). The linear-strength vortex panel
    method of Katz and Plotkin is later; the book was not read.
 4. Vortex lattice: one chordwise row of horseshoe vortices, equal strip widths, flat wing, planar
-   wake, the Trefftz-plane induced drag at the strip centres. Cosine spacing, camber, dihedral, several
-   chordwise rows and the moment coefficient are later.
+   wake, the Trefftz-plane induced drag at the strip centres. `vlm_general` adds cosine spacing, camber
+   slopes, dihedral, several chordwise rows and the moment coefficient (row VLM-GENERAL, 2026-12-22).
 5. Lifting line: straight (unswept), symmetric, trapezoidal wing with linear twist; collocation of the
    symmetric (odd) terms. Asymmetric loading (ailerons), sweep corrections and a nonlinear section lift
    curve are later.

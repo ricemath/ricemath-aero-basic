@@ -120,7 +120,7 @@ Each function has a section below. The `_f32` twin of each function has the same
 | [`vlm`](#vlm) | Tells you the lift and the induced drag of a flat wing that can taper and sweep back. |
 | [`solve_dense`](#solve_dense) | Solves a set of linear equations. |
 
-Not in this language: batch_kernel, elliptic_wing_batch, naca4_camber_batch, naca4_thickness_batch
+Not in this language: batch_kernel, elliptic_wing_batch, naca4_camber_batch, naca4_thickness_batch, vlm_general
 
 The batch functions and `batch_kernel` are only in the Rust library.
 

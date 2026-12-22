@@ -87,7 +87,7 @@ invalid input t: must be at most 1
 
 Each package is generic over a float type `Real`. The examples use `Long_Float` and write `Naca4`, `Naca5`, `Joukowski`, `Thin_Airfoil`, `Nodes`, `Linalg`, `Lifting_Line` and `Vlm` for the instances, for example `package Naca4 is new Ricemath_Aero_Basic.Naca4 (Long_Float);`. Each procedure sets `Ok`. When `Ok` is `False`, `E` holds the error and the result is not valid. Angles are in radians. Lengths are chord fractions. A result of more than one value is an array.
 
-Not in this language: batch_kernel, elliptic_wing_batch, hess_smith, naca4_camber, naca4_camber_batch, naca4_thickness, naca4_thickness_batch, naca4_thickness_max, naca5_surface
+Not in this language: batch_kernel, elliptic_wing_batch, hess_smith, naca4_camber, naca4_camber_batch, naca4_thickness, naca4_thickness_batch, naca4_thickness_max, naca5_surface, vlm_general
 
 ### Naca4_Surface
 
