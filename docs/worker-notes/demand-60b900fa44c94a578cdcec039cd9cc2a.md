@@ -7,3 +7,5 @@ Pyright, Vulture and Ruff now pass using a structural arithmetic protocol and a 
 Gate passed lint, Rust tests and documentation, then npm pack hit the read-only default npm cache. Rerunning with npm_config_cache in /tmp; no source change needed.
 The gate now passes WebAssembly and both Python package test routes with temporary caches; all nine scope comparisons pass. Awaiting the remaining binding checks.
 Excel, MATLAB and the XLL harness passed, including 2916 replay rows with no differences. The gate is now running Go and Ada checks.
+Go lint reports zero issues; Go race tests and benchmarks passed. Cross-compilation is running before the final Ada checks.
+Completed: full tools/gate.sh exited 0 with final line GATE GREEN using temporary writable caches; Pyright, Vulture, Ruff, focused VLM tests, unchanged reference data and all nine scope comparisons pass. Only the generator and required worker notes changed.
