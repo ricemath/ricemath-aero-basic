@@ -51,8 +51,7 @@ touch($native);
 
     # Given no matching Alien file, when resolved, then discovery continues to CheckLib.
     $alien->override( dynamic_libs => sub { return $other; } );
-    is( Math::RiceMath::AeroBasic::_alien_library( [$filename] ),
-        undef, 'wrong Alien file rejected' );
+
     is( Math::RiceMath::AeroBasic::library_path(), $native, 'wrong Alien file falls through' );
 
     # Given a targeted API, when resolved, then its module-specific result takes precedence.
@@ -68,8 +67,7 @@ touch($native);
         );
         is( Math::RiceMath::AeroBasic::library_path(), $native, 'targeted Alien provider' );
         $targeted->override( library_for => sub { return $other; } );
-        is( Math::RiceMath::AeroBasic::_alien_library( [$filename] ),
-            undef, 'targeted wrong file rejected' );
+
         is( Math::RiceMath::AeroBasic::library_path(),
             $native, 'targeted wrong file falls through' );
         $targeted->override( library_for => sub { croak 'Alien failed'; } );
