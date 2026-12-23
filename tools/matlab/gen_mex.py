@@ -55,37 +55,27 @@ def documentation() -> dict[str, Any]:
         "Gives the pressure-gradient parameter from momentum thickness.",
     )
     info["thwaites_l_cb"] = (
-        {
-            "lambda": "Pressure-gradient parameter. Unit: 1. See the model range."
-        },
+        {"lambda": "Pressure-gradient parameter. Unit: 1. See the model range."},
         ["value"],
         "Gives the laminar shear correlation.",
     )
     info["thwaites_h_cb"] = (
-        {
-            "lambda": "Pressure-gradient parameter. Unit: 1. See the model range."
-        },
+        {"lambda": "Pressure-gradient parameter. Unit: 1. See the model range."},
         ["value"],
         "Gives the laminar shape factor.",
     )
     info["kp_delta_star_ratio"] = (
-        {
-            "lambda": "Pressure-gradient parameter. Unit: 1. See the model range."
-        },
+        {"lambda": "Pressure-gradient parameter. Unit: 1. See the model range."},
         ["value"],
         "Gives the displacement thickness divided by layer thickness.",
     )
     info["kp_theta_ratio"] = (
-        {
-            "lambda": "Pressure-gradient parameter. Unit: 1. See the model range."
-        },
+        {"lambda": "Pressure-gradient parameter. Unit: 1. See the model range."},
         ["value"],
         "Gives the momentum thickness divided by layer thickness.",
     )
     info["kp_wall_shear_parameter"] = (
-        {
-            "lambda": "Pressure-gradient parameter. Unit: 1. See the model range."
-        },
+        {"lambda": "Pressure-gradient parameter. Unit: 1. See the model range."},
         ["value"],
         "Gives the wall shear parameter of the quartic profile.",
     )
@@ -148,6 +138,113 @@ BUFFERS = {
         ["CL", "CDi"],
     ),
 }
+
+
+BUFFERS.update(
+    {
+        "lifting_line_general": (
+            ["aspect_ratio", "taper", "alpha", "a0"],
+            "",
+            "3",
+            "",
+            ["CL", "CDi", "Cl"],
+        ),
+        "vlm_general": (
+            [
+                "aspect_ratio",
+                "taper",
+                "sweep",
+                "alpha",
+                "strips",
+                "rows",
+                "spacing",
+                "dihedral",
+                "camber_slope",
+                "moment_ref",
+            ],
+            "",
+            "3",
+            "",
+            ["CL", "CDi", "CM"],
+        ),
+    }
+)
+
+
+def wing_adapter(name: str) -> str:
+    """Generate the expanded wing calls with owned vectors and bounded workspace."""
+    lattice = name == "vlm_general"
+    lines = [
+        f"static int32_t rm_mex_buffer_{name}(const mxArray *p[], int single,",
+        "    mxArray **result, RmAerobasicErrorDetail *d)",
+        "{",
+    ]
+    if lattice:
+        for i, kind in enumerate("ddddssid", 1):
+            lines.append(f"  const double a{i} = rm_scalar(p[{i}], '{kind}');")
+        lines += [
+            "  const size_t n = (size_t)a5;",
+            "  const size_t rows = (size_t)a6;",
+            "  const size_t panels = n <= 100 && rows <= 8 ? n * rows : 0;",
+            "  const size_t length = panels <= 200 ? rm_work_length(panels) : 0;",
+            "  const size_t count = rm_vector_length(p[9]);",
+            "  if (rm_vector_length(p[10]) != 2) {",
+            '    rm_fail("invalid_input", "moment_ref", "must contain two values");',
+            "  }",
+            "  mxArray *v = rm_copy_vector(p[9], single);",
+            "  mxArray *ref = rm_copy_vector(p[10], single);",
+        ]
+    else:
+        lines += [
+            "  const double ar = rm_scalar(p[1], 'd');",
+            "  const double taper = rm_scalar(p[2], 'd');",
+            "  const double a0 = rm_scalar(p[4], 'd');",
+            "  const size_t n = rm_vector_length(p[3]);",
+            "  const size_t length = n <= 500 ? rm_work_length(n) : 0;",
+            "  mxArray *v = rm_copy_vector(p[3], single);",
+        ]
+    lines += [
+        "  mxArray *work = rm_buffer(length, single);",
+        "  mxArray *out = rm_buffer(3, single);",
+    ]
+    calls = []
+    for suffix, real in (("_f32", "float"), ("", "double")):
+        if lattice:
+            args = [
+                *(f"({real})a{i}" for i in range(1, 5)),
+                "n",
+                "rows",
+                "(int32_t)a7",
+                f"({real})a8",
+                f"(const {real} *)mxGetData(v)",
+                "count",
+                f"(const {real} *)mxGetData(ref)",
+            ]
+        else:
+            args = [
+                f"({real})ar",
+                f"({real})taper",
+                f"(const {real} *)mxGetData(v)",
+                "n",
+                f"({real})a0",
+            ]
+        args += [f"({real} *)mxGetData(work)", "length", f"({real} *)mxGetData(out)", "d"]
+        calls.append(f"rm_aerobasic_{name}{suffix}({', '.join(args)})")
+    lines += [
+        f"  const int32_t code = single ? {calls[0]} : {calls[1]};",
+        "  mxDestroyArray(v);",
+        "  mxDestroyArray(work);",
+    ]
+    if lattice:
+        lines.append("  mxDestroyArray(ref);")
+    last = "CM" if lattice else "Cl"
+    lines += [
+        f'  const char *keys[] = {{"CL", "CDi", "{last}"}};',
+        "  *result = rm_pack(out, 3, keys, NULL);",
+        "  return code;",
+        "}",
+    ]
+    return "\n".join(lines)
 
 
 def buffer_prelude(name: str) -> str:
@@ -242,6 +339,8 @@ def theta_adapter() -> str:
 
 def buffer_adapter(name: str, inputs: list[list[str]]) -> str:
     """Generate buffer ownership and pack the C result into MATLAB values."""
+    if name in {"vlm_general", "lifting_line_general"}:
+        return wing_adapter(name)
     if name == "thwaites_theta":
         return theta_adapter()
     _, _, length, work, fields = BUFFERS[name]
@@ -276,6 +375,8 @@ def build() -> tuple[dict[str, str], dict[str, Any], dict[str, str]]:
     """Build all generated text in memory, returning files, bound names and skipped names."""
     bound, skipped, files = {}, {}, {"miss_hit.cfg": "enable: false\n"}
     info = documentation()
+    for name in ("vlm_general", "lifting_line_general"):
+        info.setdefault(name, ({}, [], ""))
     table = [
         "/* Generated by tools/matlab/gen_mex.py. Do not edit by hand. */",
         '#include "ricemath_aerobasic.h"',
