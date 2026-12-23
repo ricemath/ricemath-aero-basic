@@ -696,6 +696,77 @@ Words to know:
 
 - **Method:** it uses Gaussian elimination with row swaps.
 
+### `vlm_general`
+
+```python
+import pyrmathaerobasic as aero
+
+result = aero.vlm_general(6, 1, 0, 0.1, 6, 1, {})
+print(" ".join(f"{value:.6f}" for value in result))
+```
+
+```text
+0.457438 0.009638 -0.113788
+```
+
+Computes lift, induced drag and pitching moment for a swept wing.
+
+**Inputs and units:** Aspect ratio is positive; taper is in [0, 10]. Sweep and incidence are radians, with |sweep| at most 1.4. Strips are even in 2..100, rows are in 1..8, and their product is at most 200. The final options dictionary can set spacing (0 equal, 1 cosine), dihedral (radians, magnitude at most 1.2), camber_slope (empty or one slope per panel, in [-1, 1]) and moment_ref ([x, z] in wing length units, span 2).
+
+**Result:** a `WingMoment` named tuple with dimensionless `cl`, `cdi` and `moment`. The moment is pitching for VLM and rolling for lifting line.
+
+**Errors:** invalid or nonfinite inputs raise `InvalidInputError`; nonfinite results raise `NotFiniteError`. Linear solves can raise `SingularError`; the nonlinear solver can raise `NotConvergedError`.
+
+Use the `_f32` suffix for single precision. Both backends allocate their own work buffers.
+
+### `lifting_line_general`
+
+```python
+import pyrmathaerobasic as aero
+
+result = aero.lifting_line_general(8, 0.4, [0.1], 6)
+print(" ".join(f"{value:.6f}" for value in result))
+```
+
+```text
+0.530973 0.011218 -0.000000
+```
+
+Computes full-span lift, induced drag and rolling moment from station angles.
+
+**Inputs and units:** Aspect ratio and section slope a0 (per radian) are positive; taper is in [0, 10]. The alpha sequence holds 1..500 finite angles in radians, ordered from negative to positive span.
+
+**Result:** a `WingMoment` named tuple with dimensionless `cl`, `cdi` and `moment`. The moment is pitching for VLM and rolling for lifting line.
+
+**Errors:** invalid or nonfinite inputs raise `InvalidInputError`; nonfinite results raise `NotFiniteError`. Linear solves can raise `SingularError`; the nonlinear solver can raise `NotConvergedError`.
+
+Use the `_f32` suffix for single precision. Both backends allocate their own work buffers.
+
+### `lifting_line_nonlinear`
+
+```python
+import pyrmathaerobasic as aero
+
+result = aero.lifting_line_nonlinear(
+    8, 0.4, [0.1], lambda station, angle: 6 * angle, 0.1, 1e-12, 1000
+)
+print(" ".join(f"{value:.6f}" for value in result))
+```
+
+```text
+0.530973 0.011218 -0.000000
+```
+
+Computes full-span lift using a caller section curve.
+
+**Inputs and units:** Geometry and alpha have the same units and limits as lifting_line_general. The callback takes a zero-based station and effective angle in radians and returns dimensionless section lift. Damping is in (0, 1], tolerance is positive, and max_steps is a positive residual-evaluation count. Callback exceptions are retained until the solver returns, then rethrown.
+
+**Result:** a `WingMoment` named tuple with dimensionless `cl`, `cdi` and `moment`. The moment is pitching for VLM and rolling for lifting line.
+
+**Errors:** invalid or nonfinite inputs raise `InvalidInputError`; nonfinite results raise `NotFiniteError`. Linear solves can raise `SingularError`; the nonlinear solver can raise `NotConvergedError`.
+
+Use the `_f32` suffix for single precision. Both backends allocate their own work buffers.
+
 ## Errors
 
 A function returns a `float`, a tuple or a named tuple, or it raises an exception.
