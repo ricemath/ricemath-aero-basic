@@ -1134,3 +1134,609 @@ running 2 tests
     Blocking waiting for file lock on build directory
     Finished `release` profile [optimized] target(s) in 0.11s
 test function_examples_print_the_page_output ... ok
+    Finished `release` profile [optimized] target(s) in 0.02s
+test quick_start_programs_print_the_page_output ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.34s
+
+     Running tests/replay.rs (target/debug/build/ricemath-aero-basic-capi/a94e061d736b70ee/out/replay-a94e061d736b70ee)
+
+running 3 tests
+threads: 500 calls, 4 threads, 3 passes
+test threads_match_the_serial_run ... ok
+cases_f32.tsv: 1448 rows, 1448 replayed, skipped {}
+test replay_f32_rows ... ok
+cases.tsv: 1448 rows, 1448 replayed, skipped {}
+test replay_f64_rows ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/x38_boundary_layer.rs (target/debug/build/ricemath-aero-basic-capi/eaf2d7cf6503bc3b/out/x38_boundary_layer-eaf2d7cf6503bc3b)
+
+running 2 tests
+test boundary_layer_f64_agrees_with_rust ... ok
+test boundary_layer_f32_agrees_with_rust ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-aero-basic-wasm/db94b26fc9c510ef/out/ricemath_aero_basic_wasm-db94b26fc9c510ef)
+
+running 4 tests
+test tests::a_wrong_count_or_unknown_number_gives_100_and_an_empty_result ... ok
+test tests::one_core_error_per_module_gives_its_c_code_and_field ... ok
+test tests::function_names_count_the_c_export_lines ... ok
+test tests::each_function_gives_the_core_bits_f64_and_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests ricemath_aero_basic
+
+running 55 tests
+test src/batch.rs - batch::elliptic_wing_batch (line 211) ... ok
+test src/float.rs - float::Float (line 26) ... ok
+test src/batch.rs - batch::batch_kernel (line 50) ... ok
+test src/error.rs - error::Error (line 17) ... ok
+test src/batch.rs - batch::naca4_thickness_batch (line 125) ... ok
+test src/joukowski.rs - joukowski::joukowski_lift (line 166) ... ok
+test src/lib.rs - VERSION (line 87) ... ok
+test src/batch.rs - batch::naca4_camber_batch (line 167) ... ok
+test src/lifting_line.rs - lifting_line::lifting_line (line 83) ... ok
+test src/joukowski.rs - joukowski::joukowski_cp (line 233) ... ok
+test src/joukowski.rs - joukowski::joukowski_point (line 112) ... ok
+test src/lib.rs - (line 20) ... ok
+test src/lifting_line.rs - lifting_line::elliptic_wing (line 200) ... ok
+test src/naca4.rs - naca4::naca4_surface (line 270) ... ok
+test src/naca4.rs - naca4::naca4_camber (line 212) ... ok
+test src/linalg.rs - linalg::solve_dense (line 48) ... ok
+test src/naca4.rs - naca4::TrailingEdge (line 44) ... ok
+test src/lifting_line_general.rs - lifting_line_general::lifting_line_nonlinear (line 129) ... ok
+test src/lifting_line_general.rs - lifting_line_general::lifting_line_general (line 52) ... ok
+test src/naca5.rs - naca5::naca5_camber (line 211) ... ok
+test src/naca4.rs - naca4::naca4_thickness (line 158) ... ok
+test src/naca4/uncertain_forms.rs - naca4::uncertain_forms::naca4_thickness_propagate (line 82) ... ok
+test src/naca5.rs - naca5::naca5_constants (line 155) ... ok
+test src/naca4/uncertain_forms.rs - naca4::uncertain_forms::naca4_thickness_u (line 125) ... ok
+test src/naca5_reflexed.rs - naca5_reflexed::naca5_reflex_camber (line 109) ... ok
+test src/naca4.rs - naca4::naca4_thickness_max (line 333) ... ok
+test src/naca5_reflexed.rs - naca5_reflexed::naca5_reflex_surface (line 156) ... ok
+test src/naca5_reflexed.rs - naca5_reflexed::naca5_reflex_constants (line 62) ... ok
+test src/naca6.rs - naca6::naca6_mean_line_g_h (line 67) ... ok
+test src/nodes.rs - nodes::naca4_nodes (line 74) ... ok
+test src/naca6.rs - naca6::naca6_mean_line (line 100) ... ok
+test src/thin_airfoil.rs - thin_airfoil::thin_naca4 (line 213) ... ok
+test src/thin_airfoil.rs - thin_airfoil::thin_naca4_fourier (line 286) ... ok
+test src/naca5.rs - naca5::naca5_surface (line 270) ... ok
+test src/panel.rs - panel::hess_smith (line 252) ... ok
+test src/thwaites.rs - thwaites::kp_delta_star_ratio (line 271) ... ok
+test src/thwaites.rs - thwaites::head_entrainment_f_cb (line 439) ... ok
+test src/lifting_line/uncertain_forms.rs - lifting_line::uncertain_forms::elliptic_wing_propagate (line 59) ... ok
+test src/thwaites.rs - thwaites::kp_wall_shear_parameter (line 350) ... ok
+test src/thwaites.rs - thwaites::head_h1_cb (line 392) ... ok
+test src/thwaites.rs - thwaites::thwaites_l_cb (line 161) ... ok
+test src/thwaites.rs - thwaites::thwaites_h_cb (line 212) ... ok
+test src/thwaites.rs - thwaites::kp_theta_ratio (line 309) ... ok
+test src/thwaites.rs - thwaites::ludwieg_tillmann_cf (line 480) ... ok
+test src/thwaites.rs - thwaites::thwaites_lambda (line 115) ... ok
+test src/thwaites.rs - thwaites::thwaites_theta (line 42) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::exact (line 69) ... ok
+test src/vlm_general.rs - vlm_general::VlmOptions<'_,T>::plain (line 87) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::new (line 42) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::value (line 95) ... ok
+test src/vlm.rs - vlm::vlm (line 202) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::std_dev (line 116) ... ok
+test src/vlm_general.rs - vlm_general::vlm_general (line 395) ... ok
+test src/uncertain.rs - uncertain::Measured (line 19) ... ok
+test src/lifting_line/uncertain_forms.rs - lifting_line::uncertain_forms::elliptic_wing_u (line 133) ... ok
+
+test result: ok. 55 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+all doctests ran in 1.16s; merged doctests compilation took 1.09s
+   Doc-tests ricemath_aero_basic_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_aero_basic_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== cargo test --no-default-features (no_std mode on the host)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running unittests src/lib.rs (target/debug/build/ricemath-aero-basic/41176acd758dd081/out/ricemath_aero_basic-41176acd758dd081)
+
+running 21 tests
+test float::tests::conversions_constants_and_flags ... ok
+test error::tests::checks ... ok
+test float::tests::libm_functions_are_used ... ok
+test float::tests::narrowing_preserves_special_value_classes_and_signs ... ok
+test linalg::tests::errors ... ok
+test linalg::tests::solves_with_a_row_swap ... ok
+test naca4::tests::inputs_are_checked ... ok
+test naca4::tests::symmetric_section_and_trailing_edges ... ok
+test solve::tests::adjacent_endpoints_with_equal_residuals_choose_low ... ok
+test solve::tests::exact_midpoint_stops_after_three_evaluations ... ok
+test solve::tests::finds_the_last_bit ... ok
+test solve::tests::no_bracket_and_nan_are_errors ... ok
+test tests::version_is_set ... ok
+test thin_airfoil::tests::gap_uses_the_direct_form_at_a_break_angle_of_exactly_one ... ok
+test thin_airfoil::tests::gap_uses_the_series_just_below_one ... ok
+test thwaites::tests::correlations_known_points ... ok
+test thwaites::tests::errors_do_not_panic ... ok
+test thwaites::tests::flat_plate_blasius ... ok
+test thwaites::tests::stagnation_lambda ... ok
+test vlm::tests::workspace_validation_at_the_exact_limit ... ok
+test float::tests::narrowing_rounds_at_binade_and_subnormal_boundaries ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/batch.rs (target/debug/build/ricemath-aero-basic/84a06897b271ad61/out/batch-84a06897b271ad61)
+
+running 3 tests
+test wrong_lengths_write_nothing ... ok
+test one_bad_lane ... ok
+test fixture_lanes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running tests/benchmarks_doc.rs (target/debug/build/ricemath-aero-basic/39ac79776e10b8b7/out/benchmarks_doc-39ac79776e10b8b7)
+
+running 3 tests
+test document_has_command_compiler_and_family ... ok
+test table_has_three_measurements_per_function ... ok
+test readme_explains_the_feature ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-aero-basic/c3798b714568de1d/out/doc_examples-c3798b714568de1d)
+
+running 18 tests
+([-0.17489999477811702, 0.28893514020755473], 0.9942863635527716, 4.033400664635121, 2.005177639795693, -0.7116827326713684)
+([0.298500292075672, 0.07873831697311823, 0.30149970792432795, -0.04123831697311823], [0.3013253303178296, 0.07545656277620164, 0.2986746696821704, -0.044528282878143206], [[1.0, 3.3232921676449606e-17], [0.9828045979581557, -0.001324449092619368], [0.9324610226957009, -0.00509866104740312], [0.852575033597649, -0.010842211015825703], [0.7487874125070283, -0.017986376803395467], [0.6283151032186739, -0.025859150186468484], [0.4994126862305888, -0.0334137948025518], [0.37102399762528443, -0.03907135397193605], [0.25222621649144655, -0.04217827310524315], [0.14980469112536254, -0.04101249043088249], [0.07031798808776177, -0.033868944489766524], [0.019124601854193082, -0.020136408650085806], [0.0, 0.0], [0.014949571856738621, 0.023471260439048805], [0.06365660812779955, 0.04614457958437749], [0.14308852768808994, 0.06494015996054617], [0.24777378350855334, 0.07655327310524314], [0.37015695727219483, 0.07885512396776277], [0.500587313769411, 0.07230268369144069], [0.6305039418838468, 0.0600115136267799], [0.7512125874929715, 0.044375265692284366], [0.8545317475888985, 0.027985469002641847], [0.933564381088738, 0.013531712116464902], [0.9831212283309125, 0.0035638093035125227], [1.0, -3.3232921676449606e-17]])
+(0.7428203291647352, 0.7069717354062467, -0.22724352574422332, [0.2667686210513389, 0.1796487707882105, 0.13347542859472283, 0.105627418879225, 0.08563607482638502, 0.06983252239067994, 0.06372509966006701, 0.06481150196181351, 0.085086592854547, 0.16445239919234722, 0.4141820600552979, 0.9968714594447523, -0.9809475945378887, -1.3749077656047022, -1.1628924696768284, -0.9858157036231807, -0.8104777686204161, -0.6292049683797947, -0.46823740466036856, -0.3248648684527713, -0.18876108202048725, -0.050868834989901135, 0.09726241522978452, 0.26676862105134])
+test dense_solve_guide_errors ... ok
+test guide_edge_inputs_return_documented_results ... ok
+test guide_index_covers_readme_task_groups ... ok
+test joukowski_airfoil_lift_and_pressure_block_1 ... ok
+test naca_airfoil_coordinates_block_1 ... ok
+test hess_smith_airfoil_pressure_block_1 ... ok
+test numerical_public_docs_state_precision ... ok
+test readme_quick_start_block_1 ... ok
+test readme_examples_require_closed_blocks_and_output ... ok
+test shared_items_record_provenance ... ok
+(-0.03625468442103473, 0.8561134311886366, -0.26714787125725037, -0.0531195134600912, 0.08149514160085633)
+test readme_indexes_every_root_function ... ok
+test guide_rust_blocks_match_tests ... ok
+test readme_and_guide_links_resolve ... ok
+(0.8, 1.4)
+test thin_airfoil_lift_and_moment_block_1 ... ok
+test solve_dense_linear_system_block_1 ... ok
+([0.5026548245743669, 0.01005309649148734], [0.49883984974606715, 0.010032599305948013, 0.9868904640750892], [0.49306883499586396, 0.008613798883284325])
+test wing_lift_and_induced_drag_block_1 ... ok
+test readme_surface_fixture_routes ... ok
+test readme_examples_print_documented_results ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
+
+     Running tests/joukowski.rs (target/debug/build/ricemath-aero-basic/6d0d85227fdad3f9/out/joukowski-6d0d85227fdad3f9)
+
+running 7 tests
+test input_errors_follow_argument_order ... ok
+test symmetric_pressure_at_zero_incidence ... ok
+test flat_plate_chord_and_lift ... ok
+test trailing_edge_and_zero_circulation ... ok
+test point_rows_f64_and_f32 ... ok
+test lift_rows_f64_and_f32 ... ok
+test cp_rows_f64_and_f32 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/lifting_line.rs (target/debug/build/ricemath-aero-basic/e9adf9d7e03dcac5/out/lifting_line-e9adf9d7e03dcac5)
+
+running 7 tests
+test untwisted_lift_is_linear_in_angle ... ok
+test elliptic_drag_identity_including_zero_and_negative_lift ... ok
+test single_term_and_extra_workspace ... ok
+test invalid_inputs_are_checked_in_argument_order ... ok
+test induced_drag_identity_and_span_efficiency ... ok
+test lifting_line_rows_f64_and_f32 ... ok
+test elliptic_wing_rows_f64_and_f32 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/lifting_line_general.rs (target/debug/build/ricemath-aero-basic/41f49966ff047d53/out/lifting_line_general-41f49966ff047d53)
+
+running 6 tests
+test bounded_arguments_and_nonfinite_curve ... ok
+test reflection_zero_loading_and_workspace_tail ... ok
+test station_dependent_curve_and_undamped_residual ... ok
+test existing_symmetric_references_are_preserved ... ok
+test symmetric_linear_matches_existing_collocation ... ok
+test independent_references_f64_and_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.62s
+
+     Running tests/linalg.rs (target/debug/build/ricemath-aero-basic/a50ad32fa7d3bb4f/out/linalg-a50ad32fa7d3bb4f)
+
+running 2 tests
+test residual_is_small ... ok
+test solve_rows_f64_and_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/mutants_1_solve_vlm.rs (target/debug/build/ricemath-aero-basic/2a69a89919f3df64/out/mutants_1_solve_vlm-2a69a89919f3df64)
+
+running 5 tests
+test naca4_branch_point_uses_the_trailing_segment ... ok
+test equal_pivot_magnitudes_keep_the_first_row ... ok
+test naca5_branch_point_has_the_trailing_segment_slope ... ok
+test vlm_accepts_extra_workspace_without_touching_the_tail ... ok
+test lift_reference_rows ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/mutants_2_nodes_panel.rs (target/debug/build/ricemath-aero-basic/a4b3be6c2e148193/out/mutants_2_nodes_panel-a4b3be6c2e148193)
+
+running 3 tests
+test thickness_upper_limit_is_inclusive_f64_and_f32 ... ok
+test vertical_translation_preserves_lift_and_pressure_f64_and_f32 ... ok
+test existing_node_references ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/mutants_3_float_solve.rs (target/debug/build/ricemath-aero-basic/146f3fc0fa385d53/out/mutants_3_float_solve-146f3fc0fa385d53)
+
+running 2 tests
+test narrowing_preserves_nan_payload_bits ... ok
+test lift_reference_rows ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/mutants_4_float_solve.rs (target/debug/build/ricemath-aero-basic/40109260575a762f/out/mutants_4_float_solve-40109260575a762f)
+
+running 2 tests
+test narrowing_keeps_the_sign_of_zero_and_infinity ... ok
+test narrowing_rounds_to_nearest_even_at_format_boundaries ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_5_float_solve.rs (target/debug/build/ricemath-aero-basic/1951a4bed04f9943/out/mutants_5_float_solve-1951a4bed04f9943)
+
+running 5 tests
+test joukowski_leading_edge_search_on_the_valid_square ... ok
+test narrowing_of_nan_and_infinity ... ok
+test narrowing_at_the_normal_and_subnormal_boundary ... ok
+test thin_airfoil_at_a_break_angle_of_exactly_one ... ok
+test narrowing_keeps_the_sign_bit_on_every_class ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_7_float_solve.rs (target/debug/build/ricemath-aero-basic/0c0162270bcb08cd/out/mutants_7_float_solve-0c0162270bcb08cd)
+
+running 2 tests
+test lift_chord_is_the_largest_surface_extent_f64 ... ok
+test lift_chord_is_the_largest_surface_extent_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/mutants_8_float_solve.rs (target/debug/build/ricemath-aero-basic/b77781b53c2af18d/out/mutants_8_float_solve-b77781b53c2af18d)
+
+running 1 test
+test chord_reaches_the_smallest_surface_x_to_the_last_bit ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/naca4.rs (target/debug/build/ricemath-aero-basic/774cb4ad03e2d326/out/naca4-774cb4ad03e2d326)
+
+running 3 tests
+test thickness_scales_with_t_and_the_mean_line_is_continuous ... ok
+test largest_thickness_is_a_maximum ... ok
+test naca4_rows_f64_and_f32 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/naca5.rs (target/debug/build/ricemath-aero-basic/78155c07a73f5267/out/naca5-78155c07a73f5267)
+
+running 6 tests
+test constants_of_the_230_mean_line ... ok
+test camber_scales_with_design_cl ... ok
+test mean_line_is_continuous_at_m ... ok
+test slope_is_zero_at_the_largest_camber ... ok
+test rejected_inputs_name_the_argument ... ok
+test naca5_rows_f64_and_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/naca5_reflexed.rs (target/debug/build/ricemath-aero-basic/da265222e1222215/out/naca5_reflexed-da265222e1222215)
+
+running 6 tests
+test invalid_inputs ... ok
+test mean_line_is_linear_in_design_cl ... ok
+test surface_tends_to_camber_for_thin_section ... ok
+test slope_is_continuous_and_ends_are_zero ... ok
+test references_f32 ... ok
+test references_f64 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/naca6.rs (target/debug/build/ricemath-aero-basic/3b3204fef4e302b7/out/naca6-3b3204fef4e302b7)
+
+running 4 tests
+test ends_are_zero_and_line_is_linear_in_design_cl ... ok
+test invalid_inputs ... ok
+test references_f64 ... ok
+test references_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/nodes.rs (target/debug/build/ricemath-aero-basic/a05b62c4f9e21148/out/nodes-a05b62c4f9e21148)
+
+running 5 tests
+test cambered_nodes_follow_lower_then_upper_surface ... ok
+test symmetric_geometry_f64_and_f32 ... ok
+test invalid_inputs_are_checked_in_argument_order_before_writing ... ok
+test nodes_rows_f64_and_f32 ... ok
+test maximum_panel_count_is_accepted ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/panel.rs (target/debug/build/ricemath-aero-basic/1ad4cb6002871f7b/out/panel-1ad4cb6002871f7b)
+
+running 6 tests
+test assembly_overflow_is_not_finite ... ok
+test invalid_inputs_follow_argument_order ... ok
+test surplus_work_is_untouched ... ok
+test symmetric_lift_and_stagnation_pressure ... ok
+test pressure_and_circulation_lift_agree ... ok
+test panel_rows_f64_and_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/plain_api_unchanged.rs (target/debug/build/ricemath-aero-basic/315d5c8bc2609fa3/out/plain_api_unchanged-315d5c8bc2609fa3)
+
+running 7 tests
+test emit_plain_api ... ignored, explicit baseline generator; prints data without writing files
+test changed_and_missing_pins_name_the_function_but_additions_are_allowed ... ok
+test source_signature_reader_tracks_changes_and_new_functions ... ok
+test one_bit_changes_in_native_results_are_detected ... ok
+test plain_signatures_and_result_bits_are_unchanged ... ok
+test uncertainty_table_covers_every_public_function ... ok
+test pinned_thickness_also_replays_independent_references ... ok
+
+test result: ok. 6 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-aero-basic/7dc29a5d6d305892/out/readme_for_users-7dc29a5d6d305892)
+
+running 9 tests
+test install_uses_cargo_add ... ok
+test introduction_describes_the_crate ... ok
+test main_headings_are_in_order ... ok
+test rust_code_lines_fit_a_narrow_column ... ok
+test tables_fit_a_narrow_column ... ok
+test no_repository_work_text ... ok
+test releases_and_footer_are_present ... ok
+test first_line_is_the_crate_name ... ok
+test every_function_has_a_contract ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-aero-basic/f3286c25a1334964/out/replay_guard-f3286c25a1334964)
+
+running 3 tests
+test moved_value_fails ... ok
+test wrong_or_missing_error_fails ... ok
+test oracle_values_pass ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-aero-basic/51d24dfadf9d6475/out/sverif-51d24dfadf9d6475)
+
+running 23 tests
+test dense_dimension_does_not_panic ... ok
+test every_slice_special_and_error_witnesses ... ok
+test dense_residual_and_equation_invariance ... ok
+test every_scalar_adjacent_domain ... ok
+test independent_geometry_properties ... ok
+test every_scalar_special_and_invalid_pair ... ok
+test joukowski_pressure_integration ... ok
+test panel_units_and_origin_translation ... ok
+test precision_docs_match_f64_intermediates ... ok
+test panel_independent_residual_and_force ... ok
+test caller_buffers_and_subslices ... ok
+test retained_oracle_routes ... ok
+test thickness_f32_rounds_once ... ok
+test subnormal_thickness_and_surfaces ... ok
+test tiny_camber_does_not_return_nonfinite_ok ... ok
+test thin_f64_fresh_bound ... ok
+test wing_three_level_common_limit ... ok
+test wing_modes_force_and_limits ... ok
+test panel_three_level_convergence ... ok
+test fresh_f64 ... ok
+test fresh_f32 ... ok
+test counts_f64 ... ok
+test counts_f32 ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.98s
+
+     Running tests/thin_airfoil.rs (target/debug/build/ricemath-aero-basic/943fedee4eb76be5/out/thin_airfoil-943fedee4eb76be5)
+
+running 8 tests
+test flat_plate_has_no_camber_loading ... ok
+test fourier_f32_preserves_accuracy_at_high_orders ... ok
+test leading_edge_moment_is_quarter_chord_minus_lift_over_four ... ok
+test lift_is_linear_in_alpha_and_quarter_chord_moment_is_fixed ... ok
+test input_errors_name_the_first_bad_argument ... ok
+test naca_2412_zero_lift_angle_is_about_minus_2_degrees ... ok
+test thin_naca4_fourier_rows_f64_and_f32 ... ok
+test thin_naca4_rows_f64_and_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/thwaites_kph.rs (target/debug/build/ricemath-aero-basic/3bf46fc96a7278b1/out/thwaites_kph-3bf46fc96a7278b1)
+
+running 9 tests
+test head_h1_matches_oracle_rows ... ok
+test head_entrainment_matches_oracle_rows ... ok
+test kp_flat_plate_theta ... ok
+test kp_range_errors ... ok
+test kp_zero_gradient_exact_ratios ... ok
+test ludwieg_tillmann_matches_oracle_rows ... ok
+test shape_errors ... ok
+test thwaites_l_matches_oracle_rows ... ok
+test thwaites_l_range_errors ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/uncertain.rs (target/debug/build/ricemath-aero-basic/77caff0843ff44c7/out/uncertain-77caff0843ff44c7)
+
+running 8 tests
+test bad_correlation_and_std_dev_are_refused ... ok
+test gradient_matches_central_difference ... ok
+test value_has_the_bits_of_the_plain_result ... ok
+test correlated_inputs_change_the_std_dev ... ok
+test f32_rounds_once ... ok
+test exact_inputs_give_zero_std_dev ... ok
+test near_limit_names_the_input ... ok
+test no_slope_at_the_square_root_edge ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/validation_report.rs (target/debug/build/ricemath-aero-basic/4161fe9ac2ec5f58/out/validation_report-4161fe9ac2ec5f58)
+
+running 1 test
+test validation_report_matches_committed_output ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
+
+     Running tests/vlm.rs (target/debug/build/ricemath-aero-basic/705194fa1b19b590/out/vlm-705194fa1b19b590)
+
+running 6 tests
+test input_errors ... ok
+test cdi_is_proportional_to_cl_squared ... ok
+test cl_is_linear_in_sin_alpha ... ok
+test sweep_reduces_lift ... ok
+test rectangular_wing_near_lifting_line_slope ... ok
+test vlm_rows_f64_and_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/vlm_general.rs (target/debug/build/ricemath-aero-basic/1b51722590d4f017/out/vlm_general-1b51722590d4f017)
+
+running 8 tests
+test options_off_with_one_row_equals_vlm ... ok
+test camber_gives_lift_at_zero_angle_and_flat_does_not ... ok
+test dihedral_lowers_lift_and_keeps_the_left_right_symmetry ... ok
+test lift_converges_with_more_panels ... ok
+test moment_shifts_by_lift_times_arm ... ok
+test each_limited_argument_has_an_error ... ok
+test rows_match_the_mpmath_reference_f64 ... ok
+test rows_match_the_mpmath_reference_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/x38_boundary_layer_doc.rs (target/debug/build/ricemath-aero-basic/fef1804de99b5944/out/x38_boundary_layer_doc-fef1804de99b5944)
+
+running 4 tests
+test abbreviations_are_named ... ok
+test every_function_has_a_status ... ok
+test each_function_shows_units_range_and_citation ... ok
+test signatures_match_the_crate ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/x38_boundary_layer_oracle.rs (target/debug/build/ricemath-aero-basic/dd2fb774b3dd42e4/out/x38_boundary_layer_oracle-dd2fb774b3dd42e4)
+
+running 5 tests
+test provenance_names_the_method_source_for_each_function ... ok
+test fixture_rows_cover_the_valid_range ... ok
+test oracle_writes_independent_rows_for_the_four_functions ... ok
+test manifest_carries_the_oracle_generator_sha ... ok
+test oracle_output_is_reproducible ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+
+   Doc-tests ricemath_aero_basic
+
+running 55 tests
+test src/batch.rs - batch::naca4_thickness_batch (line 125) ... ok
+test src/joukowski.rs - joukowski::joukowski_lift (line 166) ... ok
+test src/batch.rs - batch::naca4_camber_batch (line 167) ... ok
+test src/joukowski.rs - joukowski::joukowski_cp (line 233) ... ok
+test src/batch.rs - batch::elliptic_wing_batch (line 211) ... ok
+test src/batch.rs - batch::batch_kernel (line 50) ... ok
+test src/error.rs - error::Error (line 17) ... ok
+test src/float.rs - float::Float (line 26) ... ok
+test src/lib.rs - (line 20) ... ok
+test src/lib.rs - VERSION (line 87) ... ok
+test src/joukowski.rs - joukowski::joukowski_point (line 112) ... ok
+test src/lifting_line.rs - lifting_line::elliptic_wing (line 200) ... ok
+test src/lifting_line.rs - lifting_line::lifting_line (line 83) ... ok
+test src/lifting_line/uncertain_forms.rs - lifting_line::uncertain_forms::elliptic_wing_u (line 133) ... ok
+test src/naca4.rs - naca4::TrailingEdge (line 44) ... ok
+test src/lifting_line_general.rs - lifting_line_general::lifting_line_general (line 52) ... ok
+test src/linalg.rs - linalg::solve_dense (line 48) ... ok
+test src/naca4.rs - naca4::naca4_camber (line 212) ... ok
+test src/lifting_line_general.rs - lifting_line_general::lifting_line_nonlinear (line 129) ... ok
+test src/lifting_line/uncertain_forms.rs - lifting_line::uncertain_forms::elliptic_wing_propagate (line 59) ... ok
+test src/naca4.rs - naca4::naca4_surface (line 270) ... ok
+test src/naca5.rs - naca5::naca5_constants (line 155) ... ok
+test src/naca4/uncertain_forms.rs - naca4::uncertain_forms::naca4_thickness_propagate (line 82) ... ok
+test src/naca5.rs - naca5::naca5_camber (line 211) ... ok
+test src/naca5.rs - naca5::naca5_surface (line 270) ... ok
+test src/naca5_reflexed.rs - naca5_reflexed::naca5_reflex_camber (line 109) ... ok
+test src/naca4/uncertain_forms.rs - naca4::uncertain_forms::naca4_thickness_u (line 125) ... ok
+test src/naca4.rs - naca4::naca4_thickness (line 158) ... ok
+test src/naca4.rs - naca4::naca4_thickness_max (line 333) ... ok
+test src/naca5_reflexed.rs - naca5_reflexed::naca5_reflex_constants (line 62) ... ok
+test src/naca6.rs - naca6::naca6_mean_line (line 100) ... ok
+test src/naca5_reflexed.rs - naca5_reflexed::naca5_reflex_surface (line 156) ... ok
+test src/nodes.rs - nodes::naca4_nodes (line 74) ... ok
+test src/panel.rs - panel::hess_smith (line 252) ... ok
+test src/thin_airfoil.rs - thin_airfoil::thin_naca4_fourier (line 286) ... ok
+test src/thin_airfoil.rs - thin_airfoil::thin_naca4 (line 213) ... ok
+test src/thwaites.rs - thwaites::head_entrainment_f_cb (line 439) ... ok
+test src/naca6.rs - naca6::naca6_mean_line_g_h (line 67) ... ok
+test src/thwaites.rs - thwaites::head_h1_cb (line 392) ... ok
+test src/thwaites.rs - thwaites::kp_theta_ratio (line 309) ... ok
+test src/thwaites.rs - thwaites::kp_wall_shear_parameter (line 350) ... ok
+test src/thwaites.rs - thwaites::kp_delta_star_ratio (line 271) ... ok
+test src/thwaites.rs - thwaites::thwaites_h_cb (line 212) ... ok
+test src/thwaites.rs - thwaites::ludwieg_tillmann_cf (line 480) ... ok
+test src/thwaites.rs - thwaites::thwaites_lambda (line 115) ... ok
+test src/thwaites.rs - thwaites::thwaites_theta (line 42) ... ok
+test src/thwaites.rs - thwaites::thwaites_l_cb (line 161) ... ok
+test src/uncertain.rs - uncertain::Measured (line 19) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::new (line 42) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::exact (line 69) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::std_dev (line 116) ... ok
+test src/vlm.rs - vlm::vlm (line 202) ... ok
+test src/vlm_general.rs - vlm_general::VlmOptions<'_,T>::plain (line 87) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::value (line 95) ... ok
+test src/vlm_general.rs - vlm_general::vlm_general (line 395) ... ok
+
+test result: ok. 55 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+all doctests ran in 1.18s; merged doctests compilation took 1.10s
+
+== cargo doc, warnings are errors
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-150013-82552e2d2767475ea1c2547120593f37/demand-7f3cfc178c1348eeb4dfcc5686cdab84-20261223-060239/work/target/doc/ricemath_aero_basic/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.10s
+
+== Java: Java 22 API, header coverage, reference replay and Javadoc
+NativeComparisonTest: 12 direct C results PASS
+LoaderTest: property, environment, resource, system, missing PASS
+BindingTest: 75 header functions, errors, 4 threads PASS
+ReplayTest: 3742 reference rows PASS
+Lattice: 0.457438 0.009638 -0.113788
+Full span: 0.530973 0.011218 -0.000000
+Section curve: 0.530973 0.011218 -0.000000
+Half thickness: 0.052940 chord
+INVALID_INPUT: t
+
+== Java jar: pom.xml fields and version, jar for this platform, replay from the jar
