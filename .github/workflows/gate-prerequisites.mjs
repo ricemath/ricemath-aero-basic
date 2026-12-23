@@ -602,6 +602,26 @@ test('Maven workflow publishes only version tags with pinned local job steps', (
   }
 });
 
+// Given the NuGet workflow, when read, then only a version tag publishes and every action is pinned.
+test('NuGet workflow publishes only version tags with pinned local job steps', () => {
+  const text = readFileSync(join(root, '.github/workflows/nuget.yml'), 'utf8');
+  assert.match(text, /tags: \['v\*'\]/);
+  assert.match(text, /workflow_dispatch:/);
+  const publish = text.split('\n  publish:\n')[1];
+  assert.match(publish, /if: github.event_name == 'push' && startsWith\(github.ref, 'refs\/tags\/v'\)/);
+  assert.match(publish, /environment: nuget\n/);
+  assert.match(publish, /ERROR:.*NUGET_API_KEY/);
+  assert.match(publish, /already on NuGet; nothing to publish/);
+  const replay = text.split('\n  replay:\n')[1].split('\n  publish:\n')[0];
+  assert.match(replay, /unset RICEMATH_AERO_BASIC_LIB/);
+  const uses = text.split('\n').filter((item) => /^\s*(- )?uses:/.test(item));
+  assert.ok(uses.length > 0);
+  for (const line of uses) {
+    assert.match(line, /@[0-9a-f]{40} # \S+$/);
+    assert.doesNotMatch(line, /uses: ricemath\/|\.github\/workflows\//);
+  }
+});
+
 // Given the C runner matrix, when packaging and replaying Java, then all matching platforms run.
 test('Maven workflow replays the packaged jar with repository fixtures on every C runner', () => {
   const text = readFileSync(join(root, '.github/workflows/maven.yml'), 'utf8');
