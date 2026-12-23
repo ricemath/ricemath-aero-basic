@@ -13,6 +13,10 @@ is
    --  [0, 1], or p = 1, or m > 0 and p <= 0).
    procedure Check_Mp (M, P : Real; Ok : out Boolean; E : out Error);
 
+   --  Thickness: the half thickness yt at X, no input check (the caller
+   --  checks T in (0, 1] and X in [0, 1]).
+   function Thickness (T, X : Real; Edge : Trailing_Edge) return Real;
+
    --  Surface: [xu, yu, xl, yl] at chord fraction X.
    --  Formula: yt = 5 t (0.2969 sqrt x + x (-0.126 + x (-0.3516 + x (0.2843
    --  + a4 x)))) in Long_Float; point = (x -+ yt s / h, yc +- yt / h) with

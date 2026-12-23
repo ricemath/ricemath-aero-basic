@@ -66,6 +66,8 @@ Modules: `ricemath_aero_basic::naca5_reflexed` and `ricemath_aero_basic::naca6` 
 crate root). Ranges: designation in 221, 231, 241, 251 (Table I of Report 537 prints only these);
 `a` in [0, 1); `design_cl` in (0, 2]; `x` in [0, 1] (reflexed) or (0, 1] (6-series: infinite slope at 0).
 
+Languages: Go (`go/naca5_reflexed.go`, `go/naca6.go`) and Ada (`Naca5_Reflexed`, `Naca6`) have the five functions as native ports.
+
 Left out, with the reason:
 
 - 6-series thickness forms (`naca6_thickness`) and 6-series surface points: the forms are defined

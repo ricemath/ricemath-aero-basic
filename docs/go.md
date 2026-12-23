@@ -40,6 +40,11 @@ Each function is generic over the type set `Float` (`float32` and `float64`). An
 | `naca5_constants` | `Naca5Constants` |
 | `naca5_camber` | `Naca5Camber` |
 | `naca5_surface` | `Naca5Surface` |
+| `naca5_reflex_constants` | `Naca5ReflexConstants` |
+| `naca5_reflex_camber` | `Naca5ReflexCamber` |
+| `naca5_reflex_surface` | `Naca5ReflexSurface` |
+| `naca6_mean_line` | `Naca6MeanLine` |
+| `naca6_mean_line_g_h` | `Naca6MeanLineGH` |
 | `thin_naca4` | `ThinNaca4` |
 | `thin_naca4_fourier` | `ThinNaca4Fourier` |
 | `joukowski_point` | `JoukowskiPoint` |

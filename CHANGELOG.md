@@ -7,6 +7,8 @@ All notable changes for users of ricemath-aero-basic. Each release has its own h
 ## Unreleased
 
 - Add the reflexed NACA 5-digit, NACA 6-series mean line, `vlm_general`, `lifting_line_general` and `lifting_line_nonlinear` calls to Perl and R, with reference tests.
+- Add reflexed NACA 5-digit and NACA 6-series mean-line functions to Go and Ada, with reference tests.
+
 - Pin plain Rust/C signatures and f32/f64 scalar result bits; add scalar timing and an uncertainty scope/seam inventory.
 
 - Add expanded wing bindings in C, Java and both Python backends, with callback error handling and checked examples.
