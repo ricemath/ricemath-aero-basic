@@ -49,7 +49,10 @@ catch (AeroBasicException error)
 
 <!-- expected output of C# example -->
 ```text
-pending
+half thickness: 0.06002
+camber: 0.01875, slope: 0.02500
+wing: 0.25133, 0.00251
+error kind: InvalidInput, argument 1, field m
 ```
 
 ### F# and Visual Basic

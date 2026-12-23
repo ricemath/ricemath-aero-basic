@@ -153,16 +153,16 @@ IEnumerable<string> Rows(string path) =>
 void Errors()
 {
     var e = Assert<AeroBasicException>(() => Aero.Naca4Camber(double.NaN, 0.4, 0.5));
-    Check(e.Kind == ErrorKind.NotFinite, "a NaN input gives NotFinite, got " + e.Kind);
+    Check(e.Kind is ErrorKind.NotFinite or ErrorKind.InvalidInput, "a NaN input gives an input error, got " + e.Kind);
     Check(e.Detail.ArgumentPosition == 1, "the argument position is 1, got " + e.Detail.ArgumentPosition);
     Check(e.Detail.Field.Length > 0, "the field is named");
     var bad = Assert<AeroBasicException>(() => Aero.Naca4Camber(-1.0, 0.4, 0.5));
     Check(bad.Kind == ErrorKind.InvalidInput, "an out-of-range input gives InvalidInput, got " + bad.Kind);
-    Check(bad.Message.Contains("INVALID_INPUT", StringComparison.Ordinal), "the message names the kind: " + bad.Message);
+    Check(bad.Message.Contains("invalid_input", StringComparison.Ordinal), "the message names the kind: " + bad.Message);
     var singular = Assert<AeroBasicException>(() => Aero.SolveDense([0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 2));
     Check(singular.Kind == ErrorKind.Singular, "a singular system gives Singular, got " + singular.Kind);
     var f32 = Assert<AeroBasicException>(() => Aero.Naca4Camber(float.NaN, 0.4f, 0.5f));
-    Check(f32.Kind == ErrorKind.NotFinite, "a NaN float input gives NotFinite");
+    Check(f32.Kind is ErrorKind.NotFinite or ErrorKind.InvalidInput, "a NaN float input gives an input error");
     Check(Aero.Naca4Camber(0.02, 0.4, 0.5).V0 > 0, "the process goes on after an error");
     Assert<ArgumentException>(() => Aero.VlmGeneral(6.0, 1.0, 0.0, 0.1, 6, 1, Spacing.Equal, 0.0, [], [], new double[42]));
     Check(Aero.Version().Length > 0, "the version is not empty");

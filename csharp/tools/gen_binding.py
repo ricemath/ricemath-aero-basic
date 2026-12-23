@@ -195,7 +195,8 @@ for f in funcs:
         out.append("        var handle = GCHandle.Alloc(state);")
         out.append("        void* handlePtr = (void*)GCHandle.ToIntPtr(handle);")
         out.append(f'        delegate* unmanaged[Cdecl]<nuint, {T}, void*, {T}> callback = &Section{"F32" if small else "F64"};')
-    decl = [f"{T}* {pn} = {s}" for s, pn in fixed]
+    # An empty array span keeps a real address, so the C library judges the size and not a null pointer.
+    decl = [f"{T}* {pn} = &MemoryMarshal.GetReference({s})" for s, pn in fixed]
     if outn == "n":
         decl.append(f"{T}* pOut = result")
     ind = "        "
