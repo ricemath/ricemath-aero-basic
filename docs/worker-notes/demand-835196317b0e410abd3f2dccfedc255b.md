@@ -10,3 +10,4 @@ Plan: fix gate failure (cppcheck: rational_section context should be const ptr i
 - 2026-12-23T13:36:41Z launcher: no commit for 60 s; 582 s elapsed. Files changed so far: docs/worker-notes/demand-835196317b0e410abd3f2dccfedc255b.md, excel-xll/src/xll.c, fortran/fpm.toml, fortran/src/ricemath_aerobasic.f90, fortran/test/reference.f90.
 Fixed cppcheck constParameterCallback in xll.c; gate running in background.
 - 2026-12-23T13:38:42Z launcher: no commit for 60 s; 703 s elapsed. Files changed so far: docs/worker-notes/demand-835196317b0e410abd3f2dccfedc255b.md, excel-xll/src/xll.c, fortran/fpm.toml, fortran/src/ricemath_aerobasic.f90, fortran/test/reference.f90.
+- 2026-12-23T13:39:42Z launcher: no commit for 60 s; 763 s elapsed. Files changed so far: docs/worker-notes/demand-835196317b0e410abd3f2dccfedc255b.md, excel-xll/src/xll.c, fortran/fpm.toml, fortran/src/ricemath_aerobasic.f90, fortran/test/reference.f90.
