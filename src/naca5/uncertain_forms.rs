@@ -32,11 +32,10 @@ fn consts_d<const N: usize>(cl: D<N>, p: D<N>, m_v: f64) -> [D<N>; 2] {
     let tm = s1.atan2(cm);
     let s2 = tm * 0.5 + s1 * cm * 0.5;
     let s3 = s1 - s1 * s1 * s1 * (1.0 / 3.0);
-    let i1 = (((c(0.75) - m * 3.0) + m * m * (c(3.0) - m)) * s1
-        + (m * 3.0 - c(1.5)) * s2
-        + s3 * 0.75)
-        * (1.0 / 6.0)
-        + m * m * m * s1 * (1.0 / 6.0);
+    let i1 =
+        (((c(0.75) - m * 3.0) + m * m * (c(3.0) - m)) * s1 + (m * 3.0 - c(1.5)) * s2 + s3 * 0.75)
+            * (1.0 / 6.0)
+            + m * m * m * s1 * (1.0 / 6.0);
     [m, cl / (i1 + i1)]
 }
 
@@ -226,7 +225,11 @@ fn camber_parts<T: Float>(
         names,
         values: v,
         std_devs: u,
-        ranges: [rg(0.0, 2.0, true), rg(0.05, 0.4, false), rg(0.0, 1.0, false)],
+        ranges: [
+            rg(0.0, 2.0, true),
+            rg(0.05, 0.4, false),
+            rg(0.0, 1.0, false),
+        ],
     };
     Ok(parts(y, &side(a), Some(&seam), &inp, &r, strict))
 }
@@ -446,12 +449,7 @@ pub fn naca5_surface_u<T: Float>(
     te: TrailingEdge,
 ) -> Result<Naca5SurfaceU<T>, UncertainError> {
     let v = [design_cl.value(), p.value(), t.value(), x.value()];
-    let s = [
-        design_cl.std_dev(),
-        p.std_dev(),
-        t.std_dev(),
-        x.std_dev(),
-    ];
+    let s = [design_cl.std_dev(), p.std_dev(), t.std_dev(), x.std_dev()];
     let [xu, yu, xl, yl] = fields(surface_parts(&v, &s, None, te, false)?)?;
     Ok(Naca5SurfaceU { xu, yu, xl, yl })
 }

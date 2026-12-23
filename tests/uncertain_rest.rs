@@ -34,7 +34,10 @@ fn fd<const N: usize>(f: &dyn Fn(&[f64; N]) -> Vec<f64>, x: &[f64; N], i: usize,
 }
 
 fn close(a: f64, b: f64, what: &str) {
-    assert!((a - b).abs() <= 2e-6 * (1.0 + b.abs()), "{what}: {a} vs {b}");
+    assert!(
+        (a - b).abs() <= 2e-6 * (1.0 + b.abs()),
+        "{what}: {a} vs {b}"
+    );
 }
 
 fn check<const N: usize, const K: usize>(
@@ -48,7 +51,11 @@ fn check<const N: usize, const K: usize>(
     for (k, pk) in p.iter().enumerate() {
         assert_eq!(pk.output.value.to_bits(), f(x)[k].to_bits(), "{name} bits");
         for i in 0..N {
-            close(pk.gradient[i], fd(f, x, i, k), &format!("{name} out {k} in {i}"));
+            close(
+                pk.gradient[i],
+                fd(f, x, i, k),
+                &format!("{name} out {k} in {i}"),
+            );
         }
     }
 }
@@ -73,7 +80,11 @@ fn gradients_agree_with_central_differences_and_values_are_plain_bits() {
     let x = [0.04, 0.4, 0.12, 0.3];
     let s4 = [0.001; 4];
     check(
-        &|v: &[f64; 4]| naca4_surface(v[0], v[1], v[2], v[3], Open).unwrap().to_vec(),
+        &|v: &[f64; 4]| {
+            naca4_surface(v[0], v[1], v[2], v[3], Open)
+                .unwrap()
+                .to_vec()
+        },
         &x,
         &naca4_surface_propagate(&x, &s4, None, Open).unwrap(),
         "surface",
@@ -125,7 +136,11 @@ fn gradients_agree_with_central_differences_and_values_are_plain_bits() {
     }
     let x = [0.3, 0.15, 0.12, 0.5];
     check(
-        &|v: &[f64; 4]| naca5_surface(v[0], v[1], v[2], v[3], Open).unwrap().to_vec(),
+        &|v: &[f64; 4]| {
+            naca5_surface(v[0], v[1], v[2], v[3], Open)
+                .unwrap()
+                .to_vec()
+        },
         &x,
         &naca5_surface_propagate(&x, &s4, None, Open).unwrap(),
         "naca5 surface",
@@ -196,7 +211,11 @@ fn camber_corner_has_a_warning_and_covers_the_monte_carlo_std_dev() {
         (sp, sx),
         rho,
     );
-    assert!(r[1].output.std_dev >= 0.99 * mc, "{} vs {mc}", r[1].output.std_dev);
+    assert!(
+        r[1].output.std_dev >= 0.99 * mc,
+        "{} vs {mc}",
+        r[1].output.std_dev
+    );
     let corr2 = [[1.0, rho], [rho, 1.0]];
     let r = naca5_camber_propagate(&[0.3, 0.15, 0.2027], &[0.0, 0.0, 0.01], None).unwrap();
     assert!(r[0].output.warning.is_some());
@@ -236,7 +255,12 @@ fn no_slope_points_are_unavailable_and_the_rest_is_normal() {
     assert!(r.yu.is_err() && r.yl.is_err());
     // The trailing edge of the pressure: one output, so an error.
     let beta = 0.2_f64.atan2(1.1);
-    let e = joukowski_cp_u(m(0.1, 0.0), m(0.2, 0.0), m(0.05, 0.0), m(-beta + 0.001, 0.01));
+    let e = joukowski_cp_u(
+        m(0.1, 0.0),
+        m(0.2, 0.0),
+        m(0.05, 0.0),
+        m(-beta + 0.001, 0.01),
+    );
     assert!(matches!(e, Err(UncertainError::Unavailable(_))));
     // Far from it the result is normal.
     assert!(joukowski_cp_u(m(0.1, 0.0), m(0.2, 0.0), m(0.05, 0.0), m(1.0, 0.01)).is_ok());
