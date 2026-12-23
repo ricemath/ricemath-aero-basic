@@ -206,6 +206,12 @@ def test_naca_family_references(name: str) -> None:
                 args[0] = int(args[0])
             for suffix, eps in (("", 2**-52), ("_f32", 2**-23)):
                 values = getattr(module, f[0] + suffix)(*args)
+                if f[0] == "naca5_reflex_constants":
+                    assert isinstance(values, aero.Naca5ReflexConstants)
+                    values = (values.m, values.k1, values.k2k1)
+                elif f[0] == "naca6_mean_line_g_h":
+                    assert isinstance(values, aero.Naca6MeanLineGH)
+                    values = (values.g, values.h)
                 want = float(f[4])
                 assert abs(values[int(f[3])] - want) <= float(f[5]) * eps * max(0.01, abs(want))
                 count += 1
