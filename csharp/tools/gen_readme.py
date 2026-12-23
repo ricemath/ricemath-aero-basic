@@ -38,3 +38,17 @@ for part in parts:
 Path("target/csharp").mkdir(parents=True, exist_ok=True)
 Path("target/csharp/functions.md").write_text("\n".join(out), encoding="utf-8")
 print(len(out), "sections")
+
+head = Path("csharp/tools/readme_head.md").read_text(encoding="utf-8")
+bar = re.search(r"(?m)^\*\*Languages:\*\*.*$", java).group(0)
+bar = re.sub(
+    r"\[C# and \.NET \(under construction\)\]\([^)]*\)",
+    "[C# and .NET](https://github.com/ricemath/ricemath-aero-basic/blob/main/csharp/README.md)",
+    bar,
+)
+footer = java[java.index("\n---\n**[justanyone.com]") + 1 :].strip()
+example = Path("target/csharp/example.out")
+output = example.read_text(encoding="utf-8") if example.exists() else "pending\n"
+page = head.replace("@LANGUAGES@", bar).replace("@OUTPUT@", output)
+page = page.replace("@FUNCTIONS@", "\n".join(out)).replace("@FOOTER@", footer)
+Path("csharp/README.md").write_text(page, encoding="utf-8")
