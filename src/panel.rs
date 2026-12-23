@@ -215,6 +215,9 @@ fn coefficients<T: Float>(nodes: &[[T; 2]], u: [T; 2], g: T, cp: &[T]) -> Result
     ])
 }
 
+/// Finds the lift, the moment and the surface pressure of any airfoil that you describe with corner
+/// points. You need it when the airfoil is not a simple standard shape.
+///
 /// Computes `[cl_circulation, cl_pressure, cm_origin]` and fills the panel pressures `cp`.
 ///
 /// # Usage
@@ -254,6 +257,14 @@ fn coefficients<T: Float>(nodes: &[[T; 2]], u: [T; 2], g: T, cp: &[T]) -> Result
 /// let lift = hess_smith(&nodes, 0.0, &mut work, &mut cp).unwrap();
 /// assert!(lift[0].abs() < 1e-12);
 /// ```
+///
+/// # How it fits
+///
+/// Build the points with [`naca4_nodes`](crate::naca4_nodes) for a NACA 4-digit airfoil. Check your
+/// result against the exact answers of [`joukowski_lift`](crate::joukowski_lift) and
+/// [`joukowski_cp`](crate::joukowski_cp). For a quick estimate without any panels use
+/// [`thin_naca4`](crate::thin_naca4). Method: see [boundary element
+/// method](https://en.wikipedia.org/wiki/Boundary_element_method).
 ///
 /// # See also
 ///

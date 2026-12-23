@@ -89,6 +89,9 @@ fn mean_line<T: Float>(m: T, k1: T, ratio: T, x: T) -> [T; 2] {
     [yc, slope]
 }
 
+/// Gives the height and slope of the mean line of a reflexed NACA 5-digit airfoil (221, 231, 241 or
+/// 251) at one place on the chord.
+///
 /// The mean line `[yc, slope]` of a reflexed 5-digit section at the chordwise position `x`.
 ///
 /// # Usage
@@ -108,6 +111,12 @@ fn mean_line<T: Float>(m: T, k1: T, ratio: T, x: T) -> [T; 2] {
 /// let [yc, slope] = naca5_reflex_camber(221, 0.3_f64, 0.5).unwrap();
 /// assert!(yc.abs() < 0.02 && slope < 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// [`naca5_camber`](crate::naca5_camber) is the standard (not reflexed) line. The same module has
+/// `naca5_reflex_constants` and `naca5_reflex_surface`. Put the thickness on with
+/// [`naca4_thickness`](crate::naca4_thickness).
 ///
 /// # See also
 ///

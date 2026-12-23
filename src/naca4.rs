@@ -126,6 +126,10 @@ pub(crate) fn surface_from<T: Float>(yt: T, yc: T, slope: T, x: T) -> [T; 4] {
     [x - a, yc + b, x + a, yc - b]
 }
 
+/// Tells you how thick a NACA 4-digit airfoil is at one place along the chord. You need it when you
+/// draw only the thickness of a wing section. The answer is half of the full thickness at that
+/// place.
+///
 /// The half thickness `yt` of the NACA 4-digit section at `x` (chord units).
 ///
 /// # Usage
@@ -159,6 +163,13 @@ pub(crate) fn surface_from<T: Float>(yt: T, yc: T, slope: T, x: T) -> [T; 4] {
 /// assert!(te.abs() < 1e-16);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`naca4_camber`] for the curve of the centre line and [`naca4_surface`] to put thickness and
+/// curve together. To find the thickest point, use [`naca4_thickness_max`]. For many points in one
+/// call, use [`naca4_thickness_batch`](crate::naca4_thickness_batch). Method: see
+/// [polynomial](https://en.wikipedia.org/wiki/Polynomial).
+///
 /// # See also
 ///
 /// - [`crate::naca4_surface`] — thickness placed normal to the mean line.
@@ -169,6 +180,9 @@ pub fn naca4_thickness<T: Float>(t: T, x: T, te: TrailingEdge) -> Result<T, Erro
     Ok(thickness(t, x, te))
 }
 
+/// Tells you the height and the slope of the curved centre line of a NACA 4-digit airfoil at one
+/// place along the chord. You need it when you want the curve without the thickness.
+///
 /// The mean line `[yc, dyc/dx]` of the NACA 4-digit section at `x` (chord units).
 ///
 /// # Usage
@@ -201,6 +215,14 @@ pub fn naca4_thickness<T: Float>(t: T, x: T, te: TrailingEdge) -> Result<T, Erro
 /// assert!((yc - 0.02).abs() < 1e-17 && slope.abs() < 1e-17);
 /// ```
 ///
+/// # How it fits
+///
+/// Pair it with [`naca4_thickness`], or call [`naca4_surface`], which does both.
+/// [`thin_naca4`](crate::thin_naca4) uses its slope to estimate lift, and
+/// [`naca5_camber`](crate::naca5_camber) is the 5-digit version. For many points use
+/// [`naca4_camber_batch`](crate::naca4_camber_batch). Method: see
+/// [parabolas](https://en.wikipedia.org/wiki/Parabola).
+///
 /// # See also
 ///
 /// - [`crate::naca4_surface`] — upper and lower surface points.
@@ -213,6 +235,10 @@ pub fn naca4_camber<T: Float>(m: T, p: T, x: T) -> Result<[T; 2], Error> {
     Ok([finite(yc)?, finite(slope)?])
 }
 
+/// Gives you one point on the top surface and one point on the bottom surface of a NACA 4-digit
+/// airfoil. You need it when you draw the outline of a wing section. The thickness is set at a
+/// right angle to the curved centre line.
+///
 /// The surface points `[xu, yu, xl, yl]` of the NACA 4-digit section at the mean-line
 /// position `x`: the thickness is laid off normal to the mean line.
 ///
@@ -247,6 +273,13 @@ pub fn naca4_camber<T: Float>(m: T, p: T, x: T) -> Result<[T; 2], Error> {
 /// assert!(xu == 0.3 && xl == 0.3 && (yu + yl).abs() < 1e-17);
 /// ```
 ///
+/// # How it fits
+///
+/// It combines [`naca4_thickness`] and [`naca4_camber`]. Call it for a list of `x` values to draw
+/// the outline. For the points of a panel method use [`naca4_nodes`](crate::naca4_nodes), which
+/// calls the same rule at cosine-spaced places. Method: see
+/// [normal](https://en.wikipedia.org/wiki/Normal_%28geometry%29).
+///
 /// # See also
 ///
 /// - [`crate::naca4_camber`] — mean line without thickness.
@@ -267,6 +300,9 @@ pub fn naca4_surface<T: Float>(m: T, p: T, t: T, x: T, te: TrailingEdge) -> Resu
     ])
 }
 
+/// Tells you where a NACA 4-digit airfoil is thickest and how thick it is there. You need it to
+/// check or to label a section.
+///
 /// The point of largest thickness `[x_max, yt_max]` of the NACA 4-digit thickness
 /// distribution (about `x = 0.2998`, `yt = 0.5001 t`).
 ///
@@ -300,6 +336,12 @@ pub fn naca4_surface<T: Float>(m: T, p: T, t: T, x: T, te: TrailingEdge) -> Resu
 /// assert!((x - 0.299_827_878_070_144_4).abs() < 1e-15);
 /// assert!((yt - 0.060_017_273_087_986_81).abs() < 1e-16);
 /// ```
+///
+/// # How it fits
+///
+/// Use it to label a section or to check the output of [`naca4_thickness`]. The half thickness at
+/// any other place comes from that function. Method: see [bisection
+/// search](https://en.wikipedia.org/wiki/Bisection_method).
 ///
 /// # See also
 ///

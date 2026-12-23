@@ -78,6 +78,9 @@ pub fn naca6_mean_line_g_h<T: Float>(a: T) -> Result<[T; 2], Error> {
     Ok([finite(g)?, finite(h)?])
 }
 
+/// Gives the height and slope of a NACA 6-series mean line for a load that is uniform up to the
+/// place `a` on the chord.
+///
 /// The 6-series mean line `[yc, slope]` at `x` for the loading extent `a` and the design lift
 /// coefficient `design_cl`.
 ///
@@ -98,6 +101,11 @@ pub fn naca6_mean_line_g_h<T: Float>(a: T) -> Result<[T; 2], Error> {
 /// let [yc, slope] = ricemath_aero_basic::naca6::naca6_mean_line(0.8_f64, 0.4, 0.5).unwrap();
 /// assert!(yc > 0.0 && slope.abs() < 0.2);
 /// ```
+///
+/// # How it fits
+///
+/// `naca6_mean_line_g_h` gives the two constants `g` and `h`. For the NACA 4-digit and 5-digit
+/// lines see [`naca4_camber`](crate::naca4_camber) and [`naca5_camber`](crate::naca5_camber).
 ///
 /// # See also
 ///

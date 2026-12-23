@@ -26,6 +26,9 @@
 use crate::error::{check_finite, check_in, check_positive, finite, invalid};
 use crate::{Error, Float};
 
+/// Finds the lift, the induced drag and the rolling moment of a straight wing that can have a
+/// different angle at each point of its span.
+///
 /// Returns dimensionless `[CL, CDi, Cl]` for full-span linear section loading.
 ///
 /// # Usage
@@ -53,6 +56,12 @@ use crate::{Error, Float};
 ///     &[0.06, 0.1, 0.12], 6.0, &mut work).unwrap();
 /// assert!(cl > 0.0 && drag > 0.0 && roll > 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// Use [`lifting_line`](crate::lifting_line()) when the wing is symmetric. For a section curve that
+/// is not a straight line use [`lifting_line_nonlinear`]. It calls
+/// [`solve_dense`](crate::solve_dense).
 ///
 /// # See also
 ///
@@ -90,6 +99,9 @@ pub fn lifting_line_general<T: Float>(
     )
 }
 
+/// Finds the lift, the induced drag and the rolling moment of a straight wing when you give your
+/// own rule for the lift of a wing section at each angle.
+///
 /// Returns dimensionless `[CL, CDi, Cl]` with a caller-supplied nonlinear section curve.
 ///
 /// # Usage
@@ -122,6 +134,12 @@ pub fn lifting_line_general<T: Float>(
 ///     curve, [0.1, 1e-10], 2000, &mut work).unwrap();
 /// assert!(result[0] > 0.0 && result[2] > 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// It takes the wing and the angles as [`lifting_line_general`] does, and adds your own section
+/// curve. For a linear curve, [`lifting_line_general`] is faster. Method: see [fixed-point
+/// iteration](https://en.wikipedia.org/wiki/Fixed-point_iteration).
 ///
 /// # See also
 ///
