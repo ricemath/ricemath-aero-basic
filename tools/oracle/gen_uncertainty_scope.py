@@ -267,7 +267,7 @@ def main() -> None:
     rows += [
         seam(
             "L lambda=0",
-            lambda z: Num("0.22") + mp.mpf("1.57") * z - mp.mpf("1.8") * z * z,
+            lambda z: mp.mpf("0.22") + mp.mpf("1.57") * z - mp.mpf("1.8") * z * z,
             lambda z: (
                 mp.mpf("0.22") + mp.mpf("1.402") * z + mp.mpf("0.018") * z / (z + mp.mpf("0.107"))
             ),
@@ -275,8 +275,8 @@ def main() -> None:
         ),
         seam(
             "H h=1.6",
-            lambda z: Num("3.3") + mp.mpf("0.8234") * (z - mp.mpf("1.1")) ** mp.mpf("-1.287"),
-            lambda z: Num("3.3") + mp.mpf("1.5501") * (z - mp.mpf("0.6778")) ** mp.mpf("-3.064"),
+            lambda z: mp.mpf("3.3") + mp.mpf("0.8234") * (z - mp.mpf("1.1")) ** mp.mpf("-1.287"),
+            lambda z: mp.mpf("3.3") + mp.mpf("1.5501") * (z - mp.mpf("0.6778")) ** mp.mpf("-3.064"),
             mp.mpf("1.6"),
         ),
     ]
