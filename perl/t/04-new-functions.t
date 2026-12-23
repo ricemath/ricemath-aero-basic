@@ -18,6 +18,9 @@ if ( !$native_lib ) {
 }
 my $eps  = 2.220446049250313e-16;
 my $root = File::Spec->catdir( $Bin, File::Spec->updir, File::Spec->updir );
+if ( !-d File::Spec->catdir( $root, 'tests', 'data' ) ) {
+    plan( skip_all => 'repository checkout required' );
+}
 
 sub row_hash {
     my ( $head, $line ) = @_;
