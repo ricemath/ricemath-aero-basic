@@ -526,13 +526,13 @@ static int32_t rm_mex_buffer_lifting_line_general(const mxArray *p[], int single
   *result = rm_pack(out, 3, keys, NULL);
   return code;
 }
-typedef struct { const mxArray *fn; int failed; char text[192]; } RmSectionContext;
+typedef struct { mxArray *fn; int failed; char text[192]; } RmSectionContext;
 static double rm_section_value(size_t station, double angle, RmSectionContext *ctx)
 {
   if (ctx->failed) {
     return NAN;
   }
-  mxArray *in[3] = {(mxArray *)ctx->fn, mxCreateDoubleScalar((double)station + 1.0),
+  mxArray *in[3] = {ctx->fn, mxCreateDoubleScalar((double)station + 1.0),
                     mxCreateDoubleScalar(angle)};
   mxArray *got = NULL;
   mxArray *trap = mexCallMATLABWithTrap(1, &got, 3, in, "feval");
@@ -582,10 +582,11 @@ static int32_t rm_mex_buffer_lifting_line_nonlinear(const mxArray *p[], int sing
   mxArray *v = rm_copy_vector(p[3], single);
   mxArray *work = rm_buffer(length, single);
   mxArray *out = rm_buffer(3, single);
-  RmSectionContext ctx = {p[4], 0, {0}};
+  RmSectionContext ctx = {mxDuplicateArray(p[4]), 0, {0}};
   const int32_t code = single ? rm_aerobasic_lifting_line_nonlinear_f32((float)ar, (float)taper, (const float *)mxGetData(v), n, rm_section32, &ctx, (float)damping, (float)tolerance, steps, (float *)mxGetData(work), length, (float *)mxGetData(out), d) : rm_aerobasic_lifting_line_nonlinear((double)ar, (double)taper, (const double *)mxGetData(v), n, rm_section64, &ctx, (double)damping, (double)tolerance, steps, (double *)mxGetData(work), length, (double *)mxGetData(out), d);
   mxDestroyArray(v);
   mxDestroyArray(work);
+  mxDestroyArray(ctx.fn);
   if (ctx.failed) {
     mxDestroyArray(out);
     rm_fail("callback", "lifting_line_nonlinear", ctx.text);

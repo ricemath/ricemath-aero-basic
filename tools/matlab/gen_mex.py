@@ -216,13 +216,13 @@ def nonlinear_adapter() -> str:
             f"(const {real} *)mxGetData(v), n, {hook}, &ctx, ({real})damping, ({real})tolerance, "
             f"steps, ({real} *)mxGetData(work), length, ({real} *)mxGetData(out), d)"
         )
-    return f"""typedef struct {{ const mxArray *fn; int failed; char text[192]; }} RmSectionContext;
+    return f"""typedef struct {{ mxArray *fn; int failed; char text[192]; }} RmSectionContext;
 static double rm_section_value(size_t station, double angle, RmSectionContext *ctx)
 {{
   if (ctx->failed) {{
     return NAN;
   }}
-  mxArray *in[3] = {{(mxArray *)ctx->fn, mxCreateDoubleScalar((double)station + 1.0),
+  mxArray *in[3] = {{ctx->fn, mxCreateDoubleScalar((double)station + 1.0),
                     mxCreateDoubleScalar(angle)}};
   mxArray *got = NULL;
   mxArray *trap = mexCallMATLABWithTrap(1, &got, 3, in, "feval");
@@ -272,10 +272,11 @@ static int32_t rm_mex_buffer_lifting_line_nonlinear(const mxArray *p[], int sing
   mxArray *v = rm_copy_vector(p[3], single);
   mxArray *work = rm_buffer(length, single);
   mxArray *out = rm_buffer(3, single);
-  RmSectionContext ctx = {{p[4], 0, {{0}}}};
+  RmSectionContext ctx = {{mxDuplicateArray(p[4]), 0, {{0}}}};
   const int32_t code = single ? {calls[0]} : {calls[1]};
   mxDestroyArray(v);
   mxDestroyArray(work);
+  mxDestroyArray(ctx.fn);
   if (ctx.failed) {{
     mxDestroyArray(out);
     rm_fail("callback", "lifting_line_nonlinear", ctx.text);
