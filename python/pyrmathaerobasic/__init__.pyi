@@ -94,14 +94,8 @@ def head_entrainment_f_cb_f32(h1: float) -> float: ...
 def ludwieg_tillmann_cf(h: float, re_theta: float) -> float: ...
 def ludwieg_tillmann_cf_f32(h: float, re_theta: float) -> float: ...
 
-class Naca5ReflexConstants(NamedTuple):
-    m: float
-    k1: float
-    k2k1: float
-
-class Naca6MeanLineGH(NamedTuple):
-    g: float
-    h: float
+Naca5ReflexConstants = _types.Naca5ReflexConstants
+Naca6MeanLineGH = _types.Naca6MeanLineGH
 
 def naca5_reflex_constants(designation: int) -> Naca5ReflexConstants: ...
 def naca5_reflex_constants_f32(designation: int) -> Naca5ReflexConstants: ...

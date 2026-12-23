@@ -19,11 +19,6 @@ FUNCTION_NAMES = (
     "naca5_constants",
     "naca5_camber",
     "naca5_surface",
-    "naca5_reflex_constants",
-    "naca5_reflex_camber",
-    "naca5_reflex_surface",
-    "naca6_mean_line",
-    "naca6_mean_line_g_h",
     "naca4_nodes",
     "hess_smith",
     "thin_naca4",
@@ -39,8 +34,15 @@ FUNCTION_NAMES = (
     "head_h1_cb",
     "head_entrainment_f_cb",
     "ludwieg_tillmann_cf",
+    "naca5_reflex_constants",
+    "naca5_reflex_camber",
+    "naca5_reflex_surface",
+    "naca6_mean_line",
+    "naca6_mean_line_g_h",
 )
-FORMS = tuple(name + suffix for name in FUNCTION_NAMES for suffix in ("", "_f32"))
+# Replay function numbers remain stable; C declarations insert the new section families.
+_C_ORDER = FUNCTION_NAMES[:13] + FUNCTION_NAMES[28:] + FUNCTION_NAMES[13:28]
+FORMS = tuple(name + suffix for name in _C_ORDER for suffix in ("", "_f32"))
 
 # The public classes of this file.
 CLASSES = (

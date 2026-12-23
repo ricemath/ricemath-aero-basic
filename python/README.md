@@ -783,3 +783,81 @@ Not in this language: naca4_thickness_batch, naca4_camber_batch, elliptic_wing_b
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-aero-basic/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-aero-basic/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## NACA section families
+
+### `naca5_reflex_constants`
+
+Call `aero.naca5_reflex_constants(221)` first. Add `_f32` to the name for single precision.
+Inputs, units and errors follow the [Python API page](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/python.md).
+The result is a named tuple: `Naca5ReflexConstants(m=0.13, k1=51.99, k2k1=0.0007638537713571533)`.
+
+  ```python
+  import pyrmathaerobasic as aero
+  print(aero.naca5_reflex_constants(221))
+  ```
+
+  ```text
+  Naca5ReflexConstants(m=0.13, k1=51.99, k2k1=0.0007638537713571533)
+  ```
+
+### `naca5_reflex_camber`
+
+Call `aero.naca5_reflex_camber(221, 0.3, 0.5)` first. Add `_f32` to the name for single precision.
+Inputs, units and errors follow the [Python API page](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/python.md).
+The result is a named tuple: `Camber(yc=0.007674516718223003, slope=-0.02067716174413784)`.
+
+  ```python
+  import pyrmathaerobasic as aero
+  print(aero.naca5_reflex_camber(221, 0.3, 0.5))
+  ```
+
+  ```text
+  Camber(yc=0.007674516718223003, slope=-0.02067716174413784)
+  ```
+
+### `naca5_reflex_surface`
+
+Call `aero.naca5_reflex_surface(221, 0.3, 0.12, 0.5, 0)` first. Add `_f32` to the name for single precision.
+Inputs, units and errors follow the [Python API page](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/python.md).
+The result is a named tuple: `Surface(xu=0.5010944202214361, yu=0.06060345517596021, xl=0.49890557977856387, yl=-0.04525442173951421)`.
+
+  ```python
+  import pyrmathaerobasic as aero
+  print(aero.naca5_reflex_surface(221, 0.3, 0.12, 0.5, 0))
+  ```
+
+  ```text
+  Surface(xu=0.5010944202214361, yu=0.06060345517596021, xl=0.49890557977856387, yl=-0.04525442173951421)
+  ```
+
+### `naca6_mean_line`
+
+Call `aero.naca6_mean_line(0.5, 0.3, 0.5)` first. Add `_f32` to the name for single precision.
+Inputs, units and errors follow the [Python API page](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/python.md).
+The result is a named tuple: `Camber(yc=0.022063560015265164, slope=-0.015915494309189534)`.
+
+  ```python
+  import pyrmathaerobasic as aero
+  print(aero.naca6_mean_line(0.5, 0.3, 0.5))
+  ```
+
+  ```text
+  Camber(yc=0.022063560015265164, slope=-0.015915494309189534)
+  ```
+
+### `naca6_mean_line_g_h`
+
+Call `aero.naca6_mean_line_g_h(0.5)` first. Add `_f32` to the name for single precision.
+Inputs, units and errors follow the [Python API page](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/python.md).
+The result is a named tuple: `Naca6MeanLineGH(g=-0.20171320486001365, h=-0.5)`.
+
+  ```python
+  import pyrmathaerobasic as aero
+  print(aero.naca6_mean_line_g_h(0.5))
+  ```
+
+  ```text
+  Naca6MeanLineGH(g=-0.20171320486001365, h=-0.5)
+  ```
+
