@@ -2,6 +2,8 @@ package com.ricemath.aerobasic;
 
 import java.lang.foreign.*;
 import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.nio.file.*;
 import java.io.IOException;
 import java.util.*;
