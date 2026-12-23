@@ -255,7 +255,8 @@ def remaining_seams() -> list[str]:
     for i, name in enumerate(["g", "h"]):
         derivative = mp.diff(lambda z, i=i: gh(z)[i], mp.mpf(0), direction=1)
         rows.append(
-            f"| E6 {name}, a=0 | 0 (right limit) | outside domain | {number(derivative)} | one-sided |"
+            f"| E6 {name}, a=0 | 0 (right limit) | outside domain | "
+            f"{number(derivative)} | one-sided |"
         )
     return rows
 
