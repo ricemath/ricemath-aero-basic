@@ -210,7 +210,19 @@ Naca5.Naca5_Camber (0.3, 0.15, 0.3, R, Ok, E);
 
 **Method:** The cubic mean line of the 5-digit family.
 
-### Thin_Naca4
+### Naca5_Reflexed and Naca6
+
+**In plain words:** The package `Naca5_Reflexed` gives the centre line of a reflexed NACA 5-digit airfoil (221, 231, 241, 251). The package `Naca6` gives the centre line of a 6-series airfoil. Both are written but not yet run on a machine with the Ada tools; the example outputs are not recorded here yet.
+
+**Calls:** `Naca5_Reflexed.Naca5_Reflex_Constants (Designation, Result, Ok, E)`, `Naca5_Reflexed.Naca5_Reflex_Camber (Designation, Design_Cl, X, Result, Ok, E)`, `Naca5_Reflexed.Naca5_Reflex_Surface (Designation, Design_Cl, T, X, Edge, Result, Ok, E)`, `Naca6.Naca6_Mean_Line (A, Design_Cl, X, Result, Ok, E)`, `Naca6.Naca6_Mean_Line_G_H (A, Result, Ok, E)`.
+
+**Inputs:** `Designation` is 221, 231, 241 or 251. `Design_Cl` is more than 0 and at most 2. `X` is a chord fraction, 0 to 1 (more than 0 for `Naca6`). `A` is 0 to less than 1. `T` is more than 0 and at most 1.
+
+**Result:** Chord fractions; the slope has no unit.
+
+**Errors:** `Invalid_Input` with the name of the input (`designation`, `design_cl`, `x`, `t`, `a`); `Not_Finite` for a result that is not finite.
+
+**Method:** NACA Report 537 (reflexed) and NASA TM 4741 (6-series). The 6-series thickness is not offered: it needs stored tables.
 
 **In plain words:** Gives you a fast estimate of the lift and the moment of a thin NACA 4-digit airfoil. You need it for a first design check, before you use a slower method.
 
