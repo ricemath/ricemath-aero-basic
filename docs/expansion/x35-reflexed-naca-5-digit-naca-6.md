@@ -75,3 +75,17 @@ Left out, with the reason:
   certainty (the `a = 1` limit has a zero divisor).
 - Reflexed designations other than the four printed, and a computed `m` for other positions: Report
   537 gives `m` and `k1` only through the table; no defining condition for `m` was read.
+
+## Language binding progress (2026-12-22)
+
+The C library and Java expose the five Rust functions listed above. WebAssembly,
+JavaScript and TypeScript now expose all five for both precisions. The JavaScript
+reference tests read the Rust reference files in place, check their bounds and
+reject invalid inputs. The JavaScript user page examples run in its package test.
+Existing Wasm function numbers remain stable; the new entries are appended.
+
+Python (ctypes and pyo3), Perl, MATLAB/Octave, R, Fortran, COBOL, Excel XLL,
+Go, Ada and the Excel Office.js add-in still need these five bindings or native
+ports, reference replay tests and user page examples. The earlier language
+availability notes describe the state before the Rust implementation existed.
+The deferred 6-series thickness and other forms listed above remain deferred.
