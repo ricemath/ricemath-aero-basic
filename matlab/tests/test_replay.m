@@ -22,7 +22,9 @@ end
 %!           'thwaites_theta', 'thwaites_lambda', 'thwaites_l_cb', ...
 %!           'thwaites_h_cb', 'kp_delta_star_ratio', 'kp_theta_ratio', ...
 %!           'kp_wall_shear_parameter', 'head_h1_cb', 'head_entrainment_f_cb', ...
-%!           'ludwieg_tillmann_cf'};
+%!           'ludwieg_tillmann_cf', 'naca5_reflex_constants', ...
+%!           'naca5_reflex_camber', 'naca5_reflex_surface', ...
+%!           'naca6_mean_line', 'naca6_mean_line_g_h'};
 %!endfunction
 %!function v = hex_values(text)
 %!  % A field of only "-" is no value: it gives an empty list, never a hex number.
@@ -103,6 +105,10 @@ end
 %!    end
 %!    rows = rows + 1;
 %!    number = str2double(f{3});
+%!    % Wasm reserves two expanded wing slots before the new section families.
+%!    if number >= 30
+%!      number = number - 2;
+%!    end
 %!    assert(any(strcmp(f{2}, {'f64', 'f32'})), 'line %d: invalid precision', k);
 %!    assert(number >= 0 && number < numel(names) && fix(number) == number);
 %!    p = 1 + strcmp(f{2}, 'f32');

@@ -7,6 +7,7 @@ All notable changes for users of ricemath-aero-basic. Each release has its own h
 ## Unreleased
 
 - Add expanded wing bindings in C, Java and both Python backends, with callback error handling and checked examples.
+- Add reflexed NACA 5-digit and NACA 6-series mean-line calls to Python (ctypes and pyo3), MATLAB/Octave, WebAssembly, JavaScript and Excel Office.js, with reference tests and examples.
 
 - Add Rust reflexed NACA 5-digit mean lines (`naca5_reflexed`: 221, 231, 241, 251) and the NACA 6-series mean line (`naca6`); 6-series thickness forms are left out.
 

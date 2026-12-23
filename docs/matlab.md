@@ -1191,6 +1191,141 @@ invalid_input
 **Method:** Ludwieg-Tillmann skin-friction law. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
 
 
+### `naca5_reflex_constants`
+
+**In plain words:** Gives the mean-line values of a NACA section.
+
+**Call:** `r = ricemath.aerobasic.naca5_reflex_constants(221)`. Use single inputs for single precision.
+
+**Inputs:** Designation is 221, 231, 241 or 251; design lift is in (0,2]. For reflexed sections x is in [0,1]; for the 6-series x is in (0,1] and a is in [0,1). Thickness t is in (0,1]; te is 0 open or 1 closed. All numeric inputs must be finite.
+
+**Result:** Struct fields `m`, `k1`, `k2k1`. Coordinates and thickness use chord units; slopes and constants have no units.
+
+**Errors:** One output throws `ricemath:aerobasic:invalid_input` for invalid inputs or `ricemath:aerobasic:not_finite` for nonfinite results. Two outputs return an error detail record.
+
+**Example:**
+
+```matlab
+r = ricemath.aerobasic.naca5_reflex_constants(221);
+fprintf('%.6f %.6f %.6f\n', r.m, r.k1, r.k2k1);
+```
+
+Printed output:
+
+```text
+0.130000 51.990000 0.000764
+```
+
+**Method:** The Rust NACA section equations through the C library.
+
+### `naca5_reflex_camber`
+
+**In plain words:** Gives the mean-line values of a NACA section.
+
+**Call:** `r = ricemath.aerobasic.naca5_reflex_camber(221, 0.3, 0.5)`. Use single inputs for single precision.
+
+**Inputs:** Designation is 221, 231, 241 or 251; design lift is in (0,2]. For reflexed sections x is in [0,1]; for the 6-series x is in (0,1] and a is in [0,1). Thickness t is in (0,1]; te is 0 open or 1 closed. All numeric inputs must be finite.
+
+**Result:** Struct fields `yc`, `slope`. Coordinates and thickness use chord units; slopes and constants have no units.
+
+**Errors:** One output throws `ricemath:aerobasic:invalid_input` for invalid inputs or `ricemath:aerobasic:not_finite` for nonfinite results. Two outputs return an error detail record.
+
+**Example:**
+
+```matlab
+r = ricemath.aerobasic.naca5_reflex_camber(221, 0.3, 0.5);
+fprintf('%.6f %.6f\n', r.yc, r.slope);
+```
+
+Printed output:
+
+```text
+0.007675 -0.020677
+```
+
+**Method:** The Rust NACA section equations through the C library.
+
+### `naca5_reflex_surface`
+
+**In plain words:** Gives the surface points of a NACA section.
+
+**Call:** `r = ricemath.aerobasic.naca5_reflex_surface(221, 0.3, 0.12, 0.5, 0)`. Use single inputs for single precision.
+
+**Inputs:** Designation is 221, 231, 241 or 251; design lift is in (0,2]. For reflexed sections x is in [0,1]; for the 6-series x is in (0,1] and a is in [0,1). Thickness t is in (0,1]; te is 0 open or 1 closed. All numeric inputs must be finite.
+
+**Result:** Struct fields `xu`, `yu`, `xl`, `yl`. Coordinates and thickness use chord units; slopes and constants have no units.
+
+**Errors:** One output throws `ricemath:aerobasic:invalid_input` for invalid inputs or `ricemath:aerobasic:not_finite` for nonfinite results. Two outputs return an error detail record.
+
+**Example:**
+
+```matlab
+r = ricemath.aerobasic.naca5_reflex_surface(221, 0.3, 0.12, 0.5, 0);
+fprintf('%.6f %.6f %.6f %.6f\n', r.xu, r.yu, r.xl, r.yl);
+```
+
+Printed output:
+
+```text
+0.501094 0.060603 0.498906 -0.045254
+```
+
+**Method:** The Rust NACA section equations through the C library.
+
+### `naca6_mean_line`
+
+**In plain words:** Gives the mean-line values of a NACA section.
+
+**Call:** `r = ricemath.aerobasic.naca6_mean_line(0.5, 0.3, 0.5)`. Use single inputs for single precision.
+
+**Inputs:** Designation is 221, 231, 241 or 251; design lift is in (0,2]. For reflexed sections x is in [0,1]; for the 6-series x is in (0,1] and a is in [0,1). Thickness t is in (0,1]; te is 0 open or 1 closed. All numeric inputs must be finite.
+
+**Result:** Struct fields `yc`, `slope`. Coordinates and thickness use chord units; slopes and constants have no units.
+
+**Errors:** One output throws `ricemath:aerobasic:invalid_input` for invalid inputs or `ricemath:aerobasic:not_finite` for nonfinite results. Two outputs return an error detail record.
+
+**Example:**
+
+```matlab
+r = ricemath.aerobasic.naca6_mean_line(0.5, 0.3, 0.5);
+fprintf('%.6f %.6f\n', r.yc, r.slope);
+```
+
+Printed output:
+
+```text
+0.022064 -0.015915
+```
+
+**Method:** The Rust NACA section equations through the C library.
+
+### `naca6_mean_line_g_h`
+
+**In plain words:** Gives the mean-line values of a NACA section.
+
+**Call:** `r = ricemath.aerobasic.naca6_mean_line_g_h(0.5)`. Use single inputs for single precision.
+
+**Inputs:** Designation is 221, 231, 241 or 251; design lift is in (0,2]. For reflexed sections x is in [0,1]; for the 6-series x is in (0,1] and a is in [0,1). Thickness t is in (0,1]; te is 0 open or 1 closed. All numeric inputs must be finite.
+
+**Result:** Struct fields `g`, `h`. Coordinates and thickness use chord units; slopes and constants have no units.
+
+**Errors:** One output throws `ricemath:aerobasic:invalid_input` for invalid inputs or `ricemath:aerobasic:not_finite` for nonfinite results. Two outputs return an error detail record.
+
+**Example:**
+
+```matlab
+r = ricemath.aerobasic.naca6_mean_line_g_h(0.5);
+fprintf('%.6f %.6f\n', r.g, r.h);
+```
+
+Printed output:
+
+```text
+-0.201713 -0.500000
+```
+
+**Method:** The Rust NACA section equations through the C library.
+
 ## Errors
 
 Every function has two call forms:

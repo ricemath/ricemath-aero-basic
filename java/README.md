@@ -536,6 +536,7 @@ Not in this language: batch_kernel — not exported by the C header.
 
 **Result:** a scalar correlation value. **Errors:** invalid or nonfinite inputs raise AeroBasicException.
 
+<<<<<<< HEAD
 ### vlmGeneral
 
 **Call:** `AeroBasic.vlmGeneral(aspectRatio, taper, sweep, alpha, strips, rows, spacing, dihedral, camberSlope, momentRef, work)`.
@@ -573,6 +574,63 @@ The result is a `WingMoment` with dimensionless lift, induced drag and rolling m
 Invalid inputs, nonfinite curve results and failure to converge raise `AeroBasicException`.
 A callback exception or Error is retained and rethrown after the C call returns.
 Float arguments and a `SectionF` callback select `WingMomentF`.
+=======
+### naca5ReflexConstants
+
+**In plain words:** Gives the constants of a reflexed NACA 5-digit mean line.
+
+**Inputs:** `designation`: 221, 231, 241 or 251 (the four that Report 537 prints).
+
+**Result:** three numbers: `m`, `k1` and `k2/k1`. Call `AeroBasic.naca5ReflexConstants(221)` for the record `Naca5ReflexConstants`. With `(int designation, double[] out)` or `(int designation, float[] out)` the three numbers go into your array.
+
+**Errors:** a designation that is not printed raises `AeroBasicException` (INVALID_INPUT, field `designation`).
+
+**Example:** `AeroBasic.naca5ReflexConstants(221)` gives `m = 0.13` and `k1 = 51.99` (the reference file `tests/data/naca5_reflexed.tsv`; `ReplayTest` checks it).
+
+### naca5ReflexCamber
+
+**In plain words:** Height and slope of a reflexed NACA 5-digit mean line at one place along the chord.
+
+**Inputs:** `designation` (221, 231, 241 or 251), `designCl` (above 0, at most 2), `x` (0 to 1, fraction of the chord).
+
+**Result:** two numbers: height and slope. **Errors:** a value out of range raises `AeroBasicException`.
+
+**Call:** `Camber AeroBasic.naca5ReflexCamber(int designation, double designCl, double x)`.
+
+### naca5ReflexSurface
+
+**In plain words:** Upper and lower surface points of a reflexed NACA 5-digit section at one place along the chord.
+
+**Inputs:** `designation`, `designCl`, `t` (thickness, fraction of the chord), `x`, `te` (0 open, 1 closed trailing edge).
+
+**Result:** four numbers: `xu`, `yu`, `xl`, `yl`. **Errors:** a value out of range raises `AeroBasicException`.
+
+**Call:** `Surface AeroBasic.naca5ReflexSurface(int designation, double designCl, double t, double x, int te)`.
+
+### naca6MeanLine
+
+**In plain words:** Height and slope of a NACA 6-series mean line (type `a`) at one place along the chord.
+
+**Inputs:** `a` (from 0 up to but not including 1), `designCl` (above 0, at most 2), `x` (above 0, at most 1; the slope at 0 is infinite).
+
+**Result:** two numbers: height `yc` and slope. **Errors:** a value out of range raises `AeroBasicException`.
+
+**Call:** `Camber AeroBasic.naca6MeanLine(double a, double designCl, double x)`.
+
+### naca6MeanLineGH
+
+**In plain words:** The two constants `g` and `h` of a NACA 6-series mean line.
+
+**Inputs:** `a` (from 0 up to but not including 1).
+
+**Result:** two numbers, `g` and `h`. **Errors:** `a` out of range raises `AeroBasicException`.
+
+**Example:** `AeroBasic.naca6MeanLineGH(0.0)` gives `g = -0.25` and `h = -0.5` (reference file `tests/data/naca6.tsv`; `ReplayTest` checks it).
+
+**Call:** `Naca6GH AeroBasic.naca6MeanLineGH(double a)`.
+
+Not offered: the 6-series thickness and the 16-series, because Rust does not have them.
+>>>>>>> origin/dev-001
 
 ### errorKind
 

@@ -102,6 +102,26 @@ int32_t rm_aerobasic_naca4_nodes_f32(float m, float p, float t, int32_t te, floa
 int32_t rm_aerobasic_hess_smith(const double *nodes, size_t nodes_len, double alpha, double *work, size_t work_len, double *cp, size_t cp_len, double *out, RmAerobasicErrorDetail *detail);
 /* Solves the panel flow; nodes are x, y pairs, cp has `nodes_len - 1` entries; writes 3 values to out. */
 int32_t rm_aerobasic_hess_smith_f32(const float *nodes, size_t nodes_len, float alpha, float *work, size_t work_len, float *cp, size_t cp_len, float *out, RmAerobasicErrorDetail *detail);
+/* Writes m, k1 and k2/k1 of a reflexed NACA 5-digit mean line to out (3 values). */
+int32_t rm_aerobasic_naca5_reflex_constants(int32_t designation, double *out, RmAerobasicErrorDetail *detail);
+/* Writes m, k1 and k2/k1 of a reflexed NACA 5-digit mean line to out (3 values). */
+int32_t rm_aerobasic_naca5_reflex_constants_f32(int32_t designation, float *out, RmAerobasicErrorDetail *detail);
+/* Writes camber and slope of a reflexed NACA 5-digit mean line at x to out (2 values). */
+int32_t rm_aerobasic_naca5_reflex_camber(int32_t designation, double design_cl, double x, double *out, RmAerobasicErrorDetail *detail);
+/* Writes camber and slope of a reflexed NACA 5-digit mean line at x to out (2 values). */
+int32_t rm_aerobasic_naca5_reflex_camber_f32(int32_t designation, float design_cl, float x, float *out, RmAerobasicErrorDetail *detail);
+/* Writes xu, yu, xl, yl of a reflexed NACA 5-digit section at x to out (4 values). */
+int32_t rm_aerobasic_naca5_reflex_surface(int32_t designation, double design_cl, double t, double x, int32_t te, double *out, RmAerobasicErrorDetail *detail);
+/* Writes xu, yu, xl, yl of a reflexed NACA 5-digit section at x to out (4 values). */
+int32_t rm_aerobasic_naca5_reflex_surface_f32(int32_t designation, float design_cl, float t, float x, int32_t te, float *out, RmAerobasicErrorDetail *detail);
+/* Writes yc and slope of a NACA 6-series mean line at x to out (2 values). */
+int32_t rm_aerobasic_naca6_mean_line(double a, double design_cl, double x, double *out, RmAerobasicErrorDetail *detail);
+/* Writes yc and slope of a NACA 6-series mean line at x to out (2 values). */
+int32_t rm_aerobasic_naca6_mean_line_f32(float a, float design_cl, float x, float *out, RmAerobasicErrorDetail *detail);
+/* Writes g and h of a NACA 6-series mean line to out (2 values). */
+int32_t rm_aerobasic_naca6_mean_line_g_h(double a, double *out, RmAerobasicErrorDetail *detail);
+/* Writes g and h of a NACA 6-series mean line to out (2 values). */
+int32_t rm_aerobasic_naca6_mean_line_g_h_f32(float a, float *out, RmAerobasicErrorDetail *detail);
 /* Writes the thin-airfoil results to out (4 values). */
 int32_t rm_aerobasic_thin_naca4(double m, double p, double alpha, double *out, RmAerobasicErrorDetail *detail);
 /* Writes the thin-airfoil results to out (4 values). */

@@ -71,7 +71,34 @@ macro_rules! functions {
     };
 }
 
+fn designation(code: i32) -> Result<u16, aero::Error> {
+    u16::try_from(code).map_err(|_| aero::Error::InvalidInput {
+        name: "designation",
+        reason: "must be a supported reflexed designation",
+    })
+}
+
 functions! {
+    "Constants m, k1 and k2/k1 of a reflexed 5-digit mean line."
+    naca5_reflex_constants naca5_reflex_constants_f32 (designation: code) ["designation", "out"]
+    {} => aero::naca5_reflexed::naca5_reflex_constants::<Real>(self::designation(designation)?), convert::named("Naca5ReflexConstants");
+
+    "Height (chord) and slope of a reflexed 5-digit mean line."
+    naca5_reflex_camber naca5_reflex_camber_f32 (designation: code, design_cl: real, x: real) ["designation", "design_cl", "x", "out"]
+    {} => aero::naca5_reflexed::naca5_reflex_camber(self::designation(designation)?, design_cl, x), convert::named("Camber");
+
+    "Surface points (chord) of a reflexed 5-digit section."
+    naca5_reflex_surface naca5_reflex_surface_f32 (designation: code, design_cl: real, t: real, x: real, te: code) ["designation", "design_cl", "t", "x", "te", "out"]
+    {} => aero::naca5_reflexed::naca5_reflex_surface(self::designation(designation)?, design_cl, t, x, edge(te)?), convert::named("Surface");
+
+    "Height (chord) and slope of a 6-series mean line."
+    naca6_mean_line naca6_mean_line_f32 (a: real, design_cl: real, x: real) ["a", "design_cl", "x", "out"]
+    {} => aero::naca6::naca6_mean_line(a, design_cl, x), convert::named("Camber");
+
+    "Constants g and h of a 6-series mean line."
+    naca6_mean_line_g_h naca6_mean_line_g_h_f32 (a: real) ["a", "out"]
+    {} => aero::naca6::naca6_mean_line_g_h(a), convert::named("Naca6MeanLineGH");
+
     "Solve a dense linear system.\n\n`a` holds `n` rows of `n + 1` values (the last one is the right side), as rows or flat. Returns the `n` solution values. `a` is not changed."
     solve_dense solve_dense_f32 (a: list, n: size) ["a", "a_len", "n", "out"]
     {matrix = flat(a, n.saturating_add(1))} => {

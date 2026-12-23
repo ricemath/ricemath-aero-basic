@@ -202,6 +202,28 @@ public final class AeroBasic {
     /** Result values in the order of the C output.
      * @param m the m component
      * @param k1 the k1 component
+     * @param k2k1 the k2/k1 component
+     */
+    public record Naca5ReflexConstants(double m, double k1, double k2k1) {}
+    /** Result values in the order of the C output.
+     * @param m the m component
+     * @param k1 the k1 component
+     * @param k2k1 the k2/k1 component
+     */
+    public record Naca5ReflexConstantsF(float m, float k1, float k2k1) {}
+    /** Result values in the order of the C output.
+     * @param g the g component
+     * @param h the h component
+     */
+    public record Naca6GH(double g, double h) {}
+    /** Result values in the order of the C output.
+     * @param g the g component
+     * @param h the h component
+     */
+    public record Naca6GHF(float g, float h) {}
+    /** Result values in the order of the C output.
+     * @param m the m component
+     * @param k1 the k1 component
      */
     public record Naca5Constants(double m, double k1) {}
     /** Result values in the order of the C output.
@@ -585,6 +607,145 @@ public final class AeroBasic {
             float[] out = new float[4];
             c.run("naca5_surface_f32", designCl, p, t, x, te, c.array(out));
             return new SurfaceF(out[0], out[1], out[2], out[3]);
+        }
+    }
+    /** Calls the C naca5_reflex_constants function. See the user page for units and input ranges.
+     * @param designation the C designation argument
+     * @return the computed result
+     */
+    public static Naca5ReflexConstants naca5ReflexConstants(int designation) {
+        try (var c = new Call()) {
+            double[] out = new double[3];
+            c.run("naca5_reflex_constants", designation, c.array(out));
+            return new Naca5ReflexConstants(out[0], out[1], out[2]);
+        }
+    }
+    /** Calls the C naca5_reflex_constants function and fills a caller array, so that the argument types name the precision.
+     * @param designation the C designation argument
+     * @param out the array that receives m, k1 and k2/k1 (3 values)
+     */
+    public static void naca5ReflexConstants(int designation, double[] out) {
+        if (out.length < 3) throw new IllegalArgumentException("out needs 3 values");
+        try (var c = new Call()) {
+            double[] r = new double[3];
+            c.run("naca5_reflex_constants", designation, c.array(r));
+            System.arraycopy(r, 0, out, 0, 3);
+        }
+    }
+    /** Calls the C naca5_reflex_constants_f32 function. The single precision form fills a caller array, because the arguments alone do not tell the precision.
+     * @param designation the C designation argument
+     * @param out the array that receives m, k1 and k2/k1 (3 values)
+     */
+    public static void naca5ReflexConstants(int designation, float[] out) {
+        if (out.length < 3) throw new IllegalArgumentException("out needs 3 values");
+        try (var c = new Call()) {
+            float[] r = new float[3];
+            c.run("naca5_reflex_constants_f32", designation, c.array(r));
+            System.arraycopy(r, 0, out, 0, 3);
+        }
+    }
+    /** Calls the C naca5_reflex_camber function. See the user page for units and input ranges.
+     * @param designation the C designation argument
+     * @param designCl the C designCl argument
+     * @param x the C x argument
+     * @return the computed result
+     */
+    public static Camber naca5ReflexCamber(int designation, double designCl, double x) {
+        try (var c = new Call()) {
+            double[] out = new double[2];
+            c.run("naca5_reflex_camber", designation, designCl, x, c.array(out));
+            return new Camber(out[0], out[1]);
+        }
+    }
+    /** Calls the C naca5_reflex_camber function. See the user page for units and input ranges.
+     * @param designation the C designation argument
+     * @param designCl the C designCl argument
+     * @param x the C x argument
+     * @return the computed result
+     */
+    public static CamberF naca5ReflexCamber(int designation, float designCl, float x) {
+        try (var c = new Call()) {
+            float[] out = new float[2];
+            c.run("naca5_reflex_camber_f32", designation, designCl, x, c.array(out));
+            return new CamberF(out[0], out[1]);
+        }
+    }
+    /** Calls the C naca5_reflex_surface function. See the user page for units and input ranges.
+     * @param designation the C designation argument
+     * @param designCl the C designCl argument
+     * @param t the C t argument
+     * @param x the C x argument
+     * @param te the C te argument
+     * @return the computed result
+     */
+    public static Surface naca5ReflexSurface(int designation, double designCl, double t, double x, int te) {
+        try (var c = new Call()) {
+            double[] out = new double[4];
+            c.run("naca5_reflex_surface", designation, designCl, t, x, te, c.array(out));
+            return new Surface(out[0], out[1], out[2], out[3]);
+        }
+    }
+    /** Calls the C naca5_reflex_surface function. See the user page for units and input ranges.
+     * @param designation the C designation argument
+     * @param designCl the C designCl argument
+     * @param t the C t argument
+     * @param x the C x argument
+     * @param te the C te argument
+     * @return the computed result
+     */
+    public static SurfaceF naca5ReflexSurface(int designation, float designCl, float t, float x, int te) {
+        try (var c = new Call()) {
+            float[] out = new float[4];
+            c.run("naca5_reflex_surface_f32", designation, designCl, t, x, te, c.array(out));
+            return new SurfaceF(out[0], out[1], out[2], out[3]);
+        }
+    }
+    /** Calls the C naca6_mean_line function. See the user page for units and input ranges.
+     * @param a the C a argument
+     * @param designCl the C designCl argument
+     * @param x the C x argument
+     * @return the computed result
+     */
+    public static Camber naca6MeanLine(double a, double designCl, double x) {
+        try (var c = new Call()) {
+            double[] out = new double[2];
+            c.run("naca6_mean_line", a, designCl, x, c.array(out));
+            return new Camber(out[0], out[1]);
+        }
+    }
+    /** Calls the C naca6_mean_line function. See the user page for units and input ranges.
+     * @param a the C a argument
+     * @param designCl the C designCl argument
+     * @param x the C x argument
+     * @return the computed result
+     */
+    public static CamberF naca6MeanLine(float a, float designCl, float x) {
+        try (var c = new Call()) {
+            float[] out = new float[2];
+            c.run("naca6_mean_line_f32", a, designCl, x, c.array(out));
+            return new CamberF(out[0], out[1]);
+        }
+    }
+    /** Calls the C naca6_mean_line_g_h function. See the user page for units and input ranges.
+     * @param a the C a argument
+     * @return the computed result
+     */
+    public static Naca6GH naca6MeanLineGH(double a) {
+        try (var c = new Call()) {
+            double[] out = new double[2];
+            c.run("naca6_mean_line_g_h", a, c.array(out));
+            return new Naca6GH(out[0], out[1]);
+        }
+    }
+    /** Calls the C naca6_mean_line_g_h function. See the user page for units and input ranges.
+     * @param a the C a argument
+     * @return the computed result
+     */
+    public static Naca6GHF naca6MeanLineGH(float a) {
+        try (var c = new Call()) {
+            float[] out = new float[2];
+            c.run("naca6_mean_line_g_h_f32", a, c.array(out));
+            return new Naca6GHF(out[0], out[1]);
         }
     }
     /** Calls the C naca4_nodes function. See the user page for units and input ranges.

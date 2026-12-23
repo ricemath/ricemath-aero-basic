@@ -696,6 +696,7 @@ Words to know:
 
 - **Method:** it uses Gaussian elimination with row swaps.
 
+<<<<<<< HEAD
 ### `vlm_general`
 
 ```python
@@ -766,6 +767,120 @@ Computes full-span lift using a caller section curve.
 **Errors:** invalid or nonfinite inputs raise `InvalidInputError`; nonfinite results raise `NotFiniteError`. Linear solves can raise `SingularError`; the nonlinear solver can raise `NotConvergedError`.
 
 Use the `_f32` suffix for single precision. Both backends allocate their own work buffers.
+=======
+
+### `naca5_reflex_constants`
+
+**In plain words:** Gives the reflexed or 6-series mean-line result.
+
+- **Call:** `aero.naca5_reflex_constants(221)` first. Add `_f32` to the name for single precision.
+- **Inputs:** Inputs, units and errors follow the [Python API page](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/python.md).
+- **Result:** The result is a named tuple: `Naca5ReflexConstants(m=0.13, k1=51.99, k2k1=0.0007638537713571533)`.
+
+- **Errors:** Invalid inputs raise `InvalidInputError`; nonfinite results raise `NotFiniteError`.
+- **Method:** The Rust NACA section equations.
+- **Example:**
+
+  ```python
+  import pyrmathaerobasic as aero
+
+  print(aero.naca5_reflex_constants(221))
+  ```
+
+  ```text
+  Naca5ReflexConstants(m=0.13, k1=51.99, k2k1=0.0007638537713571533)
+  ```
+
+### `naca5_reflex_camber`
+
+**In plain words:** Gives the reflexed or 6-series mean-line result.
+
+- **Call:** `aero.naca5_reflex_camber(221, 0.3, 0.5)` first. Add `_f32` to the name for single precision.
+- **Inputs:** Inputs, units and errors follow the [Python API page](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/python.md).
+- **Result:** The result is a named tuple: `Camber(yc=0.007674516718223003, slope=-0.02067716174413784)`.
+
+- **Errors:** Invalid inputs raise `InvalidInputError`; nonfinite results raise `NotFiniteError`.
+- **Method:** The Rust NACA section equations.
+- **Example:**
+
+  ```python
+  import pyrmathaerobasic as aero
+
+  print(aero.naca5_reflex_camber(221, 0.3, 0.5))
+  ```
+
+  ```text
+  Camber(yc=0.007674516718223003, slope=-0.02067716174413784)
+  ```
+
+### `naca5_reflex_surface`
+
+**In plain words:** Gives the reflexed or 6-series mean-line result.
+
+- **Call:** `aero.naca5_reflex_surface(221, 0.3, 0.12, 0.5, 0)` first. Add `_f32` to the name for single precision.
+- **Inputs:** Inputs, units and errors follow the [Python API page](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/python.md).
+- **Result:** The result is a named tuple: `Surface(xu=0.5010944202214361, yu=0.06060345517596021, xl=0.49890557977856387, yl=-0.04525442173951421)`.
+
+- **Errors:** Invalid inputs raise `InvalidInputError`; nonfinite results raise `NotFiniteError`.
+- **Method:** The Rust NACA section equations.
+- **Example:**
+
+  ```python
+  import pyrmathaerobasic as aero
+
+  print(aero.naca5_reflex_surface(221, 0.3, 0.12, 0.5, 0))
+  ```
+
+  ```text
+  Surface(xu=0.5010944202214361, yu=0.06060345517596021, xl=0.49890557977856387, yl=-0.04525442173951421)
+  ```
+
+### `naca6_mean_line`
+
+**In plain words:** Gives the reflexed or 6-series mean-line result.
+
+- **Call:** `aero.naca6_mean_line(0.5, 0.3, 0.5)` first. Add `_f32` to the name for single precision.
+- **Inputs:** Inputs, units and errors follow the [Python API page](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/python.md).
+- **Result:** The result is a named tuple: `Camber(yc=0.022063560015265164, slope=-0.015915494309189534)`.
+
+- **Errors:** Invalid inputs raise `InvalidInputError`; nonfinite results raise `NotFiniteError`.
+- **Method:** The Rust NACA section equations.
+- **Example:**
+
+  ```python
+  import pyrmathaerobasic as aero
+
+  print(aero.naca6_mean_line(0.5, 0.3, 0.5))
+  ```
+
+  ```text
+  Camber(yc=0.022063560015265164, slope=-0.015915494309189534)
+  ```
+
+### `naca6_mean_line_g_h`
+
+**In plain words:** Gives the reflexed or 6-series mean-line result.
+
+- **Call:** `aero.naca6_mean_line_g_h(0.5)` first. Add `_f32` to the name for single precision.
+- **Inputs:** Inputs, units and errors follow the [Python API page](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/python.md).
+- **Result:** The result is a named tuple: `Naca6MeanLineGH(g=-0.20171320486001365, h=-0.5)`.
+
+- **Errors:** Invalid inputs raise `InvalidInputError`; nonfinite results raise `NotFiniteError`.
+- **Method:** The Rust NACA section equations.
+- **Example:**
+
+  ```python
+  import pyrmathaerobasic as aero
+
+  print(aero.naca6_mean_line_g_h(0.5))
+  ```
+
+  ```text
+  Naca6MeanLineGH(g=-0.20171320486001365, h=-0.5)
+  ```
+
+
+>>>>>>> origin/dev-001
 
 ## Errors
 

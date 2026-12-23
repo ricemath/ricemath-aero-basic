@@ -462,3 +462,89 @@ export function vlm_general(
     ),
   );
 }
+
+/**
+ * Returns the dimensionless constants of a reflexed 5-digit mean line.
+ * @customfunction NACA5_REFLEX_CONSTANTS
+ * @param designation Dimensionless designation: 221, 231, 241 or 251.
+ * @returns One row: m, k1, k2k1.
+ */
+export function naca5_reflex_constants(designation: number): number[][] {
+  return call(() =>
+    row(engine().f64.naca5ReflexConstants(integer("designation", designation)), "m", "k1", "k2k1"),
+  );
+}
+
+/**
+ * Returns height in chord units and dimensionless slope of a reflexed mean line.
+ * @customfunction NACA5_REFLEX_CAMBER
+ * @param designation Dimensionless designation: 221, 231, 241 or 251.
+ * @param design_cl Dimensionless design lift, finite in (0, 2].
+ * @param x Position in chord units, finite in [0, 1].
+ * @returns One row: yc, slope.
+ */
+export function naca5_reflex_camber(designation: number, design_cl: number, x: number): number[][] {
+  return call(() =>
+    row(
+      engine().f64.naca5ReflexCamber(integer("designation", designation), design_cl, x),
+      "yc",
+      "slope",
+    ),
+  );
+}
+
+/**
+ * Returns upper and lower reflexed surface points in chord units.
+ * @customfunction NACA5_REFLEX_SURFACE
+ * @param designation Dimensionless designation: 221, 231, 241 or 251.
+ * @param design_cl Dimensionless design lift, finite in (0, 2].
+ * @param t Thickness/chord, finite in (0, 1].
+ * @param x Position in chord units, finite in [0, 1].
+ * @param te Dimensionless edge: 0 open or 1 closed.
+ * @returns One row: xu, yu, xl, yl.
+ */
+export function naca5_reflex_surface(
+  designation: number,
+  design_cl: number,
+  t: number,
+  x: number,
+  te: number,
+): number[][] {
+  return call(() =>
+    row(
+      engine().f64.naca5ReflexSurface(
+        integer("designation", designation),
+        design_cl,
+        t,
+        x,
+        trailingEdge(te),
+      ),
+      "xu",
+      "yu",
+      "xl",
+      "yl",
+    ),
+  );
+}
+
+/**
+ * Returns height in chord units and dimensionless slope of a 6-series mean line.
+ * @customfunction NACA6_MEAN_LINE
+ * @param a Dimensionless loaded chord fraction, finite in [0, 1).
+ * @param design_cl Dimensionless design lift, finite in (0, 2].
+ * @param x Position in chord units, finite in (0, 1].
+ * @returns One row: yc, slope.
+ */
+export function naca6_mean_line(a: number, design_cl: number, x: number): number[][] {
+  return call(() => row(engine().f64.naca6MeanLine(a, design_cl, x), "yc", "slope"));
+}
+
+/**
+ * Returns the dimensionless g and h of a 6-series mean line.
+ * @customfunction NACA6_MEAN_LINE_G_H
+ * @param a Dimensionless loaded chord fraction, finite in [0, 1).
+ * @returns One row: g, h.
+ */
+export function naca6_mean_line_g_h(a: number): number[][] {
+  return call(() => row(engine().f64.naca6MeanLineGH(a), "g", "h"));
+}

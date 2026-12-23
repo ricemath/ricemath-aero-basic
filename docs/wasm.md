@@ -1,5 +1,100 @@
 # WebAssembly module and JavaScript wrapper
 
+### `naca5_reflex_constants`
+
+**In plain words:** Gives the three constants of a reflexed 5-digit mean line.
+
+- **Call:** `m.f64.naca5ReflexConstants(221)`. Use `m.f32` for single precision.
+- **Inputs:** designation is 221, 231, 241 or 251, with no units. All numeric inputs must be finite.
+- **Result:** m, k1 and k2k1 have no units.
+- **Errors:** `AeroBasicError` names an invalid input or a nonfinite result.
+- **Method:** Published reflexed mean-line constants.
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.naca5ReflexConstants(221)));
+  ```
+
+  ```text
+  {"m":0.13,"k1":51.99,"k2k1":0.0007638537713571533}
+  ```
+
+### `naca5_reflex_camber`
+
+**In plain words:** Gives the height and slope of a reflexed mean line.
+
+- **Call:** `m.f64.naca5ReflexCamber(221, 0.3, 0.5)`. Use `m.f32` for single precision.
+- **Inputs:** designation as above; design_cl in (0,2], with no units; x in [0,1] in chord units. All numeric inputs must be finite.
+- **Result:** yc is in chord units; slope has no units.
+- **Errors:** `AeroBasicError` names an invalid input or a nonfinite result.
+- **Method:** Piecewise cubic reflexed mean line.
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.naca5ReflexCamber(221, 0.3, 0.5)));
+  ```
+
+  ```text
+  {"yc":0.007674516718223003,"slope":-0.02067716174413784}
+  ```
+
+### `naca5_reflex_surface`
+
+**In plain words:** Gives upper and lower surface points of a reflexed section.
+
+- **Call:** `m.f64.naca5ReflexSurface(221, 0.3, 0.12, 0.5, 0)`. Use `m.f32` for single precision.
+- **Inputs:** designation and design_cl as above; t in (0,1] and x in [0,1] in chord units; te is 0 (open) or 1 (closed). All numeric inputs must be finite.
+- **Result:** xu, yu, xl and yl are in chord units.
+- **Errors:** `AeroBasicError` names an invalid input or a nonfinite result.
+- **Method:** NACA 4-digit thickness normal to the reflexed mean line.
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.naca5ReflexSurface(221, 0.3, 0.12, 0.5, 0)));
+  ```
+
+  ```text
+  {"xu":0.5010944202214361,"yu":0.06060345517596021,"xl":0.49890557977856387,"yl":-0.04525442173951421}
+  ```
+
+### `naca6_mean_line`
+
+**In plain words:** Gives the height and slope of a 6-series mean line.
+
+- **Call:** `m.f64.naca6MeanLine(0.5, 0.3, 0.5)`. Use `m.f32` for single precision.
+- **Inputs:** a in [0,1) and design_cl in (0,2], with no units; x in (0,1] in chord units. All numeric inputs must be finite.
+- **Result:** yc is in chord units; slope has no units.
+- **Errors:** `AeroBasicError` names an invalid input or a nonfinite result.
+- **Method:** NACA 6-series logarithmic mean-line equations.
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.naca6MeanLine(0.5, 0.3, 0.5)));
+  ```
+
+  ```text
+  {"yc":0.022063560015265164,"slope":-0.015915494309189534}
+  ```
+
+### `naca6_mean_line_g_h`
+
+**In plain words:** Gives the two constants of a 6-series mean line.
+
+- **Call:** `m.f64.naca6MeanLineGH(0.5)`. Use `m.f32` for single precision.
+- **Inputs:** a in [0,1), with no units. All numeric inputs must be finite.
+- **Result:** g and h have no units.
+- **Errors:** `AeroBasicError` names an invalid input or a nonfinite result.
+- **Method:** NACA 6-series defining equations for g and h.
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.naca6MeanLineGH(0.5)));
+  ```
+
+  ```text
+  {"g":-0.20171320486001365,"h":-0.5}
+  ```
+
 ## Status
 
 | Part | Content | Status |
