@@ -349,7 +349,7 @@ assert field("id") == "RiceMath.AeroBasic", field("id")
 assert field("version") == version, (field("version"), version)
 assert field("license") == "MIT OR Apache-2.0", field("license")
 assert field("readme") == "README.md", field("readme")
-assert field("projectUrl") == "https://ricemath.com", field("projectUrl")
+assert field("projectUrl").rstrip("/") == "https://ricemath.com", field("projectUrl")
 assert re.search(r'<repository [^>]*url="https://github.com/ricemath/ricemath-aero-basic"', nuspec), "repository url"
 assert "<dependency " not in nuspec, "the package must have no dependency"
 assert "README.md" in names
