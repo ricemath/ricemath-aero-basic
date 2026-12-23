@@ -61,3 +61,26 @@ await test("documented expanded wing outputs", (): void => {
   );
   assert.equal(show(vlm_general(6, 1, 0, 0.1, 10, 1)), "0.443139 0.009611 -0.110231");
 });
+
+await test("NACA family references and invalid inputs", async (): Promise<void> => {
+  const fns = await import("../src/functions.ts");
+  const functions = fns as unknown as Record<string, (...args: number[]) => number[][]>;
+  for (const name of ["naca5_reflexed", "naca6"]) {
+    const text = await readFile(`tests/data/${name}.tsv`, "utf8");
+    for (const line of text.trim().split("\n")) {
+      if (line.startsWith("#") || line.startsWith("function")) continue;
+      const f = line.split("\t");
+      const fn = functions[f[0] ?? ""];
+      assert.ok(fn);
+      const values = fn(...(f[2] ?? "").split(",").map(Number));
+      const want = Number(f[4]);
+      const bound = Number(f[5]) * Number.EPSILON * Math.max(0.01, Math.abs(want));
+      assert.ok(Math.abs((values[0]?.[Number(f[3])] ?? NaN) - want) <= bound, line);
+    }
+  }
+  assert.throws((): unknown => fns.naca5_reflex_constants(210), /designation/);
+  assert.throws((): unknown => fns.naca5_reflex_camber(221, 0, 0.5), /design_cl/);
+  assert.throws((): unknown => fns.naca5_reflex_surface(221, 0.3, 0, 0.5, 0), /t/);
+  assert.throws((): unknown => fns.naca6_mean_line(0.5, 0.3, 0), /x/);
+  assert.throws((): unknown => fns.naca6_mean_line_g_h(1), /a/);
+});
