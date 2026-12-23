@@ -76,7 +76,10 @@ fn reason_code(u: &Unavailable, names: &[&str]) -> u32 {
 
 fn warning_code(w: Option<Warning>, names: &[&str]) -> u32 {
     w.map_or(RM_AERO_BASIC_NOTE_NONE, |w| {
-        let at = names.iter().position(|n| *n == w.input).map_or(0, |i| i + 1);
+        let at = names
+            .iter()
+            .position(|n| *n == w.input)
+            .map_or(0, |i| i + 1);
         RM_AERO_BASIC_NOTE_NEAR_LIMIT | (u32::try_from(at).unwrap_or(0) << 8)
     })
 }
@@ -141,7 +144,7 @@ fn fault_of(e: UncertainError, ps: &[&[&str]], pos: (usize, usize)) -> Fault {
 
 /// Raw pointers of one propagate call (the export checks the required ones for null).
 #[derive(Debug)]
-pub struct Args<T> {
+pub(super) struct Args<T> {
     values: *const T,
     std_devs: *const T,
     corr: *const T,
@@ -172,7 +175,7 @@ const NO_PARTIAL: UncertainError = UncertainError::Unavailable(Unavailable {
 });
 
 /// Propagates, validates everything, then writes the outputs.
-pub fn prop<T: Float, const N: usize, const K: usize>(
+pub(super) fn prop<T: Float, const N: usize, const K: usize>(
     a: &Args<T>,
     names: &[&'static str; N],
     ps: &[&[&str]],
@@ -184,8 +187,10 @@ pub fn prop<T: Float, const N: usize, const K: usize>(
     ) -> Result<[Propagated<T, N>; K], UncertainError>,
     part: impl FnOnce(&[T; N], &[T; N]) -> Result<[Field<T>; K], UncertainError>,
 ) -> Outcome {
-    // SAFETY: the export checked null; the caller guarantees N readable values and deviations.
-    let (v, s) = unsafe { (&*a.values.cast::<[T; N]>(), &*a.std_devs.cast::<[T; N]>()) };
+    // SAFETY: the export checked null; the caller guarantees N readable values.
+    let v = unsafe { &*a.values.cast::<[T; N]>() };
+    // SAFETY: the export checked null; the caller guarantees N readable deviations.
+    let s = unsafe { &*a.std_devs.cast::<[T; N]>() };
     let c = if a.corr.is_null() {
         None
     } else {
@@ -210,8 +215,8 @@ pub fn prop<T: Float, const N: usize, const K: usize>(
             }
         }
         Err(UncertainError::Unavailable(u)) if c.is_none() => {
-            let fields = part(v, s)
-                .map_err(|_| fault_of(UncertainError::Unavailable(u), ps, pos))?;
+            let fields =
+                part(v, s).map_err(|_| fault_of(UncertainError::Unavailable(u), ps, pos))?;
             let nan = T::from_f64(f64::NAN);
             for ((o, g), f) in outs.iter_mut().zip(rows.iter_mut()).zip(&fields) {
                 *g = [nan; N];
@@ -233,13 +238,17 @@ pub fn prop<T: Float, const N: usize, const K: usize>(
     }
     for (k, o) in outs.iter().enumerate() {
         // SAFETY: the caller guarantees K writable outputs.
-        unsafe { put(a.out.add(k), *o) };
+        let dest = unsafe { a.out.add(k) };
+        // SAFETY: the destination is writable and aligned, disjoint from the inputs.
+        unsafe { put(dest, *o) };
     }
     if !a.out_grad.is_null() {
         for (k, row) in rows.iter().enumerate() {
             for (j, g) in row.iter().enumerate() {
                 // SAFETY: the caller guarantees K by N writable gradient entries.
-                unsafe { put(a.out_grad.add(k * N + j), *g) };
+                let dest = unsafe { a.out_grad.add(k * N + j) };
+                // SAFETY: the destination is writable and aligned, disjoint from the inputs.
+                unsafe { put(dest, *g) };
             }
         }
     }
@@ -247,7 +256,7 @@ pub fn prop<T: Float, const N: usize, const K: usize>(
 }
 
 /// One-output form of [`prop`].
-pub fn prop1<T: Float, const N: usize>(
+pub(super) fn prop1<T: Float, const N: usize>(
     a: &Args<T>,
     names: &[&'static str; N],
     ps: &[&[&str]],
@@ -269,7 +278,7 @@ pub fn prop1<T: Float, const N: usize>(
 }
 
 /// Builds the measured pair of input `i` (the propagate call validated the inputs).
-pub fn m<T: Float>(v: &[T], s: &[T], i: usize) -> Result<Measured<T>, UncertainError> {
+pub(super) fn m<T: Float>(v: &[T], s: &[T], i: usize) -> Result<Measured<T>, UncertainError> {
     match (v.get(i), s.get(i)) {
         (Some(v), Some(s)) => Measured::new(*v, *s),
         _ => Err(NO_PARTIAL),

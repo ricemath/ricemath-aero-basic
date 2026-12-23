@@ -22,10 +22,25 @@ fn list(s: &str) -> Vec<f64> {
 /// Given the frozen measured types, when the layout is read, then sizes and offsets are fixed.
 #[test]
 fn frozen_layouts() {
-    assert_eq!((size_of::<RmMeasured>(), offset_of!(RmMeasured, std_dev)), (16, 8));
-    assert_eq!((size_of::<RmMeasuredF32>(), offset_of!(RmMeasuredF32, std_dev)), (8, 4));
-    assert_eq!((size_of::<Out<f64>>(), offset_of!(Out<f64>, note)), (24, 16));
-    assert_eq!((size_of::<Out<f64>>(), offset_of!(Out<f64>, reserved)), (24, 20));
+    assert_eq!(
+        (size_of::<RmMeasured>(), offset_of!(RmMeasured, std_dev)),
+        (16, 8)
+    );
+    assert_eq!(
+        (
+            size_of::<RmMeasuredF32>(),
+            offset_of!(RmMeasuredF32, std_dev)
+        ),
+        (8, 4)
+    );
+    assert_eq!(
+        (size_of::<Out<f64>>(), offset_of!(Out<f64>, note)),
+        (24, 16)
+    );
+    assert_eq!(
+        (size_of::<Out<f64>>(), offset_of!(Out<f64>, reserved)),
+        (24, 20)
+    );
     assert_eq!((size_of::<Out<f32>>(), offset_of!(Out<f32>, note)), (16, 8));
     assert_eq!(offset_of!(Out<f32>, std_dev), 4);
 }
@@ -56,10 +71,16 @@ int main(void) {\n\
   typedef char a8[offsetof(rm_measured_f32, std_dev) == 4 ? 1 : -1];\n\
   return 0;\n}\n";
     let inc = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("include");
-    for (order, first, second) in [(0, "other.h", "ricemath_aero_basic_uncertain.h"), (1, "ricemath_aero_basic_uncertain.h", "other.h")] {
+    for (order, first, second) in [
+        (0, "other.h", "ricemath_aero_basic_uncertain.h"),
+        (1, "ricemath_aero_basic_uncertain.h", "other.h"),
+    ] {
         for (cc, std, ext) in [("cc", "-std=c99", "c"), ("c++", "-std=c++11", "cpp")] {
             let src = dir.join(format!("t{order}.{ext}"));
-            let text = format!("#include \"{first}\"\n#include \"{second}\"\n{}", body.replace("  static_assert_dummy:;\n", ""));
+            let text = format!(
+                "#include \"{first}\"\n#include \"{second}\"\n{}",
+                body.replace("  static_assert_dummy:;\n", "")
+            );
             std::fs::write(&src, text).unwrap();
             let out = std::process::Command::new(cc)
                 .args([std, "-Wno-unused-local-typedefs", "-fsyntax-only", "-I"])
@@ -69,7 +90,11 @@ int main(void) {\n\
                 .arg(&src)
                 .output()
                 .unwrap();
-            assert!(out.status.success(), "{cc} order {order}: {}", String::from_utf8_lossy(&out.stderr));
+            assert!(
+                out.status.success(),
+                "{cc} order {order}: {}",
+                String::from_utf8_lossy(&out.stderr)
+            );
         }
     }
 }
@@ -85,7 +110,12 @@ fn replay_reference_rows() {
     for line in text.lines() {
         let c: Vec<&str> = line.split('\t').collect();
         let (name, k) = (c[0], c[1].parse::<usize>().unwrap());
-        let (v, s, want_g, want_sd) = (list(c[2]), list(c[3]), list(c[4]), c[5].parse::<f64>().unwrap());
+        let (v, s, want_g, want_sd) = (
+            list(c[2]),
+            list(c[3]),
+            list(c[4]),
+            c[5].parse::<f64>().unwrap(),
+        );
         let mut out = [BLANK; 4];
         let mut g = [f64::NAN; 16];
         let mut d = RmAerobasicErrorDetail::default();
@@ -93,28 +123,88 @@ fn replay_reference_rows() {
             ($f:ident $(, $extra:expr)?) => { unsafe { $f(v.as_ptr(), s.as_ptr(), null(), $($extra,)? out.as_mut_ptr(), g.as_mut_ptr(), &mut d) } };
         }
         let (code, nominal, n) = match name {
-            "thwaites_l_cb" => (go!(rm_aerobasic_thwaites_l_cb_propagate), t::thwaites_l_cb(v[0]).unwrap(), 1),
-            "thwaites_h_cb" => (go!(rm_aerobasic_thwaites_h_cb_propagate), t::thwaites_h_cb(v[0]).unwrap(), 1),
-            "kp_delta_star_ratio" => (go!(rm_aerobasic_kp_delta_star_ratio_propagate), t::kp_delta_star_ratio(v[0]).unwrap(), 1),
-            "kp_theta_ratio" => (go!(rm_aerobasic_kp_theta_ratio_propagate), t::kp_theta_ratio(v[0]).unwrap(), 1),
-            "kp_wall_shear_parameter" => (go!(rm_aerobasic_kp_wall_shear_parameter_propagate), t::kp_wall_shear_parameter(v[0]).unwrap(), 1),
-            "head_h1_cb" => (go!(rm_aerobasic_head_h1_cb_propagate), t::head_h1_cb(v[0]).unwrap(), 1),
-            "head_entrainment_f_cb" => (go!(rm_aerobasic_head_entrainment_f_cb_propagate), t::head_entrainment_f_cb(v[0]).unwrap(), 1),
-            "ludwieg_tillmann_cf" => (go!(rm_aerobasic_ludwieg_tillmann_cf_propagate), t::ludwieg_tillmann_cf(v[0], v[1]).unwrap(), 2),
-            "thwaites_lambda" => (go!(rm_aerobasic_thwaites_lambda_propagate), t::thwaites_lambda(v[0], v[1], v[2]).unwrap(), 3),
-            "naca6_mean_line_g_h" => (go!(rm_aerobasic_naca6_mean_line_g_h_propagate), naca6_mean_line_g_h(v[0]).unwrap()[k], 1),
-            "naca6_mean_line" => (go!(rm_aerobasic_naca6_mean_line_propagate), naca6_mean_line(v[0], v[1], v[2]).unwrap()[k], 3),
-            "thin_naca4" => (go!(rm_aerobasic_thin_naca4_propagate), aero::thin_naca4(v[0], v[1], v[2]).unwrap()[k], 3),
+            "thwaites_l_cb" => (
+                go!(rm_aerobasic_thwaites_l_cb_propagate),
+                t::thwaites_l_cb(v[0]).unwrap(),
+                1,
+            ),
+            "thwaites_h_cb" => (
+                go!(rm_aerobasic_thwaites_h_cb_propagate),
+                t::thwaites_h_cb(v[0]).unwrap(),
+                1,
+            ),
+            "kp_delta_star_ratio" => (
+                go!(rm_aerobasic_kp_delta_star_ratio_propagate),
+                t::kp_delta_star_ratio(v[0]).unwrap(),
+                1,
+            ),
+            "kp_theta_ratio" => (
+                go!(rm_aerobasic_kp_theta_ratio_propagate),
+                t::kp_theta_ratio(v[0]).unwrap(),
+                1,
+            ),
+            "kp_wall_shear_parameter" => (
+                go!(rm_aerobasic_kp_wall_shear_parameter_propagate),
+                t::kp_wall_shear_parameter(v[0]).unwrap(),
+                1,
+            ),
+            "head_h1_cb" => (
+                go!(rm_aerobasic_head_h1_cb_propagate),
+                t::head_h1_cb(v[0]).unwrap(),
+                1,
+            ),
+            "head_entrainment_f_cb" => (
+                go!(rm_aerobasic_head_entrainment_f_cb_propagate),
+                t::head_entrainment_f_cb(v[0]).unwrap(),
+                1,
+            ),
+            "ludwieg_tillmann_cf" => (
+                go!(rm_aerobasic_ludwieg_tillmann_cf_propagate),
+                t::ludwieg_tillmann_cf(v[0], v[1]).unwrap(),
+                2,
+            ),
+            "thwaites_lambda" => (
+                go!(rm_aerobasic_thwaites_lambda_propagate),
+                t::thwaites_lambda(v[0], v[1], v[2]).unwrap(),
+                3,
+            ),
+            "naca6_mean_line_g_h" => (
+                go!(rm_aerobasic_naca6_mean_line_g_h_propagate),
+                naca6_mean_line_g_h(v[0]).unwrap()[k],
+                1,
+            ),
+            "naca6_mean_line" => (
+                go!(rm_aerobasic_naca6_mean_line_propagate),
+                naca6_mean_line(v[0], v[1], v[2]).unwrap()[k],
+                3,
+            ),
+            "thin_naca4" => (
+                go!(rm_aerobasic_thin_naca4_propagate),
+                aero::thin_naca4(v[0], v[1], v[2]).unwrap()[k],
+                3,
+            ),
             n if n.starts_with("thin_naca4_fourier:") => {
                 let order: u32 = n.rsplit(':').next().unwrap().parse().unwrap();
-                (go!(rm_aerobasic_thin_naca4_fourier_propagate, order), aero::thin_naca4_fourier(v[0], v[1], order).unwrap(), 2)
+                (
+                    go!(rm_aerobasic_thin_naca4_fourier_propagate, order),
+                    aero::thin_naca4_fourier(v[0], v[1], order).unwrap(),
+                    2,
+                )
             }
             other => panic!("unknown reference function {other}"),
         };
         assert_eq!(code, 0, "{name}: {:?}", d.reason);
-        assert_eq!(out[k].value.to_bits(), nominal.to_bits(), "{name} nominal bits");
+        assert_eq!(
+            out[k].value.to_bits(),
+            nominal.to_bits(),
+            "{name} nominal bits"
+        );
         let tol = |w: f64| 1e-9 * w.abs().max(1e-12);
-        assert!((out[k].std_dev - want_sd).abs() <= tol(want_sd), "{name} sd {} vs {want_sd}", out[k].std_dev);
+        assert!(
+            (out[k].std_dev - want_sd).abs() <= tol(want_sd),
+            "{name} sd {} vs {want_sd}",
+            out[k].std_dev
+        );
         for (j, w) in want_g.iter().enumerate() {
             let got = g[k * n + j];
             assert!((got - w).abs() <= tol(*w), "{name} grad {j}: {got} vs {w}");
@@ -135,7 +225,16 @@ fn linked_measurements() {
         let mut out = [BLANK; 2];
         let mut g = [0.0; 6];
         let cp = corr.as_ref().map_or(null(), |c| c.as_ptr());
-        let code = unsafe { rm_aerobasic_naca4_camber_propagate(v.as_ptr(), s.as_ptr(), cp, out.as_mut_ptr(), g.as_mut_ptr(), &mut d) };
+        let code = unsafe {
+            rm_aerobasic_naca4_camber_propagate(
+                v.as_ptr(),
+                s.as_ptr(),
+                cp,
+                out.as_mut_ptr(),
+                g.as_mut_ptr(),
+                &mut d,
+            )
+        };
         assert_eq!(code, 0);
         for k in 0..2 {
             let mut var = 0.0;
@@ -148,13 +247,37 @@ fn linked_measurements() {
             assert!((out[k].std_dev - var.sqrt()).abs() <= 1e-12 * var.sqrt().max(1e-9));
         }
         let mut out2 = [BLANK; 2];
-        let code = unsafe { rm_aerobasic_naca4_camber_propagate(v.as_ptr(), s.as_ptr(), cp, out2.as_mut_ptr(), null_mut(), &mut d) };
-        assert_eq!((code, out2[0].std_dev.to_bits()), (0, out[0].std_dev.to_bits()));
+        let code = unsafe {
+            rm_aerobasic_naca4_camber_propagate(
+                v.as_ptr(),
+                s.as_ptr(),
+                cp,
+                out2.as_mut_ptr(),
+                null_mut(),
+                &mut d,
+            )
+        };
+        assert_eq!(
+            (code, out2[0].std_dev.to_bits()),
+            (0, out[0].std_dev.to_bits())
+        );
     }
     let mut out = [BLANK; 2];
-    let code = unsafe { rm_aerobasic_naca4_camber_propagate(v.as_ptr(), [0.0; 3].as_ptr(), null(), out.as_mut_ptr(), null_mut(), &mut d) };
+    let code = unsafe {
+        rm_aerobasic_naca4_camber_propagate(
+            v.as_ptr(),
+            [0.0; 3].as_ptr(),
+            null(),
+            out.as_mut_ptr(),
+            null_mut(),
+            &mut d,
+        )
+    };
     assert_eq!((code, out[0].std_dev, out[1].std_dev), (0, 0.0, 0.0));
-    assert_eq!(out[0].value.to_bits(), aero::naca4_camber(0.04_f64, 0.4, 0.3).unwrap()[0].to_bits());
+    assert_eq!(
+        out[0].value.to_bits(),
+        aero::naca4_camber(0.04_f64, 0.4, 0.3).unwrap()[0].to_bits()
+    );
 }
 
 /// Given an input near its limit, when propagating, then status is zero and the note names the input.
@@ -162,12 +285,27 @@ fn linked_measurements() {
 fn near_limit_note() {
     let mut out = [BLANK; 1];
     let mut d = RmAerobasicErrorDetail::default();
-    let code = unsafe { rm_aerobasic_thwaites_h_cb_propagate([0.099].as_ptr(), [0.004].as_ptr(), null(), out.as_mut_ptr(), null_mut(), &mut d) };
+    let code = unsafe {
+        rm_aerobasic_thwaites_h_cb_propagate(
+            [0.099].as_ptr(),
+            [0.004].as_ptr(),
+            null(),
+            out.as_mut_ptr(),
+            null_mut(),
+            &mut d,
+        )
+    };
     assert_eq!(code, 0);
     assert_eq!(out[0].note, 1 | (1 << 8));
-    let text = unsafe { std::ffi::CStr::from_ptr(ricemath_aero_basic_capi::uncertain::rm_aero_basic_note_text(out[0].note)) };
+    let text = unsafe {
+        std::ffi::CStr::from_ptr(
+            ricemath_aero_basic_capi::uncertain::rm_aero_basic_note_text(out[0].note),
+        )
+    };
     assert!(text.to_str().unwrap().contains("input 1"));
-    let none = unsafe { std::ffi::CStr::from_ptr(ricemath_aero_basic_capi::uncertain::rm_aero_basic_note_text(0)) };
+    let none = unsafe {
+        std::ffi::CStr::from_ptr(ricemath_aero_basic_capi::uncertain::rm_aero_basic_note_text(0))
+    };
     assert_eq!(none.to_str().unwrap(), "no note");
 }
 
@@ -179,26 +317,82 @@ fn failures_leave_outputs_alone() {
     let run = |_v: &[f64; 3], s: &[f64; 3], vp: *const f64, out: &mut [Out<f64>; 2]| unsafe {
         let mut g = [-5.0; 6];
         let mut d = RmAerobasicErrorDetail::default();
-        let c = rm_aerobasic_naca4_camber_propagate(vp, s.as_ptr(), null(), out.as_mut_ptr(), g.as_mut_ptr(), &mut d);
+        let c = rm_aerobasic_naca4_camber_propagate(
+            vp,
+            s.as_ptr(),
+            null(),
+            out.as_mut_ptr(),
+            g.as_mut_ptr(),
+            &mut d,
+        );
         assert!(g.iter().all(|x| *x == -5.0) || c == 0);
         c
     };
     let mut out = [BLANK; 2];
     assert_eq!(run(&v, &ok, null(), &mut out), 5 + 256);
-    assert_eq!(run(&v, &[0.001, -1.0, 0.001], v.as_ptr(), &mut out), 8 + 256 * 2);
-    assert_eq!(run(&v, &[0.001, f64::NAN, 0.001], v.as_ptr(), &mut out), 8 + 256 * 2);
-    assert_eq!(run(&v, &[0.001, f64::INFINITY, 0.001], v.as_ptr(), &mut out), 8 + 256 * 2);
-    assert_eq!(run(&[0.04, 0.4, 7.0], &ok, [0.04, 0.4, 7.0].as_ptr(), &mut out) & 0xff, 1);
-    assert_eq!(run(&[f64::NAN, 0.4, 0.3], &ok, [f64::NAN, 0.4, 0.3].as_ptr(), &mut out) & 0xff & !1, 0);
+    assert_eq!(
+        run(&v, &[0.001, -1.0, 0.001], v.as_ptr(), &mut out),
+        8 + 256 * 2
+    );
+    assert_eq!(
+        run(&v, &[0.001, f64::NAN, 0.001], v.as_ptr(), &mut out),
+        8 + 256 * 2
+    );
+    assert_eq!(
+        run(&v, &[0.001, f64::INFINITY, 0.001], v.as_ptr(), &mut out),
+        8 + 256 * 2
+    );
+    assert_eq!(
+        run(&[0.04, 0.4, 7.0], &ok, [0.04, 0.4, 7.0].as_ptr(), &mut out) & 0xff,
+        1
+    );
+    assert_eq!(
+        run(
+            &[f64::NAN, 0.4, 0.3],
+            &ok,
+            [f64::NAN, 0.4, 0.3].as_ptr(),
+            &mut out
+        ) & 0xff
+            & !1,
+        0
+    );
     assert!(out.iter().all(|o| o.value == -7.0 && o.note == 0xdead));
     let bad = [1.0, 0.9, 0.0, 0.9, 1.0, 0.9, 0.0, 0.9, 1.0];
-    let code = unsafe { rm_aerobasic_naca4_camber_propagate(v.as_ptr(), ok.as_ptr(), bad.as_ptr(), out.as_mut_ptr(), null_mut(), &mut d) };
+    let code = unsafe {
+        rm_aerobasic_naca4_camber_propagate(
+            v.as_ptr(),
+            ok.as_ptr(),
+            bad.as_ptr(),
+            out.as_mut_ptr(),
+            null_mut(),
+            &mut d,
+        )
+    };
     assert_eq!(code, 9 + 256 * 3);
     assert!(out.iter().all(|o| o.value == -7.0));
-    let code = unsafe { rm_aerobasic_head_h1_cb_propagate([1.6].as_ptr(), [0.01].as_ptr(), null(), out.as_mut_ptr(), null_mut(), &mut d) };
+    let code = unsafe {
+        rm_aerobasic_head_h1_cb_propagate(
+            [1.6].as_ptr(),
+            [0.01].as_ptr(),
+            null(),
+            out.as_mut_ptr(),
+            null_mut(),
+            &mut d,
+        )
+    };
     assert_eq!(code, 10);
     assert!(out.iter().all(|o| o.value == -7.0));
-    let code = unsafe { rm_aerobasic_naca4_surface_propagate(null(), ok.as_ptr(), null(), 0, out.as_mut_ptr(), null_mut(), &mut d) };
+    let code = unsafe {
+        rm_aerobasic_naca4_surface_propagate(
+            null(),
+            ok.as_ptr(),
+            null(),
+            0,
+            out.as_mut_ptr(),
+            null_mut(),
+            &mut d,
+        )
+    };
     assert_eq!(code, 5 + 256);
 }
 
@@ -208,7 +402,16 @@ fn partial_jump() {
     let (v, s) = ([0.8, 0.4, 0.8], [0.0, 0.0, 0.01]);
     let mut out = [BLANK; 2];
     let mut d = RmAerobasicErrorDetail::default();
-    let code = unsafe { rm_aerobasic_naca6_mean_line_propagate(v.as_ptr(), s.as_ptr(), null(), out.as_mut_ptr(), null_mut(), &mut d) };
+    let code = unsafe {
+        rm_aerobasic_naca6_mean_line_propagate(
+            v.as_ptr(),
+            s.as_ptr(),
+            null(),
+            out.as_mut_ptr(),
+            null_mut(),
+            &mut d,
+        )
+    };
     assert_eq!(code, 0, "{:?}", d.reason);
     assert!(out[0].std_dev.is_finite() && out[0].note & 0xff != 2);
     assert!(out[1].value.is_nan() && out[1].std_dev.is_nan());
@@ -220,14 +423,21 @@ fn partial_jump() {
 #[test]
 fn header_covers_every_export() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let header = std::fs::read_to_string(root.join("include/ricemath_aero_basic_uncertain.h")).unwrap();
+    let header =
+        std::fs::read_to_string(root.join("include/ricemath_aero_basic_uncertain.h")).unwrap();
     let plain = std::fs::read_to_string(root.join("include/ricemath_aerobasic.h")).unwrap();
     assert!(header.contains("#include \"ricemath_aerobasic.h\""));
     let src = std::fs::read_to_string(root.join("src/uncertain/exports.rs")).unwrap();
     let mut n = 0;
-    for line in header.lines().filter(|l| l.starts_with("int32_t rm_aerobasic_")) {
+    for line in header
+        .lines()
+        .filter(|l| l.starts_with("int32_t rm_aerobasic_"))
+    {
         let name = line["int32_t ".len()..].split('(').next().unwrap();
-        assert!(name.ends_with("_propagate") || name.ends_with("_propagate_f32"), "{name}");
+        assert!(
+            name.ends_with("_propagate") || name.ends_with("_propagate_f32"),
+            "{name}"
+        );
         let base = name.trim_end_matches("_f32");
         assert!(src.contains(base), "{name} has no source");
         assert!(!plain.contains(name), "{name} in the plain header");
