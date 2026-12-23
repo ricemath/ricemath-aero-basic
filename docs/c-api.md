@@ -950,3 +950,7 @@ Not in this language: batch_kernel, elliptic_wing_batch, naca4_camber_batch, nac
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-aero-basic/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-aero-basic/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Uncertainty propagation (optional header)
+
+Include `ricemath_aero_basic_uncertain.h` (it includes the plain header). Each `_propagate` export takes `values`, `std_devs`, an optional row-major `corr` (null: identity), the exact choices, `out` (one `rm_measured_out` for each output) and an optional row-major `out_grad` (one row for each output). New error numbers: 8 bad standard deviation, 9 bad correlation, 10 no standard deviation available. `rm_aero_basic_note_text` gives static text for a note. A partial jump needs a null `corr`; the affected outputs and every gradient row are NaN.
