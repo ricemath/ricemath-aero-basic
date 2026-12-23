@@ -121,6 +121,10 @@ Naca4.Surface (0.02, 0.4, 0.12, 0.3, Open, Q, Ok, E);
 
 **Method:** The thickness polynomial of the NACA 4-digit family, set at a right angle to the mean line.
 
+### Thickness
+
+The helper `Naca4.Thickness (T, X, Edge)` gives the half thickness at chord fraction X. It makes no input check; `Naca4_Surface` and the reflexed 5-digit surface check the inputs first.
+
 ### Naca4_Check_Mp
 
 **In plain words:** Checks the camber and the camber place of a NACA 4-digit airfoil. You need it when you want the input check without a result.
