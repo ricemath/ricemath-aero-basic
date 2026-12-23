@@ -259,3 +259,9 @@ pub fn joukowski_cp<T: Float>(mux: T, muy: T, alpha: T, theta: T) -> Result<T, E
     let v = q / d;
     finite(T::ONE - v * v)
 }
+
+mod uncertain_forms;
+pub use uncertain_forms::{
+    JoukowskiLiftU, JoukowskiPointU, joukowski_cp_propagate, joukowski_cp_u,
+    joukowski_lift_propagate, joukowski_lift_u, joukowski_point_propagate, joukowski_point_u,
+};

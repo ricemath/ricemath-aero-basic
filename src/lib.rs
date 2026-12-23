@@ -51,6 +51,7 @@ mod dual;
 pub mod linalg;
 pub mod naca4;
 pub mod uncertain;
+mod uncertain_multi;
 
 pub mod joukowski;
 pub mod lifting_line;

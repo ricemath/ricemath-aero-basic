@@ -175,3 +175,8 @@ pub fn naca5_reflex_surface<T: Float>(
     let [xu, yu, xl, yl] = crate::naca4::surface_from(yt, yc, slope, x);
     Ok([finite(xu)?, finite(yu)?, finite(xl)?, finite(yl)?])
 }
+
+mod uncertain_forms;
+pub use uncertain_forms::{
+    Naca5ReflexCamberU, naca5_reflex_camber_propagate, naca5_reflex_camber_u,
+};

@@ -58,7 +58,7 @@ pub enum TrailingEdge {
 
 impl TrailingEdge {
     /// The coefficient of `x^4` of the thickness polynomial.
-    fn a4<T: Float>(self) -> T {
+    pub(crate) fn a4<T: Float>(self) -> T {
         match self {
             Self::Open => T::from_f64(-0.1015),
             Self::Closed => T::from_f64(-0.1036),
@@ -409,3 +409,9 @@ mod tests {
 
 mod uncertain_forms;
 pub use uncertain_forms::{naca4_thickness_propagate, naca4_thickness_u};
+mod uncertain_more;
+pub use uncertain_more::{
+    Naca4CamberU, Naca4SurfaceU, ThicknessMaxU, naca4_camber_propagate, naca4_camber_u,
+    naca4_surface_propagate, naca4_surface_u, naca4_thickness_max_propagate, naca4_thickness_max_u,
+};
+pub(crate) use uncertain_more::{surface_d, thick};

@@ -299,3 +299,9 @@ pub fn naca5_surface<T: Float>(
     let [xu, yu, xl, yl] = crate::naca4::surface_from(yt, yc, slope, x);
     Ok([finite(xu)?, finite(yu)?, finite(xl)?, finite(yl)?])
 }
+
+mod uncertain_forms;
+pub use uncertain_forms::{
+    Naca5CamberU, Naca5ConstantsU, Naca5SurfaceU, naca5_camber_propagate, naca5_camber_u,
+    naca5_constants_propagate, naca5_constants_u, naca5_surface_propagate, naca5_surface_u,
+};
