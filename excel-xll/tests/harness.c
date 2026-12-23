@@ -634,8 +634,9 @@ static void boundary_layer_replay(const char *dir) {
     check(seen[i], "each of the ten boundary-layer functions has a replay row");
   }
 }
+#include "newfns.c"
 int main(int argc, char **argv) {
-  if (argc < 4) { return 2; }
+  if (argc < 5) { return 2; }
   wchar_t path[PATH_CAP];
   widen(path, argv[1], PATH_CAP);
   g_xll = LoadLibraryW(path);
@@ -656,6 +657,7 @@ int main(int argc, char **argv) {
   count_cases();
   replay_results(argv[2]);
   boundary_layer_replay(argv[3]);
+  new_function_replay(argv[4]);
   (void)printf("harness: %d registered, %d failures\n", (int)g_reg_count, g_failures);
   return g_failures == 0 ? 0 : 1;
 }

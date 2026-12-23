@@ -600,7 +600,7 @@ cargo run --offline --locked $J --quiet -p ricemath-aero-basic-wasm --example fi
 mkdir -p target/xll/wine target/xll/tmp
 # Unix socket paths have a fixed byte limit; keep Wine runtime paths independent of checkout depth.
 XLL_RUNTIME=$(mktemp -d /tmp/aerobasic-xll-runtime.XXXXXX)
-TMPDIR="$XLL_RUNTIME" XDG_RUNTIME_DIR="$XLL_RUNTIME" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_aerobasic.xll target/xll/fixture_results.tsv tests/fixtures
+TMPDIR="$XLL_RUNTIME" XDG_RUNTIME_DIR="$XLL_RUNTIME" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_aerobasic.xll target/xll/fixture_results.tsv tests/fixtures tests/data
 echo "XLL step seconds: $((SECONDS - XLL_T0))"
 export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=

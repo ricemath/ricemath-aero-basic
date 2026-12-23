@@ -204,5 +204,9 @@ static void new_function_replay(const char *dir) {
   check(ll == 63u, "all 63 lifting-line rows replayed");
   check(vlm == 30u, "all 30 vlm_general rows replayed");
   check(diffs == 0u, "new functions equal the reference files");
+  /* The reference file has no surface rows: compare with the C library bits. */
+  double row[4] = {0};
+  const double surface[5] = {221.0, 0.3, 0.12, 0.5, 0.0};
+  bits_case("xll_naca5_reflex_surface", rm_aerobasic_naca5_reflex_surface(221, 0.3, 0.12, 0.5, 0, row, NULL), row, 4, surface, 5);
   nf_error_cases();
 }
