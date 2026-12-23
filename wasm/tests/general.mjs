@@ -35,3 +35,31 @@ for (const precision of ['f64', 'f32']) {
     assert.throws(() => m[precision].vlmGeneral(8,1,0,0.1,3,1), /strips/);
   });
 }
+
+for (const precision of ['f64', 'f32']) {
+  test(`NACA family references ${precision}`, async () => {
+    let count = 0;
+    for (const name of ['naca5_reflexed', 'naca6']) {
+      for (const f of await rows(name)) {
+        const args = f[2].split(',').map(Number);
+        if (f[0] === 'naca5_reflex_surface') args.push(f[1] === 'closed' ? 1 : 0);
+        const values = m[precision].call(f[0], args);
+        const want = Number(f[4]);
+        const bound = Number(f[5]) * (precision === 'f32' ? 2 ** -23 : Number.EPSILON) * Math.max(0.01, Math.abs(want));
+        assert.ok(Math.abs(values[Number(f[3])] - want) <= bound, f.join('\t'));
+        count += 1;
+      }
+    }
+    assert.ok(count > 300);
+  });
+  test(`invalid NACA family inputs ${precision}`, () => {
+    const f = m[precision];
+    for (const d of [210, -1, 221.5, NaN, Infinity, 65536]) {
+      assert.throws(() => f.naca5ReflexConstants(d), /designation/);
+    }
+    assert.throws(() => f.naca5ReflexCamber(221, 0, 0.5), /design_cl/);
+    assert.throws(() => f.naca5ReflexSurface(221, 0.3, 0, 0.5, 0), /t/);
+    assert.throws(() => f.naca6MeanLine(0.5, 0.3, 0), /x/);
+    assert.throws(() => f.naca6MeanLineGH(1), /a/);
+  });
+}
