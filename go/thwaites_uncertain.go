@@ -45,7 +45,8 @@ func finish1[T Float](y T, name string, x, sd T, corr [][]float64, rng Range, gr
 }
 
 func one1[T Float](plain func(T) (T, error), name string, values, stdDevs []T, corr [][]float64, rng Range,
-	grad func(float64) float64, seam func(float64) *seam1) (Propagated[T], error) {
+	grad func(float64) float64, seam func(float64) *seam1,
+) (Propagated[T], error) {
 	if err := checkLens(1, values, stdDevs); err != nil {
 		return Propagated[T]{}, err
 	}
