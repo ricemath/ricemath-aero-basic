@@ -29,6 +29,8 @@
        01 WS-TXT PIC X(80).
        01 WS-BUF PIC X(82).
        01 WS-VAL COMP-2.
+       01 WS-VAL-BYTES REDEFINES WS-VAL PIC X(8).
+       01 WS-NEG-ZERO PIC X(8) VALUE X"0000000000000080".
        01 WS-ORACLE COMP-2.
        01 WS-K COMP-2.
        01 WS-BOUND COMP-2.
@@ -199,7 +201,8 @@
        COMPARE-ONE.
            MOVE RM-OUT(WS-IDX) TO WS-VAL
       *> GnuCOBOL arithmetic gives garbage for IEEE negative zero: make it +0.
-           IF WS-VAL = 0
+      *> Bytes of -0.0 on a little-endian machine: 7 zero bytes then X"80".
+           IF WS-VAL-BYTES = WS-NEG-ZERO
                MOVE 0 TO WS-VAL
            END-IF
            COMPUTE WS-DIFF = WS-VAL - WS-ORACLE
