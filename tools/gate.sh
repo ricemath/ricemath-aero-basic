@@ -688,4 +688,12 @@ expected = text.split("<!-- expanded wing example output -->", 1)[1].split("```t
 assert Path("target/ada/general-example.out").read_text() == expected
 PYEXAMPLE
 echo "Ada step seconds: $((SECONDS - ADA_T0))"
+
+step "COBOL: every function of the C header has a call or a named reason (standard-library check)"
+python3 -I tools/check_cobol_coverage.py --self-test
+python3 -I tools/check_cobol_coverage.py
+step "COBOL: GnuCOBOL 3 or later, replay of the test data and one invalid input"
+require_tool cobc
+cobc --version | head -n 1 | grep -Eq 'GnuCOBOL\) ([3-9]|[1-9][0-9])\.' || fail "required tool cobc must be GnuCOBOL 3 or later"
+sh cobol/tests/run.sh
 printf '\nGATE GREEN\n'
