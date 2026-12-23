@@ -1,4 +1,4 @@
-with AUnit.Assertions; use AUnit.Assertions;
+with AUnit.Assertions;    use AUnit.Assertions;
 with Ada.Text_IO;
 with Ricemath_Aero_Basic; use Ricemath_Aero_Basic;
 with Ricemath_Aero_Basic.Naca5_Reflexed;
@@ -6,7 +6,8 @@ with Ricemath_Aero_Basic.Naca6;
 
 package body Reflex6_Tests is
    --  Split Line at Sep into at most 8 fields; N gets the count.
-   type Fields is array (1 .. 8) of access constant String;
+   type Str_Ref is access constant String;
+   type Fields is array (1 .. 8) of Str_Ref;
 
    procedure Split
      (Line : String; Sep : Character; F : out Fields; N : out Natural)
@@ -30,8 +31,12 @@ package body Reflex6_Tests is
       File : String;
       with
         procedure Call
-          (Func : String; A : Fields; N : Natural; Idx : Natural;
-           Got : out Long_Float; Ok : out Boolean);
+          (Func : String;
+           A    : Fields;
+           N    : Natural;
+           Idx  : Natural;
+           Got  : out Long_Float;
+           Ok   : out Boolean);
    function Replay return Natural;
 
    function Replay return Natural is
@@ -62,8 +67,7 @@ package body Reflex6_Tests is
                   Call (F (1).all, A, M, Idx, Got, Ok);
                   Assert (Ok, "error on row: " & Line);
                   Assert
-                    (abs (Got - O)
-                     <= K * Eps * Long_Float'Max (0.01, abs O),
+                    (abs (Got - O) <= K * Eps * Long_Float'Max (0.01, abs O),
                      "outside the bound: " & Line);
                   Rows := Rows + 1;
                end;
@@ -84,8 +88,12 @@ package body Reflex6_Tests is
       package N6 is new Ricemath_Aero_Basic.Naca6 (Real);
 
       procedure Call5
-        (Func : String; A : Fields; N : Natural; Idx : Natural;
-         Got : out Long_Float; Ok : out Boolean)
+        (Func : String;
+         A    : Fields;
+         N    : Natural;
+         Idx  : Natural;
+         Got  : out Long_Float;
+         Ok   : out Boolean)
       is
          pragma Unreferenced (N);
          E : Error;
@@ -105,8 +113,12 @@ package body Reflex6_Tests is
       end Call5;
 
       procedure Call6
-        (Func : String; A : Fields; N : Natural; Idx : Natural;
-         Got : out Long_Float; Ok : out Boolean)
+        (Func : String;
+         A    : Fields;
+         N    : Natural;
+         Idx  : Natural;
+         Got  : out Long_Float;
+         Ok   : out Boolean)
       is
          pragma Unreferenced (N);
          E : Error;
