@@ -57,7 +57,12 @@ fn vlm_general_matches_the_reference_f64() {
         let index: usize = f[3].parse().unwrap();
         let want: f64 = f[4].parse().unwrap();
         let err = (out[index] - want).abs() / want.abs().max(1e-3);
-        assert!(err < 1e-10, "{} index {index}: {} vs {want}", f[1], out[index]);
+        assert!(
+            err < 1e-10,
+            "{} index {index}: {} vs {want}",
+            f[1],
+            out[index]
+        );
         rows += 1;
     }
     assert_eq!(rows, 30);
@@ -119,7 +124,12 @@ fn lifting_line_exports_match_the_reference_f64() {
         let oracle: f64 = f[5].parse().unwrap();
         let kf: f64 = f[7].parse().unwrap();
         let bound = kf * f64::EPSILON * oracle.abs().max(0.01);
-        assert!((out[index] - oracle).abs() <= bound, "{}: {} vs {oracle}", f[3], out[index]);
+        assert!(
+            (out[index] - oracle).abs() <= bound,
+            "{}: {} vs {oracle}",
+            f[3],
+            out[index]
+        );
         rows += 1;
     }
     assert_eq!(rows, 63);
