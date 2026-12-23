@@ -17,6 +17,13 @@ extern "C" {
  * 16 to 23 the input of an unavailable slope. rm_aero_basic_note_text gives static text.
  * A partial jump (some outputs without a standard deviation) needs corr to be null and
  * writes NaN value, NaN standard deviation and NaN gradient rows.
+ *
+ * A _u function (and _f32_u for float) takes one rm_measured per real input, in the
+ * plain argument order, and writes rm_measured_out (one result) or a result struct with
+ * one rm_measured_out field per result, in the plain order. The error detail is last.
+ * A call that returns 0 can still carry a note: the caller MUST inspect the note of every
+ * output. Note kind 0 is normal, kind 1 is a near-limit warning (the value is valid), and
+ * kind 2 means the output has no standard deviation (value and std_dev are NaN).
  */
 /* The frozen measured types are guarded so that a second header may define them. */
 #ifndef RM_MEASURED_TYPES_DEFINED
@@ -155,6 +162,240 @@ int32_t rm_aerobasic_naca6_mean_line_propagate_f32(const float *values, const fl
 int32_t rm_aerobasic_thin_naca4_propagate(const double *values, const double *std_devs, const double *corr, rm_measured_out *out, double *out_grad, RmAerobasicErrorDetail *detail);
 /* Propagates uncertainty through `thin_naca4` (4 outputs: `alpha_l0`, cl, `cm_le`, `cm_c4`; inputs m, p, alpha). */
 int32_t rm_aerobasic_thin_naca4_propagate_f32(const float *values, const float *std_devs, const float *corr, rm_measured_out_f32 *out, float *out_grad, RmAerobasicErrorDetail *detail);
+/* Measured call of `thwaites_l_cb` (1 output). */
+int32_t rm_aero_basic_thwaites_l_cb_u(rm_measured lambda, rm_measured_out *out, RmAerobasicErrorDetail *detail);
+/* Measured call of `thwaites_l_cb` (1 output). */
+int32_t rm_aero_basic_thwaites_l_cb_f32_u(rm_measured_f32 lambda, rm_measured_out_f32 *out, RmAerobasicErrorDetail *detail);
+/* Measured call of `thwaites_h_cb` (1 output). */
+int32_t rm_aero_basic_thwaites_h_cb_u(rm_measured lambda, rm_measured_out *out, RmAerobasicErrorDetail *detail);
+/* Measured call of `thwaites_h_cb` (1 output). */
+int32_t rm_aero_basic_thwaites_h_cb_f32_u(rm_measured_f32 lambda, rm_measured_out_f32 *out, RmAerobasicErrorDetail *detail);
+/* Measured call of `kp_delta_star_ratio` (1 output). */
+int32_t rm_aero_basic_kp_delta_star_ratio_u(rm_measured lambda, rm_measured_out *out, RmAerobasicErrorDetail *detail);
+/* Measured call of `kp_delta_star_ratio` (1 output). */
+int32_t rm_aero_basic_kp_delta_star_ratio_f32_u(rm_measured_f32 lambda, rm_measured_out_f32 *out, RmAerobasicErrorDetail *detail);
+/* Measured call of `kp_theta_ratio` (1 output). */
+int32_t rm_aero_basic_kp_theta_ratio_u(rm_measured lambda, rm_measured_out *out, RmAerobasicErrorDetail *detail);
+/* Measured call of `kp_theta_ratio` (1 output). */
+int32_t rm_aero_basic_kp_theta_ratio_f32_u(rm_measured_f32 lambda, rm_measured_out_f32 *out, RmAerobasicErrorDetail *detail);
+/* Measured call of `kp_wall_shear_parameter` (1 output). */
+int32_t rm_aero_basic_kp_wall_shear_parameter_u(rm_measured lambda, rm_measured_out *out, RmAerobasicErrorDetail *detail);
+/* Measured call of `kp_wall_shear_parameter` (1 output). */
+int32_t rm_aero_basic_kp_wall_shear_parameter_f32_u(rm_measured_f32 lambda, rm_measured_out_f32 *out, RmAerobasicErrorDetail *detail);
+/* Measured call of `head_h1_cb` (1 output). */
+int32_t rm_aero_basic_head_h1_cb_u(rm_measured h, rm_measured_out *out, RmAerobasicErrorDetail *detail);
+/* Measured call of `head_h1_cb` (1 output). */
+int32_t rm_aero_basic_head_h1_cb_f32_u(rm_measured_f32 h, rm_measured_out_f32 *out, RmAerobasicErrorDetail *detail);
+/* Measured call of `head_entrainment_f_cb` (1 output). */
+int32_t rm_aero_basic_head_entrainment_f_cb_u(rm_measured h1, rm_measured_out *out, RmAerobasicErrorDetail *detail);
+/* Measured call of `head_entrainment_f_cb` (1 output). */
+int32_t rm_aero_basic_head_entrainment_f_cb_f32_u(rm_measured_f32 h1, rm_measured_out_f32 *out, RmAerobasicErrorDetail *detail);
+/* Measured call of `ludwieg_tillmann_cf` (1 output; inputs h, `re_theta`). */
+int32_t rm_aero_basic_ludwieg_tillmann_cf_u(rm_measured h, rm_measured re_theta, rm_measured_out *out, RmAerobasicErrorDetail *detail);
+/* Measured call of `ludwieg_tillmann_cf` (1 output; inputs h, `re_theta`). */
+int32_t rm_aero_basic_ludwieg_tillmann_cf_f32_u(rm_measured_f32 h, rm_measured_f32 re_theta, rm_measured_out_f32 *out, RmAerobasicErrorDetail *detail);
+/* Measured call of `thwaites_lambda` (1 output; inputs theta, nu, dudx). */
+int32_t rm_aero_basic_thwaites_lambda_u(rm_measured theta, rm_measured nu, rm_measured dudx, rm_measured_out *out, RmAerobasicErrorDetail *detail);
+/* Measured call of `thwaites_lambda` (1 output; inputs theta, nu, dudx). */
+int32_t rm_aero_basic_thwaites_lambda_f32_u(rm_measured_f32 theta, rm_measured_f32 nu, rm_measured_f32 dudx, rm_measured_out_f32 *out, RmAerobasicErrorDetail *detail);
+/* Measured call of `joukowski_cp` (1 output; inputs mux, muy, alpha, theta). */
+int32_t rm_aero_basic_joukowski_cp_u(rm_measured mux, rm_measured muy, rm_measured alpha, rm_measured theta, rm_measured_out *out, RmAerobasicErrorDetail *detail);
+/* Measured call of `joukowski_cp` (1 output; inputs mux, muy, alpha, theta). */
+int32_t rm_aero_basic_joukowski_cp_f32_u(rm_measured_f32 mux, rm_measured_f32 muy, rm_measured_f32 alpha, rm_measured_f32 theta, rm_measured_out_f32 *out, RmAerobasicErrorDetail *detail);
+/* Measured call of `thin_naca4_fourier` (1 output; inputs m, p; exact n). */
+int32_t rm_aero_basic_thin_naca4_fourier_u(rm_measured m, rm_measured p, uint32_t n, rm_measured_out *out, RmAerobasicErrorDetail *detail);
+/* Measured call of `thin_naca4_fourier` (1 output; inputs m, p; exact n). */
+int32_t rm_aero_basic_thin_naca4_fourier_f32_u(rm_measured_f32 m, rm_measured_f32 p, uint32_t n, rm_measured_out_f32 *out, RmAerobasicErrorDetail *detail);
+/* Measured call of `naca4_thickness` (1 output; inputs t, x; exact te). */
+int32_t rm_aero_basic_naca4_thickness_u(rm_measured t, rm_measured x, int32_t te, rm_measured_out *out, RmAerobasicErrorDetail *detail);
+/* Measured call of `naca4_thickness` (1 output; inputs t, x; exact te). */
+int32_t rm_aero_basic_naca4_thickness_f32_u(rm_measured_f32 t, rm_measured_f32 x, int32_t te, rm_measured_out_f32 *out, RmAerobasicErrorDetail *detail);
+typedef struct {
+  rm_measured_out yc;
+  rm_measured_out slope;
+} rm_aero_basic_naca4_camber_result;
+/* Measured call of `naca4_camber` (2 outputs: yc, slope; inputs m, p, x). */
+int32_t rm_aero_basic_naca4_camber_u(rm_measured m, rm_measured p, rm_measured x, rm_aero_basic_naca4_camber_result *out, RmAerobasicErrorDetail *detail);
+typedef struct {
+  rm_measured_out_f32 yc;
+  rm_measured_out_f32 slope;
+} rm_aero_basic_naca4_camber_result_f32;
+/* Measured call of `naca4_camber` (2 outputs: yc, slope; inputs m, p, x). */
+int32_t rm_aero_basic_naca4_camber_f32_u(rm_measured_f32 m, rm_measured_f32 p, rm_measured_f32 x, rm_aero_basic_naca4_camber_result_f32 *out, RmAerobasicErrorDetail *detail);
+typedef struct {
+  rm_measured_out xu;
+  rm_measured_out yu;
+  rm_measured_out xl;
+  rm_measured_out yl;
+} rm_aero_basic_naca4_surface_result;
+/* Measured call of `naca4_surface` (4 outputs: xu, yu, xl, yl; inputs m, p, t, x; exact te). */
+int32_t rm_aero_basic_naca4_surface_u(rm_measured m, rm_measured p, rm_measured t, rm_measured x, int32_t te, rm_aero_basic_naca4_surface_result *out, RmAerobasicErrorDetail *detail);
+typedef struct {
+  rm_measured_out_f32 xu;
+  rm_measured_out_f32 yu;
+  rm_measured_out_f32 xl;
+  rm_measured_out_f32 yl;
+} rm_aero_basic_naca4_surface_result_f32;
+/* Measured call of `naca4_surface` (4 outputs: xu, yu, xl, yl; inputs m, p, t, x; exact te). */
+int32_t rm_aero_basic_naca4_surface_f32_u(rm_measured_f32 m, rm_measured_f32 p, rm_measured_f32 t, rm_measured_f32 x, int32_t te, rm_aero_basic_naca4_surface_result_f32 *out, RmAerobasicErrorDetail *detail);
+typedef struct {
+  rm_measured_out x;
+  rm_measured_out y;
+} rm_aero_basic_naca4_thickness_max_result;
+/* Measured call of `naca4_thickness_max` (2 outputs: x, y; input t; exact te; corr is ignored). */
+int32_t rm_aero_basic_naca4_thickness_max_u(rm_measured t, int32_t te, rm_aero_basic_naca4_thickness_max_result *out, RmAerobasicErrorDetail *detail);
+typedef struct {
+  rm_measured_out_f32 x;
+  rm_measured_out_f32 y;
+} rm_aero_basic_naca4_thickness_max_result_f32;
+/* Measured call of `naca4_thickness_max` (2 outputs: x, y; input t; exact te; corr is ignored). */
+int32_t rm_aero_basic_naca4_thickness_max_f32_u(rm_measured_f32 t, int32_t te, rm_aero_basic_naca4_thickness_max_result_f32 *out, RmAerobasicErrorDetail *detail);
+typedef struct {
+  rm_measured_out x;
+  rm_measured_out y;
+} rm_aero_basic_joukowski_point_result;
+/* Measured call of `joukowski_point` (2 outputs: x, y; inputs mux, muy, theta). */
+int32_t rm_aero_basic_joukowski_point_u(rm_measured mux, rm_measured muy, rm_measured theta, rm_aero_basic_joukowski_point_result *out, RmAerobasicErrorDetail *detail);
+typedef struct {
+  rm_measured_out_f32 x;
+  rm_measured_out_f32 y;
+} rm_aero_basic_joukowski_point_result_f32;
+/* Measured call of `joukowski_point` (2 outputs: x, y; inputs mux, muy, theta). */
+int32_t rm_aero_basic_joukowski_point_f32_u(rm_measured_f32 mux, rm_measured_f32 muy, rm_measured_f32 theta, rm_aero_basic_joukowski_point_result_f32 *out, RmAerobasicErrorDetail *detail);
+typedef struct {
+  rm_measured_out cl;
+  rm_measured_out chord;
+  rm_measured_out gamma;
+} rm_aero_basic_joukowski_lift_result;
+/* Measured call of `joukowski_lift` (3 outputs: cl, chord, gamma; inputs mux, muy, alpha). */
+int32_t rm_aero_basic_joukowski_lift_u(rm_measured mux, rm_measured muy, rm_measured alpha, rm_aero_basic_joukowski_lift_result *out, RmAerobasicErrorDetail *detail);
+typedef struct {
+  rm_measured_out_f32 cl;
+  rm_measured_out_f32 chord;
+  rm_measured_out_f32 gamma;
+} rm_aero_basic_joukowski_lift_result_f32;
+/* Measured call of `joukowski_lift` (3 outputs: cl, chord, gamma; inputs mux, muy, alpha). */
+int32_t rm_aero_basic_joukowski_lift_f32_u(rm_measured_f32 mux, rm_measured_f32 muy, rm_measured_f32 alpha, rm_aero_basic_joukowski_lift_result_f32 *out, RmAerobasicErrorDetail *detail);
+typedef struct {
+  rm_measured_out cl;
+  rm_measured_out cdi;
+} rm_aero_basic_elliptic_wing_result;
+/* Measured call of `elliptic_wing` (2 outputs: cl, cdi; inputs `aspect_ratio`, a0, alpha). */
+int32_t rm_aero_basic_elliptic_wing_u(rm_measured aspect_ratio, rm_measured a0, rm_measured alpha, rm_aero_basic_elliptic_wing_result *out, RmAerobasicErrorDetail *detail);
+typedef struct {
+  rm_measured_out_f32 cl;
+  rm_measured_out_f32 cdi;
+} rm_aero_basic_elliptic_wing_result_f32;
+/* Measured call of `elliptic_wing` (2 outputs: cl, cdi; inputs `aspect_ratio`, a0, alpha). */
+int32_t rm_aero_basic_elliptic_wing_f32_u(rm_measured_f32 aspect_ratio, rm_measured_f32 a0, rm_measured_f32 alpha, rm_aero_basic_elliptic_wing_result_f32 *out, RmAerobasicErrorDetail *detail);
+typedef struct {
+  rm_measured_out m;
+  rm_measured_out k1;
+} rm_aero_basic_naca5_constants_result;
+/* Measured call of `naca5_constants` (2 outputs: m, k1; inputs `design_cl`, p). */
+int32_t rm_aero_basic_naca5_constants_u(rm_measured design_cl, rm_measured p, rm_aero_basic_naca5_constants_result *out, RmAerobasicErrorDetail *detail);
+typedef struct {
+  rm_measured_out_f32 m;
+  rm_measured_out_f32 k1;
+} rm_aero_basic_naca5_constants_result_f32;
+/* Measured call of `naca5_constants` (2 outputs: m, k1; inputs `design_cl`, p). */
+int32_t rm_aero_basic_naca5_constants_f32_u(rm_measured_f32 design_cl, rm_measured_f32 p, rm_aero_basic_naca5_constants_result_f32 *out, RmAerobasicErrorDetail *detail);
+typedef struct {
+  rm_measured_out yc;
+  rm_measured_out slope;
+} rm_aero_basic_naca5_camber_result;
+/* Measured call of `naca5_camber` (2 outputs: yc, slope; inputs `design_cl`, p, x). */
+int32_t rm_aero_basic_naca5_camber_u(rm_measured design_cl, rm_measured p, rm_measured x, rm_aero_basic_naca5_camber_result *out, RmAerobasicErrorDetail *detail);
+typedef struct {
+  rm_measured_out_f32 yc;
+  rm_measured_out_f32 slope;
+} rm_aero_basic_naca5_camber_result_f32;
+/* Measured call of `naca5_camber` (2 outputs: yc, slope; inputs `design_cl`, p, x). */
+int32_t rm_aero_basic_naca5_camber_f32_u(rm_measured_f32 design_cl, rm_measured_f32 p, rm_measured_f32 x, rm_aero_basic_naca5_camber_result_f32 *out, RmAerobasicErrorDetail *detail);
+typedef struct {
+  rm_measured_out xu;
+  rm_measured_out yu;
+  rm_measured_out xl;
+  rm_measured_out yl;
+} rm_aero_basic_naca5_surface_result;
+/* Measured call of `naca5_surface` (4 outputs: xu, yu, xl, yl; inputs `design_cl`, p, t, x; exact te). */
+int32_t rm_aero_basic_naca5_surface_u(rm_measured design_cl, rm_measured p, rm_measured t, rm_measured x, int32_t te, rm_aero_basic_naca5_surface_result *out, RmAerobasicErrorDetail *detail);
+typedef struct {
+  rm_measured_out_f32 xu;
+  rm_measured_out_f32 yu;
+  rm_measured_out_f32 xl;
+  rm_measured_out_f32 yl;
+} rm_aero_basic_naca5_surface_result_f32;
+/* Measured call of `naca5_surface` (4 outputs: xu, yu, xl, yl; inputs `design_cl`, p, t, x; exact te). */
+int32_t rm_aero_basic_naca5_surface_f32_u(rm_measured_f32 design_cl, rm_measured_f32 p, rm_measured_f32 t, rm_measured_f32 x, int32_t te, rm_aero_basic_naca5_surface_result_f32 *out, RmAerobasicErrorDetail *detail);
+typedef struct {
+  rm_measured_out yc;
+  rm_measured_out slope;
+} rm_aero_basic_naca5_reflex_camber_result;
+/* Measured call of `naca5_reflex_camber` (2 outputs: yc, slope; exact designation; inputs `design_cl`, x). */
+int32_t rm_aero_basic_naca5_reflex_camber_u(int32_t designation, rm_measured design_cl, rm_measured x, rm_aero_basic_naca5_reflex_camber_result *out, RmAerobasicErrorDetail *detail);
+typedef struct {
+  rm_measured_out_f32 yc;
+  rm_measured_out_f32 slope;
+} rm_aero_basic_naca5_reflex_camber_result_f32;
+/* Measured call of `naca5_reflex_camber` (2 outputs: yc, slope; exact designation; inputs `design_cl`, x). */
+int32_t rm_aero_basic_naca5_reflex_camber_f32_u(int32_t designation, rm_measured_f32 design_cl, rm_measured_f32 x, rm_aero_basic_naca5_reflex_camber_result_f32 *out, RmAerobasicErrorDetail *detail);
+typedef struct {
+  rm_measured_out xu;
+  rm_measured_out yu;
+  rm_measured_out xl;
+  rm_measured_out yl;
+} rm_aero_basic_naca5_reflex_surface_result;
+/* Measured call of `naca5_reflex_surface` (4 outputs: xu, yu, xl, yl; exact designation; inputs `design_cl`, t, x; exact te). */
+int32_t rm_aero_basic_naca5_reflex_surface_u(int32_t designation, rm_measured design_cl, rm_measured t, rm_measured x, int32_t te, rm_aero_basic_naca5_reflex_surface_result *out, RmAerobasicErrorDetail *detail);
+typedef struct {
+  rm_measured_out_f32 xu;
+  rm_measured_out_f32 yu;
+  rm_measured_out_f32 xl;
+  rm_measured_out_f32 yl;
+} rm_aero_basic_naca5_reflex_surface_result_f32;
+/* Measured call of `naca5_reflex_surface` (4 outputs: xu, yu, xl, yl; exact designation; inputs `design_cl`, t, x; exact te). */
+int32_t rm_aero_basic_naca5_reflex_surface_f32_u(int32_t designation, rm_measured_f32 design_cl, rm_measured_f32 t, rm_measured_f32 x, int32_t te, rm_aero_basic_naca5_reflex_surface_result_f32 *out, RmAerobasicErrorDetail *detail);
+typedef struct {
+  rm_measured_out g;
+  rm_measured_out h;
+} rm_aero_basic_naca6_mean_line_g_h_result;
+/* Measured call of `naca6_mean_line_g_h` (2 outputs: g, h; input a). */
+int32_t rm_aero_basic_naca6_mean_line_g_h_u(rm_measured a, rm_aero_basic_naca6_mean_line_g_h_result *out, RmAerobasicErrorDetail *detail);
+typedef struct {
+  rm_measured_out_f32 g;
+  rm_measured_out_f32 h;
+} rm_aero_basic_naca6_mean_line_g_h_result_f32;
+/* Measured call of `naca6_mean_line_g_h` (2 outputs: g, h; input a). */
+int32_t rm_aero_basic_naca6_mean_line_g_h_f32_u(rm_measured_f32 a, rm_aero_basic_naca6_mean_line_g_h_result_f32 *out, RmAerobasicErrorDetail *detail);
+typedef struct {
+  rm_measured_out yc;
+  rm_measured_out slope;
+} rm_aero_basic_naca6_mean_line_result;
+/* Measured call of `naca6_mean_line` (2 outputs: yc, slope; inputs a, `design_cl`, x). */
+int32_t rm_aero_basic_naca6_mean_line_u(rm_measured a, rm_measured design_cl, rm_measured x, rm_aero_basic_naca6_mean_line_result *out, RmAerobasicErrorDetail *detail);
+typedef struct {
+  rm_measured_out_f32 yc;
+  rm_measured_out_f32 slope;
+} rm_aero_basic_naca6_mean_line_result_f32;
+/* Measured call of `naca6_mean_line` (2 outputs: yc, slope; inputs a, `design_cl`, x). */
+int32_t rm_aero_basic_naca6_mean_line_f32_u(rm_measured_f32 a, rm_measured_f32 design_cl, rm_measured_f32 x, rm_aero_basic_naca6_mean_line_result_f32 *out, RmAerobasicErrorDetail *detail);
+typedef struct {
+  rm_measured_out alpha_l0;
+  rm_measured_out cl;
+  rm_measured_out cm_le;
+  rm_measured_out cm_c4;
+} rm_aero_basic_thin_naca4_result;
+/* Measured call of `thin_naca4` (4 outputs: `alpha_l0`, cl, `cm_le`, `cm_c4`; inputs m, p, alpha). */
+int32_t rm_aero_basic_thin_naca4_u(rm_measured m, rm_measured p, rm_measured alpha, rm_aero_basic_thin_naca4_result *out, RmAerobasicErrorDetail *detail);
+typedef struct {
+  rm_measured_out_f32 alpha_l0;
+  rm_measured_out_f32 cl;
+  rm_measured_out_f32 cm_le;
+  rm_measured_out_f32 cm_c4;
+} rm_aero_basic_thin_naca4_result_f32;
+/* Measured call of `thin_naca4` (4 outputs: `alpha_l0`, cl, `cm_le`, `cm_c4`; inputs m, p, alpha). */
+int32_t rm_aero_basic_thin_naca4_f32_u(rm_measured_f32 m, rm_measured_f32 p, rm_measured_f32 alpha, rm_aero_basic_thin_naca4_result_f32 *out, RmAerobasicErrorDetail *detail);
 /* Static zero-terminated text for a note; never null, never freed. */
 const char *rm_aero_basic_note_text(uint32_t note);
 #ifdef __cplusplus

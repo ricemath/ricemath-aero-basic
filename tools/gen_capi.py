@@ -276,6 +276,7 @@ def build(text: str) -> tuple[str, list[str]]:
 
 UNCERTAIN_SOURCE = ROOT / "capi" / "src" / "uncertain.rs"
 UNCERTAIN_EXPORTS = ROOT / "capi" / "src" / "uncertain" / "exports.rs"
+MEASURED_SOURCE = ROOT / "capi" / "src" / "uncertain" / "measured.rs"
 UNCERTAIN_HEADER = ROOT / "capi" / "include" / "ricemath_aero_basic_uncertain.h"
 UNCERTAIN_REL = "capi/include/ricemath_aero_basic_uncertain.h"
 SCALARS = {"i32": "int32_t", "u32": "uint32_t"}
@@ -300,6 +301,13 @@ extern "C" {
  * 16 to 23 the input of an unavailable slope. rm_aero_basic_note_text gives static text.
  * A partial jump (some outputs without a standard deviation) needs corr to be null and
  * writes NaN value, NaN standard deviation and NaN gradient rows.
+ *
+ * A _u function (and _f32_u for float) takes one rm_measured per real input, in the
+ * plain argument order, and writes rm_measured_out (one result) or a result struct with
+ * one rm_measured_out field per result, in the plain order. The error detail is last.
+ * A call that returns 0 can still carry a note: the caller MUST inspect the note of every
+ * output. Note kind 0 is normal, kind 1 is a near-limit warning (the value is valid), and
+ * kind 2 means the output has no standard deviation (value and std_dev are NaN).
  */
 /* The frozen measured types are guarded so that a second header may define them. */
 #ifndef RM_MEASURED_TYPES_DEFINED
@@ -394,10 +402,81 @@ def read_propagates(text: str) -> tuple[list[str], list[str]]:
     return out, names
 
 
-def build_uncertain(text: str, exports: str) -> tuple[str, list[str]]:
+def exact_args(group: str) -> list[str]:
+    """Return the C parameters of a list of exact integer choices."""
+    args: list[str] = []
+    for item in filter(None, (part.strip() for part in group.split(","))):
+        pname, _, kind = item.partition(": ")
+        if kind not in SCALARS:
+            msg = f"unknown type {kind} of {pname}"
+            raise GenError(msg)
+        args.append(f"{SCALARS[kind]} {pname}")
+    return args
+
+
+def measured_decls(
+    found: re.Match[str], names: list[str], *, is_many: bool
+) -> list[str]:
+    """Return the result typedefs and declarations of one measured export pair."""
+    if is_many:
+        doc, f64_name, f32_name, lead, ins, tail = found.groups()
+    else:
+        doc, f64_name, f32_name, ins = found.groups()
+        lead = tail = ""
+    fields = re.search(r"outputs: ([^;)]*)", doc)
+    stem = f64_name.removeprefix("rm_aero_basic_").removesuffix("_u")
+    out: list[str] = []
+    for name, suffix in ((f64_name, ""), (f32_name, "_f32")):
+        if name in names:
+            msg = f"two equal names: {name}"
+            raise GenError(msg)
+        names.append(name)
+        result = f"rm_measured_out{suffix}"
+        if fields is not None:
+            result = f"rm_aero_basic_{stem}_result{suffix}"
+            members = [f.strip(" `") for f in fields.group(1).split(",")]
+            body = "".join(f"  rm_measured_out{suffix} {f};\n" for f in members)
+            out.append(f"typedef struct {{\n{body}}} {result};")
+        args = exact_args(lead)
+        args += [f"rm_measured{suffix} {n.strip()}" for n in ins.split(",")]
+        args += exact_args(tail)
+        args += [f"{result} *out", f"{DETAIL_TYPE} *detail"]
+        out.extend((f"/* {doc} */", f"int32_t {name}({', '.join(args)});"))
+    return out
+
+
+def read_measured(text: str) -> tuple[list[str], list[str]]:
+    """Return the declarations and names of the measured `_u` exports."""
+    out: list[str] = []
+    names: list[str] = []
+    one = re.compile(r'\bsingle!\(\s*"([^"]*)",\s*(\w+),\s*(\w+),\s*(\w+),')
+    many = re.compile(
+        r'\buexport!\(\s*"([^"]*)",\s*(\w+),\s*(\w+),\s*\(([^)]*)\),'
+        r"\s*\[([^\]]*)\],\s*\(([^)]*)\),"
+    )
+    if text.count("single!(\n") != len(one.findall(text)):
+        msg = "a measured single! line cannot be read"
+        raise GenError(msg)
+    if text.count("uexport!(\n") + text.count('uexport!("') != len(many.findall(text)):
+        msg = "a uexport! line cannot be read"
+        raise GenError(msg)
+    found_all = [(m.start(), m, False) for m in one.finditer(text)]
+    found_all += [(m.start(), m, True) for m in many.finditer(text)]
+    for _, found, is_many in sorted(found_all, key=itemgetter(0)):
+        out.extend(measured_decls(found, names, is_many=is_many))
+    if not names:
+        msg = "no measured export found"
+        raise GenError(msg)
+    return out, names
+
+
+def build_uncertain(text: str, exports: str, measured: str) -> tuple[str, list[str]]:
     """Return the uncertain header text and the declared function names."""
     consts = read_consts(body_of(text), "RM_AERO_BASIC_")
     decls, names = read_propagates(exports)
+    mdecls, mnames = read_measured(measured)
+    decls = [*decls, *mdecls]
+    names = [*names, *mnames]
     note = (
         "/* Static zero-terminated text for a note; never null, never freed. */",
         "const char *rm_aero_basic_note_text(uint32_t note);",
@@ -416,6 +495,7 @@ def main(argv: list[str]) -> int:
         uncertain, _ = build_uncertain(
             UNCERTAIN_SOURCE.read_text(encoding="utf-8"),
             UNCERTAIN_EXPORTS.read_text(encoding="utf-8"),
+            MEASURED_SOURCE.read_text(encoding="utf-8"),
         )
     except GenError as err:
         sys.stderr.write(f"gen_capi: {err}\n")
