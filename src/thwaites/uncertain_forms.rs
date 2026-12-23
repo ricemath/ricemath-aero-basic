@@ -130,7 +130,8 @@ macro_rules! one_input {
             let y = $plain(x)?;
             let (inp, _r) = inputs1($name, x, std_devs[0], corr, $range)?;
             let xv = inp.values[0];
-            finish1(y, $grad(xv), &inp, ($seam as Option<fn(f64) -> Seam>).map(|f| f(xv)), true)
+            let seam_fn: Option<fn(f64) -> Seam> = $seam;
+            finish1(y, $grad(xv), &inp, seam_fn.map(|f| f(xv)), true)
         }
 
         #[doc = concat!("The ", $what, " from a measured input.")]
@@ -307,7 +308,7 @@ one_input!(
         lo_open: true
     },
     h1_grad,
-    h1_seam,
+    Some(h1_seam),
     "2.0",
     "Head entrainment shape factor `H1(H)`"
 );

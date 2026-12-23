@@ -197,12 +197,12 @@ fn mean_line_gradients(a: f64, cl: f64, x: f64) -> ([f64; 3], [f64; 3]) {
     } else {
         libm::log(omx)
     };
-    let dslope_dx = s * ((ln_abs(ax) - ln_omx) / oma - 1.0 / x);
+    let dsl_wrt_x = s * ((ln_abs(ax) - ln_omx) / oma - 1.0 / x);
     let db_da = -(ln_abs(ax) + 1.0) / oma + (oln - aln) / (oma * oma) - dh;
-    let dslope_da = ds * b + s * db_da;
+    let dsl_wrt_a = ds * b + s * db_da;
     (
         crate::dual::clean([dyc_da, yc / cl, slope]),
-        crate::dual::clean([dslope_da, slope / cl, dslope_dx]),
+        crate::dual::clean([dsl_wrt_a, slope / cl, dsl_wrt_x]),
     )
 }
 
