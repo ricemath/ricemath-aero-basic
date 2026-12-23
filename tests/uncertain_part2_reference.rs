@@ -1,4 +1,4 @@
-//! Replays tests/data/uncertain_reference.tsv (made by tools/oracle/uncertain_reference.py with
+//! Replays `tests/data/uncertain_reference.tsv` (made by `tools/oracle/uncertain_reference.py` with
 //! mpmath at 80 digits): each gradient entry and standard deviation agrees with the reference
 //! at a relative tolerance of 1e-9.
 

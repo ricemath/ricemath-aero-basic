@@ -1,4 +1,4 @@
-//! Uncertain forms of part 2 (naca6, thin_airfoil, thwaites): bits of the value, exact inputs,
+//! Uncertain forms of part 2 (`naca6`, `thin_airfoil`, `thwaites`): bits of the value, exact inputs,
 //! gradients, `near_limit`, corner and jump at a seam, no slope, fixed-seed Monte Carlo.
 
 use ricemath_aero_basic::naca6::{
@@ -23,6 +23,7 @@ fn m(v: f64, s: f64) -> Measured<f64> {
 }
 
 #[test]
+#[expect(clippy::cognitive_complexity, reason = "one flat list of value-bit checks")]
 fn value_bits_equal_the_plain_result_and_exact_inputs_give_zero() {
     for s in [0.0, 0.001] {
         let r = thwaites_l_cb_u(m(0.05, s)).unwrap();
@@ -112,8 +113,8 @@ fn gradients_match_central_differences() {
     let g = thin_naca4_propagate(&[0.02_f64, 0.4, 0.05], &[0.0; 3], None).unwrap();
     for (o, out) in g.iter().enumerate() {
         let f = |x: &[f64]| thin_naca4(x[0], x[1], x[2]).unwrap()[o];
-        for k in 0..3 {
-            close(out.gradient[k], cd(&f, &[0.02, 0.4, 0.05], k));
+        for (k, gk) in out.gradient.iter().enumerate().take(3) {
+            close(*gk, cd(&f, &[0.02, 0.4, 0.05], k));
         }
     }
     // The break angle is below 1 here (series branch) and above 1 (direct branch).
@@ -132,15 +133,15 @@ fn gradients_match_central_differences() {
     for n in [1_u32, 2, 5] {
         let g = thin_naca4_fourier_propagate(&[0.03_f64, 0.3], &[0.0; 2], None, n).unwrap();
         let f = |x: &[f64]| thin_naca4_fourier(x[0], x[1], n).unwrap();
-        for k in 0..2 {
-            close(g.gradient[k], cd(&f, &[0.03, 0.3], k));
+        for (k, gk) in g.gradient.iter().enumerate().take(2) {
+            close(*gk, cd(&f, &[0.03, 0.3], k));
         }
     }
     let [yc, sl] = naca6_mean_line_propagate(&[0.8_f64, 0.4, 0.3], &[0.0; 3], None).unwrap();
     for (o, out) in [yc, sl].iter().enumerate() {
         let f = |x: &[f64]| naca6_mean_line(x[0], x[1], x[2]).unwrap()[o];
-        for k in 0..3 {
-            close(out.gradient[k], cd(&f, &[0.8, 0.4, 0.3], k));
+        for (k, gk) in out.gradient.iter().enumerate().take(3) {
+            close(*gk, cd(&f, &[0.8, 0.4, 0.3], k));
         }
     }
     let [g_, h_] = naca6_mean_line_g_h_propagate(&[0.6_f64], &[0.0], None).unwrap();
@@ -150,8 +151,8 @@ fn gradients_match_central_differences() {
     }
     let r = ludwieg_tillmann_cf_propagate(&[1.4_f64, 3000.0], &[0.0; 2], None).unwrap();
     let f = |x: &[f64]| ludwieg_tillmann_cf(x[0], x[1]).unwrap();
-    for k in 0..2 {
-        close(r.gradient[k], cd(&f, &[1.4, 3000.0], k));
+    for (k, gk) in r.gradient.iter().enumerate().take(2) {
+        close(*gk, cd(&f, &[1.4, 3000.0], k));
     }
     for (lam, up) in [(0.05_f64, true), (-0.05, false)] {
         let r = thwaites_l_cb_propagate(&[lam], &[0.0], None).unwrap();
@@ -230,11 +231,11 @@ impl Normal {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
-        ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        (f64::from((self.0 >> 32) as u32) + 0.5) / 4_294_967_296.0
     }
     fn z(&mut self) -> f64 {
         let (a, b) = (self.uniform(), self.uniform());
-        (-2.0 * a.ln()).sqrt() * (2.0 * std::f64::consts::PI * b).cos()
+        (-2.0 * a.ln()).sqrt() * (2.0 * core::f64::consts::PI * b).cos()
     }
 }
 
@@ -293,7 +294,7 @@ fn jump_gives_an_error_for_a_one_output_function() {
 fn slope_of_the_mean_line_is_unavailable_near_x_equal_a() {
     let r = naca6_mean_line_u(m(0.8, 0.0), m(0.4, 0.01), m(0.8, 0.01)).unwrap();
     assert!(r.yc.is_ok());
-    assert!(r.slope.unwrap_err().reason.contains("x"));
+    assert!(r.slope.unwrap_err().reason.contains('x'));
     let r = naca6_mean_line_u(m(0.8, 0.0), m(0.4, 0.01), m(0.79, 0.01)).unwrap();
     assert!(r.slope.is_err() && r.yc.is_ok());
     // A propagate form promises the full gradient and gives an error.
