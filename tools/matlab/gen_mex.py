@@ -233,7 +233,8 @@ static double rm_section_value(size_t station, double angle, RmSectionContext *c
     ctx->failed = 1;
     (void)snprintf(ctx->text, sizeof ctx->text, "the section function raised an error");
     mxDestroyArray(trap);
-  }} else if (got == NULL || !mxIsNumeric(got) || mxIsComplex(got) || mxGetNumberOfElements(got) != 1) {{
+  }} else if (got == NULL || !mxIsNumeric(got) ||
+      mxIsComplex(got) || mxGetNumberOfElements(got) != 1) {{
     ctx->failed = 1;
     (void)snprintf(ctx->text, sizeof ctx->text, "the section function must return one real number");
   }} else {{
@@ -546,7 +547,8 @@ def build() -> tuple[dict[str, str], dict[str, Any], dict[str, str]]:
         files[WRAP + name + ".m"] = wrapper(name, [arg for _, arg in inputs], help_lines)
     table.append(nonlinear_adapter())
     buffer_entries.append(
-        f'  {{"lifting_line_nonlinear", {len(NONLINEAR_ARGS)}, rm_mex_buffer_lifting_line_nonlinear}},'
+        f'  {{"lifting_line_nonlinear", {len(NONLINEAR_ARGS)}, '
+        "rm_mex_buffer_lifting_line_nonlinear},"
     )
     bound["lifting_line_nonlinear"] = NONLINEAR_ARGS
     files[WRAP + "lifting_line_nonlinear.m"] = wrapper(
