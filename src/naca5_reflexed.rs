@@ -178,5 +178,6 @@ pub fn naca5_reflex_surface<T: Float>(
 
 mod uncertain_forms;
 pub use uncertain_forms::{
-    Naca5ReflexCamberU, naca5_reflex_camber_propagate, naca5_reflex_camber_u,
+    Naca5ReflexCamberU, Naca5ReflexSurfaceU, naca5_reflex_camber_propagate, naca5_reflex_camber_u,
+    naca5_reflex_surface_propagate, naca5_reflex_surface_u,
 };
