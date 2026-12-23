@@ -95,3 +95,9 @@ Perl, R, Fortran, COBOL, Excel XLL, Go and Ada still need these five bindings or
 ports, reference replay tests and user page examples. The earlier language
 availability notes describe the state before the Rust implementation existed.
 The deferred 6-series thickness and other forms listed above remain deferred.
+
+## Perl and R (2026-12-23)
+
+Perl and R now have `naca5_reflex_constants`, `naca5_reflex_camber`, `naca5_reflex_surface`,
+`naca6_mean_line`, `naca6_mean_line_g_h`, `vlm_general`, `lifting_line_general` and
+`lifting_line_nonlinear`. Their tests read `tests/data/` in place.
