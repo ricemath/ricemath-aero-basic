@@ -91,6 +91,11 @@ The package exports `load`, `STATUS` and `AeroBasicError`. `load(source?)` gives
 | [`naca4Camber`](#naca4_camber) | Tells you the height and the slope of the curved centre line of a NACA 4-digit airfoil at one place along the chord. |
 | [`naca4Surface`](#naca4_surface) | Gives you one point on the top surface and one point on the bottom surface of a NACA 4-digit airfoil. |
 | [`naca4ThicknessMax`](#naca4_thickness_max) | Tells you where a NACA 4-digit airfoil is thickest and how thick it is there. |
+| [`naca5ReflexConstants`](#naca5_reflex_constants) | Gives the constants of a reflexed 5-digit mean line. |
+| [`naca5ReflexCamber`](#naca5_reflex_camber) | Gives height and slope of a reflexed mean line. |
+| [`naca5ReflexSurface`](#naca5_reflex_surface) | Gives upper and lower reflexed section points. |
+| [`naca6MeanLine`](#naca6_mean_line) | Gives height and slope of a 6-series mean line. |
+| [`naca6MeanLineGH`](#naca6_mean_line_g_h) | Gives the two 6-series mean-line constants. |
 | [`naca5Constants`](#naca5_constants) | Gives you the two numbers that set the curve of a standard NACA 5-digit airfoil. |
 | [`naca5Camber`](#naca5_camber) | Tells you the height and the slope of the centre line of a standard NACA 5-digit airfoil at one place along the chord. |
 | [`naca5Surface`](#naca5_surface) | Gives you one point on the top surface and one point on the bottom surface of a standard NACA 5-digit airfoil. |
