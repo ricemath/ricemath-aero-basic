@@ -570,7 +570,7 @@ need_tool octave
 cargo build --offline --locked $J --release -p ricemath-aero-basic-capi
 mkdir -p target/matlab
 CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_aero_basic_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_aerobasic_mex.mex
-cargo run --offline --locked $J --quiet -p ricemath-aero-basic-wasm --example fixture_results > target/matlab/fixture_results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-aero-basic-wasm --example fixture_results -- --families > target/matlab/fixture_results.tsv
 RICEMATH_AERO_BASIC_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 echo "MATLAB build and test seconds: $((SECONDS - M_T1))"
 step "XLL: capi static library (windows-gnu)"
