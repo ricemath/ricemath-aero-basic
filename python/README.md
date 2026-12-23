@@ -878,8 +878,6 @@ Use the `_f32` suffix for single precision. Both backends allocate their own wor
   ```
 
 
->>>>>>> origin/dev-001
-
 ## Errors
 
 A function returns a `float`, a tuple or a named tuple, or it raises an exception.
