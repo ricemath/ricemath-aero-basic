@@ -58,6 +58,7 @@ MATLAB_BAR = LANGUAGES.replace(
 GO_BAR = LANGUAGES.replace(_later("Go"), f"[Go]({BASE}go/README.md)")
 EXCEL_BAR = LANGUAGES.replace(_later("Excel"), f"[Excel]({BASE}docs/excel.md)")
 ADA_BAR = LANGUAGES.replace(_later("Ada"), f"[Ada]({BASE}docs/ada.md)")
+COBOL_BAR = LANGUAGES + f" | [COBOL]({BASE}cobol/README.md)"
 FIELDS = ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method")
 FOOTER = (
     "---\n"
@@ -87,6 +88,7 @@ PAGE_GLOBS = (
     "r/README.md",
     "java/README.md",
     "csharp/README.md",
+    "cobol/README.md",
     "docs/*.md",
     "docs/pages/*.md",
 )
@@ -166,6 +168,8 @@ def _bars(name: str) -> tuple[str, ...]:
     """Return the Languages lines that a page may have."""
     if name == "go/README.md":
         return (GO_BAR,)
+    if name == "cobol/README.md":
+        return (COBOL_BAR,)
     if name.endswith("docs/excel.md"):
         return (EXCEL_BAR,)
     if name == "docs/ada.md":

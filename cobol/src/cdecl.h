@@ -47,6 +47,23 @@ int rm_aerobasic_thin_naca4_fourier(double m, double p, uint32_t n, void *out, v
 int rm_aerobasic_thin_naca4_fourier_f32(float m, float p, uint32_t n, void *out, void *detail);
 int rm_aerobasic_vlm(double aspect_ratio, double taper, double sweep, double alpha, size_t n, void *work, size_t work_len, void *out, void *detail);
 int rm_aerobasic_vlm_f32(float aspect_ratio, float taper, float sweep, float alpha, size_t n, void *work, size_t work_len, void *out, void *detail);
+int rm_aerobasic_vlm_general(double aspect_ratio, double taper, double sweep, double alpha, size_t strips, size_t rows, int32_t spacing, double dihedral, const void *camber_slope, size_t camber_slope_len, const void *moment_ref, void *work, size_t work_len, void *out, void *detail);
+int rm_aerobasic_vlm_general_f32(float aspect_ratio, float taper, float sweep, float alpha, size_t strips, size_t rows, int32_t spacing, float dihedral, const void *camber_slope, size_t camber_slope_len, const void *moment_ref, void *work, size_t work_len, void *out, void *detail);
+int rm_aerobasic_lifting_line_general(double aspect_ratio, double taper, const void *alpha, size_t alpha_len, double a0, void *work, size_t work_len, void *out, void *detail);
+int rm_aerobasic_lifting_line_general_f32(float aspect_ratio, float taper, const void *alpha, size_t alpha_len, float a0, void *work, size_t work_len, void *out, void *detail);
+int rm_aerobasic_naca5_reflex_constants(int32_t designation, void *out, void *detail);
+int rm_aerobasic_naca5_reflex_constants_f32(int32_t designation, void *out, void *detail);
+int rm_aerobasic_naca5_reflex_camber(int32_t designation, double design_cl, double x, void *out, void *detail);
+int rm_aerobasic_naca5_reflex_camber_f32(int32_t designation, float design_cl, float x, void *out, void *detail);
+int rm_aerobasic_naca5_reflex_surface(int32_t designation, double design_cl, double t, double x, int32_t te, void *out, void *detail);
+int rm_aerobasic_naca5_reflex_surface_f32(int32_t designation, float design_cl, float t, float x, int32_t te, void *out, void *detail);
+int rm_aerobasic_naca6_mean_line(double a, double design_cl, double x, void *out, void *detail);
+int rm_aerobasic_naca6_mean_line_f32(float a, float design_cl, float x, void *out, void *detail);
+int rm_aerobasic_naca6_mean_line_g_h(double a, void *out, void *detail);
+int rm_aerobasic_naca6_mean_line_g_h_f32(float a, void *out, void *detail);
+/* Trampoline of nonlinear.c: calls lifting_line_nonlinear with a C section function that
+   calls the COBOL program at entry as entry(station, angle, result, params). */
+int rm_cobol_lifting_line_nonlinear(double aspect_ratio, double taper, const void *alpha, size_t alpha_len, void *entry, const void *params, double damping, double tolerance, uint32_t max_steps, void *work, size_t work_len, void *out, void *detail);
 int rm_aerobasic_error_kind(int32_t code);
 void *rm_aerobasic_error_kind_name(int32_t code);
 void *rm_aerobasic_version(void);
