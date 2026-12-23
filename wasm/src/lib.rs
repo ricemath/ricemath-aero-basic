@@ -414,13 +414,32 @@ mod tests {
     }
     #[test]
     fn function_names_count_the_c_export_lines() {
-        let lines = include_str!("../../capi/src/lib.rs").lines();
-        let exports: Vec<&str> = lines.filter(|l| l.starts_with("export!(")).collect();
-        // The stable C prefix is retained; expanded wing exports follow it.
-        assert_eq!((FUNCTION_NAMES.len(), rm_aerobasic_wasm_function_count()), (exports.len() + 2, 30));
+        let exports: std::collections::BTreeSet<&str> = include_str!("../../capi/src/lib.rs")
+            .lines()
+            .filter(|line| line.starts_with("export!("))
+            .map(|line| {
+                line.split_once("\", ")
+                    .unwrap()
+                    .1
+                    .split(',')
+                    .next()
+                    .unwrap()
+                    .strip_prefix("rm_aerobasic_")
+                    .unwrap()
+            })
+            .collect();
+        let names: std::collections::BTreeSet<&str> = FUNCTION_NAMES
+            .iter()
+            .map(|name| name.to_str().unwrap())
+            .collect();
+        // The import-free wasm ABI cannot pass a section callback; the page explains it.
+        let mut expected = exports;
+        assert!(expected.remove("lifting_line_nonlinear"));
+        assert!(include_str!("../../docs/wasm.md")
+            .contains("Not in this language: lifting_line_nonlinear"));
+        assert_eq!(names, expected);
+        assert_eq!((FUNCTION_NAMES.len(), rm_aerobasic_wasm_function_count()), (names.len(), 30));
+        // The expanded wing functions follow the stable prefix in their existing order.
         assert_eq!(FUNCTION_NAMES[28..], [c"lifting_line_general", c"vlm_general"]);
-        for (name, line) in FUNCTION_NAMES.iter().zip(exports) {
-            assert!(line.contains(&format!(" rm_aerobasic_{},", name.to_str().unwrap())), "{line}");
-        }
     }
 }
