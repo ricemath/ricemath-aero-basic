@@ -415,7 +415,7 @@ def exact_args(group: str) -> list[str]:
 
 
 def measured_decls(
-    found: re.Match[str], is_many: bool, names: list[str]
+    found: re.Match[str], names: list[str], *, is_many: bool
 ) -> list[str]:
     """Return the result typedefs and declarations of one measured export pair."""
     if is_many:
@@ -426,10 +426,7 @@ def measured_decls(
     fields = re.search(r"outputs: ([^;)]*)", doc)
     stem = f64_name.removeprefix("rm_aero_basic_").removesuffix("_u")
     out: list[str] = []
-    for name, real, suffix in (
-        (f64_name, "double", ""),
-        (f32_name, "float", "_f32"),
-    ):
+    for name, suffix in ((f64_name, ""), (f32_name, "_f32")):
         if name in names:
             msg = f"two equal names: {name}"
             raise GenError(msg)
@@ -466,7 +463,7 @@ def read_measured(text: str) -> tuple[list[str], list[str]]:
     found_all = [(m.start(), m, False) for m in one.finditer(text)]
     found_all += [(m.start(), m, True) for m in many.finditer(text)]
     for _, found, is_many in sorted(found_all, key=itemgetter(0)):
-        out.extend(measured_decls(found, is_many, names))
+        out.extend(measured_decls(found, names, is_many=is_many))
     if not names:
         msg = "no measured export found"
         raise GenError(msg)
