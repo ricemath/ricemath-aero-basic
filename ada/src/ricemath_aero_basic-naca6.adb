@@ -26,7 +26,8 @@ is
    function G_H_Of (A : Real) return Pair is
       Oma  : constant Real := 1.0 - A;
       Ln_A : constant Real := (if A = 0.0 then 0.0 else Ops.Ln (A));
-      G    : constant Real := -(A * A * (0.5 * Ln_A - Quarter) + Quarter) / Oma;
+      G    : constant Real :=
+        -(A * A * (0.5 * Ln_A - Quarter) + Quarter) / Oma;
       H    : constant Real :=
         (0.5 * Oma * Oma * Ops.Ln (Oma) - Quarter * Oma * Oma) / Oma + G;
    begin
@@ -94,7 +95,8 @@ is
            / Oma;
          Aln     : constant Real :=
            (if Ax = 0.0 then 0.0 else Ax * Ops.Ln (abs Ax));
-         Oln     : constant Real := (if Omx = 0.0 then 0.0 else Omx * Ops.Ln (Omx));
+         Oln     : constant Real :=
+           (if Omx = 0.0 then 0.0 else Omx * Ops.Ln (Omx));
       begin
          Result :=
            [Scale * (Bracket - T_Ln (X) + GH (0) - GH (1) * X),

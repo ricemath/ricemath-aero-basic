@@ -224,34 +224,6 @@ Naca5.Naca5_Camber (0.3, 0.15, 0.3, R, Ok, E);
 
 **Method:** NACA Report 537 (reflexed) and NASA TM 4741 (6-series). The 6-series thickness is not offered: it needs stored tables.
 
-**In plain words:** Gives you a fast estimate of the lift and the moment of a thin NACA 4-digit airfoil. You need it for a first design check, before you use a slower method.
-
-**Call:** `Thin_Airfoil.Thin_Naca4 (M, P, Alpha, Result, Ok, E)`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| M | Real | chord fraction | maximum camber | 0 to 0.5 |
-| P | Real | chord fraction | place of maximum camber | 0 to less than 1 |
-| Alpha | Real | radian | angle of attack | finite |
-
-**Result:** `Result` is `Quad`: zero-lift angle (radian), lift coefficient, moment about the front, moment about the quarter chord. The three coefficients have no unit.
-
-**Errors:** `Invalid_Input` with name `m`, `p` or `alpha`; `Not_Finite`.
-
-**Example:**
-
-```ada
-Thin_Airfoil.Thin_Naca4 (0.02, 0.4, 0.0698, Q, Ok, E);
-```
-
-```text
--0.036255 0.666361 -0.219710 -0.053120
-```
-
-**Method:** Thin-airfoil theory with Fourier terms of the mean line.
-
 ### Thin_Naca4
 
 **In plain words:** Gives you a fast estimate of the lift and the moment of a thin NACA 4-digit airfoil. You need it for a first design check, before you use a slower method.
