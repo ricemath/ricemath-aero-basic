@@ -14,6 +14,9 @@
 use crate::error::{Error, finite, invalid};
 use crate::float::Float;
 
+/// Solves a set of linear equations. You need it when you have your own equations with `n` unknowns
+/// and you want the unknowns.
+///
 /// Solves the `n` by `n` system held as the augmented matrix `a` (row-major, `n` rows of
 /// `n + 1` values: the coefficients, then the right-hand side). On success the last column
 /// (`a[r * (n + 1) + n]` for row `r`) holds the solution; the other values are overwritten.
@@ -49,6 +52,13 @@ use crate::float::Float;
 /// solve_dense(&mut a, 2).unwrap();
 /// assert!((a[2] - 0.8).abs() < 1e-15 && (a[5] - 1.4).abs() < 1e-15);
 /// ```
+///
+/// # How it fits
+///
+/// [`hess_smith`](crate::hess_smith), [`lifting_line`](crate::lifting_line()) and
+/// [`vlm`](crate::vlm()) all call it on their own equations. Call it when you have equations of the
+/// same form. Method: see [Gaussian
+/// elimination](https://en.wikipedia.org/wiki/Gaussian_elimination).
 ///
 /// # See also
 ///

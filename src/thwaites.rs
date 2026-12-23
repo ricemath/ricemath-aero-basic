@@ -18,6 +18,9 @@ const LAMBDA_MIN: f64 = -0.09;
 /// Highest `lambda` of the correlations.
 const LAMBDA_MAX: f64 = 0.1;
 
+/// Estimates how thick the slow layer of air on a wall is, from the air speed along the wall (the
+/// momentum thickness of a laminar boundary layer).
+///
 /// The momentum thickness `theta` at the last station of an edge-velocity distribution,
 /// `theta^2 = 0.45 nu / U^6 * integral(U^5 dx)` (Thwaites 1949), by the trapezoid rule.
 ///
@@ -44,6 +47,12 @@ const LAMBDA_MAX: f64 = 0.1;
 /// let th = thwaites_theta(&x, &u, 1.5e-5).unwrap();
 /// assert!((th / (0.664 * (1.5e-5_f64 * 1.0 / 10.0).sqrt()) - 1.0).abs() < 0.02);
 /// ```
+///
+/// # How it fits
+///
+/// Call [`thwaites_lambda`] next with the thickness that this function returns. Then use
+/// [`thwaites_l_cb`] and [`thwaites_h_cb`] for the wall shear and the shape factor. Method: see
+/// [boundary layer](https://en.wikipedia.org/wiki/Boundary_layer).
 ///
 /// # See also
 ///
@@ -83,6 +92,9 @@ pub fn thwaites_theta<T: Float>(x: &[T], u: &[T], nu: T) -> Result<T, Error> {
     finite(theta2.sqrt())
 }
 
+/// Computes the pressure-gradient number of Thwaites from the layer thickness, the viscosity and
+/// the change of air speed along the wall.
+///
 /// The Thwaites parameter `lambda = theta^2 / nu * dU/dx`.
 ///
 /// Units: `theta` in length, `nu` in length squared per time, `dudx` in 1 per time; the result
@@ -108,6 +120,11 @@ pub fn thwaites_theta<T: Float>(x: &[T], u: &[T], nu: T) -> Result<T, Error> {
 /// assert!((l - 0.075).abs() < 1e-12);
 /// ```
 ///
+/// # How it fits
+///
+/// The thickness comes from [`thwaites_theta`]. The result is the input of [`thwaites_l_cb`] and
+/// [`thwaites_h_cb`]. Method: see [boundary layer](https://en.wikipedia.org/wiki/Boundary_layer).
+///
 /// # See also
 ///
 /// - [`thwaites_theta`] — momentum thickness.
@@ -122,6 +139,9 @@ pub fn thwaites_lambda<T: Float>(theta: T, nu: T, dudx: T) -> Result<T, Error> {
     finite(theta * theta / nu * dudx)
 }
 
+/// Gives the wall-shear correlation of a laminar boundary layer from the pressure-gradient number
+/// of Thwaites.
+///
 /// The shear correlation `l(lambda) = theta tau_w / (mu U)`, Cebeci and Bradshaw (1977) fit:
 /// `0.22 + 1.402 L + 0.018 L / (L + 0.107)` for `L >= 0`, `0.22 + 1.57 L - 1.8 L^2` for `L < 0`.
 ///
@@ -142,6 +162,12 @@ pub fn thwaites_lambda<T: Float>(theta: T, nu: T, dudx: T) -> Result<T, Error> {
 /// use ricemath_aero_basic::thwaites::thwaites_l_cb;
 /// assert!((thwaites_l_cb(0.0_f64).unwrap() - 0.22).abs() < 1e-15);
 /// ```
+///
+/// # How it fits
+///
+/// Take the input from [`thwaites_lambda`]. For the shape of the speed profile use
+/// [`thwaites_h_cb`] with the same input. Method: see [boundary
+/// layer](https://en.wikipedia.org/wiki/Boundary_layer).
 ///
 /// # See also
 ///
@@ -164,6 +190,9 @@ pub fn thwaites_l_cb<T: Float>(lambda: T) -> Result<T, Error> {
     finite(v)
 }
 
+/// Gives the shape factor of a laminar boundary layer (displacement thickness divided by momentum
+/// thickness) from the pressure-gradient number of Thwaites.
+///
 /// The shape factor `H(lambda) = delta* / theta`, Cebeci and Bradshaw (1977) fit
 /// `2 + 4.14 z - 83.5 z^2 + 854 z^3 - 3337 z^4 + 4576 z^5` with `z = 0.25 - lambda`.
 ///
@@ -185,6 +214,11 @@ pub fn thwaites_l_cb<T: Float>(lambda: T) -> Result<T, Error> {
 /// let h = thwaites_h_cb(0.0_f64).unwrap();
 /// assert!((h - 2.59).abs() < 0.02); // flat plate, Blasius H = 2.59
 /// ```
+///
+/// # How it fits
+///
+/// Take the input from [`thwaites_lambda`]. For the wall shear use [`thwaites_l_cb`] with the same
+/// input. Method: see [boundary layer](https://en.wikipedia.org/wiki/Boundary_layer).
 ///
 /// # See also
 ///
@@ -215,6 +249,9 @@ fn kp_check<T: Float>(lambda: T) -> Result<(), Error> {
     )
 }
 
+/// Gives the ratio of displacement thickness to layer thickness for the Karman-Pohlhausen speed
+/// profile.
+///
 /// Karman-Pohlhausen (KP) displacement ratio `delta*/delta = 3/10 - Lambda/120` of the quartic
 /// profile `u/U = 2e - 2e^3 + e^4 + (Lambda/6) e (1-e)^3`, `Lambda = delta^2 / nu dU/dx`.
 ///
@@ -236,6 +273,12 @@ fn kp_check<T: Float>(lambda: T) -> Result<(), Error> {
 /// assert!((kp_delta_star_ratio(0.0_f64).unwrap() - 0.3).abs() < 1e-12);
 /// ```
 ///
+/// # How it fits
+///
+/// The three `kp_` functions take the same input. [`kp_theta_ratio`] gives the momentum ratio and
+/// [`kp_wall_shear_parameter`] gives the wall shear. Method: see [boundary
+/// layer](https://en.wikipedia.org/wiki/Boundary_layer).
+///
 /// # See also
 ///
 /// - [`kp_theta_ratio`] — momentum thickness ratio.
@@ -244,6 +287,9 @@ pub fn kp_delta_star_ratio<T: Float>(lambda: T) -> Result<T, Error> {
     finite(T::from_f64(0.3) - lambda / T::from_f64(120.0))
 }
 
+/// Gives the ratio of momentum thickness to layer thickness for the Karman-Pohlhausen speed
+/// profile.
+///
 /// Karman-Pohlhausen (KP) momentum ratio
 /// `theta/delta = 37/315 - Lambda/945 - Lambda^2/9072`.
 ///
@@ -265,6 +311,12 @@ pub fn kp_delta_star_ratio<T: Float>(lambda: T) -> Result<T, Error> {
 /// assert!((kp_theta_ratio(0.0_f64).unwrap() - 37.0 / 315.0).abs() < 1e-12);
 /// ```
 ///
+/// # How it fits
+///
+/// The three `kp_` functions take the same input. [`kp_delta_star_ratio`] gives the displacement
+/// ratio and [`kp_wall_shear_parameter`] gives the wall shear. Method: see [boundary
+/// layer](https://en.wikipedia.org/wiki/Boundary_layer).
+///
 /// # See also
 ///
 /// - [`kp_delta_star_ratio`] — displacement ratio.
@@ -276,6 +328,9 @@ pub fn kp_theta_ratio<T: Float>(lambda: T) -> Result<T, Error> {
     finite(v)
 }
 
+/// Gives the wall-shear number for the Karman-Pohlhausen speed profile. The shear is 0 at the input
+/// -12, where the layer separates.
+///
 /// Karman-Pohlhausen (KP) wall shear parameter `tau_w delta / (mu U) = 2 + Lambda/6`.
 /// The wall shear is this value times `mu U / delta`.
 ///
@@ -297,6 +352,12 @@ pub fn kp_theta_ratio<T: Float>(lambda: T) -> Result<T, Error> {
 /// assert!((kp_wall_shear_parameter(-12.0_f64).unwrap()).abs() < 1e-12);
 /// ```
 ///
+/// # How it fits
+///
+/// The three `kp_` functions take the same input. [`kp_delta_star_ratio`] and [`kp_theta_ratio`]
+/// give the two thickness ratios. Method: see [boundary
+/// layer](https://en.wikipedia.org/wiki/Boundary_layer).
+///
 /// # See also
 ///
 /// - [`kp_theta_ratio`] — momentum thickness ratio.
@@ -309,6 +370,9 @@ fn pow_f<T: Float>(x: T, e: f64) -> Result<T, Error> {
     finite(T::from_f64(libm::pow(x.to_f64(), e)))
 }
 
+/// Gives the entrainment shape number `H1` of Head from the shape factor `H` of a turbulent
+/// boundary layer.
+///
 /// Head (1958) entrainment shape `H1(H)`, curve fit (`_cb`: Cebeci and Bradshaw 1977):
 /// `3.3 + 0.8234 (H-1.1)^-1.287` for `H <= 1.6`, `3.3 + 1.5501 (H-0.6778)^-3.064` above.
 ///
@@ -331,6 +395,12 @@ fn pow_f<T: Float>(x: T, e: f64) -> Result<T, Error> {
 /// assert!(h1 > 3.3 && h1 < 8.0);
 /// ```
 ///
+/// # How it fits
+///
+/// Use the result as the input of [`head_entrainment_f_cb`]. For skin friction from `H` use
+/// [`ludwieg_tillmann_cf`]. Method: see [boundary
+/// layer](https://en.wikipedia.org/wiki/Boundary_layer).
+///
 /// # See also
 ///
 /// - [`head_entrainment_f_cb`] — entrainment function.
@@ -347,6 +417,9 @@ pub fn head_h1_cb<T: Float>(h: T) -> Result<T, Error> {
     finite(v)
 }
 
+/// Gives the entrainment function of Head from the entrainment shape number `H1` of a turbulent
+/// boundary layer.
+///
 /// Head (1958) entrainment function `F(H1) = 0.0306 (H1 - 3)^-0.6169`, with
 /// `F = (1/U) d(U theta H1)/dx` for the entrainment of a turbulent layer.
 ///
@@ -369,6 +442,11 @@ pub fn head_h1_cb<T: Float>(h: T) -> Result<T, Error> {
 /// assert!((f - 0.0306).abs() < 1e-12);
 /// ```
 ///
+/// # How it fits
+///
+/// Take `H1` from [`head_h1_cb`], which takes the shape factor `H`. Method: see [boundary
+/// layer](https://en.wikipedia.org/wiki/Boundary_layer).
+///
 /// # See also
 ///
 /// - [`head_h1_cb`] — the shape relation.
@@ -380,6 +458,9 @@ pub fn head_entrainment_f_cb<T: Float>(h1: T) -> Result<T, Error> {
     finite(T::from_f64(0.0306) * pow_f(h1 - T::from_f64(3.0), -0.6169)?)
 }
 
+/// Gives the skin-friction coefficient of a turbulent boundary layer from the shape factor `H` and
+/// the Reynolds number `Re_theta`.
+///
 /// Ludwieg-Tillmann skin friction `cf = 0.246 * 10^(-0.678 H) * Re_theta^-0.268`.
 ///
 /// Non-dimensional. Valid range: finite `H > 1`, finite `Re_theta > 0`
@@ -401,6 +482,11 @@ pub fn head_entrainment_f_cb<T: Float>(h1: T) -> Result<T, Error> {
 /// let cf = ludwieg_tillmann_cf(1.4_f64, 1000.0).unwrap();
 /// assert!(cf > 0.001 && cf < 0.01);
 /// ```
+///
+/// # How it fits
+///
+/// The shape factor `H` is the input of [`head_h1_cb`] too. For a laminar layer use
+/// [`thwaites_l_cb`]. Method: see [boundary layer](https://en.wikipedia.org/wiki/Boundary_layer).
 ///
 /// # See also
 ///

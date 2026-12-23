@@ -177,6 +177,9 @@ fn loading<T: Float>(alpha: T, mean: T, first: T, second: T, gap: T) -> [T; 4] {
     [alpha_l0, cl, cm_le, cm_c4]
 }
 
+/// Gives you a fast estimate of the lift and the moment of a thin NACA 4-digit airfoil. You need it
+/// for a first design check, before you use a slower method.
+///
 /// The thin-airfoil coefficients `[alpha_l0, cl, cm_le, cm_c4]` of a NACA 4-digit mean line.
 ///
 /// `alpha_l0 = (I_0 - I_1) / pi`, `cl = 2 pi (alpha - alpha_l0)`,
@@ -214,6 +217,13 @@ fn loading<T: Float>(alpha: T, mean: T, first: T, second: T, gap: T) -> [T; 4] {
 /// assert!((cl - 2.0 * core::f64::consts::PI * 0.1).abs() < 1e-15);
 /// ```
 ///
+/// # How it fits
+///
+/// It is the fast first check before [`hess_smith`](crate::hess_smith), which finds lift for any
+/// outline. [`thin_naca4_fourier`] gives the single terms `A_n` behind these numbers.
+/// [`naca4_camber`](crate::naca4_camber) gives the mean line that it uses. Method: see
+/// [Thin-airfoil theory](https://en.wikipedia.org/wiki/Thin-airfoil_theory).
+///
 /// # See also
 ///
 /// - [`thin_naca4_fourier`]: the Fourier coefficient behind these values.
@@ -240,6 +250,10 @@ pub fn thin_naca4<T: Float>(m: T, p: T, alpha: T) -> Result<[T; 4], Error> {
     ])
 }
 
+/// Gives you one Fourier coefficient of the slope of the centre line of a NACA 4-digit airfoil. A
+/// Fourier coefficient is one term in a sum of cosine waves that describes the curve. You need it
+/// when you study the curve term by term.
+///
 /// The Fourier coefficient `A_n = 2 I_n / pi` of the slope of a NACA 4-digit mean line.
 ///
 /// `I_n = int_0^pi (dyc/dx) cos(n th) dth` with `x = (1 - cos th) / 2`, evaluated with the
@@ -274,6 +288,12 @@ pub fn thin_naca4<T: Float>(m: T, p: T, alpha: T) -> Result<[T; 4], Error> {
 /// let a1 = thin_naca4_fourier(0.0_f64, 0.0, 1).unwrap();
 /// assert!(a1.abs() < 1e-15);
 /// ```
+///
+/// # How it fits
+///
+/// [`thin_naca4`] is built from these terms and gives the lift and moments directly. Use this
+/// function when you study the shape of the loading term by term. Method: see [Fourier
+/// series](https://en.wikipedia.org/wiki/Fourier_series).
 ///
 /// # See also
 ///

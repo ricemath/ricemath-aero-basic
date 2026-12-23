@@ -47,6 +47,9 @@
 use crate::error::{Error, check_finite, check_in, check_positive, finite, invalid};
 use crate::float::Float;
 
+/// Tells you the lift and the induced drag of a straight wing with a taper and a twist. You need it
+/// to size a wing for a given lift.
+///
 /// Returns `[CL, CDi, e]` for a symmetric trapezoidal wing with linear washout.
 ///
 /// # Usage
@@ -84,6 +87,14 @@ use crate::float::Float;
 ///     2.0 * core::f64::consts::PI, 8, &mut work).unwrap();
 /// assert!(cl > 0.0 && cdi > 0.0 && e > 0.98 && e <= 1.0);
 /// ```
+///
+/// # How it fits
+///
+/// [`elliptic_wing`] is the closed-form best case (`e = 1`) that you can compare with. For a wing
+/// that leans back use [`vlm`](crate::vlm()), and for different angles on the left and the right
+/// use [`lifting_line_general`](crate::lifting_line_general::lifting_line_general). The function
+/// calls [`solve_dense`](crate::solve_dense). Method: see [Prandtl's lifting-line
+/// theory](https://en.wikipedia.org/wiki/Lifting-line_theory).
 ///
 /// # See also
 ///
@@ -156,6 +167,9 @@ fn fill_matrix<T: Float>(inputs: [T; 5], n: usize, matrix: &mut [T]) -> Result<(
     Ok(())
 }
 
+/// Tells you the lift and the induced drag of a wing that has an elliptic lift spread. This is the
+/// best case. You need it as a quick estimate or as a check of `lifting_line`.
+///
 /// Returns `[CL, CDi]` for an elliptic wing: `CL = a0 alpha / (1 + a0 / (pi AR))`
 /// and `CDi = CL^2 / (pi AR)`. Span efficiency is exactly one.
 ///
@@ -188,6 +202,13 @@ fn fill_matrix<T: Float>(inputs: [T; 5], n: usize, matrix: &mut [T]) -> Result<(
 /// let [cl, cdi] = elliptic_wing(8.0_f64, 2.0 * core::f64::consts::PI, 0.1).unwrap();
 /// assert!(cl > 0.0 && cdi > 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// Use it as a quick estimate or to check [`lifting_line`](crate::lifting_line()), which gives an
+/// efficiency of at most 1 for a tapered wing. For many wings in one call use
+/// [`elliptic_wing_batch`](crate::elliptic_wing_batch). Method: see [elliptical
+/// wing](https://en.wikipedia.org/wiki/Elliptical_wing).
 ///
 /// # See also
 ///

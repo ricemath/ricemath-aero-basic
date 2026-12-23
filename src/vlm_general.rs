@@ -360,6 +360,10 @@ fn forces<T: Float>(
     Ok([lift, my])
 }
 
+/// Like `vlm`, but with options: strips that are narrower near the tips, several rows along the
+/// chord, a bent (cambered) wing section, dihedral, and the pitching moment. Call it with
+/// `VlmOptions::plain()` first; add options after.
+///
 /// A horseshoe vortex lattice with options: `[CL, CDi, CM]`.
 ///
 /// # Usage
@@ -397,6 +401,12 @@ fn forces<T: Float>(
 /// let more = vlm_general(6.0, 1.0, 0.0, 0.05, 8, 2, &options, &mut work).unwrap();
 /// assert!(more[0] < plain[0] * 1.05);
 /// ```
+///
+/// # How it fits
+///
+/// Start with `VlmOptions::plain()`, which gives the same kind of answer as [`vlm`](crate::vlm()),
+/// and add options one at a time. It calls [`solve_dense`]. This function is available in Rust.
+/// Method: see [horseshoe vortex](https://en.wikipedia.org/wiki/Horseshoe_vortex).
 ///
 /// # See also
 ///

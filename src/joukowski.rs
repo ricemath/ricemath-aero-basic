@@ -81,6 +81,9 @@ fn dx<T: Float>(mux: T, muy: T, r: T, theta: T) -> T {
     dxi + (dxi * rho - xi * drho) / (rho * rho)
 }
 
+/// Gives you one point on the outline of a Joukowski airfoil. This is an airfoil shape from a
+/// simple map, and the flow around it is known exactly. You need it to draw the outline.
+///
 /// Returns `[x, y]` from `z = zeta + 1/zeta`, where
 /// `zeta = (-mux, muy) + hypot(1 + mux, muy) exp(i theta)`.
 ///
@@ -112,6 +115,12 @@ fn dx<T: Float>(mux: T, muy: T, r: T, theta: T) -> T {
 /// assert!((x - 2.0).abs() < 1e-15 && y.abs() < 1e-15);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`joukowski_lift`] and [`joukowski_cp`] for the exact flow around the same shape. To feed a
+/// panel method with a NACA shape, use [`naca4_nodes`](crate::naca4_nodes) instead. Method: see
+/// [Joukowsky transform](https://en.wikipedia.org/wiki/Joukowsky_transform).
+///
 /// # See also
 ///
 /// - [`crate::joukowski_lift`] — chord and integrated lift.
@@ -126,6 +135,9 @@ pub fn joukowski_point<T: Float>(mux: T, muy: T, theta: T) -> Result<[T; 2], Err
     Ok([finite(x)?, finite(y)?])
 }
 
+/// Tells you the exact lift of a Joukowski airfoil at one angle of attack. You need it as a known
+/// true answer, for example to test a panel method.
+///
 /// Returns `[cl, chord, gamma]` at unit free-stream speed.
 ///
 /// # Usage
@@ -157,6 +169,12 @@ pub fn joukowski_point<T: Float>(mux: T, muy: T, theta: T) -> Result<[T; 2], Err
 /// assert!(cl.abs() < 1e-15 && (chord - 4.0).abs() < 1e-15 && gamma.abs() < 1e-15);
 /// ```
 ///
+/// # How it fits
+///
+/// It gives the true answer that [`hess_smith`](crate::hess_smith) tries to match. [`joukowski_cp`]
+/// gives the pressure and [`joukowski_point`] gives the outline. Method: see [Kutta
+/// condition](https://en.wikipedia.org/wiki/Kutta_condition).
+///
 /// # See also
 ///
 /// - [`crate::joukowski_point`] — surface geometry.
@@ -183,6 +201,9 @@ pub fn joukowski_lift<T: Float>(mux: T, muy: T, alpha: T) -> Result<[T; 3], Erro
     ])
 }
 
+/// Tells you the exact pressure on the surface of a Joukowski airfoil at one point. You need it to
+/// compare with a panel method or to plot the pressure.
+///
 /// Returns the surface pressure coefficient `cp = 1 - (q / d)^2`.
 ///
 /// # Usage
@@ -214,6 +235,12 @@ pub fn joukowski_lift<T: Float>(mux: T, muy: T, alpha: T) -> Result<[T; 3], Erro
 /// let cp = joukowski_cp(0.0_f64, 0.0, 0.0, core::f64::consts::FRAC_PI_2).unwrap();
 /// assert!(cp.abs() < 1e-15);
 /// ```
+///
+/// # How it fits
+///
+/// Compare it with the `cp` list from [`hess_smith`](crate::hess_smith). Use [`joukowski_point`]
+/// for the place on the outline and [`joukowski_lift`] for the total lift. Method: see [Bernoulli's
+/// principle](https://en.wikipedia.org/wiki/Bernoulli%27s_principle).
 ///
 /// # See also
 ///
