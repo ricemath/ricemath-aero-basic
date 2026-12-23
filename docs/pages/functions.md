@@ -564,9 +564,9 @@ Input and result slices have equal lengths, including zero. Lanes keep scalar bi
 
 ### batch_kernel
 
-**In plain words:** Tells you which method the batch functions use to process the list. Returns `"scalar"`.
+**In plain words:** Tells you which method the batch functions use to process the list. It returns `"scalar"` without the feature `simd`, or with it on x86-64 when the processor has no AVX2. It returns `"avx2"` with the feature `simd` on x86-64 when the processor has AVX2. It returns `"neon"` with the feature `simd` on ARM64.
 
-**More detail:** The batch functions run on one of several kernels. In the default build the answer is `"scalar"`: plain one-at-a-time code. With the feature `simd` on x86-64 it can be `"avx2"`, and on ARM64 it is `"neon"`. The kernel changes the speed and not the results.
+**More detail:** The batch functions run on one of several kernels. The answer is `"scalar"` in the default build: plain one-at-a-time code. With the feature `simd` on x86-64, the answer is `"avx2"` when the processor supports AVX2 and `"scalar"` otherwise; `"scalar"` also comes back when the crate is built without `std`. With the feature `simd` on ARM64, the answer is always `"neon"`. The kernel changes the speed and not the results.
 
 **How it fits:** Call it once if you want to know what [naca4_thickness_batch](#naca4_thickness_batch), [naca4_camber_batch](#naca4_camber_batch) and [elliptic_wing_batch](#elliptic_wing_batch) will do on this machine.
 

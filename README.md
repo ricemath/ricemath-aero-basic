@@ -1248,7 +1248,7 @@ It makes some batch calls faster. The gain is small: see `docs/benchmarks.md` fo
 
 ### batch_kernel
 
-**In plain words:** Tells you which method the batch functions use to process the list. Returns `"scalar"`.
+**In plain words:** Tells you which method the batch functions use to process the list. It returns `"scalar"` without the feature `simd`, or with it on x86-64 when the processor has no AVX2. It returns `"avx2"` with the feature `simd` on x86-64 when the processor has AVX2. It returns `"neon"` with the feature `simd` on ARM64.
 
 Expanded VLM and full-span linear/nonlinear lifting line are available as native Go and Ada calls. WebAssembly/JavaScript and the Excel add-in offer the general linear and lattice calls; their pages explain the callback limit for nonlinear lifting line.
 
