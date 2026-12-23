@@ -87,8 +87,11 @@ Existing Wasm function numbers remain stable; the new entries are appended.
 Python now exposes all five functions in ctypes and pyo3, with shared named result
 types, reference replay in both precisions and invalid-input tests.
 
-Perl, MATLAB/Octave, R, Fortran, COBOL, Excel XLL,
-Go, Ada and the Excel Office.js add-in still need these five bindings or native
+MATLAB/Octave now has all five generated wrappers with both-precision reference
+tests, invalid-input tests and checked page examples. Excel Office.js exposes
+all five through the Wasm wrapper, with native-bit and reference checks.
+
+Perl, R, Fortran, COBOL, Excel XLL, Go and Ada still need these five bindings or native
 ports, reference replay tests and user page examples. The earlier language
 availability notes describe the state before the Rust implementation existed.
 The deferred 6-series thickness and other forms listed above remain deferred.
