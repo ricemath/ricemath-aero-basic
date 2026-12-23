@@ -129,7 +129,7 @@ my @table = (
         'aspect_ratio taper sweep alpha strips rows spacing dihedral camber_slope moment_ref work',
         [qw(cl cdi cm)]
     ],
-    [ 'lifting_line_general',    'aspect_ratio taper alphas a0 work',     [qw(cl cdi roll)] ],
+    [ 'lifting_line_general', 'aspect_ratio taper alphas a0 work', [qw(cl cdi roll)] ],
     [   'lifting_line_nonlinear',
         'aspect_ratio taper alphas section context damping tolerance max_steps work',
         [qw(cl cdi roll)]
