@@ -12,3 +12,4 @@ R and Excel add-in checks passed. MATLAB lint and fixture replay passed with zer
 MATLAB and XLL passed. The gate then stopped because staticcheck tried to write its default read-only cache. I will rerun with a writable XDG cache root as well as the npm cache override.
 The third full gate run uses writable npm and XDG cache directories. It has passed prerequisites and lint checks again and is progressing through the previously passing suites.
 The cache-adjusted rerun passed Java, WebAssembly and the 111 Python checkout tests. It is checking the installed wheel and remaining bindings; no code changes were made during this verification.
+Perl and R passed again; the rerun has reached Excel and MATLAB. The only earlier gate failures were cache write restrictions, both addressed through environment overrides.
