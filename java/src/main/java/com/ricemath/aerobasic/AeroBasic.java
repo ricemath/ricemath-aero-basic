@@ -811,6 +811,7 @@ public final class AeroBasic {
      * @return lift, induced drag and moment
      */
     public static WingMoment vlmGeneral(double aspectRatio, double taper, double sweep, double alpha, int strips, int rows, Spacing spacing, double dihedral, double[] camberSlope, double[] momentRef, double[] work) {
+        if (momentRef.length != 2) throw new IllegalArgumentException("momentRef must contain two values");
         try (var c = new Call()) {
             double[] out = new double[3];
             c.run("vlm_general", aspectRatio, taper, sweep, alpha, (long) strips, (long) rows, spacing.ordinal(), dihedral, c.array(camberSlope), (long) (camberSlope.length), c.array(momentRef), c.array(work), (long) (work.length), c.array(out));
@@ -832,6 +833,7 @@ public final class AeroBasic {
      * @return lift, induced drag and moment
      */
     public static WingMomentF vlmGeneral(float aspectRatio, float taper, float sweep, float alpha, int strips, int rows, Spacing spacing, float dihedral, float[] camberSlope, float[] momentRef, float[] work) {
+        if (momentRef.length != 2) throw new IllegalArgumentException("momentRef must contain two values");
         try (var c = new Call()) {
             float[] out = new float[3];
             c.run("vlm_general_f32", aspectRatio, taper, sweep, alpha, (long) strips, (long) rows, spacing.ordinal(), dihedral, c.array(camberSlope), (long) (camberSlope.length), c.array(momentRef), c.array(work), (long) (work.length), c.array(out));

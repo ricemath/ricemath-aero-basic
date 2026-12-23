@@ -33,6 +33,20 @@ public final class BindingTest {
         }
         check(count > 50, "empty header coverage");
         // Both Java exceptions and Errors must return through Java after the C call.
+        try {
+            AeroBasic.vlmGeneral(6.0, 1.0, 0.0, 0.1, 6, 1, AeroBasic.Spacing.EQUAL,
+                0.0, new double[0], new double[0], new double[42]);
+            throw new AssertionError("short moment reference accepted");
+        } catch (IllegalArgumentException error) {
+            check(error.getMessage().contains("momentRef"), "moment reference error");
+        }
+        try {
+            AeroBasic.vlmGeneral(6.0f, 1.0f, 0.0f, 0.1f, 6, 1, AeroBasic.Spacing.EQUAL,
+                0.0f, new float[0], new float[1], new float[42]);
+            throw new AssertionError("short float moment reference accepted");
+        } catch (IllegalArgumentException error) {
+            check(error.getMessage().contains("momentRef"), "float moment reference error");
+        }
         var callbackFailure = new AssertionError("section callback failed");
         try {
             AeroBasic.liftingLineNonlinear(8.0, 0.4, new double[] {0.1},
