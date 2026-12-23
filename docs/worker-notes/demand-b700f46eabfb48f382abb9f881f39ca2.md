@@ -7,3 +7,4 @@ The full gate has passed the C checks and the Rust default-feature suite; the pl
 The gate stopped at the WebAssembly README npm-pack test because the default npm cache is read-only. I will rerun with npm_config_cache pointing to a writable task-specific /tmp directory; no repository fix is needed.
 The rerun with a writable npm cache has passed Rust default and no_std tests again and reached Java. All requested lint findings are resolved; I am waiting for the full gate result.
 Java and WebAssembly checks passed, including the previously blocked README package test. The gate is continuing through Python and the other language bindings with the temporary npm cache override.
+Python tests passed (111 checkout tests and 98 installed-wheel tests), and Perl checks passed. The gate is now running R and subsequent binding checks; no additional fixes have been required.
