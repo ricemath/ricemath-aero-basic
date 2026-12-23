@@ -310,6 +310,63 @@ fn changed_and_missing_pins_name_the_function_but_additions_are_allowed() {
 }
 
 #[test]
+fn one_bit_changes_in_native_results_are_detected() -> Result<(), Box<dyn core::error::Error>> {
+    let expected = snapshot()?;
+    for precision in ["f32", "f64"] {
+        let key = format!("{precision}|naca4_thickness|0");
+        let mut changed = expected.clone();
+        let bits = u64::from_str_radix(&expected[&key], 16)?;
+        changed.insert(
+            key,
+            format!(
+                "{:0width$x}",
+                bits ^ 1,
+                width = if precision == "f32" { 8 } else { 16 }
+            ),
+        );
+        assert!(
+            compare(&expected, &changed)
+                .unwrap_err()
+                .contains("naca4_thickness")
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn source_signature_reader_tracks_changes_and_new_functions() {
+    let mut expected = Pins::new();
+    rust_signatures(
+        "example",
+        "pub fn original<T: Float>(x: T) -> T { x }",
+        &mut expected,
+    );
+    let mut changed = Pins::new();
+    rust_signatures(
+        "example",
+        "pub fn original<T: Float>(x: T) -> [T; 1] { [x] }",
+        &mut changed,
+    );
+    assert!(
+        compare(&expected, &changed)
+            .unwrap_err()
+            .contains("original")
+    );
+    assert!(
+        compare(&expected, &Pins::new())
+            .unwrap_err()
+            .contains("original")
+    );
+    let mut extended = expected.clone();
+    rust_signatures(
+        "example",
+        "pub fn added(x: f64) -> f64 { x }",
+        &mut extended,
+    );
+    assert!(compare(&expected, &extended).is_ok());
+}
+
+#[test]
 fn uncertainty_table_covers_every_public_function() -> Result<(), Box<dyn core::error::Error>> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let doc = std::fs::read_to_string(root.join("docs/uncertainty-scope.md"))?;
