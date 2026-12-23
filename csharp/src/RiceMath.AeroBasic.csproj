@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>RiceMath.AeroBasic</AssemblyName>
+    <RootNamespace>RiceMath.AeroBasic</RootNamespace>
+    <Version>0.1.2</Version>
+    <Description>Airfoil shapes, wing lift and induced drag. A binding of the ricemath-aero-basic C library.</Description>
+    <Authors>Kevin J. Rice</Authors>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+  </PropertyGroup>
+</Project>
