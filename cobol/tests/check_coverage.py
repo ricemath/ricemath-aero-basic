@@ -59,7 +59,7 @@ def main() -> None:
     if "--self-test" in sys.argv[1:]:
         problems = self_test()
     else:
-        root = Path(__file__).resolve().parent.parent
+        root = Path(__file__).resolve().parent.parent.parent
         files = [p for pattern in ("*.cob", "*.c") for p in sorted((root / "cobol").rglob(pattern))]
         cob = "\n".join(p.read_text(encoding="utf-8") for p in files)
         names = header_functions((root / HEADER).read_text(encoding="utf-8"))
