@@ -18,22 +18,22 @@ is
       Result := [others => 0.0];
       Ok := True;
       case Designation is
-         when 221 =>
+         when 221    =>
             P := 0.10;
             M := 0.1300;
             K1 := 51.99;
 
-         when 231 =>
+         when 231    =>
             P := 0.15;
             M := 0.2170;
             K1 := 15.793;
 
-         when 241 =>
+         when 241    =>
             P := 0.20;
             M := 318.0 / 1000.0;
             K1 := 6.520;
 
-         when 251 =>
+         when 251    =>
             P := 0.25;
             M := 0.4410;
             K1 := 3.191;

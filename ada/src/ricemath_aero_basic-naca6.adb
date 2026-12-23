@@ -88,7 +88,8 @@ is
          Scale   : constant Real :=
            Design_Cl / (2.0 * Real (Ada.Numerics.Pi) * (A + 1.0));
          Bracket : constant Real :=
-           (0.5 * T2_Ln_Abs (Ax)
+           (0.5
+            * T2_Ln_Abs (Ax)
             - 0.5 * T2_Ln_Abs (Omx)
             + Quarter * Omx * Omx
             - Quarter * Ax * Ax)
