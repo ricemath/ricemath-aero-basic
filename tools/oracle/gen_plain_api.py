@@ -4,7 +4,6 @@ Run: python3 -I tools/oracle/gen_plain_api.py
 This deliberately updates the baseline; ordinary tests only read it.
 """
 
-import shutil
 import subprocess
 from pathlib import Path
 
@@ -14,7 +13,7 @@ def main() -> None:
     root = Path(__file__).resolve().parents[2]
     run = subprocess.run(
         [
-            shutil.which("nice") or "/usr/bin/nice",
+            "/usr/bin/nice",
             "-n",
             "10",
             "cargo",

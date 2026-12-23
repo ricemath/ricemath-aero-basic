@@ -4,6 +4,7 @@ Run after gen_plain_api.py: python3 tools/oracle/gen_uncertainty_scope.py
 Only local Rust formulas are used; no source text or aerodynamic package is imported.
 """
 
+from collections.abc import Callable
 from pathlib import Path
 
 import mpmath as mp
@@ -11,8 +12,11 @@ import mpmath as mp
 ROOT = Path(__file__).resolve().parents[2]
 mp.mp.dps = 50
 
+Scalar = Callable[[mp.mpf], mp.mpf]
+Branch = Callable[[mp.mpf], tuple[mp.mpf, mp.mpf]]
 
-def inventory():
+
+def inventory() -> str:
     """Classify all pinned public Rust functions, including trait methods and helpers."""
     limits = {
         "naca4_thickness": (
@@ -110,7 +114,7 @@ def inventory():
     return "\n".join(out)
 
 
-def number(value):
+def number(value: mp.mpf) -> str:
     """Print 18 significant digits from a calculation at 50 decimal digits."""
     return mp.nstr(value, 18)
 
@@ -125,7 +129,7 @@ def seam(label, left, right, point, sigma="0.01") -> str:
     )
 
 
-def surface(yc, slope, x, t, sign):
+def surface(yc: mp.mpf, slope: mp.mpf, x: mp.mpf, t: mp.mpf, sign: int) -> tuple[mp.mpf, mp.mpf]:
     """Apply the source's normal-thickness surface formula at high precision."""
     yt = (
         5
@@ -143,19 +147,19 @@ def surface(yc, slope, x, t, sign):
     return x - sign * yt * slope / norm, yc + sign * yt / norm
 
 
-def geometry_seams():
+def geometry_seams() -> list[str]:
     """Compute camber and surface junction steps and both x derivatives."""
     m, p, t, cl = map(mp.mpf, ["0.02", "0.4", "0.12", "0.3"])
 
-    def c4l(x):
+    def c4l(x: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
         return (m * x * (2 * p - x) / (p * p), 2 * m * (p - x) / (p * p))
 
-    def c4r(x):
+    def c4r(x: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
         return (m * (1 - x) * (1 + x - 2 * p) / (1 - p) ** 2, 2 * m * (p - x) / (1 - p) ** 2)
 
     junction = mp.findroot(lambda z: z * (1 - mp.sqrt(z / 3)) - mp.mpf("0.15"), mp.mpf("0.2"))
 
-    def unit_slope(theta):
+    def unit_slope(theta: mp.mpf) -> mp.mpf:
         x = (1 - mp.cos(theta)) / 2
         return (
             (3 * x * x - 6 * junction * x + junction * junction * (3 - junction)) / 6
@@ -166,73 +170,71 @@ def geometry_seams():
     angle = mp.acos(1 - 2 * junction)
     k = cl / (2 * mp.quad(lambda th: unit_slope(th) * mp.cos(th), [0, angle, mp.pi]))
 
-    def c5l(x):
+    def c5l(x: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
         return (
             k / 6 * (x**3 - 3 * junction * x * x + junction * junction * (3 - junction) * x),
             k / 6 * (3 * x * x - 6 * junction * x + junction * junction * (3 - junction)),
         )
 
-    def c5r(x):
+    def c5r(x: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
         return (k * junction**3 / 6 * (1 - x), -k * junction**3 / 6)
 
     rows = []
     for label, left, right, point in [("C4", c4l, c4r, p), ("C5", c5l, c5r, junction)]:
-        for i, component in enumerate(["height", "slope"]):
-            rows.append(
-                seam(f"{label} {component}", lambda x: left(x)[i], lambda x: right(x)[i], point)
-            )
-        for sign, side in [(1, "upper"), (-1, "lower")]:
-            for i, axis in enumerate(["x", "y"]):
-                rows.append(
-                    seam(
-                        f"S{label[1]} {side} {axis}",
-                        lambda x: surface(*left(x), x, t, sign)[i],
-                        lambda x: surface(*right(x), x, t, sign)[i],
-                        point,
-                    )
-                )
-    for designation, pos, junction, k in [
+        rows.extend(branch_rows(label, left, right, point, t))
+    for designation, pos, junction_text, k_text in [
         (221, "0.1", "0.13", "51.99"),
         (231, "0.15", "0.217", "15.793"),
         (241, "0.2", "0.318", "6.520"),
         (251, "0.25", "0.441", "3.191"),
     ]:
-        pos, junction, k = map(mp.mpf, [pos, junction, k])
-        ratio = (3 * (junction - pos) ** 2 - junction**3) / (1 - junction) ** 3
-        common = ratio * (1 - junction) ** 3 + junction**3
+        rows.extend(reflex_rows(designation, pos, junction_text, k_text, t))
+    return rows
 
-        def left(x):
-            return (
-                k / 6 * ((x - junction) ** 3 - common * x + junction**3),
-                k / 6 * (3 * (x - junction) ** 2 - common),
+
+def branch_rows(label: str, left: Branch, right: Branch, point: mp.mpf, t: mp.mpf) -> list[str]:
+    """Compare each numeric component at a camber or surface junction."""
+    rows = []
+    for i, component in enumerate(["height", "slope"]):
+        rows.append(
+            seam(
+                f"{label} {component}", lambda x, i=i: left(x)[i], lambda x, i=i: right(x)[i], point
             )
-
-        def right(x):
-            return (
-                k / 6 * (ratio * (x - junction) ** 3 - common * x + junction**3),
-                k / 6 * (3 * ratio * (x - junction) ** 2 - common),
-            )
-
-        for i, component in enumerate(["height", "slope"]):
+        )
+    for sign, side in [(1, "upper"), (-1, "lower")]:
+        for i, axis in enumerate(["x", "y"]):
             rows.append(
                 seam(
-                    f"R {designation} {component}",
-                    lambda x: left(x)[i],
-                    lambda x: right(x)[i],
-                    junction,
+                    f"{label.replace('C', 'S').replace('R', 'RS')} {side} {axis}",
+                    lambda x, i=i, sign=sign: surface(*left(x), x, t, sign)[i],
+                    lambda x, i=i, sign=sign: surface(*right(x), x, t, sign)[i],
+                    point,
                 )
             )
-        for sign, side in [(1, "upper"), (-1, "lower")]:
-            for i, axis in enumerate(["x", "y"]):
-                rows.append(
-                    seam(
-                        f"RS {designation} {side} {axis}",
-                        lambda x: surface(*left(x), x, t, sign)[i],
-                        lambda x: surface(*right(x), x, t, sign)[i],
-                        junction,
-                    )
-                )
     return rows
+
+
+def reflex_rows(
+    designation: int, pos_text: str, junction_text: str, k_text: str, t: mp.mpf
+) -> list[str]:
+    """Build reflexed branch formulas at one exact table designation."""
+    pos, junction, k = map(mp.mpf, [pos_text, junction_text, k_text])
+    ratio = (3 * (junction - pos) ** 2 - junction**3) / (1 - junction) ** 3
+    common = ratio * (1 - junction) ** 3 + junction**3
+
+    def left(x: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
+        return (
+            k / 6 * ((x - junction) ** 3 - common * x + junction**3),
+            k / 6 * (3 * (x - junction) ** 2 - common),
+        )
+
+    def right(x: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
+        return (
+            k / 6 * (ratio * (x - junction) ** 3 - common * x + junction**3),
+            k / 6 * (3 * ratio * (x - junction) ** 2 - common),
+        )
+
+    return branch_rows(f"R {designation}", left, right, junction, t)
 
 
 def main() -> None:
@@ -255,10 +257,10 @@ def main() -> None:
         ),
     ]
 
-    def direct(z):
+    def direct(z: mp.mpf) -> mp.mpf:
         return (mp.sin(z) * (2 + mp.cos(z)) - z * (1 + 2 * mp.cos(z))) / 4
 
-    def series(z):
+    def series(z: mp.mpf) -> mp.mpf:
         return sum(
             (-1) ** k
             * ((2 + 4**k) / mp.factorial(2 * k + 1) - 2 / mp.factorial(2 * k))
