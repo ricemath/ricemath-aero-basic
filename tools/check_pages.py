@@ -56,7 +56,8 @@ BANNED = (
     "route O", "route X", "not yet published", "names no overlap",
 )  # fmt: skip
 PAGE_GLOBS = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
-              "r/README.md", "java/README.md", "cobol/README.md", "docs/*.md", "docs/pages/*.md")  # fmt: skip
+              "r/README.md", "java/README.md", "cobol/README.md",
+              "docs/*.md", "docs/pages/*.md")  # fmt: skip
 FUNCTIONS = "docs/pages/functions.md"
 PLAIN = "**In plain words:**"
 
