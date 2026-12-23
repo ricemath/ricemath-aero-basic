@@ -84,7 +84,10 @@ reference tests read the Rust reference files in place, check their bounds and
 reject invalid inputs. The JavaScript user page examples run in its package test.
 Existing Wasm function numbers remain stable; the new entries are appended.
 
-Python (ctypes and pyo3), Perl, MATLAB/Octave, R, Fortran, COBOL, Excel XLL,
+Python now exposes all five functions in ctypes and pyo3, with shared named result
+types, reference replay in both precisions and invalid-input tests.
+
+Perl, MATLAB/Octave, R, Fortran, COBOL, Excel XLL,
 Go, Ada and the Excel Office.js add-in still need these five bindings or native
 ports, reference replay tests and user page examples. The earlier language
 availability notes describe the state before the Rust implementation existed.

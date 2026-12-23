@@ -55,6 +55,8 @@ def function_name(row: list[str]) -> str:
 def arguments(row: list[str]) -> tuple:
     """Give the Python arguments of a line, which holds the flat list of the WebAssembly module."""
     name, values = _types.FUNCTION_NAMES[_function_index(row)], floats(row[4])
+    if name.startswith("naca5_reflex"):
+        values[0] = int(values[0])
     if name == "solve_dense":
         n = (isqrt(4 * len(values) + 1) - 1) // 2
         return values, n if n * (n + 1) == len(values) else 0
@@ -65,7 +67,13 @@ def arguments(row: list[str]) -> tuple:
         return values[1:], values[0]
     if name in {"lifting_line", "naca4_nodes", "thin_naca4_fourier", "vlm"}:
         values[-1] = int(values[-1])
-    if name in {"naca4_thickness", "naca4_surface", "naca4_thickness_max", "naca5_surface"}:
+    if name in {
+        "naca4_thickness",
+        "naca4_surface",
+        "naca4_thickness_max",
+        "naca5_surface",
+        "naca5_reflex_surface",
+    }:
         values[-1] = int(values[-1])
     if name == "naca4_nodes":
         values[-2] = int(values[-2])

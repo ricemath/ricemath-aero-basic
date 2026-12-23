@@ -40,7 +40,9 @@ FUNCTION_NAMES = (
     "naca6_mean_line",
     "naca6_mean_line_g_h",
 )
-FORMS = tuple(name + suffix for name in FUNCTION_NAMES for suffix in ("", "_f32"))
+# Keep native replay numbers stable while following the C declaration order for exports.
+_C_ORDER = FUNCTION_NAMES[:15] + FUNCTION_NAMES[28:] + FUNCTION_NAMES[15:28]
+FORMS = tuple(name + suffix for name in _C_ORDER for suffix in ("", "_f32"))
 
 # The public classes of this file.
 CLASSES = (
