@@ -11,6 +11,25 @@ typedef struct {
     int32_t code;
 } Run;
 
+static int same_out(const rm_measured_out *a, const rm_measured_out *b)
+{
+    return !(a->value < b->value) && !(a->value > b->value) &&
+           !(a->std_dev < b->std_dev) && !(a->std_dev > b->std_dev) && a->note == b->note;
+}
+
+static int same_out32(const rm_measured_out_f32 *a, const rm_measured_out_f32 *b)
+{
+    return !(a->value < b->value) && !(a->value > b->value) &&
+           !(a->std_dev < b->std_dev) && !(a->std_dev > b->std_dev) && a->note == b->note;
+}
+
+static int same(const Run *a, const Run *b)
+{
+    return a->code == b->code && same_out(&a->r64.yc, &b->r64.yc) &&
+           same_out(&a->r64.slope, &b->r64.slope) && same_out32(&a->r32.yc, &b->r32.yc) &&
+           same_out32(&a->r32.slope, &b->r32.slope) && same_out(&a->one, &b->one);
+}
+
 static Run once(void)
 {
     Run r;
@@ -35,7 +54,7 @@ static void *work(void *arg)
     int i;
     for (i = 0; i < 500; ++i) {
         Run now = once();
-        if (memcmp(&now, &first, sizeof now) != 0) {
+        if (same(&now, &first) == 0) {
             first.code = -1;
         }
     }
@@ -58,7 +77,7 @@ int main(void)
     }
     for (i = 0; i < 4; ++i) {
         (void)pthread_join(t[i], NULL);
-        if (res[i].code != 0 || memcmp(&res[i], &serial, sizeof serial) != 0) {
+        if (res[i].code != 0 || same(&res[i], &serial) == 0) {
             failed = 1;
         }
     }
