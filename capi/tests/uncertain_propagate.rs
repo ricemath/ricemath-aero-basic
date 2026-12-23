@@ -1,5 +1,6 @@
 //! Given the optional uncertainty header and exports, when the C boundary propagates, then the
 //! results, notes, failures and header agree with the Rust implementation.
+#![cfg(test)]
 
 use core::mem::{offset_of, size_of};
 use core::ptr::{null, null_mut};
@@ -99,12 +100,103 @@ int main(void) {\n\
     }
 }
 
+type Row = (i32, f64, usize);
+
+/// Calls the C export of a reference row and gives the code, the Rust nominal and the input count.
+fn call_row(
+    name: &str,
+    k: usize,
+    v: &[f64],
+    s: &[f64],
+    out: &mut [Out<f64>; 4],
+    g: &mut [f64; 16],
+) -> Row {
+    use aero::naca6::{naca6_mean_line, naca6_mean_line_g_h};
+    use aero::thwaites as t;
+    let mut d = RmAerobasicErrorDetail::default();
+    macro_rules! go {
+        ($f:ident $(, $extra:expr)?) => {
+            // SAFETY: the arrays are valid for the input count, the outputs hold four entries.
+            unsafe { $f(v.as_ptr(), s.as_ptr(), null(), $($extra,)? out.as_mut_ptr(), g.as_mut_ptr(), &raw mut d) }
+        };
+    }
+    match name {
+        "thwaites_l_cb" => (
+            go!(rm_aerobasic_thwaites_l_cb_propagate),
+            t::thwaites_l_cb(v[0]).unwrap(),
+            1,
+        ),
+        "thwaites_h_cb" => (
+            go!(rm_aerobasic_thwaites_h_cb_propagate),
+            t::thwaites_h_cb(v[0]).unwrap(),
+            1,
+        ),
+        "kp_delta_star_ratio" => (
+            go!(rm_aerobasic_kp_delta_star_ratio_propagate),
+            t::kp_delta_star_ratio(v[0]).unwrap(),
+            1,
+        ),
+        "kp_theta_ratio" => (
+            go!(rm_aerobasic_kp_theta_ratio_propagate),
+            t::kp_theta_ratio(v[0]).unwrap(),
+            1,
+        ),
+        "kp_wall_shear_parameter" => (
+            go!(rm_aerobasic_kp_wall_shear_parameter_propagate),
+            t::kp_wall_shear_parameter(v[0]).unwrap(),
+            1,
+        ),
+        "head_h1_cb" => (
+            go!(rm_aerobasic_head_h1_cb_propagate),
+            t::head_h1_cb(v[0]).unwrap(),
+            1,
+        ),
+        "head_entrainment_f_cb" => (
+            go!(rm_aerobasic_head_entrainment_f_cb_propagate),
+            t::head_entrainment_f_cb(v[0]).unwrap(),
+            1,
+        ),
+        "ludwieg_tillmann_cf" => (
+            go!(rm_aerobasic_ludwieg_tillmann_cf_propagate),
+            t::ludwieg_tillmann_cf(v[0], v[1]).unwrap(),
+            2,
+        ),
+        "thwaites_lambda" => (
+            go!(rm_aerobasic_thwaites_lambda_propagate),
+            t::thwaites_lambda(v[0], v[1], v[2]).unwrap(),
+            3,
+        ),
+        "naca6_mean_line_g_h" => (
+            go!(rm_aerobasic_naca6_mean_line_g_h_propagate),
+            naca6_mean_line_g_h(v[0]).unwrap()[k],
+            1,
+        ),
+        "naca6_mean_line" => (
+            go!(rm_aerobasic_naca6_mean_line_propagate),
+            naca6_mean_line(v[0], v[1], v[2]).unwrap()[k],
+            3,
+        ),
+        "thin_naca4" => (
+            go!(rm_aerobasic_thin_naca4_propagate),
+            aero::thin_naca4(v[0], v[1], v[2]).unwrap()[k],
+            3,
+        ),
+        n if n.starts_with("thin_naca4_fourier:") => {
+            let order: u32 = n.rsplit(':').next().unwrap().parse().unwrap();
+            (
+                go!(rm_aerobasic_thin_naca4_fourier_propagate, order),
+                aero::thin_naca4_fourier(v[0], v[1], order).unwrap(),
+                2,
+            )
+        }
+        other => panic!("unknown reference function {other}"),
+    }
+}
+
 /// Given the reference rows, when the C export runs, then the nominal bits equal Rust and the
 /// gradient and deviation agree with the reference.
 #[test]
 fn replay_reference_rows() {
-    use aero::naca6::{naca6_mean_line, naca6_mean_line_g_h};
-    use aero::thwaites as t;
     let text = include_str!("../../tests/data/uncertain_reference.tsv");
     let mut rows = 0;
     for line in text.lines() {
@@ -116,84 +208,9 @@ fn replay_reference_rows() {
             list(c[4]),
             c[5].parse::<f64>().unwrap(),
         );
-        let mut out = [BLANK; 4];
-        let mut g = [f64::NAN; 16];
-        let mut d = RmAerobasicErrorDetail::default();
-        macro_rules! go {
-            ($f:ident $(, $extra:expr)?) => { unsafe { $f(v.as_ptr(), s.as_ptr(), null(), $($extra,)? out.as_mut_ptr(), g.as_mut_ptr(), &mut d) } };
-        }
-        let (code, nominal, n) = match name {
-            "thwaites_l_cb" => (
-                go!(rm_aerobasic_thwaites_l_cb_propagate),
-                t::thwaites_l_cb(v[0]).unwrap(),
-                1,
-            ),
-            "thwaites_h_cb" => (
-                go!(rm_aerobasic_thwaites_h_cb_propagate),
-                t::thwaites_h_cb(v[0]).unwrap(),
-                1,
-            ),
-            "kp_delta_star_ratio" => (
-                go!(rm_aerobasic_kp_delta_star_ratio_propagate),
-                t::kp_delta_star_ratio(v[0]).unwrap(),
-                1,
-            ),
-            "kp_theta_ratio" => (
-                go!(rm_aerobasic_kp_theta_ratio_propagate),
-                t::kp_theta_ratio(v[0]).unwrap(),
-                1,
-            ),
-            "kp_wall_shear_parameter" => (
-                go!(rm_aerobasic_kp_wall_shear_parameter_propagate),
-                t::kp_wall_shear_parameter(v[0]).unwrap(),
-                1,
-            ),
-            "head_h1_cb" => (
-                go!(rm_aerobasic_head_h1_cb_propagate),
-                t::head_h1_cb(v[0]).unwrap(),
-                1,
-            ),
-            "head_entrainment_f_cb" => (
-                go!(rm_aerobasic_head_entrainment_f_cb_propagate),
-                t::head_entrainment_f_cb(v[0]).unwrap(),
-                1,
-            ),
-            "ludwieg_tillmann_cf" => (
-                go!(rm_aerobasic_ludwieg_tillmann_cf_propagate),
-                t::ludwieg_tillmann_cf(v[0], v[1]).unwrap(),
-                2,
-            ),
-            "thwaites_lambda" => (
-                go!(rm_aerobasic_thwaites_lambda_propagate),
-                t::thwaites_lambda(v[0], v[1], v[2]).unwrap(),
-                3,
-            ),
-            "naca6_mean_line_g_h" => (
-                go!(rm_aerobasic_naca6_mean_line_g_h_propagate),
-                naca6_mean_line_g_h(v[0]).unwrap()[k],
-                1,
-            ),
-            "naca6_mean_line" => (
-                go!(rm_aerobasic_naca6_mean_line_propagate),
-                naca6_mean_line(v[0], v[1], v[2]).unwrap()[k],
-                3,
-            ),
-            "thin_naca4" => (
-                go!(rm_aerobasic_thin_naca4_propagate),
-                aero::thin_naca4(v[0], v[1], v[2]).unwrap()[k],
-                3,
-            ),
-            n if n.starts_with("thin_naca4_fourier:") => {
-                let order: u32 = n.rsplit(':').next().unwrap().parse().unwrap();
-                (
-                    go!(rm_aerobasic_thin_naca4_fourier_propagate, order),
-                    aero::thin_naca4_fourier(v[0], v[1], order).unwrap(),
-                    2,
-                )
-            }
-            other => panic!("unknown reference function {other}"),
-        };
-        assert_eq!(code, 0, "{name}: {:?}", d.reason);
+        let (mut out, mut g) = ([BLANK; 4], [f64::NAN; 16]);
+        let (code, nominal, n) = call_row(name, k, &v, &s, &mut out, &mut g);
+        assert_eq!(code, 0, "{name}");
         assert_eq!(
             out[k].value.to_bits(),
             nominal.to_bits(),
@@ -214,7 +231,7 @@ fn replay_reference_rows() {
     assert!(rows > 20, "{rows} rows");
 }
 
-/// Given independent, correlated and exact inputs, when naca4_camber propagates, then the variance
+/// Given independent, correlated and exact inputs, when `naca4_camber` propagates, then the variance
 /// is the full covariance sum, NULL corr is the identity and exact inputs give zero.
 #[test]
 fn linked_measurements() {
@@ -225,6 +242,7 @@ fn linked_measurements() {
         let mut out = [BLANK; 2];
         let mut g = [0.0; 6];
         let cp = corr.as_ref().map_or(null(), |c| c.as_ptr());
+        // SAFETY: the pointers are valid for the documented counts and the detail is writable.
         let code = unsafe {
             rm_aerobasic_naca4_camber_propagate(
                 v.as_ptr(),
@@ -232,7 +250,7 @@ fn linked_measurements() {
                 cp,
                 out.as_mut_ptr(),
                 g.as_mut_ptr(),
-                &mut d,
+                &raw mut d,
             )
         };
         assert_eq!(code, 0);
@@ -247,6 +265,7 @@ fn linked_measurements() {
             assert!((out[k].std_dev - var.sqrt()).abs() <= 1e-12 * var.sqrt().max(1e-9));
         }
         let mut out2 = [BLANK; 2];
+        // SAFETY: the pointers are valid for the documented counts and the detail is writable.
         let code = unsafe {
             rm_aerobasic_naca4_camber_propagate(
                 v.as_ptr(),
@@ -254,7 +273,7 @@ fn linked_measurements() {
                 cp,
                 out2.as_mut_ptr(),
                 null_mut(),
-                &mut d,
+                &raw mut d,
             )
         };
         assert_eq!(
@@ -263,6 +282,7 @@ fn linked_measurements() {
         );
     }
     let mut out = [BLANK; 2];
+    // SAFETY: the pointers are valid for the documented counts and the detail is writable.
     let code = unsafe {
         rm_aerobasic_naca4_camber_propagate(
             v.as_ptr(),
@@ -270,7 +290,7 @@ fn linked_measurements() {
             null(),
             out.as_mut_ptr(),
             null_mut(),
-            &mut d,
+            &raw mut d,
         )
     };
     assert_eq!((code, out[0].std_dev, out[1].std_dev), (0, 0.0, 0.0));
@@ -285,6 +305,7 @@ fn linked_measurements() {
 fn near_limit_note() {
     let mut out = [BLANK; 1];
     let mut d = RmAerobasicErrorDetail::default();
+    // SAFETY: the pointers are valid for the documented counts and the detail is writable.
     let code = unsafe {
         rm_aerobasic_thwaites_h_cb_propagate(
             [0.099].as_ptr(),
@@ -292,17 +313,19 @@ fn near_limit_note() {
             null(),
             out.as_mut_ptr(),
             null_mut(),
-            &mut d,
+            &raw mut d,
         )
     };
     assert_eq!(code, 0);
     assert_eq!(out[0].note, 1 | (1 << 8));
+    // SAFETY: the pointers are valid for the documented counts and the detail is writable.
     let text = unsafe {
         std::ffi::CStr::from_ptr(
             ricemath_aero_basic_capi::uncertain::rm_aero_basic_note_text(out[0].note),
         )
     };
     assert!(text.to_str().unwrap().contains("input 1"));
+    // SAFETY: the pointers are valid for the documented counts and the detail is writable.
     let none = unsafe {
         std::ffi::CStr::from_ptr(ricemath_aero_basic_capi::uncertain::rm_aero_basic_note_text(0))
     };
@@ -312,8 +335,8 @@ fn near_limit_note() {
 /// Given invalid arguments, when the call fails, then the code names the reason and no output changes.
 #[test]
 fn failures_leave_outputs_alone() {
-    let mut d = RmAerobasicErrorDetail::default();
     let (v, ok) = ([0.04, 0.4, 0.3], [0.001; 3]);
+    // SAFETY: the pointers are valid for the documented counts and the detail is writable.
     let run = |_v: &[f64; 3], s: &[f64; 3], vp: *const f64, out: &mut [Out<f64>; 2]| unsafe {
         let mut g = [-5.0; 6];
         let mut d = RmAerobasicErrorDetail::default();
@@ -323,9 +346,9 @@ fn failures_leave_outputs_alone() {
             null(),
             out.as_mut_ptr(),
             g.as_mut_ptr(),
-            &mut d,
+            &raw mut d,
         );
-        assert!(g.iter().all(|x| *x == -5.0) || c == 0);
+        assert!(g.iter().all(|x| x.to_bits() == (-5.0_f64).to_bits()) || c == 0);
         c
     };
     let mut out = [BLANK; 2];
@@ -356,8 +379,20 @@ fn failures_leave_outputs_alone() {
             & !1,
         0
     );
-    assert!(out.iter().all(|o| o.value == -7.0 && o.note == 0xdead));
+    assert!(
+        out.iter()
+            .all(|o| o.value.to_bits() == (-7.0_f64).to_bits() && o.note == 0xdead)
+    );
+}
+
+/// Given a bad correlation, a jump or a null lead pointer, when the call fails, then the code is distinct.
+#[test]
+fn failures_of_other_kinds() {
+    let mut d = RmAerobasicErrorDetail::default();
+    let (v, ok) = ([0.04, 0.4, 0.3], [0.001; 3]);
+    let mut out = [BLANK; 2];
     let bad = [1.0, 0.9, 0.0, 0.9, 1.0, 0.9, 0.0, 0.9, 1.0];
+    // SAFETY: the pointers are valid for the documented counts and the detail is writable.
     let code = unsafe {
         rm_aerobasic_naca4_camber_propagate(
             v.as_ptr(),
@@ -365,11 +400,15 @@ fn failures_leave_outputs_alone() {
             bad.as_ptr(),
             out.as_mut_ptr(),
             null_mut(),
-            &mut d,
+            &raw mut d,
         )
     };
     assert_eq!(code, 9 + 256 * 3);
-    assert!(out.iter().all(|o| o.value == -7.0));
+    assert!(
+        out.iter()
+            .all(|o| o.value.to_bits() == (-7.0_f64).to_bits())
+    );
+    // SAFETY: the pointers are valid for the documented counts and the detail is writable.
     let code = unsafe {
         rm_aerobasic_head_h1_cb_propagate(
             [1.6].as_ptr(),
@@ -377,11 +416,15 @@ fn failures_leave_outputs_alone() {
             null(),
             out.as_mut_ptr(),
             null_mut(),
-            &mut d,
+            &raw mut d,
         )
     };
     assert_eq!(code, 10);
-    assert!(out.iter().all(|o| o.value == -7.0));
+    assert!(
+        out.iter()
+            .all(|o| o.value.to_bits() == (-7.0_f64).to_bits())
+    );
+    // SAFETY: the pointers are valid for the documented counts and the detail is writable.
     let code = unsafe {
         rm_aerobasic_naca4_surface_propagate(
             null(),
@@ -390,7 +433,7 @@ fn failures_leave_outputs_alone() {
             0,
             out.as_mut_ptr(),
             null_mut(),
-            &mut d,
+            &raw mut d,
         )
     };
     assert_eq!(code, 5 + 256);
@@ -402,6 +445,7 @@ fn partial_jump() {
     let (v, s) = ([0.8, 0.4, 0.8], [0.0, 0.0, 0.01]);
     let mut out = [BLANK; 2];
     let mut d = RmAerobasicErrorDetail::default();
+    // SAFETY: the pointers are valid for the documented counts and the detail is writable.
     let code = unsafe {
         rm_aerobasic_naca6_mean_line_propagate(
             v.as_ptr(),
@@ -409,7 +453,7 @@ fn partial_jump() {
             null(),
             out.as_mut_ptr(),
             null_mut(),
-            &mut d,
+            &raw mut d,
         )
     };
     assert_eq!(code, 0, "{:?}", d.reason);
