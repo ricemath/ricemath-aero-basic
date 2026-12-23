@@ -12,42 +12,44 @@ sum (g_i u_i)^2 (identity correlation). Run: python3 tools/oracle/uncertain_refe
 """
 
 from collections.abc import Callable
+from typing import Any
 from pathlib import Path
 
 from mpmath import acos, cos, log, mp, mpf, pi, power, quad, sqrt
 
-Fn = Callable[..., mpf]
+Num = Any
+Fn = Callable[..., Any]
 Row = tuple[str, int, list[str], list[str], Fn]
 
 mp.dps = 80
 H = mpf(10) ** -18
 
 
-def grad(f: Fn, x: list[mpf]) -> list[mpf]:
+def grad(f: Fn, x: list[Num]) -> list[Num]:
     """Central-difference gradient at 80 digits."""
     out = []
     for k in range(len(x)):
         up = [mpf(v) for v in x]
-        dn = list(up)
+        dn = up.copy()
         up[k] += H
         dn[k] -= H
         out.append((f(*up) - f(*dn)) / (2 * H))
     return out
 
 
-def lambda_(theta: mpf, nu: mpf, dudx: mpf) -> mpf:
+def lambda_(theta: Num, nu: Num, dudx: Num) -> Num:
     """Thwaites lambda."""
     return theta**2 / nu * dudx
 
 
-def l_cb(lam: mpf) -> mpf:
+def l_cb(lam: Num) -> Num:
     """Evaluate the reference formula."""
     if lam >= 0:
         return mpf("0.22") + mpf("1.402") * lam + mpf("0.018") * lam / (lam + mpf("0.107"))
     return mpf("0.22") + mpf("1.57") * lam - mpf("1.8") * lam**2
 
 
-def h_cb(lam: mpf) -> mpf:
+def h_cb(lam: Num) -> Num:
     """Evaluate the reference formula."""
     z = mpf("0.25") - lam
     r = mpf(0)
@@ -56,54 +58,54 @@ def h_cb(lam: mpf) -> mpf:
     return r
 
 
-def h1_cb(h: mpf) -> mpf:
+def h1_cb(h: Num) -> Num:
     """Evaluate the reference formula."""
     if h <= mpf("1.6"):
         return mpf("3.3") + mpf("0.8234") * power(h - mpf("1.1"), mpf("-1.287"))
     return mpf("3.3") + mpf("1.5501") * power(h - mpf("0.6778"), mpf("-3.064"))
 
 
-def f_cb(h1: mpf) -> mpf:
+def f_cb(h1: Num) -> Num:
     """Evaluate the reference formula."""
     return mpf("0.0306") * power(h1 - 3, mpf("-0.6169"))
 
 
-def lt_cf(h: mpf, re: mpf) -> mpf:
+def lt_cf(h: Num, re: Num) -> Num:
     """Ludwieg-Tillmann friction."""
     return mpf("0.246") * power(10, mpf("-0.678") * h) * power(re, mpf("-0.268"))
 
 
-def g_of(a: mpf) -> mpf:
+def g_of(a: Num) -> Num:
     """Evaluate the reference formula."""
     t = a * a * (log(a) / 2 - mpf(1) / 4) if a != 0 else mpf(0)
     return -(t + mpf(1) / 4) / (1 - a)
 
 
-def h_of(a: mpf) -> mpf:
+def h_of(a: Num) -> Num:
     """Evaluate the reference formula."""
     oma = 1 - a
     return (oma**2 * log(oma) / 2 - oma**2 / 4) / oma + g_of(a)
 
 
-def yc(a: mpf, cl: mpf, x: mpf) -> mpf:
+def yc(a: Num, cl: Num, x: Num) -> Num:
     """NACA 6-series mean line ordinate."""
     oma, omx, ax = 1 - a, 1 - x, a - x
     br = (ax**2 * log(abs(ax)) / 2 - omx**2 * log(omx) / 2 + omx**2 / 4 - ax**2 / 4) / oma
     return cl / (2 * pi * (a + 1)) * (br - x * log(x) + g_of(a) - h_of(a) * x)
 
 
-def slope(a: mpf, cl: mpf, x: mpf) -> mpf:
+def slope(a: Num, cl: Num, x: Num) -> Num:
     """NACA 6-series mean line slope."""
     h = mpf(10) ** -20
     return (yc(a, cl, x + h) - yc(a, cl, x - h)) / (2 * h)
 
 
-def thin_slope(m: mpf, p: mpf, x: mpf) -> mpf:
+def thin_slope(m: Num, p: Num, x: Num) -> Num:
     """Camber slope of a NACA 4-digit line."""
     return 2 * m / p**2 * (p - x) if x <= p else 2 * m / (1 - p) ** 2 * (p - x)
 
 
-def thin_integral(m: mpf, p: mpf, n: int) -> mpf:
+def thin_integral(m: Num, p: Num, n: int) -> Num:
     """Integral over theta in [0, pi] of (dz/dx) cos(n theta), x = (1 - cos theta)/2."""
     tb = acos(1 - 2 * p)
 
@@ -113,7 +115,7 @@ def thin_integral(m: mpf, p: mpf, n: int) -> mpf:
     return quad(f, [0, tb]) + quad(f, [tb, pi])
 
 
-def thin_all(m: mpf, p: mpf, alpha: mpf) -> list[mpf]:
+def thin_all(m: Num, p: Num, alpha: Num) -> list[Num]:
     """Thin-airfoil outputs."""
     i0, i1, i2 = (thin_integral(m, p, n) for n in (0, 1, 2))
     al0 = -(i1 - i0) / pi
@@ -122,17 +124,17 @@ def thin_all(m: mpf, p: mpf, alpha: mpf) -> list[mpf]:
     return [al0, cl, -(pi / 2) * (a0 + a1 - a2 / 2), (pi / 4) * (a2 - a1)]
 
 
-def kp_delta(lam: mpf) -> mpf:
+def kp_delta(lam: Num) -> Num:
     """Evaluate the reference formula."""
     return mpf("0.3") - lam / 120
 
 
-def kp_theta(lam: mpf) -> mpf:
+def kp_theta(lam: Num) -> Num:
     """Evaluate the reference formula."""
     return mpf(37) / 315 - lam / 945 - lam * lam / 9072
 
 
-def kp_wall(lam: mpf) -> mpf:
+def kp_wall(lam: Num) -> Num:
     """Evaluate the reference formula."""
     return 2 + lam / 6
 
@@ -178,11 +180,19 @@ def rows() -> list[Row]:
         )
     )
     for a in ("0.2", "0.8"):
-        r.append(("naca6_mean_line_g_h", 0, [a], ["0.01"], g_of))
-        r.append(("naca6_mean_line_g_h", 1, [a], ["0.01"], h_of))
+        r.extend(
+            (
+                ("naca6_mean_line_g_h", 0, [a], ["0.01"], g_of),
+                ("naca6_mean_line_g_h", 1, [a], ["0.01"], h_of),
+            )
+        )
     for a, cl, x in (("0.8", "0.4", "0.3"), ("0.5", "0.6", "0.7")):
-        r.append(("naca6_mean_line", 0, [a, cl, x], ["0.01", "0.02", "0.01"], yc))
-        r.append(("naca6_mean_line", 1, [a, cl, x], ["0.01", "0.02", "0.01"], slope))
+        r.extend(
+            (
+                ("naca6_mean_line", 0, [a, cl, x], ["0.01", "0.02", "0.01"], yc),
+                ("naca6_mean_line", 1, [a, cl, x], ["0.01", "0.02", "0.01"], slope),
+            )
+        )
     for m, p, al in (("0.02", "0.4", "0.05"), ("0.04", "0.7", "0.02")):
         r += [
             ("thin_naca4", o, [m, p, al], ["0.001", "0.02", "0.01"], thin_out(o)) for o in range(4)
