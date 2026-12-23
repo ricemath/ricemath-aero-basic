@@ -59,10 +59,7 @@ def test_layers_and_stub_have_equal_signatures() -> None:
     for name in _types.FORMS:
         for module in map(layer, LAYERS):
             function = getattr(module, name)
-            assert list(inspect.signature(function).parameters) == stubs[name], (
-                module,
-                name,
-            )
+            assert list(inspect.signature(function).parameters) == stubs[name], (module, name)
             assert function.__doc__, (module, name)
 
 
@@ -102,14 +99,7 @@ def test_arrays_come_as_rows_flat_lists_or_buffers(name: str) -> None:
     assert SYSTEM == [[2.0, 1.0, 3.0], [1.0, 3.0, 5.0]]
     buffer = array.array("d", FLAT)
     table = memoryview(buffer).cast("B").cast("d", (2, 3))
-    for matrix in (
-        FLAT,
-        tuple(FLAT),
-        buffer,
-        memoryview(buffer),
-        table,
-        array.array("f", FLAT),
-    ):
+    for matrix in (FLAT, tuple(FLAT), buffer, memoryview(buffer), table, array.array("f", FLAT)):
         assert module.solve_dense(matrix, 2) == want
     assert list(buffer) == FLAT
     single = module.solve_dense_f32(SYSTEM, 2)
@@ -196,10 +186,6 @@ def test_backend_selection() -> None:
     child = run(code, RICEMATH_AERO_BASIC_BACKEND="ctypes")
     version = aero.__version__
     assert child.stdout == f"ctypes pyrmathaerobasic._ctypes {version}\n", child.stderr
-    child = run(
-        code,
-        RICEMATH_AERO_BASIC_BACKEND="ctypes",
-        RICEMATH_AERO_BASIC_LIB="/no/library",
-    )
+    child = run(code, RICEMATH_AERO_BASIC_BACKEND="ctypes", RICEMATH_AERO_BASIC_LIB="/no/library")
     assert child.returncode == 1
     assert "LibraryNotFoundError: RICEMATH_AERO_BASIC_LIB='/no/library'" in child.stderr

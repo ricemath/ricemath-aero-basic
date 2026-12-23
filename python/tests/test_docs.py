@@ -21,12 +21,7 @@ MAIN = "https://github.com/ricemath/ricemath-aero-basic/blob/main/"
 def run(code: str) -> str:
     """Run code in a new interpreter and give its output."""
     child = subprocess.run(
-        [sys.executable, "-"],
-        input=code,
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=False,
+        [sys.executable, "-"], input=code, cwd=ROOT, capture_output=True, text=True, check=False
     )
     assert (child.returncode, child.stderr) == (0, ""), code
     return child.stdout
