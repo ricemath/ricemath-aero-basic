@@ -1,0 +1,3 @@
+AERO-JAVA-2: jar with native libraries, loader, maven.yml, gate jar step
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
