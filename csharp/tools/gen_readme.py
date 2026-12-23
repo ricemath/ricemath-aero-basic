@@ -1,0 +1,40 @@
+"""Write the function reference of csharp/README.md into target/csharp/functions.md.
+
+Standard library only. Run it from the repository root: python3 -I csharp/tools/gen_readme.py
+It takes the plain words and the inputs from java/README.md and the C# call line from Aero.g.cs.
+"""
+
+import re
+from pathlib import Path
+
+java = Path("java/README.md").read_text(encoding="utf-8")
+gen = Path("csharp/src/Aero.g.cs").read_text(encoding="utf-8")
+sigs = {}
+for m in re.finditer(r"public static ([^\n(]+?) (\w+)\(([^)]*(?:\([^)]*\)[^)]*)*)\)\s*\n", gen):
+    ret, name, args = m.groups()
+    if "float" in args or "<float>" in ret or "(float" in args:
+        continue
+    sigs.setdefault(name.lower(), f"{ret} Aero.{name}({' '.join(args.split())})")
+
+start = java.index("### naca4Thickness")
+end = java.index("## C coverage and exceptions")
+body = java[start:end]
+parts = re.split(r"(?m)^(?=### )", body)
+out = []
+for part in parts:
+    head = re.match(r"### (\w+)", part)
+    if not head:
+        continue
+    name = head.group(1)
+    if name in ("errorKind", "errorKindName", "version"):
+        continue
+    pascal = name[0].upper() + name[1:]
+    sig = sigs.get(name.lower())
+    part = re.sub(r"(?m)^### \w+", "### " + pascal, part, count=1)
+    if sig:
+        part = re.sub(r"\*\*Call:\*\* `[^\n]*`\.", f"**Call:** `{sig}`.", part)
+    part = part.replace("AeroBasicException", "AeroBasicException").replace("Java", "C#")
+    out.append(part.rstrip() + "\n")
+Path("target/csharp").mkdir(parents=True, exist_ok=True)
+Path("target/csharp/functions.md").write_text("\n".join(out), encoding="utf-8")
+print(len(out), "sections")
