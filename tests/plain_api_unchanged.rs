@@ -20,21 +20,24 @@ fn rust_signatures(module: &str, text: &str, pins: &mut Pins) {
     while let Some(line) = lines.next() {
         let Some(rest) = line
             .strip_prefix("pub fn ")
-            .or_else(|| line.strip_prefix("pub const fn "))
+            .or_else(|| line.trim().strip_prefix("pub const fn "))
         else {
             continue;
         };
         let name = rest.split(['<', '(']).next().unwrap_or_default();
         let mut signature = line.to_string();
+        let name = if name == "plain" { "VlmOptions::plain" } else { name };
         while !signature.contains('{') {
             signature.push_str(lines.next().expect("function body"));
         }
         let signature = signature.split('{').next().unwrap_or_default();
-        // Several cfg-selected batch_kernel bodies have the same public contract.
-        pins.insert(
-            format!("rust|{module}::{name}"),
-            compact(signature).replace("pubconstfn", "pubfn"),
-        );
+        let key = format!("rust|{module}::{name}");
+        let value = compact(signature);
+        let entry = pins.entry(key).or_default();
+        if !entry.contains(&value) {
+            entry.push_str(&value);
+            entry.push(';');
+        }
     }
 }
 
@@ -57,6 +60,18 @@ fn signatures(root: &Path) -> std::io::Result<Pins> {
         if let Some(rest) = line.trim().strip_prefix("fn ") {
             let name = rest.split('(').next().unwrap_or_default();
             pins.insert(format!("rust|Float::{name}"), compact(line));
+        }
+    }
+    rust_signatures("batch", &std::fs::read_to_string(root.join("src/simd/x86_64.rs"))?, &mut pins);
+    let root_source = std::fs::read_to_string(root.join("src/lib.rs"))?;
+    let mut lines = root_source.lines();
+    while let Some(line) = lines.next() {
+        if line.starts_with("pub use ") || line.starts_with("pub mod ") {
+            let mut declaration = line.to_string();
+            while !declaration.contains(';') {
+                declaration.push_str(lines.next().expect("export terminator"));
+            }
+            pins.insert(format!("export|{}", compact(&declaration)), String::new());
         }
     }
     let header = std::fs::read_to_string(root.join("capi/include/ricemath_aerobasic.h"))?;
