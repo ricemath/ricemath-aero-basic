@@ -49,6 +49,7 @@ pub use batch::{
 
 pub mod linalg;
 pub mod naca4;
+mod dual;
 pub mod uncertain;
 
 pub mod joukowski;
