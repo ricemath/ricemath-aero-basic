@@ -335,8 +335,12 @@ pub fn naca6_mean_line_u<T: Float>(
     let v = [a.value(), design_cl.value(), x.value()];
     let s = [a.std_dev(), design_cl.std_dev(), x.std_dev()];
     let [yc, slope] = mean_line_parts(&v, &s, None, false)?;
-    Ok(Naca6MeanLineU {
+    let out = Naca6MeanLineU {
         yc: field(yc)?,
         slope: field(slope)?,
-    })
+    };
+    if let (Err(u), Err(_)) = (out.yc, out.slope) {
+        return Err(UncertainError::Unavailable(u));
+    }
+    Ok(out)
 }

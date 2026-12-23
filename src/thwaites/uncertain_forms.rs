@@ -171,12 +171,12 @@ macro_rules! one_input {
 fn lcb_seam(x: f64) -> Option<Seam> {
     let lo = |l: f64| 0.22 + 1.57 * l - 1.8 * l * l;
     let hi = |l: f64| 0.22 + 1.402 * l + 0.018 * l / (l + 0.107);
-    let _ = x;
+    // The gradient of each side at the nominal point; the step at the seam.
     Some(Seam {
         at: 0.0,
         s: (hi(0.0) - lo(0.0)).abs(),
-        g_lo: 1.57,
-        g_hi: 1.402 + 0.018 / 0.107,
+        g_lo: 1.57 - 3.6 * x,
+        g_hi: 1.402 + 0.018 * 0.107 / ((x + 0.107) * (x + 0.107)),
         reason: "jump in the output near lambda = 0",
     })
 }
@@ -208,14 +208,14 @@ fn h1_hi_grad(h: f64) -> f64 {
     -3.064 * 1.5501 * libm::pow(h - 0.6778, -4.064)
 }
 
-fn h1_seam(_h: f64) -> Option<Seam> {
+fn h1_seam(h: f64) -> Option<Seam> {
     let lo = 3.3 + 0.8234 * libm::pow(1.6 - 1.1, -1.287);
     let hi = 3.3 + 1.5501 * libm::pow(1.6 - 0.6778, -3.064);
     Some(Seam {
         at: 1.6,
         s: (hi - lo).abs(),
-        g_lo: h1_lo_grad(1.6),
-        g_hi: h1_hi_grad(1.6),
+        g_lo: h1_lo_grad(h),
+        g_hi: h1_hi_grad(h),
         reason: "jump in the output near h = 1.6",
     })
 }
