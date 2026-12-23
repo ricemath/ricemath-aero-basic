@@ -30,7 +30,7 @@ fn cam_side<const N: usize>(a: bool, m: D<N>, p: D<N>, x: D<N>) -> [D<N>; 2] {
 }
 
 /// The half thickness; at `x = 0` the slope in `x` is a very large stand-in (see `BIG`).
-fn thick<const N: usize>(t: D<N>, x: D<N>, a4: f64) -> D<N> {
+pub(crate) fn thick<const N: usize>(t: D<N>, x: D<N>, a4: f64) -> D<N> {
     let c = D::<N>::c;
     let root = if x.v == 0.0 {
         D {
@@ -44,13 +44,17 @@ fn thick<const N: usize>(t: D<N>, x: D<N>, a4: f64) -> D<N> {
     (t * (root * 0.2969 + poly)) * 5.0
 }
 
-fn surf_side(a: bool, d: [D<4>; 4], a4: f64) -> [D<4>; 4] {
-    let [m, p, t, x] = d;
-    let [yc, slope] = cam_side(a, m, p, x);
-    let yt = thick(t, x, a4);
+/// The four surface coordinates from the thickness, the camber and its slope.
+pub(crate) fn surface_d<const N: usize>(yt: D<N>, yc: D<N>, slope: D<N>, x: D<N>) -> [D<N>; 4] {
     let h = (D::c(1.0) + slope * slope).sqrt();
     let (aa, bb) = (yt * slope / h, yt / h);
     [x - aa, yc + bb, x + aa, yc - bb]
+}
+
+fn surf_side(a: bool, d: [D<4>; 4], a4: f64) -> [D<4>; 4] {
+    let [m, p, t, x] = d;
+    let [yc, slope] = cam_side(a, m, p, x);
+    surface_d(thick(t, x, a4), yc, slope, x)
 }
 
 /// The two outputs of `naca4_camber` with standard deviations.
