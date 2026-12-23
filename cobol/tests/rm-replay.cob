@@ -198,6 +198,10 @@
 
        COMPARE-ONE.
            MOVE RM-OUT(WS-IDX) TO WS-VAL
+      *> GnuCOBOL arithmetic gives garbage for IEEE negative zero: make it +0.
+           IF WS-VAL = 0
+               MOVE 0 TO WS-VAL
+           END-IF
            COMPUTE WS-DIFF = WS-VAL - WS-ORACLE
            IF WS-DIFF < 0
                COMPUTE WS-DIFF = 0 - WS-DIFF
