@@ -6,6 +6,8 @@ module ricemath_aerobasic
   implicit none
   private
 
+  integer(c_int32_t), parameter, public :: AEROBASIC_SPACING_EQUAL = 0
+  integer(c_int32_t), parameter, public :: AEROBASIC_SPACING_COSINE = 1
   integer(c_int32_t), parameter, public :: RM_AEROBASIC_OK = 0
   integer(c_int32_t), parameter, public :: RM_AEROBASIC_INVALID_INPUT = 1
   integer(c_int32_t), parameter, public :: RM_AEROBASIC_NOT_FINITE = 2
@@ -430,6 +432,212 @@ module ricemath_aerobasic
       type(rm_aerobasic_detail), intent(inout) :: detail
       integer(c_int32_t) :: rc
     end function rm_aerobasic_vlm_f32
+    function rm_aerobasic_naca5_reflex_constants(designation, out, detail) &
+        bind(C, name="rm_aerobasic_naca5_reflex_constants") result(rc)
+      import
+      integer(c_int32_t), value :: designation
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_naca5_reflex_constants
+    function rm_aerobasic_naca5_reflex_constants_f32(designation, out, detail) &
+        bind(C, name="rm_aerobasic_naca5_reflex_constants_f32") result(rc)
+      import
+      integer(c_int32_t), value :: designation
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_naca5_reflex_constants_f32
+    function rm_aerobasic_naca5_reflex_camber(designation, design_cl, x, out, detail) &
+        bind(C, name="rm_aerobasic_naca5_reflex_camber") result(rc)
+      import
+      integer(c_int32_t), value :: designation
+      real(c_double), value :: design_cl
+      real(c_double), value :: x
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_naca5_reflex_camber
+    function rm_aerobasic_naca5_reflex_camber_f32(designation, design_cl, x, out, detail) &
+        bind(C, name="rm_aerobasic_naca5_reflex_camber_f32") result(rc)
+      import
+      integer(c_int32_t), value :: designation
+      real(c_float), value :: design_cl
+      real(c_float), value :: x
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_naca5_reflex_camber_f32
+    function rm_aerobasic_naca5_reflex_surface(designation, design_cl, t, x, te, out, detail) &
+        bind(C, name="rm_aerobasic_naca5_reflex_surface") result(rc)
+      import
+      integer(c_int32_t), value :: designation
+      real(c_double), value :: design_cl
+      real(c_double), value :: t
+      real(c_double), value :: x
+      integer(c_int32_t), value :: te
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_naca5_reflex_surface
+    function rm_aerobasic_naca5_reflex_surface_f32(designation, design_cl, t, x, te, out, detail) &
+        bind(C, name="rm_aerobasic_naca5_reflex_surface_f32") result(rc)
+      import
+      integer(c_int32_t), value :: designation
+      real(c_float), value :: design_cl
+      real(c_float), value :: t
+      real(c_float), value :: x
+      integer(c_int32_t), value :: te
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_naca5_reflex_surface_f32
+    function rm_aerobasic_naca6_mean_line(a, design_cl, x, out, detail) &
+        bind(C, name="rm_aerobasic_naca6_mean_line") result(rc)
+      import
+      real(c_double), value :: a
+      real(c_double), value :: design_cl
+      real(c_double), value :: x
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_naca6_mean_line
+    function rm_aerobasic_naca6_mean_line_f32(a, design_cl, x, out, detail) &
+        bind(C, name="rm_aerobasic_naca6_mean_line_f32") result(rc)
+      import
+      real(c_float), value :: a
+      real(c_float), value :: design_cl
+      real(c_float), value :: x
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_naca6_mean_line_f32
+    function rm_aerobasic_naca6_mean_line_g_h(a, out, detail) &
+        bind(C, name="rm_aerobasic_naca6_mean_line_g_h") result(rc)
+      import
+      real(c_double), value :: a
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_naca6_mean_line_g_h
+    function rm_aerobasic_naca6_mean_line_g_h_f32(a, out, detail) &
+        bind(C, name="rm_aerobasic_naca6_mean_line_g_h_f32") result(rc)
+      import
+      real(c_float), value :: a
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_naca6_mean_line_g_h_f32
+    function rm_aerobasic_vlm_general(aspect_ratio, taper, sweep, alpha, strips, rows, spacing, &
+        dihedral, camber_slope, camber_slope_len, moment_ref, work, work_len, out, detail) &
+        bind(C, name="rm_aerobasic_vlm_general") result(rc)
+      import
+      real(c_double), value :: aspect_ratio
+      real(c_double), value :: taper
+      real(c_double), value :: sweep
+      real(c_double), value :: alpha
+      integer(c_size_t), value :: strips
+      integer(c_size_t), value :: rows
+      integer(c_int32_t), value :: spacing
+      real(c_double), value :: dihedral
+      real(c_double), intent(in) :: camber_slope(*)
+      integer(c_size_t), value :: camber_slope_len
+      real(c_double), intent(in) :: moment_ref(*)
+      real(c_double), intent(inout) :: work(*)
+      integer(c_size_t), value :: work_len
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_vlm_general
+    function rm_aerobasic_vlm_general_f32(aspect_ratio, taper, sweep, alpha, strips, rows, spacing, &
+        dihedral, camber_slope, camber_slope_len, moment_ref, work, work_len, out, detail) &
+        bind(C, name="rm_aerobasic_vlm_general_f32") result(rc)
+      import
+      real(c_float), value :: aspect_ratio
+      real(c_float), value :: taper
+      real(c_float), value :: sweep
+      real(c_float), value :: alpha
+      integer(c_size_t), value :: strips
+      integer(c_size_t), value :: rows
+      integer(c_int32_t), value :: spacing
+      real(c_float), value :: dihedral
+      real(c_float), intent(in) :: camber_slope(*)
+      integer(c_size_t), value :: camber_slope_len
+      real(c_float), intent(in) :: moment_ref(*)
+      real(c_float), intent(inout) :: work(*)
+      integer(c_size_t), value :: work_len
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_vlm_general_f32
+    function rm_aerobasic_lifting_line_general(aspect_ratio, taper, alpha, alpha_len, a0, work, &
+        work_len, out, detail) &
+        bind(C, name="rm_aerobasic_lifting_line_general") result(rc)
+      import
+      real(c_double), value :: aspect_ratio
+      real(c_double), value :: taper
+      real(c_double), intent(in) :: alpha(*)
+      integer(c_size_t), value :: alpha_len
+      real(c_double), value :: a0
+      real(c_double), intent(inout) :: work(*)
+      integer(c_size_t), value :: work_len
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_lifting_line_general
+    function rm_aerobasic_lifting_line_general_f32(aspect_ratio, taper, alpha, alpha_len, a0, work, &
+        work_len, out, detail) &
+        bind(C, name="rm_aerobasic_lifting_line_general_f32") result(rc)
+      import
+      real(c_float), value :: aspect_ratio
+      real(c_float), value :: taper
+      real(c_float), intent(in) :: alpha(*)
+      integer(c_size_t), value :: alpha_len
+      real(c_float), value :: a0
+      real(c_float), intent(inout) :: work(*)
+      integer(c_size_t), value :: work_len
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_lifting_line_general_f32
+    function rm_aerobasic_lifting_line_nonlinear(aspect_ratio, taper, alpha, alpha_len, section, &
+        context, damping, tolerance, max_steps, work, work_len, out, detail) &
+        bind(C, name="rm_aerobasic_lifting_line_nonlinear") result(rc)
+      import
+      real(c_double), value :: aspect_ratio
+      real(c_double), value :: taper
+      real(c_double), intent(in) :: alpha(*)
+      integer(c_size_t), value :: alpha_len
+      type(c_funptr), value :: section
+      type(c_ptr), value :: context
+      real(c_double), value :: damping
+      real(c_double), value :: tolerance
+      integer(c_int32_t), value :: max_steps
+      real(c_double), intent(inout) :: work(*)
+      integer(c_size_t), value :: work_len
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_lifting_line_nonlinear
+    function rm_aerobasic_lifting_line_nonlinear_f32(aspect_ratio, taper, alpha, alpha_len, &
+        section, context, damping, tolerance, max_steps, work, work_len, out, detail) &
+        bind(C, name="rm_aerobasic_lifting_line_nonlinear_f32") result(rc)
+      import
+      real(c_float), value :: aspect_ratio
+      real(c_float), value :: taper
+      real(c_float), intent(in) :: alpha(*)
+      integer(c_size_t), value :: alpha_len
+      type(c_funptr), value :: section
+      type(c_ptr), value :: context
+      real(c_float), value :: damping
+      real(c_float), value :: tolerance
+      integer(c_int32_t), value :: max_steps
+      real(c_float), intent(inout) :: work(*)
+      integer(c_size_t), value :: work_len
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_lifting_line_nonlinear_f32
     function rm_aerobasic_error_kind(code) &
         bind(C, name="rm_aerobasic_error_kind") result(rc)
       import
@@ -460,6 +668,17 @@ module ricemath_aerobasic
   public :: aerobasic_joukowski_cp, aerobasic_elliptic_wing, aerobasic_naca5_constants
   public :: aerobasic_naca5_camber, aerobasic_naca5_surface, aerobasic_thin_naca4
   public :: aerobasic_thin_naca4_fourier
+  public :: rm_aerobasic_naca5_reflex_constants, rm_aerobasic_naca5_reflex_constants_f32
+  public :: rm_aerobasic_naca5_reflex_camber, rm_aerobasic_naca5_reflex_camber_f32
+  public :: rm_aerobasic_naca5_reflex_surface, rm_aerobasic_naca5_reflex_surface_f32
+  public :: rm_aerobasic_naca6_mean_line, rm_aerobasic_naca6_mean_line_f32
+  public :: rm_aerobasic_naca6_mean_line_g_h, rm_aerobasic_naca6_mean_line_g_h_f32
+  public :: rm_aerobasic_vlm_general, rm_aerobasic_vlm_general_f32
+  public :: rm_aerobasic_lifting_line_general, rm_aerobasic_lifting_line_general_f32
+  public :: rm_aerobasic_lifting_line_nonlinear, rm_aerobasic_lifting_line_nonlinear_f32
+  public :: aerobasic_naca5_reflex_constants, aerobasic_naca5_reflex_camber, aerobasic_naca5_reflex_surface
+  public :: aerobasic_naca6_mean_line, aerobasic_naca6_mean_line_g_h, aerobasic_vlm_general
+  public :: aerobasic_lifting_line_general, aerobasic_lifting_line_nonlinear
   public :: rm_aerobasic_solve_dense, rm_aerobasic_solve_dense_f32
   public :: rm_aerobasic_naca4_thickness, rm_aerobasic_naca4_thickness_f32
   public :: rm_aerobasic_naca4_camber, rm_aerobasic_naca4_camber_f32
@@ -810,5 +1029,160 @@ contains
     status = rm_aerobasic_thin_naca4_fourier(m, p, n, out, det)
     call finish(status, det, field)
   end subroutine aerobasic_thin_naca4_fourier
+
+  subroutine aerobasic_naca5_reflex_constants(designation, out, status, field)
+    integer(c_int32_t), intent(in) :: designation
+    real(c_double), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    type(rm_aerobasic_detail) :: det
+    if (size(out) < 3) then
+      call short_output(status, field)
+      return
+    end if
+    status = rm_aerobasic_naca5_reflex_constants(designation, out, det)
+    call finish(status, det, field)
+  end subroutine aerobasic_naca5_reflex_constants
+
+  subroutine aerobasic_naca5_reflex_camber(designation, design_cl, x, out, status, field)
+    integer(c_int32_t), intent(in) :: designation
+    real(c_double), intent(in) :: design_cl, x
+    real(c_double), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    type(rm_aerobasic_detail) :: det
+    if (size(out) < 2) then
+      call short_output(status, field)
+      return
+    end if
+    status = rm_aerobasic_naca5_reflex_camber(designation, design_cl, x, out, det)
+    call finish(status, det, field)
+  end subroutine aerobasic_naca5_reflex_camber
+
+  subroutine aerobasic_naca5_reflex_surface(designation, design_cl, t, x, te, out, status, field)
+    integer(c_int32_t), intent(in) :: designation, te
+    real(c_double), intent(in) :: design_cl, t, x
+    real(c_double), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    type(rm_aerobasic_detail) :: det
+    if (size(out) < 4) then
+      call short_output(status, field)
+      return
+    end if
+    status = rm_aerobasic_naca5_reflex_surface(designation, design_cl, t, x, te, out, det)
+    call finish(status, det, field)
+  end subroutine aerobasic_naca5_reflex_surface
+
+  subroutine aerobasic_naca6_mean_line(a, design_cl, x, out, status, field)
+    real(c_double), intent(in) :: a, design_cl, x
+    real(c_double), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    type(rm_aerobasic_detail) :: det
+    if (size(out) < 2) then
+      call short_output(status, field)
+      return
+    end if
+    status = rm_aerobasic_naca6_mean_line(a, design_cl, x, out, det)
+    call finish(status, det, field)
+  end subroutine aerobasic_naca6_mean_line
+
+  subroutine aerobasic_naca6_mean_line_g_h(a, out, status, field)
+    real(c_double), intent(in) :: a
+    real(c_double), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    type(rm_aerobasic_detail) :: det
+    if (size(out) < 2) then
+      call short_output(status, field)
+      return
+    end if
+    status = rm_aerobasic_naca6_mean_line_g_h(a, out, det)
+    call finish(status, det, field)
+  end subroutine aerobasic_naca6_mean_line_g_h
+
+  !> Vortex lattice with options. spacing is AEROBASIC_SPACING_EQUAL or AEROBASIC_SPACING_COSINE.
+  !> camber_slope has 0 or strips*rows values; moment_ref has the x and z of the moment point; out has 3 values.
+  subroutine aerobasic_vlm_general(aspect_ratio, taper, sweep, alpha, strips, rows, spacing, dihedral, &
+                                   camber_slope, moment_ref, out, status, field)
+    real(c_double), intent(in) :: aspect_ratio, taper, sweep, alpha, dihedral
+    integer, intent(in) :: strips, rows
+    integer(c_int32_t), intent(in) :: spacing
+    real(c_double), intent(in) :: camber_slope(:), moment_ref(:)
+    real(c_double), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double), allocatable :: work(:)
+    real(c_double) :: mref(2)
+    type(rm_aerobasic_detail) :: det
+    integer :: cells
+    if (size(out) < 3 .or. size(moment_ref) < 2 .or. strips < 1 .or. rows < 1 .or. strips > 100 .or. rows > 8) then
+      call short_output(status, field)
+      return
+    end if
+    mref = moment_ref(1:2)
+    cells = strips * rows
+    allocate (work(cells * (cells + 1) + 1))
+    status = rm_aerobasic_vlm_general(aspect_ratio, taper, sweep, alpha, int(strips, c_size_t), &
+                                      int(rows, c_size_t), spacing, dihedral, camber_slope, &
+                                      int(size(camber_slope), c_size_t), mref, work, &
+                                      int(size(work) - 1, c_size_t), out, det)
+    call finish(status, det, field)
+  end subroutine aerobasic_vlm_general
+
+  !> Lifting line with a station angle for each of n stations (n in 1..500); out has 3 values (CL, CDi, Cl roll).
+  subroutine aerobasic_lifting_line_general(aspect_ratio, taper, alpha, a0, out, status, field)
+    real(c_double), intent(in) :: aspect_ratio, taper, alpha(:), a0
+    real(c_double), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double), allocatable :: work(:)
+    type(rm_aerobasic_detail) :: det
+    integer :: n
+    n = size(alpha)
+    if (size(out) < 3 .or. n < 1 .or. n > 500) then
+      call short_output(status, field)
+      return
+    end if
+    allocate (work(n * (n + 1) + 1))
+    status = rm_aerobasic_lifting_line_general(aspect_ratio, taper, alpha, int(n, c_size_t), a0, work, &
+                                               int(size(work) - 1, c_size_t), out, det)
+    call finish(status, det, field)
+  end subroutine aerobasic_lifting_line_general
+
+  !> Nonlinear lifting line. section is a bind(C) function section(station, angle, context) that returns the
+  !> section lift; it must not stop the program. station counts from 0. context is passed on unchanged.
+  subroutine aerobasic_lifting_line_nonlinear(aspect_ratio, taper, alpha, section, context, damping, tolerance, &
+                                              max_steps, out, status, field)
+    real(c_double), intent(in) :: aspect_ratio, taper, alpha(:), damping, tolerance
+    interface
+      function section(station, angle, context) bind(C) result(lift)
+        import :: c_size_t, c_double, c_ptr
+        integer(c_size_t), value :: station
+        real(c_double), value :: angle
+        type(c_ptr), value :: context
+        real(c_double) :: lift
+      end function section
+    end interface
+    type(c_ptr), intent(in) :: context
+    integer(c_int32_t), intent(in) :: max_steps
+    real(c_double), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double), allocatable :: work(:)
+    type(rm_aerobasic_detail) :: det
+    integer :: n
+    n = size(alpha)
+    if (size(out) < 3 .or. n < 1 .or. n > 500 .or. max_steps < 1) then
+      call short_output(status, field)
+      return
+    end if
+    allocate (work(2 * n + 1))
+    status = rm_aerobasic_lifting_line_nonlinear(aspect_ratio, taper, alpha, int(n, c_size_t), c_funloc(section), &
+                                                 context, damping, tolerance, max_steps, work, &
+                                                 int(size(work) - 1, c_size_t), out, det)
+    call finish(status, det, field)
+  end subroutine aerobasic_lifting_line_nonlinear
 
 end module ricemath_aerobasic
