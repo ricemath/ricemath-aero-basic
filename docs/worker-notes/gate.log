@@ -1883,3 +1883,58 @@ All checks passed!
 📡 Using build options features, bindings from pyproject.toml
    Compiling pyo3-ffi v0.30.1
    Compiling pyo3 v0.30.1
+   Compiling pyrmathaerobasic-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-150013-82552e2d2767475ea1c2547120593f37/demand-7f3cfc178c1348eeb4dfcc5686cdab84-20261223-060239/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 15.80s
+📦 Including files matching "pyrmathaerobasic/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to /home/kevin/.cache/skybuild-keeper-runs/run-150013-82552e2d2767475ea1c2547120593f37/demand-7f3cfc178c1348eeb4dfcc5686cdab84-20261223-060239/work/target/wheels/run-XCCQ1g/pyrmathaerobasic-0.1.2-cp311-abi3-linux_x86_64.whl
+/home/kevin/.cache/skybuild-keeper-runs/run-150013-82552e2d2767475ea1c2547120593f37/demand-7f3cfc178c1348eeb4dfcc5686cdab84-20261223-060239/work/target/wheels/run-XCCQ1g/venv/lib/python3.14/site-packages
+........................................................................ [ 73%]
+..........................                                               [100%]
+98 passed in 1.27s
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/AeroBasic/Error.pm syntax OK
+perl/lib/Math/RiceMath/AeroBasic/FFI.pm syntax OK
+perl/lib/Math/RiceMath/AeroBasic.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/01-smoke.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/04-new-functions.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/22-pod.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/AeroBasic/Error.pm source OK
+perl/lib/Math/RiceMath/AeroBasic/FFI.pm source OK
+perl/lib/Math/RiceMath/AeroBasic.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/01-smoke.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/04-new-functions.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/22-pod.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
+--- perl/lib/Math/RiceMath/AeroBasic.pm	2026-12-23 06:02:40.505367503 -0600
++++ -	2026-12-23 06:16:17.474016967 -0600
+@@ -129,7 +129,7 @@
+         'aspect_ratio taper sweep alpha strips rows spacing dihedral camber_slope moment_ref work',
+         [qw(cl cdi cm)]
+     ],
+-    [ 'lifting_line_general',    'aspect_ratio taper alphas a0 work',     [qw(cl cdi roll)] ],
++    [ 'lifting_line_general', 'aspect_ratio taper alphas a0 work', [qw(cl cdi roll)] ],
+     [   'lifting_line_nonlinear',
+         'aspect_ratio taper alphas section context damping tolerance max_steps work',
+         [qw(cl cdi roll)]
