@@ -140,6 +140,7 @@ fn fault_of(e: UncertainError, ps: &[&[&str]], pos: (usize, usize)) -> Fault {
 }
 
 /// Raw pointers of one propagate call (the export checks the required ones for null).
+#[derive(Debug)]
 pub struct Args<T> {
     values: *const T,
     std_devs: *const T,
@@ -326,4 +327,4 @@ macro_rules! pexport {
     };
 }
 
-mod exports;
+pub mod exports;
