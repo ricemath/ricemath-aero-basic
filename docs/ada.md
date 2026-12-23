@@ -121,6 +121,10 @@ Naca4.Surface (0.02, 0.4, 0.12, 0.3, Open, Q, Ok, E);
 
 **Method:** The thickness polynomial of the NACA 4-digit family, set at a right angle to the mean line.
 
+### Thickness
+
+The helper `Naca4.Thickness (T, X, Edge)` gives the half thickness at chord fraction X. It makes no input check; `Naca4_Surface` and the reflexed 5-digit surface check the inputs first.
+
 ### Naca4_Check_Mp
 
 **In plain words:** Checks the camber and the camber place of a NACA 4-digit airfoil. You need it when you want the input check without a result.
@@ -210,6 +214,40 @@ Naca5.Naca5_Camber (0.3, 0.15, 0.3, R, Ok, E);
 
 **Method:** The cubic mean line of the 5-digit family.
 
+### Naca5_Reflexed and Naca6
+
+**In plain words:** The package `Naca5_Reflexed` gives the centre line of a reflexed NACA 5-digit airfoil (221, 231, 241, 251). The package `Naca6` gives the centre line of a 6-series airfoil. Both are written but not yet run on a machine with the Ada tools; the example outputs are not recorded here yet.
+
+**Calls:** `Naca5_Reflexed.Naca5_Reflex_Constants (Designation, Result, Ok, E)`, `Naca5_Reflexed.Naca5_Reflex_Camber (Designation, Design_Cl, X, Result, Ok, E)`, `Naca5_Reflexed.Naca5_Reflex_Surface (Designation, Design_Cl, T, X, Edge, Result, Ok, E)`, `Naca6.Naca6_Mean_Line (A, Design_Cl, X, Result, Ok, E)`, `Naca6.Naca6_Mean_Line_G_H (A, Result, Ok, E)`.
+
+**Inputs:** `Designation` is 221, 231, 241 or 251. `Design_Cl` is more than 0 and at most 2. `X` is a chord fraction, 0 to 1 (more than 0 for `Naca6`). `A` is 0 to less than 1. `T` is more than 0 and at most 1.
+
+**Result:** Chord fractions; the slope has no unit.
+
+**Errors:** `Invalid_Input` with the name of the input (`designation`, `design_cl`, `x`, `t`, `a`); `Not_Finite` for a result that is not finite.
+
+**Method:** NACA Report 537 (reflexed) and NASA TM 4741 (6-series). The 6-series thickness is not offered: it needs stored tables.
+
+### Naca5_Reflex_Constants
+
+See "Naca5_Reflexed and Naca6" above for the inputs, the result, the errors and the method.
+
+### Naca5_Reflex_Camber
+
+See "Naca5_Reflexed and Naca6" above for the inputs, the result, the errors and the method.
+
+### Naca5_Reflex_Surface
+
+See "Naca5_Reflexed and Naca6" above for the inputs, the result, the errors and the method.
+
+### Naca6_Mean_Line
+
+See "Naca5_Reflexed and Naca6" above for the inputs, the result, the errors and the method.
+
+### Naca6_Mean_Line_G_H
+
+See "Naca5_Reflexed and Naca6" above for the inputs, the result, the errors and the method.
+
 ### Thin_Naca4
 
 **In plain words:** Gives you a fast estimate of the lift and the moment of a thin NACA 4-digit airfoil. You need it for a first design check, before you use a slower method.
@@ -224,21 +262,21 @@ Naca5.Naca5_Camber (0.3, 0.15, 0.3, R, Ok, E);
 | P | Real | chord fraction | place of maximum camber | 0 to less than 1 |
 | Alpha | Real | radian | angle of attack | finite |
 
-**Result:** `Result` is `Quad`: zero-lift angle (radian), lift coefficient, moment about the front, moment about the quarter chord. The three coefficients have no unit.
+**Result:** `Result` is four `Real` values, no unit except the first: the angle of zero lift (radian), the lift coefficient, the moment coefficient about the leading edge and the moment coefficient about the quarter chord.
 
 **Errors:** `Invalid_Input` with name `m`, `p` or `alpha`; `Not_Finite`.
 
 **Example:**
 
 ```ada
-Thin_Airfoil.Thin_Naca4 (0.02, 0.4, 0.0698, Q, Ok, E);
+Thin_Airfoil.Thin_Naca4 (0.02, 0.4, 0.05, Q, Ok, E);
 ```
 
 ```text
--0.036255 0.666361 -0.219710 -0.053120
+-0.036255  0.541954  -0.188608  -0.053120
 ```
 
-**Method:** Thin-airfoil theory with Fourier terms of the mean line.
+**Method:** It uses closed-form integrals of the slope of the mean line from thin airfoil theory.
 
 ### Thin_Naca4_Fourier
 
