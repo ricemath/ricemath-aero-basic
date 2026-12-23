@@ -147,7 +147,7 @@ FOLDERS = ("src/", "tests/", "examples/", "benches/")
 # Files outside FOLDERS that a test reads (Cargo.toml `include`, docs/release-checklist-0.1.md).
 EXTRA = (
     "PLAN.md", "docs/guide/", "docs/validation-report.json", "docs/c-api.md", "docs/wasm.md",
-    "docs/benchmarks.md",
+    "docs/benchmarks.md", "docs/uncertainty-scope.md", "capi/include/",
     "spec/",
 )
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")

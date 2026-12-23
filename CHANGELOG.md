@@ -6,6 +6,8 @@ All notable changes for users of ricemath-aero-basic. Each release has its own h
 
 ## Unreleased
 
+- Pin plain Rust/C signatures and f32/f64 scalar result bits; add scalar timing and an uncertainty scope/seam inventory.
+
 - Add expanded wing bindings in C, Java and both Python backends, with callback error handling and checked examples.
 - Add reflexed NACA 5-digit and NACA 6-series mean-line calls to Python (ctypes and pyo3), MATLAB/Octave, WebAssembly, JavaScript and Excel Office.js, with reference tests and examples.
 
