@@ -19,6 +19,11 @@ FUNCTION_NAMES = (
     "naca5_constants",
     "naca5_camber",
     "naca5_surface",
+    "naca5_reflex_constants",
+    "naca5_reflex_camber",
+    "naca5_reflex_surface",
+    "naca6_mean_line",
+    "naca6_mean_line_g_h",
     "naca4_nodes",
     "hess_smith",
     "thin_naca4",
@@ -47,6 +52,8 @@ CLASSES = (
     "LibraryNotFoundError",
     "LiftingLine",
     "Naca5Constants",
+    "Naca5ReflexConstants",
+    "Naca6MeanLineGH",
     "NotConvergedError",
     "NotFiniteError",
     "NullPointerError",
@@ -227,3 +234,18 @@ _ERRORS = {
 def error_of(status: int, name: str, reason: str, steps: int | None) -> AeroBasicError:
     """Give the exception of a C status that is not 0."""
     return _ERRORS.get(status & 255, UnknownError)(status, name, reason, steps)
+
+
+class Naca5ReflexConstants(NamedTuple):
+    """The dimensionless m, k1 and k2/k1 of a reflexed mean line."""
+
+    m: float
+    k1: float
+    k2k1: float
+
+
+class Naca6MeanLineGH(NamedTuple):
+    """The dimensionless g and h of a NACA 6-series mean line."""
+
+    g: float
+    h: float
