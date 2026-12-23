@@ -48,8 +48,8 @@ pub use batch::{
 };
 
 pub mod linalg;
-pub mod uncertain;
 pub mod naca4;
+pub mod uncertain;
 
 pub mod joukowski;
 pub mod lifting_line;

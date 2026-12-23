@@ -13,7 +13,11 @@ fn thickness_gradient(t: f64, x: f64, te: TrailingEdge) -> [f64; 2] {
     let poly = x * (-0.1260 + x * (-0.3516 + x * (0.2843 + x * a4)));
     let dpoly = -0.1260 + x * (-0.7032 + x * (0.8529 + x * 4.0 * a4));
     let root = x.sqrt();
-    let dx = if x > 0.0 { 5.0 * t * (0.2969 / (2.0 * root) + dpoly) } else { f64::INFINITY };
+    let dx = if x > 0.0 {
+        5.0 * t * (0.2969 / (2.0 * root) + dpoly)
+    } else {
+        f64::INFINITY
+    };
     [5.0 * (0.2969 * root + poly), dx]
 }
 
@@ -38,8 +42,16 @@ fn naca4_thickness_core<T: Float>(
         values: v,
         std_devs: u,
         ranges: [
-            Range { lo: 0.0, hi: 1.0, lo_open: true },
-            Range { lo: 0.0, hi: 1.0, lo_open: false },
+            Range {
+                lo: 0.0,
+                hi: 1.0,
+                lo_open: true,
+            },
+            Range {
+                lo: 0.0,
+                hi: 1.0,
+                lo_open: false,
+            },
         ],
     };
     Ok((y, thickness_gradient(v[0], v[1], te), inp, r))

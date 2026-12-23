@@ -45,7 +45,10 @@ impl<T: Float> Measured<T> {
 
     /// An exact number: the standard deviation is 0.
     pub fn exact(value: T) -> Self {
-        Self { value, std_dev: T::ZERO }
+        Self {
+            value,
+            std_dev: T::ZERO,
+        }
     }
 }
 
@@ -231,17 +234,23 @@ pub(crate) fn corr_f64<T: Float, const N: usize>(
     }
     for i in 0..N {
         if (at(&m, i, i) - 1.0).abs() > 1e-12 {
-            return Err(UncertainError::BadCorrelation { reason: "has a diagonal other than 1" });
+            return Err(UncertainError::BadCorrelation {
+                reason: "has a diagonal other than 1",
+            });
         }
         for j in 0..i {
             let (a, b) = (at(&m, i, j), at(&m, j, i));
             if a.is_nan() || b.is_nan() || (a - b).abs() > 1e-12 || a.abs() > 1.0 + 1e-12 {
-                return Err(UncertainError::BadCorrelation { reason: "is not symmetric" });
+                return Err(UncertainError::BadCorrelation {
+                    reason: "is not symmetric",
+                });
             }
         }
     }
     // Cholesky; a negative pivot below the tolerance means the matrix is not semidefinite.
-    let bad = UncertainError::BadCorrelation { reason: "is not positive semidefinite" };
+    let bad = UncertainError::BadCorrelation {
+        reason: "is not positive semidefinite",
+    };
     let mut l = [[0.0_f64; N]; N];
     for i in 0..N {
         for j in 0..=i {
@@ -307,7 +316,9 @@ pub(crate) fn std_dev_of_output<const N: usize>(
 ) -> Result<f64, UncertainError> {
     for ((g, u), n) in gradient.iter().zip(&inp.std_devs).zip(&inp.names) {
         if !g.is_finite() && (strict || *u > 0.0) {
-            return Err(UncertainError::Unavailable(Unavailable { reason: no_slope_reason(n) }));
+            return Err(UncertainError::Unavailable(Unavailable {
+                reason: no_slope_reason(n),
+            }));
         }
     }
     let mut var = 0.0;
@@ -319,17 +330,29 @@ pub(crate) fn std_dev_of_output<const N: usize>(
         }
     }
     let sd = if var > 0.0 { Float::sqrt(var) } else { 0.0 };
-    if sd.is_finite() { Ok(sd) } else { Err(NOT_FINITE) }
+    if sd.is_finite() {
+        Ok(sd)
+    } else {
+        Err(NOT_FINITE)
+    }
 }
 
 /// The warning for the first input whose nominal value is within 2 standard deviations of a
 /// limit of its range.
 pub(crate) fn near_limit<const N: usize>(inp: &Inputs<N>) -> Option<Warning> {
-    let it = inp.values.iter().zip(&inp.std_devs).zip(&inp.names).zip(&inp.ranges);
+    let it = inp
+        .values
+        .iter()
+        .zip(&inp.std_devs)
+        .zip(&inp.names)
+        .zip(&inp.ranges);
     for (((v, u), n), r) in it {
         let (a, b) = (v - 2.0 * u, v + 2.0 * u);
         if *u > 0.0 && (a < r.lo || (r.lo_open && a <= r.lo) || b > r.hi) {
-            return Some(Warning { kind: WarningKind::NearLimit, input: n });
+            return Some(Warning {
+                kind: WarningKind::NearLimit,
+                input: n,
+            });
         }
     }
     None
@@ -350,7 +373,11 @@ pub(crate) fn assemble<T: Float, const N: usize>(
         *o = T::from_f64(*g);
     }
     Ok(Propagated {
-        output: Uncertain { value, std_dev: T::from_f64(sd), warning: near_limit(inp) },
+        output: Uncertain {
+            value,
+            std_dev: T::from_f64(sd),
+            warning: near_limit(inp),
+        },
         gradient: g_out,
     })
 }

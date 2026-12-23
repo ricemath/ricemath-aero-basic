@@ -27,7 +27,11 @@ fn elliptic_gradients(ar: f64, a0: f64, alpha: f64) -> ([f64; 3], [f64; 3]) {
     let cl_alpha = a0 / d;
     let g_cl = [cl_ar, cl_a0, cl_alpha];
     let cdi_of = |dc: f64| 2.0 * cl * dc / pa;
-    let g_cdi = [cdi_of(cl_ar) - cl * cl / (pa * ar), cdi_of(cl_a0), cdi_of(cl_alpha)];
+    let g_cdi = [
+        cdi_of(cl_ar) - cl * cl / (pa * ar),
+        cdi_of(cl_a0),
+        cdi_of(cl_alpha),
+    ];
     (g_cl, g_cdi)
 }
 
@@ -84,12 +88,27 @@ pub fn elliptic_wing_propagate<T: Float>(
         values: v,
         std_devs: u,
         ranges: [
-            Range { lo: 0.0, hi: inf, lo_open: true },
-            Range { lo: 0.0, hi: inf, lo_open: true },
-            Range { lo: -inf, hi: inf, lo_open: false },
+            Range {
+                lo: 0.0,
+                hi: inf,
+                lo_open: true,
+            },
+            Range {
+                lo: 0.0,
+                hi: inf,
+                lo_open: true,
+            },
+            Range {
+                lo: -inf,
+                hi: inf,
+                lo_open: false,
+            },
         ],
     };
-    Ok([assemble(cl, g_cl, &inp, &r, true)?, assemble(cdi, g_cdi, &inp, &r, true)?])
+    Ok([
+        assemble(cl, g_cl, &inp, &r, true)?,
+        assemble(cdi, g_cdi, &inp, &r, true)?,
+    ])
 }
 
 /// Gives `[CL, CDi]` of an elliptic wing from measured inputs, each with a standard deviation.
@@ -134,5 +153,8 @@ pub fn elliptic_wing_u<T: Float>(
     let values = [aspect_ratio.value(), a0.value(), alpha.value()];
     let sds = [aspect_ratio.std_dev(), a0.std_dev(), alpha.std_dev()];
     let [cl, cdi] = elliptic_wing_propagate(&values, &sds, None)?;
-    Ok(EllipticWingU { cl: Ok(cl.output), cdi: Ok(cdi.output) })
+    Ok(EllipticWingU {
+        cl: Ok(cl.output),
+        cdi: Ok(cdi.output),
+    })
 }

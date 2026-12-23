@@ -31,7 +31,9 @@ fn exact_inputs_give_zero_std_dev() {
 #[test]
 fn gradient_matches_central_difference() {
     let te = TrailingEdge::Open;
-    let g = naca4_thickness_propagate(&[0.12_f64, 0.3], &[0.0, 0.0], None, te).unwrap().gradient;
+    let g = naca4_thickness_propagate(&[0.12_f64, 0.3], &[0.0, 0.0], None, te)
+        .unwrap()
+        .gradient;
     let h = 1e-6;
     let f = |t: f64, x: f64| naca4_thickness(t, x, te).unwrap();
     let dt = (f(0.12 + h, 0.3) - f(0.12 - h, 0.3)) / (2.0 * h);
@@ -54,7 +56,12 @@ fn gradient_matches_central_difference() {
 fn correlated_inputs_change_the_std_dev() {
     let c = [[1.0, 1.0], [1.0, 1.0]];
     let a = naca4_thickness_propagate(&[0.12_f64, 0.3], &[0.01, 0.01], None, TrailingEdge::Open);
-    let b = naca4_thickness_propagate(&[0.12_f64, 0.3], &[0.01, 0.01], Some(&c), TrailingEdge::Open);
+    let b = naca4_thickness_propagate(
+        &[0.12_f64, 0.3],
+        &[0.01, 0.01],
+        Some(&c),
+        TrailingEdge::Open,
+    );
     let (a, b) = (a.unwrap(), b.unwrap());
     let (g0, g1) = (a.gradient[0], a.gradient[1]);
     assert!((a.output.std_dev - 0.01 * (g0 * g0 + g1 * g1).sqrt()).abs() < 1e-15);
@@ -72,7 +79,10 @@ fn bad_correlation_and_std_dev_are_refused() {
         let r = naca4_thickness_propagate(&v, &[0.1, 0.1], Some(&c), te);
         assert!(matches!(r, Err(UncertainError::BadCorrelation { .. })));
     }
-    assert_eq!(Measured::new(1.0_f64, -1.0), Err(UncertainError::BadStdDev { input: "" }));
+    assert_eq!(
+        Measured::new(1.0_f64, -1.0),
+        Err(UncertainError::BadStdDev { input: "" })
+    );
     assert!(Measured::new(1.0_f64, f64::NAN).is_err());
     assert!(Measured::new(1.0_f64, f64::INFINITY).is_err());
     let r = naca4_thickness_propagate(&v, &[0.1, -1.0], None, te);
@@ -121,7 +131,11 @@ fn f32_rounds_once() {
         TrailingEdge::Open,
     )
     .unwrap();
-    let d = naca4_thickness_u(m(0.12_f32 as f64, 0.01), m(0.3_f32 as f64, 0.01), TrailingEdge::Open)
-        .unwrap();
+    let d = naca4_thickness_u(
+        m(0.12_f32 as f64, 0.01),
+        m(0.3_f32 as f64, 0.01),
+        TrailingEdge::Open,
+    )
+    .unwrap();
     assert_eq!(f64::from(r.std_dev), f64::from(d.std_dev as f32));
 }
