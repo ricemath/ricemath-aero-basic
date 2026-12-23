@@ -8,6 +8,7 @@ import sys
 from collections.abc import Callable, Iterable
 from operator import index
 from pathlib import Path
+from typing import Self
 
 from . import _types
 
@@ -275,10 +276,35 @@ def _arrays(suffix: str, real: type[ct.c_double] | type[ct.c_float]) -> dict[str
     return {f.__name__: f for f in (solve_dense, naca4_nodes, hess_smith, thwaites_theta)}
 
 
+class _CallbackErrors(list[BaseException]):
+    """Retain every callback exception until the C call has returned."""
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(self, _kind: object, error: BaseException | None, _trace: object) -> bool:
+        if error is not None:
+            self.append(error)
+        return True
+
+
+def _wing_signature(call: Callable, names: str) -> Callable:
+    """Give an array-based wrapper its public parameter signature."""
+    kind = inspect.Parameter.POSITIONAL_OR_KEYWORD
+    signature = inspect.Signature([inspect.Parameter(n, kind) for n in names.split()])
+
+    def function(*args: object, **kwargs: object) -> object:
+        return call(signature.bind(*args, **kwargs).args)
+
+    function.__signature__ = signature
+    return function
+
+
 def _wings(suffix: str, real: type) -> dict[str, Callable]:
     """Build both precisions of the expanded wing bindings."""
 
-    def vlm_general(aspect_ratio, taper, sweep, alpha, strips, rows, options):
+    def vlm_general(values: tuple) -> _types.WingMoment:
+        aspect_ratio, taper, sweep, alpha, strips, rows, options = values
         spacing = options.get("spacing", 0)
         dihedral = options.get("dihedral", 0.0)
         camber_slope = options.get("camber_slope", ())
@@ -286,7 +312,8 @@ def _wings(suffix: str, real: type) -> dict[str, Callable]:
         n, m = _size(strips), _size(rows)
         slopes, ref = list(camber_slope), list(moment_ref)
         if len(ref) != 2:
-            raise ValueError("moment_ref must contain two values")
+            message = "moment_ref must contain two values"
+            raise ValueError(message)
         count = n * m if n <= 100 and m <= 8 else 0
         out = (real * 3)()
         work = (real * (count * (count + 1)))()
@@ -309,7 +336,8 @@ def _wings(suffix: str, real: type) -> dict[str, Callable]:
         )
         return _types.WingMoment(*out)
 
-    def lifting_line_general(aspect_ratio, taper, alpha, a0):
+    def lifting_line_general(values: tuple) -> _types.WingMoment:
+        aspect_ratio, taper, alpha, a0 = values
         angles = list(alpha)
         work = (real * (len(angles) * (len(angles) + 1) if len(angles) <= 500 else 0))()
         out = (real * 3)()
@@ -326,19 +354,18 @@ def _wings(suffix: str, real: type) -> dict[str, Callable]:
         )
         return _types.WingMoment(*out)
 
-    def lifting_line_nonlinear(aspect_ratio, taper, alpha, section, damping, tolerance, max_steps):
+    def lifting_line_nonlinear(values: tuple) -> _types.WingMoment:
+        aspect_ratio, taper, alpha, section, damping, tolerance, max_steps = values
         angles = list(alpha)
         work = (real * (2 * len(angles)))()
         out = (real * 3)()
-        errors = []
+        errors = _CallbackErrors()
         callback_type = ct.CFUNCTYPE(real, ct.c_size_t, real, ct.c_void_p)
 
-        def curve(station, angle, _context):
-            try:
+        def curve(station: int, angle: float, _context: object) -> float:
+            with errors:
                 return float(section(station, angle))
-            except BaseException as error:
-                errors.append(error)
-                return float("nan")
+            return float("nan")
 
         callback = callback_type(curve)
         try:
@@ -359,11 +386,21 @@ def _wings(suffix: str, real: type) -> dict[str, Callable]:
             )
         except _types.AeroBasicError:
             if errors:
-                raise errors[0]
+                raise errors[0] from None
             raise
         return _types.WingMoment(*out)
 
-    return {f.__name__: f for f in (vlm_general, lifting_line_general, lifting_line_nonlinear)}
+    params = (
+        "aspect_ratio taper sweep alpha strips rows options",
+        "aspect_ratio taper alpha a0",
+        "aspect_ratio taper alpha section damping tolerance max_steps",
+    )
+    return {
+        f.__name__: _wing_signature(f, names)
+        for f, names in zip(
+            (vlm_general, lifting_line_general, lifting_line_nonlinear), params, strict=True
+        )
+    }
 
 
 for _suffix, _type in (("", ct.c_double), ("_f32", ct.c_float)):
