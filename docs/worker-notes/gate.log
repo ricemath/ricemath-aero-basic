@@ -1870,3 +1870,19 @@ All checks passed!
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s
    Compiling pyo3-ffi v0.30.1
    Compiling pyo3 v0.30.1
+   Compiling pyrmathaerobasic-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-150013-82552e2d2767475ea1c2547120593f37/demand-7f3cfc178c1348eeb4dfcc5686cdab84-20261223-060239/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 15.83s
+
+== Python: tests of both layers, fixture replay with the bits of the native build, documents
+........................................................................ [ 64%]
+.......................................                                  [100%]
+111 passed in 4.62s
+
+== Python: wheel build, install and tests of the installed wheel
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling pyrmathaerobasic-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-150013-82552e2d2767475ea1c2547120593f37/demand-7f3cfc178c1348eeb4dfcc5686cdab84-20261223-060239/work/python/pyo3)
