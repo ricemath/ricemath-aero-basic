@@ -6,3 +6,4 @@ Pyright reports zero errors; Ruff, Refurb and Vulture pass. Regenerating the unc
 The full gate has passed the C checks and the Rust default-feature suite; the plain API tests also pass in the no-default-features run. No further source change is needed while the remaining bindings are checked.
 The gate stopped at the WebAssembly README npm-pack test because the default npm cache is read-only. I will rerun with npm_config_cache pointing to a writable task-specific /tmp directory; no repository fix is needed.
 The rerun with a writable npm cache has passed Rust default and no_std tests again and reached Java. All requested lint findings are resolved; I am waiting for the full gate result.
+Java and WebAssembly checks passed, including the previously blocked README package test. The gate is continuing through Python and the other language bindings with the temporary npm cache override.
