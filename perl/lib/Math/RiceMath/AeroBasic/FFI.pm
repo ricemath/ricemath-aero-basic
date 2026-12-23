@@ -21,9 +21,12 @@ sub instance {
     return $ffi;
 }
 
+my %buffer_names = map { $_ => 1 }
+    qw(a work nodes cp out xs us alphas camber_slope moment_ref);
+
 sub is_buffer {
     my ($name) = @_;
-    return $name =~ /\A (?: a | work | nodes | cp | out | xs | us | alphas | camber_slope | moment_ref ) \z/msx;
+    return exists $buffer_names{$name};
 }
 
 sub call_arguments {
@@ -61,23 +64,25 @@ sub check_theta_lengths {
     return;
 }
 
+sub argument_type {
+    my ( $name, $arg, $real ) = @_;
+    my %fixed = (
+        te => 'sint32', designation => 'sint32', spacing => 'sint32', strips => 'size_t',
+        rows => 'size_t', max_steps => 'uint32', context => 'opaque',
+        xs => "${real}[]", moment_ref => "${real}[]", section => "(size_t,$real,opaque)->$real",
+    );
+    return $fixed{$arg} if exists $fixed{$arg};
+    return $name =~ /\A thin_naca4_fourier/msx ? 'uint32' : 'size_t' if $arg eq 'n';
+    return ( "${real}[]", 'size_t' ) if is_buffer($arg);
+    return $real;
+}
+
 sub binding {
     my ( $name, $names, $fields, $real ) = @_;
     my @names = split /[ ]/msx, $names;
     my $nodes = $name =~ /\A naca4_nodes/msx;
     my $dense = $name =~ /\A solve_dense/msx;
-    my @types = map {
-              $_ eq 'te'    ? 'sint32'
-            : $_ eq 'n'     ? ( $name =~ /\A thin_naca4_fourier/msx ? 'uint32' : 'size_t' )
-            : $_ eq 'xs' || $_ eq 'moment_ref' ? "${real}[]"
-            : $_ eq 'designation' || $_ eq 'spacing' ? 'sint32'
-            : $_ eq 'strips' || $_ eq 'rows' ? 'size_t'
-            : $_ eq 'max_steps' ? 'uint32'
-            : $_ eq 'context'   ? 'opaque'
-            : $_ eq 'section'   ? "(size_t,$real,opaque)->$real"
-            : is_buffer($_) ? ( "${real}[]", 'size_t' )
-            : $real
-    } @names;
+    my @types = map { argument_type( $name, $_, $real ) } @names;
     my @tail = $nodes ? ('detail') : ( "${real}[]", 'detail' );
     my $native;
     return sub {

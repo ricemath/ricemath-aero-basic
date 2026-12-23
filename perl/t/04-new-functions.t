@@ -4,6 +4,7 @@ use warnings;
 use Test2::V0;
 use FindBin                   qw($Bin);
 use File::Spec;
+use Carp qw(croak);
 use Math::RiceMath::AeroBasic qw(
     naca5_reflex_constants naca5_reflex_camber naca5_reflex_surface naca6_mean_line
     naca6_mean_line_g_h vlm_general lifting_line_general lifting_line_nonlinear);
@@ -12,20 +13,28 @@ use Math::RiceMath::AeroBasic qw(
 # arguments of a row, then every value is inside the bound of the Rust test of that file.
 my $native_lib = eval { Math::RiceMath::AeroBasic::library_path() };
 if ( !$native_lib ) {
-    die "no C library (RICEMATH_AERO_BASIC_REQUIRE is set)\n" if $ENV{RICEMATH_AERO_BASIC_REQUIRE};
+    croak 'no C library (RICEMATH_AERO_BASIC_REQUIRE is set)' if $ENV{RICEMATH_AERO_BASIC_REQUIRE};
     plan( skip_all => 'no C library: set RICEMATH_AERO_BASIC_LIB' );
 }
 my $eps  = 2.220446049250313e-16;
 my $root = File::Spec->catdir( $Bin, File::Spec->updir, File::Spec->updir );
 
+sub row_hash {
+    my ( $head, $line ) = @_;
+    my %r;
+    @r{ @{$head} } = split /\t/msx, $line, -1;
+    return \%r;
+}
+
 sub rows {
     my ($name) = @_;
     my $path = File::Spec->catfile( $root, 'tests', 'data', $name );
-    open my $fh, '<', $path or die "$path: $!";
-    my @lines = grep { !/\A \#/msx } map { chomp; $_ } <$fh>;
-    close $fh or die "$path: $!";
+    open my $fh, '<', $path or croak "$path: $!";
+    chomp( my @all = <$fh> );
+    my @lines = grep { !/\A \#/msx } @all;
+    close $fh or croak "$path: $!";
     my @head = split /\t/msx, shift @lines;
-    return map { my %r; @r{@head} = split /\t/msx, $_, -1; \%r } @lines;
+    return map { row_hash( \@head, $_ ) } @lines;
 }
 
 sub close_to {
@@ -89,6 +98,8 @@ for my $r ( rows('vlm_general.tsv') ) {
 ok( dies { naca5_reflex_constants(210) },         'reflex designation 210 is refused' );
 ok( dies { naca6_mean_line_g_h(1.5) },            'loading 1.5 is refused' );
 ok( dies { lifting_line_general( -1, 0.5, [ 0.1, 0.1 ], 6, [ (0) x 6 ] ) }, 'aspect ratio -1 is refused' );
-ok( dies { lifting_line_nonlinear( 8, 0.4, [0.1], sub { die 'boom' }, undef, 0.5, 1e-10, 100, [ 0, 0 ] ) },
+ok( dies { lifting_line_nonlinear( 8, 0.4, [0.1], sub { croak 'boom' }, undef, 0.5, 1e-10, 100, [ 0, 0 ] ) },
     'an exception in the section function gives an error, not a crash' );
 done_testing;
+
+1;
