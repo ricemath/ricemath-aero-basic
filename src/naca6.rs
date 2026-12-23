@@ -52,6 +52,12 @@ fn g_h_of<T: Float>(a: T) -> [T; 2] {
     [g, h]
 }
 
+mod uncertain_forms;
+pub use uncertain_forms::{
+    Naca6GhU, Naca6MeanLineU, naca6_mean_line_g_h_propagate, naca6_mean_line_g_h_u,
+    naca6_mean_line_propagate, naca6_mean_line_u,
+};
+
 /// The constants `[g, h]` of the 6-series mean line for the loading extent `a`.
 ///
 /// # Usage
