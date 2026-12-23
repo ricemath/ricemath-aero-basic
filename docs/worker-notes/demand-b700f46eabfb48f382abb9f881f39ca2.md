@@ -26,3 +26,5 @@ Full gate continues with writable temporary caches; monitoring the remaining che
 Full gate continues with writable temporary caches; monitoring the remaining checks. Requested files and focused tests remain complete.
 Full gate continues with writable temporary caches; monitoring the remaining checks. Requested files and focused tests remain complete.
 Full gate continues with writable temporary caches; monitoring the remaining checks. Requested files and focused tests remain complete.
+Full gate continues with writable temporary caches; monitoring the remaining checks. Requested files and focused tests remain complete.
+Completed: full tools/gate.sh exited 0 with final line GATE GREEN using writable /tmp caches. All six focused tests passed; generated pins and scope reproduce byte-for-byte. Library sources and dependencies are unchanged; no publishing or git writes were performed.
