@@ -19,6 +19,11 @@ declare const ErrorCode: Readonly<{
 export const FUNCTION_MAP: Readonly<Record<string, (...args: never[]) => unknown>> = {
   LIFTING_LINE_GENERAL: fns.lifting_line_general,
   VLM_GENERAL: fns.vlm_general,
+  NACA5_REFLEX_CONSTANTS: fns.naca5_reflex_constants,
+  NACA5_REFLEX_CAMBER: fns.naca5_reflex_camber,
+  NACA5_REFLEX_SURFACE: fns.naca5_reflex_surface,
+  NACA6_MEAN_LINE: fns.naca6_mean_line,
+  NACA6_MEAN_LINE_G_H: fns.naca6_mean_line_g_h,
   SOLVE_DENSE: fns.solve_dense,
   NACA4_THICKNESS: fns.naca4_thickness,
   NACA4_CAMBER: fns.naca4_camber,

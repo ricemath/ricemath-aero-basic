@@ -55,37 +55,27 @@ def documentation() -> dict[str, Any]:
         "Gives the pressure-gradient parameter from momentum thickness.",
     )
     info["thwaites_l_cb"] = (
-        {
-            "lambda": "Pressure-gradient parameter. Unit: 1. See the model range."
-        },
+        {"lambda": "Pressure-gradient parameter. Unit: 1. See the model range."},
         ["value"],
         "Gives the laminar shear correlation.",
     )
     info["thwaites_h_cb"] = (
-        {
-            "lambda": "Pressure-gradient parameter. Unit: 1. See the model range."
-        },
+        {"lambda": "Pressure-gradient parameter. Unit: 1. See the model range."},
         ["value"],
         "Gives the laminar shape factor.",
     )
     info["kp_delta_star_ratio"] = (
-        {
-            "lambda": "Pressure-gradient parameter. Unit: 1. See the model range."
-        },
+        {"lambda": "Pressure-gradient parameter. Unit: 1. See the model range."},
         ["value"],
         "Gives the displacement thickness divided by layer thickness.",
     )
     info["kp_theta_ratio"] = (
-        {
-            "lambda": "Pressure-gradient parameter. Unit: 1. See the model range."
-        },
+        {"lambda": "Pressure-gradient parameter. Unit: 1. See the model range."},
         ["value"],
         "Gives the momentum thickness divided by layer thickness.",
     )
     info["kp_wall_shear_parameter"] = (
-        {
-            "lambda": "Pressure-gradient parameter. Unit: 1. See the model range."
-        },
+        {"lambda": "Pressure-gradient parameter. Unit: 1. See the model range."},
         ["value"],
         "Gives the wall shear parameter of the quartic profile.",
     )
@@ -107,6 +97,38 @@ def documentation() -> dict[str, Any]:
         ["value"],
         "Gives the turbulent skin-friction coefficient.",
     )
+    family_inputs = {
+        "designation": "Reflexed designation. Unit: none. 221, 231, 241 or 251.",
+        "design_cl": "Design lift coefficient. Unit: none. Finite in (0, 2].",
+        "x": "Chord position. Unit: chord. [0, 1] for reflexed; (0, 1] for 6-series.",
+        "t": "Thickness ratio. Unit: chord. Finite in (0, 1].",
+        "te": "Trailing edge. Unit: none. 0 open or 1 closed.",
+        "a": "Loaded chord fraction. Unit: none. Finite in [0, 1).",
+    }
+    for name, fields, text in (
+        (
+            "naca5_reflex_constants",
+            ["m", "k1", "k2k1"],
+            "Reflexed mean-line constants, dimensionless.",
+        ),
+        (
+            "naca5_reflex_camber",
+            ["yc", "slope"],
+            "Reflexed mean-line height (chord) and slope (dimensionless).",
+        ),
+        (
+            "naca5_reflex_surface",
+            ["xu", "yu", "xl", "yl"],
+            "Reflexed surface coordinates in chord units.",
+        ),
+        (
+            "naca6_mean_line",
+            ["yc", "slope"],
+            "6-series mean-line height (chord) and slope (dimensionless).",
+        ),
+        ("naca6_mean_line_g_h", ["g", "h"], "6-series constants, dimensionless."),
+    ):
+        info[name] = (family_inputs, fields, text)
     return info
 
 

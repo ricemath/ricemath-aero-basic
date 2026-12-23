@@ -189,3 +189,40 @@ def test_backend_selection() -> None:
     child = run(code, RICEMATH_AERO_BASIC_BACKEND="ctypes", RICEMATH_AERO_BASIC_LIB="/no/library")
     assert child.returncode == 1
     assert "LibraryNotFoundError: RICEMATH_AERO_BASIC_LIB='/no/library'" in child.stderr
+
+
+@pytest.mark.parametrize("name", LAYERS)
+def test_naca_family_references(name: str) -> None:
+    """Replay NACA family rows in place for both precisions and reject invalid inputs."""
+    module = layer(name)
+    count = 0
+    for file in ("naca5_reflexed", "naca6"):
+        for line in (ROOT / f"tests/data/{file}.tsv").read_text().splitlines():
+            if line.startswith(("#", "function")):
+                continue
+            f = line.split("\t")
+            args = [float(v) for v in f[2].split(",")]
+            if f[0].startswith("naca5_reflex"):
+                args[0] = int(args[0])
+            for suffix, eps in (("", 2**-52), ("_f32", 2**-23)):
+                values = getattr(module, f[0] + suffix)(*args)
+                if f[0] == "naca5_reflex_constants":
+                    assert isinstance(values, aero.Naca5ReflexConstants)
+                    values = (values.m, values.k1, values.k2k1)
+                elif f[0] == "naca6_mean_line_g_h":
+                    assert isinstance(values, aero.Naca6MeanLineGH)
+                    values = (values.g, values.h)
+                want = float(f[4])
+                assert abs(values[int(f[3])] - want) <= float(f[5]) * eps * max(0.01, abs(want))
+                count += 1
+    assert count > 600
+    for suffix in ("", "_f32"):
+        for function, args in (
+            ("naca5_reflex_constants", (210,)),
+            ("naca5_reflex_camber", (221, 0, 0.5)),
+            ("naca5_reflex_surface", (221, 0.3, 0, 0.5, 0)),
+            ("naca6_mean_line", (0.5, 0.3, 0)),
+            ("naca6_mean_line_g_h", (1,)),
+        ):
+            with pytest.raises(aero.InvalidInputError):
+                getattr(module, function + suffix)(*args)

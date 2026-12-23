@@ -1017,6 +1017,134 @@ Not in this language: lifting_line_nonlinear
 
 `lifting_line_nonlinear` requires an arbitrary section callback. Worksheet custom functions and the import-free WebAssembly module have no callback channel. Use native Go, Ada or Rust for caller curves.
 
+### `NACA5_REFLEX_CONSTANTS`
+
+**In plain words:** Gives the reflexed mean-line constants.
+
+**Call:** `=AEROBASIC.NACA5_REFLEX_CONSTANTS(221)`.
+
+**Inputs:** All numeric inputs must be finite.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `designation` | number | none | Reflexed designation | 221, 231, 241 or 251 |
+
+**Result:** One row of values. Coordinates use chord units; slopes and constants have no units.
+
+**Errors:** Invalid inputs give `#NUM!`; other failures give `#VALUE!`.
+
+**Example:** `=AEROBASIC.NACA5_REFLEX_CONSTANTS(221)` gives:
+
+```text
+0.130000000000 51.990000000000 0.000763853771
+```
+
+**Method:** The Rust NACA section equations through WebAssembly.
+
+### `NACA5_REFLEX_CAMBER`
+
+**In plain words:** Gives the mean-line height and slope.
+
+**Call:** `=AEROBASIC.NACA5_REFLEX_CAMBER(221, 0.3, 0.5)`.
+
+**Inputs:** All numeric inputs must be finite.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `designation` | number | none | Reflexed designation | 221, 231, 241 or 251 |
+| `design_cl` | number | none | Design lift | (0,2] |
+| `x` | number | chord | Position | [0,1] for reflexed; (0,1] for 6-series |
+
+**Result:** One row of values. Coordinates use chord units; slopes and constants have no units.
+
+**Errors:** Invalid inputs give `#NUM!`; other failures give `#VALUE!`.
+
+**Example:** `=AEROBASIC.NACA5_REFLEX_CAMBER(221, 0.3, 0.5)` gives:
+
+```text
+0.007674516718 -0.020677161744
+```
+
+**Method:** The Rust NACA section equations through WebAssembly.
+
+### `NACA5_REFLEX_SURFACE`
+
+**In plain words:** Gives the reflexed surface points.
+
+**Call:** `=AEROBASIC.NACA5_REFLEX_SURFACE(221, 0.3, 0.12, 0.5, 0)`.
+
+**Inputs:** All numeric inputs must be finite.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `designation` | number | none | Reflexed designation | 221, 231, 241 or 251 |
+| `design_cl` | number | none | Design lift | (0,2] |
+| `t` | number | chord | Thickness ratio | (0,1] |
+| `x` | number | chord | Position | [0,1] for reflexed; (0,1] for 6-series |
+| `te` | number | none | Trailing edge | 0 open or 1 closed |
+
+**Result:** One row of values. Coordinates use chord units; slopes and constants have no units.
+
+**Errors:** Invalid inputs give `#NUM!`; other failures give `#VALUE!`.
+
+**Example:** `=AEROBASIC.NACA5_REFLEX_SURFACE(221, 0.3, 0.12, 0.5, 0)` gives:
+
+```text
+0.501094420221 0.060603455176 0.498905579779 -0.045254421740
+```
+
+**Method:** The Rust NACA section equations through WebAssembly.
+
+### `NACA6_MEAN_LINE`
+
+**In plain words:** Gives the mean-line height and slope.
+
+**Call:** `=AEROBASIC.NACA6_MEAN_LINE(0.5, 0.3, 0.5)`.
+
+**Inputs:** All numeric inputs must be finite.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | number | none | Loaded chord fraction | [0,1) |
+| `design_cl` | number | none | Design lift | (0,2] |
+| `x` | number | chord | Position | [0,1] for reflexed; (0,1] for 6-series |
+
+**Result:** One row of values. Coordinates use chord units; slopes and constants have no units.
+
+**Errors:** Invalid inputs give `#NUM!`; other failures give `#VALUE!`.
+
+**Example:** `=AEROBASIC.NACA6_MEAN_LINE(0.5, 0.3, 0.5)` gives:
+
+```text
+0.022063560015 -0.015915494309
+```
+
+**Method:** The Rust NACA section equations through WebAssembly.
+
+### `NACA6_MEAN_LINE_G_H`
+
+**In plain words:** Gives the 6-series constants.
+
+**Call:** `=AEROBASIC.NACA6_MEAN_LINE_G_H(0.5)`.
+
+**Inputs:** All numeric inputs must be finite.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | number | none | Loaded chord fraction | [0,1) |
+
+**Result:** One row of values. Coordinates use chord units; slopes and constants have no units.
+
+**Errors:** Invalid inputs give `#NUM!`; other failures give `#VALUE!`.
+
+**Example:** `=AEROBASIC.NACA6_MEAN_LINE_G_H(0.5)` gives:
+
+```text
+-0.201713204860 -0.500000000000
+```
+
+**Method:** The Rust NACA section equations through WebAssembly.
+
 ## Errors
 
 The add-in maps an error of the library to an Excel error:

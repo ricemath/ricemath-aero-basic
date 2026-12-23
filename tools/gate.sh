@@ -386,10 +386,11 @@ cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --targ
 cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3
 mkdir -p target/pyo3/module
 cp target/pyo3/release/lib_native_pyo3.so target/pyo3/module/_native_pyo3.abi3.so
+cargo run --offline --locked $J --quiet -p ricemath-aero-basic-wasm --example fixture_results -- --families > target/pyo3/family_results.tsv
 
 step "Python: tests of both layers, fixture replay with the bits of the native build, documents"
 # test_wheel.py needs an installed wheel: the next step runs it.
-RICEMATH_AERO_BASIC_PYO3="$PWD/target/pyo3/module" RICEMATH_AERO_BASIC_RESULTS="$PWD/target/wasm/fixture_results.tsv" \
+RICEMATH_AERO_BASIC_PYO3="$PWD/target/pyo3/module" RICEMATH_AERO_BASIC_RESULTS="$PWD/target/pyo3/family_results.tsv" \
   PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 \
   python3 -m pytest -q -p no:cacheprovider --ignore python/tests/test_wheel.py python/tests
 
@@ -409,7 +410,7 @@ python3 -m venv --without-pip --system-site-packages "$wheel_dir/venv"
 "$wheel_dir/venv/bin/python" -I tools/wheel.py install "$wheel_dir"/*.whl
 # Outside the repository folders, with no path variable: the wheel loads its own libraries.
 (cd "$wheel_dir" && env -u PYTHONPATH -u RICEMATH_AERO_BASIC_LIB -u RICEMATH_AERO_BASIC_PYO3 \
-  RICEMATH_AERO_BASIC_RESULTS="$OLDPWD/target/wasm/fixture_results.tsv" PYTHONDONTWRITEBYTECODE=1 \
+  RICEMATH_AERO_BASIC_RESULTS="$OLDPWD/target/pyo3/family_results.tsv" PYTHONDONTWRITEBYTECODE=1 \
   venv/bin/python -m pytest -q -p no:cacheprovider --rootdir . \
   "$OLDPWD"/python/tests/test_wheel.py "$OLDPWD"/python/tests/test_replay.py "$OLDPWD"/python/tests/test_api.py)
 
@@ -569,7 +570,7 @@ need_tool octave
 cargo build --offline --locked $J --release -p ricemath-aero-basic-capi
 mkdir -p target/matlab
 CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_aero_basic_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_aerobasic_mex.mex
-cargo run --offline --locked $J --quiet -p ricemath-aero-basic-wasm --example fixture_results > target/matlab/fixture_results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-aero-basic-wasm --example fixture_results -- --families > target/matlab/fixture_results.tsv
 RICEMATH_AERO_BASIC_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 echo "MATLAB build and test seconds: $((SECONDS - M_T1))"
 step "XLL: capi static library (windows-gnu)"

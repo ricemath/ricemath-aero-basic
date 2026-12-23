@@ -50,6 +50,34 @@ public final class ReplayTest {
                 count++;
             }
         }
+        for (String file : new String[] {"naca5_reflexed", "naca6"}) {
+            for (String line : Files.readAllLines(Path.of("tests/data/" + file + ".tsv"))) {
+                if (line.startsWith("#") || line.startsWith("function") || line.isBlank()) continue;
+                String[] r = line.split("\t");
+                for (boolean small : new boolean[] {false, true}) {
+                    var input = new ArrayList<Object>();
+                    String[] arguments = r[2].split(",");
+                    for (int i = 0; i < arguments.length; i++) {
+                        if (i == 0 && r[0].startsWith("naca5_reflex")) input.add(Integer.parseInt(arguments[i]));
+                        else input.add(Double.parseDouble(arguments[i]));
+                    }
+                    boolean constants = r[0].equals("naca5_reflex_constants");
+                    if (constants) input.add(new double[3]);
+                    double[] values = flatten(call(r[0], small, input));
+                    if (constants) values = flatten(input.get(input.size() - 1));
+                    double want = Double.parseDouble(r[4]);
+                    double bound = Double.parseDouble(r[5]) * (small ? Math.ulp(1.0f) : Math.ulp(1.0)) * Math.max(0.01, Math.abs(want));
+                    BindingTest.check(Math.abs(values[Integer.parseInt(r[3])] - want) <= bound, "NACA family " + line);
+                    count++;
+                }
+            }
+        }
+        try {
+            AeroBasic.naca5ReflexConstants(210);
+            throw new AssertionError("unsupported reflexed designation accepted");
+        } catch (AeroBasicException e) {
+            BindingTest.check(e.kind().name().equals("INVALID_INPUT"), "invalid designation error");
+        }
         System.out.println("ReplayTest: " + count + " reference rows PASS");
     }
 

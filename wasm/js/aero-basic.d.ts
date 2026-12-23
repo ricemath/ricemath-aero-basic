@@ -47,7 +47,14 @@ export type Node = readonly [number, number];
 export type FullSpanLift = Readonly<{ CL: number; CDi: number; Cl: number }>;
 export type LatticeLift = Readonly<{ CL: number; CDi: number; CM: number }>;
 
+export type ReflexConstants = Readonly<{ m: number; k1: number; k2k1: number }>;
+export type MeanLineGH = Readonly<{ g: number; h: number }>;
 export interface Functions {
+  naca5ReflexConstants(designation: number): ReflexConstants;
+  naca5ReflexCamber(designation: number, design_cl: number, x: number): Camber;
+  naca5ReflexSurface(designation: number, design_cl: number, t: number, x: number, te: TrailingEdge): Surface;
+  naca6MeanLine(a: number, design_cl: number, x: number): Camber;
+  naca6MeanLineGH(a: number): MeanLineGH;
   liftingLineGeneral(aspect_ratio: number, taper: number, a0: number, alpha: ArrayLike<number>): FullSpanLift;
   vlmGeneral(aspect_ratio: number, taper: number, sweep: number, alpha: number, strips: number, rows: number, spacing?: number, dihedral?: number, xref?: number, zref?: number, camber_slope?: ArrayLike<number>): LatticeLift;
   call(name: string, args: ArrayLike<Arg>): readonly number[];

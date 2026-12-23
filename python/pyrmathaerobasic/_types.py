@@ -34,8 +34,15 @@ FUNCTION_NAMES = (
     "head_h1_cb",
     "head_entrainment_f_cb",
     "ludwieg_tillmann_cf",
+    "naca5_reflex_constants",
+    "naca5_reflex_camber",
+    "naca5_reflex_surface",
+    "naca6_mean_line",
+    "naca6_mean_line_g_h",
 )
-FORMS = tuple(name + suffix for name in FUNCTION_NAMES for suffix in ("", "_f32"))
+# Keep native replay numbers stable while following the C declaration order for exports.
+_C_ORDER = FUNCTION_NAMES[:15] + FUNCTION_NAMES[28:] + FUNCTION_NAMES[15:28]
+FORMS = tuple(name + suffix for name in _C_ORDER for suffix in ("", "_f32"))
 
 # The public classes of this file.
 CLASSES = (
@@ -47,6 +54,8 @@ CLASSES = (
     "LibraryNotFoundError",
     "LiftingLine",
     "Naca5Constants",
+    "Naca5ReflexConstants",
+    "Naca6MeanLineGH",
     "NotConvergedError",
     "NotFiniteError",
     "NullPointerError",
@@ -227,3 +236,18 @@ _ERRORS = {
 def error_of(status: int, name: str, reason: str, steps: int | None) -> AeroBasicError:
     """Give the exception of a C status that is not 0."""
     return _ERRORS.get(status & 255, UnknownError)(status, name, reason, steps)
+
+
+class Naca5ReflexConstants(NamedTuple):
+    """The dimensionless m, k1 and k2/k1 of a reflexed mean line."""
+
+    m: float
+    k1: float
+    k2k1: float
+
+
+class Naca6MeanLineGH(NamedTuple):
+    """The dimensionless g and h of a NACA 6-series mean line."""
+
+    g: float
+    h: float

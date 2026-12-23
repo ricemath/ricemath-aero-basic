@@ -68,6 +68,11 @@ export class AeroBasicError extends Error {
  * @type {ReadonlyArray<readonly [string, string, readonly string[], Shape]>}
  */
 const MEMBERS = [
+  ['naca5ReflexConstants', 'naca5_reflex_constants', ['designation'], ['m', 'k1', 'k2k1']],
+  ['naca5ReflexCamber', 'naca5_reflex_camber', ['designation', 'design_cl', 'x'], ['yc', 'slope']],
+  ['naca5ReflexSurface', 'naca5_reflex_surface', ['designation', 'design_cl', 't', 'x', 'te'], ['xu', 'yu', 'xl', 'yl']],
+  ['naca6MeanLine', 'naca6_mean_line', ['a', 'design_cl', 'x'], ['yc', 'slope']],
+  ['naca6MeanLineGH', 'naca6_mean_line_g_h', ['a'], ['g', 'h']],
   ['solveDense', 'solve_dense', ['a'], 'list'],
   ['naca4Thickness', 'naca4_thickness', ['t', 'x', 'te'], 'value'],
   ['naca4Camber', 'naca4_camber', ['m', 'p', 'x'], ['yc', 'slope']],

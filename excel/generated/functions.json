@@ -896,6 +896,139 @@
         "type": "number",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "NACA5_REFLEX_CONSTANTS",
+      "name": "NACA5_REFLEX_CONSTANTS",
+      "description": "Returns the dimensionless constants of a reflexed 5-digit mean line.",
+      "parameters": [
+        {
+          "name": "designation",
+          "description": "Dimensionless designation: 221, 231, 241 or 251.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NACA5_REFLEX_CAMBER",
+      "name": "NACA5_REFLEX_CAMBER",
+      "description": "Returns height in chord units and dimensionless slope of a reflexed mean line.",
+      "parameters": [
+        {
+          "name": "designation",
+          "description": "Dimensionless designation: 221, 231, 241 or 251.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "design_cl",
+          "description": "Dimensionless design lift, finite in (0, 2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Position in chord units, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NACA5_REFLEX_SURFACE",
+      "name": "NACA5_REFLEX_SURFACE",
+      "description": "Returns upper and lower reflexed surface points in chord units.",
+      "parameters": [
+        {
+          "name": "designation",
+          "description": "Dimensionless designation: 221, 231, 241 or 251.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "design_cl",
+          "description": "Dimensionless design lift, finite in (0, 2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Thickness/chord, finite in (0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Position in chord units, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "te",
+          "description": "Dimensionless edge: 0 open or 1 closed.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NACA6_MEAN_LINE",
+      "name": "NACA6_MEAN_LINE",
+      "description": "Returns height in chord units and dimensionless slope of a 6-series mean line.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless loaded chord fraction, finite in [0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "design_cl",
+          "description": "Dimensionless design lift, finite in (0, 2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Position in chord units, finite in (0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NACA6_MEAN_LINE_G_H",
+      "name": "NACA6_MEAN_LINE_G_H",
+      "description": "Returns the dimensionless g and h of a 6-series mean line.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless loaded chord fraction, finite in [0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }
