@@ -237,9 +237,32 @@ def reflex_rows(
     return branch_rows(f"R {designation}", left, right, junction, t)
 
 
+def remaining_seams() -> list[str]:
+    """Calculate finite logarithm limits and one-sided endpoint slopes."""
+
+    def gh(a: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
+        term = a * a * (mp.log(a) / 2 - mp.mpf("0.25")) if a else mp.mpf(0)
+        g = -(term + mp.mpf("0.25")) / (1 - a)
+        return g, (1 - a) * (mp.log(1 - a) / 2 - mp.mpf("0.25")) + g
+
+    a, cl = mp.mpf("0.8"), mp.mpf("0.4")
+    h = gh(a)[1]
+    slope = cl / (2 * mp.pi * (a + 1)) * (mp.log(1 - a) - mp.log(a) - 1 - h)
+    rows = [
+        f"| N6 height, x=a=0.8, design_cl=0.4 | 0 | {number(slope)} | {number(slope)} | corner |",
+        "| N6 slope, same point | 0 | -infinity | -infinity | corner |",
+    ]
+    for i, name in enumerate(["g", "h"]):
+        derivative = mp.diff(lambda z, i=i: gh(z)[i], mp.mpf(0), direction=1)
+        rows.append(
+            f"| E6 {name}, a=0 | 0 (right limit) | outside domain | {number(derivative)} | one-sided |"
+        )
+    return rows
+
+
 def main() -> None:
     """Write an inventory with reproducible seam evidence and explicit limitations."""
-    rows = geometry_seams()
+    rows = geometry_seams() + remaining_seams()
     rows += [
         seam(
             "L lambda=0",

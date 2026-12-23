@@ -123,6 +123,10 @@ an uncertainty seam: no fractional designation, mode or trailing-edge value is a
 | RS 251 upper y | 0.0 | -0.107032687126924382 | -0.107032687126924382 | corner |
 | RS 251 lower x | 0.0 | 1.00284201144521322 | 1.00284201144521322 | corner |
 | RS 251 lower y | 0.0 | -0.00937818387307561791 | -0.00937818387307561791 | corner |
+| N6 height, x=a=0.8, design_cl=0.4 | 0 | -0.0736491356665419605 | -0.0736491356665419605 | corner |
+| N6 slope, same point | 0 | -infinity | -infinity | corner |
+| E6 g, a=0 | 0 (right limit) | outside domain | -0.25 | one-sided |
+| E6 h, a=0 | 0 (right limit) | outside domain | -0.5 | one-sided |
 | L lambda=0 | 0.0 | 1.57 | 1.57022429906542056 | corner |
 | H h=1.6 | -0.0225465921860091183 | -5.1718391532941493 | -6.60083988266233252 | jump |
 | T fore-gap at theta=1 | 1.23241305694657031e-28 | 0.0666987832671626566 | 0.0666987832671626566 | corner |
