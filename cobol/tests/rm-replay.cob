@@ -218,6 +218,7 @@
                COMPUTE WS-BOUND = WS-K * WS-EPS * WS-ABS
            END-IF
            IF WS-DIFF > WS-BOUND
+               DISPLAY "DBG " WS-DIFF " " WS-BOUND " " WS-K " " WS-ABS
                DISPLAY "MISMATCH " FUNCTION TRIM(WS-FN) " "
                        FUNCTION TRIM(WS-ARGS(1:60)) " index " WS-IDX
                        " got " WS-VAL " want " WS-ORACLE
