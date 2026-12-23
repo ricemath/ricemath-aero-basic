@@ -536,7 +536,6 @@ Not in this language: batch_kernel — not exported by the C header.
 
 **Result:** a scalar correlation value. **Errors:** invalid or nonfinite inputs raise AeroBasicException.
 
-<<<<<<< HEAD
 ### vlmGeneral
 
 **Call:** `AeroBasic.vlmGeneral(aspectRatio, taper, sweep, alpha, strips, rows, spacing, dihedral, camberSlope, momentRef, work)`.
@@ -574,7 +573,7 @@ The result is a `WingMoment` with dimensionless lift, induced drag and rolling m
 Invalid inputs, nonfinite curve results and failure to converge raise `AeroBasicException`.
 A callback exception or Error is retained and rethrown after the C call returns.
 Float arguments and a `SectionF` callback select `WingMomentF`.
-=======
+
 ### naca5ReflexConstants
 
 **In plain words:** Gives the constants of a reflexed NACA 5-digit mean line.
@@ -630,7 +629,6 @@ Float arguments and a `SectionF` callback select `WingMomentF`.
 **Call:** `Naca6GH AeroBasic.naca6MeanLineGH(double a)`.
 
 Not offered: the 6-series thickness and the 16-series, because Rust does not have them.
->>>>>>> origin/dev-001
 
 ### errorKind
 

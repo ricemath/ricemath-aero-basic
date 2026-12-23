@@ -477,7 +477,6 @@ static int32_t rm_mex_ludwieg_tillmann_cf_f32(const double *a, float *out,
 }
 
 static const char *const rm_mex_fields_ludwieg_tillmann_cf[] = {"value"};
-<<<<<<< HEAD
 static int32_t rm_mex_buffer_vlm_general(const mxArray *p[], int single,
     mxArray **result, RmAerobasicErrorDetail *d)
 {
@@ -527,10 +526,7 @@ static int32_t rm_mex_buffer_lifting_line_general(const mxArray *p[], int single
   *result = rm_pack(out, 3, keys, NULL);
   return code;
 }
-#define RM_MEX_COUNT 22
-=======
 #define RM_MEX_COUNT 27
->>>>>>> origin/dev-001
 static const RmMexEntry rm_mex_table[] = {
   {"naca4_thickness", 3, "ddi", 1, rm_mex_fields_naca4_thickness, rm_mex_naca4_thickness, rm_mex_naca4_thickness_f32},
   {"naca4_camber", 3, "ddd", 2, rm_mex_fields_naca4_camber, rm_mex_naca4_camber, rm_mex_naca4_camber_f32},

@@ -696,7 +696,6 @@ Words to know:
 
 - **Method:** it uses Gaussian elimination with row swaps.
 
-<<<<<<< HEAD
 ### `vlm_general`
 
 ```python
@@ -767,7 +766,6 @@ Computes full-span lift using a caller section curve.
 **Errors:** invalid or nonfinite inputs raise `InvalidInputError`; nonfinite results raise `NotFiniteError`. Linear solves can raise `SingularError`; the nonlinear solver can raise `NotConvergedError`.
 
 Use the `_f32` suffix for single precision. Both backends allocate their own work buffers.
-=======
 
 ### `naca5_reflex_constants`
 

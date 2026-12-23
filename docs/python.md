@@ -120,9 +120,8 @@ failed call naca4_thickness t=0: code 257 kind 1 invalid_input position 0
 detail field "t" reason "must be finite and greater than 0"
 ```
 
-<<<<<<< HEAD
 The [expanded wing examples](../python/README.md#vlm_general) show the plain calls first, followed by options, units, results and errors. Both Python backends provide all three expanded wing functions in both precisions.
-=======
+
 ## Reflexed and 6-series mean lines
 
 The plain calls below return named tuples. Add `_f32` to choose single precision.
@@ -141,4 +140,3 @@ Designation is 221, 231, 241 or 251. Design lift is dimensionless and in (0,2].
 For reflexed mean lines x is in [0,1]; for the 6-series x is in (0,1].
 Thickness t is in (0,1]; te is 0 (open) or 1 (closed). Coordinates and thickness
 use chord units; slopes and a have no units. The 6-series a is in [0,1).
->>>>>>> origin/dev-001
