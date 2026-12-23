@@ -25,7 +25,8 @@ public final class LoaderTest {
             probe(library, temp, "environment", 0);
             probe(library, temp, "system", 0);
             probe(library, temp, "missing", 3);
-            Path resource = temp.resolve("com/ricemath/aerobasic/native").resolve(library.getFileName());
+            probe(library, temp, "platform", 3);
+            Path resource = temp.resolve("native").resolve(platform()).resolve(library.getFileName());
             Files.createDirectories(resource.getParent());
             Files.copy(library, resource);
             probe(library, temp, "resource", 0);
@@ -37,12 +38,21 @@ public final class LoaderTest {
         System.out.println("LoaderTest: property, environment, resource, system, missing PASS");
     }
 
+    private static String platform() {
+        String os = System.getProperty("os.name").toLowerCase(Locale.ROOT);
+        String arch = System.getProperty("os.arch").toLowerCase(Locale.ROOT);
+        os = os.contains("win") ? "windows" : os.contains("mac") ? "macos" : "linux";
+        arch = arch.equals("amd64") || arch.equals("x86_64") ? "x86_64" : "aarch64";
+        return os + "-" + arch;
+    }
+
     private static void probe(Path library, Path temp, String mode, int expected) throws Exception {
         var command = new ArrayList<String>();
         command.add(Path.of(System.getProperty("java.home"), "bin", "java").toString());
         command.add("--enable-native-access=ALL-UNNAMED");
         command.add("-XX:-UsePerfData");
         command.add("-Djava.library.path=" + (mode.equals("system") ? library.getParent() : temp));
+        if (mode.equals("platform")) command.add("-Dricemath.aero-basic.platform=plan9-riscv64");
         if (mode.equals("property")) command.add("-Dricemath.aero-basic.lib=" + library);
         else command.add("-Dricemath.aero-basic.lib=" + temp.resolve("absent"));
         command.add("-cp");
@@ -55,6 +65,7 @@ public final class LoaderTest {
         var process = builder.start();
         String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         BindingTest.check(process.waitFor() == expected, mode + ": " + output);
+        if (mode.equals("platform")) BindingTest.check(output.contains("plan9-riscv64") && output.contains("ricemath.aero-basic.lib"), output);
         BindingTest.check(expected == 0 ? output.contains("version=") : output.contains("ricemath.aero-basic.lib") && output.contains(library.getFileName().toString()), output);
     }
 }
