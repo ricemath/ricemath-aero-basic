@@ -1,0 +1,221 @@
+name: Maven jar
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  LIB_CAPI_PACKAGE: ricemath-aero-basic-capi
+  LIB_CAPI_FILE: ricemath_aero_basic_capi
+  CARGO_BUILD_JOBS: '2'
+  # LF line ends on every runner: git reads these before the checkout step.
+  GIT_CONFIG_COUNT: '2'
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: 'false'
+  GIT_CONFIG_KEY_1: core.eol
+  GIT_CONFIG_VALUE_1: lf
+  CARGO_TERM_COLOR: never
+
+concurrency:
+  group: maven-${{ github.ref }}
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            platform: linux-x86_64
+            file: libricemath_aero_basic_capi.so
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            platform: linux-aarch64
+            file: libricemath_aero_basic_capi.so
+          - target: x86_64-apple-darwin
+            os: macos-15-intel
+            platform: macos-x86_64
+            file: libricemath_aero_basic_capi.dylib
+          - target: aarch64-apple-darwin
+            os: macos-15
+            platform: macos-aarch64
+            file: libricemath_aero_basic_capi.dylib
+          - target: x86_64-pc-windows-msvc
+            os: windows-2025
+            platform: windows-x86_64
+            file: ricemath_aero_basic_capi.dll
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: 1.100.1
+          targets: ${{ matrix.target }}
+      - name: Fetch locked dependencies before the offline build
+        run: cargo fetch --locked --target "$TARGET"
+      - name: Build the C library
+        run: cargo build --offline --locked --release --target "$TARGET" -p "$LIB_CAPI_PACKAGE"
+      - name: Stage the library as native/<os>-<arch>/<file>
+        env:
+          PLATFORM: ${{ matrix.platform }}
+          LIB_FILE: ${{ matrix.file }}
+        run: |
+          mkdir -p "native/$PLATFORM"
+          cp "target/$TARGET/release/$LIB_FILE" "native/$PLATFORM/$LIB_FILE"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-${{ matrix.platform }}
+          path: native/
+          if-no-files-found: error
+
+  package:
+    needs: build
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: native-*
+          merge-multiple: true
+          path: native
+      - name: Check the jar version and the platforms
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+          pom=$(sed -n 's|^  <version>\(.*\)</version>$|\1|p' java/pom.xml | head -n 1)
+          test "$version" = "$pom"
+          for p in linux-x86_64 linux-aarch64 macos-x86_64 macos-aarch64 windows-x86_64; do
+            test -n "$(ls native/$p)"
+          done
+      - name: Use a Java 22 or later JDK from the runner image
+        run: |
+          jdk_home=""
+          for name in $(compgen -e | grep -E '^JAVA_HOME_(2[2-9]|[3-9][0-9])_' | sort); do jdk_home="${!name}"; done
+          test -n "$jdk_home" || { echo "ERROR: no JDK 22 or later on this runner" >&2; exit 1; }
+          echo "JAVA_HOME=$jdk_home" >> "$GITHUB_ENV"
+          echo "$jdk_home/bin" >> "$GITHUB_PATH"
+      - name: Build the jar and the test classes
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+          mkdir -p target/jar-classes target/jar-tests dist
+          javac --release 22 -Xlint:all -Werror -d target/jar-classes $(find java/src/main -name '*.java' | sort)
+          javac --release 22 -Xlint:all -Werror -cp target/jar-classes -d target/jar-tests $(find java/src/test -name '*.java' | sort)
+          jar --create --file "dist/ricemath-aero-basic-$version.jar" -C target/jar-classes . -C . native
+          jar --list --file "dist/ricemath-aero-basic-$version.jar" | grep -c '^native/.*/' | grep -qv '^0$'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: maven-jar
+          path: |
+            dist/
+            target/jar-tests/
+          if-no-files-found: error
+
+  replay:
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15-intel, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: maven-jar
+          path: artifact
+      - name: Use a Java 22 or later JDK from the runner image
+        run: |
+          jdk_home=""
+          for name in $(compgen -e | grep -E '^JAVA_HOME_(2[2-9]|[3-9][0-9])_' | sort); do jdk_home="${!name}"; done
+          test -n "$jdk_home" || { echo "ERROR: no JDK 22 or later on this runner" >&2; exit 1; }
+          echo "JAVA_HOME=$jdk_home" >> "$GITHUB_ENV"
+          echo "$jdk_home/bin" >> "$GITHUB_PATH"
+      - name: Run the Java replay from the jar, with no library property or path
+        run: |
+          unset RICEMATH_AERO_BASIC_LIB
+          jar_file=$(ls artifact/dist/ricemath-aero-basic-*.jar)
+          sep=":"
+          if [[ "$RUNNER_OS" == Windows ]]; then sep=";"; fi
+          java --enable-native-access=ALL-UNNAMED -cp "${jar_file}${sep}artifact/target/jar-tests" com.ricemath.aerobasic.ReplayTest
+          java --enable-native-access=ALL-UNNAMED -cp "${jar_file}${sep}artifact/target/jar-tests" com.ricemath.aerobasic.BindingTest
+
+  publish:
+    needs: replay
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    environment: maven-central
+    permissions:
+      contents: read
+    env:
+      MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+      MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+      MAVEN_GPG_PRIVATE_KEY: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
+      MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Stop with a clear message when the secrets are not set
+        run: |
+          missing=""
+          for name in MAVEN_CENTRAL_USERNAME MAVEN_CENTRAL_PASSWORD MAVEN_GPG_PRIVATE_KEY MAVEN_GPG_PASSPHRASE; do
+            if [[ -z "${!name}" ]]; then missing="$missing $name"; fi
+          done
+          if [[ -n "$missing" ]]; then
+            echo "ERROR: set these secrets in the maven-central environment before you publish:$missing" >&2
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check the tag and look for the version on Maven Central
+        id: version
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+          test "${GITHUB_REF_NAME#v}" = "$version"
+          code=$(curl -s -o /dev/null -w '%{http_code}' "https://repo1.maven.org/maven2/com/ricemath/ricemath-aero-basic/$version/ricemath-aero-basic-$version.pom")
+          if [[ "$code" == 200 ]]; then
+            echo "Version $version is already on Maven Central; nothing to publish."
+            echo "publish=no" >> "$GITHUB_OUTPUT"
+          elif [[ "$code" == 404 ]]; then
+            echo "publish=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "ERROR: Maven Central version check returned HTTP $code; refusing to publish." >&2
+            exit 1
+          fi
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.version.outputs.publish == 'yes'
+        with:
+          pattern: native-*
+          merge-multiple: true
+          path: java/native
+      - name: Import the signing key
+        if: steps.version.outputs.publish == 'yes'
+        run: printf '%s' "$MAVEN_GPG_PRIVATE_KEY" | gpg --batch --import
+      - name: Use a Java 22 or later JDK from the runner image
+        if: steps.version.outputs.publish == 'yes'
+        run: |
+          jdk_home=""
+          for name in $(compgen -e | grep -E '^JAVA_HOME_(2[2-9]|[3-9][0-9])_' | sort); do jdk_home="${!name}"; done
+          test -n "$jdk_home" || { echo "ERROR: no JDK 22 or later on this runner" >&2; exit 1; }
+          echo "JAVA_HOME=$jdk_home" >> "$GITHUB_ENV"
+          echo "$jdk_home/bin" >> "$GITHUB_PATH"
+      - name: Deploy to Maven Central
+        if: steps.version.outputs.publish == 'yes'
+        run: |
+          mkdir -p ~/.m2
+          printf '<settings><servers><server><id>central</id><username>%s</username><password>%s</password></server></servers></settings>\n' "$MAVEN_CENTRAL_USERNAME" "$MAVEN_CENTRAL_PASSWORD" > ~/.m2/settings.xml
+          mvn --batch-mode -f java/pom.xml -Prelease -DskipTests -Dgpg.passphrase="$MAVEN_GPG_PASSPHRASE" -Dgpg.pinentry.mode=loopback deploy
