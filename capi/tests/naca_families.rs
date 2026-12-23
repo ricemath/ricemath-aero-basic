@@ -1,4 +1,4 @@
-//! Replays tests/data/naca5_reflexed.tsv and tests/data/naca6.tsv through the C exports.
+//! Replays `tests/data/naca5_reflexed.tsv` and `tests/data/naca6.tsv` through the C exports.
 #![cfg(test)]
 
 use ricemath_aero_basic::Float;
@@ -38,12 +38,14 @@ macro_rules! replay {
                 let idx: usize = f[3].parse().unwrap();
                 let mut out = [<$t as Float>::from_f64(0.0); 3];
                 let nul = core::ptr::null_mut();
+                let designation: i32 = f[2].split(',').next().unwrap().parse().unwrap();
+                // SAFETY: out holds three writable values, and null detail storage is allowed.
                 let code = unsafe {
                     if f[0] == "naca5_reflex_constants" {
-                        c::$c(a[0] as i32, out.as_mut_ptr(), nul)
+                        c::$c(designation, out.as_mut_ptr(), nul)
                     } else {
                         c::$camber(
-                            a[0] as i32,
+                            designation,
                             <$t as Float>::from_f64(a[1]),
                             <$t as Float>::from_f64(a[2]),
                             out.as_mut_ptr(),
@@ -61,6 +63,7 @@ macro_rules! replay {
                 let idx: usize = f[3].parse().unwrap();
                 let mut out = [<$t as Float>::from_f64(0.0); 2];
                 let nul = core::ptr::null_mut();
+                // SAFETY: out holds two writable values, and null detail storage is allowed.
                 let code = unsafe {
                     if f[0] == "naca6_mean_line_g_h" {
                         c::$gh(<$t as Float>::from_f64(a[0]), out.as_mut_ptr(), nul)
@@ -108,10 +111,11 @@ fn invalid_input_is_reported() {
     // SAFETY: an all-zero detail record is valid.
     let mut d: c::RmAerobasicErrorDetail = unsafe { core::mem::zeroed() };
     // SAFETY: out holds 3 values and d is writable.
-    let code = unsafe { c::rm_aerobasic_naca5_reflex_constants(210, out.as_mut_ptr(), &mut d) };
+    let code = unsafe { c::rm_aerobasic_naca5_reflex_constants(210, out.as_mut_ptr(), &raw mut d) };
     assert_eq!(code & 0xff, c::RM_AEROBASIC_INVALID_INPUT);
     assert_eq!(out, [7.0; 3]);
     // SAFETY: out holds 3 values and d is writable.
-    let code = unsafe { c::rm_aerobasic_naca6_mean_line(1.0, 0.3, 0.5, out.as_mut_ptr(), &mut d) };
+    let code =
+        unsafe { c::rm_aerobasic_naca6_mean_line(1.0, 0.3, 0.5, out.as_mut_ptr(), &raw mut d) };
     assert_eq!(code & 0xff, c::RM_AEROBASIC_INVALID_INPUT);
 }
