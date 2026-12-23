@@ -306,6 +306,12 @@ pub fn thin_naca4_fourier<T: Float>(m: T, p: T, n: u32) -> Result<T, Error> {
     finite(T::from_f64((i_n + i_n) / core::f64::consts::PI))
 }
 
+mod uncertain_forms;
+pub use uncertain_forms::{
+    ThinNaca4U, thin_naca4_fourier_propagate, thin_naca4_fourier_u, thin_naca4_propagate,
+    thin_naca4_u,
+};
+
 #[cfg(test)]
 mod tests {
     use super::{Factors, fore_gap_series, integral_0, integral_1, integral_gap};
