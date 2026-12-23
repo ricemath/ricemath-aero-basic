@@ -1,0 +1,3 @@
+AERO-UNCERTAIN-02-REST: uncertain forms of naca4 camber, surface, thickness_max
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
