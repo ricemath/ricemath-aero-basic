@@ -240,10 +240,11 @@ static XLOPER12 *shape_ll_general(LlGeneralFn fn, double ar, double taper, XLOPE
   return publish(fn(ar, taper, t_nodes, n, a0, t_matrix, work, t_out, NULL), 1, 3);
 }
 /* Built-in section curve slope * a / (1 + beta * a * a); a callback must not reach Excel. */
-typedef struct { double slope; double beta; } RationalCurve;
+typedef struct { double slope; double beta; size_t calls; } RationalCurve;
 static double rational_section(size_t station, double angle, void *context) {
-  const RationalCurve *curve = context;
+  RationalCurve *curve = context;
   (void)station;
+  curve->calls += 1;
   return curve->slope * angle / (1.0 + curve->beta * angle * angle);
 }
 typedef struct { double ar; double taper; double slope; double beta; double damping; double tolerance; double steps; double work; } NonlinearArgs;
@@ -254,7 +255,7 @@ static XLOPER12 *shape_ll_nonlinear(LlNonlinearFn fn, const NonlinearArgs *in, X
   if (alpha == NULL || !load_cells(alpha, t_nodes, MAX_N, &n)) { return error_result(xlerrValue); }
   if (!checked_size(in->work, &work) || !checked_size(in->steps, &steps) || steps > UINT32_MAX) { return error_result(xlerrNum); }
   if (work > MAX_CELLS) { return error_result(xlerrValue); }
-  RationalCurve curve = {in->slope, in->beta};
+  RationalCurve curve = {in->slope, in->beta, 0};
   return publish(fn(in->ar, in->taper, t_nodes, n, rational_section, &curve, in->damping, in->tolerance, (uint32_t)steps, t_matrix, work, t_out, NULL), 1, 3);
 }
 typedef struct { double ar; double taper; double sweep; double alpha; double strips; double rows; double spacing; double dihedral; double work; } VlmArgs;
