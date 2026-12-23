@@ -119,6 +119,14 @@ Each function has a section below. The `_f32` twin of each function has the same
 | [`elliptic_wing`](#elliptic_wing) | Tells you the lift and the induced drag of a wing that has an elliptic lift spread. |
 | [`vlm`](#vlm) | Tells you the lift and the induced drag of a flat wing that can taper and sweep back. |
 | [`solve_dense`](#solve_dense) | Solves a set of linear equations. |
+| [`naca5_reflex_constants`](#naca5_reflex_constants) | Gives the constants of a reflexed NACA 5-digit centre line. |
+| [`naca5_reflex_camber`](#naca5_reflex_camber) | Gives the height and slope of a reflexed NACA 5-digit centre line. |
+| [`naca5_reflex_surface`](#naca5_reflex_surface) | Gives a top and a bottom surface point of a reflexed NACA 5-digit airfoil. |
+| [`naca6_mean_line`](#naca6_mean_line) | Gives the height and slope of a NACA 6-series centre line. |
+| [`naca6_mean_line_g_h`](#naca6_mean_line_g_h) | Gives the two constants of a NACA 6-series centre line. |
+| [`vlm_general`](#vlm_general) | Like `vlm`, with cosine strips, rows, camber, dihedral and moment. |
+| [`lifting_line_general`](#lifting_line_general) | Gives lift, induced drag and roll for different angles across the span. |
+| [`lifting_line_nonlinear`](#lifting_line_nonlinear) | Like `lifting_line_general`, with your own section lift curve. |
 
 Not in this language: batch_kernel, elliptic_wing_batch, naca4_camber_batch, naca4_thickness_batch
 
@@ -1112,6 +1120,269 @@ x=1.000000 y=3.000000
 
 **Method:** Ludwieg-Tillmann skin-friction law. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
 
+### `naca5_reflex_constants`
+
+**In plain words:** Gives the constants of a reflexed NACA 5-digit centre line. You need them to build the curve by hand.
+
+**Call:** `naca5_reflex_constants(designation)`. The single precision twin is `naca5_reflex_constants_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `designation` | whole number | none | the three-digit NACA code. | 221, 231, 241 or 251. |
+
+**Result:** A hash reference with `m`, `k1` and `k2_k1`. None has a unit.
+
+**Errors:** `InvalidInput` when the code is not one of the four.
+
+**Example:**
+
+```perl
+use Math::RiceMath::AeroBasic qw(naca5_reflex_constants);
+
+my $r = naca5_reflex_constants(221);
+printf "m=%.6f k1=%.6f k2_k1=%.6f\n", $r->{m}, $r->{k1}, $r->{k2_k1};
+```
+
+Output: `m=0.130000 k1=51.990000 k2_k1=0.000764`
+
+**Method:** The printed constants of NACA Report 537, scaled by the design lift coefficient. See [the reflexed NACA note](expansion/x35-reflexed-naca-5-digit-naca-6.md).
+
+### `naca5_reflex_camber`
+
+**In plain words:** Gives the height and the slope of the centre line of a reflexed NACA 5-digit airfoil at one place on the chord.
+
+**Call:** `naca5_reflex_camber(designation, design_cl, x)`. The single precision twin is `naca5_reflex_camber_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `designation` | whole number | none | the three-digit NACA code. | 221, 231, 241 or 251. |
+| `design_cl` | number | none | design lift coefficient. | above 0, at most 2. |
+| `x` | number | chord fraction | place on the chord. | 0 to 1. |
+
+**Result:** A hash reference with `yc` (height, in chord units) and `slope` (no unit).
+
+**Errors:** `InvalidInput` when an input is out of range. `NotFinite` when a result is not finite.
+
+**Example:**
+
+```perl
+use Math::RiceMath::AeroBasic qw(naca5_reflex_camber);
+
+my $r = naca5_reflex_camber( 221, 0.3, 0.3 );
+printf "yc=%.6f slope=%.6f\n", $r->{yc}, $r->{slope};
+```
+
+Output: `yc=0.012051 slope=-0.022822`
+
+**Method:** Two cubic parts that join at `x = m`. See [the reflexed NACA note](expansion/x35-reflexed-naca-5-digit-naca-6.md).
+
+### `naca5_reflex_surface`
+
+**In plain words:** Gives one point on the top surface and one on the bottom surface of a reflexed NACA 5-digit airfoil.
+
+**Call:** `naca5_reflex_surface(designation, design_cl, t, x, te)`. The single precision twin is `naca5_reflex_surface_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `designation` | whole number | none | the three-digit NACA code. | 221, 231, 241 or 251. |
+| `design_cl` | number | none | design lift coefficient. | above 0, at most 2. |
+| `t` | number | chord fraction | full thickness. | above 0, at most 1. |
+| `x` | number | chord fraction | place on the chord. | 0 to 1. |
+| `te` | whole number | none | trailing edge: 0 open, 1 closed. | 0 or 1. |
+
+**Result:** A hash reference with `xu`, `yu`, `xl` and `yl`, in chord units.
+
+**Errors:** `InvalidInput` when an input is out of range. `NotFinite` when a result is not finite.
+
+**Example:**
+
+```perl
+use Math::RiceMath::AeroBasic qw(naca5_reflex_surface);
+
+my $r = naca5_reflex_surface( 221, 0.3, 0.12, 0.3, 1 );
+printf "xu=%.6f yu=%.6f xl=%.6f yl=%.6f\n", $r->{xu}, $r->{yu}, $r->{xl}, $r->{yl};
+```
+
+Output: `xu=0.301369 yu=0.072042 xl=0.298631 yl=-0.047941`
+
+**Method:** The thickness is put on the normal of the centre line.
+
+### `naca6_mean_line`
+
+**In plain words:** Gives the height and the slope of a NACA 6-series centre line at one place on the chord.
+
+**Call:** `naca6_mean_line(loading, design_cl, x)`. The single precision twin is `naca6_mean_line_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `loading` | number | chord fraction | extent of the design loading (`a`). | 0 up to, not including, 1. |
+| `design_cl` | number | none | design lift coefficient. | above 0, at most 2. |
+| `x` | number | chord fraction | place on the chord. | above 0, at most 1. |
+
+**Result:** A hash reference with `yc` (height, in chord units) and `slope` (no unit).
+
+**Errors:** `InvalidInput` when an input is out of range. `NotFinite` when a result is not finite.
+
+**Example:**
+
+```perl
+use Math::RiceMath::AeroBasic qw(naca6_mean_line);
+
+my $r = naca6_mean_line( 0.5, 0.3, 0.3 );
+printf "yc=%.6f slope=%.6f\n", $r->{yc}, $r->{slope};
+```
+
+Output: `yc=0.020527 slope=0.027006`
+
+**Method:** The closed form of the NACA 6-series mean line. See [the 6-series note](expansion/x35-reflexed-naca-5-digit-naca-6.md).
+
+### `naca6_mean_line_g_h`
+
+**In plain words:** Gives the two constants `g` and `h` of a NACA 6-series centre line.
+
+**Call:** `naca6_mean_line_g_h(loading)`. The single precision twin is `naca6_mean_line_g_h_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `loading` | number | chord fraction | extent of the design loading (`a`). | 0 up to, not including, 1. |
+
+**Result:** A hash reference with `g` and `h`. Neither has a unit.
+
+**Errors:** `InvalidInput` when `loading` is out of range.
+
+**Example:**
+
+```perl
+use Math::RiceMath::AeroBasic qw(naca6_mean_line_g_h);
+
+my $r = naca6_mean_line_g_h(0.5);
+printf "g=%.6f h=%.6f\n", $r->{g}, $r->{h};
+```
+
+Output: `g=-0.201713 h=-0.500000`
+
+**Method:** The closed form of the NACA 6-series constants.
+
+### `vlm_general`
+
+**In plain words:** Like `vlm`, with more choices: strips that are narrow near the tips, several rows along the chord, camber, dihedral and the pitching moment.
+
+**Call:** `vlm_general(aspect_ratio, taper, sweep, alpha, strips, rows, spacing, dihedral, camber_slope, moment_ref, work)`. The single precision twin is `vlm_general_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `aspect_ratio` | number | none | span squared over area. | above 0. |
+| `taper` | number | none | tip chord over root chord. | 0 to 10. |
+| `sweep` | number | radian | lean of the wing. | -1.4 to 1.4. |
+| `alpha` | number | radian | angle of attack. | finite. |
+| `strips` | whole number | none | strips along the span. | even, 2 to 100. |
+| `rows` | whole number | none | rows along the chord. | 1 to 8; `strips * rows` at most 200. |
+| `spacing` | whole number | none | 0 equal, 1 cosine. | 0 or 1. |
+| `dihedral` | number | radian | V shape of the wing. | -1.2 to 1.2. |
+| `camber_slope` | array reference | none | empty, or one slope for each control point. | `strips * rows` numbers from -1 to 1. |
+| `moment_ref` | array reference | none | point `[x, z]` of the moment. | finite. |
+| `work` | array reference | none | work buffer. | at least `N * (N + 1)` numbers, `N = strips * rows`. |
+
+**Result:** A hash reference with `cl`, `cdi` and `cm`. None has a unit.
+
+**Errors:** `InvalidInput` when an input is out of range or `work` is too short. `NotFinite` when a result is not finite.
+
+**Example:**
+
+```perl
+use Math::RiceMath::AeroBasic qw(vlm_general);
+
+my $r = vlm_general( 8, 0.5, 0.1, 0.05, 4, 1, 0, 0, [], [ 0.25, 0 ], [ (0) x 20 ] );
+printf "cl=%.6f cdi=%.6f cm=%.6f\n", $r->{cl}, $r->{cdi}, $r->{cm};
+```
+
+Output: `cl=0.255146 cdi=0.002075 cm=0.142164`
+
+**Method:** One horseshoe vortex on each panel. The flow must not pass through the surface at each control point. See [the VLM note](expansion/x36-vlm-cosine-spacing-camber-di.md).
+
+### `lifting_line_general`
+
+**In plain words:** Gives lift, induced drag and roll for a wing with different angles at points across the span.
+
+**Call:** `lifting_line_general(aspect_ratio, taper, alphas, a0, work)`. The single precision twin is `lifting_line_general_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `aspect_ratio` | number | none | span squared over area. | above 0. |
+| `taper` | number | none | tip chord over root chord. | 0 to 10. |
+| `alphas` | array reference | radian | angle at each span point. | 1 to 500 finite numbers. |
+| `a0` | number | per radian | section lift slope. | above 0. |
+| `work` | array reference | none | work buffer. | at least `n * (n + 1)` numbers. |
+
+**Result:** A hash reference with `cl`, `cdi` and `roll`. None has a unit. A positive `roll` means more lift on the positive side of the span.
+
+**Errors:** `InvalidInput` when an input is out of range or `work` is too short. `NotFinite` when a result is not finite.
+
+**Example:**
+
+```perl
+use Math::RiceMath::AeroBasic qw(lifting_line_general);
+
+my $r = lifting_line_general( 8, 0.5, [ 0.05, 0.05 ], 6.2832, [ (0) x 6 ] );
+printf "cl=%.6f cdi=%.6f roll=%.6f\n", $r->{cl}, $r->{cdi}, $r->{roll};
+```
+
+Output: `cl=0.232254 cdi=0.002146 roll=-0.000000`
+
+**Method:** A sine series with all integer terms. See [the lifting line note](expansion/x37-lifting-line-asymmetric-load.md).
+
+### `lifting_line_nonlinear`
+
+**In plain words:** Like `lifting_line_general`, but you give the section lift curve as a Perl subroutine.
+
+**Call:** `lifting_line_nonlinear(aspect_ratio, taper, alphas, section, context, damping, tolerance, max_steps, work)`. The single precision twin is `lifting_line_nonlinear_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `aspect_ratio` | number | none | span squared over area. | above 0. |
+| `taper` | number | none | tip chord over root chord. | 0 to 10. |
+| `alphas` | array reference | radian | angle at each span point. | 1 to 500 finite numbers. |
+| `section` | code reference | none | called as `section($j, $alpha_effective)`; returns the section lift coefficient. | returns a finite number. |
+| `context` | any | none | a value for your use; `undef` is fine. | none. |
+| `damping` | number | none | share of each step that is taken. | above 0, at most 1. |
+| `tolerance` | number | none | largest allowed change of circulation. | above 0. |
+| `max_steps` | whole number | none | step limit. | above 0. |
+| `work` | array reference | none | work buffer. | at least `2 * n` numbers. |
+
+**Result:** A hash reference with `cl`, `cdi` and `roll`. None has a unit.
+
+**Errors:** `InvalidInput` when an input is out of range. `NotFinite` when a result is not finite. An exception in `section` is caught and becomes an error. It does not cross the C call.
+
+**Example:**
+
+```perl
+use Math::RiceMath::AeroBasic qw(lifting_line_nonlinear);
+
+my $r = lifting_line_nonlinear( 8, 0.5, [ 0.05, 0.05 ],
+    sub { my ( $j, $x ) = @_; return 6.2832 * $x / ( 1 + 2 * $x * $x ) },
+    undef, 0.025, 1e-12, 1000, [ (0) x 6 ] );
+printf "cl=%.6f cdi=%.6f roll=%.6f\n", $r->{cl}, $r->{cdi}, $r->{roll};
+```
+
+Output: `cl=0.231626 cdi=0.002135 roll=-0.000000`
+
+**Method:** A fixed-point iteration with damping. See [the lifting line note](expansion/x37-lifting-line-asymmetric-load.md).
 
 ## Errors
 
