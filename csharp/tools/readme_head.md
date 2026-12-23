@@ -6,7 +6,15 @@ This library computes airfoil shapes, wing lift and induced drag. It models inco
 
 ## Install
 
-Build the C library once (`cargo build --release -p ricemath-aero-basic-capi`). Then build the assembly and add a reference to it:
+Add the package. It holds the C library for each platform, so you install no C library:
+
+```text
+dotnet add package RiceMath.AeroBasic
+```
+
+The package has `runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. The platform win-arm64 is not built, because the C archive workflow does not build it. On win-arm64 build the C library yourself and set the variable below.
+
+To build from the source instead, build the C library once (`cargo build --release -p ricemath-aero-basic-capi`). Then build the assembly and add a reference to it:
 
 ```text
 dotnet build csharp/src/RiceMath.AeroBasic.csproj -c Release
