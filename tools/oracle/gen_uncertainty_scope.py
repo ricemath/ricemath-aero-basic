@@ -119,7 +119,7 @@ def number(value: mp.mpf) -> str:
     return mp.nstr(value, 18)
 
 
-def seam(label, left, right, point, sigma="0.01") -> str:
+def seam(label: str, left: Scalar, right: Scalar, point: mp.mpf, sigma: str = "0.01") -> str:
     """Compute analytic branch limits and derivatives with arbitrary precision."""
     step = right(point) - left(point)
     classification = "corner" if abs(step) <= mp.mpf(sigma) / 100 else "jump"

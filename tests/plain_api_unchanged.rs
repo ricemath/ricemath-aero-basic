@@ -60,7 +60,15 @@ fn signatures(root: &Path) -> std::io::Result<Pins> {
         }
     }
     let float = std::fs::read_to_string(root.join("src/float.rs"))?;
-    for line in float.lines().take_while(|s| !s.starts_with("macro_rules!")) {
+    for line in float
+        .split("pub trait Float:")
+        .nth(1)
+        .expect("Float trait")
+        .split("\n}")
+        .next()
+        .expect("trait end")
+        .lines()
+    {
         if let Some(rest) = line.trim().strip_prefix("fn ") {
             let name = rest.split('(').next().unwrap_or_default();
             pins.insert(format!("rust|Float::{name}"), compact(line));
@@ -79,7 +87,23 @@ fn signatures(root: &Path) -> std::io::Result<Pins> {
             while !declaration.contains(';') {
                 declaration.push_str(lines.next().expect("export terminator"));
             }
-            pins.insert(format!("export|{}", compact(&declaration)), String::new());
+            let declaration = compact(&declaration);
+            if let Some(body) = declaration.strip_prefix("pubuse") {
+                let body = body.trim_end_matches(';');
+                if let Some((prefix, names)) = body.split_once('{') {
+                    for name in names
+                        .trim_end_matches('}')
+                        .split(',')
+                        .filter(|s| !s.is_empty())
+                    {
+                        pins.insert(format!("export|{prefix}{name}"), String::new());
+                    }
+                } else {
+                    pins.insert(format!("export|{body}"), String::new());
+                }
+            } else {
+                pins.insert(format!("module|{declaration}"), String::new());
+            }
         }
     }
     let header = std::fs::read_to_string(root.join("capi/include/ricemath_aerobasic.h"))?;

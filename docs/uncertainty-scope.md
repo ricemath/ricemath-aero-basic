@@ -15,9 +15,6 @@ Names include their defining module; crate-root re-exports denote the same funct
 | `Float::abs` | Out: numeric trait helper | See the linked source contract | Not applicable; [source](../src/float.rs) |
 | `Float::atan2` | Out: numeric trait helper | See the linked source contract | Not applicable; [source](../src/float.rs) |
 | `Float::cos` | Out: numeric trait helper | See the linked source contract | Not applicable; [source](../src/float.rs) |
-| `Float::f32_magnitude` | Out: numeric trait helper | See the linked source contract | Not applicable; [source](../src/float.rs) |
-| `Float::f64_to_f32` | Out: numeric trait helper | See the linked source contract | Not applicable; [source](../src/float.rs) |
-| `Float::f64_to_f64` | Out: numeric trait helper | See the linked source contract | Not applicable; [source](../src/float.rs) |
 | `Float::from_f64` | Out: numeric trait helper | See the linked source contract | Not applicable; [source](../src/float.rs) |
 | `Float::from_u32` | Out: numeric trait helper | See the linked source contract | Not applicable; [source](../src/float.rs) |
 | `Float::hypot` | Out: numeric trait helper | See the linked source contract | Not applicable; [source](../src/float.rs) |

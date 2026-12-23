@@ -38,3 +38,23 @@ The scalar loop calls the scalar function for each element. The scalar kernel is
 - `naca4_thickness` gains at most 10 percent, and `elliptic_wing` gains about 5 percent or less. These are close to the noise of the measurement.
 - The gain is smaller than the width of the vector suggests. The kernels keep the order of the scalar operations and use no fused multiply-add, so each result has the same bits as the scalar function. Square root and division limit the speed.
 - On ARM64 the scalar kernel cannot be selected at run time, so that column shows `n/a`.
+
+## Plain scalar calls before uncertainty support
+
+Measured on 2026-12-23 with library sources unchanged from base
+`f885c5`.
+The three functions are the repeated-call candidates listed above; no usage telemetry
+is available to rank public calls. Inputs are f64, with the same fixed normal input
+for each repetition: thickness (0.12, 0.3, Open), camber (0.02, 0.4, 0.3),
+and wing (8, 6, 0.05). The input values and result pass through `black_box`.
+
+Command: `nice -n 10 cargo bench --offline --locked -j 2 --bench plain_calls`.
+Release profile, default features, rustc 1.100.0; best of five runs of one million
+calls. Elapsed wall time divided by calls gives nanoseconds per call, including
+loop and `black_box` overhead. These timings are observations, not performance limits.
+
+| Function | ns per call |
+|---|---|
+| `naca4_thickness` | 12.09 |
+| `naca4_camber` | 11.63 |
+| `elliptic_wing` | 9.28 |
