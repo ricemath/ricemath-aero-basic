@@ -201,6 +201,93 @@ static XLOPER12 *shape_theta(ThetaFn fn, XLOPER12 *x, XLOPER12 *u, double nu) {
   if (nx != nu_values) { return error_result(xlerrNum); }
   return publish(fn(t_nodes, t_cp, nx, nu, t_out, NULL), 0, 1);
 }
+typedef int32_t (*ReflexConstFn)(int32_t, double *, RmAerobasicErrorDetail *);
+typedef int32_t (*ReflexCamberFn)(int32_t, double, double, double *, RmAerobasicErrorDetail *);
+typedef int32_t (*ReflexSurfaceFn)(int32_t, double, double, double, int32_t, double *, RmAerobasicErrorDetail *);
+typedef double (*SectionFn)(size_t, double, void *);
+typedef int32_t (*LlGeneralFn)(double, double, const double *, size_t, double, double *, size_t, double *, RmAerobasicErrorDetail *);
+typedef int32_t (*LlNonlinearFn)(double, double, const double *, size_t, SectionFn, void *, double, double, uint32_t, double *, size_t, double *, RmAerobasicErrorDetail *);
+typedef int32_t (*VlmGeneralFn)(double, double, double, double, size_t, size_t, int32_t, double, const double *, size_t, const double *, double *, size_t, double *, RmAerobasicErrorDetail *);
+static XLOPER12 *shape_d1_row2(D1Fn fn, double a) { return publish(fn(a, t_out, NULL), 1, 2); }
+static XLOPER12 *shape_reflex_const(ReflexConstFn fn, double designation) {
+  int32_t id = 0;
+  if (!checked_int32(designation, &id)) { return error_result(xlerrNum); }
+  return publish(fn(id, t_out, NULL), 1, 3);
+}
+static XLOPER12 *shape_reflex_camber(ReflexCamberFn fn, double designation, double design_cl, double x) {
+  int32_t id = 0;
+  if (!checked_int32(designation, &id)) { return error_result(xlerrNum); }
+  return publish(fn(id, design_cl, x, t_out, NULL), 1, 2);
+}
+static XLOPER12 *shape_reflex_surface(ReflexSurfaceFn fn, double designation, double design_cl, double t, double x, double te) {
+  int32_t id = 0;
+  int32_t edge = 0;
+  if (!checked_int32(designation, &id) || !checked_int32(te, &edge)) { return error_result(xlerrNum); }
+  return publish(fn(id, design_cl, t, x, edge, t_out, NULL), 1, 4);
+}
+/* A missing or empty optional argument is an empty list; anything else must be numbers. */
+static bool load_optional(XLOPER12 *a, double *dst, size_t cap, size_t *count) {
+  const uint32_t type = a == NULL ? xltypeMissing : a->xltype & xlTypeMask;
+  *count = 0;
+  return type == xltypeMissing || type == xltypeNil || load_cells(a, dst, cap, count);
+}
+static XLOPER12 *shape_ll_general(LlGeneralFn fn, double ar, double taper, XLOPER12 *alpha, double a0, double wd) {
+  size_t n = 0;
+  size_t work = 0;
+  if (alpha == NULL || !load_cells(alpha, t_nodes, MAX_N, &n)) { return error_result(xlerrValue); }
+  if (!checked_size(wd, &work)) { return error_result(xlerrNum); }
+  if (work > MAX_CELLS) { return error_result(xlerrValue); }
+  return publish(fn(ar, taper, t_nodes, n, a0, t_matrix, work, t_out, NULL), 1, 3);
+}
+/* Built-in section curve slope * a / (1 + beta * a * a); a callback must not reach Excel. */
+typedef struct { double slope; double beta; } RationalCurve;
+static double rational_section(size_t station, double angle, void *context) {
+  const RationalCurve *curve = context;
+  (void)station;
+  return curve->slope * angle / (1.0 + curve->beta * angle * angle);
+}
+typedef struct { double ar; double taper; double slope; double beta; double damping; double tolerance; double steps; double work; } NonlinearArgs;
+static XLOPER12 *shape_ll_nonlinear(LlNonlinearFn fn, const NonlinearArgs *in, XLOPER12 *alpha) {
+  size_t n = 0;
+  size_t work = 0;
+  size_t steps = 0;
+  if (alpha == NULL || !load_cells(alpha, t_nodes, MAX_N, &n)) { return error_result(xlerrValue); }
+  if (!checked_size(in->work, &work) || !checked_size(in->steps, &steps) || steps > UINT32_MAX) { return error_result(xlerrNum); }
+  if (work > MAX_CELLS) { return error_result(xlerrValue); }
+  RationalCurve curve = {in->slope, in->beta};
+  return publish(fn(in->ar, in->taper, t_nodes, n, rational_section, &curve, in->damping, in->tolerance, (uint32_t)steps, t_matrix, work, t_out, NULL), 1, 3);
+}
+typedef struct { double ar; double taper; double sweep; double alpha; double strips; double rows; double spacing; double dihedral; double work; } VlmArgs;
+static XLOPER12 *shape_vlm_general(VlmGeneralFn fn, const VlmArgs *in, XLOPER12 *slopes, XLOPER12 *moment) {
+  size_t strips = 0;
+  size_t rows = 0;
+  size_t work = 0;
+  size_t slope_count = 0;
+  size_t moment_count = 0;
+  int32_t spacing = 0;
+  if (!checked_size(in->strips, &strips) || !checked_size(in->rows, &rows) || !checked_size(in->work, &work) || !checked_int32(in->spacing, &spacing)) {
+    return error_result(xlerrNum);
+  }
+  if (work > MAX_CELLS) { return error_result(xlerrValue); }
+  if (!load_optional(slopes, t_nodes, 2u * MAX_N, &slope_count) || !load_optional(moment, t_cp, 2u, &moment_count)) { return error_result(xlerrValue); }
+  if (moment_count == 0u) { t_cp[0] = 0.0; t_cp[1] = 0.0; }
+  if (moment_count != 0u && moment_count != 2u) { return error_result(xlerrValue); }
+  return publish(fn(in->ar, in->taper, in->sweep, in->alpha, strips, rows, spacing, in->dihedral, t_nodes, slope_count, t_cp, t_matrix, work, t_out, NULL), 1, 3);
+}
+#define SHAPE_D1_ROW2_ARGS double a
+#define SHAPE_D1_ROW2_CALL(f) shape_d1_row2(f, a)
+#define SHAPE_RX_CONST_ARGS double a
+#define SHAPE_RX_CONST_CALL(f) shape_reflex_const(f, a)
+#define SHAPE_RX_CAMBER_ARGS double a, double b, double c
+#define SHAPE_RX_CAMBER_CALL(f) shape_reflex_camber(f, a, b, c)
+#define SHAPE_RX_SURFACE_ARGS double a, double b, double c, double d, double e
+#define SHAPE_RX_SURFACE_CALL(f) shape_reflex_surface(f, a, b, c, d, e)
+#define SHAPE_LLG_ARGS double a, double b, XLOPER12 *c, double d, double e
+#define SHAPE_LLG_CALL(f) shape_ll_general(f, a, b, c, d, e)
+#define SHAPE_LLN_ARGS double a, double b, XLOPER12 *c, double d, double e, double f, double g, double h, double i
+#define SHAPE_LLN_CALL(fp) shape_ll_nonlinear(fp, &(const NonlinearArgs){a, b, d, e, f, g, h, i}, c)
+#define SHAPE_VLMG_ARGS double a, double b, double c, double d, double e, double f, double g, double h, XLOPER12 *i, XLOPER12 *j, double k
+#define SHAPE_VLMG_CALL(fp) shape_vlm_general(fp, &(const VlmArgs){a, b, c, d, e, f, g, h, k}, i, j)
 #define SHAPE_D1_SCALAR_ARGS double a
 #define SHAPE_D1_SCALAR_CALL(f) shape_d1_scalar(f, a)
 #define SHAPE_D2_SCALAR_ARGS double a, double b
