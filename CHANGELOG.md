@@ -11,6 +11,7 @@ All notable changes for users of ricemath-aero-basic. Each release has its own h
 - Pin plain Rust/C signatures and f32/f64 scalar result bits; add scalar timing and an uncertainty scope/seam inventory.
 
 - Add expanded wing bindings in C, Java and both Python backends, with callback error handling and checked examples.
+- Add the Excel XLL functions NACA5_REFLEX_CONSTANTS, NACA5_REFLEX_CAMBER, NACA5_REFLEX_SURFACE, NACA6_MEAN_LINE, NACA6_MEAN_LINE_G_H, LIFTING_LINE_GENERAL, LIFTING_LINE_NONLINEAR and VLM_GENERAL to the user page, with reference tests.
 - Add reflexed NACA 5-digit and NACA 6-series mean-line calls to Python (ctypes and pyo3), MATLAB/Octave, WebAssembly, JavaScript and Excel Office.js, with reference tests and examples.
 
 - Add Rust reflexed NACA 5-digit mean lines (`naca5_reflexed`: 221, 231, 241, 251) and the NACA 6-series mean line (`naca6`); 6-series thickness forms are left out.

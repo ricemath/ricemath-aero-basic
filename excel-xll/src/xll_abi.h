@@ -20,7 +20,7 @@ _Static_assert(sizeof(XLOPER12) == 32, "XLOPER12 x64 size");
 _Static_assert(offsetof(XLOPER12, xltype) == 24, "XLOPER12 x64 type offset");
 _Static_assert(sizeof(XCHAR) == 2, "UTF-16 code unit size");
 enum { xltypeNum = 0x0001u, xltypeStr = 0x0002u, xltypeErr = 0x0010u,
-       xltypeMulti = 0x0040u, xltypeMissing = 0x0080u, xltypeSRef = 0x0400u,
+       xltypeMulti = 0x0040u, xltypeMissing = 0x0080u, xltypeNil = 0x0100u, xltypeSRef = 0x0400u,
        xltypeInt = 0x0800u, xlbitDLLFree = 0x4000u, xlTypeMask = 0x0FFFu };
 enum { xlerrValue = 15, xlerrNum = 36, xlretSuccess = 0, xlretFailed = 32 };
 enum { xlSpecial = 0x4000, xlFree = xlSpecial, xlCoerce = xlSpecial | 2,

@@ -44,6 +44,14 @@ The C column links to the double precision export described in [the C API](c-api
 | `AEROBASIC.THIN_NACA4` | `m` (1), `p` (chord), `alpha` (rad) | `rm_aerobasic_thin_naca4` |
 | `AEROBASIC.THIN_NACA4_FOURIER` | `m` (1), `p` (chord), `n` Fourier order | `rm_aerobasic_thin_naca4_fourier` |
 | `AEROBASIC.VLM` | `aspect_ratio`, `taper` (1), `sweep`, `alpha` (rad), `n`, `work` counts | `rm_aerobasic_vlm` |
+| `AEROBASIC.NACA5_REFLEX_CONSTANTS` | `designation` whole number (for example 221) | `rm_aerobasic_naca5_reflex_constants` |
+| `AEROBASIC.NACA5_REFLEX_CAMBER` | `designation`, `design_cl` (1), `x` (chord) | `rm_aerobasic_naca5_reflex_camber` |
+| `AEROBASIC.NACA5_REFLEX_SURFACE` | `designation`, `design_cl` (1), `t` (1), `x` (chord), `te` enum | `rm_aerobasic_naca5_reflex_surface` |
+| `AEROBASIC.NACA6_MEAN_LINE` | `a` (chord), `design_cl` (1), `x` (chord) | `rm_aerobasic_naca6_mean_line` |
+| `AEROBASIC.NACA6_MEAN_LINE_G_H` | `a` (chord) | `rm_aerobasic_naca6_mean_line_g_h` |
+| `AEROBASIC.LIFTING_LINE_GENERAL` | `aspect_ratio`, `taper` (1), `alpha` range (rad), `a0` (rad⁻¹), `work` count | `rm_aerobasic_lifting_line_general` |
+| `AEROBASIC.LIFTING_LINE_NONLINEAR` | `aspect_ratio`, `taper` (1), `alpha` range (rad), `slope` (rad⁻¹), `beta` (rad⁻²), `damping`, `tolerance`, `max_steps`, `work` count | `rm_aerobasic_lifting_line_nonlinear` |
+| `AEROBASIC.VLM_GENERAL` | `aspect_ratio`, `taper` (1), `sweep`, `alpha`, `dihedral` (rad), `strips` (even), `rows`, `spacing` enum, `camber_slope` range or empty, `moment_ref` x,z (chord) or empty, `work` count | `rm_aerobasic_vlm_general` |
 | `AEROBASIC.THWAITES_THETA` | `x, u, nu` (length, speed, viscosity) | `rm_aerobasic_thwaites_theta` |
 | `AEROBASIC.THWAITES_LAMBDA` | `theta, nu, dudx` (boundary-layer units) | `rm_aerobasic_thwaites_lambda` |
 | `AEROBASIC.THWAITES_L_CB` | `lambda` (boundary-layer units) | `rm_aerobasic_thwaites_l_cb` |
