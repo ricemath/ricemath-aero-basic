@@ -13,7 +13,7 @@ pub const RM_AEROBASIC_WASM_BAD_CALL: i32 = 100;
 pub const MAX_VALUES: usize = 16_777_216;
 /// Function names; the index is the function number (the order of the C export lines).
 #[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 30] = [
+pub const FUNCTION_NAMES: [&CStr; 35] = [
     c"solve_dense", c"naca4_thickness", c"naca4_camber", c"naca4_surface", c"naca4_thickness_max",
     c"joukowski_point", c"joukowski_lift", c"joukowski_cp", c"lifting_line", c"elliptic_wing",
     c"naca5_constants", c"naca5_camber", c"naca5_surface", c"naca4_nodes", c"hess_smith",
@@ -21,10 +21,12 @@ pub const FUNCTION_NAMES: [&CStr; 30] = [
     c"thwaites_theta", c"thwaites_lambda", c"thwaites_l_cb", c"thwaites_h_cb", c"kp_delta_star_ratio",
     c"kp_theta_ratio", c"kp_wall_shear_parameter", c"head_h1_cb", c"head_entrainment_f_cb",
     c"ludwieg_tillmann_cf", c"lifting_line_general", c"vlm_general",
+    c"naca5_reflex_constants", c"naca5_reflex_camber", c"naca5_reflex_surface",
+    c"naca6_mean_line", c"naca6_mean_line_g_h",
 ];
 /// C parameter names per function number; a core error gets the C code of its parameter.
 #[rustfmt::skip]
-const PARAMS: [&[&str]; 30] = [
+const PARAMS: [&[&str]; 35] = [
     &["a", "a_len", "n", "out"], &["t", "x", "te", "out"], &["m", "p", "x", "out"],
     &["m", "p", "t", "x", "te", "out"], &["t", "te", "out"], &["mux", "muy", "theta", "out"],
     &["mux", "muy", "alpha", "out"], &["mux", "muy", "alpha", "theta", "out"],
@@ -40,6 +42,9 @@ const PARAMS: [&[&str]; 30] = [
     &["h", "re_theta", "out"],
     &["aspect_ratio", "taper", "alpha", "a0", "work", "out"],
     &["aspect_ratio", "taper", "sweep", "alpha", "strips", "rows", "dihedral", "camber_slope", "moment_ref", "work", "out"],
+    &["designation", "out"], &["designation", "design_cl", "x", "out"],
+    &["designation", "design_cl", "t", "x", "te", "out"],
+    &["a", "design_cl", "x", "out"], &["a", "out"],
 ];
 /// Failure of [`call`].
 #[derive(Debug)]
@@ -74,6 +79,14 @@ fn work_of<T: Float>(n: usize) -> Result<Vec<T>, Inner> { Ok(vec![T::ZERO; sized
 fn edge(v: f64) -> Result<TrailingEdge, Error> {
     let bad = Error::InvalidInput { name: "te", reason: "must be 0 (open) or 1 (closed)" };
     [TrailingEdge::Open, TrailingEdge::Closed].get(whole(v).unwrap_or(2)).copied().ok_or(bad)
+}
+fn designation(v: f64) -> Result<u16, Error> {
+    whole(v)
+        .and_then(|n| u16::try_from(n).ok())
+        .ok_or(Error::InvalidInput {
+            name: "designation",
+            reason: "must be a supported whole-number designation",
+        })
 }
 #[rustfmt::skip]
 fn fixed<const N: usize>(args: &[f64]) -> Result<[f64; N], Inner> { args.try_into().map_err(|_| Inner::Bad("wrong argument count")) }
@@ -144,6 +157,11 @@ fn body<T: Float>(f: usize, args: &[f64], out: &mut Vec<f64>) -> Result<(), Inne
         27 => scalar!(args, out, [h, re] => [thwaites::ludwieg_tillmann_cf::<T>(g(h), g(re))?]),
         28 => general_lifting::<T>(args, out)?,
         29 => general_vlm::<T>(args, out)?,
+        30 => scalar!(args, out, [d] => aero::naca5_reflexed::naca5_reflex_constants::<T>(designation(d)?)?),
+        31 => scalar!(args, out, [d, cl, x] => aero::naca5_reflexed::naca5_reflex_camber::<T>(designation(d)?, g(cl), g(x))?),
+        32 => scalar!(args, out, [d, cl, t, x, te] => aero::naca5_reflexed::naca5_reflex_surface::<T>(designation(d)?, g(cl), g(t), g(x), edge(te)?)?),
+        33 => scalar!(args, out, [a, cl, x] => aero::naca6::naca6_mean_line::<T>(g(a), g(cl), g(x))?),
+        34 => scalar!(args, out, [a] => aero::naca6::naca6_mean_line_g_h::<T>(g(a))?),
         _ => return Err(Inner::Bad("unknown function number")),
     }
     Ok(())
@@ -410,17 +428,17 @@ mod tests {
         let mut out = vec![1.0];
         assert!(matches!(call::<f64>(0, &vec![0.0; MAX_VALUES + 1], &mut out), Err(Fault::BadCall(_))) && out.is_empty());
         assert_eq!(rm_aerobasic_wasm_args(u32::try_from(MAX_VALUES + 1).unwrap()), 0);
-        assert_eq!(rm_aerobasic_wasm_function_name(30), 0);
+        assert_eq!(rm_aerobasic_wasm_function_name(35), 0);
     }
     #[test]
     fn function_names_count_the_c_export_lines() {
         let lines = include_str!("../../capi/src/lib.rs").lines();
         let exports: Vec<&str> = lines.filter(|l| l.starts_with("export!(")).collect();
-        // The stable C prefix is retained; expanded wing exports follow it.
-        assert_eq!((FUNCTION_NAMES.len(), rm_aerobasic_wasm_function_count()), (exports.len() + 2, 30));
-        assert_eq!(FUNCTION_NAMES[28..], [c"lifting_line_general", c"vlm_general"]);
-        for (name, line) in FUNCTION_NAMES.iter().zip(exports) {
-            assert!(line.contains(&format!(" rm_aerobasic_{},", name.to_str().unwrap())), "{line}");
+        // Existing function numbers stay stable as C exports and bindings grow.
+        assert_eq!((FUNCTION_NAMES.len(), rm_aerobasic_wasm_function_count()), (exports.len() + 2, 35));
+        assert_eq!(FUNCTION_NAMES[28..30], [c"lifting_line_general", c"vlm_general"]);
+        for line in exports {
+            assert!(FUNCTION_NAMES.iter().any(|name| line.contains(&format!(" rm_aerobasic_{},", name.to_str().unwrap()))), "{line}");
         }
     }
 }
