@@ -84,10 +84,7 @@ fn call_u(name: &str, v: &[f64], s: &[f64], out: &mut [Out<f64>; 4]) -> (i32, f6
                 rm_aero_basic_thwaites_lambda_u(a, b, c, o, dp),
                 t::thwaites_lambda(v[0], v[1], v[2]).unwrap(),
             ),
-            "naca6_mean_line_g_h" => (
-                rm_aero_basic_naca6_mean_line_g_h_u(a, o, dp),
-                f64::NAN,
-            ),
+            "naca6_mean_line_g_h" => (rm_aero_basic_naca6_mean_line_g_h_u(a, o, dp), f64::NAN),
             "naca6_mean_line" => (rm_aero_basic_naca6_mean_line_u(a, b, c, o, dp), f64::NAN),
             "thin_naca4" => (rm_aero_basic_thin_naca4_u(a, b, c, o, dp), f64::NAN),
             n if n.starts_with("thin_naca4_fourier:") => {
@@ -236,11 +233,7 @@ fn exact_inputs_have_zero_deviation() {
             .iter()
             .all(|o| o.std_dev == 0.0 && o.note == 0)
     );
-    assert!(
-        run([0.0, 0.0, 0.0, 0.01])
-            .iter()
-            .any(|o| o.std_dev > 0.0)
-    );
+    assert!(run([0.0, 0.0, 0.0, 0.01]).iter().any(|o| o.std_dev > 0.0));
 }
 
 /// Given a value near a limit, a partial jump and a full jump, when the call runs, then the note
@@ -258,9 +251,9 @@ fn notes_and_jumps() {
     assert_eq!((code, one[0].note), (0, 1 | (1 << 8)));
     // SAFETY: the note text is static and zero terminated.
     let text = unsafe {
-        std::ffi::CStr::from_ptr(ricemath_aero_basic_capi::uncertain::rm_aero_basic_note_text(
-            one[0].note,
-        ))
+        std::ffi::CStr::from_ptr(
+            ricemath_aero_basic_capi::uncertain::rm_aero_basic_note_text(one[0].note),
+        )
     };
     assert!(text.to_str().unwrap().contains("input 1"));
     let (v, s) = ([0.8, 0.4, 0.8], [0.0, 0.0, 0.01]);
@@ -338,7 +331,13 @@ fn both(seed: f64) -> Both {
     // SAFETY: valid pointers of the documented counts.
     let c = unsafe {
         (
-            rm_aero_basic_naca4_camber_u(m(0.02 + seed), m(0.4), m(0.3), a.as_mut_ptr(), &raw mut d),
+            rm_aero_basic_naca4_camber_u(
+                m(0.02 + seed),
+                m(0.4),
+                m(0.3),
+                a.as_mut_ptr(),
+                &raw mut d,
+            ),
             rm_aero_basic_naca4_camber_f32_u(
                 mf(0.02 + seed),
                 mf(0.4),
@@ -362,12 +361,7 @@ fn four_threads_agree() {
     let serial: Vec<Both> = (0..4).map(|i| both(f64::from(i) * 0.01)).collect();
     let threads: Vec<_> = (0..4)
         .map(|i| {
-            std::thread::spawn(move || {
-                (0..200)
-                    .map(|_| both(f64::from(i) * 0.01))
-                    .last()
-                    .unwrap()
-            })
+            std::thread::spawn(move || (0..200).map(|_| both(f64::from(i) * 0.01)).last().unwrap())
         })
         .collect();
     for (t, s) in threads.into_iter().zip(&serial) {
@@ -397,7 +391,10 @@ fn header_covers_every_measured_export() {
             .trim_end_matches("_u")
             .trim_end_matches("_f32");
         assert!(src.contains(&format!("rm_aero_basic_{stem}_u")), "{name}");
-        assert!(src.contains(&format!("rm_aero_basic_{stem}_f32_u")), "{name}");
+        assert!(
+            src.contains(&format!("rm_aero_basic_{stem}_f32_u")),
+            "{name}"
+        );
         assert!(!plain.contains(name), "{name} in the plain header");
         assert!(line.ends_with("RmAerobasicErrorDetail *detail);"), "{name}");
         n += 1;
