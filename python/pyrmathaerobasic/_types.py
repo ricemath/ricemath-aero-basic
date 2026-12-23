@@ -34,6 +34,9 @@ FUNCTION_NAMES = (
     "head_h1_cb",
     "head_entrainment_f_cb",
     "ludwieg_tillmann_cf",
+    "vlm_general",
+    "lifting_line_general",
+    "lifting_line_nonlinear",
 )
 FORMS = tuple(name + suffix for name in FUNCTION_NAMES for suffix in ("", "_f32"))
 
@@ -60,6 +63,7 @@ CLASSES = (
     "TrailingEdge",
     "UnknownError",
     "WingLift",
+    "WingMoment",
 )
 
 
@@ -121,6 +125,14 @@ class WingLift(NamedTuple):
 
     cl: float
     cdi: float
+
+
+class WingMoment(NamedTuple):
+    """Dimensionless lift, induced drag and pitching (VLM) or rolling moment."""
+
+    cl: float
+    cdi: float
+    moment: float
 
 
 class Naca5Constants(NamedTuple):

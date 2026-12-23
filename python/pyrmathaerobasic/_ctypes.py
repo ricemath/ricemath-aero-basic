@@ -54,6 +54,9 @@ _CODES = {
     "thin_naca4": "rrrp",
     "thin_naca4_fourier": "rrup",
     "vlm": "rrrrzpzp",
+    "vlm_general": "rrrrzzirpzppzp",
+    "lifting_line_general": "rrpzrpzp",
+    "lifting_line_nonlinear": "rrpzc vrrupzp".replace(" ", ""),
     "thwaites_theta": "ppzrp",
     "thwaites_lambda": "rrrp",
     "thwaites_l_cb": "rp",
@@ -117,7 +120,8 @@ def _load() -> ct.CDLL:
     """Load the C library and declare the type of each function."""
     lib = ct.CDLL(str(_find_library()))
     for suffix, real in (("", ct.c_double), ("_f32", ct.c_float)):
-        types = {"r": real, "p": ct.POINTER(real)}
+        types = {"r": real, "p": ct.POINTER(real),
+                 "c": ct.CFUNCTYPE(real, ct.c_size_t, real, ct.c_void_p), "v": ct.c_void_p}
         types |= {"i": ct.c_int32, "u": ct.c_uint32, "z": ct.c_size_t}
         for name, codes in _CODES.items():
             function = getattr(lib, PREFIX + name + suffix)
@@ -257,8 +261,61 @@ def _arrays(suffix: str, real: type[ct.c_double] | type[ct.c_float]) -> dict[str
     return {f.__name__: f for f in (solve_dense, naca4_nodes, hess_smith, thwaites_theta)}
 
 
+def _wings(suffix: str, real: type) -> dict[str, Callable]:
+    """Build both precisions of the expanded wing bindings."""
+    def vlm_general(aspect_ratio, taper, sweep, alpha, strips, rows, spacing,
+                    dihedral, camber_slope, moment_ref):
+        n, m = _size(strips), _size(rows)
+        slopes, ref = list(camber_slope), list(moment_ref)
+        if len(ref) != 2:
+            raise ValueError("moment_ref must contain two values")
+        count = n * m if n <= 100 and m <= 8 else 0
+        out = (real * 3)()
+        work = (real * (count * (count + 1)))()
+        _call("vlm_general" + suffix, _real(aspect_ratio), _real(taper), _real(sweep),
+              _real(alpha), n, m, _edge(spacing), _real(dihedral),
+              (real * len(slopes))(*slopes), len(slopes), (real * 2)(*ref),
+              work, len(work), out)
+        return _types.WingMoment(*out)
+
+    def lifting_line_general(aspect_ratio, taper, alpha, a0):
+        angles = list(alpha)
+        work = (real * (len(angles) * (len(angles) + 1) if len(angles) <= 500 else 0))()
+        out = (real * 3)()
+        _call("lifting_line_general" + suffix, _real(aspect_ratio), _real(taper),
+              (real * len(angles))(*angles), len(angles), _real(a0), work, len(work), out)
+        return _types.WingMoment(*out)
+
+    def lifting_line_nonlinear(aspect_ratio, taper, alpha, section, damping, tolerance, max_steps):
+        angles = list(alpha)
+        work = (real * (2 * len(angles)))()
+        out = (real * 3)()
+        errors = []
+        callback_type = ct.CFUNCTYPE(real, ct.c_size_t, real, ct.c_void_p)
+
+        def curve(station, angle, _context):
+            try:
+                return float(section(station, angle))
+            except BaseException as error:
+                errors.append(error)
+                return float("nan")
+
+        callback = callback_type(curve)
+        try:
+            _call("lifting_line_nonlinear" + suffix, _real(aspect_ratio), _real(taper),
+                  (real * len(angles))(*angles), len(angles), callback, None,
+                  _real(damping), _real(tolerance), _whole(max_steps, 32), work, len(work), out)
+        except _types.AeroBasicError:
+            if errors:
+                raise errors[0]
+            raise
+        return _types.WingMoment(*out)
+
+    return {f.__name__: f for f in (vlm_general, lifting_line_general, lifting_line_nonlinear)}
+
+
 for _suffix, _type in (("", ct.c_double), ("_f32", ct.c_float)):
-    _made = _arrays(_suffix, _type) | {n: _scalar(n, _suffix, _type) for n in _SCALAR}
+    _made = _arrays(_suffix, _type) | _wings(_suffix, _type) | {n: _scalar(n, _suffix, _type) for n in _SCALAR}
     for _name, _function in _made.items():
         _function.__name__ = _function.__qualname__ = _name + _suffix
         _function.__doc__ = f"Call `{PREFIX}{_name}{_suffix}` of the C library."
