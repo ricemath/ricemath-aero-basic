@@ -1,6 +1,7 @@
 package aerobasic
 
 import (
+	"io/fs"
 	"math"
 	"os"
 	"strconv"
@@ -11,7 +12,7 @@ import (
 // dataRows reads a reference file of tests/data in place: function, args, index, o, k.
 func dataRows(t *testing.T, name string) [][5]string {
 	t.Helper()
-	b, err := os.ReadFile("../tests/data/" + name)
+	b, err := fs.ReadFile(os.DirFS("../tests/data"), name)
 	require(t, err == nil, err)
 	var rows [][5]string
 	for _, line := range strings.Split(string(b), "\n") {
