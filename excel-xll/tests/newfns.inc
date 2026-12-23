@@ -3,7 +3,7 @@
 #define NF_LINE 8192u
 #define NF_FIELDS 8u
 #define NF_TOKENS 16u
-#define NF_ALPHA 16u
+#define NF_ALPHA ((size_t)16)
 #define NF_TOK_CAP ((size_t)256)
 #define NF_DBL_EPS 2.220446049250313e-16
 typedef XLOPER12 *(*FnLlGeneral)(double, double, XLOPER12 *, double, double);
