@@ -1226,29 +1226,57 @@ This section is for people who change the library. The gate runs `nice -n 10 too
 
 ### `vlm_general`
 
-Call `ricemath.aerobasic.vlm_general(6, 1, 0, .1, 6, 1, 0, 0, [], [0, 0])`.
-This returns a struct with dimensionless `CL`, `CDi` and pitching `CM`.
+**Call:** `ricemath.aerobasic.vlm_general(6, 1, 0, .1, 6, 1, 0, 0, [], [0, 0])`.
+**In plain words:** Computes wing loads.
+
+**Result:** a struct with dimensionless `CL`, `CDi` and pitching `CM`.
 Rounded to six decimals, the result is `0.457438 0.009638 -0.113788`.
-Inputs are aspect ratio, taper, sweep, incidence, strips, rows, spacing, dihedral, camber slopes and moment reference.
+**Inputs:** aspect ratio, taper, sweep, incidence, strips, rows, spacing, dihedral, camber slopes and moment reference.
 Angles are radians. Aspect ratio is positive, taper is in [0, 10], and sweep magnitude is at most 1.4.
 Strips must be even in 2..100; rows must be in 1..8; at most 200 panels are allowed.
 Spacing is 0 for equal strips or 1 for cosine strips. Dihedral magnitude is at most 1.2 radians.
 Camber slopes are empty or one per panel in [-1, 1]. Moment reference is [x, z] in wing length units (span 2).
 A single input selects single precision. The gateway allocates the work buffer.
-Invalid inputs raise `ricemath:aerobasic:invalid_input`; nonfinite results or singular systems also raise an error.
+**Errors:** Invalid inputs raise `ricemath:aerobasic:invalid_input`; nonfinite results or singular systems also raise an error.
 Use `[result, err] = ricemath.aerobasic.vlm_general(...)` to receive error details.
+
+**Method:** The Rust vortex-lattice core with caller geometry and camber slopes.
+
+**Example:**
+```matlab
+r = ricemath.aerobasic.vlm_general(6, 1, 0, .1, 6, 1, 0, 0, [], [0, 0]);
+fprintf('%.6f %.6f %.6f\n', r.CL, r.CDi, r.CM);
+```
+Printed output:
+```text
+0.457438 0.009638 -0.113788
+```
 
 ### `lifting_line_general`
 
-Call `ricemath.aerobasic.lifting_line_general(8, .4, [.1], 6)`.
-This returns a struct with dimensionless `CL`, `CDi` and rolling `Cl`.
+**Call:** `ricemath.aerobasic.lifting_line_general(8, .4, [.1], 6)`.
+**In plain words:** Computes wing loads.
+
+**Result:** a struct with dimensionless `CL`, `CDi` and rolling `Cl`.
 Rounded to six decimals, the result is `0.530973 0.011218 -0.000000`.
-Inputs are positive aspect ratio, taper in [0, 10], a vector of 1..500 finite station angles in radians, and positive section slope per radian.
+**Inputs:** positive aspect ratio, taper in [0, 10], a vector of 1..500 finite station angles in radians, and positive section slope per radian.
 Stations run from negative to positive span. A single input selects single precision; work is allocated by the gateway.
-Invalid inputs raise `ricemath:aerobasic:invalid_input`; nonfinite results and singular systems also raise an error.
+**Errors:** Invalid inputs raise `ricemath:aerobasic:invalid_input`; nonfinite results and singular systems also raise an error.
 Use `[result, err] = ricemath.aerobasic.lifting_line_general(...)` for error details.
 
-### `lifting_line_nonlinear`
+**Method:** The Rust full-span Fourier lifting-line core.
+
+**Example:**
+```matlab
+r = ricemath.aerobasic.lifting_line_general(8, .4, [.1], 6);
+fprintf('%.6f %.6f %.6f\n', r.CL, r.CDi, r.Cl);
+```
+Printed output:
+```text
+0.530973 0.011218 -0.000000
+```
+
+### lifting_line_nonlinear
 
 Not in this language: lifting_line_nonlinear.
 The MEX gateway currently accepts numeric arrays and has no section-function callback channel.
