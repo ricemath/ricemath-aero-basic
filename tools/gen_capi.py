@@ -364,10 +364,10 @@ def read_propagates(text: str) -> tuple[list[str], list[str]]:
         r'\bpexport!\(\s*"([^"]*)",\s*(\w+),\s*(\w+),\s*\(([^)]*)\),'
         r"\s*\[([^\]]*)\],\s*\(([^)]*)\),"
     )
-    if text.count("single!(\n") + text.count("single!(\"") != len(one.findall(text)):
+    if text.count("single!(\n") + text.count('single!("') != len(one.findall(text)):
         msg = "a single! line cannot be read"
         raise GenError(msg)
-    if text.count("pexport!(\n") + text.count("pexport!(\"") != len(many.findall(text)):
+    if text.count("pexport!(\n") + text.count('pexport!("') != len(many.findall(text)):
         msg = "a pexport! line cannot be read"
         raise GenError(msg)
     found_all = [(m.start(), m, False) for m in one.finditer(text)]
