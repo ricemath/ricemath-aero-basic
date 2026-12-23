@@ -61,7 +61,7 @@ cd "$script_dir/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
-for tool in c++ cargo clang-tidy cppcheck g++ gcc gnat gnatcheck gnatformat gnatprove gprbuild javac java javadoc jar node ruff rustup tsc; do
+for tool in c++ cargo clang-tidy cppcheck dotnet g++ gcc gnat gnatcheck gnatformat gnatprove gprbuild javac java javadoc jar node ruff rustup tsc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf

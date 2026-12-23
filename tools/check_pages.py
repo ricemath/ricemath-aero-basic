@@ -31,7 +31,9 @@ LANGUAGES = "**Languages:** " + " | ".join(
         f"[JavaScript and TypeScript]({BASE}wasm/js/README.md)",
         f"[C]({BASE}docs/c-api.md)",
         f"[R]({BASE}r/README.md)",
-        *[f"[Java]({BASE}java/README.md)" if label == "Java" else _later(label)
+        *[f"[Java]({BASE}java/README.md)" if label == "Java"
+          else f"[C# and .NET]({BASE}csharp/README.md)" if label == "C# and .NET"
+          else _later(label)
           for label in list(LATER)[2:]],
     ]
 )
@@ -55,7 +57,7 @@ BANNED = (
     "route O", "route X", "not yet published", "names no overlap",
 )  # fmt: skip
 PAGE_GLOBS = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
-              "r/README.md", "java/README.md", "docs/*.md", "docs/pages/*.md")  # fmt: skip
+              "r/README.md", "java/README.md", "csharp/README.md", "docs/*.md", "docs/pages/*.md")  # fmt: skip
 FUNCTIONS = "docs/pages/functions.md"
 PLAIN = "**In plain words:**"
 
