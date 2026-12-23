@@ -15,32 +15,74 @@ mp.mp.dps = 50
 def inventory():
     """Classify all pinned public Rust functions, including trait methods and helpers."""
     limits = {
-        "naca4_thickness": ("t in (0,1], x in [0,1], te exact", "E: x=0 square-root endpoint; te selects a polynomial"),
+        "naca4_thickness": (
+            "t in (0,1], x in [0,1], te exact",
+            "E: x=0 square-root endpoint; te selects a polynomial",
+        ),
         "naca4_camber": ("m in [0,0.5], p in [0,1), p>0 if m>0; x in [0,1]", "C4: x=p; B: m=0"),
-        "naca4_surface": ("camber limits; t in (0,1], te exact", "S4: x=p; E: x=0; B: m=0; te exact"),
-        "naca4_thickness_max": ("t in (0,1], te exact", "No interior seam; te selects a polynomial; bisection rounds the root"),
+        "naca4_surface": (
+            "camber limits; t in (0,1], te exact",
+            "S4: x=p; E: x=0; B: m=0; te exact",
+        ),
+        "naca4_thickness_max": (
+            "t in (0,1], te exact",
+            "No interior seam; te selects a polynomial; bisection rounds the root",
+        ),
         "thin_naca4": ("camber m,p limits; alpha finite", "T: break angle=1; B: m=0"),
-        "thin_naca4_fourier": ("camber m,p limits; exact n in 1..=100000", "B: m=0; n=1 versus n>=2 is exact mode selection"),
-        "naca5_constants": ("design_cl in (0,2], p in [0.05,0.4]", "No interior seam; bisection rounds m"),
+        "thin_naca4_fourier": (
+            "camber m,p limits; exact n in 1..=100000",
+            "B: m=0; n=1 versus n>=2 is exact mode selection",
+        ),
+        "naca5_constants": (
+            "design_cl in (0,2], p in [0.05,0.4]",
+            "No interior seam; bisection rounds m",
+        ),
         "naca5_camber": ("constants limits; x in [0,1]", "C5: x=m(p)"),
-        "naca5_surface": ("constants limits; t in (0,1], x in [0,1], te exact", "S5: x=m(p); E: x=0; te exact"),
-        "naca5_reflex_camber": ("exact designation 221/231/241/251; design_cl in (0,2], x in [0,1]", "R: x=m(designation); designation selects an exact table row"),
-        "naca5_reflex_surface": ("reflex camber limits; t in (0,1], te exact", "RS: x=m(designation); E: x=0; exact designation and te"),
+        "naca5_surface": (
+            "constants limits; t in (0,1], x in [0,1], te exact",
+            "S5: x=m(p); E: x=0; te exact",
+        ),
+        "naca5_reflex_camber": (
+            "exact designation 221/231/241/251; design_cl in (0,2], x in [0,1]",
+            "R: x=m(designation); designation selects an exact table row",
+        ),
+        "naca5_reflex_surface": (
+            "reflex camber limits; t in (0,1], te exact",
+            "RS: x=m(designation); E: x=0; exact designation and te",
+        ),
         "naca6_mean_line_g_h": ("a in [0,1)", "E6: a=0 uses logarithm limit; a=1 excluded"),
-        "naca6_mean_line": ("a in [0,1), design_cl in (0,2], x in (0,1]", "N6: x=a; E6: a=0 and x=1 logarithm limits; x=0 excluded"),
-        "joukowski_point": ("mux,muy in [0,0.5], theta finite radians", "No formula switch; map poles excluded by finite result check"),
-        "joukowski_lift": ("mux,muy in [0,0.5], alpha finite radians", "No interior model seam; chord extremum found by bisection"),
-        "joukowski_cp": ("mux,muy in [0,0.5], alpha,theta finite radians", "J: zero map derivative at trailing edge; no limiting value substituted"),
+        "naca6_mean_line": (
+            "a in [0,1), design_cl in (0,2], x in (0,1]",
+            "N6: x=a; E6: a=0 and x=1 logarithm limits; x=0 excluded",
+        ),
+        "joukowski_point": (
+            "mux,muy in [0,0.5], theta finite radians",
+            "No formula switch; map poles excluded by finite result check",
+        ),
+        "joukowski_lift": (
+            "mux,muy in [0,0.5], alpha finite radians",
+            "No interior model seam; chord extremum found by bisection",
+        ),
+        "joukowski_cp": (
+            "mux,muy in [0,0.5], alpha,theta finite radians",
+            "J: zero map derivative at trailing edge; no limiting value substituted",
+        ),
         "elliptic_wing": ("aspect_ratio>0, a0>0, alpha finite radians", "No interior seam"),
         "thwaites_lambda": ("theta>=0, nu>0, dudx finite", "No interior seam"),
         "thwaites_l_cb": ("lambda in [-0.09,0.1]", "L: lambda=0"),
         "thwaites_h_cb": ("lambda in [-0.09,0.1]", "No interior seam; one polynomial"),
         "kp_delta_star_ratio": ("lambda in [-12,12]", "No interior seam"),
         "kp_theta_ratio": ("lambda in [-12,12]", "No interior seam"),
-        "kp_wall_shear_parameter": ("lambda in [-12,12]", "No interior seam; zero at -12 is an endpoint, no clamp"),
+        "kp_wall_shear_parameter": (
+            "lambda in [-12,12]",
+            "No interior seam; zero at -12 is an endpoint, no clamp",
+        ),
         "head_h1_cb": ("h>1.1", "H: h=1.6"),
         "head_entrainment_f_cb": ("h1>3", "No interior seam; singular boundary h1=3"),
-        "ludwieg_tillmann_cf": ("h>1, re_theta>0; fit intended for h=1.2..2.8, re_theta=250..10000", "No interior seam; power evaluated through f64"),
+        "ludwieg_tillmann_cf": (
+            "h>1, re_theta>0; fit intended for h=1.2..2.8, re_theta=250..10000",
+            "No interior seam; power evaluated through f64",
+        ),
     }
     out = []
     for line in (ROOT / "tests/data/plain_api.txt").read_text().splitlines():
@@ -59,7 +101,7 @@ def inventory():
                 status = "Out: integer designation only; exact table selection"
             elif name == "VlmOptions::plain":
                 status = "Out: options helper, no real input"
-            elif name == "batch_kernel" or name == "force_scalar_kernel":
+            elif name in {"batch_kernel", "force_scalar_kernel"}:
                 status = "Out: implementation selection helper"
             else:
                 status = "Out: arrays, caller work buffers or callbacks"
@@ -73,69 +115,161 @@ def number(value):
     return mp.nstr(value, 18)
 
 
-def seam(label, left, right, point, sigma="0.01"):
+def seam(label, left, right, point, sigma="0.01") -> str:
     """Compute analytic branch limits and derivatives with arbitrary precision."""
     step = right(point) - left(point)
     classification = "corner" if abs(step) <= mp.mpf(sigma) / 100 else "jump"
-    return (f"| {label} | {number(step)} | {number(mp.diff(left, point))} | "
-            f"{number(mp.diff(right, point))} | {classification} |")
+    return (
+        f"| {label} | {number(step)} | {number(mp.diff(left, point))} | "
+        f"{number(mp.diff(right, point))} | {classification} |"
+    )
 
 
 def surface(yc, slope, x, t, sign):
     """Apply the source's normal-thickness surface formula at high precision."""
-    yt = 5*t*(mp.mpf("0.2969")*mp.sqrt(x) + x*(mp.mpf("-0.1260") + x*(
-        mp.mpf("-0.3516") + x*(mp.mpf("0.2843") - mp.mpf("0.1015")*x))))
-    norm = mp.sqrt(1+slope*slope)
-    return x-sign*yt*slope/norm, yc+sign*yt/norm
+    yt = (
+        5
+        * t
+        * (
+            mp.mpf("0.2969") * mp.sqrt(x)
+            + x
+            * (
+                mp.mpf("-0.1260")
+                + x * (mp.mpf("-0.3516") + x * (mp.mpf("0.2843") - mp.mpf("0.1015") * x))
+            )
+        )
+    )
+    norm = mp.sqrt(1 + slope * slope)
+    return x - sign * yt * slope / norm, yc + sign * yt / norm
 
 
 def geometry_seams():
     """Compute camber and surface junction steps and both x derivatives."""
     m, p, t, cl = map(mp.mpf, ["0.02", "0.4", "0.12", "0.3"])
-    c4l = lambda x: (m*x*(2*p-x)/(p*p), 2*m*(p-x)/(p*p))
-    c4r = lambda x: (m*(1-x)*(1+x-2*p)/(1-p)**2, 2*m*(p-x)/(1-p)**2)
-    junction = mp.findroot(lambda z: z*(1-mp.sqrt(z/3))-mp.mpf("0.15"), mp.mpf("0.2"))
+
+    def c4l(x):
+        return (m * x * (2 * p - x) / (p * p), 2 * m * (p - x) / (p * p))
+
+    def c4r(x):
+        return (m * (1 - x) * (1 + x - 2 * p) / (1 - p) ** 2, 2 * m * (p - x) / (1 - p) ** 2)
+
+    junction = mp.findroot(lambda z: z * (1 - mp.sqrt(z / 3)) - mp.mpf("0.15"), mp.mpf("0.2"))
+
     def unit_slope(theta):
-        x = (1-mp.cos(theta))/2
-        return (3*x*x-6*junction*x+junction*junction*(3-junction))/6 if x < junction else -junction**3/6
-    angle = mp.acos(1-2*junction)
-    k = cl/(2*mp.quad(lambda th: unit_slope(th)*mp.cos(th), [0, angle, mp.pi]))
-    c5l = lambda x: (k/6*(x**3-3*junction*x*x+junction*junction*(3-junction)*x), k/6*(3*x*x-6*junction*x+junction*junction*(3-junction)))
-    c5r = lambda x: (k*junction**3/6*(1-x), -k*junction**3/6)
+        x = (1 - mp.cos(theta)) / 2
+        return (
+            (3 * x * x - 6 * junction * x + junction * junction * (3 - junction)) / 6
+            if x < junction
+            else -(junction**3) / 6
+        )
+
+    angle = mp.acos(1 - 2 * junction)
+    k = cl / (2 * mp.quad(lambda th: unit_slope(th) * mp.cos(th), [0, angle, mp.pi]))
+
+    def c5l(x):
+        return (
+            k / 6 * (x**3 - 3 * junction * x * x + junction * junction * (3 - junction) * x),
+            k / 6 * (3 * x * x - 6 * junction * x + junction * junction * (3 - junction)),
+        )
+
+    def c5r(x):
+        return (k * junction**3 / 6 * (1 - x), -k * junction**3 / 6)
+
     rows = []
     for label, left, right, point in [("C4", c4l, c4r, p), ("C5", c5l, c5r, junction)]:
         for i, component in enumerate(["height", "slope"]):
-            rows.append(seam(f"{label} {component}", lambda x: left(x)[i], lambda x: right(x)[i], point))
+            rows.append(
+                seam(f"{label} {component}", lambda x: left(x)[i], lambda x: right(x)[i], point)
+            )
         for sign, side in [(1, "upper"), (-1, "lower")]:
             for i, axis in enumerate(["x", "y"]):
-                rows.append(seam(f"S{label[1]} {side} {axis}", lambda x: surface(*left(x), x, t, sign)[i], lambda x: surface(*right(x), x, t, sign)[i], point))
-    for designation, pos, junction, k in [(221,"0.1","0.13","51.99"), (231,"0.15","0.217","15.793"), (241,"0.2","0.318","6.520"), (251,"0.25","0.441","3.191")]:
+                rows.append(
+                    seam(
+                        f"S{label[1]} {side} {axis}",
+                        lambda x: surface(*left(x), x, t, sign)[i],
+                        lambda x: surface(*right(x), x, t, sign)[i],
+                        point,
+                    )
+                )
+    for designation, pos, junction, k in [
+        (221, "0.1", "0.13", "51.99"),
+        (231, "0.15", "0.217", "15.793"),
+        (241, "0.2", "0.318", "6.520"),
+        (251, "0.25", "0.441", "3.191"),
+    ]:
         pos, junction, k = map(mp.mpf, [pos, junction, k])
-        ratio = (3*(junction-pos)**2-junction**3)/(1-junction)**3
-        common = ratio*(1-junction)**3+junction**3
-        left = lambda x: (k/6*((x-junction)**3-common*x+junction**3), k/6*(3*(x-junction)**2-common))
-        right = lambda x: (k/6*(ratio*(x-junction)**3-common*x+junction**3), k/6*(3*ratio*(x-junction)**2-common))
+        ratio = (3 * (junction - pos) ** 2 - junction**3) / (1 - junction) ** 3
+        common = ratio * (1 - junction) ** 3 + junction**3
+
+        def left(x):
+            return (
+                k / 6 * ((x - junction) ** 3 - common * x + junction**3),
+                k / 6 * (3 * (x - junction) ** 2 - common),
+            )
+
+        def right(x):
+            return (
+                k / 6 * (ratio * (x - junction) ** 3 - common * x + junction**3),
+                k / 6 * (3 * ratio * (x - junction) ** 2 - common),
+            )
+
         for i, component in enumerate(["height", "slope"]):
-            rows.append(seam(f"R {designation} {component}", lambda x: left(x)[i], lambda x: right(x)[i], junction))
+            rows.append(
+                seam(
+                    f"R {designation} {component}",
+                    lambda x: left(x)[i],
+                    lambda x: right(x)[i],
+                    junction,
+                )
+            )
         for sign, side in [(1, "upper"), (-1, "lower")]:
             for i, axis in enumerate(["x", "y"]):
-                rows.append(seam(f"RS {designation} {side} {axis}", lambda x: surface(*left(x), x, t, sign)[i], lambda x: surface(*right(x), x, t, sign)[i], junction))
+                rows.append(
+                    seam(
+                        f"RS {designation} {side} {axis}",
+                        lambda x: surface(*left(x), x, t, sign)[i],
+                        lambda x: surface(*right(x), x, t, sign)[i],
+                        junction,
+                    )
+                )
     return rows
 
 
-def main():
+def main() -> None:
     """Write an inventory with reproducible seam evidence and explicit limitations."""
     rows = geometry_seams()
     rows += [
-        seam("L lambda=0", lambda z: mp.mpf("0.22")+mp.mpf("1.57")*z-mp.mpf("1.8")*z*z,
-             lambda z: mp.mpf("0.22")+mp.mpf("1.402")*z+mp.mpf("0.018")*z/(z+mp.mpf("0.107")), mp.mpf(0)),
-        seam("H h=1.6", lambda z: mp.mpf("3.3")+mp.mpf("0.8234")*(z-mp.mpf("1.1"))**mp.mpf("-1.287"),
-             lambda z: mp.mpf("3.3")+mp.mpf("1.5501")*(z-mp.mpf("0.6778"))**mp.mpf("-3.064"), mp.mpf("1.6")),
+        seam(
+            "L lambda=0",
+            lambda z: mp.mpf("0.22") + mp.mpf("1.57") * z - mp.mpf("1.8") * z * z,
+            lambda z: (
+                mp.mpf("0.22") + mp.mpf("1.402") * z + mp.mpf("0.018") * z / (z + mp.mpf("0.107"))
+            ),
+            mp.mpf(0),
+        ),
+        seam(
+            "H h=1.6",
+            lambda z: mp.mpf("3.3") + mp.mpf("0.8234") * (z - mp.mpf("1.1")) ** mp.mpf("-1.287"),
+            lambda z: mp.mpf("3.3") + mp.mpf("1.5501") * (z - mp.mpf("0.6778")) ** mp.mpf("-3.064"),
+            mp.mpf("1.6"),
+        ),
     ]
-    direct = lambda z: (mp.sin(z)*(2+mp.cos(z))-z*(1+2*mp.cos(z)))/4
-    series = lambda z: sum((-1)**k*((2+4**k)/mp.factorial(2*k+1)-2/mp.factorial(2*k))*z**(2*k+1)/4 for k in range(2,16))
+
+    def direct(z):
+        return (mp.sin(z) * (2 + mp.cos(z)) - z * (1 + 2 * mp.cos(z))) / 4
+
+    def series(z):
+        return sum(
+            (-1) ** k
+            * ((2 + 4**k) / mp.factorial(2 * k + 1) - 2 / mp.factorial(2 * k))
+            * z ** (2 * k + 1)
+            / 4
+            for k in range(2, 16)
+        )
+
     rows.append(seam("T fore-gap at theta=1", series, direct, mp.mpf(1)))
-    text = """# Uncertainty scope of the plain Rust API
+    text = (
+        """# Uncertainty scope of the plain Rust API
 
 Generated by `python3 tools/oracle/gen_uncertainty_scope.py` after
 `python3 -I tools/oracle/gen_plain_api.py`. No library source changes are part of this inventory.
@@ -149,7 +283,9 @@ Names include their defining module; crate-root re-exports denote the same funct
 
 | Public function | Decision | Input limits | Seams and source |
 |---|---|---|---|
-""" + inventory() + """
+"""
+        + inventory()
+        + """
 
 ## Junction calculations
 
@@ -169,7 +305,9 @@ an uncertainty seam: no fractional designation, mode or trailing-edge value is a
 
 | Seam / component | Value step | Left slope | Right slope | Result for std_dev=0.01 |
 |---|---|---|---|---|
-""" + "\n".join(rows) + """
+"""
+        + "\n".join(rows)
+        + """
 
 ## Endpoints, singularities and remaining formula switches
 
@@ -207,6 +345,7 @@ an uncertainty seam: no fractional designation, mode or trailing-edge value is a
 The calculated seams are a scope inventory, not an implemented uncertainty propagation
 policy or an accuracy promise. See the linked source for error order and output component names.
 """
+    )
     (ROOT / "docs/uncertainty-scope.md").write_text(text, encoding="utf-8")
 
 

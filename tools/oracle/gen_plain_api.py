@@ -4,22 +4,43 @@ Run: python3 -I tools/oracle/gen_plain_api.py
 This deliberately updates the baseline; ordinary tests only read it.
 """
 
+import shutil
 import subprocess
 from pathlib import Path
 
 
-def main():
+def main() -> None:
     """Collect source signatures and native f32/f64 bits from the explicit emitter."""
     root = Path(__file__).resolve().parents[2]
     run = subprocess.run(
-        ["nice", "-n", "10", "cargo", "test", "--offline", "--locked", "-j", "2",
-         "--test", "plain_api_unchanged", "emit_plain_api", "--", "--ignored", "--nocapture"],
-        cwd=root, check=True, capture_output=True, text=True,
+        [
+            shutil.which("nice") or "/usr/bin/nice",
+            "-n",
+            "10",
+            "cargo",
+            "test",
+            "--offline",
+            "--locked",
+            "-j",
+            "2",
+            "--test",
+            "plain_api_unchanged",
+            "emit_plain_api",
+            "--",
+            "--ignored",
+            "--nocapture",
+        ],
+        cwd=root,
+        check=True,
+        capture_output=True,
+        text=True,
     )
-    rows = [line.removeprefix("PIN:") for line in run.stdout.splitlines()
-            if line.startswith("PIN:")]
+    rows = [
+        line.removeprefix("PIN:") for line in run.stdout.splitlines() if line.startswith("PIN:")
+    ]
     if not rows:
-        raise RuntimeError("emitter returned no pins")
+        message = "emitter returned no pins"
+        raise RuntimeError(message)
     output = root / "tests/data/plain_api.txt"
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(
@@ -27,7 +48,9 @@ def main():
         "# Compatibility characterization, not an independent numerical oracle.\n"
         "# Samples: index 0/1/2 use x=0.2/0.5/0.8; full arguments in samples()\n"
         "# of tests/plain_api_unchanged.rs. IEEE 754 hexadecimal bits, native precision.\n"
-        + "\n".join(rows) + "\n", encoding="utf-8",
+        + "\n".join(rows)
+        + "\n",
+        encoding="utf-8",
     )
 
 

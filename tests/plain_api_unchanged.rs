@@ -99,6 +99,12 @@ fn samples<T: Float>() -> Result<Vec<(String, Vec<T>)>, Error> {
         naca5_reflex_camber, naca5_reflex_constants, naca5_reflex_surface,
     };
     use ricemath_aero_basic::naca6::{naca6_mean_line, naca6_mean_line_g_h};
+    use ricemath_aero_basic::{
+        elliptic_wing, joukowski_cp, joukowski_lift, joukowski_point, naca4_camber, naca4_surface,
+        naca4_thickness, naca4_thickness_max, naca5_camber, naca5_constants, naca5_surface,
+        thin_naca4, thin_naca4_fourier,
+    };
+
     let mut rows = Vec::new();
     for (index, x) in [0.2, 0.5, 0.8].into_iter().enumerate() {
         let v = T::from_f64;
@@ -161,11 +167,6 @@ fn boundary_samples<T: Float>(index: usize, x: T) -> Result<Vec<(String, Vec<T>)
         head_entrainment_f_cb, head_h1_cb, kp_delta_star_ratio, kp_theta_ratio,
         kp_wall_shear_parameter, ludwieg_tillmann_cf, thwaites_h_cb, thwaites_l_cb,
         thwaites_lambda,
-    };
-    use ricemath_aero_basic::{
-        elliptic_wing, joukowski_cp, joukowski_lift, joukowski_point, naca4_camber, naca4_surface,
-        naca4_thickness, naca4_thickness_max, naca5_camber, naca5_constants, naca5_surface,
-        thin_naca4, thin_naca4_fourier,
     };
     let v = T::from_f64;
     let mut rows = Vec::new();

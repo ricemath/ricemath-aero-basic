@@ -32,6 +32,7 @@ Names include their defining module; crate-root re-exports denote the same funct
 | `Float::to_f64` | Out: numeric trait helper | See the linked source contract | Not applicable; [source](../src/float.rs) |
 | `batch::batch_kernel` | Out: implementation selection helper | See the linked source contract | Not applicable; [source](../src/batch.rs) |
 | `batch::elliptic_wing_batch` | Out: arrays, caller work buffers or callbacks | See the linked source contract | Not applicable; [source](../src/batch.rs) |
+| `batch::force_scalar_kernel` | Out: implementation selection helper | See the linked source contract | Not applicable; [source](../src/batch.rs) |
 | `batch::naca4_camber_batch` | Out: arrays, caller work buffers or callbacks | See the linked source contract | Not applicable; [source](../src/batch.rs) |
 | `batch::naca4_thickness_batch` | Out: arrays, caller work buffers or callbacks | See the linked source contract | Not applicable; [source](../src/batch.rs) |
 | `joukowski::joukowski_cp` | In scope | mux,muy in [0,0.5], alpha,theta finite radians | J: zero map derivative at trailing edge; no limiting value substituted; [source](../src/joukowski.rs) |
