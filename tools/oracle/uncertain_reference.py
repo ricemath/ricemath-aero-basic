@@ -22,7 +22,7 @@ Fn = Callable[..., Any]
 Row = tuple[str, int, list[str], list[str], Fn]
 
 mp.dps = 80
-H = mpf(10) ** -18
+H = mpf(10) ** -(mp.dps // 4 - 2)
 
 
 def grad(f: Fn, x: list[Num]) -> list[Num]:
@@ -113,7 +113,7 @@ def thin_integral(m: Num, p: Num, n: int) -> Num:
     """Integral over theta in [0, pi] of (dz/dx) cos(n theta), x = (1 - cos theta)/2."""
     tb = acos(1 - 2 * p)
 
-    def f(t: mpf) -> mpf:
+    def f(t: Num) -> Num:
         return thin_slope(m, p, (1 - cos(t)) / 2) * cos(n * t)
 
     return quad(f, [0, tb]) + quad(f, [tb, pi])
@@ -229,8 +229,8 @@ def main() -> None:
                     str(out),
                     ",".join(vals),
                     ",".join(sds),
-                    ",".join(mp.nstr(v, 40) for v in g),
-                    mp.nstr(sd, 40),
+                    ",".join(str(mp.nstr(v, 40)) for v in g),
+                    str(mp.nstr(sd, 40)),
                 ]
             )
         )
