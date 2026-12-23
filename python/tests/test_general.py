@@ -35,7 +35,8 @@ def test_general_references(backend: str, *, single: bool) -> None:
             *map(float, args[:4]), int(args[5]), int(args[6]), options
         )
         oracle = float(row[4])
-        assert abs(result[int(row[3])] - oracle) < (2e-3 if single else 1e-10) * max(
+        values = (result.cl, result.cdi, result.moment)
+        assert abs(values[int(row[3])] - oracle) < (2e-3 if single else 1e-10) * max(
             abs(oracle), 1e-3
         )
     eps = 2 ** (-23 if single else -52)
@@ -51,7 +52,8 @@ def test_general_references(backend: str, *, single: bool) -> None:
 
             result = call(args[0], args[1], args[4:], curve, 0.025, eps * 0.5, 20000)
         oracle = float(row[5])
-        assert abs(result[int(row[4])] - oracle) <= float(row[7]) * eps * max(abs(oracle), 0.01)
+        values = (result.cl, result.cdi, result.moment)
+        assert abs(values[int(row[4])] - oracle) <= float(row[7]) * eps * max(abs(oracle), 0.01)
 
 
 @pytest.mark.parametrize("backend", LAYERS)

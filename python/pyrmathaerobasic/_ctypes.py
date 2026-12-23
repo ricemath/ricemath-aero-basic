@@ -300,7 +300,7 @@ def _wing_signature(call: Callable, names: str) -> Callable:
     return function
 
 
-def _wings(suffix: str, real: type) -> dict[str, Callable]:
+def _wings(suffix: str, real: type[ct.c_double] | type[ct.c_float]) -> dict[str, Callable]:
     """Build both precisions of the expanded wing bindings."""
 
     def vlm_general(values: tuple) -> _types.WingMoment:

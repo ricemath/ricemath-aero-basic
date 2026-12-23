@@ -60,6 +60,8 @@ def test_layers_and_stub_have_equal_signatures() -> None:
         for module in map(layer, LAYERS):
             function = getattr(module, name)
             assert list(inspect.signature(function).parameters) == stubs[name], (module, name)
+            if module.__name__.endswith("._ctypes") and hasattr(function, "__signature__"):
+                assert isinstance(function.__signature__, inspect.Signature)
             assert function.__doc__, (module, name)
 
 
