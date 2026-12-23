@@ -38,6 +38,14 @@ fn bits(o: &[Out<f64>]) -> Vec<[u64; 3]> {
         .collect()
 }
 
+/// One call of an export; the callers pass valid output and detail storage.
+macro_rules! sx {
+    ($e:expr) => {
+        // SAFETY: every call passes valid output storage and writable detail storage.
+        unsafe { $e }
+    };
+}
+
 /// Calls the `_u` export of a reference row; gives the code and the plain nominal (NaN if several).
 fn call_u(name: &str, v: &[f64], s: &[f64], out: &mut [Out<f64>; 4]) -> (i32, f64) {
     use aero::thwaites as t;
@@ -45,52 +53,54 @@ fn call_u(name: &str, v: &[f64], s: &[f64], out: &mut [Out<f64>; 4]) -> (i32, f6
     let o = out.as_mut_ptr();
     let dp = &raw mut d;
     let (a, b, c) = (mm(v, s, 0), mm(v, s, 1), mm(v, s, 2));
-    // SAFETY: every call passes valid output storage and writable detail storage.
-    unsafe {
+    {
         match name {
             "thwaites_l_cb" => (
-                rm_aero_basic_thwaites_l_cb_u(a, o, dp),
+                sx!(rm_aero_basic_thwaites_l_cb_u(a, o, dp)),
                 t::thwaites_l_cb(v[0]).unwrap(),
             ),
             "thwaites_h_cb" => (
-                rm_aero_basic_thwaites_h_cb_u(a, o, dp),
+                sx!(rm_aero_basic_thwaites_h_cb_u(a, o, dp)),
                 t::thwaites_h_cb(v[0]).unwrap(),
             ),
             "kp_delta_star_ratio" => (
-                rm_aero_basic_kp_delta_star_ratio_u(a, o, dp),
+                sx!(rm_aero_basic_kp_delta_star_ratio_u(a, o, dp)),
                 t::kp_delta_star_ratio(v[0]).unwrap(),
             ),
             "kp_theta_ratio" => (
-                rm_aero_basic_kp_theta_ratio_u(a, o, dp),
+                sx!(rm_aero_basic_kp_theta_ratio_u(a, o, dp)),
                 t::kp_theta_ratio(v[0]).unwrap(),
             ),
             "kp_wall_shear_parameter" => (
-                rm_aero_basic_kp_wall_shear_parameter_u(a, o, dp),
+                sx!(rm_aero_basic_kp_wall_shear_parameter_u(a, o, dp)),
                 t::kp_wall_shear_parameter(v[0]).unwrap(),
             ),
             "head_h1_cb" => (
-                rm_aero_basic_head_h1_cb_u(a, o, dp),
+                sx!(rm_aero_basic_head_h1_cb_u(a, o, dp)),
                 t::head_h1_cb(v[0]).unwrap(),
             ),
             "head_entrainment_f_cb" => (
-                rm_aero_basic_head_entrainment_f_cb_u(a, o, dp),
+                sx!(rm_aero_basic_head_entrainment_f_cb_u(a, o, dp)),
                 t::head_entrainment_f_cb(v[0]).unwrap(),
             ),
             "ludwieg_tillmann_cf" => (
-                rm_aero_basic_ludwieg_tillmann_cf_u(a, b, o, dp),
+                sx!(rm_aero_basic_ludwieg_tillmann_cf_u(a, b, o, dp)),
                 t::ludwieg_tillmann_cf(v[0], v[1]).unwrap(),
             ),
             "thwaites_lambda" => (
-                rm_aero_basic_thwaites_lambda_u(a, b, c, o, dp),
+                sx!(rm_aero_basic_thwaites_lambda_u(a, b, c, o, dp)),
                 t::thwaites_lambda(v[0], v[1], v[2]).unwrap(),
             ),
-            "naca6_mean_line_g_h" => (rm_aero_basic_naca6_mean_line_g_h_u(a, o, dp), f64::NAN),
-            "naca6_mean_line" => (rm_aero_basic_naca6_mean_line_u(a, b, c, o, dp), f64::NAN),
-            "thin_naca4" => (rm_aero_basic_thin_naca4_u(a, b, c, o, dp), f64::NAN),
+            "naca6_mean_line_g_h" => (sx!(rm_aero_basic_naca6_mean_line_g_h_u(a, o, dp)), f64::NAN),
+            "naca6_mean_line" => (
+                sx!(rm_aero_basic_naca6_mean_line_u(a, b, c, o, dp)),
+                f64::NAN,
+            ),
+            "thin_naca4" => (sx!(rm_aero_basic_thin_naca4_u(a, b, c, o, dp)), f64::NAN),
             n if n.starts_with("thin_naca4_fourier:") => {
                 let order: u32 = n.rsplit(':').next().unwrap().parse().unwrap();
                 (
-                    rm_aero_basic_thin_naca4_fourier_u(a, b, order, o, dp),
+                    sx!(rm_aero_basic_thin_naca4_fourier_u(a, b, order, o, dp)),
                     aero::thin_naca4_fourier(v[0], v[1], order).unwrap(),
                 )
             }
@@ -142,61 +152,51 @@ fn measured_equals_propagate() {
     let (v, s) = ([0.04, 0.4, 0.12, 0.3], [0.001, 0.002, 0.003, 0.004]);
     let mut d = RmAerobasicErrorDetail::default();
     let (mut a, mut b) = ([BLANK; 4], [BLANK; 4]);
-    // SAFETY: valid pointers of the documented counts.
-    let (ca, cb) = unsafe {
-        (
-            rm_aero_basic_naca4_surface_u(
-                mm(&v, &s, 0),
-                mm(&v, &s, 1),
-                mm(&v, &s, 2),
-                mm(&v, &s, 3),
-                0,
-                a.as_mut_ptr(),
-                &raw mut d,
-            ),
-            rm_aerobasic_naca4_surface_propagate(
-                v.as_ptr(),
-                s.as_ptr(),
-                null(),
-                0,
-                b.as_mut_ptr(),
-                null_mut(),
-                &raw mut d,
-            ),
-        )
-    };
+    let ca = sx!(rm_aero_basic_naca4_surface_u(
+        mm(&v, &s, 0),
+        mm(&v, &s, 1),
+        mm(&v, &s, 2),
+        mm(&v, &s, 3),
+        0,
+        a.as_mut_ptr(),
+        &raw mut d,
+    ));
+    let cb = sx!(rm_aerobasic_naca4_surface_propagate(
+        v.as_ptr(),
+        s.as_ptr(),
+        null(),
+        0,
+        b.as_mut_ptr(),
+        null_mut(),
+        &raw mut d,
+    ));
     assert_eq!((ca, cb), (0, 0));
     assert_eq!(bits(&a), bits(&b));
-    let vf = v.map(|x| x as f32);
-    let sf = s.map(|x| x as f32);
+    let vf = [0.04_f32, 0.4, 0.12, 0.3];
+    let sf = [0.001_f32, 0.002, 0.003, 0.004];
     let m32 = |i: usize| RmMeasuredF32 {
         value: vf[i],
         std_dev: sf[i],
     };
     let (mut a, mut b) = ([BLANK32; 4], [BLANK32; 4]);
-    // SAFETY: valid pointers of the documented counts.
-    let (ca, cb) = unsafe {
-        (
-            rm_aero_basic_naca4_surface_f32_u(
-                m32(0),
-                m32(1),
-                m32(2),
-                m32(3),
-                0,
-                a.as_mut_ptr(),
-                &raw mut d,
-            ),
-            rm_aerobasic_naca4_surface_propagate_f32(
-                vf.as_ptr(),
-                sf.as_ptr(),
-                null(),
-                0,
-                b.as_mut_ptr(),
-                null_mut(),
-                &raw mut d,
-            ),
-        )
-    };
+    let ca = sx!(rm_aero_basic_naca4_surface_f32_u(
+        m32(0),
+        m32(1),
+        m32(2),
+        m32(3),
+        0,
+        a.as_mut_ptr(),
+        &raw mut d,
+    ));
+    let cb = sx!(rm_aerobasic_naca4_surface_propagate_f32(
+        vf.as_ptr(),
+        sf.as_ptr(),
+        null(),
+        0,
+        b.as_mut_ptr(),
+        null_mut(),
+        &raw mut d,
+    ));
     assert_eq!((ca, cb), (0, 0));
     for (x, y) in a.iter().zip(&b) {
         assert_eq!(x.value.to_bits(), y.value.to_bits());
@@ -296,7 +296,7 @@ fn failures_leave_outputs_alone() {
             .field
             .iter()
             .take_while(|c| **c != 0)
-            .map(|c| *c as u8 as char)
+            .map(|c| u8::try_from(*c).map_or('?', char::from))
             .collect();
         assert_eq!(field, "std_dev");
         assert_eq!(bits(&out), bits(&[BLANK; 2]));
@@ -317,37 +317,33 @@ fn failures_leave_outputs_alone() {
 
 type Both = (Vec<[u64; 3]>, [(u32, u32, u32); 2]);
 
-fn both(seed: f64) -> Both {
-    let m = |v: f64| RmMeasured {
-        value: v,
+fn both(i: u8) -> Both {
+    let (s64, s32) = (f64::from(i) * 0.01, f32::from(i) * 0.01);
+    let m = |value: f64| RmMeasured {
+        value,
         std_dev: 0.002,
     };
-    let mf = |v: f64| RmMeasuredF32 {
-        value: v as f32,
+    let mf = |value: f32| RmMeasuredF32 {
+        value,
         std_dev: 0.002,
     };
     let (mut a, mut b) = ([BLANK; 2], [BLANK32; 2]);
     let mut d = RmAerobasicErrorDetail::default();
-    // SAFETY: valid pointers of the documented counts.
-    let c = unsafe {
-        (
-            rm_aero_basic_naca4_camber_u(
-                m(0.02 + seed),
-                m(0.4),
-                m(0.3),
-                a.as_mut_ptr(),
-                &raw mut d,
-            ),
-            rm_aero_basic_naca4_camber_f32_u(
-                mf(0.02 + seed),
-                mf(0.4),
-                mf(0.3),
-                b.as_mut_ptr(),
-                &raw mut d,
-            ),
-        )
-    };
-    assert_eq!(c, (0, 0));
+    let c64 = sx!(rm_aero_basic_naca4_camber_u(
+        m(0.02 + s64),
+        m(0.4),
+        m(0.3),
+        a.as_mut_ptr(),
+        &raw mut d
+    ));
+    let c32 = sx!(rm_aero_basic_naca4_camber_f32_u(
+        mf(0.02 + s32),
+        mf(0.4),
+        mf(0.3),
+        b.as_mut_ptr(),
+        &raw mut d
+    ));
+    assert_eq!((c64, c32), (0, 0));
     (
         bits(&a),
         b.map(|o| (o.value.to_bits(), o.std_dev.to_bits(), o.note)),
@@ -358,10 +354,16 @@ fn both(seed: f64) -> Both {
 /// serial result.
 #[test]
 fn four_threads_agree() {
-    let serial: Vec<Both> = (0..4).map(|i| both(f64::from(i) * 0.01)).collect();
+    let serial: Vec<Both> = (0..4).map(both).collect();
     let threads: Vec<_> = (0..4)
         .map(|i| {
-            std::thread::spawn(move || (0..200).map(|_| both(f64::from(i) * 0.01)).last().unwrap())
+            std::thread::spawn(move || {
+                let mut last = both(i);
+                for _ in 0..200 {
+                    last = both(i);
+                }
+                last
+            })
         })
         .collect();
     for (t, s) in threads.into_iter().zip(&serial) {
