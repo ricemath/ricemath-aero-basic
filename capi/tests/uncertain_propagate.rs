@@ -154,7 +154,7 @@ fn linked_measurements() {
     let mut out = [BLANK; 2];
     let code = unsafe { rm_aerobasic_naca4_camber_propagate(v.as_ptr(), [0.0; 3].as_ptr(), null(), out.as_mut_ptr(), null_mut(), &mut d) };
     assert_eq!((code, out[0].std_dev, out[1].std_dev), (0, 0.0, 0.0));
-    assert_eq!(out[0].value.to_bits(), aero::naca4_camber(0.04, 0.4, 0.3).unwrap()[0].to_bits());
+    assert_eq!(out[0].value.to_bits(), aero::naca4_camber(0.04_f64, 0.4, 0.3).unwrap()[0].to_bits());
 }
 
 /// Given an input near its limit, when propagating, then status is zero and the note names the input.
@@ -176,7 +176,7 @@ fn near_limit_note() {
 fn failures_leave_outputs_alone() {
     let mut d = RmAerobasicErrorDetail::default();
     let (v, ok) = ([0.04, 0.4, 0.3], [0.001; 3]);
-    let run = |v: &[f64; 3], s: &[f64; 3], vp: *const f64, out: &mut [Out<f64>; 2]| unsafe {
+    let run = |_v: &[f64; 3], s: &[f64; 3], vp: *const f64, out: &mut [Out<f64>; 2]| unsafe {
         let mut g = [-5.0; 6];
         let mut d = RmAerobasicErrorDetail::default();
         let c = rm_aerobasic_naca4_camber_propagate(vp, s.as_ptr(), null(), out.as_mut_ptr(), g.as_mut_ptr(), &mut d);
