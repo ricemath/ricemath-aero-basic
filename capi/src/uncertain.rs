@@ -1,5 +1,5 @@
 //! Optional C uncertainty ABI: measured types, notes and the `_propagate` exports.
-use crate::{Fault, Outcome, RmAerobasicErrorDetail, finish, positioned, put, run};
+use crate::{Fault, Outcome, positioned, put};
 use core::ffi::c_char;
 use ricemath_aero_basic::Float;
 use ricemath_aero_basic::uncertain::{
@@ -297,15 +297,15 @@ macro_rules! pexport {
             detail: *mut RmAerobasicErrorDetail,
         ) -> i32 {
             let ps: &[&[&str]] = &[
-                $(&[stringify!($lead)] as &[&str],)*
-                &$names as &[&str],
-                &["std_devs"] as &[&str],
-                &["corr"] as &[&str],
-                $(&[stringify!($tail)] as &[&str],)*
-                &["out"] as &[&str],
-                &["out_grad"] as &[&str],
+                $(&[stringify!($lead)][..],)*
+                &$names[..],
+                &["std_devs"][..],
+                &["corr"][..],
+                $(&[stringify!($tail)][..],)*
+                &["out"][..],
+                &["out_grad"][..],
             ];
-            let leads = [$(stringify!($lead)),*].len();
+            let leads = <[&str]>::len(&[$(stringify!($lead)),*]);
             let pos = (leads + 1, leads + 2);
             let a = Args::new(values, std_devs, corr, out, out_grad);
             let result = run(
@@ -325,3 +325,5 @@ macro_rules! pexport {
         }
     };
 }
+
+mod exports;
