@@ -25,6 +25,8 @@ ABI_RHS = {
     "*const $t": "const {real} *",
     "*mut $t": "{real} *",
     "usize": "size_t",
+    'Option<unsafe extern "C" fn(usize, $t, *mut c_void) -> $t>': "{real} (*{name})(size_t, {real}, void *)",
+    "*mut c_void": "void *",
 }
 FIXED_RET = {"i32": "int32_t", "*const c_char": "const char *"}
 FIXED_ARG = {"i32": "int32_t"}
@@ -189,6 +191,9 @@ def read_exports(text: str, arms: dict[str, str]) -> tuple[list[str], list[str]]
                 if kind not in arms:
                     msg = f"export {name}: unknown kind {kind} of {pname}"
                     raise GenError(msg)
+                if "{name}" in arms[kind]:
+                    args.append(arms[kind].format(real=real, name=pname))
+                    continue
                 ctype = arms[kind].format(real=real)
                 sep = "" if ctype.endswith("*") else " "
                 args.append(f"{ctype}{sep}{pname}")
