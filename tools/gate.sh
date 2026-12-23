@@ -325,7 +325,6 @@ case "$java_platform" in
 esac
 java_platform="${java_platform/arm64/aarch64}"
 java_platform="${java_platform/amd64/x86_64}"
-rm -rf target/java-jar
 mkdir -p "target/java-jar/stage/native/$java_platform" target/java-jar/classes
 cp "$java_native_lib" "target/java-jar/stage/native/$java_platform/"
 javac --release 22 -Xlint:all -Werror -d target/java-jar/classes $(find java/src/main -name '*.java' | sort)
