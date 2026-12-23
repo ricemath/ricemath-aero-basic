@@ -12,8 +12,8 @@ sum (g_i u_i)^2 (identity correlation). Run: python3 tools/oracle/uncertain_refe
 """
 
 from collections.abc import Callable
-from typing import Any
 from pathlib import Path
+from typing import Any
 
 from mpmath import acos, cos, log, mp, mpf, pi, power, quad, sqrt
 
@@ -45,7 +45,9 @@ def lambda_(theta: Num, nu: Num, dudx: Num) -> Num:
 def l_cb(lam: Num) -> Num:
     """Evaluate the reference formula."""
     if lam >= 0:
-        return mpf("0.22") + mpf("1.402") * lam + mpf("0.018") * lam / (lam + mpf("0.107"))
+        return (
+            mpf("0.22") + mpf("1.402") * lam + mpf("0.018") * lam / (lam + mpf("0.107"))
+        )
     return mpf("0.22") + mpf("1.57") * lam - mpf("1.8") * lam**2
 
 
@@ -90,7 +92,9 @@ def h_of(a: Num) -> Num:
 def yc(a: Num, cl: Num, x: Num) -> Num:
     """NACA 6-series mean line ordinate."""
     oma, omx, ax = 1 - a, 1 - x, a - x
-    br = (ax**2 * log(abs(ax)) / 2 - omx**2 * log(omx) / 2 + omx**2 / 4 - ax**2 / 4) / oma
+    br = (
+        ax**2 * log(abs(ax)) / 2 - omx**2 * log(omx) / 2 + omx**2 / 4 - ax**2 / 4
+    ) / oma
     return cl / (2 * pi * (a + 1)) * (br - x * log(x) + g_of(a) - h_of(a) * x)
 
 
@@ -195,10 +199,17 @@ def rows() -> list[Row]:
         )
     for m, p, al in (("0.02", "0.4", "0.05"), ("0.04", "0.7", "0.02")):
         r += [
-            ("thin_naca4", o, [m, p, al], ["0.001", "0.02", "0.01"], thin_out(o)) for o in range(4)
+            ("thin_naca4", o, [m, p, al], ["0.001", "0.02", "0.01"], thin_out(o))
+            for o in range(4)
         ]
     r += [
-        (f"thin_naca4_fourier:{n}", 0, ["0.03", "0.4"], ["0.002", "0.02"], thin_fourier(n))
+        (
+            f"thin_naca4_fourier:{n}",
+            0,
+            ["0.03", "0.4"],
+            ["0.002", "0.02"],
+            thin_fourier(n),
+        )
         for n in (1, 2, 3, 7)
     ]
     return r
@@ -223,7 +234,12 @@ def main() -> None:
                 ]
             )
         )
-    path = Path(__file__).resolve().parents[2] / "tests" / "data" / "uncertain_reference.tsv"
+    path = (
+        Path(__file__).resolve().parents[2]
+        / "tests"
+        / "data"
+        / "uncertain_reference.tsv"
+    )
     path.write_text("\n".join(lines) + "\n")
     print("wrote", len(lines), "rows")
 
