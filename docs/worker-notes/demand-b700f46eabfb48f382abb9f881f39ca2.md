@@ -22,3 +22,4 @@ Full gate remains active in the binding checks; monitoring completion with the w
 Second gate passed through the XLL replay/harness, then staticcheck hit its read-only default cache. Rerunning the full unchanged gate with npm, XDG, Go and linter caches in /tmp; this is an execution-environment adjustment only.
 Full gate continues with writable temporary caches; monitoring the remaining checks. Requested files and focused tests remain complete.
 Full gate continues with writable temporary caches; monitoring the remaining checks. Requested files and focused tests remain complete.
+Full gate continues with writable temporary caches; monitoring the remaining checks. Requested files and focused tests remain complete.
