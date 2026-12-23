@@ -1,5 +1,5 @@
 //! The measured `_u` exports of every in-scope function.
-use super::{Args, Out, m, prop, prop1};
+use super::{Args, Out, RmMeasured, RmMeasuredF32, check_sds, m as meas, prop, prop1};
 use crate::{RmAerobasicErrorDetail, edge, finish, run};
 use ricemath_aero_basic as aero;
 
@@ -112,16 +112,16 @@ uexport!(
         ps,
         pos,
         aero::naca4::naca4_camber_propagate,
-        |v, s| aero::naca4::naca4_camber_u(m(v, s, 0)?, m(v, s, 1)?, m(v, s, 2)?)
+        |v, s| aero::naca4::naca4_camber_u(meas(v, s, 0)?, meas(v, s, 1)?, meas(v, s, 2)?)
             .map(|u| [u.yc, u.slope])
     )
 );
 uexport!("Measured call of `naca4_surface` (4 outputs: xu, yu, xl, yl; inputs m, p, t, x; exact te).", rm_aero_basic_naca4_surface_u, rm_aero_basic_naca4_surface_f32_u, (), [m, p, t, x], (te: i32),
     |a, names, ps, pos, te| prop(a, names, ps, pos, |v, s, c| aero::naca4::naca4_surface_propagate(v, s, c, edge(te)?),
-        |v, s| aero::naca4::naca4_surface_u(m(v, s, 0)?, m(v, s, 1)?, m(v, s, 2)?, m(v, s, 3)?, edge(te)?).map(|u| [u.xu, u.yu, u.xl, u.yl])));
+        |v, s| aero::naca4::naca4_surface_u(meas(v, s, 0)?, meas(v, s, 1)?, meas(v, s, 2)?, meas(v, s, 3)?, edge(te)?).map(|u| [u.xu, u.yu, u.xl, u.yl])));
 uexport!("Measured call of `naca4_thickness_max` (2 outputs: x, y; input t; exact te; corr is ignored).", rm_aero_basic_naca4_thickness_max_u, rm_aero_basic_naca4_thickness_max_f32_u, (), [t], (te: i32),
     |a, names, ps, pos, te| prop(a, names, ps, pos, |v, s, _c| aero::naca4::naca4_thickness_max_propagate(v, s, edge(te)?),
-        |v, s| aero::naca4::naca4_thickness_max_u(m(v, s, 0)?, edge(te)?).map(|u| [u.x, u.y])));
+        |v, s| aero::naca4::naca4_thickness_max_u(meas(v, s, 0)?, edge(te)?).map(|u| [u.x, u.y])));
 uexport!(
     "Measured call of `joukowski_point` (2 outputs: x, y; inputs mux, muy, theta).",
     rm_aero_basic_joukowski_point_u,
@@ -135,7 +135,7 @@ uexport!(
         ps,
         pos,
         aero::joukowski::joukowski_point_propagate,
-        |v, s| aero::joukowski::joukowski_point_u(m(v, s, 0)?, m(v, s, 1)?, m(v, s, 2)?)
+        |v, s| aero::joukowski::joukowski_point_u(meas(v, s, 0)?, meas(v, s, 1)?, meas(v, s, 2)?)
             .map(|u| [u.x, u.y])
     )
 );
@@ -152,7 +152,7 @@ uexport!(
         ps,
         pos,
         aero::joukowski::joukowski_lift_propagate,
-        |v, s| aero::joukowski::joukowski_lift_u(m(v, s, 0)?, m(v, s, 1)?, m(v, s, 2)?)
+        |v, s| aero::joukowski::joukowski_lift_u(meas(v, s, 0)?, meas(v, s, 1)?, meas(v, s, 2)?)
             .map(|u| [u.cl, u.chord, u.gamma])
     )
 );
@@ -169,7 +169,7 @@ uexport!(
         ps,
         pos,
         aero::lifting_line::elliptic_wing_propagate,
-        |v, s| aero::lifting_line::elliptic_wing_u(m(v, s, 0)?, m(v, s, 1)?, m(v, s, 2)?)
+        |v, s| aero::lifting_line::elliptic_wing_u(meas(v, s, 0)?, meas(v, s, 1)?, meas(v, s, 2)?)
             .map(|u| [u.cl, u.cdi])
     )
 );
@@ -186,7 +186,7 @@ uexport!(
         ps,
         pos,
         aero::naca5::naca5_constants_propagate,
-        |v, s| aero::naca5::naca5_constants_u(m(v, s, 0)?, m(v, s, 1)?).map(|u| [u.m, u.k1])
+        |v, s| aero::naca5::naca5_constants_u(meas(v, s, 0)?, meas(v, s, 1)?).map(|u| [u.m, u.k1])
     )
 );
 uexport!(
@@ -202,19 +202,19 @@ uexport!(
         ps,
         pos,
         aero::naca5::naca5_camber_propagate,
-        |v, s| aero::naca5::naca5_camber_u(m(v, s, 0)?, m(v, s, 1)?, m(v, s, 2)?)
+        |v, s| aero::naca5::naca5_camber_u(meas(v, s, 0)?, meas(v, s, 1)?, meas(v, s, 2)?)
             .map(|u| [u.yc, u.slope])
     )
 );
 uexport!("Measured call of `naca5_surface` (4 outputs: xu, yu, xl, yl; inputs `design_cl`, p, t, x; exact te).", rm_aero_basic_naca5_surface_u, rm_aero_basic_naca5_surface_f32_u, (), [design_cl, p, t, x], (te: i32),
     |a, names, ps, pos, te| prop(a, names, ps, pos, |v, s, c| aero::naca5::naca5_surface_propagate(v, s, c, edge(te)?),
-        |v, s| aero::naca5::naca5_surface_u(m(v, s, 0)?, m(v, s, 1)?, m(v, s, 2)?, m(v, s, 3)?, edge(te)?).map(|u| [u.xu, u.yu, u.xl, u.yl])));
+        |v, s| aero::naca5::naca5_surface_u(meas(v, s, 0)?, meas(v, s, 1)?, meas(v, s, 2)?, meas(v, s, 3)?, edge(te)?).map(|u| [u.xu, u.yu, u.xl, u.yl])));
 uexport!("Measured call of `naca5_reflex_camber` (2 outputs: yc, slope; exact designation; inputs `design_cl`, x).", rm_aero_basic_naca5_reflex_camber_u, rm_aero_basic_naca5_reflex_camber_f32_u, (designation: i32), [design_cl, x], (),
     |designation, a, names, ps, pos| prop(a, names, ps, pos, |v, s, c| aero::naca5_reflexed::naca5_reflex_camber_propagate(crate::designation(designation)?, v, s, c),
-        |v, s| aero::naca5_reflexed::naca5_reflex_camber_u(crate::designation(designation)?, m(v, s, 0)?, m(v, s, 1)?).map(|u| [u.yc, u.slope])));
+        |v, s| aero::naca5_reflexed::naca5_reflex_camber_u(crate::designation(designation)?, meas(v, s, 0)?, meas(v, s, 1)?).map(|u| [u.yc, u.slope])));
 uexport!("Measured call of `naca5_reflex_surface` (4 outputs: xu, yu, xl, yl; exact designation; inputs `design_cl`, t, x; exact te).", rm_aero_basic_naca5_reflex_surface_u, rm_aero_basic_naca5_reflex_surface_f32_u, (designation: i32), [design_cl, t, x], (te: i32),
     |designation, a, names, ps, pos, te| prop(a, names, ps, pos, |v, s, c| aero::naca5_reflexed::naca5_reflex_surface_propagate(crate::designation(designation)?, v, s, c, edge(te)?),
-        |v, s| aero::naca5_reflexed::naca5_reflex_surface_u(crate::designation(designation)?, m(v, s, 0)?, m(v, s, 1)?, m(v, s, 2)?, edge(te)?).map(|u| [u.xu, u.yu, u.xl, u.yl])));
+        |v, s| aero::naca5_reflexed::naca5_reflex_surface_u(crate::designation(designation)?, meas(v, s, 0)?, meas(v, s, 1)?, meas(v, s, 2)?, edge(te)?).map(|u| [u.xu, u.yu, u.xl, u.yl])));
 uexport!(
     "Measured call of `naca6_mean_line_g_h` (2 outputs: g, h; input a).",
     rm_aero_basic_naca6_mean_line_g_h_u,
@@ -228,7 +228,7 @@ uexport!(
         ps,
         pos,
         aero::naca6::naca6_mean_line_g_h_propagate,
-        |v, s| aero::naca6::naca6_mean_line_g_h_u(m(v, s, 0)?).map(|u| [u.g, u.h])
+        |v, s| aero::naca6::naca6_mean_line_g_h_u(meas(v, s, 0)?).map(|u| [u.g, u.h])
     )
 );
 uexport!(
@@ -244,7 +244,7 @@ uexport!(
         ps,
         pos,
         aero::naca6::naca6_mean_line_propagate,
-        |v, s| aero::naca6::naca6_mean_line_u(m(v, s, 0)?, m(v, s, 1)?, m(v, s, 2)?)
+        |v, s| aero::naca6::naca6_mean_line_u(meas(v, s, 0)?, meas(v, s, 1)?, meas(v, s, 2)?)
             .map(|u| [u.yc, u.slope])
     )
 );
@@ -261,7 +261,7 @@ uexport!(
         ps,
         pos,
         aero::thin_airfoil::thin_naca4_propagate,
-        |v, s| aero::thin_airfoil::thin_naca4_u(m(v, s, 0)?, m(v, s, 1)?, m(v, s, 2)?)
+        |v, s| aero::thin_airfoil::thin_naca4_u(meas(v, s, 0)?, meas(v, s, 1)?, meas(v, s, 2)?)
             .map(|u| [u.alpha_l0, u.cl, u.cm_le, u.cm_c4])
     )
 );
