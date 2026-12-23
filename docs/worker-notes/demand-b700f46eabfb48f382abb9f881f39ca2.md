@@ -9,3 +9,4 @@ The rerun with a writable npm cache has passed Rust default and no_std tests aga
 Java and WebAssembly checks passed, including the previously blocked README package test. The gate is continuing through Python and the other language bindings with the temporary npm cache override.
 Python tests passed (111 checkout tests and 98 installed-wheel tests), and Perl checks passed. The gate is now running R and subsequent binding checks; no additional fixes have been required.
 R and Excel add-in checks passed. MATLAB lint and fixture replay passed with zero differences; I am waiting for the remaining full-gate stages.
+MATLAB and XLL passed. The gate then stopped because staticcheck tried to write its default read-only cache. I will rerun with a writable XDG cache root as well as the npm cache override.
