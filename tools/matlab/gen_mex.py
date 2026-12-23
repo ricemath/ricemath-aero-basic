@@ -622,7 +622,9 @@ def main(argv: list[str]) -> int:
     """Write generated files or report names and reproducibility differences."""
     files, bound, skipped = build()
     if "--list" in argv or "--list-skipped" in argv:
-        names = [n for n in bound if n not in BUFFERS] + [n for n in bound if n in BUFFERS]
+        extra = ["lifting_line_nonlinear"]
+        names = [n for n in bound if n not in BUFFERS and n not in extra]
+        names += [n for n in bound if n in BUFFERS] + extra
         listing = names if "--list" in argv else [f"{n}: {r}" for n, r in skipped.items()]
         if listing:
             print("\n".join(listing))
