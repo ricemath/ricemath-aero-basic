@@ -4,6 +4,30 @@
 
 This library computes airfoil shapes, wing lift and induced drag. It models incompressible, inviscid flow. It does not predict stall or viscous drag. Boundary-layer functions are also available through the C library.
 
+## Maven and Gradle
+
+One dependency holds the Java classes and the native library for each platform. No C library is needed.
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-aero-basic</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+```groovy
+implementation 'com.ricemath:ricemath-aero-basic:0.1.2'
+```
+
+Run Java with `--enable-native-access=ALL-UNNAMED`. The jar holds `native/<os>-<arch>/<file>` for these platforms:
+
+- linux-x86_64 and linux-aarch64
+- macos-x86_64 and macos-aarch64
+- windows-x86_64
+
+On another platform the loader error names the platform and the `ricemath.aero-basic.lib` property. Set that property to your own library file to use it.
+
 ## Install and run
 
 Use Java 22 or later. The package is `com.ricemath.aerobasic`. It uses the final Foreign Function and Memory API. No JNI, Maven package or third-party Java library is needed.
@@ -19,7 +43,7 @@ java --enable-native-access=ALL-UNNAMED -Dricemath.aero-basic.lib="$PWD/target/r
 
 On macOS the native file is `libricemath_aero_basic_capi.dylib`. On Windows it is `ricemath_aero_basic_capi.dll`. The Java classes work on each platform with its matching native library.
 
-The loader tries the file named by `ricemath.aero-basic.lib`, then `RICEMATH_AERO_BASIC_LIB`, then the jar resource `/com/ricemath/aerobasic/native/<native file name>`, then `java.library.path`. An unavailable candidate allows the next choice. Packaged native files are extracted to a private temporary directory and deleted on process exit. If loading fails, the error names the property and the expected file.
+The loader tries the file named by `ricemath.aero-basic.lib`, then `RICEMATH_AERO_BASIC_LIB`, then the jar resource `/native/<os>-<arch>/<native file name>`, then `java.library.path`. An unavailable candidate allows the next choice. Packaged native files are extracted to a private temporary directory and deleted on process exit. If loading fails, the error names the property and the expected file.
 
 ## Example
 

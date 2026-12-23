@@ -148,7 +148,19 @@ fn oracle_output_is_reproducible() {
             .output();
         match run {
             Ok(o) if o.status.success() => {}
-            _ => return, // no python with mpmath here: the gate does not need it
+            Ok(o) => {
+                assert!(
+                    String::from_utf8_lossy(&o.stderr).contains("No module named 'mpmath'"),
+                    "oracle failed: {}",
+                    String::from_utf8_lossy(&o.stderr)
+                );
+                eprintln!("SKIP: oracle replay needs Python with mpmath");
+                return;
+            }
+            Err(error) => {
+                eprintln!("SKIP: cannot start python3 for oracle replay: {error}");
+                return;
+            }
         }
     }
     let ta = fs::read(&a).unwrap_or_default();

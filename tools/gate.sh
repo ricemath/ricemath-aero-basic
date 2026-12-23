@@ -61,7 +61,7 @@ cd "$script_dir/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
-for tool in c++ cargo clang-tidy cppcheck g++ gcc gnat gnatcheck gnatformat gnatprove gprbuild javac java javadoc node ruff rustup tsc; do
+for tool in c++ cargo clang-tidy cppcheck g++ gcc gnat gnatcheck gnatformat gnatprove gprbuild javac java javadoc jar node ruff rustup tsc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
@@ -295,6 +295,47 @@ awk '/^<!-- expected output of Java Example -->$/ { m = 1; next }
 test -s target/java/example.expected || fail "Java example expected output is missing"
 java --enable-native-access=ALL-UNNAMED -Dricemath.aero-basic.lib="$java_native_lib" -cp target/java com.ricemath.aerobasic.Example > target/java/example.out
 diff -u target/java/example.expected target/java/example.out
+
+step "Java jar: pom.xml fields and version, jar for this platform, replay from the jar"
+python3 -I - <<'PY' || fail "java/pom.xml is not valid or not equal to Cargo.toml"
+import re
+import xml.etree.ElementTree as ET
+ns = {"m": "http://maven.apache.org/POM/4.0.0"}
+root = ET.parse("java/pom.xml").getroot()
+def text(path):
+    node = root.find(path, ns)
+    return node.text.strip() if node is not None and node.text else ""
+cargo = re.search(r'^version = "([^"]+)"', open("Cargo.toml").read(), re.M).group(1)
+assert text("m:groupId") == "com.ricemath"
+assert text("m:artifactId") == "ricemath-aero-basic"
+assert text("m:version") == cargo, (text("m:version"), cargo)
+for field in ("m:name", "m:description", "m:url", "m:scm/m:url", "m:scm/m:connection", "m:developers/m:developer/m:name"):
+    assert text(field), field
+assert text("m:url") == "https://ricemath.com"
+names = " ".join(n.text for n in root.findall("m:licenses/m:license/m:name", ns))
+assert "MIT" in names and "Apache" in names
+assert root.find("m:dependencies", ns) is None
+plugins = " ".join(n.text for n in root.findall(".//m:plugin/m:artifactId", ns))
+assert "maven-source-plugin" in plugins and "maven-javadoc-plugin" in plugins
+PY
+java_platform="$(uname -s | tr 'A-Z' 'a-z')-$(uname -m)"
+case "$java_platform" in
+  darwin-*) java_platform="macos-${java_platform#darwin-}" ;;
+  mingw*|msys*) java_platform="windows-x86_64" ;;
+esac
+java_platform="${java_platform/arm64/aarch64}"
+java_platform="${java_platform/amd64/x86_64}"
+mkdir -p "target/java-jar/stage/native/$java_platform" target/java-jar/classes
+cp "$java_native_lib" "target/java-jar/stage/native/$java_platform/"
+javac --release 22 -Xlint:all -Werror -d target/java-jar/classes $(find java/src/main -name '*.java' | sort)
+jar --create --file target/java-jar/ricemath-aero-basic.jar -C target/java-jar/classes . -C target/java-jar/stage native
+(
+  unset RICEMATH_AERO_BASIC_LIB
+  for java_test in ReplayTest BindingTest; do
+    java --enable-native-access=ALL-UNNAMED -cp "target/java-jar/ricemath-aero-basic.jar:target/java" "com.ricemath.aerobasic.$java_test"
+  done
+  java --enable-native-access=ALL-UNNAMED -cp "target/java-jar/ricemath-aero-basic.jar:target/java" com.ricemath.aerobasic.LoaderTest jar
+)
 
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
 require_tool cc
