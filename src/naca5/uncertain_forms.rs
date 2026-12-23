@@ -330,15 +330,15 @@ fn surface_parts<T: Float>(
     let m_v = naca5_constants(cl, p)?[0].to_f64();
     let [m, k1] = consts_d(D::<4>::var(v[0], 0), D::var(v[1], 1), m_v);
     let (dt, dx) = (D::<4>::var(v[2], 2), D::<4>::var(v[3], 3));
-    let yt = thick(dt, dx, te.a4_f64());
-    let yt_at = thick(dt, m, te.a4_f64());
+    let yt = thick(dt, dx, te.a4::<f64>());
+    let yt_at = thick(dt, m, te.a4::<f64>());
     let a = v[3] < m_v;
     let side = |s: bool| {
         let [yc, sl] = line_side(s, m, k1, dx);
-        let [yc_at, sl_at] = line_side(s, m, k1, m);
+        let [ya, sa] = line_side(s, m, k1, m);
         Side {
             grads: grads_of(&surface_d(yt, yc, sl, dx)),
-            at_seam: vals_of(&surface_d(yt_at, yc_at, sl_at, m)),
+            at_seam: vals_of(&surface_d(yt_at, ya, sa, m)),
         }
     };
     let seam = Seam {

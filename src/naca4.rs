@@ -58,7 +58,7 @@ pub enum TrailingEdge {
 
 impl TrailingEdge {
     /// The coefficient of `x^4` of the thickness polynomial.
-    fn a4<T: Float>(self) -> T {
+    pub(crate) fn a4<T: Float>(self) -> T {
         match self {
             Self::Open => T::from_f64(-0.1015),
             Self::Closed => T::from_f64(-0.1036),
