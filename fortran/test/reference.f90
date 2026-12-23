@@ -145,7 +145,8 @@ contains
 
   subroutine row_vlm(line)
     character(len=*), intent(in) :: line
-    character(len=2048) :: f(16), a(32), s(256)
+    character(len=2048) :: f(16), a(32)
+    character(len=64) :: s(256)
     integer :: nf, na, ns, index, strips, rows_, sp, i
     real(c_double) :: ar, taper, sweep, alpha, dih, mref(2), o, out(3)
     real(c_double), allocatable :: slopes(:)
