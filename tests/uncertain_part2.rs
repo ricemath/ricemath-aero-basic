@@ -23,7 +23,6 @@ fn m(v: f64, s: f64) -> Measured<f64> {
 }
 
 #[test]
-#[expect(clippy::cognitive_complexity, reason = "one flat list of value-bit checks")]
 fn value_bits_equal_the_plain_result_and_exact_inputs_give_zero() {
     for s in [0.0, 0.001] {
         let r = thwaites_l_cb_u(m(0.05, s)).unwrap();
@@ -58,6 +57,13 @@ fn value_bits_equal_the_plain_result_and_exact_inputs_give_zero() {
             r.value.to_bits(),
             head_entrainment_f_cb(4.0_f64).unwrap().to_bits()
         );
+        bits_two(s);
+    }
+    bits_tail();
+}
+
+fn bits_two(s: f64) {
+    {
         let r = ludwieg_tillmann_cf_u(m(1.4, s), m(3000.0, s)).unwrap();
         assert_eq!(
             r.value.to_bits(),
@@ -72,6 +78,9 @@ fn value_bits_equal_the_plain_result_and_exact_inputs_give_zero() {
             assert_eq!(r.std_dev, 0.0);
         }
     }
+}
+
+fn bits_tail() {
     let g = naca6_mean_line_g_h_u(m(0.8, 0.0)).unwrap();
     let [pg, ph] = naca6_mean_line_g_h(0.8_f64).unwrap();
     assert_eq!(g.g.unwrap().value.to_bits(), pg.to_bits());
