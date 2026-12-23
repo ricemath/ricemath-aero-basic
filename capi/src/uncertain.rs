@@ -336,4 +336,71 @@ macro_rules! pexport {
     };
 }
 
+/// Checks the standard deviations of a measured call; `first` is the position of input 0.
+pub(super) fn check_sds<T: Float>(sds: &[T], first: usize) -> Outcome {
+    for (i, s) in sds.iter().enumerate() {
+        if !(s.is_finite() && *s >= T::ZERO) {
+            return Err(Fault {
+                code: positioned(RM_AERO_BASIC_BAD_STD_DEV, Some(first + i)),
+                field: "std_dev",
+                reason: ("the std_dev is negative or not finite", None),
+            });
+        }
+    }
+    Ok(())
+}
+
+macro_rules! uexport {
+    ($doc:literal, $f:ident, $f32:ident, ($($lead:ident: $lt:ty),*), [$($n:ident),*], ($($tail:ident: $tt:ty),*), $body:expr) => {
+        uexport!(@one $doc, $f, f64, RmMeasured, ($($lead: $lt),*), [$($n),*], ($($tail: $tt),*), $body);
+        uexport!(@one $doc, $f32, f32, RmMeasuredF32, ($($lead: $lt),*), [$($n),*], ($($tail: $tt),*), $body);
+    };
+    (@one $doc:literal, $f:ident, $t:ty, $mt:ty, ($($lead:ident: $lt:ty),*), [$($n:ident),*], ($($tail:ident: $tt:ty),*), $body:expr) => {
+        #[doc = $doc]
+        /// # Safety
+        /// `out` is required and has room for every output; the detail pointer is writable or null.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $f(
+            $($lead: $lt,)*
+            $($n: $mt,)*
+            $($tail: $tt,)*
+            out: *mut Out<$t>,
+            detail: *mut RmAerobasicErrorDetail,
+        ) -> i32 {
+            let ps: &[&[&str]] = &[
+                $(&[stringify!($lead)][..],)*
+                $(&[stringify!($n)][..],)*
+                $(&[stringify!($tail)][..],)*
+                &["out"][..],
+            ];
+            let leads = <[&str]>::len(&[$(stringify!($lead)),*]);
+            let names = [$(stringify!($n)),*];
+            let values = [$($n.value),*];
+            let sds = [$($n.std_dev),*];
+            let args = Args::new(
+                values.as_ptr(),
+                sds.as_ptr(),
+                core::ptr::null(),
+                out,
+                core::ptr::null_mut(),
+            );
+            let result = run(
+                &[
+                    $((false, stringify!($lead)),)*
+                    $((false, stringify!($n)),)*
+                    $((false, stringify!($tail)),)*
+                    (out.is_null(), "out"),
+                ],
+                || {
+                    check_sds(&sds, leads)?;
+                    $body($($lead,)* &args, &names, ps, (0, 0), $($tail),*)
+                },
+            );
+            // SAFETY: the caller guarantees writable detail storage or null.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+
 pub mod exports;
+pub mod measured;
