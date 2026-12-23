@@ -311,6 +311,58 @@ case "$(uname -s)" in
 esac
 RICEMATH_AERO_BASIC_LIB="$cs_native_lib" dotnet run --project csharp/tests/RiceMath.AeroBasic.Tests.csproj -c Release --no-build --no-restore
 
+step "NuGet package: pack for this platform into target/, check fields and version, replay from the package"
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) cs_rid=linux-x64 ;;
+  Linux-aarch64|Linux-arm64) cs_rid=linux-arm64 ;;
+  Darwin-x86_64) cs_rid=osx-x64 ;;
+  Darwin-arm64) cs_rid=osx-arm64 ;;
+  MINGW*|MSYS*) cs_rid=win-x64 ;;
+  *) fail "no NuGet runtime folder for this platform" ;;
+esac
+cs_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+test -n "$cs_version" || fail "Cargo.toml has no version"
+cs_stage="$PWD/target/csharp/native-stage"
+cs_feed="$PWD/target/nuget"
+cs_cache="$PWD/target/csharp/package-cache"
+cs_home="$PWD/target/csharp/replay-home"
+mkdir -p "$cs_stage/$cs_rid/native" "$cs_cache"
+cp "$cs_native_lib" "$cs_stage/$cs_rid/native/"
+cs_pack_dir="$PWD/target/csharp/pack-out"
+cs_pack_files=(target/nuget/RiceMath.AeroBasic.*.nupkg target/nuget/RiceMath.AeroBasic.*.snupkg)
+for cs_old in "${cs_pack_files[@]}"; do [[ -e "$cs_old" ]] && : > /dev/null; done
+dotnet pack csharp/src/RiceMath.AeroBasic.csproj -c Release --no-restore -p:NativeRuntimeDir="$cs_stage" -o "$cs_feed"
+cs_package="$cs_feed/RiceMath.AeroBasic.$cs_version.nupkg"
+test -f "$cs_package" || fail "the package file for version $cs_version was not made (is the version of csharp/src equal to Cargo.toml?)"
+python3 -I - "$cs_package" "$cs_version" "$cs_rid" <<'PY' || fail "NuGet package fields, version or library file are wrong"
+import re
+import sys
+import zipfile
+package, version, rid = sys.argv[1:4]
+archive = zipfile.ZipFile(package)
+names = archive.namelist()
+nuspec = archive.read([n for n in names if n.endswith(".nuspec")][0]).decode()
+def field(tag):
+    match = re.search(r"<%s(?: [^>]*)?>([^<]*)</%s>" % (tag, tag), nuspec)
+    return match.group(1).strip() if match else ""
+assert field("id") == "RiceMath.AeroBasic", field("id")
+assert field("version") == version, (field("version"), version)
+assert field("license") == "MIT OR Apache-2.0", field("license")
+assert field("readme") == "README.md", field("readme")
+assert field("projectUrl").rstrip("/") == "https://ricemath.com", field("projectUrl")
+assert re.search(r'<repository [^>]*url="https://github.com/ricemath/ricemath-aero-basic"', nuspec), "repository url"
+assert "<dependency " not in nuspec, "the package must have no dependency"
+assert "README.md" in names
+assert any(n.startswith("runtimes/%s/native/" % rid) for n in names), names
+assert any(n.startswith("lib/net10.0/") and n.endswith(".xml") for n in names), "XML documentation"
+PY
+rm -rf "$cs_cache" "$PWD/target/csharp/RiceMath.AeroBasic.Tests-package"
+mkdir -p "$cs_cache"
+cs_replay=csharp/tests/RiceMath.AeroBasic.Tests.csproj
+dotnet restore "$cs_replay" --source "$cs_feed" --packages "$cs_cache" -p:AeroPackageVersion="$cs_version" -p:RestorePackagesPath="$cs_cache"
+dotnet build "$cs_replay" -c Release --no-restore -p:AeroPackageVersion="$cs_version"
+env -u RICEMATH_AERO_BASIC_LIB dotnet run --project "$cs_replay" -c Release --no-build --no-restore -p:AeroPackageVersion="$cs_version"
+
 step "Java jar: pom.xml fields and version, jar for this platform, replay from the jar"
 python3 -I - <<'PY' || fail "java/pom.xml is not valid or not equal to Cargo.toml"
 import re
