@@ -1365,7 +1365,7 @@ This section is for people who change the library. The gate runs `nice -n 10 too
 **In plain words:** Computes wing loads.
 
 **Result:** a struct with dimensionless `CL`, `CDi` and pitching `CM`.
-Rounded to six decimals, the result is `0.457438 0.009638 -0.113788`.
+Rounded to six decimals, the result is `0.466521 0.009426 0.020240`.
 **Inputs:** aspect ratio, taper, sweep, incidence, strips, rows, spacing, dihedral, camber slopes and moment reference.
 Angles are radians. Aspect ratio is positive, taper is in [0, 10], and sweep magnitude is at most 1.4.
 Strips must be even in 2..100; rows must be in 1..8; at most 200 panels are allowed.
@@ -1411,11 +1411,29 @@ Printed output:
 0.530973 0.011218 -0.000000
 ```
 
-### lifting_line_nonlinear
+### `lifting_line_nonlinear`
 
-Not in this language: lifting_line_nonlinear.
-The MEX gateway currently accepts numeric arrays and has no section-function callback channel.
-Use the C, Java or Python callback binding for a caller section curve.
+**Call:** `ricemath.aerobasic.lifting_line_nonlinear(8, .4, [.06 .1 .12], @(station, angle) 6 * angle, .1, 1e-10, 2000)`.
+**In plain words:** Computes wing loads for a section curve that you give.
+
+**Result:** a struct with dimensionless `CL`, `CDi` and rolling `Cl`.
+Rounded to six decimals, the result is `0.466521 0.009426 0.020240`.
+**Inputs:** the wing and station angles are the same as for `lifting_line_general`. `section` is a function handle `cl = section(station, angle)`. The station counts from 1 and the angle is in radians. It must return one real number. `damping` is above 0 and not above 1, `tolerance` is positive and `max_steps` is a whole number above 0.
+A single input selects single precision; work is allocated by the gateway. The handle is called in double precision.
+**Errors:** Invalid inputs raise `ricemath:aerobasic:invalid_input`. No convergence raises `ricemath:aerobasic:not_converged`. An error in the section function, or a result that is not one real number, stops the iteration and raises `ricemath:aerobasic:callback`. The error does not cross the C call.
+Use `[result, err] = ricemath.aerobasic.lifting_line_nonlinear(...)` for error details.
+
+**Method:** The Rust damped fixed-point iteration, with your section curve called from C.
+
+**Example:**
+```matlab
+r = ricemath.aerobasic.lifting_line_nonlinear(8, .4, [.06 .1 .12], @(station, angle) 6 * angle, .1, 1e-10, 2000);
+fprintf('%.6f %.6f %.6f\n', r.CL, r.CDi, r.Cl);
+```
+Printed output:
+```text
+0.466521 0.009426 0.020240
+```
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
