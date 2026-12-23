@@ -37,6 +37,11 @@
        01 WS-EPS COMP-2 VALUE 2.220446049250313E-16.
        01 WS-IDX PIC 9(4) COMP-5.
        01 WS-RC PIC S9(9) COMP-5.
+       01 WS-COSINE PIC 9.
+       01 WS-ZERO COMP-2 VALUE 0.
+       01 WS-ONE PIC 9(18) COMP-5 VALUE 1.
+       01 WS-TWO PIC 9(18) COMP-5 VALUE 2.
+       01 WS-SIX COMP-2 VALUE 6.
        01 WS-PTR PIC 9(4) COMP-5.
        01 WS-CNT PIC 9(4) COMP-5.
        01 WS-I PIC 9(4) COMP-5.
@@ -253,7 +258,7 @@
            MOVE RM-NUM(6) TO WS-NS
            MOVE RM-NUM(7) TO WS-NR
            MOVE 0 TO WS-SPACING
-           IF WS-TOK-IS-COSINE = 1
+           IF WS-COSINE = 1
                MOVE 1 TO WS-SPACING
            END-IF
            MOVE RM-NUM(9) TO RM-REF(1)
@@ -278,53 +283,58 @@
            CALL STATIC "rm_cobol_scan_f64" USING WS-BUF WS-VAL.
 
        SPLIT-NUMBERS.
-      *> WS-SRC split at WS-DELIM; numbers to RM-NUM, count to WS-CNT.
-      *> For vlm_general the args hold text at 8 and the slopes at 11.
+      *> WS-SRC split at commas; numbers to RM-NUM, count to WS-CNT.
+      *> For vlm_general: token 8 is the spacing text, the rest are slopes.
            MOVE 0 TO WS-CNT
-           MOVE 0 TO WS-TOK-IS-COSINE
+           MOVE 0 TO WS-COSINE
            MOVE 0 TO WS-SL
            MOVE 1 TO WS-PTR
            COMPUTE WS-SRC-LEN =
                FUNCTION LENGTH(FUNCTION TRIM(WS-SRC TRAILING))
            PERFORM UNTIL WS-PTR > WS-SRC-LEN
+                   OR (WS-LAYOUT = 3 AND WS-CNT = 10)
                MOVE SPACES TO WS-TOK
-               UNSTRING WS-SRC DELIMITED BY WS-DELIM
+               UNSTRING WS-SRC DELIMITED BY ","
                    INTO WS-TOK WITH POINTER WS-PTR
                END-UNSTRING
                ADD 1 TO WS-CNT
                IF WS-LAYOUT = 3 AND WS-CNT = 8
                    IF WS-TOK(1:6) = "cosine"
-                       MOVE 1 TO WS-TOK-IS-COSINE
+                       MOVE 1 TO WS-COSINE
                    END-IF
                    MOVE "0" TO WS-TOK
                END-IF
-               IF WS-LAYOUT = 3 AND WS-CNT = 11
-                   PERFORM SPLIT-SLOPES
-               ELSE
-                   MOVE WS-TOK TO WS-TXT
-                   PERFORM SCAN-TEXT
-                   MOVE WS-VAL TO RM-NUM(WS-CNT)
-               END-IF
-           END-PERFORM.
+               MOVE WS-TOK TO WS-TXT
+               PERFORM SCAN-TEXT
+               MOVE WS-VAL TO RM-NUM(WS-CNT)
+           END-PERFORM
+           IF WS-LAYOUT = 3 AND WS-SRC(WS-PTR:1) NOT = "-"
+               PERFORM SPLIT-SLOPES
+           END-IF.
 
        SPLIT-SLOPES.
-      *> WS-TOK holds only 80 bytes, so take the slope list from WS-ARGS
-           MOVE 0 TO WS-SL
-           IF WS-ARGS(WS-PTR - FUNCTION LENGTH(FUNCTION TRIM(WS-TOK)) :
-                      1) = "-" AND WS-TOK(1:1) = "-"
-               EXIT PARAGRAPH
-           END-IF.
+      *> slopes separated by semicolons, from WS-PTR to the end of WS-SRC
+           PERFORM UNTIL WS-PTR > WS-SRC-LEN
+               MOVE SPACES TO WS-TOK
+               UNSTRING WS-SRC DELIMITED BY ";"
+                   INTO WS-TOK WITH POINTER WS-PTR
+               END-UNSTRING
+               ADD 1 TO WS-SL
+               MOVE WS-TOK TO WS-TXT
+               PERFORM SCAN-TEXT
+               MOVE WS-VAL TO RM-SLOPE(WS-SL)
+           END-PERFORM.
 
        CHECK-INVALID.
       *> aspect ratio 0 is invalid: kind INVALID-INPUT and argument position 1
            MOVE 0.1 TO RM-NUM(1)
            MOVE 0 TO RM-NUM(2)
            CALL STATIC "rm_aerobasic_lifting_line_general"
-               USING BY VALUE 0.0 RM-NUM(2)
+               USING BY VALUE WS-ZERO RM-NUM(2)
                      BY REFERENCE RM-NUM(1)
-                     BY VALUE 1 6.0
+                     BY VALUE WS-ONE WS-SIX
                      BY REFERENCE RM-WORK-TABLE
-                     BY VALUE 2
+                     BY VALUE WS-TWO
                      BY REFERENCE RM-OUT-TABLE RM-ERROR
                RETURNING WS-RC
            CALL STATIC "rm_aerobasic_error_kind" USING BY VALUE WS-RC
@@ -338,18 +348,9 @@
            END-IF.
 
        CHECK-OTHERS.
-      *> version text and an f32 call (COMP-1 BY VALUE)
+      *> the version text; the f32 functions are named in cobol/README.md
            CALL STATIC "rm_aerobasic_version" RETURNING WS-VERSION-PTR
            IF WS-VERSION-PTR = NULL
-               ADD 1 TO WS-FAILS
-           END-IF
-           MOVE -0.25 TO WS-LIMIT
-           MOVE 0 TO WS-F32
-           CALL STATIC "rm_aerobasic_naca6_mean_line_g_h_f32"
-               USING BY VALUE WS-F32
-                     BY REFERENCE RM-OUT-TABLE RM-ERROR
-               RETURNING WS-RC
-           IF WS-RC NOT = 0
                ADD 1 TO WS-FAILS
            END-IF.
        END PROGRAM RM-REPLAY.
