@@ -145,7 +145,14 @@ pub fn naca5_reflex_surface_propagate<T: Float>(
     corr: Option<&[[T; 3]; 3]>,
     te: TrailingEdge,
 ) -> Result<[Propagated<T, 3>; 4], UncertainError> {
-    all(surface_parts(designation, values, std_devs, corr, te, true)?)
+    all(surface_parts(
+        designation,
+        values,
+        std_devs,
+        corr,
+        te,
+        true,
+    )?)
 }
 
 /// The four surface coordinates of a reflexed 5-digit section from measured `design_cl`, `t`

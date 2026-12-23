@@ -27,7 +27,11 @@ fn surface_gradients_agree_with_central_differences() {
     let r = naca5_reflex_surface_propagate(221, &x, &s, None, Open).unwrap();
     let plain = |v: &[f64; 3]| naca5_reflex_surface(221, v[0], v[1], v[2], Open).unwrap();
     for (k, p) in r.iter().enumerate() {
-        assert_eq!(p.output.value.to_bits(), plain(&x)[k].to_bits(), "output {k}");
+        assert_eq!(
+            p.output.value.to_bits(),
+            plain(&x)[k].to_bits(),
+            "output {k}"
+        );
     }
     for i in 0..3 {
         let h = 1e-6;
