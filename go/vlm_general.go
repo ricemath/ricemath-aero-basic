@@ -34,14 +34,14 @@ func (l generalLattice[T]) edge(k int) T {
 	}
 	return -1 + T(T(2)*T(k))/T(l.n)
 }
-func (l generalLattice[T]) centre(k int) T { return T(l.edge(k)+l.edge(k+1)) / 2 }
+func (l generalLattice[T]) center(k int) T { return T(l.edge(k)+l.edge(k+1)) / 2 }
 func (l generalLattice[T]) point(y, f T) [3]T {
 	cr := T(4) / l.ar / T(1+l.taper)
 	chord := cr * T(1-T(T(1-l.taper)*abs(y)))
 	return [3]T{T(abs(y)*tan(l.sweep)) + T(chord*f), y, abs(y) * tan(l.o.Dihedral)}
 }
 
-func (l generalLattice[T]) bound(k, r int) ([3]T, [3]T) {
+func (l generalLattice[T]) bound(k, r int) (a, b [3]T) {
 	f := T(T(r)+T(0.25)) / T(l.rows)
 	return l.point(l.edge(k), f), l.point(l.edge(k+1), f)
 }
@@ -120,7 +120,7 @@ func (l generalLattice[T]) fill(alpha T, sys []T) {
 	nn := l.n * l.rows
 	v := [3]T{cos(alpha), 0, sin(alpha)}
 	for i := 0; i < nn; i++ {
-		yc := l.centre(i / l.rows)
+		yc := l.center(i / l.rows)
 		p := l.point(yc, T(T(i%l.rows)+T(0.75))/T(l.rows))
 		s := T(0)
 		if len(l.o.CamberSlope) > 0 {
@@ -148,7 +148,7 @@ func generalLine[T Float](y, z, ya, za T) [2]T {
 func (l generalLattice[T]) drag(sys []T) T {
 	cdi := T(0)
 	for i := 0; i < l.n; i++ {
-		p := l.point(l.centre(i), 0)
+		p := l.point(l.center(i), 0)
 		a, b := l.bound(i, 0)
 		u := [2]T{}
 		for m := 0; m < l.n; m++ {
