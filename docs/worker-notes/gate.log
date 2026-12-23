@@ -1,0 +1,484 @@
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: missing tool c++
+ok 1 - missing tool c++
+  ---
+  duration_ms: 18.511541
+  type: 'test'
+  ...
+# Subtest: missing tool cargo
+ok 2 - missing tool cargo
+  ---
+  duration_ms: 7.186751
+  type: 'test'
+  ...
+# Subtest: missing tool clang-tidy
+ok 3 - missing tool clang-tidy
+  ---
+  duration_ms: 8.925933
+  type: 'test'
+  ...
+# Subtest: missing tool cppcheck
+ok 4 - missing tool cppcheck
+  ---
+  duration_ms: 8.569955
+  type: 'test'
+  ...
+# Subtest: missing tool g++
+ok 5 - missing tool g++
+  ---
+  duration_ms: 5.92644
+  type: 'test'
+  ...
+# Subtest: missing tool gcc
+ok 6 - missing tool gcc
+  ---
+  duration_ms: 7.205599
+  type: 'test'
+  ...
+# Subtest: missing tool gnat
+ok 7 - missing tool gnat
+  ---
+  duration_ms: 9.638027
+  type: 'test'
+  ...
+# Subtest: missing tool gnatcheck
+ok 8 - missing tool gnatcheck
+  ---
+  duration_ms: 7.703931
+  type: 'test'
+  ...
+# Subtest: missing tool gnatformat
+ok 9 - missing tool gnatformat
+  ---
+  duration_ms: 7.575856
+  type: 'test'
+  ...
+# Subtest: missing tool gnatprove
+ok 10 - missing tool gnatprove
+  ---
+  duration_ms: 9.030712
+  type: 'test'
+  ...
+# Subtest: missing tool gprbuild
+ok 11 - missing tool gprbuild
+  ---
+  duration_ms: 7.352326
+  type: 'test'
+  ...
+# Subtest: missing tool java
+ok 12 - missing tool java
+  ---
+  duration_ms: 6.825512
+  type: 'test'
+  ...
+# Subtest: missing tool javac
+ok 13 - missing tool javac
+  ---
+  duration_ms: 6.424346
+  type: 'test'
+  ...
+# Subtest: missing tool javadoc
+ok 14 - missing tool javadoc
+  ---
+  duration_ms: 6.519896
+  type: 'test'
+  ...
+# Subtest: missing tool jar
+ok 15 - missing tool jar
+  ---
+  duration_ms: 6.862954
+  type: 'test'
+  ...
+# Subtest: missing tool node
+ok 16 - missing tool node
+  ---
+  duration_ms: 6.4725
+  type: 'test'
+  ...
+# Subtest: missing tool ruff
+ok 17 - missing tool ruff
+  ---
+  duration_ms: 7.002794
+  type: 'test'
+  ...
+# Subtest: missing tool rustup
+ok 18 - missing tool rustup
+  ---
+  duration_ms: 9.333086
+  type: 'test'
+  ...
+# Subtest: missing tool tsc
+ok 19 - missing tool tsc
+  ---
+  duration_ms: 11.849539
+  type: 'test'
+  ...
+# Subtest: missing Rust target thumbv7em-none-eabihf
+ok 20 - missing Rust target thumbv7em-none-eabihf
+  ---
+  duration_ms: 9.506246
+  type: 'test'
+  ...
+# Subtest: failing rustup
+ok 21 - failing rustup
+  ---
+  duration_ms: 9.461385
+  type: 'test'
+  ...
+# Subtest: missing rustfmt component
+ok 22 - missing rustfmt component
+  ---
+  duration_ms: 10.850071
+  type: 'test'
+  ...
+# Subtest: missing clippy component
+ok 23 - missing clippy component
+  ---
+  duration_ms: 12.62209
+  type: 'test'
+  ...
+# Subtest: pin check: an unpinned uses line fails
+ok 24 - pin check: an unpinned uses line fails
+  ---
+  duration_ms: 5.079141
+  type: 'test'
+  ...
+# Subtest: pin check: a pinned uses line passes
+ok 25 - pin check: a pinned uses line passes
+  ---
+  duration_ms: 6.937418
+  type: 'test'
+  ...
+# Subtest: pin check: a pinned action subpath passes
+ok 26 - pin check: a pinned action subpath passes
+  ---
+  duration_ms: 5.20232
+  type: 'test'
+  ...
+# Subtest: pin check: a hash without a tag comment fails
+ok 27 - pin check: a hash without a tag comment fails
+  ---
+  duration_ms: 5.802753
+  type: 'test'
+  ...
+# Subtest: pin check: a folder without a workflow passes
+ok 28 - pin check: a folder without a workflow passes
+  ---
+  duration_ms: 6.338632
+  type: 'test'
+  ...
+# Subtest: pin check: a missing workflows folder passes
+ok 29 - pin check: a missing workflows folder passes
+  ---
+  duration_ms: 6.016583
+  type: 'test'
+  ...
+# Subtest: pin check: the workflows of this repository pass
+ok 30 - pin check: the workflows of this repository pass
+  ---
+  duration_ms: 175.822886
+  type: 'test'
+  ...
+# Subtest: named steps keep no skip path for a missing tool or Rust target
+ok 31 - named steps keep no skip path for a missing tool or Rust target
+  ---
+  duration_ms: 3.124303
+  type: 'test'
+  ...
+# Subtest: release check: real metadata passes with blank owner fields
+ok 32 - release check: real metadata passes with blank owner fields
+  ---
+  duration_ms: 54.563147
+  type: 'test'
+  ...
+# Subtest: release check: filled citation doi fails
+ok 33 - release check: filled citation doi fails
+  ---
+  duration_ms: 56.818756
+  type: 'test'
+  ...
+# Subtest: release check: filled citation date-released fails
+ok 34 - release check: filled citation date-released fails
+  ---
+  duration_ms: 56.350769
+  type: 'test'
+  ...
+# Subtest: release check: filled citation orcid fails
+ok 35 - release check: filled citation orcid fails
+  ---
+  duration_ms: 61.509142
+  type: 'test'
+  ...
+# Subtest: release check: incorrect Zenodo doi fails
+ok 36 - release check: incorrect Zenodo doi fails
+  ---
+  duration_ms: 64.788481
+  type: 'test'
+  ...
+# Subtest: release check: incorrect Zenodo publication_date fails
+ok 37 - release check: incorrect Zenodo publication_date fails
+  ---
+  duration_ms: 54.450367
+  type: 'test'
+  ...
+# Subtest: release check: incorrect Zenodo orcid fails
+ok 38 - release check: incorrect Zenodo orcid fails
+  ---
+  duration_ms: 64.884601
+  type: 'test'
+  ...
+# Subtest: release check: incorrect Zenodo title fails
+ok 39 - release check: incorrect Zenodo title fails
+  ---
+  duration_ms: 50.418123
+  type: 'test'
+  ...
+# Subtest: release check: incorrect Zenodo license fails
+ok 40 - release check: incorrect Zenodo license fails
+  ---
+  duration_ms: 79.563894
+  type: 'test'
+  ...
+# Subtest: release check: explicit empty citation owner fields pass
+ok 41 - release check: explicit empty citation owner fields pass
+  ---
+  duration_ms: 64.677979
+  type: 'test'
+  ...
+# Subtest: release check: nested author ORCID fails
+ok 42 - release check: nested author ORCID fails
+  ---
+  duration_ms: 57.386462
+  type: 'test'
+  ...
+# Subtest: release check: incorrect citation cff-version fails
+ok 43 - release check: incorrect citation cff-version fails
+  ---
+  duration_ms: 63.787271
+  type: 'test'
+  ...
+# Subtest: release check: incorrect citation title fails
+ok 44 - release check: incorrect citation title fails
+  ---
+  duration_ms: 59.127379
+  type: 'test'
+  ...
+# Subtest: release check: incorrect citation license fails
+ok 45 - release check: incorrect citation license fails
+  ---
+  duration_ms: 54.178977
+  type: 'test'
+  ...
+# Subtest: release check: malformed Zenodo JSON fails
+ok 46 - release check: malformed Zenodo JSON fails
+  ---
+  duration_ms: 229.914795
+  type: 'test'
+  ...
+# Subtest: CI runs setup, prerequisite tests, and the offline gate in order
+ok 47 - CI runs setup, prerequisite tests, and the offline gate in order
+  ---
+  duration_ms: 0.933746
+  type: 'test'
+  ...
+# Subtest: CI setup installs the gate prerequisites and fetches locked manifests
+ok 48 - CI setup installs the gate prerequisites and fetches locked manifests
+  ---
+  duration_ms: 0.555885
+  type: 'test'
+  ...
+# Subtest: CI setup fetches only present manifests (parts: none)
+ok 49 - CI setup fetches only present manifests (parts: none)
+  ---
+  duration_ms: 24.131235
+  type: 'test'
+  ...
+# Subtest: CI setup fetches only present manifests (parts: capi)
+ok 50 - CI setup fetches only present manifests (parts: capi)
+  ---
+  duration_ms: 28.783901
+  type: 'test'
+  ...
+# Subtest: CI setup fetches only present manifests (parts: capi, python/pyo3)
+ok 51 - CI setup fetches only present manifests (parts: capi, python/pyo3)
+  ---
+  duration_ms: 30.126428
+  type: 'test'
+  ...
+# Subtest: crates.io package check: the list of this repository passes
+ok 52 - crates.io package check: the list of this repository passes
+  ---
+  duration_ms: 235.96073
+  type: 'test'
+  ...
+# Subtest: crates.io package check: an extra path fails and is named
+ok 53 - crates.io package check: an extra path fails and is named
+  ---
+  duration_ms: 85.448092
+  type: 'test'
+  ...
+# Subtest: crates.io package check: a list without LICENSE-MIT fails
+ok 54 - crates.io package check: a list without LICENSE-MIT fails
+  ---
+  duration_ms: 92.338758
+  type: 'test'
+  ...
+# Subtest: crates.io package check: a failing cargo fails
+ok 55 - crates.io package check: a failing cargo fails
+  ---
+  duration_ms: 108.463549
+  type: 'test'
+  ...
+# Subtest: release workflow: tag trigger, organization token, pinned actions
+ok 56 - release workflow: tag trigger, organization token, pinned actions
+  ---
+  duration_ms: 2.639302
+  type: 'test'
+  ...
+# Subtest: release workflow: token at job fails
+ok 57 - release workflow: token at job fails
+  ---
+  duration_ms: 2.452824
+  type: 'test'
+  ...
+# Subtest: release workflow: token at second step fails
+ok 58 - release workflow: token at second step fails
+  ---
+  duration_ms: 2.906768
+  type: 'test'
+  ...
+# Subtest: release workflow: token at extra step fails
+ok 59 - release workflow: token at extra step fails
+  ---
+  duration_ms: 0.952165
+  type: 'test'
+  ...
+# Subtest: setup installs every tool, target and module that the gate requires
+ok 60 - setup installs every tool, target and module that the gate requires
+  ---
+  duration_ms: 1.372568
+  type: 'test'
+  ...
+# Subtest: CI installs the Excel tools in the prefix used by the offline gate
+ok 61 - CI installs the Excel tools in the prefix used by the offline gate
+  ---
+  duration_ms: 0.55006
+  type: 'test'
+  ...
+# Subtest: platform workflows own jobs and use portable runners and pinned actions
+ok 62 - platform workflows own jobs and use portable runners and pinned actions
+  ---
+  duration_ms: 2.404131
+  type: 'test'
+  ...
+# Subtest: platform and C workflows match the template outside library env values
+ok 63 - platform and C workflows match the template outside library env values
+  ---
+  duration_ms: 0.868768
+  type: 'test'
+  ...
+# Subtest: wheel matrix follows the template and replay uses aero fixtures
+ok 64 - wheel matrix follows the template and replay uses aero fixtures
+  ---
+  duration_ms: 0.875208
+  type: 'test'
+  ...
+# Subtest: CI guide records aero values and the pinned template revision
+ok 65 - CI guide records aero values and the pinned template revision
+  ---
+  duration_ms: 0.435105
+  type: 'test'
+  ...
+# Subtest: Maven workflow publishes only version tags with pinned local job steps
+ok 66 - Maven workflow publishes only version tags with pinned local job steps
+  ---
+  duration_ms: 0.794357
+  type: 'test'
+  ...
+# Subtest: Maven workflow replays the packaged jar with repository fixtures on every C runner
+ok 67 - Maven workflow replays the packaged jar with repository fixtures on every C runner
+  ---
+  duration_ms: 0.757338
+  type: 'test'
+  ...
+# Subtest: Maven POM pins a compiler plugin for Java 22
+ok 68 - Maven POM pins a compiler plugin for Java 22
+  ---
+  duration_ms: 0.441799
+  type: 'test'
+  ...
+# Subtest: Maven version check handles HTTP 200 without publishing
+ok 69 - Maven version check handles HTTP 200 without publishing
+  ---
+  duration_ms: 10.607583
+  type: 'test'
+  ...
+# Subtest: Maven version check handles HTTP 404 without publishing
+ok 70 - Maven version check handles HTTP 404 without publishing
+  ---
+  duration_ms: 9.936377
+  type: 'test'
+  ...
+# Subtest: Maven version check handles HTTP 503 without publishing
+ok 71 - Maven version check handles HTTP 503 without publishing
+  ---
+  duration_ms: 12.654312
+  type: 'test'
+  ...
+1..71
+# tests 71
+# suites 0
+# pass 71
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2434.910258
+
+== workflow actions are pinned by full commit hash
+
+== npm workflow: publish only from tag npm-v*, dry run by hand (standard-library check)
+self-test: 6 cases ok
+
+== wheels workflow: publish only from tag py-v*, trusted publishing (standard-library check)
+check_wheels_workflow: ok
+check_wheels_workflow: ok
+
+== version: python/pyproject.toml equals the root Cargo.toml
+check_versions self-test: 4 cases ok
+
+== user pages: plain words of every function, Languages line, footer (standard-library check)
+check_pages: ok
+check_pages: ok
+
+== release files: CITATION.cff and .zenodo.json
+
+== crates.io package: file list and size
+crates.io package: 112 files, archive 290644 bytes
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 7 files match tests/fixtures/MANIFEST
+
+== each public item is in a spec, each spec names a module (standard-library check)
+check_specs: 14 specs (14 implemented), 32 items, all consistent
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.24s
+
+== cargo clippy with the feature simd (host target)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.04s
+
+== cargo clippy for aarch64-unknown-linux-gnu with the feature simd
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.06s
+
+== batch tests for ARM64 under qemu-aarch64 with the feature simd
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-aero-basic/a50eb283446edea6/out/batch-a50eb283446edea6)
+
+running 3 tests
+test wrong_lengths_write_nothing ... ok
+test one_bad_lane ... ok
