@@ -6,14 +6,16 @@ Only local Rust formulas are used; no source text or aerodynamic package is impo
 
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import mpmath as mp
 
 ROOT = Path(__file__).resolve().parents[2]
-mp.mp.dps = 50
 
-Scalar = Callable[[mp.mpf], mp.mpf]
-Branch = Callable[[mp.mpf], tuple[mp.mpf, mp.mpf]]
+# mpmath exposes context-bound constructors rather than static scalar types.
+Num = Any
+Scalar = Callable[[Num], Num]
+Branch = Callable[[Num], tuple[Num, Num]]
 
 
 def inventory() -> str:
@@ -114,12 +116,12 @@ def inventory() -> str:
     return "\n".join(out)
 
 
-def number(value: mp.mpf) -> str:
+def number(value: Num) -> str:
     """Print 18 significant digits from a calculation at 50 decimal digits."""
-    return mp.nstr(value, 18)
+    return str(mp.nstr(value, 18))
 
 
-def seam(label: str, left: Scalar, right: Scalar, point: mp.mpf, sigma: str = "0.01") -> str:
+def seam(label: str, left: Scalar, right: Scalar, point: Num, sigma: str = "0.01") -> str:
     """Compute analytic branch limits and derivatives with arbitrary precision."""
     step = right(point) - left(point)
     classification = "corner" if abs(step) <= mp.mpf(sigma) / 100 else "jump"
@@ -129,7 +131,7 @@ def seam(label: str, left: Scalar, right: Scalar, point: mp.mpf, sigma: str = "0
     )
 
 
-def surface(yc: mp.mpf, slope: mp.mpf, x: mp.mpf, t: mp.mpf, sign: int) -> tuple[mp.mpf, mp.mpf]:
+def surface(yc: Num, slope: Num, x: Num, t: Num, sign: int) -> tuple[Num, Num]:
     """Apply the source's normal-thickness surface formula at high precision."""
     yt = (
         5
@@ -151,15 +153,15 @@ def geometry_seams() -> list[str]:
     """Compute camber and surface junction steps and both x derivatives."""
     m, p, t, cl = map(mp.mpf, ["0.02", "0.4", "0.12", "0.3"])
 
-    def c4l(x: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
+    def c4l(x: Num) -> tuple[Num, Num]:
         return (m * x * (2 * p - x) / (p * p), 2 * m * (p - x) / (p * p))
 
-    def c4r(x: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
+    def c4r(x: Num) -> tuple[Num, Num]:
         return (m * (1 - x) * (1 + x - 2 * p) / (1 - p) ** 2, 2 * m * (p - x) / (1 - p) ** 2)
 
     junction = mp.findroot(lambda z: z * (1 - mp.sqrt(z / 3)) - mp.mpf("0.15"), mp.mpf("0.2"))
 
-    def unit_slope(theta: mp.mpf) -> mp.mpf:
+    def unit_slope(theta: Num) -> Num:
         x = (1 - mp.cos(theta)) / 2
         return (
             (3 * x * x - 6 * junction * x + junction * junction * (3 - junction)) / 6
@@ -170,38 +172,35 @@ def geometry_seams() -> list[str]:
     angle = mp.acos(1 - 2 * junction)
     k = cl / (2 * mp.quad(lambda th: unit_slope(th) * mp.cos(th), [0, angle, mp.pi]))
 
-    def c5l(x: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
+    def c5l(x: Num) -> tuple[Num, Num]:
         return (
             k / 6 * (x**3 - 3 * junction * x * x + junction * junction * (3 - junction) * x),
             k / 6 * (3 * x * x - 6 * junction * x + junction * junction * (3 - junction)),
         )
 
-    def c5r(x: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
+    def c5r(x: Num) -> tuple[Num, Num]:
         return (k * junction**3 / 6 * (1 - x), -k * junction**3 / 6)
 
     rows = []
-    for label, left, right, point in [("C4", c4l, c4r, p), ("C5", c5l, c5r, junction)]:
+    for label, left, right, point in (("C4", c4l, c4r, p), ("C5", c5l, c5r, junction)):
         rows.extend(branch_rows(label, left, right, point, t))
-    for designation, pos, junction_text, k_text in [
+    for designation, pos, junction_text, k_text in (
         (221, "0.1", "0.13", "51.99"),
         (231, "0.15", "0.217", "15.793"),
         (241, "0.2", "0.318", "6.520"),
         (251, "0.25", "0.441", "3.191"),
-    ]:
+    ):
         rows.extend(reflex_rows(designation, pos, junction_text, k_text, t))
     return rows
 
 
-def branch_rows(label: str, left: Branch, right: Branch, point: mp.mpf, t: mp.mpf) -> list[str]:
+def branch_rows(label: str, left: Branch, right: Branch, point: Num, t: Num) -> list[str]:
     """Compare each numeric component at a camber or surface junction."""
-    rows = []
-    for i, component in enumerate(["height", "slope"]):
-        rows.append(
-            seam(
-                f"{label} {component}", lambda x, i=i: left(x)[i], lambda x, i=i: right(x)[i], point
-            )
-        )
-    for sign, side in [(1, "upper"), (-1, "lower")]:
+    rows = [
+        seam(f"{label} {component}", lambda x, i=i: left(x)[i], lambda x, i=i: right(x)[i], point)
+        for i, component in enumerate(("height", "slope"))
+    ]
+    for sign, side in ((1, "upper"), (-1, "lower")):
         for i, axis in enumerate(["x", "y"]):
             rows.append(
                 seam(
@@ -215,20 +214,20 @@ def branch_rows(label: str, left: Branch, right: Branch, point: mp.mpf, t: mp.mp
 
 
 def reflex_rows(
-    designation: int, pos_text: str, junction_text: str, k_text: str, t: mp.mpf
+    designation: int, pos_text: str, junction_text: str, k_text: str, t: Num
 ) -> list[str]:
     """Build reflexed branch formulas at one exact table designation."""
     pos, junction, k = map(mp.mpf, [pos_text, junction_text, k_text])
     ratio = (3 * (junction - pos) ** 2 - junction**3) / (1 - junction) ** 3
     common = ratio * (1 - junction) ** 3 + junction**3
 
-    def left(x: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
+    def left(x: Num) -> tuple[Num, Num]:
         return (
             k / 6 * ((x - junction) ** 3 - common * x + junction**3),
             k / 6 * (3 * (x - junction) ** 2 - common),
         )
 
-    def right(x: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
+    def right(x: Num) -> tuple[Num, Num]:
         return (
             k / 6 * (ratio * (x - junction) ** 3 - common * x + junction**3),
             k / 6 * (3 * ratio * (x - junction) ** 2 - common),
@@ -240,7 +239,7 @@ def reflex_rows(
 def remaining_seams() -> list[str]:
     """Calculate finite logarithm limits and one-sided endpoint slopes."""
 
-    def gh(a: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
+    def gh(a: Num) -> tuple[Num, Num]:
         term = a * a * (mp.log(a) / 2 - mp.mpf("0.25")) if a else mp.mpf(0)
         g = -(term + mp.mpf("0.25")) / (1 - a)
         return g, (1 - a) * (mp.log(1 - a) / 2 - mp.mpf("0.25")) + g
@@ -261,13 +260,14 @@ def remaining_seams() -> list[str]:
     return rows
 
 
+@mp.workdps(50)
 def main() -> None:
     """Write an inventory with reproducible seam evidence and explicit limitations."""
     rows = geometry_seams() + remaining_seams()
     rows += [
         seam(
             "L lambda=0",
-            lambda z: mp.mpf("0.22") + mp.mpf("1.57") * z - mp.mpf("1.8") * z * z,
+            lambda z: Num("0.22") + mp.mpf("1.57") * z - mp.mpf("1.8") * z * z,
             lambda z: (
                 mp.mpf("0.22") + mp.mpf("1.402") * z + mp.mpf("0.018") * z / (z + mp.mpf("0.107"))
             ),
@@ -275,16 +275,16 @@ def main() -> None:
         ),
         seam(
             "H h=1.6",
-            lambda z: mp.mpf("3.3") + mp.mpf("0.8234") * (z - mp.mpf("1.1")) ** mp.mpf("-1.287"),
-            lambda z: mp.mpf("3.3") + mp.mpf("1.5501") * (z - mp.mpf("0.6778")) ** mp.mpf("-3.064"),
+            lambda z: Num("3.3") + mp.mpf("0.8234") * (z - mp.mpf("1.1")) ** mp.mpf("-1.287"),
+            lambda z: Num("3.3") + mp.mpf("1.5501") * (z - mp.mpf("0.6778")) ** mp.mpf("-3.064"),
             mp.mpf("1.6"),
         ),
     ]
 
-    def direct(z: mp.mpf) -> mp.mpf:
+    def direct(z: Num) -> Num:
         return (mp.sin(z) * (2 + mp.cos(z)) - z * (1 + 2 * mp.cos(z))) / 4
 
-    def series(z: mp.mpf) -> mp.mpf:
+    def series(z: Num) -> Num:
         return sum(
             (-1) ** k
             * ((2 + 4**k) / mp.factorial(2 * k + 1) - 2 / mp.factorial(2 * k))
