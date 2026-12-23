@@ -12,7 +12,7 @@ public static unsafe partial class Aero
         if (n < 0) throw new ArgumentOutOfRangeException(nameof(n), "n must not be negative.");
         var result = new double[n];
         NativeDetail detail = default;
-        fixed (double* pA = a, double* pOut = result)
+        fixed (double* pA = a, pOut = result)
         {
             int code = Native.rm_aerobasic_solve_dense(pA, (nuint)a.Length, Size(n), pOut, &detail);
             AeroBasicException.ThrowIfError(code, in detail);
@@ -26,7 +26,7 @@ public static unsafe partial class Aero
         if (n < 0) throw new ArgumentOutOfRangeException(nameof(n), "n must not be negative.");
         var result = new float[n];
         NativeDetail detail = default;
-        fixed (float* pA = a, float* pOut = result)
+        fixed (float* pA = a, pOut = result)
         {
             int code = Native.rm_aerobasic_solve_dense_f32(pA, (nuint)a.Length, Size(n), pOut, &detail);
             AeroBasicException.ThrowIfError(code, in detail);
@@ -308,7 +308,7 @@ public static unsafe partial class Aero
         if ((nodes.Length & 1) != 0) throw new ArgumentException("nodes holds x and y pairs.", nameof(nodes));
         double* pOut = stackalloc double[3];
         NativeDetail detail = default;
-        fixed (double* pNodes = nodes, double* pWork = work, double* pCp = cp)
+        fixed (double* pNodes = nodes, pWork = work, pCp = cp)
         {
             int code = Native.rm_aerobasic_hess_smith(pNodes, (nuint)(nodes.Length / 2), alpha, pWork, (nuint)work.Length, pCp, (nuint)cp.Length, pOut, &detail);
             AeroBasicException.ThrowIfError(code, in detail);
@@ -322,7 +322,7 @@ public static unsafe partial class Aero
         if ((nodes.Length & 1) != 0) throw new ArgumentException("nodes holds x and y pairs.", nameof(nodes));
         float* pOut = stackalloc float[3];
         NativeDetail detail = default;
-        fixed (float* pNodes = nodes, float* pWork = work, float* pCp = cp)
+        fixed (float* pNodes = nodes, pWork = work, pCp = cp)
         {
             int code = Native.rm_aerobasic_hess_smith_f32(pNodes, (nuint)(nodes.Length / 2), alpha, pWork, (nuint)work.Length, pCp, (nuint)cp.Length, pOut, &detail);
             AeroBasicException.ThrowIfError(code, in detail);
@@ -501,7 +501,7 @@ public static unsafe partial class Aero
     {
         double* pOut = stackalloc double[1];
         NativeDetail detail = default;
-        fixed (double* pX = x, double* pU = u)
+        fixed (double* pX = x, pU = u)
         {
             int code = Native.rm_aerobasic_thwaites_theta(pX, pU, Size(len), nu, pOut, &detail);
             AeroBasicException.ThrowIfError(code, in detail);
@@ -514,7 +514,7 @@ public static unsafe partial class Aero
     {
         float* pOut = stackalloc float[1];
         NativeDetail detail = default;
-        fixed (float* pX = x, float* pU = u)
+        fixed (float* pX = x, pU = u)
         {
             int code = Native.rm_aerobasic_thwaites_theta_f32(pX, pU, Size(len), nu, pOut, &detail);
             AeroBasicException.ThrowIfError(code, in detail);
@@ -708,7 +708,7 @@ public static unsafe partial class Aero
         if (momentRef.Length != 2) throw new ArgumentException("momentRef holds x and z.", nameof(momentRef));
         double* pOut = stackalloc double[3];
         NativeDetail detail = default;
-        fixed (double* pCamberSlope = camberSlope, double* pMomentRef = momentRef, double* pWork = work)
+        fixed (double* pCamberSlope = camberSlope, pMomentRef = momentRef, pWork = work)
         {
             int code = Native.rm_aerobasic_vlm_general(aspectRatio, taper, sweep, alpha, Size(strips), Size(rows), (int)spacing, dihedral, pCamberSlope, (nuint)camberSlope.Length, pMomentRef, pWork, (nuint)work.Length, pOut, &detail);
             AeroBasicException.ThrowIfError(code, in detail);
@@ -722,7 +722,7 @@ public static unsafe partial class Aero
         if (momentRef.Length != 2) throw new ArgumentException("momentRef holds x and z.", nameof(momentRef));
         float* pOut = stackalloc float[3];
         NativeDetail detail = default;
-        fixed (float* pCamberSlope = camberSlope, float* pMomentRef = momentRef, float* pWork = work)
+        fixed (float* pCamberSlope = camberSlope, pMomentRef = momentRef, pWork = work)
         {
             int code = Native.rm_aerobasic_vlm_general_f32(aspectRatio, taper, sweep, alpha, Size(strips), Size(rows), (int)spacing, dihedral, pCamberSlope, (nuint)camberSlope.Length, pMomentRef, pWork, (nuint)work.Length, pOut, &detail);
             AeroBasicException.ThrowIfError(code, in detail);
@@ -735,7 +735,7 @@ public static unsafe partial class Aero
     {
         double* pOut = stackalloc double[3];
         NativeDetail detail = default;
-        fixed (double* pAlpha = alpha, double* pWork = work)
+        fixed (double* pAlpha = alpha, pWork = work)
         {
             int code = Native.rm_aerobasic_lifting_line_general(aspectRatio, taper, pAlpha, (nuint)alpha.Length, a0, pWork, (nuint)work.Length, pOut, &detail);
             AeroBasicException.ThrowIfError(code, in detail);
@@ -748,7 +748,7 @@ public static unsafe partial class Aero
     {
         float* pOut = stackalloc float[3];
         NativeDetail detail = default;
-        fixed (float* pAlpha = alpha, float* pWork = work)
+        fixed (float* pAlpha = alpha, pWork = work)
         {
             int code = Native.rm_aerobasic_lifting_line_general_f32(aspectRatio, taper, pAlpha, (nuint)alpha.Length, a0, pWork, (nuint)work.Length, pOut, &detail);
             AeroBasicException.ThrowIfError(code, in detail);
