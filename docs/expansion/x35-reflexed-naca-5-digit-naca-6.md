@@ -93,8 +93,8 @@ MATLAB/Octave now has all five generated wrappers with both-precision reference
 tests, invalid-input tests and checked page examples. Excel Office.js exposes
 all five through the Wasm wrapper, with native-bit and reference checks.
 
-Perl, R, Fortran, COBOL, Excel XLL, Go and Ada still need these five bindings or native
-ports, reference replay tests and user page examples. The earlier language
+Fortran now has these five functions. Perl, R, COBOL, Excel XLL, Go and Ada still need
+these five bindings or native ports, reference replay tests and user page examples. The earlier language
 availability notes describe the state before the Rust implementation existed.
 The deferred 6-series thickness and other forms listed above remain deferred.
 
