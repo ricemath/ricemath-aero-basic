@@ -27,26 +27,44 @@ public final class AeroBasic {
                 return SymbolLookup.loaderLookup();
             } catch (UnsatisfiedLinkError | RuntimeException e) { failures.add(e); }
         }
-        try (var input = AeroBasic.class.getResourceAsStream("/com/ricemath/aerobasic/native/" + file)) {
+        String platform = platform();
+        try (var input = AeroBasic.class.getResourceAsStream("/native/" + platform + "/" + file)) {
             if (input != null) {
                 Path dir = Files.createTempDirectory("ricemath-aerobasic-");
                 Path path = dir.resolve(file);
                 dir.toFile().deleteOnExit();
                 path.toFile().deleteOnExit();
                 Files.copy(input, path);
-                System.load(path.toAbsolutePath().toString());
-                return SymbolLookup.loaderLookup();
+                try {
+                    System.load(path.toAbsolutePath().toString());
+                    return SymbolLookup.loaderLookup();
+                } finally {
+                    // The mapped library stays valid on Unix; Windows keeps it until exit.
+                    try { Files.deleteIfExists(path); Files.deleteIfExists(dir); }
+                    catch (IOException ignored) { /* deleteOnExit retries */ }
+                }
             }
         } catch (IOException | UnsatisfiedLinkError | RuntimeException e) { failures.add(e); }
         try {
             System.loadLibrary("ricemath_aero_basic_capi");
             return SymbolLookup.loaderLookup();
         } catch (UnsatisfiedLinkError | RuntimeException e) { failures.add(e); }
-        var error = new UnsatisfiedLinkError("Cannot load " + file
+        var error = new UnsatisfiedLinkError("Cannot load " + file + " for platform " + platform + " (jar resource /native/" + platform + "/" + file + " not found or not loadable)"
             + "; set -Dricemath.aero-basic.lib=/path/to/" + file
             + " or RICEMATH_AERO_BASIC_LIB, pack the native resource, or use java.library.path");
         failures.forEach(error::addSuppressed);
         throw error;
+    }
+
+    /** Platform name used for the jar folder: os-arch, or the value of ricemath.aero-basic.platform. */
+    private static String platform() {
+        String override = System.getProperty("ricemath.aero-basic.platform");
+        if (override != null && !override.isBlank()) return override;
+        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+        String arch = System.getProperty("os.arch", "").toLowerCase(Locale.ROOT);
+        os = os.contains("win") ? "windows" : os.contains("mac") || os.contains("darwin") ? "macos" : os.contains("linux") ? "linux" : os.replace(' ', '_');
+        arch = arch.equals("amd64") || arch.equals("x86_64") ? "x86_64" : arch.equals("arm64") || arch.equals("aarch64") ? "aarch64" : arch;
+        return os + "-" + arch;
     }
 
     private static MemoryLayout layout(Object value) {
