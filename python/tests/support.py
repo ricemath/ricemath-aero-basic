@@ -41,14 +41,20 @@ def rows() -> list[list[str]]:
     return [line.split("\t") for line in lines[:-1]]
 
 
+def _function_index(row: list[str]) -> int:
+    """Account for the two wing functions between the stable and NACA Wasm entries."""
+    number = int(row[2])
+    return number - 2 if number >= 30 else number
+
+
 def function_name(row: list[str]) -> str:
     """Give the Python name of the function of a line."""
-    return _types.FUNCTION_NAMES[int(row[2])] + ("_f32" if row[1] == "f32" else "")
+    return _types.FUNCTION_NAMES[_function_index(row)] + ("_f32" if row[1] == "f32" else "")
 
 
 def arguments(row: list[str]) -> tuple:
     """Give the Python arguments of a line, which holds the flat list of the WebAssembly module."""
-    name, values = _types.FUNCTION_NAMES[int(row[2])], floats(row[4])
+    name, values = _types.FUNCTION_NAMES[_function_index(row)], floats(row[4])
     if name == "solve_dense":
         n = (isqrt(4 * len(values) + 1) - 1) // 2
         return values, n if n * (n + 1) == len(values) else 0

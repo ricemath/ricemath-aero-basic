@@ -157,7 +157,18 @@ fn x38_rows<T: Float>(ty: &str, out: &mut String) -> Result<usize, String> {
     } else {
         &[]
     };
-    for &(number, args) in X38_INPUTS.iter().chain(extra) {
+    let families: &[(u32, &[f64])] = if std::env::args().any(|a| a == "--families") {
+        &[
+            (30, &[221.0]),
+            (31, &[221.0, 0.3, 0.5]),
+            (32, &[221.0, 0.3, 0.12, 0.5, 0.0]),
+            (33, &[0.5, 0.3, 0.5]),
+            (34, &[0.5]),
+        ]
+    } else {
+        &[]
+    };
+    for &(number, args) in X38_INPUTS.iter().chain(extra).chain(families) {
         call::<T>(number, args, &mut results)
             .map_err(|_| format!("{ty}: x38 function {number} failed"))?;
         let line = format!(
@@ -167,7 +178,7 @@ fn x38_rows<T: Float>(ty: &str, out: &mut String) -> Result<usize, String> {
         );
         out.push_str(&line);
     }
-    Ok(X38_INPUTS.len() + extra.len())
+    Ok(X38_INPUTS.len() + extra.len() + families.len())
 }
 
 fn main() -> ExitCode {

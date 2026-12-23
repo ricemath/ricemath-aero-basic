@@ -40,9 +40,7 @@ FUNCTION_NAMES = (
     "naca6_mean_line",
     "naca6_mean_line_g_h",
 )
-# Replay function numbers remain stable; C declarations insert the new section families.
-_C_ORDER = FUNCTION_NAMES[:13] + FUNCTION_NAMES[28:] + FUNCTION_NAMES[13:28]
-FORMS = tuple(name + suffix for name in _C_ORDER for suffix in ("", "_f32"))
+FORMS = tuple(name + suffix for name in FUNCTION_NAMES for suffix in ("", "_f32"))
 
 # The public classes of this file.
 CLASSES = (
