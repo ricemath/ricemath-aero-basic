@@ -1,5 +1,5 @@
-//! The uncertain forms of naca4 camber/surface/thickness_max, joukowski point/lift/cp and naca5
-//! constants/camber/surface/reflex camber: value bits, exact inputs, gradients against central
+//! The uncertain forms of `naca4` camber, surface and `thickness_max`, `joukowski` point, lift and `cp`, and `naca5`
+//! constants, camber, surface and reflex camber: value bits, exact inputs, gradients against central
 //! differences of the plain call, corners with a fixed-seed Monte Carlo run, and no-slope cases.
 
 use ricemath_aero_basic::TrailingEdge::Open;
@@ -50,12 +50,8 @@ fn check<const N: usize, const K: usize>(
     let _ = su;
     for (k, pk) in p.iter().enumerate() {
         assert_eq!(pk.output.value.to_bits(), f(x)[k].to_bits(), "{name} bits");
-        for i in 0..N {
-            close(
-                pk.gradient[i],
-                fd(f, x, i, k),
-                &format!("{name} out {k} in {i}"),
-            );
+        for (i, g) in pk.gradient.iter().enumerate() {
+            close(*g, fd(f, x, i, k), &format!("{name} out {k} in {i}"));
         }
     }
 }
@@ -96,6 +92,12 @@ fn gradients_agree_with_central_differences_and_values_are_plain_bits() {
         &naca4_thickness_max_propagate(&x, &[0.001], Open).unwrap(),
         "max",
     );
+}
+
+#[test]
+fn gradients_agree_for_joukowski_and_naca5() {
+    let s3 = [0.001, 0.002, 0.003];
+    let s4 = [0.001; 4];
     let x = [0.1, 0.2, 0.7];
     check(
         &|v: &[f64; 3]| joukowski_point(v[0], v[1], v[2]).unwrap().to_vec(),
@@ -173,11 +175,11 @@ impl Rng {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
-        ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        (f64::from(u32::try_from(self.0 >> 32).unwrap_or(0)) + 0.5) / 4_294_967_296.0
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.unit(), self.unit());
-        (-2.0 * a.ln()).sqrt() * (6.283_185_307_179_586 * b).cos()
+        (-2.0 * a.ln()).sqrt() * (core::f64::consts::TAU * b).cos()
     }
 }
 
