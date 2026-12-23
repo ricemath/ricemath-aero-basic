@@ -115,3 +115,22 @@ thin_naca4_f32 m=0.02 p=0.4 alpha=0.05: -0.0362547 0.541954 -0.188608 -0.0531195
 failed call naca4_thickness t=0: code 257 kind 1 invalid_input position 0
 detail field "t" reason "must be finite and greater than 0"
 ```
+
+## Reflexed and 6-series mean lines
+
+The plain calls below return named tuples. Add `_f32` to choose single precision.
+All numeric inputs must be finite. Invalid inputs raise `InvalidInputError`;
+nonfinite results raise `NotFiniteError`.
+
+| `naca5_reflex_constants`, `naca5_reflex_constants_f32` | designation | Naca5ReflexConstants |
+| `naca5_reflex_camber`, `naca5_reflex_camber_f32` | designation, design_cl, x | Camber |
+| `naca5_reflex_surface`, `naca5_reflex_surface_f32` | designation, design_cl, t, x, te | Surface |
+| `naca6_mean_line`, `naca6_mean_line_f32` | a, design_cl, x | Camber |
+| `naca6_mean_line_g_h`, `naca6_mean_line_g_h_f32` | a | Naca6MeanLineGH |
+| `Naca5ReflexConstants` | `m`, `k1`, `k2k1` | dimensionless constants |
+| `Naca6MeanLineGH` | `g`, `h` | dimensionless constants |
+
+Designation is 221, 231, 241 or 251. Design lift is dimensionless and in (0,2].
+For reflexed mean lines x is in [0,1]; for the 6-series x is in (0,1].
+Thickness t is in (0,1]; te is 0 (open) or 1 (closed). Coordinates and thickness
+use chord units; slopes and a have no units. The 6-series a is in [0,1).

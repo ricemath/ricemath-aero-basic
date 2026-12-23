@@ -71,7 +71,8 @@ macro_rules! functions {
 
 fn designation(code: i32) -> Result<u16, aero::Error> {
     u16::try_from(code).map_err(|_| aero::Error::InvalidInput {
-        name: "designation", reason: "must be a supported reflexed designation",
+        name: "designation",
+        reason: "must be a supported reflexed designation",
     })
 }
 

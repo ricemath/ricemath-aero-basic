@@ -205,7 +205,10 @@ def _scalar(name: str, suffix: str, real: type[ct.c_double] | type[ct.c_float]) 
 
     def function(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs).args
-        values = [convert[c](v) for c, v in zip(codes, bound, strict=False)]
+        values = [
+            _whole(v, 32, signed=True) if n == "designation" else convert[c](v)
+            for n, c, v in zip(names, codes, bound, strict=False)
+        ]
         if "z" in codes:  # a work buffer of n * (n + 1) values; none when the core refuses n
             n = values[-1]
             size = n * (n + 1) if n <= MAX_STATIONS else 0
