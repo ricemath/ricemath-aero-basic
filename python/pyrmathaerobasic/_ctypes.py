@@ -146,9 +146,7 @@ def _call(name: str, *arguments: object) -> None:
     status = getattr(LIB, PREFIX + name)(*arguments, ct.byref(detail))
     if status:
         steps = detail.index if detail.set & DETAIL_INDEX else None
-        raise _types.error_of(
-            status, detail.field.decode(), detail.reason.decode(), steps
-        )
+        raise _types.error_of(status, detail.field.decode(), detail.reason.decode(), steps)
 
 
 def _real(value: object) -> float:
@@ -193,9 +191,7 @@ def _flat(values: Iterable, width: int) -> list[float]:
     return out
 
 
-def _scalar(
-    name: str, suffix: str, real: type[ct.c_double] | type[ct.c_float]
-) -> Callable:
+def _scalar(name: str, suffix: str, real: type[ct.c_double] | type[ct.c_float]) -> Callable:
     """Make a function that has scalar arguments only."""
     text, result = _SCALAR[name]
     names = text.split()
@@ -208,9 +204,7 @@ def _scalar(
     def function(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs).args
         values = [convert[c](v) for c, v in zip(codes, bound, strict=False)]
-        if (
-            "z" in codes
-        ):  # a work buffer of n * (n + 1) values; none when the core refuses n
+        if "z" in codes:  # a work buffer of n * (n + 1) values; none when the core refuses n
             n = values[-1]
             size = n * (n + 1) if n <= MAX_STATIONS else 0
             values += [(real * max(1, size))(), size]
@@ -222,9 +216,7 @@ def _scalar(
     return function
 
 
-def _arrays(
-    suffix: str, real: type[ct.c_double] | type[ct.c_float]
-) -> dict[str, Callable]:
+def _arrays(suffix: str, real: type[ct.c_double] | type[ct.c_float]) -> dict[str, Callable]:
     """Make the functions that have an array argument or an array result."""
 
     def solve_dense(a: Iterable, n: int) -> tuple[float, ...]:
@@ -235,9 +227,7 @@ def _arrays(
         _call("solve_dense" + suffix, matrix, len(values), n, out)
         return tuple(out)
 
-    def naca4_nodes(
-        m: float, p: float, t: float, te: int, n: int
-    ) -> tuple[_types.Point, ...]:
+    def naca4_nodes(m: float, p: float, t: float, te: int, n: int) -> tuple[_types.Point, ...]:
         # The core refuses a count above the limit: one panel more is enough to get its error.
         count = min(_size(n), MAX_PANELS + 1) + 1
         out = (real * (2 * count))()
@@ -271,9 +261,7 @@ def _arrays(
         xs, us = _flat(x, 1), _flat(u, 1)
         out = (real * 1)()
         if len(xs) != len(us):  # the C call has one length: give the error of the core
-            raise _types.error_of(
-                257, "x", "x and u need the same length, at least 2", None
-            )
+            raise _types.error_of(257, "x", "x and u need the same length, at least 2", None)
         _call(
             "thwaites_theta" + suffix,
             (real * max(1, len(xs)))(*xs),
@@ -284,26 +272,17 @@ def _arrays(
         )
         return out[0]
 
-    return {
-        f.__name__: f for f in (solve_dense, naca4_nodes, hess_smith, thwaites_theta)
-    }
+    return {f.__name__: f for f in (solve_dense, naca4_nodes, hess_smith, thwaites_theta)}
 
 
 def _wings(suffix: str, real: type) -> dict[str, Callable]:
     """Build both precisions of the expanded wing bindings."""
 
-    def vlm_general(
-        aspect_ratio,
-        taper,
-        sweep,
-        alpha,
-        strips,
-        rows,
-        spacing,
-        dihedral,
-        camber_slope,
-        moment_ref,
-    ):
+    def vlm_general(aspect_ratio, taper, sweep, alpha, strips, rows, options):
+        spacing = options.get("spacing", 0)
+        dihedral = options.get("dihedral", 0.0)
+        camber_slope = options.get("camber_slope", ())
+        moment_ref = options.get("moment_ref", (0.0, 0.0))
         n, m = _size(strips), _size(rows)
         slopes, ref = list(camber_slope), list(moment_ref)
         if len(ref) != 2:
@@ -347,9 +326,7 @@ def _wings(suffix: str, real: type) -> dict[str, Callable]:
         )
         return _types.WingMoment(*out)
 
-    def lifting_line_nonlinear(
-        aspect_ratio, taper, alpha, section, damping, tolerance, max_steps
-    ):
+    def lifting_line_nonlinear(aspect_ratio, taper, alpha, section, damping, tolerance, max_steps):
         angles = list(alpha)
         work = (real * (2 * len(angles)))()
         out = (real * 3)()
@@ -386,10 +363,7 @@ def _wings(suffix: str, real: type) -> dict[str, Callable]:
             raise
         return _types.WingMoment(*out)
 
-    return {
-        f.__name__: f
-        for f in (vlm_general, lifting_line_general, lifting_line_nonlinear)
-    }
+    return {f.__name__: f for f in (vlm_general, lifting_line_general, lifting_line_nonlinear)}
 
 
 for _suffix, _type in (("", ct.c_double), ("_f32", ct.c_float)):

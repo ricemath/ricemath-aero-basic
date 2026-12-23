@@ -13,9 +13,7 @@ print(f"naca4_thickness t=0.12 x=0.3: {aero.naca4_thickness(0.12, 0.3, OPEN):.15
 camber = aero.naca5_camber(0.3, 0.15, 0.25)
 print(f"naca5_camber cl=0.3 p=0.15 x=0.25: {camber.yc:.15g} {camber.slope:.15g}")
 lift = aero.joukowski_lift(0.1, 0.1, 0.05)
-print(
-    f"joukowski_lift mu=(0.1,0.1) alpha=0.05: {lift.cl:.15g} {lift.chord:.15g} {lift.gamma:.15g}"
-)
+print(f"joukowski_lift mu=(0.1,0.1) alpha=0.05: {lift.cl:.15g} {lift.chord:.15g} {lift.gamma:.15g}")
 wing = aero.lifting_line(8, 0.5, 0.05, 0, 2 * math.pi, 4)
 print(f"lifting_line AR=8 taper=0.5 n=4: {wing.cl:.15g} {wing.cdi:.15g} {wing.e:.15g}")
 thin = aero.thin_naca4_f32(0.02, 0.4, 0.05)

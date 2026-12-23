@@ -186,17 +186,15 @@ functions! {
     "Vortex lattice with spacing, dihedral, camber slopes and a moment reference."
     vlm_general vlm_general_f32
     (aspect_ratio: real, taper: real, sweep: real, alpha: real, strips: size, rows: size,
-     spacing: code, dihedral: real, camber_slope: list, moment_ref: list)
+     options: list)
     ["aspect_ratio", "taper", "sweep", "alpha", "strips", "rows", "spacing", "dihedral", "camber_slope", "camber_slope_len", "moment_ref", "work", "work_len", "out"]
-    {slopes = flat(camber_slope, 1), reference = flat(moment_ref, 1)} => {
+    {settings = lattice_options(options)} => {
+        let (spacing, dihedral, slopes, moment_ref) = settings;
         let spacing = match spacing {
             0 => aero::vlm_general::Spacing::Equal,
             1 => aero::vlm_general::Spacing::Cosine,
             _ => return Err(aero::Error::InvalidInput {name: "spacing", reason: "must be 0 or 1"}),
         };
-        let moment_ref = reference.as_slice().try_into().map_err(|_| aero::Error::InvalidInput {
-            name: "moment_ref", reason: "must contain two values",
-        })?;
         let options = aero::vlm_general::VlmOptions {spacing, dihedral, camber_slope: &slopes, moment_ref};
         let n = if strips <= 100 && rows <= 8 { strips * rows } else { 0 };
         let mut work = vec![0.0; square(n)];

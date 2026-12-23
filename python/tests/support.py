@@ -36,11 +36,7 @@ def bits(values: list[float]) -> str:
 
 def rows() -> list[list[str]]:
     """Read the result lines; the last line gives their count."""
-    lines = (
-        Path(os.environ["RICEMATH_AERO_BASIC_RESULTS"])
-        .read_text(encoding="utf-8")
-        .splitlines()
-    )
+    lines = Path(os.environ["RICEMATH_AERO_BASIC_RESULTS"]).read_text(encoding="utf-8").splitlines()
     assert lines[-1] == f"END {len(lines) - 1}"
     return [line.split("\t") for line in lines[:-1]]
 

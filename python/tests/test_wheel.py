@@ -15,15 +15,9 @@ PACKAGE = Path(aero.__file__).resolve().parent
 
 def test_the_package_is_the_installed_one() -> None:
     """The package is in site-packages and has the version of the project."""
-    project = tomllib.loads(
-        (ROOT / "python/pyproject.toml").read_text(encoding="utf-8")
-    )["project"]
+    project = tomllib.loads((ROOT / "python/pyproject.toml").read_text(encoding="utf-8"))["project"]
     assert PACKAGE.parent.name == "site-packages"
-    assert (
-        importlib.metadata.version("pyrmathaerobasic")
-        == project["version"]
-        == aero.__version__
-    )
+    assert importlib.metadata.version("pyrmathaerobasic") == project["version"] == aero.__version__
     assert importlib.metadata.requires("pyrmathaerobasic") is None
 
 
@@ -34,9 +28,7 @@ def test_both_layers_load_the_files_of_the_wheel() -> None:
     assert aero.BACKEND == "pyo3"
     assert module.parent == PACKAGE
     assert module.name.endswith(tuple(importlib.machinery.EXTENSION_SUFFIXES))
-    library = Path(
-        vars(vars(ctypes_layer)["LIB"])["_name"]
-    )  # the path that ctypes loaded
+    library = Path(vars(vars(ctypes_layer)["LIB"])["_name"])  # the path that ctypes loaded
     assert library.parent == PACKAGE / "_lib"
     assert pyo3.__version__ == ctypes_layer.__version__
 
