@@ -203,6 +203,89 @@ BUFFERS.update(
 )
 
 
+NONLINEAR_ARGS = ["aspect_ratio", "taper", "alpha", "section", "damping", "tolerance", "max_steps"]
+NONLINEAR_FIELDS = ["CL", "CDi", "Cl"]
+
+
+def nonlinear_adapter() -> str:
+    """Generate the callback gateway: a MATLAB handle is the section curve; no error crosses C."""
+    calls = []
+    for suffix, real, hook in (("_f32", "float", "rm_section32"), ("", "double", "rm_section64")):
+        calls.append(
+            f"rm_aerobasic_lifting_line_nonlinear{suffix}(({real})ar, ({real})taper, "
+            f"(const {real} *)mxGetData(v), n, {hook}, &ctx, ({real})damping, ({real})tolerance, "
+            f"steps, ({real} *)mxGetData(work), length, ({real} *)mxGetData(out), d)"
+        )
+    return f"""typedef struct {{ const mxArray *fn; int failed; char text[192]; }} RmSectionContext;
+static double rm_section_value(size_t station, double angle, RmSectionContext *ctx)
+{{
+  if (ctx->failed) {{
+    return NAN;
+  }}
+  mxArray *in[3] = {{(mxArray *)ctx->fn, mxCreateDoubleScalar((double)station + 1.0),
+                    mxCreateDoubleScalar(angle)}};
+  mxArray *got = NULL;
+  mxArray *trap = mexCallMATLABWithTrap(1, &got, 3, in, "feval");
+  mxDestroyArray(in[1]);
+  mxDestroyArray(in[2]);
+  double value = NAN;
+  if (trap != NULL) {{
+    ctx->failed = 1;
+    (void)snprintf(ctx->text, sizeof ctx->text, "the section function raised an error");
+    mxDestroyArray(trap);
+  }} else if (got == NULL || !mxIsNumeric(got) || mxIsComplex(got) || mxGetNumberOfElements(got) != 1) {{
+    ctx->failed = 1;
+    (void)snprintf(ctx->text, sizeof ctx->text, "the section function must return one real number");
+  }} else {{
+    value = mxGetScalar(got);
+  }}
+  if (got != NULL) {{
+    mxDestroyArray(got);
+  }}
+  return value;
+}}
+static double rm_section64(size_t station, double angle, void *ctx)
+{{
+  return rm_section_value(station, angle, (RmSectionContext *)ctx);
+}}
+static float rm_section32(size_t station, float angle, void *ctx)
+{{
+  return (float)rm_section_value(station, (double)angle, (RmSectionContext *)ctx);
+}}
+static int32_t rm_mex_buffer_lifting_line_nonlinear(const mxArray *p[], int single,
+    mxArray **result, RmAerobasicErrorDetail *d)
+{{
+  const double ar = rm_scalar(p[1], 'd');
+  const double taper = rm_scalar(p[2], 'd');
+  const double damping = rm_scalar(p[5], 'd');
+  const double tolerance = rm_scalar(p[6], 'd');
+  const double steps_value = rm_scalar(p[7], 'd');
+  if (!mxIsClass(p[4], "function_handle")) {{
+    rm_fail("invalid_input", "section", "must be a function handle");
+  }}
+  if (!(steps_value >= 0 && steps_value <= 4294967295.0 && steps_value == floor(steps_value))) {{
+    rm_fail("invalid_input", "max_steps", "must be a whole number from 0 to 4294967295");
+  }}
+  const uint32_t steps = (uint32_t)steps_value;
+  const size_t n = rm_vector_length(p[3]);
+  const size_t length = n <= 500 ? 2 * n : 0;
+  mxArray *v = rm_copy_vector(p[3], single);
+  mxArray *work = rm_buffer(length, single);
+  mxArray *out = rm_buffer(3, single);
+  RmSectionContext ctx = {{p[4], 0, {{0}}}};
+  const int32_t code = single ? {calls[0]} : {calls[1]};
+  mxDestroyArray(v);
+  mxDestroyArray(work);
+  if (ctx.failed) {{
+    mxDestroyArray(out);
+    rm_fail("callback", "lifting_line_nonlinear", ctx.text);
+  }}
+  const char *keys[] = {{"CL", "CDi", "Cl"}};
+  *result = rm_pack(out, 3, keys, NULL);
+  return code;
+}}"""
+
+
 def wing_adapter(name: str) -> str:
     """Generate the expanded wing calls with owned vectors and bounded workspace."""
     lattice = name == "vlm_general"
@@ -460,6 +543,28 @@ def build() -> tuple[dict[str, str], dict[str, Any], dict[str, str]]:
         help_lines = [f"{arg}: {units.get(arg, 'Unit: none.')}" for _, arg in inputs]
         help_lines.extend((text, f"Output fields: {', '.join(fields)}."))
         files[WRAP + name + ".m"] = wrapper(name, [arg for _, arg in inputs], help_lines)
+    table.append(nonlinear_adapter())
+    buffer_entries.append(
+        f'  {{"lifting_line_nonlinear", {len(NONLINEAR_ARGS)}, rm_mex_buffer_lifting_line_nonlinear}},'
+    )
+    bound["lifting_line_nonlinear"] = NONLINEAR_ARGS
+    files[WRAP + "lifting_line_nonlinear.m"] = wrapper(
+        "lifting_line_nonlinear",
+        NONLINEAR_ARGS,
+        [
+            "aspect_ratio: Unit: none. Positive, finite.",
+            "taper: Unit: none. From 0 to 1.",
+            "alpha: Station angles. Unit: radian. Real vector.",
+            "section: Function handle, cl = section(station, angle). station counts from 1;",
+            "  angle is the effective angle in radian; cl is one real number (section lift).",
+            "damping: Unit: none. Above 0 and not above 1.",
+            "tolerance: Unit: none. Positive.",
+            "max_steps: Unit: none. Whole number above 0.",
+            "Output: struct with fields CL, CDi, Cl.",
+            "An error in section stops the iteration and throws ricemath:aerobasic:callback.",
+            "Scratch buffers are allocated by the gateway.",
+        ],
+    )
     table.extend(
         (
             f"#define RM_MEX_COUNT {len(entries)}",

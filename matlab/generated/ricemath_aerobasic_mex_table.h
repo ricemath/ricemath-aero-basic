@@ -526,6 +526,74 @@ static int32_t rm_mex_buffer_lifting_line_general(const mxArray *p[], int single
   *result = rm_pack(out, 3, keys, NULL);
   return code;
 }
+typedef struct { const mxArray *fn; int failed; char text[192]; } RmSectionContext;
+static double rm_section_value(size_t station, double angle, RmSectionContext *ctx)
+{
+  if (ctx->failed) {
+    return NAN;
+  }
+  mxArray *in[3] = {(mxArray *)ctx->fn, mxCreateDoubleScalar((double)station + 1.0),
+                    mxCreateDoubleScalar(angle)};
+  mxArray *got = NULL;
+  mxArray *trap = mexCallMATLABWithTrap(1, &got, 3, in, "feval");
+  mxDestroyArray(in[1]);
+  mxDestroyArray(in[2]);
+  double value = NAN;
+  if (trap != NULL) {
+    ctx->failed = 1;
+    (void)snprintf(ctx->text, sizeof ctx->text, "the section function raised an error");
+    mxDestroyArray(trap);
+  } else if (got == NULL || !mxIsNumeric(got) || mxIsComplex(got) || mxGetNumberOfElements(got) != 1) {
+    ctx->failed = 1;
+    (void)snprintf(ctx->text, sizeof ctx->text, "the section function must return one real number");
+  } else {
+    value = mxGetScalar(got);
+  }
+  if (got != NULL) {
+    mxDestroyArray(got);
+  }
+  return value;
+}
+static double rm_section64(size_t station, double angle, void *ctx)
+{
+  return rm_section_value(station, angle, (RmSectionContext *)ctx);
+}
+static float rm_section32(size_t station, float angle, void *ctx)
+{
+  return (float)rm_section_value(station, (double)angle, (RmSectionContext *)ctx);
+}
+static int32_t rm_mex_buffer_lifting_line_nonlinear(const mxArray *p[], int single,
+    mxArray **result, RmAerobasicErrorDetail *d)
+{
+  const double ar = rm_scalar(p[1], 'd');
+  const double taper = rm_scalar(p[2], 'd');
+  const double damping = rm_scalar(p[5], 'd');
+  const double tolerance = rm_scalar(p[6], 'd');
+  const double steps_value = rm_scalar(p[7], 'd');
+  if (!mxIsClass(p[4], "function_handle")) {
+    rm_fail("invalid_input", "section", "must be a function handle");
+  }
+  if (!(steps_value >= 0 && steps_value <= 4294967295.0 && steps_value == floor(steps_value))) {
+    rm_fail("invalid_input", "max_steps", "must be a whole number from 0 to 4294967295");
+  }
+  const uint32_t steps = (uint32_t)steps_value;
+  const size_t n = rm_vector_length(p[3]);
+  const size_t length = n <= 500 ? 2 * n : 0;
+  mxArray *v = rm_copy_vector(p[3], single);
+  mxArray *work = rm_buffer(length, single);
+  mxArray *out = rm_buffer(3, single);
+  RmSectionContext ctx = {p[4], 0, {0}};
+  const int32_t code = single ? rm_aerobasic_lifting_line_nonlinear_f32((float)ar, (float)taper, (const float *)mxGetData(v), n, rm_section32, &ctx, (float)damping, (float)tolerance, steps, (float *)mxGetData(work), length, (float *)mxGetData(out), d) : rm_aerobasic_lifting_line_nonlinear((double)ar, (double)taper, (const double *)mxGetData(v), n, rm_section64, &ctx, (double)damping, (double)tolerance, steps, (double *)mxGetData(work), length, (double *)mxGetData(out), d);
+  mxDestroyArray(v);
+  mxDestroyArray(work);
+  if (ctx.failed) {
+    mxDestroyArray(out);
+    rm_fail("callback", "lifting_line_nonlinear", ctx.text);
+  }
+  const char *keys[] = {"CL", "CDi", "Cl"};
+  *result = rm_pack(out, 3, keys, NULL);
+  return code;
+}
 #define RM_MEX_COUNT 27
 static const RmMexEntry rm_mex_table[] = {
   {"naca4_thickness", 3, "ddi", 1, rm_mex_fields_naca4_thickness, rm_mex_naca4_thickness, rm_mex_naca4_thickness_f32},
@@ -559,7 +627,7 @@ static const RmMexEntry rm_mex_table[] = {
 typedef struct { const char *name; int nin;
   int32_t (*call)(const mxArray **, int, mxArray **, RmAerobasicErrorDetail *);
 } RmMexBufferEntry;
-#define RM_MEX_BUFFER_COUNT 8
+#define RM_MEX_BUFFER_COUNT 9
 static const RmMexBufferEntry rm_mex_buffers[] = {
   {"solve_dense", 2, rm_mex_buffer_solve_dense},
   {"lifting_line", 6, rm_mex_buffer_lifting_line},
@@ -569,4 +637,5 @@ static const RmMexBufferEntry rm_mex_buffers[] = {
   {"thwaites_theta", 3, rm_mex_buffer_thwaites_theta},
   {"vlm_general", 10, rm_mex_buffer_vlm_general},
   {"lifting_line_general", 4, rm_mex_buffer_lifting_line_general},
+  {"lifting_line_nonlinear", 7, rm_mex_buffer_lifting_line_nonlinear},
 };
