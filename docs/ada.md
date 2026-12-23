@@ -224,6 +224,26 @@ Naca5.Naca5_Camber (0.3, 0.15, 0.3, R, Ok, E);
 
 **Method:** NACA Report 537 (reflexed) and NASA TM 4741 (6-series). The 6-series thickness is not offered: it needs stored tables.
 
+### Naca5_Reflex_Constants
+
+See "Naca5_Reflexed and Naca6" above for the inputs, the result, the errors and the method.
+
+### Naca5_Reflex_Camber
+
+See "Naca5_Reflexed and Naca6" above for the inputs, the result, the errors and the method.
+
+### Naca5_Reflex_Surface
+
+See "Naca5_Reflexed and Naca6" above for the inputs, the result, the errors and the method.
+
+### Naca6_Mean_Line
+
+See "Naca5_Reflexed and Naca6" above for the inputs, the result, the errors and the method.
+
+### Naca6_Mean_Line_G_H
+
+See "Naca5_Reflexed and Naca6" above for the inputs, the result, the errors and the method.
+
 ### Thin_Naca4
 
 **In plain words:** Gives you a fast estimate of the lift and the moment of a thin NACA 4-digit airfoil. You need it for a first design check, before you use a slower method.
