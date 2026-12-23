@@ -543,7 +543,8 @@ static double rm_section_value(size_t station, double angle, RmSectionContext *c
     ctx->failed = 1;
     (void)snprintf(ctx->text, sizeof ctx->text, "the section function raised an error");
     mxDestroyArray(trap);
-  } else if (got == NULL || !mxIsNumeric(got) || mxIsComplex(got) || mxGetNumberOfElements(got) != 1) {
+  } else if (got == NULL || !mxIsNumeric(got) ||
+      mxIsComplex(got) || mxGetNumberOfElements(got) != 1) {
     ctx->failed = 1;
     (void)snprintf(ctx->text, sizeof ctx->text, "the section function must return one real number");
   } else {
