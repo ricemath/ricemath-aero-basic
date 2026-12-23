@@ -120,6 +120,20 @@ my @table = (
     [ 'head_h1_cb',              'h',                                     [] ],
     [ 'head_entrainment_f_cb',   'h1',                                    [] ],
     [ 'ludwieg_tillmann_cf',     'h re_theta',                            [] ],
+    [ 'naca5_reflex_constants',  'designation',                           [qw(m k1 k2_k1)] ],
+    [ 'naca5_reflex_camber',     'designation design_cl x',               [qw(yc slope)] ],
+    [ 'naca5_reflex_surface',    'designation design_cl t x te',          [qw(xu yu xl yl)] ],
+    [ 'naca6_mean_line',         'loading design_cl x',                   [qw(yc slope)] ],
+    [ 'naca6_mean_line_g_h',     'loading',                               [qw(g h)] ],
+    [   'vlm_general',
+        'aspect_ratio taper sweep alpha strips rows spacing dihedral camber_slope moment_ref work',
+        [qw(cl cdi cm)]
+    ],
+    [ 'lifting_line_general', 'aspect_ratio taper alphas a0 work', [qw(cl cdi roll)] ],
+    [   'lifting_line_nonlinear',
+        'aspect_ratio taper alphas section context damping tolerance max_steps work',
+        [qw(cl cdi roll)]
+    ],
 
 );
 my $stash = \%Math::RiceMath::AeroBasic::;
@@ -201,7 +215,7 @@ Prebuilt libraries need no C compiler or XS code. Tests need C<Test2::V0>.
 =head1 EXPORTS
 
 Nothing is exported by default. C<@Math::RiceMath::AeroBasic::EXPORT_OK>
-lists all 56 calculation functions. Import the names used in each example:
+lists all 72 calculation functions. Import the names used in each example:
 
     use Math::RiceMath::AeroBasic qw(naca4_thickness naca4_thickness_f32);
 
@@ -599,6 +613,114 @@ The result is dimensionless.
 Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
 
 Single precision form, with the same arguments and ranges.
+
+=head2 naca5_reflex_constants(designation)
+
+Gives the constants of a reflexed NACA 5-digit mean line. B<Inputs:> C<designation> is the three-digit code 221, 231, 241
+or 251. Other codes are refused. B<Result:> A hash reference with C<m>,
+C<k1> and C<k2_k1>, all without unit. B<Errors:> C<InvalidInput> for an unknown designation.
+
+    my $r = naca5_reflex_constants(221);
+
+=head2 naca5_reflex_constants_f32(designation)
+
+Single precision form of L</naca5_reflex_constants(designation)>. Example: C<my $r = naca5_reflex_constants_f32(221);>.
+
+=head2 naca5_reflex_camber(designation, design_cl, x)
+
+Gives the mean-line height and slope of a reflexed NACA 5-digit airfoil. B<Inputs:> C<designation> follows
+L</naca5_reflex_constants(designation)>. C<design_cl> is the design lift coefficient, above 0 and at most 2. C<x> is a
+chord position in [0, 1]. B<Result:> A hash reference with C<yc> (height in chord units) and C<slope> (no unit).
+
+    my $r = naca5_reflex_camber( 221, 0.3, 0.3 );
+
+=head2 naca5_reflex_camber_f32(designation, design_cl, x)
+
+Single precision form of L</naca5_reflex_camber(designation, design_cl, x)>. Example:
+C<my $r = naca5_reflex_camber_f32( 221, 0.3, 0.3 );>.
+
+=head2 naca5_reflex_surface(designation, design_cl, t, x, te)
+
+Gives upper and lower surface points of a reflexed NACA 5-digit airfoil. B<Inputs:> C<designation> and C<design_cl>
+follow L</naca5_reflex_camber(designation, design_cl, x)>. C<t> is full thickness divided by chord in (0, 1]. C<x> is a
+chord position in [0, 1]. C<te> is 0 (open) or 1 (closed). B<Result:> A hash reference with C<xu>, C<yu>, C<xl> and
+C<yl> in chord units.
+
+    my $r = naca5_reflex_surface( 221, 0.3, 0.12, 0.3, 1 );
+
+=head2 naca5_reflex_surface_f32(designation, design_cl, t, x, te)
+
+Single precision form of L</naca5_reflex_surface(designation, design_cl, t, x, te)>. Example:
+C<my $r = naca5_reflex_surface_f32( 221, 0.3, 0.12, 0.3, 1 );>.
+
+=head2 naca6_mean_line(loading, design_cl, x)
+
+Gives the mean-line height and slope of a NACA 6-series line. B<Inputs:> C<loading> is the chordwise extent of the
+design loading, from 0 up to but not 1. C<design_cl> is the design lift coefficient, above 0 and at most 2. C<x> is a
+chord position above 0 and at most 1.
+B<Result:> A hash reference with C<yc> (height in chord units) and C<slope> (no unit).
+
+    my $r = naca6_mean_line( 0.5, 0.3, 0.3 );
+
+=head2 naca6_mean_line_f32(loading, design_cl, x)
+
+Single precision form of L</naca6_mean_line(loading, design_cl, x)>. Example:
+C<my $r = naca6_mean_line_f32( 0.5, 0.3, 0.3 );>.
+
+=head2 naca6_mean_line_g_h(loading)
+
+Gives the two constants of a NACA 6-series mean line. B<Inputs:> C<loading> is the chordwise extent of the design
+loading, from 0 up to but not 1. B<Result:> A hash reference with C<g> and C<h>, both without unit.
+
+    my $r = naca6_mean_line_g_h(0.5);
+
+=head2 naca6_mean_line_g_h_f32(loading)
+
+Single precision form of L</naca6_mean_line_g_h(loading)>. Example: C<my $r = naca6_mean_line_g_h_f32(0.5);>.
+
+=head2 vlm_general(aspect_ratio, taper, sweep, alpha, strips, rows, spacing, dihedral, camber_slope, moment_ref, work)
+
+Vortex lattice method with options. B<Inputs:> C<aspect_ratio>, C<taper>, C<sweep> and C<alpha> follow C<vlm>.
+C<strips> is an even number from 2 to 100 and C<rows> from 1 to 8. C<spacing> is 0 (equal) or 1 (cosine). C<dihedral>
+is in radians, from -1.2 to 1.2. C<camber_slope> is an array reference: empty, or C<strips * rows> slopes from -1 to 1.
+C<moment_ref> is an array reference C<[x, z]>. C<work> is an array reference with at least C<N * (N + 1)> numbers,
+C<N = strips * rows>. B<Result:> A hash reference with C<cl>, C<cdi> and C<cm>, all without unit.
+
+    my $r = vlm_general( 8, 0.5, 0.1, 0.05, 4, 1, 0, 0, [], [ 0.25, 0 ], [ (0) x 20 ] );
+
+=head2 vlm_general_f32(aspect_ratio, taper, sweep, alpha, strips, rows, spacing, dihedral, camber_slope, moment_ref, work)
+
+Single precision form of L</vlm_general(aspect_ratio, taper, sweep, alpha, strips, rows, spacing, dihedral, camber_slope, moment_ref, work)>.
+
+=head2 lifting_line_general(aspect_ratio, taper, alphas, a0, work)
+
+Lifting line for a wing with unequal angles on the two sides. B<Inputs:> C<aspect_ratio> is above 0. C<taper> is from 0
+to 10. C<alphas> is an array reference of 1 to 500 angles in radians. C<a0> is the section lift slope per radian, above
+0. C<work> is an array reference with at least C<n * (n + 1)> numbers. B<Result:> A hash reference with C<cl>, C<cdi>
+and C<roll>, all without unit.
+
+    my $r = lifting_line_general( 8, 0.5, [ 0.05, 0.05 ], 6.2832, [ (0) x 6 ] );
+
+=head2 lifting_line_general_f32(aspect_ratio, taper, alphas, a0, work)
+
+Single precision form of L</lifting_line_general(aspect_ratio, taper, alphas, a0, work)>.
+
+=head2 lifting_line_nonlinear(aspect_ratio, taper, alphas, section, context, damping, tolerance, max_steps, work)
+
+Lifting line with a section lift curve that is not a straight line. B<Inputs:> C<aspect_ratio>, C<taper>, C<alphas> and
+C<work> follow L</lifting_line_general(aspect_ratio, taper, alphas, a0, work)>. C<section> is a code reference called as
+C<section($j, $alpha_effective)>. It returns the section lift coefficient. C<context> is C<undef> or a user value.
+C<damping> is in (0, 1]. C<tolerance> is above 0. C<max_steps> is a positive whole number. B<Result:> A hash
+reference with C<cl>, C<cdi> and C<roll>. B<Errors:> An exception in C<section> is turned into an error. It does not
+cross the C call.
+
+    my $r = lifting_line_nonlinear( 8, 0.5, [ 0.05, 0.05 ],
+        sub { my ( $j, $x ) = @_; return 6.2832 * $x / ( 1 + 2 * $x * $x ) },
+        undef, 0.025, 1e-12, 1000, [ (0) x 6 ] );
+
+=head2 lifting_line_nonlinear_f32(aspect_ratio, taper, alphas, section, context, damping, tolerance, max_steps, work)
+
+Single precision form of L</lifting_line_nonlinear(aspect_ratio, taper, alphas, section, context, damping, tolerance, max_steps, work)>.
 
 =head1 ERRORS
 

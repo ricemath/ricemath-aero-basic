@@ -106,6 +106,38 @@ static int run(int fn, const double *a, size_t na, double *out, size_t *nout, Rm
     *nout = 1; return rm_aerobasic_head_entrainment_f_cb(a[0], out, d);
   case 27: if (na != 2) return STATUS_BAD_CALL;
     *nout = 1; return rm_aerobasic_ludwieg_tillmann_cf(a[0], a[1], out, d);
+  case 28: if (na != 1 || !whole(a[0], 2147483647.0, &k)) return STATUS_BAD_CALL;
+    *nout = 3; return rm_aerobasic_naca5_reflex_constants((int32_t)k, out, d);
+  case 29: if (na != 3 || !whole(a[0], 2147483647.0, &k)) return STATUS_BAD_CALL;
+    *nout = 2; return rm_aerobasic_naca5_reflex_camber((int32_t)k, a[1], a[2], out, d);
+  case 30: if (na != 6 || !whole(a[0], 2147483647.0, &k) || !whole(a[5], 1, &n)) return STATUS_BAD_CALL;
+    *nout = 4;
+    return rm_aerobasic_naca5_reflex_surface((int32_t)k, a[1], a[2], a[3], (int32_t)n, out, d);
+  case 31: if (na != 3) return STATUS_BAD_CALL;
+    *nout = 2; return rm_aerobasic_naca6_mean_line(a[0], a[1], a[2], out, d);
+  case 32: if (na != 1) return STATUS_BAD_CALL;
+    *nout = 2; return rm_aerobasic_naca6_mean_line_g_h(a[0], out, d);
+  case 33: { /* ar, taper, sweep, alpha, strips, rows, spacing, dihedral, xref, zref, slopes... */
+    size_t rows = 0, sp = 0;
+    if (na < 10 || !whole(a[4], max, &n) || !whole(a[5], max, &rows) || !whole(a[6], 1, &sp))
+      return STATUS_BAD_CALL;
+    /* A size the library rejects (strips, rows) needs no work space: it names the field. */
+    w = (n <= 100 && rows <= 8) ? n * rows * (n * rows + 1) : 1;
+    work = zeros(w); if (!work) return STATUS_BAD_CALL;
+    *nout = 3;
+    rc = rm_aerobasic_vlm_general(a[0], a[1], a[2], a[3], n, rows, (int32_t)sp, a[7], a + 10, na - 10,
+                                  a + 8, work, w, out, d);
+    free(work); return rc;
+  }
+  case 34: { /* ar, taper, a0, alpha... */
+    if (na < 3) return STATUS_BAD_CALL;
+    n = na - 3;
+    w = n <= 500 ? n * (n + 1) : 1;
+    work = zeros(w); if (!work) return STATUS_BAD_CALL;
+    *nout = 3;
+    rc = rm_aerobasic_lifting_line_general(a[0], a[1], a + 3, n, a[2], work, w, out, d);
+    free(work); return rc;
+  }
   default: return STATUS_BAD_CALL;
   }
 }
@@ -136,6 +168,59 @@ SEXP ab_call(SEXP fn, SEXP args) {
   return res;
 }
 
+/* The state of one nonlinear solve: the R function, its environment and a failure flag. */
+typedef struct { SEXP fn; SEXP rho; int failed; } SectionCtx;
+
+/* Calls the R function as fn(station, angle). An R error is caught here (R_tryEval): it never
+   crosses the C call. A failed call gives NaN, so the library stops with not_finite. */
+static double section_cb(size_t j, double angle, void *p) {
+  SectionCtx *c = (SectionCtx *)p;
+  if (c->failed) return NAN;
+  int err = 0;
+  SEXP call = PROTECT(lang3(c->fn, ScalarReal((double)(j + 1)), ScalarReal(angle)));
+  SEXP v = R_tryEval(call, c->rho, &err);
+  double r = NAN;
+  if (err || v == NULL || TYPEOF(v) != REALSXP || XLENGTH(v) != 1) c->failed = 1;
+  else r = REAL(v)[0];
+  UNPROTECT(1);
+  return r;
+}
+
+/* args: aspect_ratio, taper, damping, tolerance, max_steps, alpha...; the result is as ab_call. */
+SEXP ab_lifting_line_nonlinear(SEXP args, SEXP fn, SEXP rho) {
+  if (TYPEOF(args) != REALSXP || !isFunction(fn) || !isEnvironment(rho)) error("bad call");
+  size_t na = (size_t)XLENGTH(args);
+  const double *a = REAL(args);
+  size_t steps = 0;
+  double out[3] = {0, 0, 0};
+  RmAerobasicErrorDetail d;
+  memset(&d, 0, sizeof d);
+  SectionCtx ctx = {fn, rho, 0};
+  int status = STATUS_BAD_CALL;
+  if (na >= 6 && whole(a[4], 4294967295.0, &steps)) {
+    size_t n = na - 5;
+    size_t w = n <= 500 ? 2 * n : 1;
+    double *work = zeros(w);
+    if (!work) error("out of memory");
+    status = rm_aerobasic_lifting_line_nonlinear(a[0], a[1], a + 5, n, section_cb, &ctx, a[2], a[3],
+                                                 (uint32_t)steps, work, w, out, &d);
+    free(work);
+  }
+  d.field[sizeof d.field - 1] = 0;
+  d.reason[sizeof d.reason - 1] = 0;
+  SEXP res = PROTECT(allocVector(VECSXP, 4));
+  SET_VECTOR_ELT(res, 0, ScalarInteger(status));
+  SEXP vals = PROTECT(allocVector(REALSXP, status == 0 ? 3 : 0));
+  if (status == 0) memcpy(REAL(vals), out, sizeof out);
+  SET_VECTOR_ELT(res, 1, vals);
+  SET_VECTOR_ELT(res, 2, mkString(d.field));
+  SET_VECTOR_ELT(res, 3, mkString(status == STATUS_BAD_CALL ? "bad call"
+                                  : ctx.failed ? "the section function failed or gave no single number"
+                                               : d.reason));
+  UNPROTECT(2);
+  return res;
+}
+
 SEXP ab_kind_name(SEXP code) {
   if (TYPEOF(code) != INTSXP || XLENGTH(code) != 1) error("bad call");
   return mkString(rm_aerobasic_error_kind_name(INTEGER(code)[0]));
@@ -145,6 +230,7 @@ SEXP ab_version(void) { return mkString(rm_aerobasic_version()); }
 
 static const R_CallMethodDef calls[] = {
   {"ab_call", (DL_FUNC)&ab_call, 2},
+  {"ab_lifting_line_nonlinear", (DL_FUNC)&ab_lifting_line_nonlinear, 3},
   {"ab_kind_name", (DL_FUNC)&ab_kind_name, 1},
   {"ab_version", (DL_FUNC)&ab_version, 0},
   {NULL, NULL, 0}

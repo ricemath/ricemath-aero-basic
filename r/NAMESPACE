@@ -13,3 +13,5 @@ export(kp_wall_shear_parameter)
 export(head_h1_cb)
 export(head_entrainment_f_cb)
 export(ludwieg_tillmann_cf)
+export(naca5_reflex_constants, naca5_reflex_camber, naca5_reflex_surface, naca6_mean_line,
+       naca6_mean_line_g_h, vlm_general, lifting_line_general, lifting_line_nonlinear)
