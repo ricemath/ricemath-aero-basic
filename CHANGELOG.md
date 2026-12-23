@@ -7,6 +7,7 @@ All notable changes for users of ricemath-aero-basic. Each release has its own h
 ## Unreleased
 
 - Add the optional C header ricemath_aero_basic_uncertain.h with the guarded measured types, the note text function and a `_propagate` export (and `_f32` twin) for each in-scope function.
+- Add the measured C calls `rm_aero_basic_<name>_u` and `_f32_u` for each in-scope function to the optional C header: measured inputs in plain order, measured outputs, and a note that the caller must inspect.
 - Add the NuGet package RiceMath.AeroBasic with the C library for each platform, and the workflow nuget.yml that builds, replays and publishes it.
 
 - Add `lifting_line_nonlinear` to MATLAB and Octave: the section curve is a function handle, and an error in it is reported as `ricemath:aerobasic:callback`.
