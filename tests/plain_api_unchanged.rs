@@ -275,7 +275,7 @@ fn emit_plain_api() -> Result<(), Box<dyn core::error::Error>> {
 }
 
 fn thickness<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
-    ricemath_aero_basic::naca4_thickness(c.arg(0), c.arg(1), c.trailing_edge()).map(|v| vec![v])
+    ricemath_aero_basic::naca4_thickness(c.arg(0), c.arg(1), c.trailing_edge().expect("thickness trailing edge")).map(|v| vec![v])
 }
 
 #[test]
