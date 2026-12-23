@@ -252,6 +252,36 @@ Thin_Airfoil.Thin_Naca4 (0.02, 0.4, 0.0698, Q, Ok, E);
 
 **Method:** Thin-airfoil theory with Fourier terms of the mean line.
 
+### Thin_Naca4
+
+**In plain words:** Gives you a fast estimate of the lift and the moment of a thin NACA 4-digit airfoil. You need it for a first design check, before you use a slower method.
+
+**Call:** `Thin_Airfoil.Thin_Naca4 (M, P, Alpha, Result, Ok, E)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| M | Real | chord fraction | maximum camber | 0 to 0.5 |
+| P | Real | chord fraction | place of maximum camber | 0 to less than 1 |
+| Alpha | Real | radian | angle of attack | finite |
+
+**Result:** `Result` is four `Real` values, no unit except the first: the angle of zero lift (radian), the lift coefficient, the moment coefficient about the leading edge and the moment coefficient about the quarter chord.
+
+**Errors:** `Invalid_Input` with name `m`, `p` or `alpha`; `Not_Finite`.
+
+**Example:**
+
+```ada
+Thin_Airfoil.Thin_Naca4 (0.02, 0.4, 0.05, Q, Ok, E);
+```
+
+```text
+-0.036255  0.541954  -0.188608  -0.053120
+```
+
+**Method:** It uses closed-form integrals of the slope of the mean line from thin airfoil theory.
+
 ### Thin_Naca4_Fourier
 
 **In plain words:** Gives you one Fourier coefficient of the slope of the centre line of a NACA 4-digit airfoil. A Fourier coefficient is one term in a sum of cosine waves that describes the curve. You need it when you study the curve term by term.
