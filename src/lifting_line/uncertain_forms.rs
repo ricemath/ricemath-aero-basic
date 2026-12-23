@@ -22,15 +22,15 @@ fn elliptic_gradients(ar: f64, a0: f64, alpha: f64) -> ([f64; 3], [f64; 3]) {
     let pa = pi * ar;
     let d = 1.0 + a0 / pa;
     let cl = a0 * alpha / d;
-    let cl_ar = a0 * a0 * alpha / (pi * ar * ar * d * d);
-    let cl_a0 = alpha / (d * d);
-    let cl_alpha = a0 / d;
-    let g_cl = [cl_ar, cl_a0, cl_alpha];
+    let cl_r = a0 * a0 * alpha / (pi * ar * ar * d * d);
+    let cl_a = alpha / (d * d);
+    let cl_al = a0 / d;
+    let g_cl = [cl_r, cl_a, cl_al];
     let cdi_of = |dc: f64| 2.0 * cl * dc / pa;
     let g_cdi = [
-        cdi_of(cl_ar) - cl * cl / (pa * ar),
-        cdi_of(cl_a0),
-        cdi_of(cl_alpha),
+        cdi_of(cl_r) - cl * cl / (pa * ar),
+        cdi_of(cl_a),
+        cdi_of(cl_al),
     ];
     (g_cl, g_cdi)
 }
@@ -43,7 +43,7 @@ fn elliptic_gradients(ar: f64, a0: f64, alpha: f64) -> ([f64; 3], [f64; 3]) {
 /// `values` and `std_devs` hold the inputs `[aspect_ratio, a0, alpha]` in the order of
 /// [`elliptic_wing`]. `corr` is the correlation matrix (identity when `None`); it must be
 /// symmetric with unit diagonal and positive semidefinite. Each gradient holds the full partial
-/// derivative of every input, also of an exact one (std_dev 0). Output order: `[CL, CDi]`.
+/// derivative of every input, also of an exact one (`std_dev` 0). Output order: `[CL, CDi]`.
 ///
 /// # Precision
 ///
@@ -58,7 +58,7 @@ fn elliptic_gradients(ar: f64, a0: f64, alpha: f64) -> ([f64; 3], [f64; 3]) {
 ///
 /// ```
 /// use ricemath_aero_basic::lifting_line::elliptic_wing_propagate;
-/// let [cl, _cdi] = elliptic_wing_propagate(&[8.0_f64, 6.28, 0.1], &[0.0, 0.0, 0.01], None)
+/// let [cl, _cdi] = elliptic_wing_propagate(&[8.0_f64, 6.3, 0.1], &[0.0, 0.0, 0.01], None)
 ///     .unwrap();
 /// assert!(cl.output.std_dev > 0.0);
 /// ```
@@ -134,7 +134,7 @@ pub fn elliptic_wing_propagate<T: Float>(
 /// use ricemath_aero_basic::lifting_line::elliptic_wing_u;
 /// use ricemath_aero_basic::uncertain::Measured;
 /// let m = |v, s| Measured::new(v, s).unwrap();
-/// let r = elliptic_wing_u(m(8.0_f64, 0.0), m(6.28, 0.0), m(0.1, 0.01)).unwrap();
+/// let r = elliptic_wing_u(m(8.0_f64, 0.0), m(6.3, 0.0), m(0.1, 0.01)).unwrap();
 /// assert!(r.cl.unwrap().std_dev > 0.0);
 /// ```
 ///

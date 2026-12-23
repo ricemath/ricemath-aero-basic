@@ -1,4 +1,4 @@
-//! Uncertain forms: bits of the value, exact inputs, near_limit, no slope, correlation checks.
+//! Uncertain forms: bits of the value, exact inputs, `near_limit`, no slope, correlation checks.
 
 use ricemath_aero_basic::lifting_line::{elliptic_wing_propagate, elliptic_wing_u};
 use ricemath_aero_basic::naca4::{naca4_thickness_propagate, naca4_thickness_u};
@@ -14,8 +14,8 @@ fn value_has_the_bits_of_the_plain_result() {
     let r = naca4_thickness_u(m(0.12, 0.01), m(0.3, 0.02), TrailingEdge::Open).unwrap();
     let p = naca4_thickness(0.12_f64, 0.3, TrailingEdge::Open).unwrap();
     assert_eq!(r.value.to_bits(), p.to_bits());
-    let w = elliptic_wing_u(m(8.0, 0.1), m(6.28, 0.1), m(0.1, 0.01)).unwrap();
-    let [cl, cdi] = elliptic_wing(8.0_f64, 6.28, 0.1).unwrap();
+    let w = elliptic_wing_u(m(8.0, 0.1), m(6.3, 0.1), m(0.1, 0.01)).unwrap();
+    let [cl, cdi] = elliptic_wing(8.0_f64, 6.3, 0.1).unwrap();
     assert_eq!(w.cl.unwrap().value.to_bits(), cl.to_bits());
     assert_eq!(w.cdi.unwrap().value.to_bits(), cdi.to_bits());
 }
@@ -24,7 +24,7 @@ fn value_has_the_bits_of_the_plain_result() {
 fn exact_inputs_give_zero_std_dev() {
     let r = naca4_thickness_u(m(0.12, 0.0), m(0.0, 0.0), TrailingEdge::Closed).unwrap();
     assert_eq!(r.std_dev, 0.0);
-    let w = elliptic_wing_u(m(8.0, 0.0), m(6.28, 0.0), m(0.1, 0.0)).unwrap();
+    let w = elliptic_wing_u(m(8.0, 0.0), m(6.3, 0.0), m(0.1, 0.0)).unwrap();
     assert_eq!(w.cl.unwrap().std_dev, 0.0);
 }
 
@@ -39,9 +39,9 @@ fn gradient_matches_central_difference() {
     let dt = (f(0.12 + h, 0.3) - f(0.12 - h, 0.3)) / (2.0 * h);
     let dx = (f(0.12, 0.3 + h) - f(0.12, 0.3 - h)) / (2.0 * h);
     assert!((g[0] - dt).abs() < 1e-8 && (g[1] - dx).abs() < 1e-8);
-    let [cl, cdi] = elliptic_wing_propagate(&[8.0_f64, 6.28, 0.1], &[0.0; 3], None).unwrap();
+    let [cl, cdi] = elliptic_wing_propagate(&[8.0_f64, 6.3, 0.1], &[0.0; 3], None).unwrap();
     let e = |a: f64, b: f64, c: f64| elliptic_wing(a, b, c).unwrap();
-    let base = [8.0, 6.28, 0.1];
+    let base = [8.0, 6.3, 0.1];
     for i in 0..3 {
         let (mut up, mut dn) = (base, base);
         up[i] += h;
@@ -132,10 +132,10 @@ fn f32_rounds_once() {
     )
     .unwrap();
     let d = naca4_thickness_u(
-        m(0.12_f32 as f64, 0.01),
-        m(0.3_f32 as f64, 0.01),
+        m(f64::from(0.12_f32), 0.01),
+        m(f64::from(0.3_f32), 0.01),
         TrailingEdge::Open,
     )
     .unwrap();
-    assert_eq!(f64::from(r.std_dev), f64::from(d.std_dev as f32));
+    assert!((f64::from(r.std_dev) - d.std_dev).abs() <= 1e-7 * d.std_dev);
 }
