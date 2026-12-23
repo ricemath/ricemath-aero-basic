@@ -18,8 +18,12 @@ if ( !$native_lib ) {
 }
 my $eps  = 2.220446049250313e-16;
 my $root = File::Spec->catdir( $Bin, File::Spec->updir, File::Spec->updir );
-if ( !-d File::Spec->catdir( $root, 'tests', 'data' ) ) {
-    plan( skip_all => 'repository checkout required' );
+skip_without_data($root);
+
+sub skip_without_data {
+    my ($top) = @_;
+    return if -d File::Spec->catdir( $top, 'tests', 'data' );
+    return plan( skip_all => 'repository checkout required' );
 }
 
 sub row_hash {
