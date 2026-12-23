@@ -100,8 +100,8 @@ for f in funcs:
     outn = None
     outlen = False
     cb = False
-    m = re.search(r"\((\d+) values?\)", f["doc"])
-    nvals = int(m.group(1)) if m else None
+    m = re.search(r"\((\d+) values?\)|writes (\d+) values", f["doc"])
+    nvals = int(m.group(1) or m.group(2)) if m else None
     for i, (t, n) in enumerate(ps):
         cn = camel(n)
         if "(*" in t:
@@ -195,7 +195,7 @@ for f in funcs:
         decl.append(f"{T}* pOut = result")
     ind = "        "
     if decl:
-        out.append(ind + "fixed (" + ", ".join(decl) + ")")
+        out.append(ind + "fixed (" + decl[0].split(" ", 1)[0] + " " + ", ".join(d.split(" ", 1)[1] for d in decl) + ")")
         out.append(ind + LB)
     bi = ind + ("    " if decl else "")
     if cb:
@@ -235,7 +235,7 @@ for small in (False, True):
         base, sm = base_of(f["name"])
         if sm != small or base in SKIP:
             continue
-        if base in ("lifting_line_nonlinear", "vlm_general", "lifting_line_general"):
+        if base in ("lifting_line_nonlinear", "vlm_general", "lifting_line_general", "thwaites_theta"):
             continue
         d = info[f["name"]]
         meth = d["method"]
