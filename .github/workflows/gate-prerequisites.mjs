@@ -2,7 +2,7 @@
 // Run: node --test .github/workflows/gate-prerequisites.mjs
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
@@ -527,4 +527,63 @@ test('CI installs the Excel tools in the prefix used by the offline gate', () =>
     'prettier@3.10.2', '@types/node@22.20.7',
   ]) assert.ok(setup.includes(dependency), `setup lacks ${dependency}`);
   assert.equal(gateText.includes('npm install'), false, 'the gate must stay offline');
+});
+
+// Given the platform workflows, when checked, then they own their jobs and use portable runners.
+test('platform workflows own jobs and use portable runners and pinned actions', () => {
+  const folder = join(root, '.github/workflows');
+  for (const name of readdirSync(folder).filter((file) => /\.yml(?:\.new)?$/.test(file))) {
+    assert.ok(name.endsWith('.yml'), `unfinished workflow: ${name}`);
+    const text = readFileSync(join(folder, name), 'utf8');
+    assert.doesNotMatch(text, /macos-1[34](?!\d)|-march=native|target-cpu=native/);
+    for (const line of text.split('\n').filter((item) => /^\s*(?:-\s*)?uses:/.test(item))) {
+      assert.doesNotMatch(line, /\.github\/workflows\//);
+      assert.match(line, /@[0-9a-f]{40} # \S+$/);
+    }
+  }
+});
+
+const platformValues = {
+  LIB_CRATE: 'ricemath-aero-basic',
+  LIB_CAPI_PACKAGE: 'ricemath-aero-basic-capi',
+  LIB_CAPI_FILE: 'ricemath_aero_basic_capi',
+  LIB_HEADER: 'ricemath_aerobasic.h',
+  LIB_WASM_PACKAGE: 'ricemath-aero-basic-wasm',
+  LIB_PYTHON_PACKAGE: 'pyrmathaerobasic',
+  LIB_REPLAY_EXAMPLE: 'fixture_results',
+};
+
+// Given the pinned template, when adapted, then the C and platform jobs keep its contents.
+test('platform and C workflows match the template outside library env values', () => {
+  for (const name of ['release-ci.yml', 'c-release.yml']) {
+    const template = readFileSync(join(root, 'docs/sources/ci-template', name), 'utf8');
+    const expected = template.replace(/^  (LIB_\w+): .+$/gm,
+      (line, key) => key in platformValues ? `  ${key}: ${platformValues[key]}` : line);
+    assert.equal(readFileSync(join(root, '.github/workflows', name), 'utf8'), expected);
+  }
+});
+
+// Given the wheel template, when adapted, then its matrix stays and this library replays both layers.
+test('wheel matrix follows the template and replay uses aero fixtures', () => {
+  const wheel = readFileSync(join(root, '.github/workflows/wheels.yml'), 'utf8');
+  const template = readFileSync(join(root, 'docs/sources/ci-template/wheels.yml'), 'utf8');
+  const matrix = (text) => text.split('      matrix:\n')[1].split('    steps:\n')[0];
+  assert.equal(matrix(wheel), matrix(template));
+  assert.doesNotMatch(wheel, /\broots\b|catalog|wheel_replay\.py/);
+  assert.equal((wheel.match(/for test in test_wheel.py test_replay.py test_api.py; do/g) ?? []).length, 2);
+  assert.equal((wheel.match(/export RICEMATH_AERO_BASIC_RESULTS=/g) ?? []).length, 2);
+  assert.equal((wheel.match(/> "\$RICEMATH_AERO_BASIC_RESULTS"/g) ?? []).length, 2);
+  for (const [key, value] of Object.entries(platformValues)) {
+    if (key === 'LIB_CRATE' || key === 'LIB_HEADER') continue;
+    assert.ok(wheel.includes(`  ${key}: ${value}\n`), key);
+  }
+});
+
+// Given the copied guide, when read, then it records each library value and the template revision.
+test('CI guide records aero values and the pinned template revision', () => {
+  const guide = readFileSync(join(root, 'docs/ci-template.md'), 'utf8');
+  assert.ok(guide.includes('15fc77b485c44db343662499f8178473234f911f'));
+  for (const [key, value] of Object.entries(platformValues)) {
+    assert.ok(guide.includes(`| \`${key}\` | \`${value}\` |`), key);
+  }
 });
