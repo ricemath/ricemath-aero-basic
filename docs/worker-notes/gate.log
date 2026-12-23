@@ -1740,3 +1740,137 @@ Half thickness: 0.052940 chord
 INVALID_INPUT: t
 
 == Java jar: pom.xml fields and version, jar for this platform, replay from the jar
+ReplayTest: 3742 reference rows PASS
+BindingTest: 75 header functions, errors, 4 threads PASS
+LoaderTest: unsupported jar platform PASS
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+    Finished `release` profile [optimized] target(s) in 0.02s
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+    Finished `release` profile [optimized] target(s) in 0.04s
+types check: 3 exports and 36 Functions members declared, package public
+wasm replay: 2930 fixture rows with equal bits
+TAP version 13
+# Subtest: full-span references f64
+ok 1 - full-span references f64
+  ---
+  duration_ms: 20.625771
+  type: 'test'
+  ...
+# Subtest: lattice references f64
+ok 2 - lattice references f64
+  ---
+  duration_ms: 12.452557
+  type: 'test'
+  ...
+# Subtest: invalid general inputs f64
+ok 3 - invalid general inputs f64
+  ---
+  duration_ms: 1.744505
+  type: 'test'
+  ...
+# Subtest: full-span references f32
+ok 4 - full-span references f32
+  ---
+  duration_ms: 4.807061
+  type: 'test'
+  ...
+# Subtest: lattice references f32
+ok 5 - lattice references f32
+  ---
+  duration_ms: 10.713465
+  type: 'test'
+  ...
+# Subtest: invalid general inputs f32
+ok 6 - invalid general inputs f32
+  ---
+  duration_ms: 0.616056
+  type: 'test'
+  ...
+# Subtest: NACA family references f64
+ok 7 - NACA family references f64
+  ---
+  duration_ms: 12.965536
+  type: 'test'
+  ...
+# Subtest: invalid NACA family inputs f64
+ok 8 - invalid NACA family inputs f64
+  ---
+  duration_ms: 1.72246
+  type: 'test'
+  ...
+# Subtest: NACA family references f32
+ok 9 - NACA family references f32
+  ---
+  duration_ms: 13.307076
+  type: 'test'
+  ...
+# Subtest: invalid NACA family inputs f32
+ok 10 - invalid NACA family inputs f32
+  ---
+  duration_ms: 1.789332
+  type: 'test'
+  ...
+# Subtest: the sections are in order
+ok 11 - the sections are in order
+  ---
+  duration_ms: 4.574544
+  type: 'test'
+  ...
+# Subtest: every link starts with https:// or is a \# link inside the page
+ok 12 - every link starts with https:// or is a \# link inside the page
+  ---
+  duration_ms: 2.557006
+  type: 'test'
+  ...
+# Subtest: no line names the old repository
+ok 13 - no line names the old repository
+  ---
+  duration_ms: 1.135898
+  type: 'test'
+  ...
+# Subtest: a line that names the old repository fails the check, and the failure names the line
+ok 14 - a line that names the old repository fails the check, and the failure names the line
+  ---
+  duration_ms: 3.131597
+  type: 'test'
+  ...
+# Subtest: every function has its own section with an example
+ok 15 - every function has its own section with an example
+  ---
+  duration_ms: 6.223609
+  type: 'test'
+  ...
+# Subtest: the Quick start programs and the examples of the function sections print the page output
+ok 16 - the Quick start programs and the examples of the function sections print the page output
+  ---
+  duration_ms: 2040.142701
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2215.726794
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+13 files already formatted
+
+== Python: fmt, clippy and build of the pyo3 module (python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.09s
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling pyrmathaerobasic-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-150013-82552e2d2767475ea1c2547120593f37/demand-7f3cfc178c1348eeb4dfcc5686cdab84-20261223-060239/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 17.29s
+
+== Python: tests of both layers, fixture replay with the bits of the native build, documents
+........................................................................ [ 64%]
+.......................................                                  [100%]
