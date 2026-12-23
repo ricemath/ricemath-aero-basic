@@ -14,3 +14,4 @@ The third full gate run uses writable npm and XDG cache directories. It has pass
 The cache-adjusted rerun passed Java, WebAssembly and the 111 Python checkout tests. It is checking the installed wheel and remaining bindings; no code changes were made during this verification.
 Perl and R passed again; the rerun has reached Excel and MATLAB. The only earlier gate failures were cache write restrictions, both addressed through environment overrides.
 MATLAB completed with zero replay differences. The gate is rerunning XLL before the Go cache check and Ada stages.
+Go staticcheck and golangci-lint passed with zero issues using the writable cache. Go race tests and benchmark smoke runs passed; cross builds and Ada checks remain in the full gate.
