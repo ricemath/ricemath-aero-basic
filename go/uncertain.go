@@ -181,7 +181,15 @@ func Correlation(n int, r [][]float64) ([][]float64, error) {
 			}
 		}
 	}
-	bad := &BadCorrelationError{Reason: "is not positive semidefinite"}
+	if !semidefinite(m) {
+		return nil, &BadCorrelationError{Reason: "is not positive semidefinite"}
+	}
+	return m, nil
+}
+
+// semidefinite runs a Cholesky factorisation with a small tolerance.
+func semidefinite(m [][]float64) bool {
+	n := len(m)
 	l := make([][]float64, n)
 	for i := range l {
 		l[i] = make([]float64, n)
@@ -194,7 +202,7 @@ func Correlation(n int, r [][]float64) ([][]float64, error) {
 			}
 			if i == j {
 				if s < -1e-10 {
-					return nil, bad
+					return false
 				}
 				if s > 0 {
 					l[i][j] = math.Sqrt(s)
@@ -202,11 +210,11 @@ func Correlation(n int, r [][]float64) ([][]float64, error) {
 			} else if d := l[j][j]; d > 1e-12 {
 				l[i][j] = s / d
 			} else if math.Abs(s) > 1e-10 {
-				return nil, bad
+				return false
 			}
 		}
 	}
-	return m, nil
+	return true
 }
 
 // StdDevOfOutput gives sqrt(sum g[i] g[j] u[i] u[j] r[i][j]). An exact input adds nothing.
