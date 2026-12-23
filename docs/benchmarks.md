@@ -42,14 +42,14 @@ The scalar loop calls the scalar function for each element. The scalar kernel is
 ## Plain scalar calls before uncertainty support
 
 Measured on 2026-12-23 with library sources unchanged from base
-`f885c5`.
+`812c1a633c9974f2128df4b53c3433741c459c88`.
 The three functions are the repeated-call candidates listed above; no usage telemetry
 is available to rank public calls. Inputs are f64, with the same fixed normal input
 for each repetition: thickness (0.12, 0.3, Open), camber (0.02, 0.4, 0.3),
 and wing (8, 6, 0.05). The input values and result pass through `black_box`.
 
 Command: `nice -n 10 cargo bench --offline --locked -j 2 --bench plain_calls`.
-Release profile, default features, rustc 1.100.0; best of five runs of one million
+Release profile, default features, rustc 1.100.1; best of five runs of one million
 calls. Elapsed wall time divided by calls gives nanoseconds per call, including
 loop and `black_box` overhead. These timings are observations, not performance limits.
 
