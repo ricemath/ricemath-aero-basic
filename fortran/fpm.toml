@@ -21,6 +21,11 @@ name = "api"
 source-dir = "test"
 main = "api.f90"
 
+[[test]]
+name = "reference"
+source-dir = "test"
+main = "reference.f90"
+
 [[example]]
 name = "quickstart"
 source-dir = "example"
