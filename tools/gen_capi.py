@@ -374,26 +374,25 @@ def read_propagates(text: str) -> tuple[list[str], list[str]]:
     """Return the declarations and names of the propagate exports."""
     out: list[str] = []
     names: list[str] = []
-    one = re.compile(r'^single!\("([^"]*)", (\w+), (\w+), "(\w+)", ')
+    one = re.compile(r'\bsingle!\(\s*"([^"]*)",\s*(\w+),\s*(\w+),\s*"(\w+)",')
     many = re.compile(
-        r'^pexport!\("([^"]*)", (\w+), (\w+), \(([^)]*)\), \[([^\]]*)\], \(([^)]*)\),'
+        r'\bpexport!\(\s*"([^"]*)",\s*(\w+),\s*(\w+),\s*\(([^)]*)\),'
+        r"\s*\[([^\]]*)\],\s*\(([^)]*)\),"
     )
-    for line in text.splitlines():
-        if line.startswith("single!("):
-            found = one.match(line)
-            if not found:
-                msg = f"single line not readable: {line[:80]}"
-                raise GenError(msg)
-            doc, f64_name, f32_name, _ = found.groups()
-            lead = tail = ""
-        elif line.startswith("pexport!("):
-            found = many.match(line)
-            if not found:
-                msg = f"pexport line not readable: {line[:80]}"
-                raise GenError(msg)
+    if text.count("single!(\n") + text.count("single!(\"") != len(one.findall(text)):
+        msg = "a single! line cannot be read"
+        raise GenError(msg)
+    if text.count("pexport!(\n") + text.count("pexport!(\"") != len(many.findall(text)):
+        msg = "a pexport! line cannot be read"
+        raise GenError(msg)
+    found_all = [(m.start(), m, False) for m in one.finditer(text)]
+    found_all += [(m.start(), m, True) for m in many.finditer(text)]
+    for _, found, is_many in sorted(found_all, key=lambda item: item[0]):
+        if is_many:
             doc, f64_name, f32_name, lead, _, tail = found.groups()
         else:
-            continue
+            doc, f64_name, f32_name, _ = found.groups()
+            lead = tail = ""
         for name, real, suffix in (
             (f64_name, "double", ""),
             (f32_name, "float", "_f32"),

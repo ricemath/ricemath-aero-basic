@@ -51,109 +51,109 @@ typedef struct {
 #define RM_AERO_BASIC_NOTE_NONE 0u
 #define RM_AERO_BASIC_NOTE_NEAR_LIMIT 1u
 #define RM_AERO_BASIC_NOTE_UNAVAILABLE 2u
-/* Propagates uncertainty through thwaites_l_cb (1 output). */
+/* Propagates uncertainty through `thwaites_l_cb` (1 output). */
 int32_t rm_aerobasic_thwaites_l_cb_propagate(const double *values, const double *std_devs, const double *corr, rm_measured_out *out, double *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through thwaites_l_cb (1 output). */
+/* Propagates uncertainty through `thwaites_l_cb` (1 output). */
 int32_t rm_aerobasic_thwaites_l_cb_propagate_f32(const float *values, const float *std_devs, const float *corr, rm_measured_out_f32 *out, float *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through thwaites_h_cb (1 output). */
+/* Propagates uncertainty through `thwaites_h_cb` (1 output). */
 int32_t rm_aerobasic_thwaites_h_cb_propagate(const double *values, const double *std_devs, const double *corr, rm_measured_out *out, double *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through thwaites_h_cb (1 output). */
+/* Propagates uncertainty through `thwaites_h_cb` (1 output). */
 int32_t rm_aerobasic_thwaites_h_cb_propagate_f32(const float *values, const float *std_devs, const float *corr, rm_measured_out_f32 *out, float *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through kp_delta_star_ratio (1 output). */
+/* Propagates uncertainty through `kp_delta_star_ratio` (1 output). */
 int32_t rm_aerobasic_kp_delta_star_ratio_propagate(const double *values, const double *std_devs, const double *corr, rm_measured_out *out, double *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through kp_delta_star_ratio (1 output). */
+/* Propagates uncertainty through `kp_delta_star_ratio` (1 output). */
 int32_t rm_aerobasic_kp_delta_star_ratio_propagate_f32(const float *values, const float *std_devs, const float *corr, rm_measured_out_f32 *out, float *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through kp_theta_ratio (1 output). */
+/* Propagates uncertainty through `kp_theta_ratio` (1 output). */
 int32_t rm_aerobasic_kp_theta_ratio_propagate(const double *values, const double *std_devs, const double *corr, rm_measured_out *out, double *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through kp_theta_ratio (1 output). */
+/* Propagates uncertainty through `kp_theta_ratio` (1 output). */
 int32_t rm_aerobasic_kp_theta_ratio_propagate_f32(const float *values, const float *std_devs, const float *corr, rm_measured_out_f32 *out, float *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through kp_wall_shear_parameter (1 output). */
+/* Propagates uncertainty through `kp_wall_shear_parameter` (1 output). */
 int32_t rm_aerobasic_kp_wall_shear_parameter_propagate(const double *values, const double *std_devs, const double *corr, rm_measured_out *out, double *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through kp_wall_shear_parameter (1 output). */
+/* Propagates uncertainty through `kp_wall_shear_parameter` (1 output). */
 int32_t rm_aerobasic_kp_wall_shear_parameter_propagate_f32(const float *values, const float *std_devs, const float *corr, rm_measured_out_f32 *out, float *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through head_h1_cb (1 output). */
+/* Propagates uncertainty through `head_h1_cb` (1 output). */
 int32_t rm_aerobasic_head_h1_cb_propagate(const double *values, const double *std_devs, const double *corr, rm_measured_out *out, double *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through head_h1_cb (1 output). */
+/* Propagates uncertainty through `head_h1_cb` (1 output). */
 int32_t rm_aerobasic_head_h1_cb_propagate_f32(const float *values, const float *std_devs, const float *corr, rm_measured_out_f32 *out, float *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through head_entrainment_f_cb (1 output). */
+/* Propagates uncertainty through `head_entrainment_f_cb` (1 output). */
 int32_t rm_aerobasic_head_entrainment_f_cb_propagate(const double *values, const double *std_devs, const double *corr, rm_measured_out *out, double *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through head_entrainment_f_cb (1 output). */
+/* Propagates uncertainty through `head_entrainment_f_cb` (1 output). */
 int32_t rm_aerobasic_head_entrainment_f_cb_propagate_f32(const float *values, const float *std_devs, const float *corr, rm_measured_out_f32 *out, float *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through ludwieg_tillmann_cf (1 output; inputs h, re_theta). */
+/* Propagates uncertainty through `ludwieg_tillmann_cf` (1 output; inputs h, `re_theta`). */
 int32_t rm_aerobasic_ludwieg_tillmann_cf_propagate(const double *values, const double *std_devs, const double *corr, rm_measured_out *out, double *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through ludwieg_tillmann_cf (1 output; inputs h, re_theta). */
+/* Propagates uncertainty through `ludwieg_tillmann_cf` (1 output; inputs h, `re_theta`). */
 int32_t rm_aerobasic_ludwieg_tillmann_cf_propagate_f32(const float *values, const float *std_devs, const float *corr, rm_measured_out_f32 *out, float *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through thwaites_lambda (1 output; inputs theta, nu, dudx). */
+/* Propagates uncertainty through `thwaites_lambda` (1 output; inputs theta, nu, dudx). */
 int32_t rm_aerobasic_thwaites_lambda_propagate(const double *values, const double *std_devs, const double *corr, rm_measured_out *out, double *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through thwaites_lambda (1 output; inputs theta, nu, dudx). */
+/* Propagates uncertainty through `thwaites_lambda` (1 output; inputs theta, nu, dudx). */
 int32_t rm_aerobasic_thwaites_lambda_propagate_f32(const float *values, const float *std_devs, const float *corr, rm_measured_out_f32 *out, float *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through joukowski_cp (1 output; inputs mux, muy, alpha, theta). */
+/* Propagates uncertainty through `joukowski_cp` (1 output; inputs mux, muy, alpha, theta). */
 int32_t rm_aerobasic_joukowski_cp_propagate(const double *values, const double *std_devs, const double *corr, rm_measured_out *out, double *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through joukowski_cp (1 output; inputs mux, muy, alpha, theta). */
+/* Propagates uncertainty through `joukowski_cp` (1 output; inputs mux, muy, alpha, theta). */
 int32_t rm_aerobasic_joukowski_cp_propagate_f32(const float *values, const float *std_devs, const float *corr, rm_measured_out_f32 *out, float *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through thin_naca4_fourier (1 output; inputs m, p; exact n). */
+/* Propagates uncertainty through `thin_naca4_fourier` (1 output; inputs m, p; exact n). */
 int32_t rm_aerobasic_thin_naca4_fourier_propagate(const double *values, const double *std_devs, const double *corr, uint32_t n, rm_measured_out *out, double *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through thin_naca4_fourier (1 output; inputs m, p; exact n). */
+/* Propagates uncertainty through `thin_naca4_fourier` (1 output; inputs m, p; exact n). */
 int32_t rm_aerobasic_thin_naca4_fourier_propagate_f32(const float *values, const float *std_devs, const float *corr, uint32_t n, rm_measured_out_f32 *out, float *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through naca4_thickness (1 output; inputs t, x; exact te). */
+/* Propagates uncertainty through `naca4_thickness` (1 output; inputs t, x; exact te). */
 int32_t rm_aerobasic_naca4_thickness_propagate(const double *values, const double *std_devs, const double *corr, int32_t te, rm_measured_out *out, double *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through naca4_thickness (1 output; inputs t, x; exact te). */
+/* Propagates uncertainty through `naca4_thickness` (1 output; inputs t, x; exact te). */
 int32_t rm_aerobasic_naca4_thickness_propagate_f32(const float *values, const float *std_devs, const float *corr, int32_t te, rm_measured_out_f32 *out, float *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through naca4_camber (2 outputs: yc, slope; inputs m, p, x). */
+/* Propagates uncertainty through `naca4_camber` (2 outputs: yc, slope; inputs m, p, x). */
 int32_t rm_aerobasic_naca4_camber_propagate(const double *values, const double *std_devs, const double *corr, rm_measured_out *out, double *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through naca4_camber (2 outputs: yc, slope; inputs m, p, x). */
+/* Propagates uncertainty through `naca4_camber` (2 outputs: yc, slope; inputs m, p, x). */
 int32_t rm_aerobasic_naca4_camber_propagate_f32(const float *values, const float *std_devs, const float *corr, rm_measured_out_f32 *out, float *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through naca4_surface (4 outputs: xu, yu, xl, yl; inputs m, p, t, x; exact te). */
+/* Propagates uncertainty through `naca4_surface` (4 outputs: xu, yu, xl, yl; inputs m, p, t, x; exact te). */
 int32_t rm_aerobasic_naca4_surface_propagate(const double *values, const double *std_devs, const double *corr, int32_t te, rm_measured_out *out, double *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through naca4_surface (4 outputs: xu, yu, xl, yl; inputs m, p, t, x; exact te). */
+/* Propagates uncertainty through `naca4_surface` (4 outputs: xu, yu, xl, yl; inputs m, p, t, x; exact te). */
 int32_t rm_aerobasic_naca4_surface_propagate_f32(const float *values, const float *std_devs, const float *corr, int32_t te, rm_measured_out_f32 *out, float *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through naca4_thickness_max (2 outputs: x, y; input t; exact te; corr is ignored). */
+/* Propagates uncertainty through `naca4_thickness_max` (2 outputs: x, y; input t; exact te; corr is ignored). */
 int32_t rm_aerobasic_naca4_thickness_max_propagate(const double *values, const double *std_devs, const double *corr, int32_t te, rm_measured_out *out, double *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through naca4_thickness_max (2 outputs: x, y; input t; exact te; corr is ignored). */
+/* Propagates uncertainty through `naca4_thickness_max` (2 outputs: x, y; input t; exact te; corr is ignored). */
 int32_t rm_aerobasic_naca4_thickness_max_propagate_f32(const float *values, const float *std_devs, const float *corr, int32_t te, rm_measured_out_f32 *out, float *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through joukowski_point (2 outputs: x, y; inputs mux, muy, theta). */
+/* Propagates uncertainty through `joukowski_point` (2 outputs: x, y; inputs mux, muy, theta). */
 int32_t rm_aerobasic_joukowski_point_propagate(const double *values, const double *std_devs, const double *corr, rm_measured_out *out, double *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through joukowski_point (2 outputs: x, y; inputs mux, muy, theta). */
+/* Propagates uncertainty through `joukowski_point` (2 outputs: x, y; inputs mux, muy, theta). */
 int32_t rm_aerobasic_joukowski_point_propagate_f32(const float *values, const float *std_devs, const float *corr, rm_measured_out_f32 *out, float *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through joukowski_lift (3 outputs: cl, chord, gamma; inputs mux, muy, alpha). */
+/* Propagates uncertainty through `joukowski_lift` (3 outputs: cl, chord, gamma; inputs mux, muy, alpha). */
 int32_t rm_aerobasic_joukowski_lift_propagate(const double *values, const double *std_devs, const double *corr, rm_measured_out *out, double *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through joukowski_lift (3 outputs: cl, chord, gamma; inputs mux, muy, alpha). */
+/* Propagates uncertainty through `joukowski_lift` (3 outputs: cl, chord, gamma; inputs mux, muy, alpha). */
 int32_t rm_aerobasic_joukowski_lift_propagate_f32(const float *values, const float *std_devs, const float *corr, rm_measured_out_f32 *out, float *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through elliptic_wing (2 outputs: cl, cdi; inputs aspect_ratio, a0, alpha). */
+/* Propagates uncertainty through `elliptic_wing` (2 outputs: cl, cdi; inputs `aspect_ratio`, a0, alpha). */
 int32_t rm_aerobasic_elliptic_wing_propagate(const double *values, const double *std_devs, const double *corr, rm_measured_out *out, double *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through elliptic_wing (2 outputs: cl, cdi; inputs aspect_ratio, a0, alpha). */
+/* Propagates uncertainty through `elliptic_wing` (2 outputs: cl, cdi; inputs `aspect_ratio`, a0, alpha). */
 int32_t rm_aerobasic_elliptic_wing_propagate_f32(const float *values, const float *std_devs, const float *corr, rm_measured_out_f32 *out, float *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through naca5_constants (2 outputs: m, k1; inputs design_cl, p). */
+/* Propagates uncertainty through `naca5_constants` (2 outputs: m, k1; inputs `design_cl`, p). */
 int32_t rm_aerobasic_naca5_constants_propagate(const double *values, const double *std_devs, const double *corr, rm_measured_out *out, double *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through naca5_constants (2 outputs: m, k1; inputs design_cl, p). */
+/* Propagates uncertainty through `naca5_constants` (2 outputs: m, k1; inputs `design_cl`, p). */
 int32_t rm_aerobasic_naca5_constants_propagate_f32(const float *values, const float *std_devs, const float *corr, rm_measured_out_f32 *out, float *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through naca5_camber (2 outputs: yc, slope; inputs design_cl, p, x). */
+/* Propagates uncertainty through `naca5_camber` (2 outputs: yc, slope; inputs `design_cl`, p, x). */
 int32_t rm_aerobasic_naca5_camber_propagate(const double *values, const double *std_devs, const double *corr, rm_measured_out *out, double *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through naca5_camber (2 outputs: yc, slope; inputs design_cl, p, x). */
+/* Propagates uncertainty through `naca5_camber` (2 outputs: yc, slope; inputs `design_cl`, p, x). */
 int32_t rm_aerobasic_naca5_camber_propagate_f32(const float *values, const float *std_devs, const float *corr, rm_measured_out_f32 *out, float *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through naca5_surface (4 outputs: xu, yu, xl, yl; inputs design_cl, p, t, x; exact te). */
+/* Propagates uncertainty through `naca5_surface` (4 outputs: xu, yu, xl, yl; inputs `design_cl`, p, t, x; exact te). */
 int32_t rm_aerobasic_naca5_surface_propagate(const double *values, const double *std_devs, const double *corr, int32_t te, rm_measured_out *out, double *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through naca5_surface (4 outputs: xu, yu, xl, yl; inputs design_cl, p, t, x; exact te). */
+/* Propagates uncertainty through `naca5_surface` (4 outputs: xu, yu, xl, yl; inputs `design_cl`, p, t, x; exact te). */
 int32_t rm_aerobasic_naca5_surface_propagate_f32(const float *values, const float *std_devs, const float *corr, int32_t te, rm_measured_out_f32 *out, float *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through naca5_reflex_camber (2 outputs: yc, slope; exact designation; inputs design_cl, x). */
+/* Propagates uncertainty through `naca5_reflex_camber` (2 outputs: yc, slope; exact designation; inputs `design_cl`, x). */
 int32_t rm_aerobasic_naca5_reflex_camber_propagate(int32_t designation, const double *values, const double *std_devs, const double *corr, rm_measured_out *out, double *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through naca5_reflex_camber (2 outputs: yc, slope; exact designation; inputs design_cl, x). */
+/* Propagates uncertainty through `naca5_reflex_camber` (2 outputs: yc, slope; exact designation; inputs `design_cl`, x). */
 int32_t rm_aerobasic_naca5_reflex_camber_propagate_f32(int32_t designation, const float *values, const float *std_devs, const float *corr, rm_measured_out_f32 *out, float *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through naca5_reflex_surface (4 outputs: xu, yu, xl, yl; exact designation; inputs design_cl, t, x; exact te). */
+/* Propagates uncertainty through `naca5_reflex_surface` (4 outputs: xu, yu, xl, yl; exact designation; inputs `design_cl`, t, x; exact te). */
 int32_t rm_aerobasic_naca5_reflex_surface_propagate(int32_t designation, const double *values, const double *std_devs, const double *corr, int32_t te, rm_measured_out *out, double *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through naca5_reflex_surface (4 outputs: xu, yu, xl, yl; exact designation; inputs design_cl, t, x; exact te). */
+/* Propagates uncertainty through `naca5_reflex_surface` (4 outputs: xu, yu, xl, yl; exact designation; inputs `design_cl`, t, x; exact te). */
 int32_t rm_aerobasic_naca5_reflex_surface_propagate_f32(int32_t designation, const float *values, const float *std_devs, const float *corr, int32_t te, rm_measured_out_f32 *out, float *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through naca6_mean_line_g_h (2 outputs: g, h; input a). */
+/* Propagates uncertainty through `naca6_mean_line_g_h` (2 outputs: g, h; input a). */
 int32_t rm_aerobasic_naca6_mean_line_g_h_propagate(const double *values, const double *std_devs, const double *corr, rm_measured_out *out, double *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through naca6_mean_line_g_h (2 outputs: g, h; input a). */
+/* Propagates uncertainty through `naca6_mean_line_g_h` (2 outputs: g, h; input a). */
 int32_t rm_aerobasic_naca6_mean_line_g_h_propagate_f32(const float *values, const float *std_devs, const float *corr, rm_measured_out_f32 *out, float *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through naca6_mean_line (2 outputs: yc, slope; inputs a, design_cl, x). */
+/* Propagates uncertainty through `naca6_mean_line` (2 outputs: yc, slope; inputs a, `design_cl`, x). */
 int32_t rm_aerobasic_naca6_mean_line_propagate(const double *values, const double *std_devs, const double *corr, rm_measured_out *out, double *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through naca6_mean_line (2 outputs: yc, slope; inputs a, design_cl, x). */
+/* Propagates uncertainty through `naca6_mean_line` (2 outputs: yc, slope; inputs a, `design_cl`, x). */
 int32_t rm_aerobasic_naca6_mean_line_propagate_f32(const float *values, const float *std_devs, const float *corr, rm_measured_out_f32 *out, float *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through thin_naca4 (4 outputs: alpha_l0, cl, cm_le, cm_c4; inputs m, p, alpha). */
+/* Propagates uncertainty through `thin_naca4` (4 outputs: `alpha_l0`, cl, `cm_le`, `cm_c4`; inputs m, p, alpha). */
 int32_t rm_aerobasic_thin_naca4_propagate(const double *values, const double *std_devs, const double *corr, rm_measured_out *out, double *out_grad, RmAerobasicErrorDetail *detail);
-/* Propagates uncertainty through thin_naca4 (4 outputs: alpha_l0, cl, cm_le, cm_c4; inputs m, p, alpha). */
+/* Propagates uncertainty through `thin_naca4` (4 outputs: `alpha_l0`, cl, `cm_le`, `cm_c4`; inputs m, p, alpha). */
 int32_t rm_aerobasic_thin_naca4_propagate_f32(const float *values, const float *std_devs, const float *corr, rm_measured_out_f32 *out, float *out_grad, RmAerobasicErrorDetail *detail);
 /* Static zero-terminated text for a note; never null, never freed. */
 const char *rm_aero_basic_note_text(uint32_t note);

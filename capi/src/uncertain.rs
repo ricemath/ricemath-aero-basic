@@ -153,7 +153,7 @@ pub(super) struct Args<T> {
 }
 impl<T> Args<T> {
     /// Collects the pointers.
-    pub fn new(
+    pub(super) fn new(
         values: *const T,
         std_devs: *const T,
         corr: *const T,
