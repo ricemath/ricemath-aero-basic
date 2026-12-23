@@ -296,6 +296,21 @@ test -s target/java/example.expected || fail "Java example expected output is mi
 java --enable-native-access=ALL-UNNAMED -Dricemath.aero-basic.lib="$java_native_lib" -cp target/java com.ricemath.aerobasic.Example > target/java/example.out
 diff -u target/java/example.expected target/java/example.out
 
+step "C# and .NET: build with no package source, format check, header coverage and replay"
+export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+mkdir -p target/csharp
+for cs_project in csharp/src/RiceMath.AeroBasic.csproj csharp/tests/RiceMath.AeroBasic.Tests.csproj; do
+  dotnet restore "$cs_project" --source "$PWD/target/csharp/no-package-source"
+  dotnet build "$cs_project" -c Release --no-restore
+  dotnet format "$cs_project" --verify-no-changes --no-restore
+done
+cs_native_lib="$PWD/target/release/libricemath_aero_basic_capi.so"
+case "$(uname -s)" in
+  Darwin) cs_native_lib="$PWD/target/release/libricemath_aero_basic_capi.dylib" ;;
+  MINGW*|MSYS*) cs_native_lib="$PWD/target/release/ricemath_aero_basic_capi.dll" ;;
+esac
+RICEMATH_AERO_BASIC_LIB="$cs_native_lib" dotnet run --project csharp/tests/RiceMath.AeroBasic.Tests.csproj -c Release --no-build --no-restore
+
 step "Java jar: pom.xml fields and version, jar for this platform, replay from the jar"
 python3 -I - <<'PY' || fail "java/pom.xml is not valid or not equal to Cargo.toml"
 import re
