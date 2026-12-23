@@ -6,6 +6,7 @@ All notable changes for users of ricemath-aero-basic. Each release has its own h
 
 ## Unreleased
 
+- Add `lifting_line_nonlinear` to MATLAB and Octave: the section curve is a function handle, and an error in it is reported as `ricemath:aerobasic:callback`.
 - Add the reflexed NACA 5-digit, NACA 6-series mean line, `vlm_general`, `lifting_line_general` and `lifting_line_nonlinear` calls to Perl and R, with reference tests.
 - Add reflexed NACA 5-digit and NACA 6-series mean-line functions to Go and Ada, with reference tests.
 

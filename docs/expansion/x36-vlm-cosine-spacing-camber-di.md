@@ -42,3 +42,5 @@ Go and Ada now provide all functions of this note as native ports. WebAssembly/J
 ## C, Java and Python bindings
 
 C, Java and both Python backends now provide `vlm_general`, `lifting_line_general` and `lifting_line_nonlinear` in double and single precision. Python returns a `WingMoment` named tuple; Java returns a `WingMoment` or `WingMomentF` record. Callback exceptions return to the caller after the solver has returned. MATLAB and Octave also provide the two noncallback functions in both precisions; their numeric MEX gateway has no section-function callback channel. The other language bindings remain continuation work.
+
+MATLAB and Octave now also provide `lifting_line_nonlinear`: the section curve is a function handle called from the gateway, and an error in it is reported as `ricemath:aerobasic:callback`. COBOL does not yet have the expanded wing and NACA functions of this note.
