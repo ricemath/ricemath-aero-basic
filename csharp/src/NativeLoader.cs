@@ -1,5 +1,4 @@
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace RiceMath.AeroBasic;
@@ -22,7 +21,6 @@ public static class NativeLoader
         $"The C library of ricemath-aero-basic was not found. Set the environment variable {VariableName} " +
         $"to the full path of the file {ExpectedFileName}, or put that file where the system finds it.";
 
-    [ModuleInitializer]
     internal static void Install() =>
         NativeLibrary.SetDllImportResolver(typeof(NativeLoader).Assembly, Resolve);
 

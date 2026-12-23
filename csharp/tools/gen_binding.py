@@ -28,7 +28,8 @@ def pascal(n):
 
 def camel(n):
     s = pascal(n)
-    return s[:1].lower() + s[1:]
+    s = s[:1].lower() + s[1:]
+    return "@" + s if s in ("out", "ref", "in", "params", "base", "event", "object", "string", "lock", "checked") else s
 
 
 def base_of(n):

@@ -10,283 +10,283 @@ internal static unsafe partial class Native
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_solve_dense(double* a, nuint aLen, nuint n, double* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_solve_dense(double* a, nuint aLen, nuint n, double* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_solve_dense_f32(float* a, nuint aLen, nuint n, float* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_solve_dense_f32(float* a, nuint aLen, nuint n, float* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_naca4_thickness(double t, double x, int te, double* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_naca4_thickness(double t, double x, int te, double* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_naca4_thickness_f32(float t, float x, int te, float* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_naca4_thickness_f32(float t, float x, int te, float* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_naca4_camber(double m, double p, double x, double* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_naca4_camber(double m, double p, double x, double* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_naca4_camber_f32(float m, float p, float x, float* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_naca4_camber_f32(float m, float p, float x, float* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_naca4_surface(double m, double p, double t, double x, int te, double* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_naca4_surface(double m, double p, double t, double x, int te, double* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_naca4_surface_f32(float m, float p, float t, float x, int te, float* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_naca4_surface_f32(float m, float p, float t, float x, int te, float* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_naca4_thickness_max(double t, int te, double* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_naca4_thickness_max(double t, int te, double* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_naca4_thickness_max_f32(float t, int te, float* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_naca4_thickness_max_f32(float t, int te, float* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_joukowski_point(double mux, double muy, double theta, double* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_joukowski_point(double mux, double muy, double theta, double* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_joukowski_point_f32(float mux, float muy, float theta, float* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_joukowski_point_f32(float mux, float muy, float theta, float* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_joukowski_lift(double mux, double muy, double alpha, double* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_joukowski_lift(double mux, double muy, double alpha, double* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_joukowski_lift_f32(float mux, float muy, float alpha, float* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_joukowski_lift_f32(float mux, float muy, float alpha, float* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_joukowski_cp(double mux, double muy, double alpha, double theta, double* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_joukowski_cp(double mux, double muy, double alpha, double theta, double* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_joukowski_cp_f32(float mux, float muy, float alpha, float theta, float* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_joukowski_cp_f32(float mux, float muy, float alpha, float theta, float* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_lifting_line(double aspectRatio, double taper, double alphaRoot, double washout, double a0, nuint n, double* work, nuint workLen, double* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_lifting_line(double aspectRatio, double taper, double alphaRoot, double washout, double a0, nuint n, double* work, nuint workLen, double* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_lifting_line_f32(float aspectRatio, float taper, float alphaRoot, float washout, float a0, nuint n, float* work, nuint workLen, float* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_lifting_line_f32(float aspectRatio, float taper, float alphaRoot, float washout, float a0, nuint n, float* work, nuint workLen, float* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_elliptic_wing(double aspectRatio, double a0, double alpha, double* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_elliptic_wing(double aspectRatio, double a0, double alpha, double* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_elliptic_wing_f32(float aspectRatio, float a0, float alpha, float* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_elliptic_wing_f32(float aspectRatio, float a0, float alpha, float* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_naca5_constants(double designCl, double p, double* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_naca5_constants(double designCl, double p, double* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_naca5_constants_f32(float designCl, float p, float* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_naca5_constants_f32(float designCl, float p, float* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_naca5_camber(double designCl, double p, double x, double* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_naca5_camber(double designCl, double p, double x, double* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_naca5_camber_f32(float designCl, float p, float x, float* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_naca5_camber_f32(float designCl, float p, float x, float* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_naca5_surface(double designCl, double p, double t, double x, int te, double* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_naca5_surface(double designCl, double p, double t, double x, int te, double* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_naca5_surface_f32(float designCl, float p, float t, float x, int te, float* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_naca5_surface_f32(float designCl, float p, float t, float x, int te, float* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_naca4_nodes(double m, double p, double t, int te, double* out, nuint outLen, NativeDetail* detail);
+    internal static partial int rm_aerobasic_naca4_nodes(double m, double p, double t, int te, double* @out, nuint outLen, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_naca4_nodes_f32(float m, float p, float t, int te, float* out, nuint outLen, NativeDetail* detail);
+    internal static partial int rm_aerobasic_naca4_nodes_f32(float m, float p, float t, int te, float* @out, nuint outLen, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_hess_smith(double* nodes, nuint nodesLen, double alpha, double* work, nuint workLen, double* cp, nuint cpLen, double* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_hess_smith(double* nodes, nuint nodesLen, double alpha, double* work, nuint workLen, double* cp, nuint cpLen, double* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_hess_smith_f32(float* nodes, nuint nodesLen, float alpha, float* work, nuint workLen, float* cp, nuint cpLen, float* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_hess_smith_f32(float* nodes, nuint nodesLen, float alpha, float* work, nuint workLen, float* cp, nuint cpLen, float* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_naca5_reflex_constants(int designation, double* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_naca5_reflex_constants(int designation, double* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_naca5_reflex_constants_f32(int designation, float* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_naca5_reflex_constants_f32(int designation, float* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_naca5_reflex_camber(int designation, double designCl, double x, double* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_naca5_reflex_camber(int designation, double designCl, double x, double* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_naca5_reflex_camber_f32(int designation, float designCl, float x, float* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_naca5_reflex_camber_f32(int designation, float designCl, float x, float* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_naca5_reflex_surface(int designation, double designCl, double t, double x, int te, double* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_naca5_reflex_surface(int designation, double designCl, double t, double x, int te, double* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_naca5_reflex_surface_f32(int designation, float designCl, float t, float x, int te, float* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_naca5_reflex_surface_f32(int designation, float designCl, float t, float x, int te, float* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_naca6_mean_line(double a, double designCl, double x, double* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_naca6_mean_line(double a, double designCl, double x, double* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_naca6_mean_line_f32(float a, float designCl, float x, float* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_naca6_mean_line_f32(float a, float designCl, float x, float* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_naca6_mean_line_g_h(double a, double* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_naca6_mean_line_g_h(double a, double* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_naca6_mean_line_g_h_f32(float a, float* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_naca6_mean_line_g_h_f32(float a, float* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_thin_naca4(double m, double p, double alpha, double* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_thin_naca4(double m, double p, double alpha, double* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_thin_naca4_f32(float m, float p, float alpha, float* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_thin_naca4_f32(float m, float p, float alpha, float* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_thin_naca4_fourier(double m, double p, uint n, double* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_thin_naca4_fourier(double m, double p, uint n, double* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_thin_naca4_fourier_f32(float m, float p, uint n, float* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_thin_naca4_fourier_f32(float m, float p, uint n, float* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_vlm(double aspectRatio, double taper, double sweep, double alpha, nuint n, double* work, nuint workLen, double* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_vlm(double aspectRatio, double taper, double sweep, double alpha, nuint n, double* work, nuint workLen, double* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_vlm_f32(float aspectRatio, float taper, float sweep, float alpha, nuint n, float* work, nuint workLen, float* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_vlm_f32(float aspectRatio, float taper, float sweep, float alpha, nuint n, float* work, nuint workLen, float* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_thwaites_theta(double* x, double* u, nuint len, double nu, double* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_thwaites_theta(double* x, double* u, nuint len, double nu, double* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_thwaites_theta_f32(float* x, float* u, nuint len, float nu, float* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_thwaites_theta_f32(float* x, float* u, nuint len, float nu, float* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_thwaites_lambda(double theta, double nu, double dudx, double* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_thwaites_lambda(double theta, double nu, double dudx, double* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_thwaites_lambda_f32(float theta, float nu, float dudx, float* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_thwaites_lambda_f32(float theta, float nu, float dudx, float* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_thwaites_l_cb(double lambda, double* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_thwaites_l_cb(double lambda, double* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_thwaites_l_cb_f32(float lambda, float* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_thwaites_l_cb_f32(float lambda, float* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_thwaites_h_cb(double lambda, double* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_thwaites_h_cb(double lambda, double* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_thwaites_h_cb_f32(float lambda, float* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_thwaites_h_cb_f32(float lambda, float* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_kp_delta_star_ratio(double lambda, double* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_kp_delta_star_ratio(double lambda, double* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_kp_delta_star_ratio_f32(float lambda, float* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_kp_delta_star_ratio_f32(float lambda, float* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_kp_theta_ratio(double lambda, double* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_kp_theta_ratio(double lambda, double* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_kp_theta_ratio_f32(float lambda, float* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_kp_theta_ratio_f32(float lambda, float* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_kp_wall_shear_parameter(double lambda, double* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_kp_wall_shear_parameter(double lambda, double* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_kp_wall_shear_parameter_f32(float lambda, float* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_kp_wall_shear_parameter_f32(float lambda, float* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_head_h1_cb(double h, double* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_head_h1_cb(double h, double* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_head_h1_cb_f32(float h, float* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_head_h1_cb_f32(float h, float* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_head_entrainment_f_cb(double h1, double* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_head_entrainment_f_cb(double h1, double* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_head_entrainment_f_cb_f32(float h1, float* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_head_entrainment_f_cb_f32(float h1, float* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_ludwieg_tillmann_cf(double h, double reTheta, double* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_ludwieg_tillmann_cf(double h, double reTheta, double* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_ludwieg_tillmann_cf_f32(float h, float reTheta, float* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_ludwieg_tillmann_cf_f32(float h, float reTheta, float* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_vlm_general(double aspectRatio, double taper, double sweep, double alpha, nuint strips, nuint rows, int spacing, double dihedral, double* camberSlope, nuint camberSlopeLen, double* momentRef, double* work, nuint workLen, double* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_vlm_general(double aspectRatio, double taper, double sweep, double alpha, nuint strips, nuint rows, int spacing, double dihedral, double* camberSlope, nuint camberSlopeLen, double* momentRef, double* work, nuint workLen, double* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_vlm_general_f32(float aspectRatio, float taper, float sweep, float alpha, nuint strips, nuint rows, int spacing, float dihedral, float* camberSlope, nuint camberSlopeLen, float* momentRef, float* work, nuint workLen, float* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_vlm_general_f32(float aspectRatio, float taper, float sweep, float alpha, nuint strips, nuint rows, int spacing, float dihedral, float* camberSlope, nuint camberSlopeLen, float* momentRef, float* work, nuint workLen, float* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_lifting_line_general(double aspectRatio, double taper, double* alpha, nuint alphaLen, double a0, double* work, nuint workLen, double* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_lifting_line_general(double aspectRatio, double taper, double* alpha, nuint alphaLen, double a0, double* work, nuint workLen, double* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int rm_aerobasic_lifting_line_general_f32(float aspectRatio, float taper, float* alpha, nuint alphaLen, float a0, float* work, nuint workLen, float* out, NativeDetail* detail);
+    internal static partial int rm_aerobasic_lifting_line_general_f32(float aspectRatio, float taper, float* alpha, nuint alphaLen, float a0, float* work, nuint workLen, float* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
