@@ -77,6 +77,22 @@ sub argument_type {
     return $real;
 }
 
+# An exception in the callback must not cross the C call: it gives NaN, and the
+# library answers with its not_finite error.
+sub guarded_section {
+    my ($curve) = @_;
+    croak 'section must be a code reference' if ref $curve ne 'CODE';
+    my $failed = 0;
+    return instance()->closure(
+        sub {
+            return 'NaN' + 0 if $failed;
+            my $y = eval { $curve->( $_[0] + 1, $_[1] ) };
+            if ( !defined $y || ref $y || $y != $y ) { $failed = 1; return 'NaN' + 0; }
+            return $y;
+        }
+    );
+}
+
 sub binding {
     my ( $name, $names, $fields, $real ) = @_;
     my @names = split /[ ]/msx, $names;
@@ -90,22 +106,9 @@ sub binding {
         $native //= instance()->function( "rm_aerobasic_$name", [ @types, @tail ] => 'sint32' );
         check_theta_lengths( $name, \@_ );
         my @values = @_;
-        my $failed = 0;
         for my $i ( 0 .. $#names ) {
             next if $names[$i] ne 'section';
-            croak 'section must be a code reference' if ref $values[$i] ne 'CODE';
-            my $curve = $values[$i];
-
-            # An exception in the callback must not cross the C call: it gives NaN, and the
-            # library answers with its not_finite error.
-            $values[$i] = instance()->closure(
-                sub {
-                    return 'NaN' + 0 if $failed;
-                    my $y = eval { $curve->( $_[0] + 1, $_[1] ) };
-                    if ( !defined $y || ref $y || $y != $y ) { $failed = 1; return 'NaN' + 0; }
-                    return $y;
-                }
-            );
+            $values[$i] = guarded_section( $values[$i] );
         }
         my ( $args, $buffers ) = call_arguments( \@names, \@values );
         my $count = $dense ? $_[1] : @{$fields} || 1;
