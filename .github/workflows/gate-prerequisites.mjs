@@ -587,3 +587,44 @@ test('CI guide records aero values and the pinned template revision', () => {
     assert.ok(guide.includes(`| \`${key}\` | \`${value}\` |`), key);
   }
 });
+
+// Given the Maven workflow, when read, then publishing requires a pushed version tag.
+test('Maven workflow publishes only version tags with pinned local job steps', () => {
+  const text = readFileSync(join(root, '.github/workflows/maven.yml'), 'utf8');
+  assert.match(text, /tags: \['v\*'\]/);
+  assert.match(text, /workflow_dispatch:/);
+  const publish = text.split('\n  publish:\n')[1];
+  assert.match(publish, /if: github.event_name == 'push' && startsWith\(github.ref, 'refs\/tags\/v'\)/);
+  assert.match(publish, /environment: maven-central/);
+  for (const line of text.split('\n').filter((item) => /^\s*- uses:/.test(item))) {
+    assert.match(line, /@[0-9a-f]{40} # \S+$/);
+    assert.doesNotMatch(line, /uses: ricemath\/|\.github\/workflows\//);
+  }
+});
+
+// Given the C runner matrix, when packaging and replaying Java, then all matching platforms run.
+test('Maven workflow replays the packaged jar with repository fixtures on every C runner', () => {
+  const text = readFileSync(join(root, '.github/workflows/maven.yml'), 'utf8');
+  const c = readFileSync(join(root, '.github/workflows/c-release.yml'), 'utf8');
+  const pairs = (value) => [...value.matchAll(/- target: (\S+)\n\s+os: (\S+)/g)]
+    .map((match) => match.slice(1));
+  assert.deepEqual(pairs(text), pairs(c));
+  const replay = text.split('\n  replay:\n')[1].split('\n  publish:\n')[0];
+  for (const [, os] of pairs(c)) assert.ok(replay.includes(os), os);
+  assert.match(replay, /uses: actions\/checkout@[0-9a-f]{40}/);
+  assert.match(replay, /unset RICEMATH_AERO_BASIC_LIB/);
+  assert.match(replay, /com\.ricemath\.aerobasic\.ReplayTest/);
+  assert.doesNotMatch(replay, /-Dricemath\.aero-basic\.lib=|-Djava\.library\.path=/);
+  const publish = text.split('\n  publish:\n')[1];
+  assert.match(publish, /JAVA_HOME=/);
+  assert.match(publish, /ERROR:.*secrets/);
+  assert.match(publish, /already on Maven Central; nothing to publish/);
+  assert.match(publish, /404/);
+});
+
+// Given the POM, when Maven builds it, then the compiler supports the declared Java release.
+test('Maven POM pins a compiler plugin for Java 22', () => {
+  const pom = readFileSync(join(root, 'java/pom.xml'), 'utf8');
+  assert.match(pom, /<maven.compiler.release>22<\/maven.compiler.release>/);
+  assert.match(pom, /<artifactId>maven-compiler-plugin<\/artifactId>\s*<version>3\.(?:1[3-9]|[2-9]\d)\.\d+<\/version>/);
+});
