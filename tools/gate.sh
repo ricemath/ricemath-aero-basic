@@ -61,7 +61,7 @@ cd "$script_dir/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
-for tool in c++ cargo clang-tidy cppcheck g++ gcc gnat gnatcheck gnatformat gnatprove gprbuild javac java javadoc node ruff rustup tsc; do
+for tool in c++ cargo clang-tidy cppcheck g++ gcc gnat gnatcheck gnatformat gnatprove gprbuild javac java javadoc jar node ruff rustup tsc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
@@ -334,6 +334,7 @@ jar --create --file target/java-jar/ricemath-aero-basic.jar -C target/java-jar/c
   for java_test in ReplayTest BindingTest; do
     java --enable-native-access=ALL-UNNAMED -cp "target/java-jar/ricemath-aero-basic.jar:target/java" "com.ricemath.aerobasic.$java_test"
   done
+  java --enable-native-access=ALL-UNNAMED -cp "target/java-jar/ricemath-aero-basic.jar:target/java" com.ricemath.aerobasic.LoaderTest jar
 )
 
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"

@@ -18,6 +18,14 @@ public final class LoaderTest {
             catch (UnsatisfiedLinkError e) { System.out.println(e.getMessage()); System.exit(3); }
             return;
         }
+        if (args[0].equals("jar")) {
+            BindingTest.check(AeroBasic.class.getProtectionDomain().getCodeSource().getLocation()
+                .getPath().endsWith(".jar"), "binding must come from the jar");
+            Path absent = Path.of(System.getProperty("java.io.tmpdir"), System.mapLibraryName("ricemath_aero_basic_capi"));
+            probe(absent, absent, "platform", 3);
+            System.out.println("LoaderTest: unsupported jar platform PASS");
+            return;
+        }
         Path library = Path.of(args[0]).toAbsolutePath();
         Path temp = Files.createTempDirectory("java-aerobasic-loader-");
         try {

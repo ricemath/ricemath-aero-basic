@@ -13,7 +13,7 @@ const gate = join(root, 'tools', 'gate.sh');
 
 const TOOLS = [
   'c++', 'cargo', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'gnat', 'gnatcheck', 'gnatformat',
-  'gnatprove', 'gprbuild', 'java', 'javac', 'javadoc', 'node', 'ruff', 'rustup', 'tsc',
+  'gnatprove', 'gprbuild', 'java', 'javac', 'javadoc', 'jar', 'node', 'ruff', 'rustup', 'tsc',
 ];
 const TARGETS = ['thumbv7em-none-eabihf'];
 const HASH = '0123456789abcdef0123456789abcdef01234567';

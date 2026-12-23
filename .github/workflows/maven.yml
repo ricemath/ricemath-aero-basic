@@ -101,11 +101,11 @@ jobs:
           done
       - name: Use a Java 22 or later JDK from the runner image
         run: |
-          home=""
-          for name in $(compgen -e | grep -E '^JAVA_HOME_(2[2-9]|[3-9][0-9])_' | sort); do home="${!name}"; done
-          test -n "$home" || { echo "ERROR: no JDK 22 or later on this runner" >&2; exit 1; }
-          echo "JAVA_HOME=$home" >> "$GITHUB_ENV"
-          echo "$home/bin" >> "$GITHUB_PATH"
+          jdk_home=""
+          for name in $(compgen -e | grep -E '^JAVA_HOME_(2[2-9]|[3-9][0-9])_' | sort); do jdk_home="${!name}"; done
+          test -n "$jdk_home" || { echo "ERROR: no JDK 22 or later on this runner" >&2; exit 1; }
+          echo "JAVA_HOME=$jdk_home" >> "$GITHUB_ENV"
+          echo "$jdk_home/bin" >> "$GITHUB_PATH"
       - name: Build the jar and the test classes
         run: |
           version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
@@ -140,11 +140,11 @@ jobs:
           path: artifact
       - name: Use a Java 22 or later JDK from the runner image
         run: |
-          home=""
-          for name in $(compgen -e | grep -E '^JAVA_HOME_(2[2-9]|[3-9][0-9])_' | sort); do home="${!name}"; done
-          test -n "$home" || { echo "ERROR: no JDK 22 or later on this runner" >&2; exit 1; }
-          echo "JAVA_HOME=$home" >> "$GITHUB_ENV"
-          echo "$home/bin" >> "$GITHUB_PATH"
+          jdk_home=""
+          for name in $(compgen -e | grep -E '^JAVA_HOME_(2[2-9]|[3-9][0-9])_' | sort); do jdk_home="${!name}"; done
+          test -n "$jdk_home" || { echo "ERROR: no JDK 22 or later on this runner" >&2; exit 1; }
+          echo "JAVA_HOME=$jdk_home" >> "$GITHUB_ENV"
+          echo "$jdk_home/bin" >> "$GITHUB_PATH"
       - name: Run the Java replay from the jar, with no library property or path
         run: |
           unset RICEMATH_AERO_BASIC_LIB
@@ -208,11 +208,11 @@ jobs:
       - name: Use a Java 22 or later JDK from the runner image
         if: steps.version.outputs.publish == 'yes'
         run: |
-          home=""
-          for name in $(compgen -e | grep -E '^JAVA_HOME_(2[2-9]|[3-9][0-9])_' | sort); do home="${!name}"; done
-          test -n "$home" || { echo "ERROR: no JDK 22 or later on this runner" >&2; exit 1; }
-          echo "JAVA_HOME=$home" >> "$GITHUB_ENV"
-          echo "$home/bin" >> "$GITHUB_PATH"
+          jdk_home=""
+          for name in $(compgen -e | grep -E '^JAVA_HOME_(2[2-9]|[3-9][0-9])_' | sort); do jdk_home="${!name}"; done
+          test -n "$jdk_home" || { echo "ERROR: no JDK 22 or later on this runner" >&2; exit 1; }
+          echo "JAVA_HOME=$jdk_home" >> "$GITHUB_ENV"
+          echo "$jdk_home/bin" >> "$GITHUB_PATH"
       - name: Deploy to Maven Central
         if: steps.version.outputs.publish == 'yes'
         run: |
