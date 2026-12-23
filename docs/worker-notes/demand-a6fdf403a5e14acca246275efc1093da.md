@@ -1,0 +1,3 @@
+# Worker notes: demand-a6fdf403a5e14acca246275efc1093da
+
+- 2026-12-23T19:42:39Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: go/uncertain.go, go/uncertain_test.go.
