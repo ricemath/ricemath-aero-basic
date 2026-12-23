@@ -765,16 +765,16 @@ public final class AeroBasic {
     private static final class Upcall {
         final Section d;
         final SectionF f;
-        RuntimeException error;
+        Throwable error;
         Upcall(Section d, SectionF f) { this.d = d; this.f = f; }
         // No exception crosses the C call: it is kept, NaN is returned and the core reports NotFinite.
         double callD(long station, double angle, MemorySegment ctx) {
             try { return d.lift(Math.toIntExact(station), angle); }
-            catch (RuntimeException e) { error = e; return Double.NaN; }
+            catch (Throwable e) { error = e; return Double.NaN; }
         }
         float callF(long station, float angle, MemorySegment ctx) {
             try { return f.lift(Math.toIntExact(station), angle); }
-            catch (RuntimeException e) { error = e; return Float.NaN; }
+            catch (Throwable e) { error = e; return Float.NaN; }
         }
     }
     // Required FFM boundary: the C function pointer for a Java callback.
@@ -790,7 +790,11 @@ public final class AeroBasic {
             return LINKER.upcallStub(h, FunctionDescriptor.of(real, size, real, ADDRESS), arena);
         } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
     }
-    private static void rethrow(Upcall u) { if (u.error != null) throw u.error; }
+    private static void rethrow(Upcall u) {
+        if (u.error instanceof RuntimeException e) throw e;
+        if (u.error instanceof Error e) throw e;
+        if (u.error != null) throw new IllegalStateException(u.error);
+    }
 
     /** Calls the C vlm_general function. See the user page for units and input ranges.
      * @param aspectRatio the C aspectRatio argument

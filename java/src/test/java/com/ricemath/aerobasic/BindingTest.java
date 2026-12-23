@@ -32,6 +32,23 @@ public final class BindingTest {
             count++;
         }
         check(count > 50, "empty header coverage");
+        // Both Java exceptions and Errors must return through Java after the C call.
+        var callbackFailure = new AssertionError("section callback failed");
+        try {
+            AeroBasic.liftingLineNonlinear(8.0, 0.4, new double[] {0.1},
+                (station, angle) -> { throw callbackFailure; }, 0.1, 1e-6, 10, new double[2]);
+            throw new AssertionError("callback error was lost");
+        } catch (AssertionError error) {
+            check(error == callbackFailure, "callback Error identity");
+        }
+        var callbackException = new IllegalArgumentException("section callback failed");
+        try {
+            AeroBasic.liftingLineNonlinear(8.0f, 0.4f, new float[] {0.1f},
+                (station, angle) -> { throw callbackException; }, 0.1f, 1e-6f, 10, new float[2]);
+            throw new AssertionError("callback exception was lost");
+        } catch (IllegalArgumentException error) {
+            check(error == callbackException, "callback exception identity");
+        }
         try {
             AeroBasic.naca4Thickness(-1.0, 0.5, 0);
             throw new AssertionError("invalid input succeeded");

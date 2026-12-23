@@ -571,7 +571,7 @@ The section function receives a zero-based station index and effective angle in 
 Damping is in (0, 1], tolerance is positive, and maxSteps is a positive residual-evaluation count. Work needs 2*n values.
 The result is a `WingMoment` with dimensionless lift, induced drag and rolling moment.
 Invalid inputs, nonfinite curve results and failure to converge raise `AeroBasicException`.
-A callback runtime exception is retained and rethrown after the C call returns.
+A callback exception or Error is retained and rethrown after the C call returns.
 Float arguments and a `SectionF` callback select `WingMomentF`.
 
 ### errorKind
