@@ -222,3 +222,6 @@ pub fn elliptic_wing<T: Float>(aspect_ratio: T, a0: T, alpha: T) -> Result<[T; 2
     let cl = a0 * alpha / (T::ONE + a0 / pa);
     Ok([finite(cl)?, finite(cl * cl / pa)?])
 }
+
+mod uncertain_forms;
+pub use uncertain_forms::{EllipticWingU, elliptic_wing_propagate, elliptic_wing_u};

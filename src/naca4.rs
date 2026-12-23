@@ -406,3 +406,6 @@ mod tests {
         assert!((x - 0.3).abs() < 0.01);
     }
 }
+
+mod uncertain_forms;
+pub use uncertain_forms::{naca4_thickness_propagate, naca4_thickness_u};
