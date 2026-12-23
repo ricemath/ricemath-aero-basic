@@ -4,427 +4,427 @@ TAP version 13
 # Subtest: missing tool c++
 ok 1 - missing tool c++
   ---
-  duration_ms: 19.526843
+  duration_ms: 19.226591
   type: 'test'
   ...
 # Subtest: missing tool cargo
 ok 2 - missing tool cargo
   ---
-  duration_ms: 9.336002
+  duration_ms: 7.299876
   type: 'test'
   ...
 # Subtest: missing tool clang-tidy
 ok 3 - missing tool clang-tidy
   ---
-  duration_ms: 8.140807
+  duration_ms: 6.905275
   type: 'test'
   ...
 # Subtest: missing tool cppcheck
 ok 4 - missing tool cppcheck
   ---
-  duration_ms: 6.143644
+  duration_ms: 6.810388
   type: 'test'
   ...
 # Subtest: missing tool g++
 ok 5 - missing tool g++
   ---
-  duration_ms: 6.545505
+  duration_ms: 8.160558
   type: 'test'
   ...
 # Subtest: missing tool gcc
 ok 6 - missing tool gcc
   ---
-  duration_ms: 6.950194
+  duration_ms: 7.585116
   type: 'test'
   ...
 # Subtest: missing tool gnat
 ok 7 - missing tool gnat
   ---
-  duration_ms: 11.20807
+  duration_ms: 9.725973
   type: 'test'
   ...
 # Subtest: missing tool gnatcheck
 ok 8 - missing tool gnatcheck
   ---
-  duration_ms: 9.124968
+  duration_ms: 8.905593
   type: 'test'
   ...
 # Subtest: missing tool gnatformat
 ok 9 - missing tool gnatformat
   ---
-  duration_ms: 10.490558
+  duration_ms: 7.505754
   type: 'test'
   ...
 # Subtest: missing tool gnatprove
 ok 10 - missing tool gnatprove
   ---
-  duration_ms: 11.783271
+  duration_ms: 7.421765
   type: 'test'
   ...
 # Subtest: missing tool gprbuild
 ok 11 - missing tool gprbuild
   ---
-  duration_ms: 10.164395
+  duration_ms: 6.643684
   type: 'test'
   ...
 # Subtest: missing tool java
 ok 12 - missing tool java
   ---
-  duration_ms: 10.001313
+  duration_ms: 6.711177
   type: 'test'
   ...
 # Subtest: missing tool javac
 ok 13 - missing tool javac
   ---
-  duration_ms: 10.788693
+  duration_ms: 6.349077
   type: 'test'
   ...
 # Subtest: missing tool javadoc
 ok 14 - missing tool javadoc
   ---
-  duration_ms: 7.773965
+  duration_ms: 6.830825
   type: 'test'
   ...
 # Subtest: missing tool jar
 ok 15 - missing tool jar
   ---
-  duration_ms: 7.588334
+  duration_ms: 7.426929
   type: 'test'
   ...
 # Subtest: missing tool node
 ok 16 - missing tool node
   ---
-  duration_ms: 7.773279
+  duration_ms: 7.525711
   type: 'test'
   ...
 # Subtest: missing tool ruff
 ok 17 - missing tool ruff
   ---
-  duration_ms: 7.433325
+  duration_ms: 9.084106
   type: 'test'
   ...
 # Subtest: missing tool rustup
 ok 18 - missing tool rustup
   ---
-  duration_ms: 9.567652
+  duration_ms: 6.763562
   type: 'test'
   ...
 # Subtest: missing tool tsc
 ok 19 - missing tool tsc
   ---
-  duration_ms: 7.405841
+  duration_ms: 7.410239
   type: 'test'
   ...
 # Subtest: missing Rust target thumbv7em-none-eabihf
 ok 20 - missing Rust target thumbv7em-none-eabihf
   ---
-  duration_ms: 13.201657
+  duration_ms: 9.264825
   type: 'test'
   ...
 # Subtest: failing rustup
 ok 21 - failing rustup
   ---
-  duration_ms: 12.403331
+  duration_ms: 10.302907
   type: 'test'
   ...
 # Subtest: missing rustfmt component
 ok 22 - missing rustfmt component
   ---
-  duration_ms: 18.415249
+  duration_ms: 11.026913
   type: 'test'
   ...
 # Subtest: missing clippy component
 ok 23 - missing clippy component
   ---
-  duration_ms: 16.342077
+  duration_ms: 16.619187
   type: 'test'
   ...
 # Subtest: pin check: an unpinned uses line fails
 ok 24 - pin check: an unpinned uses line fails
   ---
-  duration_ms: 7.584134
+  duration_ms: 8.607251
   type: 'test'
   ...
 # Subtest: pin check: a pinned uses line passes
 ok 25 - pin check: a pinned uses line passes
   ---
-  duration_ms: 8.228456
+  duration_ms: 8.757918
   type: 'test'
   ...
 # Subtest: pin check: a pinned action subpath passes
 ok 26 - pin check: a pinned action subpath passes
   ---
-  duration_ms: 8.962567
+  duration_ms: 6.761747
   type: 'test'
   ...
 # Subtest: pin check: a hash without a tag comment fails
 ok 27 - pin check: a hash without a tag comment fails
   ---
-  duration_ms: 6.998762
+  duration_ms: 6.684741
   type: 'test'
   ...
 # Subtest: pin check: a folder without a workflow passes
 ok 28 - pin check: a folder without a workflow passes
   ---
-  duration_ms: 4.673871
+  duration_ms: 5.792698
   type: 'test'
   ...
 # Subtest: pin check: a missing workflows folder passes
 ok 29 - pin check: a missing workflows folder passes
   ---
-  duration_ms: 3.673302
+  duration_ms: 5.702113
   type: 'test'
   ...
 # Subtest: pin check: the workflows of this repository pass
 ok 30 - pin check: the workflows of this repository pass
   ---
-  duration_ms: 163.658203
+  duration_ms: 148.398729
   type: 'test'
   ...
 # Subtest: named steps keep no skip path for a missing tool or Rust target
 ok 31 - named steps keep no skip path for a missing tool or Rust target
   ---
-  duration_ms: 1.743976
+  duration_ms: 2.346689
   type: 'test'
   ...
 # Subtest: release check: real metadata passes with blank owner fields
 ok 32 - release check: real metadata passes with blank owner fields
   ---
-  duration_ms: 72.128039
+  duration_ms: 56.500503
   type: 'test'
   ...
 # Subtest: release check: filled citation doi fails
 ok 33 - release check: filled citation doi fails
   ---
-  duration_ms: 58.436873
+  duration_ms: 43.383609
   type: 'test'
   ...
 # Subtest: release check: filled citation date-released fails
 ok 34 - release check: filled citation date-released fails
   ---
-  duration_ms: 70.299989
+  duration_ms: 47.331926
   type: 'test'
   ...
 # Subtest: release check: filled citation orcid fails
 ok 35 - release check: filled citation orcid fails
   ---
-  duration_ms: 48.517599
+  duration_ms: 42.718879
   type: 'test'
   ...
 # Subtest: release check: incorrect Zenodo doi fails
 ok 36 - release check: incorrect Zenodo doi fails
   ---
-  duration_ms: 62.823367
+  duration_ms: 74.949605
   type: 'test'
   ...
 # Subtest: release check: incorrect Zenodo publication_date fails
 ok 37 - release check: incorrect Zenodo publication_date fails
   ---
-  duration_ms: 59.35005
+  duration_ms: 93.247978
   type: 'test'
   ...
 # Subtest: release check: incorrect Zenodo orcid fails
 ok 38 - release check: incorrect Zenodo orcid fails
   ---
-  duration_ms: 50.245644
+  duration_ms: 65.642627
   type: 'test'
   ...
 # Subtest: release check: incorrect Zenodo title fails
 ok 39 - release check: incorrect Zenodo title fails
   ---
-  duration_ms: 57.459097
+  duration_ms: 57.397905
   type: 'test'
   ...
 # Subtest: release check: incorrect Zenodo license fails
 ok 40 - release check: incorrect Zenodo license fails
   ---
-  duration_ms: 65.719464
+  duration_ms: 68.775304
   type: 'test'
   ...
 # Subtest: release check: explicit empty citation owner fields pass
 ok 41 - release check: explicit empty citation owner fields pass
   ---
-  duration_ms: 61.731171
+  duration_ms: 53.548885
   type: 'test'
   ...
 # Subtest: release check: nested author ORCID fails
 ok 42 - release check: nested author ORCID fails
   ---
-  duration_ms: 47.710547
+  duration_ms: 54.630475
   type: 'test'
   ...
 # Subtest: release check: incorrect citation cff-version fails
 ok 43 - release check: incorrect citation cff-version fails
   ---
-  duration_ms: 54.18708
+  duration_ms: 56.677623
   type: 'test'
   ...
 # Subtest: release check: incorrect citation title fails
 ok 44 - release check: incorrect citation title fails
   ---
-  duration_ms: 66.009783
+  duration_ms: 56.605436
   type: 'test'
   ...
 # Subtest: release check: incorrect citation license fails
 ok 45 - release check: incorrect citation license fails
   ---
-  duration_ms: 56.787071
+  duration_ms: 61.120044
   type: 'test'
   ...
 # Subtest: release check: malformed Zenodo JSON fails
 ok 46 - release check: malformed Zenodo JSON fails
   ---
-  duration_ms: 234.609277
+  duration_ms: 219.570649
   type: 'test'
   ...
 # Subtest: CI runs setup, prerequisite tests, and the offline gate in order
 ok 47 - CI runs setup, prerequisite tests, and the offline gate in order
   ---
-  duration_ms: 2.738547
+  duration_ms: 0.701432
   type: 'test'
   ...
 # Subtest: CI setup installs the gate prerequisites and fetches locked manifests
 ok 48 - CI setup installs the gate prerequisites and fetches locked manifests
   ---
-  duration_ms: 0.910645
+  duration_ms: 0.454053
   type: 'test'
   ...
 # Subtest: CI setup fetches only present manifests (parts: none)
 ok 49 - CI setup fetches only present manifests (parts: none)
   ---
-  duration_ms: 26.722534
+  duration_ms: 24.242711
   type: 'test'
   ...
 # Subtest: CI setup fetches only present manifests (parts: capi)
 ok 50 - CI setup fetches only present manifests (parts: capi)
   ---
-  duration_ms: 25.65858
+  duration_ms: 29.869295
   type: 'test'
   ...
 # Subtest: CI setup fetches only present manifests (parts: capi, python/pyo3)
 ok 51 - CI setup fetches only present manifests (parts: capi, python/pyo3)
   ---
-  duration_ms: 33.626126
+  duration_ms: 31.33296
   type: 'test'
   ...
 # Subtest: crates.io package check: the list of this repository passes
 ok 52 - crates.io package check: the list of this repository passes
   ---
-  duration_ms: 214.497804
+  duration_ms: 231.35412
   type: 'test'
   ...
 # Subtest: crates.io package check: an extra path fails and is named
 ok 53 - crates.io package check: an extra path fails and is named
   ---
-  duration_ms: 100.666444
+  duration_ms: 84.094833
   type: 'test'
   ...
 # Subtest: crates.io package check: a list without LICENSE-MIT fails
 ok 54 - crates.io package check: a list without LICENSE-MIT fails
   ---
-  duration_ms: 112.273066
+  duration_ms: 90.821017
   type: 'test'
   ...
 # Subtest: crates.io package check: a failing cargo fails
 ok 55 - crates.io package check: a failing cargo fails
   ---
-  duration_ms: 116.520589
+  duration_ms: 117.902817
   type: 'test'
   ...
 # Subtest: release workflow: tag trigger, organization token, pinned actions
 ok 56 - release workflow: tag trigger, organization token, pinned actions
   ---
-  duration_ms: 1.893727
+  duration_ms: 1.574263
   type: 'test'
   ...
 # Subtest: release workflow: token at job fails
 ok 57 - release workflow: token at job fails
   ---
-  duration_ms: 1.736268
+  duration_ms: 1.972352
   type: 'test'
   ...
 # Subtest: release workflow: token at second step fails
 ok 58 - release workflow: token at second step fails
   ---
-  duration_ms: 2.057979
+  duration_ms: 2.341607
   type: 'test'
   ...
 # Subtest: release workflow: token at extra step fails
 ok 59 - release workflow: token at extra step fails
   ---
-  duration_ms: 0.668416
+  duration_ms: 0.715901
   type: 'test'
   ...
 # Subtest: setup installs every tool, target and module that the gate requires
 ok 60 - setup installs every tool, target and module that the gate requires
   ---
-  duration_ms: 0.99687
+  duration_ms: 1.125627
   type: 'test'
   ...
 # Subtest: CI installs the Excel tools in the prefix used by the offline gate
 ok 61 - CI installs the Excel tools in the prefix used by the offline gate
   ---
-  duration_ms: 0.378781
+  duration_ms: 0.408359
   type: 'test'
   ...
 # Subtest: platform workflows own jobs and use portable runners and pinned actions
 ok 62 - platform workflows own jobs and use portable runners and pinned actions
   ---
-  duration_ms: 1.591361
+  duration_ms: 1.855717
   type: 'test'
   ...
 # Subtest: platform and C workflows match the template outside library env values
 ok 63 - platform and C workflows match the template outside library env values
   ---
-  duration_ms: 0.582219
+  duration_ms: 0.685624
   type: 'test'
   ...
 # Subtest: wheel matrix follows the template and replay uses aero fixtures
 ok 64 - wheel matrix follows the template and replay uses aero fixtures
   ---
-  duration_ms: 0.603564
+  duration_ms: 0.704874
   type: 'test'
   ...
 # Subtest: CI guide records aero values and the pinned template revision
 ok 65 - CI guide records aero values and the pinned template revision
   ---
-  duration_ms: 0.291217
+  duration_ms: 0.343401
   type: 'test'
   ...
 # Subtest: Maven workflow publishes only version tags with pinned local job steps
 ok 66 - Maven workflow publishes only version tags with pinned local job steps
   ---
-  duration_ms: 0.640221
+  duration_ms: 0.748842
   type: 'test'
   ...
 # Subtest: Maven workflow replays the packaged jar with repository fixtures on every C runner
 ok 67 - Maven workflow replays the packaged jar with repository fixtures on every C runner
   ---
-  duration_ms: 0.79993
+  duration_ms: 0.920309
   type: 'test'
   ...
 # Subtest: Maven POM pins a compiler plugin for Java 22
 ok 68 - Maven POM pins a compiler plugin for Java 22
   ---
-  duration_ms: 0.352993
+  duration_ms: 0.403936
   type: 'test'
   ...
 # Subtest: Maven version check handles HTTP 200 without publishing
 ok 69 - Maven version check handles HTTP 200 without publishing
   ---
-  duration_ms: 12.722555
+  duration_ms: 10.987984
   type: 'test'
   ...
 # Subtest: Maven version check handles HTTP 404 without publishing
 ok 70 - Maven version check handles HTTP 404 without publishing
   ---
-  duration_ms: 17.176739
+  duration_ms: 10.99517
   type: 'test'
   ...
 # Subtest: Maven version check handles HTTP 503 without publishing
 ok 71 - Maven version check handles HTTP 503 without publishing
   ---
-  duration_ms: 13.409114
+  duration_ms: 12.084871
   type: 'test'
   ...
 1..71
@@ -435,7 +435,7 @@ ok 71 - Maven version check handles HTTP 503 without publishing
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 2461.926477
+# duration_ms 2329.38961
 
 == workflow actions are pinned by full commit hash
 
@@ -465,1424 +465,3 @@ check_fixtures: 7 files match tests/fixtures/MANIFEST
 check_specs: 14 specs (14 implemented), 32 items, all consistent
 
 == cargo fmt --check
-
-== cargo clippy -D warnings
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.09s
-
-== cargo clippy with the feature simd (host target)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
-
-== cargo clippy for aarch64-unknown-linux-gnu with the feature simd
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.05s
-
-== batch tests for ARM64 under qemu-aarch64 with the feature simd
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
-     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-aero-basic/a50eb283446edea6/out/batch-a50eb283446edea6)
-
-running 3 tests
-test wrong_lengths_write_nothing ... ok
-test one_bad_lane ... ok
-test fixture_lanes ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.04s
-
-
-== lint standard v1
-lint standard v1: ok, 0 baseline exceptions
-lint standard v1: self-test ok (3 planted faults found)
-
-== public function docs have Usage, Examples, See also (and Errors)
-check_fn_docs self-test ok
-
-== C library: generated header is current
-
-== C library: header is valid C99 and C++11
-
-== C library: C99 smoke test
-    Finished `release` profile [optimized] target(s) in 0.02s
-288 checks
-
-== C lint v1
-    Finished `release` profile [optimized] target(s) in 0.01s
-[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-150013-82552e2d2767475ea1c2547120593f37/demand-7f3cfc178c1348eeb4dfcc5686cdab84-20261223-060239/work/capi/examples/example.c.
-1452 warnings generated.
-[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-150013-82552e2d2767475ea1c2547120593f37/demand-7f3cfc178c1348eeb4dfcc5686cdab84-20261223-060239/work/capi/tests/smoke.c.
-5573 warnings generated.
-
-== JavaScript lint v1
-TAP version 13
-# Subtest: direct expect counts each lint and accepts its reason
-ok 1 - direct expect counts each lint and accepts its reason
-  ---
-  duration_ms: 89.7393
-  type: 'test'
-  ...
-# Subtest: conditional expect counts each lint in the baseline
-ok 2 - conditional expect counts each lint in the baseline
-  ---
-  duration_ms: 90.524017
-  type: 'test'
-  ...
-# Subtest: conditional expect without a reason fails
-ok 3 - conditional expect without a reason fails
-  ---
-  duration_ms: 96.379671
-  type: 'test'
-  ...
-# Subtest: multiple conditional expects are all counted
-ok 4 - multiple conditional expects are all counted
-  ---
-  duration_ms: 106.606373
-  type: 'test'
-  ...
-# Subtest: attribute strings do not create lint exceptions
-ok 5 - attribute strings do not create lint exceptions
-  ---
-  duration_ms: 183.628144
-  type: 'test'
-  ...
-# Subtest: reason strings can contain brackets, parentheses, and escaped quotes
-ok 6 - reason strings can contain brackets, parentheses, and escaped quotes
-  ---
-  duration_ms: 81.142899
-  type: 'test'
-  ...
-# Subtest: conditional allow is forbidden
-ok 7 - conditional allow is forbidden
-  ---
-  duration_ms: 88.852901
-  type: 'test'
-  ...
-# Subtest: suppression markers in .c files count once each
-ok 8 - suppression markers in .c files count once each
-  ---
-  duration_ms: 106.22827
-  type: 'test'
-  ...
-# Subtest: suppression markers in .h files count once each
-ok 9 - suppression markers in .h files count once each
-  ---
-  duration_ms: 75.821462
-  type: 'test'
-  ...
-# Subtest: suppression markers in .cpp files count once each
-ok 10 - suppression markers in .cpp files count once each
-  ---
-  duration_ms: 105.938399
-  type: 'test'
-  ...
-# Subtest: suppression markers in .hpp files count once each
-ok 11 - suppression markers in .hpp files count once each
-  ---
-  duration_ms: 102.273058
-  type: 'test'
-  ...
-# Subtest: suppression markers in .js files count once each
-ok 12 - suppression markers in .js files count once each
-  ---
-  duration_ms: 84.310113
-  type: 'test'
-  ...
-# Subtest: suppression markers in .mjs files count once each
-ok 13 - suppression markers in .mjs files count once each
-  ---
-  duration_ms: 91.176323
-  type: 'test'
-  ...
-# Subtest: suppression markers in .ts files count once each
-ok 14 - suppression markers in .ts files count once each
-  ---
-  duration_ms: 80.381108
-  type: 'test'
-  ...
-# Subtest: suppression markers in .go files count once each
-ok 15 - suppression markers in .go files count once each
-  ---
-  duration_ms: 84.950212
-  type: 'test'
-  ...
-1..15
-# tests 15
-# suites 0
-# pass 15
-# fail 0
-# cancelled 0
-# skipped 0
-# todo 0
-# duration_ms 1643.680822
-
-== Python lint v1
-All checks passed!
-
-== shell lint v1
-
-== cargo test
-    Blocking waiting for file lock on package cache
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
-     Running unittests src/lib.rs (target/debug/build/ricemath-aero-basic/fc386f7879b5b46b/out/ricemath_aero_basic-fc386f7879b5b46b)
-
-running 22 tests
-test error::tests::errors_display ... ok
-test error::tests::checks ... ok
-test float::tests::libm_functions_are_used ... ok
-test float::tests::conversions_constants_and_flags ... ok
-test float::tests::narrowing_preserves_special_value_classes_and_signs ... ok
-test linalg::tests::errors ... ok
-test linalg::tests::solves_with_a_row_swap ... ok
-test naca4::tests::symmetric_section_and_trailing_edges ... ok
-test naca4::tests::inputs_are_checked ... ok
-test solve::tests::adjacent_endpoints_with_equal_residuals_choose_low ... ok
-test solve::tests::exact_midpoint_stops_after_three_evaluations ... ok
-test solve::tests::no_bracket_and_nan_are_errors ... ok
-test solve::tests::finds_the_last_bit ... ok
-test tests::version_is_set ... ok
-test thin_airfoil::tests::gap_uses_the_direct_form_at_a_break_angle_of_exactly_one ... ok
-test thin_airfoil::tests::gap_uses_the_series_just_below_one ... ok
-test thwaites::tests::correlations_known_points ... ok
-test thwaites::tests::errors_do_not_panic ... ok
-test thwaites::tests::flat_plate_blasius ... ok
-test thwaites::tests::stagnation_lambda ... ok
-test vlm::tests::workspace_validation_at_the_exact_limit ... ok
-test float::tests::narrowing_rounds_at_binade_and_subnormal_boundaries ... ok
-
-test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/batch.rs (target/debug/build/ricemath-aero-basic/76f60497726421c9/out/batch-76f60497726421c9)
-
-running 3 tests
-test wrong_lengths_write_nothing ... ok
-test one_bad_lane ... ok
-test fixture_lanes ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
-
-     Running tests/benchmarks_doc.rs (target/debug/build/ricemath-aero-basic/092e35c910464e8d/out/benchmarks_doc-092e35c910464e8d)
-
-running 3 tests
-test document_has_command_compiler_and_family ... ok
-test table_has_three_measurements_per_function ... ok
-test readme_explains_the_feature ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/doc_examples.rs (target/debug/build/ricemath-aero-basic/ba69e46d3eaf6ae9/out/doc_examples-ba69e46d3eaf6ae9)
-
-running 18 tests
-test dense_solve_guide_errors ... ok
-([-0.17489999477811702, 0.28893514020755473], 0.9942863635527716, 4.033400664635121, 2.005177639795693, -0.7116827326713684)
-([0.298500292075672, 0.07873831697311823, 0.30149970792432795, -0.04123831697311823], [0.3013253303178296, 0.07545656277620164, 0.2986746696821704, -0.044528282878143206], [[1.0, 3.3232921676449606e-17], [0.9828045979581557, -0.001324449092619368], [0.9324610226957009, -0.00509866104740312], [0.852575033597649, -0.010842211015825703], [0.7487874125070283, -0.017986376803395467], [0.6283151032186739, -0.025859150186468484], [0.4994126862305888, -0.0334137948025518], [0.37102399762528443, -0.03907135397193605], [0.25222621649144655, -0.04217827310524315], [0.14980469112536254, -0.04101249043088249], [0.07031798808776177, -0.033868944489766524], [0.019124601854193082, -0.020136408650085806], [0.0, 0.0], [0.014949571856738621, 0.023471260439048805], [0.06365660812779955, 0.04614457958437749], [0.14308852768808994, 0.06494015996054617], [0.24777378350855334, 0.07655327310524314], [0.37015695727219483, 0.07885512396776277], [0.500587313769411, 0.07230268369144069], [0.6305039418838468, 0.0600115136267799], [0.7512125874929715, 0.044375265692284366], [0.8545317475888985, 0.027985469002641847], [0.933564381088738, 0.013531712116464902], [0.9831212283309125, 0.0035638093035125227], [1.0, -3.3232921676449606e-17]])
-test guide_edge_inputs_return_documented_results ... ok
-test joukowski_airfoil_lift_and_pressure_block_1 ... ok
-test guide_index_covers_readme_task_groups ... ok
-test naca_airfoil_coordinates_block_1 ... ok
-test readme_examples_require_closed_blocks_and_output ... ok
-test readme_quick_start_block_1 ... ok
-(0.7428203291647352, 0.7069717354062467, -0.22724352574422332, [0.2667686210513389, 0.1796487707882105, 0.13347542859472283, 0.105627418879225, 0.08563607482638502, 0.06983252239067994, 0.06372509966006701, 0.06481150196181351, 0.085086592854547, 0.16445239919234722, 0.4141820600552979, 0.9968714594447523, -0.9809475945378887, -1.3749077656047022, -1.1628924696768284, -0.9858157036231807, -0.8104777686204161, -0.6292049683797947, -0.46823740466036856, -0.3248648684527713, -0.18876108202048725, -0.050868834989901135, 0.09726241522978452, 0.26676862105134])
-test hess_smith_airfoil_pressure_block_1 ... ok
-test shared_items_record_provenance ... ok
-(0.8, 1.4)
-test solve_dense_linear_system_block_1 ... ok
-(-0.03625468442103473, 0.8561134311886366, -0.26714787125725037, -0.0531195134600912, 0.08149514160085633)
-test thin_airfoil_lift_and_moment_block_1 ... ok
-([0.5026548245743669, 0.01005309649148734], [0.49883984974606715, 0.010032599305948013, 0.9868904640750892], [0.49306883499586396, 0.008613798883284325])
-test wing_lift_and_induced_drag_block_1 ... ok
-test readme_indexes_every_root_function ... ok
-test readme_and_guide_links_resolve ... ok
-test numerical_public_docs_state_precision ... ok
-test guide_rust_blocks_match_tests ... ok
-test readme_surface_fixture_routes ... ok
-test readme_examples_print_documented_results ... ok
-
-test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
-
-     Running tests/joukowski.rs (target/debug/build/ricemath-aero-basic/f88c0ddc36237d08/out/joukowski-f88c0ddc36237d08)
-
-running 7 tests
-test flat_plate_chord_and_lift ... ok
-test input_errors_follow_argument_order ... ok
-test symmetric_pressure_at_zero_incidence ... ok
-test trailing_edge_and_zero_circulation ... ok
-test lift_rows_f64_and_f32 ... ok
-test cp_rows_f64_and_f32 ... ok
-test point_rows_f64_and_f32 ... ok
-
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
-
-     Running tests/lifting_line.rs (target/debug/build/ricemath-aero-basic/7fe80948f09b05a2/out/lifting_line-7fe80948f09b05a2)
-
-running 7 tests
-test elliptic_drag_identity_including_zero_and_negative_lift ... ok
-test invalid_inputs_are_checked_in_argument_order ... ok
-test single_term_and_extra_workspace ... ok
-test untwisted_lift_is_linear_in_angle ... ok
-test induced_drag_identity_and_span_efficiency ... ok
-test elliptic_wing_rows_f64_and_f32 ... ok
-test lifting_line_rows_f64_and_f32 ... ok
-
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
-
-     Running tests/lifting_line_general.rs (target/debug/build/ricemath-aero-basic/ce990d25208f74ea/out/lifting_line_general-ce990d25208f74ea)
-
-running 6 tests
-test bounded_arguments_and_nonfinite_curve ... ok
-test reflection_zero_loading_and_workspace_tail ... ok
-test station_dependent_curve_and_undamped_residual ... ok
-test existing_symmetric_references_are_preserved ... ok
-test symmetric_linear_matches_existing_collocation ... ok
-test independent_references_f64_and_f32 ... ok
-
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.69s
-
-     Running tests/linalg.rs (target/debug/build/ricemath-aero-basic/dafc0f06583cd417/out/linalg-dafc0f06583cd417)
-
-running 2 tests
-test residual_is_small ... ok
-test solve_rows_f64_and_f32 ... ok
-
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
-
-     Running tests/mutants_1_solve_vlm.rs (target/debug/build/ricemath-aero-basic/0220f694478406d1/out/mutants_1_solve_vlm-0220f694478406d1)
-
-running 5 tests
-test equal_pivot_magnitudes_keep_the_first_row ... ok
-test naca4_branch_point_uses_the_trailing_segment ... ok
-test vlm_accepts_extra_workspace_without_touching_the_tail ... ok
-test naca5_branch_point_has_the_trailing_segment_slope ... ok
-test lift_reference_rows ... ok
-
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
-
-     Running tests/mutants_2_nodes_panel.rs (target/debug/build/ricemath-aero-basic/209705c48cd1a142/out/mutants_2_nodes_panel-209705c48cd1a142)
-
-running 3 tests
-test thickness_upper_limit_is_inclusive_f64_and_f32 ... ok
-test vertical_translation_preserves_lift_and_pressure_f64_and_f32 ... ok
-test existing_node_references ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
-
-     Running tests/mutants_3_float_solve.rs (target/debug/build/ricemath-aero-basic/738925e1d56c5d06/out/mutants_3_float_solve-738925e1d56c5d06)
-
-running 2 tests
-test narrowing_preserves_nan_payload_bits ... ok
-test lift_reference_rows ... ok
-
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
-
-     Running tests/mutants_4_float_solve.rs (target/debug/build/ricemath-aero-basic/af5c13cbb93fde59/out/mutants_4_float_solve-af5c13cbb93fde59)
-
-running 2 tests
-test narrowing_keeps_the_sign_of_zero_and_infinity ... ok
-test narrowing_rounds_to_nearest_even_at_format_boundaries ... ok
-
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/mutants_5_float_solve.rs (target/debug/build/ricemath-aero-basic/54063abf7bdbc14a/out/mutants_5_float_solve-54063abf7bdbc14a)
-
-running 5 tests
-test joukowski_leading_edge_search_on_the_valid_square ... ok
-test narrowing_of_nan_and_infinity ... ok
-test thin_airfoil_at_a_break_angle_of_exactly_one ... ok
-test narrowing_keeps_the_sign_bit_on_every_class ... ok
-test narrowing_at_the_normal_and_subnormal_boundary ... ok
-
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/mutants_7_float_solve.rs (target/debug/build/ricemath-aero-basic/fce5b37e682cdf4b/out/mutants_7_float_solve-fce5b37e682cdf4b)
-
-running 2 tests
-test lift_chord_is_the_largest_surface_extent_f32 ... ok
-test lift_chord_is_the_largest_surface_extent_f64 ... ok
-
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
-
-     Running tests/mutants_8_float_solve.rs (target/debug/build/ricemath-aero-basic/6ec9c15802440fa1/out/mutants_8_float_solve-6ec9c15802440fa1)
-
-running 1 test
-test chord_reaches_the_smallest_surface_x_to_the_last_bit ... ok
-
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
-
-     Running tests/naca4.rs (target/debug/build/ricemath-aero-basic/b4112eddbf0a17c3/out/naca4-b4112eddbf0a17c3)
-
-running 3 tests
-test largest_thickness_is_a_maximum ... ok
-test thickness_scales_with_t_and_the_mean_line_is_continuous ... ok
-test naca4_rows_f64_and_f32 ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
-
-     Running tests/naca5.rs (target/debug/build/ricemath-aero-basic/0e3b8b632798db27/out/naca5-0e3b8b632798db27)
-
-running 6 tests
-test constants_of_the_230_mean_line ... ok
-test rejected_inputs_name_the_argument ... ok
-test camber_scales_with_design_cl ... ok
-test mean_line_is_continuous_at_m ... ok
-test slope_is_zero_at_the_largest_camber ... ok
-test naca5_rows_f64_and_f32 ... ok
-
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
-
-     Running tests/naca5_reflexed.rs (target/debug/build/ricemath-aero-basic/39ef2243e1b1a3f2/out/naca5_reflexed-39ef2243e1b1a3f2)
-
-running 6 tests
-test invalid_inputs ... ok
-test mean_line_is_linear_in_design_cl ... ok
-test slope_is_continuous_and_ends_are_zero ... ok
-test surface_tends_to_camber_for_thin_section ... ok
-test references_f64 ... ok
-test references_f32 ... ok
-
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/naca6.rs (target/debug/build/ricemath-aero-basic/8446457c74e84182/out/naca6-8446457c74e84182)
-
-running 4 tests
-test ends_are_zero_and_line_is_linear_in_design_cl ... ok
-test invalid_inputs ... ok
-test references_f32 ... ok
-test references_f64 ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/nodes.rs (target/debug/build/ricemath-aero-basic/f8d753ce6e8801ab/out/nodes-f8d753ce6e8801ab)
-
-running 5 tests
-test cambered_nodes_follow_lower_then_upper_surface ... ok
-test symmetric_geometry_f64_and_f32 ... ok
-test invalid_inputs_are_checked_in_argument_order_before_writing ... ok
-test nodes_rows_f64_and_f32 ... ok
-test maximum_panel_count_is_accepted ... ok
-
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
-
-     Running tests/panel.rs (target/debug/build/ricemath-aero-basic/b0baa348d40f316e/out/panel-b0baa348d40f316e)
-
-running 6 tests
-test assembly_overflow_is_not_finite ... ok
-test invalid_inputs_follow_argument_order ... ok
-test surplus_work_is_untouched ... ok
-test symmetric_lift_and_stagnation_pressure ... ok
-test pressure_and_circulation_lift_agree ... ok
-test panel_rows_f64_and_f32 ... ok
-
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
-
-     Running tests/plain_api_unchanged.rs (target/debug/build/ricemath-aero-basic/98cbd6d352ac6bdf/out/plain_api_unchanged-98cbd6d352ac6bdf)
-
-running 7 tests
-test emit_plain_api ... ignored, explicit baseline generator; prints data without writing files
-test changed_and_missing_pins_name_the_function_but_additions_are_allowed ... ok
-test source_signature_reader_tracks_changes_and_new_functions ... ok
-test uncertainty_table_covers_every_public_function ... ok
-test one_bit_changes_in_native_results_are_detected ... ok
-test plain_signatures_and_result_bits_are_unchanged ... ok
-test pinned_thickness_also_replays_independent_references ... ok
-
-test result: ok. 6 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.03s
-
-     Running tests/readme_for_users.rs (target/debug/build/ricemath-aero-basic/d0bb39970a2bba78/out/readme_for_users-d0bb39970a2bba78)
-
-running 9 tests
-test install_uses_cargo_add ... ok
-test first_line_is_the_crate_name ... ok
-test introduction_describes_the_crate ... ok
-test tables_fit_a_narrow_column ... ok
-test releases_and_footer_are_present ... ok
-test rust_code_lines_fit_a_narrow_column ... ok
-test main_headings_are_in_order ... ok
-test no_repository_work_text ... ok
-test every_function_has_a_contract ... ok
-
-test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
-
-     Running tests/replay_guard.rs (target/debug/build/ricemath-aero-basic/7ba7d2ed2c7c8cde/out/replay_guard-7ba7d2ed2c7c8cde)
-
-running 3 tests
-test moved_value_fails ... ok
-test oracle_values_pass ... ok
-test wrong_or_missing_error_fails ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
-
-     Running tests/sverif.rs (target/debug/build/ricemath-aero-basic/79a594038b7d72b0/out/sverif-79a594038b7d72b0)
-
-running 23 tests
-test dense_dimension_does_not_panic ... ok
-test dense_residual_and_equation_invariance ... ok
-test every_scalar_adjacent_domain ... ok
-test every_slice_special_and_error_witnesses ... ok
-test independent_geometry_properties ... ok
-test every_scalar_special_and_invalid_pair ... ok
-test joukowski_pressure_integration ... ok
-test panel_units_and_origin_translation ... ok
-test precision_docs_match_f64_intermediates ... ok
-test caller_buffers_and_subslices ... ok
-test subnormal_thickness_and_surfaces ... ok
-test thickness_f32_rounds_once ... ok
-test panel_independent_residual_and_force ... ok
-test tiny_camber_does_not_return_nonfinite_ok ... ok
-test thin_f64_fresh_bound ... ok
-test retained_oracle_routes ... ok
-test wing_modes_force_and_limits ... ok
-test wing_three_level_common_limit ... ok
-test panel_three_level_convergence ... ok
-test fresh_f64 ... ok
-test fresh_f32 ... ok
-test counts_f64 ... ok
-test counts_f32 ... ok
-
-test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.33s
-
-     Running tests/thin_airfoil.rs (target/debug/build/ricemath-aero-basic/4ecba6d2e4320b0d/out/thin_airfoil-4ecba6d2e4320b0d)
-
-running 8 tests
-test flat_plate_has_no_camber_loading ... ok
-test input_errors_name_the_first_bad_argument ... ok
-test leading_edge_moment_is_quarter_chord_minus_lift_over_four ... ok
-test lift_is_linear_in_alpha_and_quarter_chord_moment_is_fixed ... ok
-test naca_2412_zero_lift_angle_is_about_minus_2_degrees ... ok
-test fourier_f32_preserves_accuracy_at_high_orders ... ok
-test thin_naca4_fourier_rows_f64_and_f32 ... ok
-test thin_naca4_rows_f64_and_f32 ... ok
-
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
-
-     Running tests/thwaites_kph.rs (target/debug/build/ricemath-aero-basic/294a5929fa6e01cf/out/thwaites_kph-294a5929fa6e01cf)
-
-running 9 tests
-test kp_flat_plate_theta ... ok
-test head_entrainment_matches_oracle_rows ... ok
-test head_h1_matches_oracle_rows ... ok
-test kp_zero_gradient_exact_ratios ... ok
-test kp_range_errors ... ok
-test shape_errors ... ok
-test ludwieg_tillmann_matches_oracle_rows ... ok
-test thwaites_l_matches_oracle_rows ... ok
-test thwaites_l_range_errors ... ok
-
-test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/uncertain.rs (target/debug/build/ricemath-aero-basic/265a69f8b0678e27/out/uncertain-265a69f8b0678e27)
-
-running 8 tests
-test bad_correlation_and_std_dev_are_refused ... ok
-test correlated_inputs_change_the_std_dev ... ok
-test f32_rounds_once ... ok
-test exact_inputs_give_zero_std_dev ... ok
-test gradient_matches_central_difference ... ok
-test near_limit_names_the_input ... ok
-test no_slope_at_the_square_root_edge ... ok
-test value_has_the_bits_of_the_plain_result ... ok
-
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/validation_report.rs (target/debug/build/ricemath-aero-basic/6d55ba546c80131a/out/validation_report-6d55ba546c80131a)
-
-running 1 test
-test validation_report_matches_committed_output ... ok
-
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
-
-     Running tests/vlm.rs (target/debug/build/ricemath-aero-basic/5893016d8cb9a5cc/out/vlm-5893016d8cb9a5cc)
-
-running 6 tests
-test input_errors ... ok
-test cl_is_linear_in_sin_alpha ... ok
-test cdi_is_proportional_to_cl_squared ... ok
-test sweep_reduces_lift ... ok
-test rectangular_wing_near_lifting_line_slope ... ok
-test vlm_rows_f64_and_f32 ... ok
-
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
-
-     Running tests/vlm_general.rs (target/debug/build/ricemath-aero-basic/b9deeee0127025a1/out/vlm_general-b9deeee0127025a1)
-
-running 8 tests
-test each_limited_argument_has_an_error ... ok
-test camber_gives_lift_at_zero_angle_and_flat_does_not ... ok
-test options_off_with_one_row_equals_vlm ... ok
-test dihedral_lowers_lift_and_keeps_the_left_right_symmetry ... ok
-test moment_shifts_by_lift_times_arm ... ok
-test lift_converges_with_more_panels ... ok
-test rows_match_the_mpmath_reference_f64 ... ok
-test rows_match_the_mpmath_reference_f32 ... ok
-
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
-
-     Running tests/x38_boundary_layer_doc.rs (target/debug/build/ricemath-aero-basic/ae556086115258ce/out/x38_boundary_layer_doc-ae556086115258ce)
-
-running 4 tests
-test abbreviations_are_named ... ok
-test each_function_shows_units_range_and_citation ... ok
-test every_function_has_a_status ... ok
-test signatures_match_the_crate ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/x38_boundary_layer_oracle.rs (target/debug/build/ricemath-aero-basic/30174b01fe53c582/out/x38_boundary_layer_oracle-30174b01fe53c582)
-
-running 5 tests
-test fixture_rows_cover_the_valid_range ... ok
-test oracle_writes_independent_rows_for_the_four_functions ... ok
-test provenance_names_the_method_source_for_each_function ... ok
-test manifest_carries_the_oracle_generator_sha ... ok
-test oracle_output_is_reproducible ... ok
-
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
-
-     Running unittests src/lib.rs (target/debug/build/ricemath-aero-basic-capi/9da29f529e574094/out/ricemath_aero_basic_capi-9da29f529e574094)
-
-running 44 tests
-test tests::detail_layout ... ok
-test tests::double_boundary ... ok
-test tests::dense_routes32 ... ok
-test tests::fits_accepts_the_exact_byte_limit ... ok
-test tests::fixed_exports ... ok
-test tests::error_witnesses32 ... ok
-test tests::error_witnesses64 ... ok
-test tests::dense_routes64 ... ok
-test tests::ew64 ... ok
-test tests::ew32 ... ok
-test tests::four32 ... ok
-test tests::four64 ... ok
-test tests::camber32 ... ok
-test tests::jcp64 ... ok
-test tests::jlift32 ... ok
-test tests::jlift64 ... ok
-test tests::jcp32 ... ok
-test tests::camber64 ... ok
-test tests::ll64 ... ok
-test tests::jpoint32 ... ok
-test tests::max32 ... ok
-test tests::ll32 ... ok
-test tests::jpoint64 ... ok
-test tests::hess32 ... ok
-test tests::hess64 ... ok
-test tests::max64 ... ok
-test tests::n5k64 ... ok
-test tests::nonconvergence_mapping ... ok
-test tests::single_boundary ... ok
-test tests::n5k32 ... ok
-test tests::nodes32 ... ok
-test tests::n5s64 ... ok
-test tests::n5c64 ... ok
-test tests::nodes64 ... ok
-test tests::n5s32 ... ok
-test tests::thickness32 ... ok
-test tests::thin64 ... ok
-test tests::thickness64 ... ok
-test tests::vlm32 ... ok
-test tests::n5c32 ... ok
-test tests::thin32 ... ok
-test tests::vlm64 ... ok
-test tests::surface32 ... ok
-test tests::surface64 ... ok
-
-test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
-
-     Running tests/c_release_workflow.rs (target/debug/build/ricemath-aero-basic-capi/829b33ecbf1efc10/out/c_release_workflow-829b33ecbf1efc10)
-
-running 3 tests
-test page_documents_prebuilt_archives_and_checksums ... ok
-test workflow_builds_five_targets_and_releases_only_tag_pushes ... ok
-test check_rejects_manual_release_and_unpinned_actions ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
-
-     Running tests/general.rs (target/debug/build/ricemath-aero-basic-capi/3bd751722f597a7d/out/general-3bd751722f597a7d)
-
-running 3 tests
-test invalid_inputs_report_an_error ... ok
-test vlm_general_matches_the_reference_f64 ... ok
-test lifting_line_exports_match_the_reference_f64 ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
-
-     Running tests/mutants_1_text_error.rs (target/debug/build/ricemath-aero-basic-capi/d7dbbb3b0bfcf501/out/mutants_1_text_error-d7dbbb3b0bfcf501)
-
-running 6 tests
-test not_finite_has_its_own_code_and_text ... ok
-test solve_dense_rejects_overflowing_n_and_length_before_the_core ... ok
-test text_drops_three_byte_char_at_the_last_byte ... ok
-test text_drops_two_byte_char_at_the_last_byte ... ok
-test text_keeps_a_char_that_ends_at_the_last_byte ... ok
-test work_length_one_past_the_byte_limit_is_rejected ... ok
-
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/mutants_6_solve.rs (target/debug/build/ricemath-aero-basic-capi/c3714ed42a6608de/out/mutants_6_solve-c3714ed42a6608de)
-
-running 1 test
-test length_at_bound_reaches_core_check ... ok
-
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/naca_families.rs (target/debug/build/ricemath-aero-basic-capi/0c9915c20b9deb87/out/naca_families-0c9915c20b9deb87)
-
-running 3 tests
-test invalid_input_is_reported ... ok
-test replay_f64 ... ok
-test replay_f32 ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/pages.rs (target/debug/build/ricemath-aero-basic-capi/f1e3b80a1ac01065/out/pages-f1e3b80a1ac01065)
-
-running 2 tests
-    Finished `release` profile [optimized] target(s) in 0.13s
-    Blocking waiting for file lock on build directory
-    Finished `release` profile [optimized] target(s) in 0.32s
-test function_examples_print_the_page_output ... ok
-    Finished `release` profile [optimized] target(s) in 0.01s
-test quick_start_programs_print_the_page_output ... ok
-
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.24s
-
-     Running tests/replay.rs (target/debug/build/ricemath-aero-basic-capi/a94e061d736b70ee/out/replay-a94e061d736b70ee)
-
-running 3 tests
-threads: 500 calls, 4 threads, 3 passes
-test threads_match_the_serial_run ... ok
-cases_f32.tsv: 1448 rows, 1448 replayed, skipped {}
-test replay_f32_rows ... ok
-cases.tsv: 1448 rows, 1448 replayed, skipped {}
-test replay_f64_rows ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
-
-     Running tests/x38_boundary_layer.rs (target/debug/build/ricemath-aero-basic-capi/eaf2d7cf6503bc3b/out/x38_boundary_layer-eaf2d7cf6503bc3b)
-
-running 2 tests
-test boundary_layer_f32_agrees_with_rust ... ok
-test boundary_layer_f64_agrees_with_rust ... ok
-
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running unittests src/lib.rs (target/debug/build/ricemath-aero-basic-wasm/db94b26fc9c510ef/out/ricemath_aero_basic_wasm-db94b26fc9c510ef)
-
-running 4 tests
-test tests::a_wrong_count_or_unknown_number_gives_100_and_an_empty_result ... ok
-test tests::one_core_error_per_module_gives_its_c_code_and_field ... ok
-test tests::function_names_count_the_c_export_lines ... ok
-test tests::each_function_gives_the_core_bits_f64_and_f32 ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-   Doc-tests ricemath_aero_basic
-
-running 55 tests
-test src/batch.rs - batch::batch_kernel (line 50) ... ok
-test src/joukowski.rs - joukowski::joukowski_cp (line 233) ... ok
-test src/float.rs - float::Float (line 26) ... ok
-test src/batch.rs - batch::elliptic_wing_batch (line 211) ... ok
-test src/batch.rs - batch::naca4_thickness_batch (line 125) ... ok
-test src/error.rs - error::Error (line 17) ... ok
-test src/joukowski.rs - joukowski::joukowski_lift (line 166) ... ok
-test src/batch.rs - batch::naca4_camber_batch (line 167) ... ok
-test src/joukowski.rs - joukowski::joukowski_point (line 112) ... ok
-test src/lifting_line.rs - lifting_line::elliptic_wing (line 200) ... ok
-test src/lib.rs - (line 20) ... ok
-test src/lifting_line.rs - lifting_line::lifting_line (line 83) ... ok
-test src/lifting_line/uncertain_forms.rs - lifting_line::uncertain_forms::elliptic_wing_u (line 133) ... ok
-test src/lib.rs - VERSION (line 87) ... ok
-test src/lifting_line_general.rs - lifting_line_general::lifting_line_general (line 52) ... ok
-test src/lifting_line/uncertain_forms.rs - lifting_line::uncertain_forms::elliptic_wing_propagate (line 59) ... ok
-test src/linalg.rs - linalg::solve_dense (line 48) ... ok
-test src/lifting_line_general.rs - lifting_line_general::lifting_line_nonlinear (line 129) ... ok
-test src/naca4.rs - naca4::TrailingEdge (line 44) ... ok
-test src/naca4.rs - naca4::naca4_camber (line 212) ... ok
-test src/naca4.rs - naca4::naca4_thickness (line 158) ... ok
-test src/naca4.rs - naca4::naca4_thickness_max (line 333) ... ok
-test src/naca4/uncertain_forms.rs - naca4::uncertain_forms::naca4_thickness_u (line 125) ... ok
-test src/naca4/uncertain_forms.rs - naca4::uncertain_forms::naca4_thickness_propagate (line 82) ... ok
-test src/naca4.rs - naca4::naca4_surface (line 270) ... ok
-test src/naca5.rs - naca5::naca5_camber (line 211) ... ok
-test src/naca5.rs - naca5::naca5_constants (line 155) ... ok
-test src/naca5_reflexed.rs - naca5_reflexed::naca5_reflex_constants (line 62) ... ok
-test src/naca6.rs - naca6::naca6_mean_line_g_h (line 67) ... ok
-test src/naca5.rs - naca5::naca5_surface (line 270) ... ok
-test src/nodes.rs - nodes::naca4_nodes (line 74) ... ok
-test src/naca5_reflexed.rs - naca5_reflexed::naca5_reflex_surface (line 156) ... ok
-test src/naca6.rs - naca6::naca6_mean_line (line 100) ... ok
-test src/naca5_reflexed.rs - naca5_reflexed::naca5_reflex_camber (line 109) ... ok
-test src/panel.rs - panel::hess_smith (line 252) ... ok
-test src/thin_airfoil.rs - thin_airfoil::thin_naca4 (line 213) ... ok
-test src/thwaites.rs - thwaites::kp_delta_star_ratio (line 271) ... ok
-test src/thwaites.rs - thwaites::head_h1_cb (line 392) ... ok
-test src/thin_airfoil.rs - thin_airfoil::thin_naca4_fourier (line 286) ... ok
-test src/thwaites.rs - thwaites::kp_theta_ratio (line 309) ... ok
-test src/thwaites.rs - thwaites::head_entrainment_f_cb (line 439) ... ok
-test src/thwaites.rs - thwaites::ludwieg_tillmann_cf (line 480) ... ok
-test src/thwaites.rs - thwaites::kp_wall_shear_parameter (line 350) ... ok
-test src/thwaites.rs - thwaites::thwaites_h_cb (line 212) ... ok
-test src/thwaites.rs - thwaites::thwaites_lambda (line 115) ... ok
-test src/thwaites.rs - thwaites::thwaites_theta (line 42) ... ok
-test src/thwaites.rs - thwaites::thwaites_l_cb (line 161) ... ok
-test src/uncertain.rs - uncertain::Measured<T>::new (line 42) ... ok
-test src/uncertain.rs - uncertain::Measured<T>::exact (line 69) ... ok
-test src/uncertain.rs - uncertain::Measured<T>::std_dev (line 116) ... ok
-test src/uncertain.rs - uncertain::Measured<T>::value (line 95) ... ok
-test src/vlm_general.rs - vlm_general::VlmOptions<'_,T>::plain (line 87) ... ok
-test src/uncertain.rs - uncertain::Measured (line 19) ... ok
-test src/vlm.rs - vlm::vlm (line 202) ... ok
-test src/vlm_general.rs - vlm_general::vlm_general (line 395) ... ok
-
-test result: ok. 55 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
-
-all doctests ran in 0.92s; merged doctests compilation took 0.90s
-   Doc-tests ricemath_aero_basic_capi
-
-running 0 tests
-
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-   Doc-tests ricemath_aero_basic_wasm
-
-running 0 tests
-
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-
-== cargo test --no-default-features (no_std mode on the host)
-    Blocking waiting for file lock on package cache
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
-     Running unittests src/lib.rs (target/debug/build/ricemath-aero-basic/41176acd758dd081/out/ricemath_aero_basic-41176acd758dd081)
-
-running 21 tests
-test float::tests::conversions_constants_and_flags ... ok
-test float::tests::narrowing_preserves_special_value_classes_and_signs ... ok
-test float::tests::libm_functions_are_used ... ok
-test error::tests::checks ... ok
-test linalg::tests::errors ... ok
-test naca4::tests::inputs_are_checked ... ok
-test naca4::tests::symmetric_section_and_trailing_edges ... ok
-test linalg::tests::solves_with_a_row_swap ... ok
-test solve::tests::adjacent_endpoints_with_equal_residuals_choose_low ... ok
-test solve::tests::exact_midpoint_stops_after_three_evaluations ... ok
-test solve::tests::no_bracket_and_nan_are_errors ... ok
-test tests::version_is_set ... ok
-test thin_airfoil::tests::gap_uses_the_direct_form_at_a_break_angle_of_exactly_one ... ok
-test solve::tests::finds_the_last_bit ... ok
-test thwaites::tests::correlations_known_points ... ok
-test thin_airfoil::tests::gap_uses_the_series_just_below_one ... ok
-test thwaites::tests::errors_do_not_panic ... ok
-test thwaites::tests::flat_plate_blasius ... ok
-test thwaites::tests::stagnation_lambda ... ok
-test vlm::tests::workspace_validation_at_the_exact_limit ... ok
-test float::tests::narrowing_rounds_at_binade_and_subnormal_boundaries ... ok
-
-test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/batch.rs (target/debug/build/ricemath-aero-basic/84a06897b271ad61/out/batch-84a06897b271ad61)
-
-running 3 tests
-test wrong_lengths_write_nothing ... ok
-test one_bad_lane ... ok
-test fixture_lanes ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
-
-     Running tests/benchmarks_doc.rs (target/debug/build/ricemath-aero-basic/39ac79776e10b8b7/out/benchmarks_doc-39ac79776e10b8b7)
-
-running 3 tests
-test document_has_command_compiler_and_family ... ok
-test readme_explains_the_feature ... ok
-test table_has_three_measurements_per_function ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/doc_examples.rs (target/debug/build/ricemath-aero-basic/c3798b714568de1d/out/doc_examples-c3798b714568de1d)
-
-running 18 tests
-([-0.17489999477811702, 0.28893514020755473], 0.9942863635527716, 4.033400664635121, 2.005177639795693, -0.7116827326713684)
-test guide_edge_inputs_return_documented_results ... ok
-([0.298500292075672, 0.07873831697311823, 0.30149970792432795, -0.04123831697311823], [0.3013253303178296, 0.07545656277620164, 0.2986746696821704, -0.044528282878143206], [[1.0, 3.3232921676449606e-17], [0.9828045979581557, -0.001324449092619368], [0.9324610226957009, -0.00509866104740312], [0.852575033597649, -0.010842211015825703], [0.7487874125070283, -0.017986376803395467], [0.6283151032186739, -0.025859150186468484], [0.4994126862305888, -0.0334137948025518], [0.37102399762528443, -0.03907135397193605], [0.25222621649144655, -0.04217827310524315], [0.14980469112536254, -0.04101249043088249], [0.07031798808776177, -0.033868944489766524], [0.019124601854193082, -0.020136408650085806], [0.0, 0.0], [0.014949571856738621, 0.023471260439048805], [0.06365660812779955, 0.04614457958437749], [0.14308852768808994, 0.06494015996054617], [0.24777378350855334, 0.07655327310524314], [0.37015695727219483, 0.07885512396776277], [0.500587313769411, 0.07230268369144069], [0.6305039418838468, 0.0600115136267799], [0.7512125874929715, 0.044375265692284366], [0.8545317475888985, 0.027985469002641847], [0.933564381088738, 0.013531712116464902], [0.9831212283309125, 0.0035638093035125227], [1.0, -3.3232921676449606e-17]])
-test dense_solve_guide_errors ... ok
-test guide_index_covers_readme_task_groups ... ok
-test joukowski_airfoil_lift_and_pressure_block_1 ... ok
-test naca_airfoil_coordinates_block_1 ... ok
-test readme_examples_require_closed_blocks_and_output ... ok
-test readme_quick_start_block_1 ... ok
-test shared_items_record_provenance ... ok
-(0.8, 1.4)
-test solve_dense_linear_system_block_1 ... ok
-(-0.03625468442103473, 0.8561134311886366, -0.26714787125725037, -0.0531195134600912, 0.08149514160085633)
-test thin_airfoil_lift_and_moment_block_1 ... ok
-([0.5026548245743669, 0.01005309649148734], [0.49883984974606715, 0.010032599305948013, 0.9868904640750892], [0.49306883499586396, 0.008613798883284325])
-test wing_lift_and_induced_drag_block_1 ... ok
-test numerical_public_docs_state_precision ... ok
-(0.7428203291647352, 0.7069717354062467, -0.22724352574422332, [0.2667686210513389, 0.1796487707882105, 0.13347542859472283, 0.105627418879225, 0.08563607482638502, 0.06983252239067994, 0.06372509966006701, 0.06481150196181351, 0.085086592854547, 0.16445239919234722, 0.4141820600552979, 0.9968714594447523, -0.9809475945378887, -1.3749077656047022, -1.1628924696768284, -0.9858157036231807, -0.8104777686204161, -0.6292049683797947, -0.46823740466036856, -0.3248648684527713, -0.18876108202048725, -0.050868834989901135, 0.09726241522978452, 0.26676862105134])
-test hess_smith_airfoil_pressure_block_1 ... ok
-test readme_and_guide_links_resolve ... ok
-test readme_indexes_every_root_function ... ok
-test readme_surface_fixture_routes ... ok
-test guide_rust_blocks_match_tests ... ok
-test readme_examples_print_documented_results ... ok
-
-test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
-
-     Running tests/joukowski.rs (target/debug/build/ricemath-aero-basic/6d0d85227fdad3f9/out/joukowski-6d0d85227fdad3f9)
-
-running 7 tests
-test input_errors_follow_argument_order ... ok
-test flat_plate_chord_and_lift ... ok
-test symmetric_pressure_at_zero_incidence ... ok
-test trailing_edge_and_zero_circulation ... ok
-test lift_rows_f64_and_f32 ... ok
-test cp_rows_f64_and_f32 ... ok
-test point_rows_f64_and_f32 ... ok
-
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
-
-     Running tests/lifting_line.rs (target/debug/build/ricemath-aero-basic/e9adf9d7e03dcac5/out/lifting_line-e9adf9d7e03dcac5)
-
-running 7 tests
-test elliptic_drag_identity_including_zero_and_negative_lift ... ok
-test invalid_inputs_are_checked_in_argument_order ... ok
-test single_term_and_extra_workspace ... ok
-test untwisted_lift_is_linear_in_angle ... ok
-test induced_drag_identity_and_span_efficiency ... ok
-test elliptic_wing_rows_f64_and_f32 ... ok
-test lifting_line_rows_f64_and_f32 ... ok
-
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
-
-     Running tests/lifting_line_general.rs (target/debug/build/ricemath-aero-basic/41f49966ff047d53/out/lifting_line_general-41f49966ff047d53)
-
-running 6 tests
-test bounded_arguments_and_nonfinite_curve ... ok
-test reflection_zero_loading_and_workspace_tail ... ok
-test station_dependent_curve_and_undamped_residual ... ok
-test existing_symmetric_references_are_preserved ... ok
-test symmetric_linear_matches_existing_collocation ... ok
-test independent_references_f64_and_f32 ... ok
-
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.61s
-
-     Running tests/linalg.rs (target/debug/build/ricemath-aero-basic/a50ad32fa7d3bb4f/out/linalg-a50ad32fa7d3bb4f)
-
-running 2 tests
-test residual_is_small ... ok
-test solve_rows_f64_and_f32 ... ok
-
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
-
-     Running tests/mutants_1_solve_vlm.rs (target/debug/build/ricemath-aero-basic/2a69a89919f3df64/out/mutants_1_solve_vlm-2a69a89919f3df64)
-
-running 5 tests
-test equal_pivot_magnitudes_keep_the_first_row ... ok
-test naca4_branch_point_uses_the_trailing_segment ... ok
-test vlm_accepts_extra_workspace_without_touching_the_tail ... ok
-test naca5_branch_point_has_the_trailing_segment_slope ... ok
-test lift_reference_rows ... ok
-
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
-
-     Running tests/mutants_2_nodes_panel.rs (target/debug/build/ricemath-aero-basic/a4b3be6c2e148193/out/mutants_2_nodes_panel-a4b3be6c2e148193)
-
-running 3 tests
-test thickness_upper_limit_is_inclusive_f64_and_f32 ... ok
-test vertical_translation_preserves_lift_and_pressure_f64_and_f32 ... ok
-test existing_node_references ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
-
-     Running tests/mutants_3_float_solve.rs (target/debug/build/ricemath-aero-basic/146f3fc0fa385d53/out/mutants_3_float_solve-146f3fc0fa385d53)
-
-running 2 tests
-test narrowing_preserves_nan_payload_bits ... ok
-test lift_reference_rows ... ok
-
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
-
-     Running tests/mutants_4_float_solve.rs (target/debug/build/ricemath-aero-basic/40109260575a762f/out/mutants_4_float_solve-40109260575a762f)
-
-running 2 tests
-test narrowing_keeps_the_sign_of_zero_and_infinity ... ok
-test narrowing_rounds_to_nearest_even_at_format_boundaries ... ok
-
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/mutants_5_float_solve.rs (target/debug/build/ricemath-aero-basic/1951a4bed04f9943/out/mutants_5_float_solve-1951a4bed04f9943)
-
-running 5 tests
-test joukowski_leading_edge_search_on_the_valid_square ... ok
-test narrowing_of_nan_and_infinity ... ok
-test narrowing_keeps_the_sign_bit_on_every_class ... ok
-test thin_airfoil_at_a_break_angle_of_exactly_one ... ok
-test narrowing_at_the_normal_and_subnormal_boundary ... ok
-
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/mutants_7_float_solve.rs (target/debug/build/ricemath-aero-basic/0c0162270bcb08cd/out/mutants_7_float_solve-0c0162270bcb08cd)
-
-running 2 tests
-test lift_chord_is_the_largest_surface_extent_f32 ... ok
-test lift_chord_is_the_largest_surface_extent_f64 ... ok
-
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
-
-     Running tests/mutants_8_float_solve.rs (target/debug/build/ricemath-aero-basic/b77781b53c2af18d/out/mutants_8_float_solve-b77781b53c2af18d)
-
-running 1 test
-test chord_reaches_the_smallest_surface_x_to_the_last_bit ... ok
-
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
-
-     Running tests/naca4.rs (target/debug/build/ricemath-aero-basic/774cb4ad03e2d326/out/naca4-774cb4ad03e2d326)
-
-running 3 tests
-test largest_thickness_is_a_maximum ... ok
-test thickness_scales_with_t_and_the_mean_line_is_continuous ... ok
-test naca4_rows_f64_and_f32 ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
-
-     Running tests/naca5.rs (target/debug/build/ricemath-aero-basic/78155c07a73f5267/out/naca5-78155c07a73f5267)
-
-running 6 tests
-test constants_of_the_230_mean_line ... ok
-test mean_line_is_continuous_at_m ... ok
-test slope_is_zero_at_the_largest_camber ... ok
-test camber_scales_with_design_cl ... ok
-test rejected_inputs_name_the_argument ... ok
-test naca5_rows_f64_and_f32 ... ok
-
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
-
-     Running tests/naca5_reflexed.rs (target/debug/build/ricemath-aero-basic/da265222e1222215/out/naca5_reflexed-da265222e1222215)
-
-running 6 tests
-test invalid_inputs ... ok
-test mean_line_is_linear_in_design_cl ... ok
-test slope_is_continuous_and_ends_are_zero ... ok
-test surface_tends_to_camber_for_thin_section ... ok
-test references_f64 ... ok
-test references_f32 ... ok
-
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/naca6.rs (target/debug/build/ricemath-aero-basic/3b3204fef4e302b7/out/naca6-3b3204fef4e302b7)
-
-running 4 tests
-test ends_are_zero_and_line_is_linear_in_design_cl ... ok
-test invalid_inputs ... ok
-test references_f64 ... ok
-test references_f32 ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/nodes.rs (target/debug/build/ricemath-aero-basic/a05b62c4f9e21148/out/nodes-a05b62c4f9e21148)
-
-running 5 tests
-test cambered_nodes_follow_lower_then_upper_surface ... ok
-test symmetric_geometry_f64_and_f32 ... ok
-test invalid_inputs_are_checked_in_argument_order_before_writing ... ok
-test nodes_rows_f64_and_f32 ... ok
-test maximum_panel_count_is_accepted ... ok
-
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
-
-     Running tests/panel.rs (target/debug/build/ricemath-aero-basic/1ad4cb6002871f7b/out/panel-1ad4cb6002871f7b)
-
-running 6 tests
-test assembly_overflow_is_not_finite ... ok
-test invalid_inputs_follow_argument_order ... ok
-test surplus_work_is_untouched ... ok
-test symmetric_lift_and_stagnation_pressure ... ok
-test pressure_and_circulation_lift_agree ... ok
-test panel_rows_f64_and_f32 ... ok
-
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
-
-     Running tests/plain_api_unchanged.rs (target/debug/build/ricemath-aero-basic/315d5c8bc2609fa3/out/plain_api_unchanged-315d5c8bc2609fa3)
-
-running 7 tests
-test emit_plain_api ... ignored, explicit baseline generator; prints data without writing files
-test source_signature_reader_tracks_changes_and_new_functions ... ok
-test changed_and_missing_pins_name_the_function_but_additions_are_allowed ... ok
-test plain_signatures_and_result_bits_are_unchanged ... ok
-test uncertainty_table_covers_every_public_function ... ok
-test one_bit_changes_in_native_results_are_detected ... ok
-test pinned_thickness_also_replays_independent_references ... ok
-
-test result: ok. 6 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.02s
-
-     Running tests/readme_for_users.rs (target/debug/build/ricemath-aero-basic/7dc29a5d6d305892/out/readme_for_users-7dc29a5d6d305892)
-
-running 9 tests
-test first_line_is_the_crate_name ... ok
-test install_uses_cargo_add ... ok
-test introduction_describes_the_crate ... ok
-test tables_fit_a_narrow_column ... ok
-test rust_code_lines_fit_a_narrow_column ... ok
-test no_repository_work_text ... ok
-test main_headings_are_in_order ... ok
-test releases_and_footer_are_present ... ok
-test every_function_has_a_contract ... ok
-
-test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
-
-     Running tests/replay_guard.rs (target/debug/build/ricemath-aero-basic/f3286c25a1334964/out/replay_guard-f3286c25a1334964)
-
-running 3 tests
-test moved_value_fails ... ok
-test wrong_or_missing_error_fails ... ok
-test oracle_values_pass ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
-
-     Running tests/sverif.rs (target/debug/build/ricemath-aero-basic/51d24dfadf9d6475/out/sverif-51d24dfadf9d6475)
-
-running 23 tests
-test every_scalar_adjacent_domain ... ok
-test dense_dimension_does_not_panic ... ok
-test every_scalar_special_and_invalid_pair ... ok
-test independent_geometry_properties ... ok
-test dense_residual_and_equation_invariance ... ok
-test every_slice_special_and_error_witnesses ... ok
-test joukowski_pressure_integration ... ok
-test panel_units_and_origin_translation ... ok
-test precision_docs_match_f64_intermediates ... ok
-test panel_independent_residual_and_force ... ok
-test subnormal_thickness_and_surfaces ... ok
-test thickness_f32_rounds_once ... ok
-test thin_f64_fresh_bound ... ok
-test tiny_camber_does_not_return_nonfinite_ok ... ok
-test retained_oracle_routes ... ok
-test wing_modes_force_and_limits ... ok
-test caller_buffers_and_subslices ... ok
-test wing_three_level_common_limit ... ok
-test panel_three_level_convergence ... ok
-test fresh_f64 ... ok
-test fresh_f32 ... ok
-test counts_f64 ... ok
-test counts_f32 ... ok
-
-test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.29s
-
-     Running tests/thin_airfoil.rs (target/debug/build/ricemath-aero-basic/943fedee4eb76be5/out/thin_airfoil-943fedee4eb76be5)
-
-running 8 tests
-test input_errors_name_the_first_bad_argument ... ok
-test lift_is_linear_in_alpha_and_quarter_chord_moment_is_fixed ... ok
-test flat_plate_has_no_camber_loading ... ok
-test fourier_f32_preserves_accuracy_at_high_orders ... ok
-test leading_edge_moment_is_quarter_chord_minus_lift_over_four ... ok
-test naca_2412_zero_lift_angle_is_about_minus_2_degrees ... ok
-test thin_naca4_rows_f64_and_f32 ... ok
-test thin_naca4_fourier_rows_f64_and_f32 ... ok
-
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
-
-     Running tests/thwaites_kph.rs (target/debug/build/ricemath-aero-basic/3bf46fc96a7278b1/out/thwaites_kph-3bf46fc96a7278b1)
-
-running 9 tests
-test head_entrainment_matches_oracle_rows ... ok
-test kp_flat_plate_theta ... ok
-test head_h1_matches_oracle_rows ... ok
-test kp_range_errors ... ok
-test kp_zero_gradient_exact_ratios ... ok
-test ludwieg_tillmann_matches_oracle_rows ... ok
-test shape_errors ... ok
-test thwaites_l_range_errors ... ok
-test thwaites_l_matches_oracle_rows ... ok
-
-test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/uncertain.rs (target/debug/build/ricemath-aero-basic/77caff0843ff44c7/out/uncertain-77caff0843ff44c7)
-
-running 8 tests
-test bad_correlation_and_std_dev_are_refused ... ok
-test correlated_inputs_change_the_std_dev ... ok
-test exact_inputs_give_zero_std_dev ... ok
-test f32_rounds_once ... ok
-test gradient_matches_central_difference ... ok
-test near_limit_names_the_input ... ok
-test no_slope_at_the_square_root_edge ... ok
-test value_has_the_bits_of_the_plain_result ... ok
-
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/validation_report.rs (target/debug/build/ricemath-aero-basic/4161fe9ac2ec5f58/out/validation_report-4161fe9ac2ec5f58)
-
-running 1 test
-test validation_report_matches_committed_output ... ok
-
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
-
-     Running tests/vlm.rs (target/debug/build/ricemath-aero-basic/705194fa1b19b590/out/vlm-705194fa1b19b590)
-
-running 6 tests
-test input_errors ... ok
-test cl_is_linear_in_sin_alpha ... ok
-test cdi_is_proportional_to_cl_squared ... ok
-test sweep_reduces_lift ... ok
-test rectangular_wing_near_lifting_line_slope ... ok
-test vlm_rows_f64_and_f32 ... ok
-
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
-
-     Running tests/vlm_general.rs (target/debug/build/ricemath-aero-basic/1b51722590d4f017/out/vlm_general-1b51722590d4f017)
-
-running 8 tests
-test each_limited_argument_has_an_error ... ok
-test dihedral_lowers_lift_and_keeps_the_left_right_symmetry ... ok
-test camber_gives_lift_at_zero_angle_and_flat_does_not ... ok
-test options_off_with_one_row_equals_vlm ... ok
-test moment_shifts_by_lift_times_arm ... ok
-test lift_converges_with_more_panels ... ok
-test rows_match_the_mpmath_reference_f32 ... ok
-test rows_match_the_mpmath_reference_f64 ... ok
-
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
-
-     Running tests/x38_boundary_layer_doc.rs (target/debug/build/ricemath-aero-basic/fef1804de99b5944/out/x38_boundary_layer_doc-fef1804de99b5944)
-
-running 4 tests
-test abbreviations_are_named ... ok
-test each_function_shows_units_range_and_citation ... ok
-test every_function_has_a_status ... ok
-test signatures_match_the_crate ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/x38_boundary_layer_oracle.rs (target/debug/build/ricemath-aero-basic/dd2fb774b3dd42e4/out/x38_boundary_layer_oracle-dd2fb774b3dd42e4)
-
-running 5 tests
-test fixture_rows_cover_the_valid_range ... ok
-test provenance_names_the_method_source_for_each_function ... ok
-test oracle_writes_independent_rows_for_the_four_functions ... ok
-test manifest_carries_the_oracle_generator_sha ... ok
-test oracle_output_is_reproducible ... ok
-
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
-
-   Doc-tests ricemath_aero_basic
-
-running 55 tests
-test src/batch.rs - batch::elliptic_wing_batch (line 211) ... ok
-test src/batch.rs - batch::naca4_thickness_batch (line 125) ... ok
-test src/error.rs - error::Error (line 17) ... ok
-test src/batch.rs - batch::batch_kernel (line 50) ... ok
-test src/batch.rs - batch::naca4_camber_batch (line 167) ... ok
-test src/joukowski.rs - joukowski::joukowski_lift (line 166) ... ok
-test src/float.rs - float::Float (line 26) ... ok
-test src/joukowski.rs - joukowski::joukowski_cp (line 233) ... ok
-test src/joukowski.rs - joukowski::joukowski_point (line 112) ... ok
-test src/lib.rs - VERSION (line 87) ... ok
-test src/lifting_line/uncertain_forms.rs - lifting_line::uncertain_forms::elliptic_wing_u (line 133) ... ok
-test src/lifting_line.rs - lifting_line::lifting_line (line 83) ... ok
-test src/linalg.rs - linalg::solve_dense (line 48) ... ok
-test src/lifting_line/uncertain_forms.rs - lifting_line::uncertain_forms::elliptic_wing_propagate (line 59) ... ok
-test src/lifting_line.rs - lifting_line::elliptic_wing (line 200) ... ok
-test src/lib.rs - (line 20) ... ok
-test src/naca4.rs - naca4::naca4_camber (line 212) ... ok
-test src/lifting_line_general.rs - lifting_line_general::lifting_line_nonlinear (line 129) ... ok
-test src/naca4.rs - naca4::naca4_surface (line 270) ... ok
-test src/naca4/uncertain_forms.rs - naca4::uncertain_forms::naca4_thickness_propagate (line 82) ... ok
-test src/naca4.rs - naca4::naca4_thickness (line 158) ... ok
-test src/naca4.rs - naca4::naca4_thickness_max (line 333) ... ok
-test src/naca5.rs - naca5::naca5_constants (line 155) ... ok
-test src/naca5.rs - naca5::naca5_camber (line 211) ... ok
-test src/naca4.rs - naca4::TrailingEdge (line 44) ... ok
-test src/naca4/uncertain_forms.rs - naca4::uncertain_forms::naca4_thickness_u (line 125) ... ok
-test src/lifting_line_general.rs - lifting_line_general::lifting_line_general (line 52) ... ok
-test src/naca5.rs - naca5::naca5_surface (line 270) ... ok
-test src/naca5_reflexed.rs - naca5_reflexed::naca5_reflex_camber (line 109) ... ok
-test src/naca6.rs - naca6::naca6_mean_line_g_h (line 67) ... ok
-test src/thin_airfoil.rs - thin_airfoil::thin_naca4 (line 213) ... ok
-test src/thin_airfoil.rs - thin_airfoil::thin_naca4_fourier (line 286) ... ok
-test src/naca5_reflexed.rs - naca5_reflexed::naca5_reflex_constants (line 62) ... ok
-test src/panel.rs - panel::hess_smith (line 252) ... ok
-test src/naca6.rs - naca6::naca6_mean_line (line 100) ... ok
-test src/thwaites.rs - thwaites::head_entrainment_f_cb (line 439) ... ok
-test src/naca5_reflexed.rs - naca5_reflexed::naca5_reflex_surface (line 156) ... ok
-test src/thwaites.rs - thwaites::head_h1_cb (line 392) ... ok
-test src/thwaites.rs - thwaites::kp_delta_star_ratio (line 271) ... ok
-test src/nodes.rs - nodes::naca4_nodes (line 74) ... ok
-test src/thwaites.rs - thwaites::ludwieg_tillmann_cf (line 480) ... ok
-test src/thwaites.rs - thwaites::thwaites_lambda (line 115) ... ok
-test src/thwaites.rs - thwaites::thwaites_h_cb (line 212) ... ok
-test src/thwaites.rs - thwaites::kp_theta_ratio (line 309) ... ok
-test src/thwaites.rs - thwaites::thwaites_l_cb (line 161) ... ok
-test src/thwaites.rs - thwaites::thwaites_theta (line 42) ... ok
-test src/uncertain.rs - uncertain::Measured<T>::exact (line 69) ... ok
-test src/uncertain.rs - uncertain::Measured<T>::value (line 95) ... ok
-test src/uncertain.rs - uncertain::Measured<T>::std_dev (line 116) ... ok
-test src/uncertain.rs - uncertain::Measured<T>::new (line 42) ... ok
-test src/vlm.rs - vlm::vlm (line 202) ... ok
-test src/uncertain.rs - uncertain::Measured (line 19) ... ok
-test src/vlm_general.rs - vlm_general::VlmOptions<'_,T>::plain (line 87) ... ok
-test src/thwaites.rs - thwaites::kp_wall_shear_parameter (line 350) ... ok
-test src/vlm_general.rs - vlm_general::vlm_general (line 395) ... ok
-
-test result: ok. 55 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
-
-all doctests ran in 1.03s; merged doctests compilation took 0.99s
-
-== cargo doc, warnings are errors
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
-   Generated /home/kevin/.cache/skybuild-keeper-runs/run-150013-82552e2d2767475ea1c2547120593f37/demand-7f3cfc178c1348eeb4dfcc5686cdab84-20261223-060239/work/target/doc/ricemath_aero_basic/index.html and 2 other files
-
-== no_std build for a microcontroller target (thumbv7em-none-eabihf)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
-
-== Java: Java 22 API, header coverage, reference replay and Javadoc
-NativeComparisonTest: 12 direct C results PASS
-LoaderTest: property, environment, resource, system, missing PASS
-BindingTest: 75 header functions, errors, 4 threads PASS
-ReplayTest: 3742 reference rows PASS
-Lattice: 0.457438 0.009638 -0.113788
-Full span: 0.530973 0.011218 -0.000000
-Section curve: 0.530973 0.011218 -0.000000
-Half thickness: 0.052940 chord
-INVALID_INPUT: t
-
-== Java jar: pom.xml fields and version, jar for this platform, replay from the jar
-ReplayTest: 3742 reference rows PASS
-BindingTest: 75 header functions, errors, 4 threads PASS
-LoaderTest: unsupported jar platform PASS
-
-== C library: example of docs/c-api.md, static and shared library, output as in the document
-    Finished `release` profile [optimized] target(s) in 0.02s
-
-== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
-    Finished `release` profile [optimized] target(s) in 0.04s
-types check: 3 exports and 36 Functions members declared, package public
-wasm replay: 2930 fixture rows with equal bits
-TAP version 13
-# Subtest: full-span references f64
-ok 1 - full-span references f64
-  ---
-  duration_ms: 14.652832
-  type: 'test'
-  ...
-# Subtest: lattice references f64
-ok 2 - lattice references f64
-  ---
-  duration_ms: 14.537971
-  type: 'test'
-  ...
-# Subtest: invalid general inputs f64
-ok 3 - invalid general inputs f64
-  ---
-  duration_ms: 1.73101
-  type: 'test'
-  ...
-# Subtest: full-span references f32
-ok 4 - full-span references f32
-  ---
-  duration_ms: 4.032536
-  type: 'test'
-  ...
-# Subtest: lattice references f32
-ok 5 - lattice references f32
-  ---
-  duration_ms: 12.235724
-  type: 'test'
-  ...
-# Subtest: invalid general inputs f32
-ok 6 - invalid general inputs f32
-  ---
-  duration_ms: 0.618218
-  type: 'test'
-  ...
-# Subtest: NACA family references f64
-ok 7 - NACA family references f64
-  ---
-  duration_ms: 13.821196
-  type: 'test'
-  ...
-# Subtest: invalid NACA family inputs f64
-ok 8 - invalid NACA family inputs f64
-  ---
-  duration_ms: 2.394557
-  type: 'test'
-  ...
-# Subtest: NACA family references f32
-ok 9 - NACA family references f32
-  ---
-  duration_ms: 12.538321
-  type: 'test'
-  ...
-# Subtest: invalid NACA family inputs f32
-ok 10 - invalid NACA family inputs f32
-  ---
-  duration_ms: 2.162997
-  type: 'test'
-  ...
-# Subtest: the sections are in order
-ok 11 - the sections are in order
-  ---
-  duration_ms: 4.697061
-  type: 'test'
-  ...
-# Subtest: every link starts with https:// or is a \# link inside the page
-ok 12 - every link starts with https:// or is a \# link inside the page
-  ---
-  duration_ms: 3.021078
-  type: 'test'
-  ...
-# Subtest: no line names the old repository
-ok 13 - no line names the old repository
-  ---
-  duration_ms: 1.459746
-  type: 'test'
-  ...
-# Subtest: a line that names the old repository fails the check, and the failure names the line
-ok 14 - a line that names the old repository fails the check, and the failure names the line
-  ---
-  duration_ms: 2.558198
-  type: 'test'
-  ...
-# Subtest: every function has its own section with an example
-ok 15 - every function has its own section with an example
-  ---
-  duration_ms: 4.79702
-  type: 'test'
-  ...
-# Subtest: the Quick start programs and the examples of the function sections print the page output
-ok 16 - the Quick start programs and the examples of the function sections print the page output
-  ---
-  duration_ms: 2080.991953
-  type: 'test'
-  ...
-1..16
-# tests 16
-# suites 0
-# pass 16
-# fail 0
-# cancelled 0
-# skipped 0
-# todo 0
-# duration_ms 2290.091544
-
-== WebAssembly: example of docs/wasm.md, output as in the document
-
-== Python: ruff check and ruff format --check (python/)
-All checks passed!
-13 files already formatted
-
-== Python: fmt, clippy and build of the pyo3 module (python/pyo3)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s
-   Compiling pyo3-ffi v0.30.1
-   Compiling pyo3 v0.30.1
-   Compiling pyrmathaerobasic-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-150013-82552e2d2767475ea1c2547120593f37/demand-7f3cfc178c1348eeb4dfcc5686cdab84-20261223-060239/work/python/pyo3)
-    Finished `release` profile [optimized] target(s) in 15.83s
-
-== Python: tests of both layers, fixture replay with the bits of the native build, documents
-........................................................................ [ 64%]
-.......................................                                  [100%]
-111 passed in 4.62s
-
-== Python: wheel build, install and tests of the installed wheel
-🍹 Building a mixed python/rust project
-🐍 Found CPython 3.14 at /usr/bin/python3
-🔗 Found pyo3 bindings with abi3-py3.11 support
-📡 Using build options features, bindings from pyproject.toml
-   Compiling pyo3-ffi v0.30.1
-   Compiling pyo3 v0.30.1
-   Compiling pyrmathaerobasic-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-150013-82552e2d2767475ea1c2547120593f37/demand-7f3cfc178c1348eeb4dfcc5686cdab84-20261223-060239/work/python/pyo3)
