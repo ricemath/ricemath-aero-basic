@@ -120,6 +120,20 @@ my @table = (
     [ 'head_h1_cb',              'h',                                     [] ],
     [ 'head_entrainment_f_cb',   'h1',                                    [] ],
     [ 'ludwieg_tillmann_cf',     'h re_theta',                            [] ],
+    [ 'naca5_reflex_constants',  'designation',                           [qw(m k1 k2_k1)] ],
+    [ 'naca5_reflex_camber',     'designation design_cl x',               [qw(yc slope)] ],
+    [ 'naca5_reflex_surface',    'designation design_cl t x te',          [qw(xu yu xl yl)] ],
+    [ 'naca6_mean_line',         'loading design_cl x',                   [qw(yc slope)] ],
+    [ 'naca6_mean_line_g_h',     'loading',                               [qw(g h)] ],
+    [   'vlm_general',
+        'aspect_ratio taper sweep alpha strips rows spacing dihedral camber_slope moment_ref work',
+        [qw(cl cdi cm)]
+    ],
+    [ 'lifting_line_general',    'aspect_ratio taper alphas a0 work',     [qw(cl cdi roll)] ],
+    [   'lifting_line_nonlinear',
+        'aspect_ratio taper alphas section context damping tolerance max_steps work',
+        [qw(cl cdi roll)]
+    ],
 
 );
 my $stash = \%Math::RiceMath::AeroBasic::;
