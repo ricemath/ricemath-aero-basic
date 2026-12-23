@@ -15,3 +15,4 @@ The cache-adjusted rerun passed Java, WebAssembly and the 111 Python checkout te
 Perl and R passed again; the rerun has reached Excel and MATLAB. The only earlier gate failures were cache write restrictions, both addressed through environment overrides.
 MATLAB completed with zero replay differences. The gate is rerunning XLL before the Go cache check and Ada stages.
 Go staticcheck and golangci-lint passed with zero issues using the writable cache. Go race tests and benchmark smoke runs passed; cross builds and Ada checks remain in the full gate.
+Completed: the full gate exited 0 with final line GATE GREEN, using writable npm and XDG caches. All reported Pyright, Vulture and Refurb findings are fixed; focused API tests and page checks pass, and regenerated documentation is unchanged.
