@@ -36,7 +36,11 @@ def bits(values: list[float]) -> str:
 
 def rows() -> list[list[str]]:
     """Read the result lines; the last line gives their count."""
-    lines = Path(os.environ["RICEMATH_AERO_BASIC_RESULTS"]).read_text(encoding="utf-8").splitlines()
+    lines = (
+        Path(os.environ["RICEMATH_AERO_BASIC_RESULTS"])
+        .read_text(encoding="utf-8")
+        .splitlines()
+    )
     assert lines[-1] == f"END {len(lines) - 1}"
     return [line.split("\t") for line in lines[:-1]]
 
@@ -59,7 +63,12 @@ def arguments(row: list[str]) -> tuple:
         return values[1:], values[0]
     if name in {"lifting_line", "naca4_nodes", "thin_naca4_fourier", "vlm"}:
         values[-1] = int(values[-1])
-    if name in {"naca4_thickness", "naca4_surface", "naca4_thickness_max", "naca5_surface"}:
+    if name in {
+        "naca4_thickness",
+        "naca4_surface",
+        "naca4_thickness_max",
+        "naca5_surface",
+    }:
         values[-1] = int(values[-1])
     if name == "naca4_nodes":
         values[-2] = int(values[-2])

@@ -722,7 +722,9 @@ import pyrmathaerobasic as aero
 try:
     aero.vlm(8, 0.5, 0.2, 0.07, 3)
 except aero.InvalidInputError as error:
-    print(f"{error.kind.name}: argument {error.name} (number {error.position}): {error.reason}")
+    print(
+        f"{error.kind.name}: argument {error.name} (number {error.position}): {error.reason}"
+    )
 
 try:
     aero.solve_dense([[1, 2, 3], [2, 4, 6]], 2)

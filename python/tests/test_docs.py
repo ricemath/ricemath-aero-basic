@@ -12,16 +12,24 @@ from support import ROOT
 
 README = ROOT / "python/README.md"
 GUIDES = [
-    ROOT / f"docs/python{name}.md" for name in ("", "-install", "-notes", "-wheels", "-release")
+    ROOT / f"docs/python{name}.md"
+    for name in ("", "-install", "-notes", "-wheels", "-release")
 ]
-PROJECT = tomllib.loads((ROOT / "python/pyproject.toml").read_text(encoding="utf-8"))["project"]
+PROJECT = tomllib.loads((ROOT / "python/pyproject.toml").read_text(encoding="utf-8"))[
+    "project"
+]
 MAIN = "https://github.com/ricemath/ricemath-aero-basic/blob/main/"
 
 
 def run(code: str) -> str:
     """Run code in a new interpreter and give its output."""
     child = subprocess.run(
-        [sys.executable, "-"], input=code, cwd=ROOT, capture_output=True, text=True, check=False
+        [sys.executable, "-"],
+        input=code,
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
     )
     assert (child.returncode, child.stderr) == (0, ""), code
     return child.stdout
@@ -34,7 +42,11 @@ def blocks(text: str, language: str) -> list[str]:
 
 def test_guide_examples_run() -> None:
     """Each Python block of the guides runs."""
-    codes = [code for path in GUIDES for code in blocks(path.read_text(encoding="utf-8"), "python")]
+    codes = [
+        code
+        for path in GUIDES
+        for code in blocks(path.read_text(encoding="utf-8"), "python")
+    ]
     assert len(codes) > 4
     assert run(codes[1]).endswith("\n0.060017\n")
     for code in codes:
@@ -44,7 +56,9 @@ def test_guide_examples_run() -> None:
 def test_example_program() -> None:
     """The example prints the block of docs/python.md, which equals the block of the C example."""
     expected = blocks((ROOT / "docs/python.md").read_text(encoding="utf-8"), "text")
-    assert [run((ROOT / "python/examples/example.py").read_text(encoding="utf-8"))] == expected
+    assert [
+        run((ROOT / "python/examples/example.py").read_text(encoding="utf-8"))
+    ] == expected
     c_text = (ROOT / "docs/c-api.md").read_text(encoding="utf-8")
     marker = "<!-- expected output of capi/examples/example.c -->"
     assert blocks(c_text.partition(marker)[2], "text")[:1] == expected
@@ -54,7 +68,9 @@ def test_api_tables_are_complete() -> None:
     """The tables of docs/python.md name each export, the arguments and the fields."""
     text = (ROOT / "docs/python.md").read_text(encoding="utf-8")
     lines = [line for line in text.splitlines() if line.startswith("| `")]
-    named = {name for line in lines for name in re.findall(r"`(\w+)`", line.split(" | ")[0])}
+    named = {
+        name for line in lines for name in re.findall(r"`(\w+)`", line.split(" | ")[0])
+    }
     assert named == set(vars(aero)["__all__"])
     for line in lines:
         name, *cells = re.findall(r"`([^`]+)`", line)
@@ -78,7 +94,9 @@ def test_links() -> None:
 def test_project_metadata() -> None:
     """The project table of pyproject.toml has the version, the licences and valid links."""
     crate = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["package"]
-    pyo3 = tomllib.loads((ROOT / "python/pyo3/Cargo.toml").read_text(encoding="utf-8"))["package"]
+    pyo3 = tomllib.loads((ROOT / "python/pyo3/Cargo.toml").read_text(encoding="utf-8"))[
+        "package"
+    ]
     assert PROJECT["version"] == crate["version"] == pyo3["version"] == aero.__version__
     assert PROJECT["license"] == crate["license"]
     assert PROJECT["dependencies"] == []
@@ -96,4 +114,6 @@ def test_pyo3_crate_has_the_lints_of_the_workspace() -> None:
     assert root["exclude"] == ["python/pyo3"]
     assert pyo3["workspace"]["lints"] == root["lints"]
     sources = (ROOT / "python/pyo3/src").glob("*.rs")
-    assert not [path for path in sources if "unsafe" in path.read_text(encoding="utf-8")]
+    assert not [
+        path for path in sources if "unsafe" in path.read_text(encoding="utf-8")
+    ]

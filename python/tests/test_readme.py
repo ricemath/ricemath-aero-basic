@@ -24,10 +24,14 @@ ORDER = [
 
 def pairs(text: str) -> list[tuple[str, str]]:
     """Give each Python block that a text block follows, with the text block (indent removed)."""
-    found = re.findall(r"^( *)```(python|text)\n(.*?)^ *```$", text, re.MULTILINE | re.DOTALL)
+    found = re.findall(
+        r"^( *)```(python|text)\n(.*?)^ *```$", text, re.MULTILINE | re.DOTALL
+    )
     return [
         (dedent(body, indent), dedent(following[2], following[0]))
-        for (indent, kind, body), following in zip(found, [*found[1:], ("", "", "")], strict=True)
+        for (indent, kind, body), following in zip(
+            found, [*found[1:], ("", "", "")], strict=True
+        )
         if kind == "python" and following[1] == "text"
     ]
 
@@ -71,6 +75,8 @@ def test_links_are_absolute() -> None:
 
 def test_description_is_short() -> None:
     """The PyPI description is one sentence of at most 120 characters."""
-    project = tomllib.loads((ROOT / "python/pyproject.toml").read_text(encoding="utf-8"))["project"]
+    project = tomllib.loads(
+        (ROOT / "python/pyproject.toml").read_text(encoding="utf-8")
+    )["project"]
     assert len(project["description"]) <= 120
     assert project["urls"]["Changelog"] == MAIN + "CHANGELOG.md"
