@@ -756,4 +756,50 @@ public static unsafe partial class Aero
         }
     }
 
+    /// <summary>Writes lift, induced drag and rolling moment to out (3 values); section is called as section(station, angle, context) and returns the section lift; work has `work_len` entries.</summary>
+    public static Values3<double> LiftingLineNonlinear(double aspectRatio, double taper, ReadOnlySpan<double> alpha, Func<int, double, double> section, double damping, double tolerance, uint maxSteps, Span<double> work)
+    {
+        double* pOut = stackalloc double[3];
+        NativeDetail detail = default;
+        ArgumentNullException.ThrowIfNull(section);
+        var state = new CallbackState<double>(section);
+        var handle = GCHandle.Alloc(state);
+        void* handlePtr = (void*)GCHandle.ToIntPtr(handle);
+        delegate* unmanaged[Cdecl]<nuint, double, void*, double> callback = &SectionF64;
+        fixed (double* pAlpha = alpha, pWork = work)
+        {
+            try
+            {
+                int code = Native.rm_aerobasic_lifting_line_nonlinear(aspectRatio, taper, pAlpha, (nuint)alpha.Length, (nint)callback, (nint)handlePtr, damping, tolerance, maxSteps, pWork, (nuint)work.Length, pOut, &detail);
+                state.Rethrow();
+                AeroBasicException.ThrowIfError(code, in detail);
+                return new Values3<double>(pOut[0], pOut[1], pOut[2]);
+            }
+            finally { handle.Free(); }
+        }
+    }
+
+    /// <summary>Writes lift, induced drag and rolling moment to out (3 values); section is called as section(station, angle, context) and returns the section lift; work has `work_len` entries.</summary>
+    public static Values3<float> LiftingLineNonlinear(float aspectRatio, float taper, ReadOnlySpan<float> alpha, Func<int, float, float> section, float damping, float tolerance, uint maxSteps, Span<float> work)
+    {
+        float* pOut = stackalloc float[3];
+        NativeDetail detail = default;
+        ArgumentNullException.ThrowIfNull(section);
+        var state = new CallbackState<float>(section);
+        var handle = GCHandle.Alloc(state);
+        void* handlePtr = (void*)GCHandle.ToIntPtr(handle);
+        delegate* unmanaged[Cdecl]<nuint, float, void*, float> callback = &SectionF32;
+        fixed (float* pAlpha = alpha, pWork = work)
+        {
+            try
+            {
+                int code = Native.rm_aerobasic_lifting_line_nonlinear_f32(aspectRatio, taper, pAlpha, (nuint)alpha.Length, (nint)callback, (nint)handlePtr, damping, tolerance, maxSteps, pWork, (nuint)work.Length, pOut, &detail);
+                state.Rethrow();
+                AeroBasicException.ThrowIfError(code, in detail);
+                return new Values3<float>(pOut[0], pOut[1], pOut[2]);
+            }
+            finally { handle.Free(); }
+        }
+    }
+
 }

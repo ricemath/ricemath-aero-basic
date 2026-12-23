@@ -9,12 +9,16 @@ from pathlib import Path
 root = Path(".")
 hdr = (root / "capi/include/ricemath_aerobasic.h").read_text()
 funcs = []
-for m in re.finditer(r"/\* ([^\n]*?) \*/\n(\S[^\n]*?)\b(rm_aerobasic_\w+)\(([^)]*)\);", hdr):
+for m in re.finditer(r"/\* ([^\n]*?) \*/\n(\S[^\n]*?)\b(rm_aerobasic_\w+)\(((?:[^()]|\([^()]*\))*)\);", hdr):
     doc, ret, name, args = m.groups()
     params = []
-    for a in args.split(","):
+    for a in re.split(r",(?![^()]*\))", args):
         a = a.strip()
         if a == "void":
+            continue
+        fp = re.search(r"\(\*(\w+)\)", a)
+        if fp:
+            params.append(("(*", fp.group(1)))
             continue
         pname = re.search(r"(\w+)$", a).group(1)
         t = a[: len(a) - len(pname)].strip().replace(" *", "*")

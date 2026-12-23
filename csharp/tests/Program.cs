@@ -141,10 +141,10 @@ void Replay()
         }
     }
 
-    double[] x = [0, 0.5, 1];
-    double[] u = [1, 1, 1];
-    Check(Math.Abs(Aero.ThwaitesTheta(x, u, 1e-5) - Aero.ThwaitesTheta(x, u, 1e-5)) == 0, "thwaites theta repeats");
-    Check(Aero.ThwaitesTheta(x, u, 1e-5) > 0, "thwaites theta is positive");
+    double[] xs = [0, 0.5, 1];
+    double[] us = [1, 1, 1];
+    Check(Math.Abs(Aero.ThwaitesTheta(xs, us, 3, 1e-5) - Aero.ThwaitesTheta(xs, us, 3, 1e-5)) == 0, "thwaites theta repeats");
+    Check(Aero.ThwaitesTheta(xs, us, 3, 1e-5) > 0, "thwaites theta is positive");
 }
 
 IEnumerable<string> Rows(string path) =>

@@ -290,6 +290,14 @@ internal static unsafe partial class Native
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_lifting_line_nonlinear(double aspectRatio, double taper, double* alpha, nuint alphaLen, nint section, nint context, double damping, double tolerance, uint maxSteps, double* work, nuint workLen, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_lifting_line_nonlinear_f32(float aspectRatio, float taper, float* alpha, nuint alphaLen, nint section, nint context, float damping, float tolerance, uint maxSteps, float* work, nuint workLen, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     internal static partial int rm_aerobasic_error_kind(int code);
 
     [LibraryImport(Library)]
