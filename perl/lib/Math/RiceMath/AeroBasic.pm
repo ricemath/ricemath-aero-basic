@@ -656,7 +656,8 @@ C<my $r = naca5_reflex_surface_f32( 221, 0.3, 0.12, 0.3, 1 );>.
 =head2 naca6_mean_line(loading, design_cl, x)
 
 Gives the mean-line height and slope of a NACA 6-series line. B<Inputs:> C<loading> is the chordwise extent of the
-design loading, from 0 to 1. C<design_cl> is the design lift coefficient. C<x> is a chord position in [0, 1].
+design loading, from 0 up to but not 1. C<design_cl> is the design lift coefficient, above 0 and at most 2. C<x> is a
+chord position above 0 and at most 1.
 B<Result:> A hash reference with C<yc> (height in chord units) and C<slope> (no unit).
 
     my $r = naca6_mean_line( 0.5, 0.3, 0.3 );
@@ -669,7 +670,7 @@ C<my $r = naca6_mean_line_f32( 0.5, 0.3, 0.3 );>.
 =head2 naca6_mean_line_g_h(loading)
 
 Gives the two constants of a NACA 6-series mean line. B<Inputs:> C<loading> is the chordwise extent of the design
-loading, from 0 to 1. B<Result:> A hash reference with C<g> and C<h>, both without unit.
+loading, from 0 up to but not 1. B<Result:> A hash reference with C<g> and C<h>, both without unit.
 
     my $r = naca6_mean_line_g_h(0.5);
 
@@ -709,9 +710,9 @@ Single precision form of L</lifting_line_general(aspect_ratio, taper, alphas, a0
 Lifting line with a section lift curve that is not a straight line. B<Inputs:> C<aspect_ratio>, C<taper>, C<alphas> and
 C<work> follow L</lifting_line_general(aspect_ratio, taper, alphas, a0, work)>. C<section> is a code reference called as
 C<section($j, $alpha_effective)>. It returns the section lift coefficient. C<context> is C<undef> or a user value.
-C<damping> is in (0, 1]. C<tolerance> is above 0. C<max_steps> is a whole number. B<Result:> A hash reference with
-C<cl>, C<cdi> and C<roll>. B<Errors:> An exception in C<section> is turned into an error. It does not cross the C call.
-C<NotConverged> if the iteration does not finish.
+C<damping> is in (0, 1]. C<tolerance> is above 0. C<max_steps> is a positive whole number. B<Result:> A hash
+reference with C<cl>, C<cdi> and C<roll>. B<Errors:> An exception in C<section> is turned into an error. It does not
+cross the C call.
 
     my $r = lifting_line_nonlinear( 8, 0.5, [ 0.05, 0.05 ],
         sub { my ( $j, $x ) = @_; return 6.2832 * $x / ( 1 + 2 * $x * $x ) },
