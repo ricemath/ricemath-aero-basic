@@ -1659,3 +1659,212 @@ test oracle_output_is_reproducible ... ok
 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
 
    Doc-tests ricemath_aero_basic
+
+running 55 tests
+test src/batch.rs - batch::batch_kernel (line 50) ... ok
+test src/batch.rs - batch::elliptic_wing_batch (line 211) ... ok
+test src/joukowski.rs - joukowski::joukowski_lift (line 166) ... ok
+test src/float.rs - float::Float (line 26) ... ok
+test src/batch.rs - batch::naca4_thickness_batch (line 125) ... ok
+test src/joukowski.rs - joukowski::joukowski_cp (line 233) ... ok
+test src/batch.rs - batch::naca4_camber_batch (line 167) ... ok
+test src/joukowski.rs - joukowski::joukowski_point (line 112) ... ok
+test src/error.rs - error::Error (line 17) ... ok
+test src/lib.rs - (line 20) ... ok
+test src/lifting_line.rs - lifting_line::elliptic_wing (line 200) ... ok
+test src/lib.rs - VERSION (line 87) ... ok
+test src/lifting_line.rs - lifting_line::lifting_line (line 83) ... ok
+test src/lifting_line/uncertain_forms.rs - lifting_line::uncertain_forms::elliptic_wing_propagate (line 59) ... ok
+test src/lifting_line_general.rs - lifting_line_general::lifting_line_general (line 52) ... ok
+test src/lifting_line/uncertain_forms.rs - lifting_line::uncertain_forms::elliptic_wing_u (line 133) ... ok
+test src/naca4.rs - naca4::TrailingEdge (line 44) ... ok
+test src/naca4.rs - naca4::naca4_camber (line 212) ... ok
+test src/linalg.rs - linalg::solve_dense (line 48) ... ok
+test src/naca4.rs - naca4::naca4_surface (line 270) ... ok
+test src/naca4.rs - naca4::naca4_thickness (line 158) ... ok
+test src/naca4/uncertain_forms.rs - naca4::uncertain_forms::naca4_thickness_propagate (line 82) ... ok
+test src/naca5.rs - naca5::naca5_camber (line 211) ... ok
+test src/lifting_line_general.rs - lifting_line_general::lifting_line_nonlinear (line 129) ... ok
+test src/naca4/uncertain_forms.rs - naca4::uncertain_forms::naca4_thickness_u (line 125) ... ok
+test src/naca4.rs - naca4::naca4_thickness_max (line 333) ... ok
+test src/naca5.rs - naca5::naca5_constants (line 155) ... ok
+test src/naca5.rs - naca5::naca5_surface (line 270) ... ok
+test src/naca5_reflexed.rs - naca5_reflexed::naca5_reflex_camber (line 109) ... ok
+test src/naca5_reflexed.rs - naca5_reflexed::naca5_reflex_surface (line 156) ... ok
+test src/naca6.rs - naca6::naca6_mean_line (line 100) ... ok
+test src/nodes.rs - nodes::naca4_nodes (line 74) ... ok
+test src/naca6.rs - naca6::naca6_mean_line_g_h (line 67) ... ok
+test src/naca5_reflexed.rs - naca5_reflexed::naca5_reflex_constants (line 62) ... ok
+test src/thin_airfoil.rs - thin_airfoil::thin_naca4_fourier (line 286) ... ok
+test src/panel.rs - panel::hess_smith (line 252) ... ok
+test src/thwaites.rs - thwaites::head_entrainment_f_cb (line 439) ... ok
+test src/thwaites.rs - thwaites::kp_delta_star_ratio (line 271) ... ok
+test src/thwaites.rs - thwaites::kp_theta_ratio (line 309) ... ok
+test src/thwaites.rs - thwaites::kp_wall_shear_parameter (line 350) ... ok
+test src/thwaites.rs - thwaites::thwaites_h_cb (line 212) ... ok
+test src/thwaites.rs - thwaites::ludwieg_tillmann_cf (line 480) ... ok
+test src/thin_airfoil.rs - thin_airfoil::thin_naca4 (line 213) ... ok
+test src/thwaites.rs - thwaites::head_h1_cb (line 392) ... ok
+test src/uncertain.rs - uncertain::Measured (line 19) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::exact (line 69) ... ok
+test src/thwaites.rs - thwaites::thwaites_lambda (line 115) ... ok
+test src/thwaites.rs - thwaites::thwaites_theta (line 42) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::std_dev (line 116) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::new (line 42) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::value (line 95) ... ok
+test src/vlm_general.rs - vlm_general::VlmOptions<'_,T>::plain (line 87) ... ok
+test src/vlm.rs - vlm::vlm (line 202) ... ok
+test src/vlm_general.rs - vlm_general::vlm_general (line 395) ... ok
+test src/thwaites.rs - thwaites::thwaites_l_cb (line 161) ... ok
+
+test result: ok. 55 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+all doctests ran in 0.92s; merged doctests compilation took 0.89s
+
+== cargo doc, warnings are errors
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-150013-82552e2d2767475ea1c2547120593f37/demand-7f3cfc178c1348eeb4dfcc5686cdab84-20261223-060239/work/target/doc/ricemath_aero_basic/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
+
+== Java: Java 22 API, header coverage, reference replay and Javadoc
+NativeComparisonTest: 12 direct C results PASS
+LoaderTest: property, environment, resource, system, missing PASS
+BindingTest: 75 header functions, errors, 4 threads PASS
+ReplayTest: 3742 reference rows PASS
+Lattice: 0.457438 0.009638 -0.113788
+Full span: 0.530973 0.011218 -0.000000
+Section curve: 0.530973 0.011218 -0.000000
+Half thickness: 0.052940 chord
+INVALID_INPUT: t
+
+== Java jar: pom.xml fields and version, jar for this platform, replay from the jar
+ReplayTest: 3742 reference rows PASS
+BindingTest: 75 header functions, errors, 4 threads PASS
+LoaderTest: unsupported jar platform PASS
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+    Finished `release` profile [optimized] target(s) in 0.03s
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+    Finished `release` profile [optimized] target(s) in 0.04s
+types check: 3 exports and 36 Functions members declared, package public
+wasm replay: 2930 fixture rows with equal bits
+TAP version 13
+# Subtest: full-span references f64
+ok 1 - full-span references f64
+  ---
+  duration_ms: 17.684555
+  type: 'test'
+  ...
+# Subtest: lattice references f64
+ok 2 - lattice references f64
+  ---
+  duration_ms: 11.815266
+  type: 'test'
+  ...
+# Subtest: invalid general inputs f64
+ok 3 - invalid general inputs f64
+  ---
+  duration_ms: 1.312355
+  type: 'test'
+  ...
+# Subtest: full-span references f32
+ok 4 - full-span references f32
+  ---
+  duration_ms: 4.590048
+  type: 'test'
+  ...
+# Subtest: lattice references f32
+ok 5 - lattice references f32
+  ---
+  duration_ms: 10.226515
+  type: 'test'
+  ...
+# Subtest: invalid general inputs f32
+ok 6 - invalid general inputs f32
+  ---
+  duration_ms: 0.38633
+  type: 'test'
+  ...
+# Subtest: NACA family references f64
+ok 7 - NACA family references f64
+  ---
+  duration_ms: 10.620166
+  type: 'test'
+  ...
+# Subtest: invalid NACA family inputs f64
+ok 8 - invalid NACA family inputs f64
+  ---
+  duration_ms: 1.125374
+  type: 'test'
+  ...
+# Subtest: NACA family references f32
+ok 9 - NACA family references f32
+  ---
+  duration_ms: 5.819596
+  type: 'test'
+  ...
+# Subtest: invalid NACA family inputs f32
+ok 10 - invalid NACA family inputs f32
+  ---
+  duration_ms: 1.095716
+  type: 'test'
+  ...
+# Subtest: the sections are in order
+ok 11 - the sections are in order
+  ---
+  duration_ms: 2.872567
+  type: 'test'
+  ...
+# Subtest: every link starts with https:// or is a \# link inside the page
+ok 12 - every link starts with https:// or is a \# link inside the page
+  ---
+  duration_ms: 1.661501
+  type: 'test'
+  ...
+# Subtest: no line names the old repository
+ok 13 - no line names the old repository
+  ---
+  duration_ms: 0.845543
+  type: 'test'
+  ...
+# Subtest: a line that names the old repository fails the check, and the failure names the line
+ok 14 - a line that names the old repository fails the check, and the failure names the line
+  ---
+  duration_ms: 2.004589
+  type: 'test'
+  ...
+# Subtest: every function has its own section with an example
+ok 15 - every function has its own section with an example
+  ---
+  duration_ms: 3.479738
+  type: 'test'
+  ...
+# Subtest: the Quick start programs and the examples of the function sections print the page output
+ok 16 - the Quick start programs and the examples of the function sections print the page output
+  ---
+  duration_ms: 1949.023017
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2095.821586
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+13 files already formatted
+
+== Python: fmt, clippy and build of the pyo3 module (python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.14s
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
