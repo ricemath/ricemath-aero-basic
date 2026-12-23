@@ -90,7 +90,7 @@ Use `double` for the 64-bit form and `float` for the 32-bit form. Names are Pasc
 
 A function that takes a callback (`LiftingLineNonlinear`) takes a delegate. An exception in your delegate stops the solve. It does not cross the C call. The call throws it again in C#.
 
-Not called from C#: none. Every function of `ricemath_aerobasic.h` has a method.
+Not called from C#: `rm_aerobasic_error_kind`, `rm_aerobasic_error_kind_name`. They turn a status code into a kind and a name. The exception already holds the kind as the enum `ErrorKind`, and a status code never goes back to you as a number, so these two have no method. Every other function of `ricemath_aerobasic.h` has a method.
 
 ## Functions
 
