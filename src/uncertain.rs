@@ -33,6 +33,21 @@ impl<T: Float> Measured<T> {
     /// A measured number. The value is not checked here: the function that receives it checks
     /// its range, as the plain call does.
     ///
+    /// # Usage
+    ///
+    /// Give the value and its standard deviation (the unit of the value).
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_aero_basic::uncertain::Measured;
+    /// assert!(Measured::new(0.12_f64, 0.01).is_ok());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Measured::exact`] — a number with no uncertainty.
+    ///
     /// # Errors
     ///
     /// `BadStdDev` when `std_dev` is negative, infinite or NaN.
@@ -44,6 +59,22 @@ impl<T: Float> Measured<T> {
     }
 
     /// An exact number: the standard deviation is 0.
+    ///
+    /// # Usage
+    ///
+    /// Use it for an input that has no uncertainty.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_aero_basic::uncertain::Measured;
+    /// let m = Measured::exact(2.0_f64);
+    /// assert_eq!(m.std_dev(), 0.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Measured::new`] — a number with a standard deviation.
     pub fn exact(value: T) -> Self {
         Self {
             value,
@@ -54,11 +85,43 @@ impl<T: Float> Measured<T> {
 
 impl<T: Copy> Measured<T> {
     /// The value.
+    ///
+    /// # Usage
+    ///
+    /// Reads the value that was given.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_aero_basic::uncertain::Measured;
+    /// let m = Measured::exact(2.0_f64);
+    /// assert_eq!(m.value(), 2.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Measured::std_dev`] — the standard deviation.
     pub fn value(&self) -> T {
         self.value
     }
 
     /// The standard deviation.
+    ///
+    /// # Usage
+    ///
+    /// Reads the standard deviation that was given.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_aero_basic::uncertain::Measured;
+    /// let m = Measured::exact(2.0_f64);
+    /// assert_eq!(m.std_dev(), 0.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Measured::value`] — the value.
     pub fn std_dev(&self) -> T {
         self.std_dev
     }
