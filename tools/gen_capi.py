@@ -2,6 +2,7 @@
 
 import re
 import sys
+from operator import itemgetter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -72,12 +73,12 @@ def body_of(text: str) -> str:
     return text if marker < 0 else text[:marker]
 
 
-def read_consts(text: str) -> list[str]:
-    """Return the #define lines of the RM_AEROBASIC_ constants."""
+def read_consts(text: str, prefix: str = "RM_AEROBASIC_") -> list[str]:
+    """Return the #define lines of the constants that start with prefix."""
     lines = []
-    pattern = re.compile(r"^pub const (RM_AEROBASIC_\w+): (\w+) = (\d+);$")
+    pattern = re.compile(rf"^pub const ({prefix}\w+): (\w+) = (\d+);$")
     for line in text.splitlines():
-        if not line.startswith("pub const RM_AEROBASIC_"):
+        if not line.startswith(f"pub const {prefix}"):
             continue
         found = pattern.match(line)
         if not found or found.group(2) not in CONST_TYPES:
@@ -329,22 +330,6 @@ typedef struct {
 #endif"""
 
 
-def read_uncertain_consts(text: str) -> list[str]:
-    """Return the #define lines of the RM_AERO_BASIC_ constants."""
-    lines = []
-    pattern = re.compile(r"^pub const (RM_AERO_BASIC_\w+): (\w+) = (\d+);$")
-    for line in text.splitlines():
-        if not line.startswith("pub const RM_AERO_BASIC_"):
-            continue
-        found = pattern.match(line)
-        if not found or found.group(2) not in CONST_TYPES:
-            msg = f"constant not readable: {line}"
-            raise GenError(msg)
-        name, kind, value = found.groups()
-        lines.append(f"#define {name} {value}{CONST_TYPES[kind]}")
-    return lines
-
-
 def propagate_args(real: str, suffix: str, lead: str, tail: str) -> list[str]:
     """Return the C parameter list of one propagate export."""
     args: list[str] = []
@@ -387,7 +372,7 @@ def read_propagates(text: str) -> tuple[list[str], list[str]]:
         raise GenError(msg)
     found_all = [(m.start(), m, False) for m in one.finditer(text)]
     found_all += [(m.start(), m, True) for m in many.finditer(text)]
-    for _, found, is_many in sorted(found_all, key=lambda item: item[0]):
+    for _, found, is_many in sorted(found_all, key=itemgetter(0)):
         if is_many:
             doc, f64_name, f32_name, lead, _, tail = found.groups()
         else:
@@ -411,7 +396,7 @@ def read_propagates(text: str) -> tuple[list[str], list[str]]:
 
 def build_uncertain(text: str, exports: str) -> tuple[str, list[str]]:
     """Return the uncertain header text and the declared function names."""
-    consts = read_uncertain_consts(body_of(text))
+    consts = read_consts(body_of(text), "RM_AERO_BASIC_")
     decls, names = read_propagates(exports)
     note = (
         "/* Static zero-terminated text for a note; never null, never freed. */",
