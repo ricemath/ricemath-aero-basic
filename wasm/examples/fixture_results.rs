@@ -138,12 +138,21 @@ fn rows<T: Float>(ty: &str, text: &str, out: &mut String) -> Result<usize, Strin
 const X38_INPUTS: [(u32, &[f64]); 10] = [
     (18, &[1.5e-5, 0.0, 0.5, 1.0, 1.0, 1.1, 1.2]), (19, &[0.001, 1.5e-5, 10.0]), (20, &[0.05]), (21, &[-0.05]),
     (22, &[3.0]), (23, &[3.0]), (24, &[-3.0]), (25, &[1.4]), (26, &[4.0]), (27, &[1.4, 1000.0]),
+
 ];
 
 /// Appends one `R` line per x38 input to `out`; gives the row count.
 fn x38_rows<T: Float>(ty: &str, out: &mut String) -> Result<usize, String> {
     let mut results = Vec::new();
-    for (number, args) in X38_INPUTS {
+    let extra: &[(u32, &[f64])] = if std::env::args().any(|a| a == "--expanded") {
+        &[
+            (28, &[8.0, 0.4, 6.0, 0.06, 0.1, 0.12]),
+            (29, &[6.0, 1.0, 0.0, 0.1, 10.0, 1.0, 0.0, 0.0, 0.0, 0.0]),
+        ]
+    } else {
+        &[]
+    };
+    for &(number, args) in X38_INPUTS.iter().chain(extra) {
         call::<T>(number, args, &mut results)
             .map_err(|_| format!("{ty}: x38 function {number} failed"))?;
         let line = format!(
@@ -153,7 +162,7 @@ fn x38_rows<T: Float>(ty: &str, out: &mut String) -> Result<usize, String> {
         );
         out.push_str(&line);
     }
-    Ok(X38_INPUTS.len())
+    Ok(X38_INPUTS.len() + extra.len())
 }
 
 fn main() -> ExitCode {

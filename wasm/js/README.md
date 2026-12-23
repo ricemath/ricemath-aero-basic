@@ -846,6 +846,75 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   [ 1, 3 ]
   ```
 
+### `lifting_line_general`
+
+**In plain words:** Finds lift, induced drag and roll for a straight wing with a different angle at each span station.
+
+**Call:** `m.f64.liftingLineGeneral(8, 0.4, 6, [0.06, 0.1, 0.12])`. Use `m.f32` for single precision.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| ar, taper, a0 | number | none, none, per radian | aspect ratio, tip/root chord ratio, section slope | ar and a0 > 0; taper in [0,10] |
+| alpha | number[] | radians | full-span station angles | 1..500 finite values |
+| work | number[] | none | overwritten scratch space | at least n*(n+1) values; tail preserved |
+
+**Result:** A frozen record with CL, CDi and Cl (roll). Values have no units.
+
+**Errors:** `AeroBasicError` names invalid inputs; singular systems and nonfinite arithmetic are reported.
+
+**Example:**
+
+  ```js
+  const r = m.f64.liftingLineGeneral(8, 0.4, 6, [0.06, 0.1, 0.12]);
+  console.log([r.CL, r.CDi, r.Cl].map(x => x.toFixed(6)).join(" "));
+  ```
+
+  ```text
+  0.466521 0.009426 0.020240
+  ```
+
+**Method:** Full-span Fourier collocation with every integer sine order.
+
+### `vlm_general`
+
+**In plain words:** Finds lift, induced drag and pitch for a wing with several chord rows, camber slopes and dihedral.
+
+**Call:** `m.f64.vlmGeneral(6, 1, 0, 0.1, 10, 1)`. Use `m.f32` for single precision.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| ar, taper, sweep, alpha | number | none, none, radians, radians | wing geometry and incidence | ar>0; taper in [0,10]; absolute sweep<=1.4; finite alpha |
+| strips, rows | int | none | span strips and chord rows | even strips in 2..100; rows in 1..8; product<=200 |
+| options | VlmOptions[T] | radians and half-span units | spacing, dihedral, slopes, moment reference | see options below |
+| work | number[] | none | overwritten scratch space | at least N*(N+1); tail preserved |
+
+**Result:** A frozen record with CL, CDi and CM (pitch). Values have no units.
+
+**Errors:** `AeroBasicError` names invalid inputs; singular systems and nonfinite arithmetic are reported.
+
+**Example:**
+
+  ```js
+  const r = m.f64.vlmGeneral(6, 1, 0, 0.1, 10, 1);
+  console.log([r.CL, r.CDi, r.CM].map(x => x.toFixed(6)).join(" "));
+  ```
+
+  ```text
+  0.443139 0.009611 -0.110231
+  ```
+
+**Method:** Three-dimensional horseshoe influences, a dense solve and Trefftz-plane induced drag.
+
+`liftingLineGeneral` uses station theta=pi*(j+1)/(n+1), y/b=-cos(theta)/2; alpha is relative to section zero lift. Positive Cl means more lift at positive y. `vlmGeneral` accepts optional arguments after its six plain arguments: spacing (0 equal, 1 cosine), dihedral in [-1.2,1.2] radians, xref, zref (finite half-span units), and empty or N camber slopes in [-1,1], ordered by strip then chord row. Defaults are all zero and no slopes. Workspace is allocated inside WebAssembly.
+
+Not in this language: lifting_line_nonlinear
+
+`lifting_line_nonlinear` needs a caller section callback. The current WebAssembly module has no imports or callback channel, so it cannot offer this function. Use native Go, Ada or Rust for a caller curve.
+
 ## Errors
 
 A failed call throws an `AeroBasicError`, which extends `Error`. It has these properties:

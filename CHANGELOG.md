@@ -1,5 +1,7 @@
 # Changelog
 
+- Add expanded VLM and full-span lifting line to Go and Ada; expose the linear and lattice calls in WebAssembly and Excel.
+
 All notable changes for users of ricemath-aero-basic. Each release has its own header with its date.
 
 ## Unreleased

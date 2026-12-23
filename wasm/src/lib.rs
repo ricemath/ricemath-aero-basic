@@ -13,18 +13,18 @@ pub const RM_AEROBASIC_WASM_BAD_CALL: i32 = 100;
 pub const MAX_VALUES: usize = 16_777_216;
 /// Function names; the index is the function number (the order of the C export lines).
 #[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 28] = [
+pub const FUNCTION_NAMES: [&CStr; 30] = [
     c"solve_dense", c"naca4_thickness", c"naca4_camber", c"naca4_surface", c"naca4_thickness_max",
     c"joukowski_point", c"joukowski_lift", c"joukowski_cp", c"lifting_line", c"elliptic_wing",
     c"naca5_constants", c"naca5_camber", c"naca5_surface", c"naca4_nodes", c"hess_smith",
     c"thin_naca4", c"thin_naca4_fourier", c"vlm",
     c"thwaites_theta", c"thwaites_lambda", c"thwaites_l_cb", c"thwaites_h_cb", c"kp_delta_star_ratio",
     c"kp_theta_ratio", c"kp_wall_shear_parameter", c"head_h1_cb", c"head_entrainment_f_cb",
-    c"ludwieg_tillmann_cf",
+    c"ludwieg_tillmann_cf", c"lifting_line_general", c"vlm_general",
 ];
 /// C parameter names per function number; a core error gets the C code of its parameter.
 #[rustfmt::skip]
-const PARAMS: [&[&str]; 28] = [
+const PARAMS: [&[&str]; 30] = [
     &["a", "a_len", "n", "out"], &["t", "x", "te", "out"], &["m", "p", "x", "out"],
     &["m", "p", "t", "x", "te", "out"], &["t", "te", "out"], &["mux", "muy", "theta", "out"],
     &["mux", "muy", "alpha", "out"], &["mux", "muy", "alpha", "theta", "out"],
@@ -38,6 +38,8 @@ const PARAMS: [&[&str]; 28] = [
     &["x", "u", "len", "nu", "out"], &["theta", "nu", "dudx", "out"], &["lambda", "out"], &["lambda", "out"],
     &["lambda", "out"], &["lambda", "out"], &["lambda", "out"], &["h", "out"], &["h1", "out"],
     &["h", "re_theta", "out"],
+    &["aspect_ratio", "taper", "alpha", "a0", "work", "out"],
+    &["aspect_ratio", "taper", "sweep", "alpha", "strips", "rows", "dihedral", "camber_slope", "moment_ref", "work", "out"],
 ];
 /// Failure of [`call`].
 #[derive(Debug)]
@@ -140,6 +142,8 @@ fn body<T: Float>(f: usize, args: &[f64], out: &mut Vec<f64>) -> Result<(), Inne
         25 => scalar!(args, out, [h] => [thwaites::head_h1_cb::<T>(g(h))?]),
         26 => scalar!(args, out, [h1] => [thwaites::head_entrainment_f_cb::<T>(g(h1))?]),
         27 => scalar!(args, out, [h, re] => [thwaites::ludwieg_tillmann_cf::<T>(g(h), g(re))?]),
+        28 => general_lifting::<T>(args, out)?,
+        29 => general_vlm::<T>(args, out)?,
         _ => return Err(Inner::Bad("unknown function number")),
     }
     Ok(())
@@ -234,6 +238,70 @@ exports! {
     /// Gives the address of the zero-terminated crate version.
     fn rm_aerobasic_wasm_version() -> u32 { addr(capi::rm_aerobasic_version()) }
 }
+/// Full-span angles follow the three scalar inputs [AR, taper, a0].
+fn general_lifting<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Inner> {
+    let (head, tail) = args
+        .split_at_checked(3)
+        .ok_or(Inner::Bad("expected AR, taper, a0, then station angles"))?;
+    let [ar, taper, a0] = fixed(head)?;
+    let alpha: Vec<T> = tail.iter().copied().map(g).collect();
+    let result = aero::lifting_line_general::lifting_line_general(
+        g(ar),
+        g(taper),
+        &alpha,
+        g(a0),
+        &mut work_of(alpha.len())?,
+    )?;
+    put(out, result);
+    Ok(())
+}
+/// Lattice scalar inputs followed by optional panel slopes.
+fn general_vlm<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Inner> {
+    let (head, tail) = args.split_at_checked(10).ok_or(Inner::Bad(
+        "expected ten lattice inputs, then optional slopes",
+    ))?;
+    let [
+        ar,
+        taper,
+        sweep,
+        alpha,
+        strips,
+        rows,
+        spacing,
+        dihedral,
+        xref,
+        zref,
+    ] = fixed(head)?;
+    let spacing = match whole(spacing) {
+        Some(0) => aero::vlm_general::Spacing::Equal,
+        Some(1) => aero::vlm_general::Spacing::Cosine,
+        _ => return Err(Inner::Bad("spacing must be 0 (equal) or 1 (cosine)")),
+    };
+    let slopes: Vec<T> = tail.iter().copied().map(g).collect();
+    let options = aero::vlm_general::VlmOptions {
+        spacing,
+        dihedral: g(dihedral),
+        camber_slope: &slopes,
+        moment_ref: [g(xref), g(zref)],
+    };
+    let (n, m) = (count(strips)?, count(rows)?);
+    let size = sized(n.checked_mul(m))?;
+    put(
+        out,
+        aero::vlm_general::vlm_general(
+            g(ar),
+            g(taper),
+            g(sweep),
+            g(alpha),
+            n,
+            m,
+            &options,
+            &mut work_of(size)?,
+        )?,
+    );
+    Ok(())
+}
+
 #[cfg(test)]
 #[rustfmt::skip]
 mod tests {
@@ -282,6 +350,8 @@ mod tests {
             (25, vec![1.4], v([thwaites::head_h1_cb(g::<T>(1.4)).unwrap()])),
             (26, vec![4.0], v([thwaites::head_entrainment_f_cb(g::<T>(4.0)).unwrap()])),
             (27, vec![1.4, 1000.0], v([thwaites::ludwieg_tillmann_cf(g::<T>(1.4), g(1000.0)).unwrap()])),
+            (28, vec![8.0, 0.4, 6.0, 0.06, 0.1, 0.12], v(aero::lifting_line_general::lifting_line_general(g(8.0),g(0.4),&[g::<T>(0.06),g(0.1),g(0.12)],g(6.0),w).unwrap())),
+            (29, vec![6.0, 1.0, 0.0, 0.1, 6.0, 1.0, 0.0, 0.0, 0.0, 0.0], v(aero::vlm_general::vlm_general(g(6.0),g(1.0),g(0.0),g(0.1),6,1,&aero::vlm_general::VlmOptions::plain(),w).unwrap())),
         ]
     }
     fn core_bits<T: Float>() {
@@ -340,14 +410,15 @@ mod tests {
         let mut out = vec![1.0];
         assert!(matches!(call::<f64>(0, &vec![0.0; MAX_VALUES + 1], &mut out), Err(Fault::BadCall(_))) && out.is_empty());
         assert_eq!(rm_aerobasic_wasm_args(u32::try_from(MAX_VALUES + 1).unwrap()), 0);
-        assert_eq!(rm_aerobasic_wasm_function_name(28), 0);
+        assert_eq!(rm_aerobasic_wasm_function_name(30), 0);
     }
     #[test]
     fn function_names_count_the_c_export_lines() {
         let lines = include_str!("../../capi/src/lib.rs").lines();
         let exports: Vec<&str> = lines.filter(|l| l.starts_with("export!(")).collect();
-        // Every core function of this row has a C export line, so no core function follows them.
-        assert_eq!((FUNCTION_NAMES.len(), rm_aerobasic_wasm_function_count()), (exports.len(), 28));
+        // The stable C prefix is retained; expanded wing exports follow it.
+        assert_eq!((FUNCTION_NAMES.len(), rm_aerobasic_wasm_function_count()), (exports.len() + 2, 30));
+        assert_eq!(FUNCTION_NAMES[28..], [c"lifting_line_general", c"vlm_general"]);
         for (name, line) in FUNCTION_NAMES.iter().zip(exports) {
             assert!(line.contains(&format!(" rm_aerobasic_{},", name.to_str().unwrap())), "{line}");
         }

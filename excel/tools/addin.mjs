@@ -73,10 +73,16 @@ function parseSource(text) {
     }
     const parameters = splitTop(m[3]).map((decl) => {
       const [name, ...rest] = decl.split(":");
-      const key = name.trim();
+      const optional = name.trim().endsWith("?");
+      const key = name.trim().replace(/\?$/, "");
       const note = texts.get(key);
       if (note === undefined || note === "") fail(`${id}: @param ${key} has no text`);
-      return { name: key, description: note, ...typeOf(rest.join(":").trim()) };
+      return {
+        name: key,
+        description: note,
+        ...typeOf(rest.join(":").trim()),
+        ...(optional ? { options: { optional: true } } : {}),
+      };
     });
     found.push({ id, name: id, description, parameters, result: typeOf(m[4].trim()) });
   }

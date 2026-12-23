@@ -34,3 +34,7 @@ tasks do that.
   The task asks for slopes given by the caller.
 - Force on the trailing legs and a wake that follows the free stream: not modelled (wake along `x`).
 - Odd `strips` (a strip would straddle the dihedral kink at `y = 0`).
+
+## Native and WebAssembly ports (2026-12-22)
+
+Go and Ada now provide all functions of this note as native ports. WebAssembly/JavaScript and the Excel add-in provide `vlm_general` and `lifting_line_general`. The nonlinear section-callback solver is native-only: the import-free wasm ABI and worksheet calls have no callback channel. Existing plain solvers are unchanged. Reference files are replayed in place at the Rust test tolerances.

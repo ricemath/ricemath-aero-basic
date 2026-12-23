@@ -440,3 +440,18 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Result:** two numbers: the height in chord units and the slope. `naca6_mean_line_g_h` gives the constants `g` and `h`. The 6-series thickness forms are not available.
 
 **It fails when:** an input is out of range or not finite.
+
+## Expanded wing methods
+
+### lifting_line_general
+
+**In plain words:** Finds lift, induced drag and roll for a straight wing with a different angle at each span station.
+
+### lifting_line_nonlinear
+
+**In plain words:** Finds lift, induced drag and roll using a section lift curve supplied by the caller.
+
+### vlm_general
+
+**In plain words:** Finds lift, induced drag and pitch for a wing with several chord rows, camber slopes and dihedral.
+
