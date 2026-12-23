@@ -204,14 +204,14 @@ fn camber_corner_has_a_warning_and_covers_the_monte_carlo_std_dev() {
     let r = naca5_reflex_camber_u(231, m(0.3, 0.0), m(0.217, 0.01)).unwrap();
     assert!(r.yc.unwrap().warning.is_some());
     let mc = mc_std(
-        &|_, x| naca5_reflex_camber(231, 0.3, x.clamp(0.0, 1.0)).unwrap()[1],
+        &|_, x| naca5_reflex_camber(231, 0.3, x.clamp(0.0, 1.0)).unwrap()[0],
         (0.0, 0.217),
         (0.0, 0.01),
         0.0,
     );
-    assert!(r.slope.unwrap().std_dev >= 0.99 * mc);
+    assert!(r.yc.unwrap().std_dev >= 0.99 * mc);
     let mc = mc_std(
-        &|_, x| naca5_camber(0.3, 0.15, x.clamp(0.0, 1.0)).unwrap()[1],
+        &|_, x| naca5_camber(0.3, 0.15, x.clamp(0.0, 1.0)).unwrap()[0],
         (0.0, 0.2027),
         (0.0, 0.01),
         0.0,
@@ -222,7 +222,7 @@ fn camber_corner_has_a_warning_and_covers_the_monte_carlo_std_dev() {
 fn r_slope5() -> f64 {
     naca5_camber_u(m(0.3, 0.0), m(0.15, 0.0), m(0.2027, 0.01))
         .unwrap()
-        .slope
+        .yc
         .unwrap()
         .std_dev
 }
