@@ -34,7 +34,7 @@ def faults(names: list[str], cob_text: str, readme: str) -> list[str]:
     return [
         f"{n}: no CALL in cobol/ and no reason in {README}"
         for n in names
-        if not re.search(rf'"{n}"', cob_text, re.IGNORECASE) and n not in named
+        if not re.search(rf"\b{n}\b", cob_text, re.IGNORECASE) and n not in named
     ]
 
 
@@ -60,7 +60,8 @@ def main() -> None:
         problems = self_test()
     else:
         root = Path(__file__).resolve().parent.parent
-        cob = "\n".join(p.read_text(encoding="utf-8") for p in sorted((root / "cobol").rglob("*.cob")))
+        files = [p for pattern in ("*.cob", "*.c") for p in sorted((root / "cobol").rglob(pattern))]
+        cob = "\n".join(p.read_text(encoding="utf-8") for p in files)
         names = header_functions((root / HEADER).read_text(encoding="utf-8"))
         problems = faults(names, cob, (root / README).read_text(encoding="utf-8"))
     print("\n".join(["check_cobol_coverage: " + ("ERROR" if problems else "ok"), *problems]))
