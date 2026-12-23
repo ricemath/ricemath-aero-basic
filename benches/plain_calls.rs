@@ -1,5 +1,5 @@
 //! Plain scalar timing: `cargo bench --offline --locked -j 2 --bench plain_calls`.
-//! Best of five runs, one million calls each; input and output cross black_box.
+//! Best of five runs, one million calls each; input and output cross `black_box`.
 
 use core::hint::black_box;
 use ricemath_aero_basic::{TrailingEdge, elliptic_wing, naca4_camber, naca4_thickness};

@@ -1,6 +1,6 @@
 //! Plain API compatibility pins. Regenerate deliberately with:
 //! `python3 -I tools/oracle/gen_plain_api.py`.
-//! The emitter only prints; the generator owns tests/data/plain_api.txt.
+//! The emitter only prints; the generator owns `tests/data/plain_api.txt`.
 
 mod common;
 
@@ -26,7 +26,11 @@ fn rust_signatures(module: &str, text: &str, pins: &mut Pins) {
         };
         let name = rest.split(['<', '(']).next().unwrap_or_default();
         let mut signature = line.to_string();
-        let name = if name == "plain" { "VlmOptions::plain" } else { name };
+        let name = if name == "plain" {
+            "VlmOptions::plain"
+        } else {
+            name
+        };
         while !signature.contains('{') {
             signature.push_str(lines.next().expect("function body"));
         }
@@ -62,7 +66,11 @@ fn signatures(root: &Path) -> std::io::Result<Pins> {
             pins.insert(format!("rust|Float::{name}"), compact(line));
         }
     }
-    rust_signatures("batch", &std::fs::read_to_string(root.join("src/simd/x86_64.rs"))?, &mut pins);
+    rust_signatures(
+        "batch",
+        &std::fs::read_to_string(root.join("src/simd/x86_64.rs"))?,
+        &mut pins,
+    );
     let root_source = std::fs::read_to_string(root.join("src/lib.rs"))?;
     let mut lines = root_source.lines();
     while let Some(line) = lines.next() {
@@ -91,16 +99,6 @@ fn samples<T: Float>() -> Result<Vec<(String, Vec<T>)>, Error> {
         naca5_reflex_camber, naca5_reflex_constants, naca5_reflex_surface,
     };
     use ricemath_aero_basic::naca6::{naca6_mean_line, naca6_mean_line_g_h};
-    use ricemath_aero_basic::thwaites::{
-        head_entrainment_f_cb, head_h1_cb, kp_delta_star_ratio, kp_theta_ratio,
-        kp_wall_shear_parameter, ludwieg_tillmann_cf, thwaites_h_cb, thwaites_l_cb,
-        thwaites_lambda,
-    };
-    use ricemath_aero_basic::{
-        elliptic_wing, joukowski_cp, joukowski_lift, joukowski_point, naca4_camber, naca4_surface,
-        naca4_thickness, naca4_thickness_max, naca5_camber, naca5_constants, naca5_surface,
-        thin_naca4, thin_naca4_fourier,
-    };
     let mut rows = Vec::new();
     for (index, x) in [0.2, 0.5, 0.8].into_iter().enumerate() {
         let v = T::from_f64;
@@ -153,29 +151,54 @@ fn samples<T: Float>() -> Result<Vec<(String, Vec<T>)>, Error> {
             joukowski_cp(v(0.1), v(0.05), alpha, x).map(|r| [r])
         );
         row!(elliptic_wing, elliptic_wing(v(8.0), v(6.0), alpha));
-        let lambda = (x - v(0.5)) / v(5.0);
-        row!(
-            thwaites_lambda,
-            thwaites_lambda(x / v(1000.0), v(0.00001), x).map(|r| [r])
-        );
-        row!(thwaites_l_cb, thwaites_l_cb(lambda).map(|r| [r]));
-        row!(thwaites_h_cb, thwaites_h_cb(lambda).map(|r| [r]));
-        row!(kp_delta_star_ratio, kp_delta_star_ratio(x).map(|r| [r]));
-        row!(kp_theta_ratio, kp_theta_ratio(x).map(|r| [r]));
-        row!(
-            kp_wall_shear_parameter,
-            kp_wall_shear_parameter(x).map(|r| [r])
-        );
-        row!(head_h1_cb, head_h1_cb(v(1.2) + x).map(|r| [r]));
-        row!(
-            head_entrainment_f_cb,
-            head_entrainment_f_cb(v(3.5) + x).map(|r| [r])
-        );
-        row!(
-            ludwieg_tillmann_cf,
-            ludwieg_tillmann_cf(v(1.2) + x, v(1000.0)).map(|r| [r])
-        );
+        rows.extend(boundary_samples(index, x)?);
     }
+    Ok(rows)
+}
+
+fn boundary_samples<T: Float>(index: usize, x: T) -> Result<Vec<(String, Vec<T>)>, Error> {
+    use ricemath_aero_basic::thwaites::{
+        head_entrainment_f_cb, head_h1_cb, kp_delta_star_ratio, kp_theta_ratio,
+        kp_wall_shear_parameter, ludwieg_tillmann_cf, thwaites_h_cb, thwaites_l_cb,
+        thwaites_lambda,
+    };
+    use ricemath_aero_basic::{
+        elliptic_wing, joukowski_cp, joukowski_lift, joukowski_point, naca4_camber, naca4_surface,
+        naca4_thickness, naca4_thickness_max, naca5_camber, naca5_constants, naca5_surface,
+        thin_naca4, thin_naca4_fourier,
+    };
+    let v = T::from_f64;
+    let mut rows = Vec::new();
+    macro_rules! row {
+        ($name:ident, $result:expr) => {
+            rows.push((
+                format!("{}|{index}", stringify!($name)),
+                Vec::from($result?),
+            ));
+        };
+    }
+    let lambda = (x - v(0.5)) / v(5.0);
+    row!(
+        thwaites_lambda,
+        thwaites_lambda(x / v(1000.0), v(0.00001), x).map(|r| [r])
+    );
+    row!(thwaites_l_cb, thwaites_l_cb(lambda).map(|r| [r]));
+    row!(thwaites_h_cb, thwaites_h_cb(lambda).map(|r| [r]));
+    row!(kp_delta_star_ratio, kp_delta_star_ratio(x).map(|r| [r]));
+    row!(kp_theta_ratio, kp_theta_ratio(x).map(|r| [r]));
+    row!(
+        kp_wall_shear_parameter,
+        kp_wall_shear_parameter(x).map(|r| [r])
+    );
+    row!(head_h1_cb, head_h1_cb(v(1.2) + x).map(|r| [r]));
+    row!(
+        head_entrainment_f_cb,
+        head_entrainment_f_cb(v(3.5) + x).map(|r| [r])
+    );
+    row!(
+        ludwieg_tillmann_cf,
+        ludwieg_tillmann_cf(v(1.2) + x, v(1000.0)).map(|r| [r])
+    );
     Ok(rows)
 }
 
@@ -290,7 +313,12 @@ fn emit_plain_api() -> Result<(), Box<dyn core::error::Error>> {
 }
 
 fn thickness<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
-    ricemath_aero_basic::naca4_thickness(c.arg(0), c.arg(1), c.trailing_edge().expect("thickness trailing edge")).map(|v| vec![v])
+    ricemath_aero_basic::naca4_thickness(
+        c.arg(0),
+        c.arg(1),
+        c.trailing_edge().expect("thickness trailing edge"),
+    )
+    .map(|v| vec![v])
 }
 
 #[test]
