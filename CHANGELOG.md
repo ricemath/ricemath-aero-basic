@@ -6,6 +6,7 @@ All notable changes for users of ricemath-aero-basic. Each release has its own h
 
 ## Unreleased
 
+- Document the Go calls with uncertainty in docs/go.md, after the plain calls; plain calls do not change.
 - Add the optional C header ricemath_aero_basic_uncertain.h with the guarded measured types, the note text function and a `_propagate` export (and `_f32` twin) for each in-scope function.
 - Add the NuGet package RiceMath.AeroBasic with the C library for each platform, and the workflow nuget.yml that builds, replays and publishes it.
 

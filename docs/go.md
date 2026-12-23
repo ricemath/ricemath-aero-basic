@@ -268,3 +268,29 @@ It prints:
 The zero options value gives equal spacing and a flat wing. Set `Spacing: aero.Cosine`, `Dihedral` in [-1.2,1.2], `CamberSlope` to N slopes in [-1,1] in strip-major order, and `MomentRef` to finite [x,z] in half-span units. Slopes may be empty. The default moment reference is the root leading edge.
 
 The optional cgo package does not expose these three calls because the C header has no expanded wing functions. Use the native Go package.
+
+## Calls with uncertainty
+
+Some functions also have a call that takes numbers with a standard deviation. The name ends in `U`. Each input is a `Measured` value, in the same order as the plain call. The result is an `Uncertain` value with `Value` and `StdDev`. Use `Exact(x)` for an input with no uncertainty.
+
+The plain call and the `U` call side by side, for `ThwaitesLambda`:
+
+```go
+lambda, err := aero.ThwaitesLambda(0.002, 1.5e-5, 2.0)
+if err != nil { panic(err) }
+u, err := aero.ThwaitesLambdaU(
+    aero.Measured[float64]{Value: 0.002, StdDev: 0.0001},
+    aero.Measured[float64]{Value: 1.5e-5},
+    aero.Measured[float64]{Value: 2.0, StdDev: 0.1})
+if err != nil { panic(err) }
+fmt.Printf("%.6f\n%.6f %.6f\n", lambda, u.Value, u.StdDev)
+```
+
+It prints:
+
+```text
+0.533333
+0.533333 0.059628
+```
+
+The `Value` of the `U` call has the same bits as the plain result. Plain calls do not change: their signatures and results are the same as before, and they never read a standard deviation.
