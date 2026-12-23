@@ -39,9 +39,12 @@ FUNCTION_NAMES = (
     "naca5_reflex_surface",
     "naca6_mean_line",
     "naca6_mean_line_g_h",
+    "vlm_general",
+    "lifting_line_general",
+    "lifting_line_nonlinear",
 )
 # Keep native replay numbers stable while following the C declaration order for exports.
-_C_ORDER = FUNCTION_NAMES[:15] + FUNCTION_NAMES[28:] + FUNCTION_NAMES[15:28]
+_C_ORDER = FUNCTION_NAMES[:15] + FUNCTION_NAMES[28:33] + FUNCTION_NAMES[15:28] + FUNCTION_NAMES[33:]
 FORMS = tuple(name + suffix for name in _C_ORDER for suffix in ("", "_f32"))
 
 # The public classes of this file.
@@ -69,6 +72,7 @@ CLASSES = (
     "TrailingEdge",
     "UnknownError",
     "WingLift",
+    "WingMoment",
 )
 
 
@@ -130,6 +134,14 @@ class WingLift(NamedTuple):
 
     cl: float
     cdi: float
+
+
+class WingMoment(NamedTuple):
+    """Dimensionless lift, induced drag and pitching (VLM) or rolling moment."""
+
+    cl: float
+    cdi: float
+    moment: float
 
 
 class Naca5Constants(NamedTuple):

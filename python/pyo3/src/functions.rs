@@ -64,6 +64,8 @@ macro_rules! functions {
                 m.add_function(wrap_pyfunction!($name, m)?)?;
                 m.add_function(wrap_pyfunction!($name32, m)?)?;
             )*
+            m.add_function(wrap_pyfunction!(lifting_line_nonlinear, m)?)?;
+            m.add_function(wrap_pyfunction!(lifting_line_nonlinear_f32, m)?)?;
             Ok(())
         }
     };
@@ -199,6 +201,33 @@ functions! {
         let mut work = vec![0.0; square(n)];
         aero::vlm(aspect_ratio, taper, sweep, alpha, n, &mut work)
     }, convert::named("WingLift");
+    "Full-span lifting line with station angles in radians."
+    lifting_line_general lifting_line_general_f32
+    (aspect_ratio: real, taper: real, alpha: list, a0: real)
+    ["aspect_ratio", "taper", "alpha", "alpha_len", "a0", "work", "work_len", "out"]
+    {angles = flat(alpha, 1)} => {
+        let mut work = vec![0.0; square(angles.len())];
+        aero::lifting_line_general::lifting_line_general(aspect_ratio, taper, &angles, a0, &mut work)
+    }, convert::named("WingMoment");
+
+    "Vortex lattice with spacing, dihedral, camber slopes and a moment reference."
+    vlm_general vlm_general_f32
+    (aspect_ratio: real, taper: real, sweep: real, alpha: real, strips: size, rows: size,
+     options: list)
+    ["aspect_ratio", "taper", "sweep", "alpha", "strips", "rows", "spacing", "dihedral", "camber_slope", "camber_slope_len", "moment_ref", "work", "work_len", "out"]
+    {settings = lattice_options(options)} => {
+        let (spacing, dihedral, slopes, moment_ref) = settings;
+        let spacing = match spacing {
+            0 => aero::vlm_general::Spacing::Equal,
+            1 => aero::vlm_general::Spacing::Cosine,
+            _ => return Err(aero::Error::InvalidInput {name: "spacing", reason: "must be 0 or 1"}),
+        };
+        let options = aero::vlm_general::VlmOptions {spacing, dihedral, camber_slope: &slopes, moment_ref};
+        let n = if strips <= 100 && rows <= 8 { strips * rows } else { 0 };
+        let mut work = vec![0.0; square(n)];
+        aero::vlm_general::vlm_general(aspect_ratio, taper, sweep, alpha, strips, rows, &options, &mut work)
+    }, convert::named("WingMoment");
+
     "Boundary layer function `thwaites_theta` of the core."
     thwaites_theta thwaites_theta_f32 (x: list, u: list, nu: real) ["x", "u", "len", "nu", "out"]
     {x = flat(x, 1), u = flat(u, 1)} => aero::thwaites::thwaites_theta(&x, &u, nu), convert::float;
@@ -239,3 +268,70 @@ functions! {
     ludwieg_tillmann_cf ludwieg_tillmann_cf_f32 (h: real, re_theta: real) ["h", "re_theta", "out"]
     {} => aero::thwaites::ludwieg_tillmann_cf(h, re_theta), convert::float;
 }
+
+/// Both precisions of the callback solver; Python exceptions stay inside the interpreter.
+macro_rules! nonlinear_form {
+    ($name:ident, $t:ty) => {
+        /// Full-span nonlinear lifting line with a Python section curve.
+        #[pyfunction]
+        fn $name(
+            py: Python<'_>,
+            aspect_ratio: f64,
+            taper: f64,
+            alpha: &Bound<'_, PyAny>,
+            section: &Bound<'_, PyAny>,
+            damping: f64,
+            tolerance: f64,
+            max_steps: u32,
+        ) -> PyResult<Py<PyAny>> {
+            use aero::Float;
+            let angles = convert::flat::<$t>(alpha, 1)?;
+            let mut work = vec![<$t>::ZERO; 2 * angles.len()];
+            let mut error = None;
+            let result = aero::lifting_line_general::lifting_line_nonlinear(
+                <$t>::from_f64(aspect_ratio),
+                <$t>::from_f64(taper),
+                &angles,
+                |station, angle: $t| match section
+                    .call1((station, angle.to_f64()))
+                    .and_then(|v| v.extract::<f64>())
+                {
+                    Ok(value) => <$t>::from_f64(value),
+                    Err(e) => {
+                        error = Some(e);
+                        <$t>::from_f64(f64::NAN)
+                    }
+                },
+                [<$t>::from_f64(damping), <$t>::from_f64(tolerance)],
+                max_steps,
+                &mut work,
+            );
+            if let Some(e) = error {
+                return Err(e);
+            }
+            let result = result.map_err(|e| {
+                convert::raise(
+                    py,
+                    &e,
+                    &[
+                        "aspect_ratio",
+                        "taper",
+                        "alpha",
+                        "alpha_len",
+                        "section",
+                        "context",
+                        "damping",
+                        "tolerance",
+                        "max_steps",
+                        "work",
+                        "work_len",
+                        "out",
+                    ],
+                )
+            })?;
+            convert::named("WingMoment")(py, result)
+        }
+    };
+}
+nonlinear_form!(lifting_line_nonlinear, f64);
+nonlinear_form!(lifting_line_nonlinear_f32, f32);

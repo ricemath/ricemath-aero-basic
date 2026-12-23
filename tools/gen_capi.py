@@ -25,6 +25,10 @@ ABI_RHS = {
     "*const $t": "const {real} *",
     "*mut $t": "{real} *",
     "usize": "size_t",
+    'Option<unsafe extern "C" fn(usize, $t, *mut c_void) -> $t>': (
+        "{real} (*{name})(size_t, {real}, void *)"
+    ),
+    "*mut c_void": "void *",
 }
 FIXED_RET = {"i32": "int32_t", "*const c_char": "const char *"}
 FIXED_ARG = {"i32": "int32_t"}
@@ -162,6 +166,15 @@ def split_params(raw: str) -> list[tuple[str, str]]:
     return params
 
 
+def c_argument(pattern: str, real: str, name: str) -> str:
+    """Format a scalar, pointer or callback parameter declaration."""
+    ctype = pattern.format(real=real, name=name)
+    if "{name}" in pattern:
+        return ctype
+    sep = "" if ctype.endswith("*") else " "
+    return f"{ctype}{sep}{name}"
+
+
 def read_exports(text: str, arms: dict[str, str]) -> tuple[list[str], list[str]]:
     """Return the declaration lines and the names of the export! lines."""
     out: list[str] = []
@@ -189,9 +202,7 @@ def read_exports(text: str, arms: dict[str, str]) -> tuple[list[str], list[str]]
                 if kind not in arms:
                     msg = f"export {name}: unknown kind {kind} of {pname}"
                     raise GenError(msg)
-                ctype = arms[kind].format(real=real)
-                sep = "" if ctype.endswith("*") else " "
-                args.append(f"{ctype}{sep}{pname}")
+                args.append(c_argument(arms[kind], real, pname))
             args.append(f"{DETAIL_TYPE} *detail")
             out.extend(
                 (f"/* {doc} */", f"int32_t {name}({', '.join(args)});")

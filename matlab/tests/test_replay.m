@@ -149,7 +149,9 @@ end
 %! assert(numel(diffs), 0);
 %! assert(rows, finish);
 %! assert(all(seen(:)), true);
-%! assert(sort(ricemath_aerobasic_mex('functions')), sort(function_names()'));
+%! % Expanded wing references are replayed in test_general.m.
+%! expected = [function_names(), {'vlm_general', 'lifting_line_general'}];
+%! assert(sort(ricemath_aerobasic_mex('functions')), sort(expected'));
 %!function rows = bl_rows()
 %!  % Oracle rows of the boundary-layer functions, as {function, args, value}; the fixture is the
 %!  % mpmath reference that the Rust tests of this part compare with (relative 1e-12).

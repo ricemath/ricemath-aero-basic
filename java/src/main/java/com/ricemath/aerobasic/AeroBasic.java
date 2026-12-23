@@ -2,6 +2,8 @@ package com.ricemath.aerobasic;
 
 import java.lang.foreign.*;
 import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.nio.file.*;
 import java.io.IOException;
 import java.util.*;
@@ -884,6 +886,201 @@ public final class AeroBasic {
             float[] out = new float[2];
             c.run("vlm_f32", aspectRatio, taper, sweep, alpha, (long) n, c.array(work), (long) (work.length), c.array(out));
             return new WingLiftF(out[0], out[1]);
+        }
+    }
+    /** Strip spacing of the general vortex lattice: C code 0 or 1. */
+    public enum Spacing { /** Equal strip widths. */ EQUAL, /** Cosine spacing, narrow strips at the tips. */ COSINE }
+    /** Section lift curve for the nonlinear lifting line. */
+    @FunctionalInterface
+    public interface Section {
+        /** Returns the section lift.
+         * @param station zero-based station index
+         * @param angle effective angle in radians
+         * @return the dimensionless section lift
+         */
+        double lift(int station, double angle);
+    }
+    /** Single-precision section lift curve. */
+    @FunctionalInterface
+    public interface SectionF {
+        /** Returns the section lift.
+         * @param station zero-based station index
+         * @param angle effective angle in radians
+         * @return the dimensionless section lift
+         */
+        float lift(int station, float angle);
+    }
+    /** Lift, induced drag and a moment coefficient.
+     * @param cl lift coefficient
+     * @param cdi induced drag coefficient
+     * @param moment pitching moment (vortex lattice) or rolling moment (lifting line)
+     */
+    public record WingMoment(double cl, double cdi, double moment) {}
+    /** Single-precision {@link WingMoment}.
+     * @param cl lift coefficient
+     * @param cdi induced drag coefficient
+     * @param moment moment coefficient
+     */
+    public record WingMomentF(float cl, float cdi, float moment) {}
+
+    private static final class Upcall {
+        final Section d;
+        final SectionF f;
+        Throwable error;
+        Upcall(Section d, SectionF f) { this.d = d; this.f = f; }
+        // No exception crosses the C call: it is kept, NaN is returned and the core reports NotFinite.
+        double callD(long station, double angle, MemorySegment ctx) {
+            try { return d.lift(Math.toIntExact(station), angle); }
+            catch (Throwable e) { error = e; return Double.NaN; }
+        }
+        float callF(long station, float angle, MemorySegment ctx) {
+            try { return f.lift(Math.toIntExact(station), angle); }
+            catch (Throwable e) { error = e; return Float.NaN; }
+        }
+    }
+    // Required FFM boundary: the C function pointer for a Java callback.
+    @SuppressWarnings("restricted")
+    private static MemorySegment stub(Arena arena, Upcall u, boolean single) {
+        try {
+            MemoryLayout size = LINKER.canonicalLayouts().get("size_t");
+            MemoryLayout real = single ? JAVA_FLOAT : JAVA_DOUBLE;
+            Class<?> r = single ? float.class : double.class;
+            var h = MethodHandles.lookup().findVirtual(Upcall.class, single ? "callF" : "callD",
+                MethodType.methodType(r, long.class, r, MemorySegment.class)).bindTo(u);
+            if (size.byteSize() == 4) h = MethodHandles.explicitCastArguments(h, MethodType.methodType(r, int.class, r, MemorySegment.class));
+            return LINKER.upcallStub(h, FunctionDescriptor.of(real, size, real, ADDRESS), arena);
+        } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
+    }
+    private static void rethrow(Upcall u) {
+        if (u.error instanceof RuntimeException e) throw e;
+        if (u.error instanceof Error e) throw e;
+        if (u.error != null) throw new IllegalStateException(u.error);
+    }
+
+    /** Calls the C vlm_general function. See the user page for units and input ranges.
+     * @param aspectRatio the C aspectRatio argument
+     * @param taper the C taper argument
+     * @param sweep the C sweep argument
+     * @param alpha the C alpha argument
+     * @param strips even strip count
+     * @param rows chordwise row count
+     * @param spacing strip spacing
+     * @param dihedral dihedral in radians
+     * @param camberSlope empty, or strips times rows slopes
+     * @param momentRef x and z of the moment reference point
+     * @param work mutable flat array in C order
+     * @return lift, induced drag and moment
+     */
+    public static WingMoment vlmGeneral(double aspectRatio, double taper, double sweep, double alpha, int strips, int rows, Spacing spacing, double dihedral, double[] camberSlope, double[] momentRef, double[] work) {
+        if (momentRef.length != 2) throw new IllegalArgumentException("momentRef must contain two values");
+        try (var c = new Call()) {
+            double[] out = new double[3];
+            c.run("vlm_general", aspectRatio, taper, sweep, alpha, (long) strips, (long) rows, spacing.ordinal(), dihedral, c.array(camberSlope), (long) (camberSlope.length), c.array(momentRef), c.array(work), (long) (work.length), c.array(out));
+            return new WingMoment(out[0], out[1], out[2]);
+        }
+    }
+    /** Calls the C vlm_general function. See the user page for units and input ranges.
+     * @param aspectRatio the C aspectRatio argument
+     * @param taper the C taper argument
+     * @param sweep the C sweep argument
+     * @param alpha the C alpha argument
+     * @param strips even strip count
+     * @param rows chordwise row count
+     * @param spacing strip spacing
+     * @param dihedral dihedral in radians
+     * @param camberSlope empty, or strips times rows slopes
+     * @param momentRef x and z of the moment reference point
+     * @param work mutable flat array in C order
+     * @return lift, induced drag and moment
+     */
+    public static WingMomentF vlmGeneral(float aspectRatio, float taper, float sweep, float alpha, int strips, int rows, Spacing spacing, float dihedral, float[] camberSlope, float[] momentRef, float[] work) {
+        if (momentRef.length != 2) throw new IllegalArgumentException("momentRef must contain two values");
+        try (var c = new Call()) {
+            float[] out = new float[3];
+            c.run("vlm_general_f32", aspectRatio, taper, sweep, alpha, (long) strips, (long) rows, spacing.ordinal(), dihedral, c.array(camberSlope), (long) (camberSlope.length), c.array(momentRef), c.array(work), (long) (work.length), c.array(out));
+            return new WingMomentF(out[0], out[1], out[2]);
+        }
+    }
+    /** Calls the C lifting_line_general function. See the user page for units and input ranges.
+     * @param aspectRatio the C aspectRatio argument
+     * @param taper the C taper argument
+     * @param alpha station angles in radians
+     * @param a0 section lift slope per radian
+     * @param work mutable flat array in C order
+     * @return lift, induced drag and rolling moment
+     */
+    public static WingMoment liftingLineGeneral(double aspectRatio, double taper, double[] alpha, double a0, double[] work) {
+        try (var c = new Call()) {
+            double[] out = new double[3];
+            c.run("lifting_line_general", aspectRatio, taper, c.array(alpha), (long) (alpha.length), a0, c.array(work), (long) (work.length), c.array(out));
+            return new WingMoment(out[0], out[1], out[2]);
+        }
+    }
+    /** Calls the C lifting_line_general function. See the user page for units and input ranges.
+     * @param aspectRatio the C aspectRatio argument
+     * @param taper the C taper argument
+     * @param alpha station angles in radians
+     * @param a0 section lift slope per radian
+     * @param work mutable flat array in C order
+     * @return lift, induced drag and rolling moment
+     */
+    public static WingMomentF liftingLineGeneral(float aspectRatio, float taper, float[] alpha, float a0, float[] work) {
+        try (var c = new Call()) {
+            float[] out = new float[3];
+            c.run("lifting_line_general_f32", aspectRatio, taper, c.array(alpha), (long) (alpha.length), a0, c.array(work), (long) (work.length), c.array(out));
+            return new WingMomentF(out[0], out[1], out[2]);
+        }
+    }
+    /** Calls the C lifting_line_nonlinear function. See the user page for units and input ranges.
+     * An exception thrown by the section function is kept and thrown again after the C call.
+     * @param aspectRatio the C aspectRatio argument
+     * @param taper the C taper argument
+     * @param alpha station angles in radians
+     * @param section the section lift curve
+     * @param damping update damping in (0, 1]
+     * @param tolerance residual tolerance, above 0
+     * @param maxSteps the most residual evaluations
+     * @param work mutable flat array in C order
+     * @return lift, induced drag and rolling moment
+     */
+    public static WingMoment liftingLineNonlinear(double aspectRatio, double taper, double[] alpha, Section section, double damping, double tolerance, int maxSteps, double[] work) {
+        Objects.requireNonNull(section);
+        var u = new Upcall(section, null);
+        try (var c = new Call()) {
+            double[] out = new double[3];
+            try {
+                c.run("lifting_line_nonlinear", aspectRatio, taper, c.array(alpha), (long) (alpha.length), stub(c.arena, u, false), MemorySegment.NULL, damping, tolerance, maxSteps, c.array(work), (long) (work.length), c.array(out));
+            } catch (AeroBasicException e) {
+                rethrow(u);
+                throw e;
+            }
+            return new WingMoment(out[0], out[1], out[2]);
+        }
+    }
+    /** Calls the C lifting_line_nonlinear function. See the user page for units and input ranges.
+     * An exception thrown by the section function is kept and thrown again after the C call.
+     * @param aspectRatio the C aspectRatio argument
+     * @param taper the C taper argument
+     * @param alpha station angles in radians
+     * @param section the section lift curve
+     * @param damping update damping in (0, 1]
+     * @param tolerance residual tolerance, above 0
+     * @param maxSteps the most residual evaluations
+     * @param work mutable flat array in C order
+     * @return lift, induced drag and rolling moment
+     */
+    public static WingMomentF liftingLineNonlinear(float aspectRatio, float taper, float[] alpha, SectionF section, float damping, float tolerance, int maxSteps, float[] work) {
+        Objects.requireNonNull(section);
+        var u = new Upcall(null, section);
+        try (var c = new Call()) {
+            float[] out = new float[3];
+            try {
+                c.run("lifting_line_nonlinear_f32", aspectRatio, taper, c.array(alpha), (long) (alpha.length), stub(c.arena, u, true), MemorySegment.NULL, damping, tolerance, maxSteps, c.array(work), (long) (work.length), c.array(out));
+            } catch (AeroBasicException e) {
+                rethrow(u);
+                throw e;
+            }
+            return new WingMomentF(out[0], out[1], out[2]);
         }
     }
     /** Calls the C thwaites_theta function. See the user page for units and input ranges.

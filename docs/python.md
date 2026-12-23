@@ -80,6 +80,10 @@ Angles are in radians. `te` is a `TrailingEdge` value or its number.
 | `InvalidInputError`, `NotFiniteError`, `NotConvergedError`, `SingularError` | The errors of the Rust core |
 | `NullPointerError`, `PanicError`, `UnknownError` | Internal errors of the C library |
 | `LibraryNotFoundError` | The import of the ctypes layer found no C library |
+| `WingMoment` | named tuple | `cl`, `cdi`, `moment` |
+| `vlm_general`, `vlm_general_f32` | aspect_ratio, taper, sweep, alpha, strips, rows, options | WingMoment |
+| `lifting_line_general`, `lifting_line_general_f32` | aspect_ratio, taper, alpha, a0 | WingMoment |
+| `lifting_line_nonlinear`, `lifting_line_nonlinear_f32` | aspect_ratio, taper, alpha, section, damping, tolerance, max_steps | WingMoment |
 
 `__version__` is the version of the crate. `BACKEND` is `"pyo3"` or `"ctypes"`.
 
@@ -115,6 +119,8 @@ thin_naca4_f32 m=0.02 p=0.4 alpha=0.05: -0.0362547 0.541954 -0.188608 -0.0531195
 failed call naca4_thickness t=0: code 257 kind 1 invalid_input position 0
 detail field "t" reason "must be finite and greater than 0"
 ```
+
+The [expanded wing examples](../python/README.md#vlm_general) show the plain calls first, followed by options, units, results and errors. Both Python backends provide all three expanded wing functions in both precisions.
 
 ## Reflexed and 6-series mean lines
 

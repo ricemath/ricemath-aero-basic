@@ -62,6 +62,14 @@ public final class Example {
      * @param args unused
      */
     public static void main(String[] args) {
+        var lattice = AeroBasic.vlmGeneral(6.0, 1.0, 0.0, 0.1, 6, 1,
+            AeroBasic.Spacing.EQUAL, 0.0, new double[0], new double[2], new double[42]);
+        System.out.printf(Locale.ROOT, "Lattice: %.6f %.6f %.6f%n", lattice.cl(), lattice.cdi(), lattice.moment());
+        var linear = AeroBasic.liftingLineGeneral(8.0, 0.4, new double[] {0.1}, 6.0, new double[2]);
+        System.out.printf(Locale.ROOT, "Full span: %.6f %.6f %.6f%n", linear.cl(), linear.cdi(), linear.moment());
+        var nonlinear = AeroBasic.liftingLineNonlinear(8.0, 0.4, new double[] {0.1},
+            (station, angle) -> 6.0 * angle, 0.1, 1e-12, 1000, new double[2]);
+        System.out.printf(Locale.ROOT, "Section curve: %.6f %.6f %.6f%n", nonlinear.cl(), nonlinear.cdi(), nonlinear.moment());
         double half = AeroBasic.naca4Thickness(0.12, 0.5, 0);
         System.out.printf(Locale.ROOT, "Half thickness: %.6f chord%n", half);
         try {
@@ -77,6 +85,9 @@ Output:
 
 <!-- expected output of Java Example -->
 ```text
+Lattice: 0.457438 0.009638 -0.113788
+Full span: 0.530973 0.011218 -0.000000
+Section curve: 0.530973 0.011218 -0.000000
 Half thickness: 0.052940 chord
 INVALID_INPUT: t
 ```
@@ -525,6 +536,44 @@ Not in this language: batch_kernel — not exported by the C header.
 
 **Result:** a scalar correlation value. **Errors:** invalid or nonfinite inputs raise AeroBasicException.
 
+### vlmGeneral
+
+**Call:** `AeroBasic.vlmGeneral(aspectRatio, taper, sweep, alpha, strips, rows, spacing, dihedral, camberSlope, momentRef, work)`.
+
+Computes wing lift, induced drag and pitching moment. The example above prints `Lattice: 0.457438 0.009638 -0.113788`.
+Aspect ratio must be positive, taper is in [0, 10], and sweep and incidence are radians with |sweep| at most 1.4.
+Use an even strip count from 2 to 100 and 1 to 8 chordwise rows, with at most 200 panels.
+`Spacing.EQUAL` gives equal strips; `Spacing.COSINE` narrows them near the tips.
+Dihedral is radians with magnitude at most 1.2. Pass an empty slope array for a flat camber line, or one slope per panel in [-1, 1].
+`momentRef` holds x and z in wing length units (span 2). Work needs N*(N+1) values, where N is strips*rows.
+The `WingMoment` record contains dimensionless `cl`, `cdi` and `moment`.
+Invalid counts, ranges or buffers raise `AeroBasicException`; nonfinite results and singular systems also raise it.
+Use float arguments and arrays for `WingMomentF`.
+
+### liftingLineGeneral
+
+**Call:** `AeroBasic.liftingLineGeneral(aspectRatio, taper, alpha, a0, work)`.
+
+Computes full-span wing lift, induced drag and rolling moment. The example above prints `Full span: 0.530973 0.011218 -0.000000`.
+Aspect ratio and section slope `a0` (per radian) must be positive. Taper is in [0, 10].
+`alpha` contains 1 to 500 finite station angles in radians, ordered from the negative-span tip to the positive-span tip.
+For n stations, work needs n*(n+1) values. The `WingMoment` record holds dimensionless `cl`, `cdi` and rolling `moment`.
+Invalid inputs or short work raise `AeroBasicException`; nonfinite results and singular systems also raise it.
+Float arguments and arrays select `WingMomentF`.
+
+### liftingLineNonlinear
+
+**Call:** `AeroBasic.liftingLineNonlinear(aspectRatio, taper, alpha, section, damping, tolerance, maxSteps, work)`.
+
+Computes wing lift from a caller section curve. The example above prints `Section curve: 0.530973 0.011218 -0.000000`.
+Geometry and station angles have the same units and ranges as `liftingLineGeneral`.
+The section function receives a zero-based station index and effective angle in radians, and returns dimensionless section lift.
+Damping is in (0, 1], tolerance is positive, and maxSteps is a positive residual-evaluation count. Work needs 2*n values.
+The result is a `WingMoment` with dimensionless lift, induced drag and rolling moment.
+Invalid inputs, nonfinite curve results and failure to converge raise `AeroBasicException`.
+A callback exception or Error is retained and rethrown after the C call returns.
+Float arguments and a `SectionF` callback select `WingMomentF`.
+
 ### naca5ReflexConstants
 
 **In plain words:** Gives the constants of a reflexed NACA 5-digit mean line.
@@ -595,7 +644,7 @@ Not offered: the 6-series thickness and the 16-series, because Rust does not hav
 
 ## C coverage and exceptions
 
-Every function in `ricemath_aerobasic.h`, including every `_f32` form, has a Java method. There are no excluded C functions. The current header declares no callbacks and no struct-valued result functions. The `cb` suffix on boundary-layer names identifies a correlation, not a callback. Multi-value out buffers are returned as records.
+Every function in `ricemath_aerobasic.h`, including every `_f32` form, has a Java method. There are no excluded C functions. The nonlinear lifting-line function accepts a section callback. C outputs are caller buffers. The `cb` suffix on boundary-layer names identifies a correlation, not a callback. Multi-value out buffers are returned as records.
 
 ## Release notes
 

@@ -477,6 +477,55 @@ static int32_t rm_mex_ludwieg_tillmann_cf_f32(const double *a, float *out,
 }
 
 static const char *const rm_mex_fields_ludwieg_tillmann_cf[] = {"value"};
+static int32_t rm_mex_buffer_vlm_general(const mxArray *p[], int single,
+    mxArray **result, RmAerobasicErrorDetail *d)
+{
+  const double a1 = rm_scalar(p[1], 'd');
+  const double a2 = rm_scalar(p[2], 'd');
+  const double a3 = rm_scalar(p[3], 'd');
+  const double a4 = rm_scalar(p[4], 'd');
+  const double a5 = rm_scalar(p[5], 's');
+  const double a6 = rm_scalar(p[6], 's');
+  const double a7 = rm_scalar(p[7], 'i');
+  const double a8 = rm_scalar(p[8], 'd');
+  const size_t n = (size_t)a5;
+  const size_t rows = (size_t)a6;
+  const size_t panels = n <= 100 && rows <= 8 ? n * rows : 0;
+  const size_t length = panels <= 200 ? rm_work_length(panels) : 0;
+  const size_t count = rm_vector_length(p[9]);
+  if (rm_vector_length(p[10]) != 2) {
+    rm_fail("invalid_input", "moment_ref", "must contain two values");
+  }
+  mxArray *v = rm_copy_vector(p[9], single);
+  mxArray *ref = rm_copy_vector(p[10], single);
+  mxArray *work = rm_buffer(length, single);
+  mxArray *out = rm_buffer(3, single);
+  const int32_t code = single ? rm_aerobasic_vlm_general_f32((float)a1, (float)a2, (float)a3, (float)a4, n, rows, (int32_t)a7, (float)a8, (const float *)mxGetData(v), count, (const float *)mxGetData(ref), (float *)mxGetData(work), length, (float *)mxGetData(out), d) : rm_aerobasic_vlm_general((double)a1, (double)a2, (double)a3, (double)a4, n, rows, (int32_t)a7, (double)a8, (const double *)mxGetData(v), count, (const double *)mxGetData(ref), (double *)mxGetData(work), length, (double *)mxGetData(out), d);
+  mxDestroyArray(v);
+  mxDestroyArray(work);
+  mxDestroyArray(ref);
+  const char *keys[] = {"CL", "CDi", "CM"};
+  *result = rm_pack(out, 3, keys, NULL);
+  return code;
+}
+static int32_t rm_mex_buffer_lifting_line_general(const mxArray *p[], int single,
+    mxArray **result, RmAerobasicErrorDetail *d)
+{
+  const double ar = rm_scalar(p[1], 'd');
+  const double taper = rm_scalar(p[2], 'd');
+  const double a0 = rm_scalar(p[4], 'd');
+  const size_t n = rm_vector_length(p[3]);
+  const size_t length = n <= 500 ? rm_work_length(n) : 0;
+  mxArray *v = rm_copy_vector(p[3], single);
+  mxArray *work = rm_buffer(length, single);
+  mxArray *out = rm_buffer(3, single);
+  const int32_t code = single ? rm_aerobasic_lifting_line_general_f32((float)ar, (float)taper, (const float *)mxGetData(v), n, (float)a0, (float *)mxGetData(work), length, (float *)mxGetData(out), d) : rm_aerobasic_lifting_line_general((double)ar, (double)taper, (const double *)mxGetData(v), n, (double)a0, (double *)mxGetData(work), length, (double *)mxGetData(out), d);
+  mxDestroyArray(v);
+  mxDestroyArray(work);
+  const char *keys[] = {"CL", "CDi", "Cl"};
+  *result = rm_pack(out, 3, keys, NULL);
+  return code;
+}
 #define RM_MEX_COUNT 27
 static const RmMexEntry rm_mex_table[] = {
   {"naca4_thickness", 3, "ddi", 1, rm_mex_fields_naca4_thickness, rm_mex_naca4_thickness, rm_mex_naca4_thickness_f32},
@@ -510,7 +559,7 @@ static const RmMexEntry rm_mex_table[] = {
 typedef struct { const char *name; int nin;
   int32_t (*call)(const mxArray **, int, mxArray **, RmAerobasicErrorDetail *);
 } RmMexBufferEntry;
-#define RM_MEX_BUFFER_COUNT 6
+#define RM_MEX_BUFFER_COUNT 8
 static const RmMexBufferEntry rm_mex_buffers[] = {
   {"solve_dense", 2, rm_mex_buffer_solve_dense},
   {"lifting_line", 6, rm_mex_buffer_lifting_line},
@@ -518,4 +567,6 @@ static const RmMexBufferEntry rm_mex_buffers[] = {
   {"hess_smith", 2, rm_mex_buffer_hess_smith},
   {"vlm", 5, rm_mex_buffer_vlm},
   {"thwaites_theta", 3, rm_mex_buffer_thwaites_theta},
+  {"vlm_general", 10, rm_mex_buffer_vlm_general},
+  {"lifting_line_general", 4, rm_mex_buffer_lifting_line_general},
 };

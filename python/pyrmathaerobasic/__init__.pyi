@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from typing import TypeAlias
 
 from . import _types
@@ -25,6 +25,7 @@ ThinAirfoil = _types.ThinAirfoil
 TrailingEdge = _types.TrailingEdge
 UnknownError = _types.UnknownError
 WingLift = _types.WingLift
+WingMoment = _types.WingMoment
 
 # Rows of numbers, or the same numbers as one flat sequence or buffer.
 Matrix: TypeAlias = Sequence[Sequence[float]] | Sequence[float] | memoryview
@@ -50,10 +51,20 @@ def joukowski_lift_f32(mux: float, muy: float, alpha: float) -> JoukowskiLift: .
 def joukowski_cp(mux: float, muy: float, alpha: float, theta: float) -> float: ...
 def joukowski_cp_f32(mux: float, muy: float, alpha: float, theta: float) -> float: ...
 def lifting_line(
-    aspect_ratio: float, taper: float, alpha_root: float, washout: float, a0: float, n: int
+    aspect_ratio: float,
+    taper: float,
+    alpha_root: float,
+    washout: float,
+    a0: float,
+    n: int,
 ) -> LiftingLine: ...
 def lifting_line_f32(
-    aspect_ratio: float, taper: float, alpha_root: float, washout: float, a0: float, n: int
+    aspect_ratio: float,
+    taper: float,
+    alpha_root: float,
+    washout: float,
+    a0: float,
+    n: int,
 ) -> LiftingLine: ...
 def elliptic_wing(aspect_ratio: float, a0: float, alpha: float) -> WingLift: ...
 def elliptic_wing_f32(aspect_ratio: float, a0: float, alpha: float) -> WingLift: ...
@@ -93,6 +104,48 @@ def head_entrainment_f_cb(h1: float) -> float: ...
 def head_entrainment_f_cb_f32(h1: float) -> float: ...
 def ludwieg_tillmann_cf(h: float, re_theta: float) -> float: ...
 def ludwieg_tillmann_cf_f32(h: float, re_theta: float) -> float: ...
+def vlm_general(
+    aspect_ratio: float,
+    taper: float,
+    sweep: float,
+    alpha: float,
+    strips: int,
+    rows: int,
+    options: dict[str, object],
+) -> WingMoment: ...
+def lifting_line_general(
+    aspect_ratio: float, taper: float, alpha: Sequence[float], a0: float
+) -> WingMoment: ...
+def lifting_line_nonlinear(
+    aspect_ratio: float,
+    taper: float,
+    alpha: Sequence[float],
+    section: Callable[[int, float], float],
+    damping: float,
+    tolerance: float,
+    max_steps: int,
+) -> WingMoment: ...
+def vlm_general_f32(
+    aspect_ratio: float,
+    taper: float,
+    sweep: float,
+    alpha: float,
+    strips: int,
+    rows: int,
+    options: dict[str, object],
+) -> WingMoment: ...
+def lifting_line_general_f32(
+    aspect_ratio: float, taper: float, alpha: Sequence[float], a0: float
+) -> WingMoment: ...
+def lifting_line_nonlinear_f32(
+    aspect_ratio: float,
+    taper: float,
+    alpha: Sequence[float],
+    section: Callable[[int, float], float],
+    damping: float,
+    tolerance: float,
+    max_steps: int,
+) -> WingMoment: ...
 
 Naca5ReflexConstants = _types.Naca5ReflexConstants
 Naca6MeanLineGH = _types.Naca6MeanLineGH

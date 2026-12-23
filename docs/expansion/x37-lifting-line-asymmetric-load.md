@@ -65,3 +65,7 @@ Earlier expansion rows added no bindings because the Rust extension had not yet 
 ## Native and WebAssembly ports (2026-12-22)
 
 Go and Ada now provide all functions of this note as native ports. WebAssembly/JavaScript and the Excel add-in provide `vlm_general` and `lifting_line_general`. The nonlinear section-callback solver is native-only: the import-free wasm ABI and worksheet calls have no callback channel. Existing plain solvers are unchanged. Reference files are replayed in place at the Rust test tolerances.
+
+## C, Java and Python bindings
+
+C, Java and both Python backends now provide `vlm_general`, `lifting_line_general` and `lifting_line_nonlinear` in double and single precision. Python returns a `WingMoment` named tuple; Java returns a `WingMoment` or `WingMomentF` record. Callback exceptions return to the caller after the solver has returned. MATLAB and Octave also provide the two noncallback functions in both precisions; their numeric MEX gateway has no section-function callback channel. The other language bindings remain continuation work.
