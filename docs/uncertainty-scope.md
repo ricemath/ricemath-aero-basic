@@ -71,7 +71,7 @@ Names include their defining module; crate-root re-exports denote the same funct
 
 ## Junction calculations
 
-mpmath at 50 decimal digits, with exact decimal constants from the local source formulas;
+mpmath 1.3.0 at 50 decimal digits, with exact decimal constants from the local source formulas;
 18 significant digits are shown. These are branch limits, not finite-difference samples of
 the Rust implementation. A step is right limit minus left limit. Slopes differentiate with
 respect to the crossing input with the other inputs held fixed. For camber/surface examples,
@@ -137,7 +137,7 @@ an uncertainty seam: no fractional designation, mode or trailing-edge value is a
   for every t>0, so surface derivatives may also be infinite. Left slopes are outside
   the domain. These endpoints need one-sided uncertainty support, not jump treatment.
 - **E6:** a=0 uses the limit a^2 ln(a)=0, step 0. For g,h the right derivatives
-  are -1/4 and 0, respectively; left derivatives are outside the domain. At x=1
+  are -1/4 and -1/2, respectively; left derivatives are outside the domain. At x=1
   the value and slope have finite left limits; the derivative of the returned slope
   diverges logarithmically. There is no right-domain slope. At a=1 and x=0 the
   mean-line API rejects the input; no numerical value step is defined.

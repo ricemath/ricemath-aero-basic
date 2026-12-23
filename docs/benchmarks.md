@@ -55,6 +55,6 @@ loop and `black_box` overhead. These timings are observations, not performance l
 
 | Function | ns per call |
 |---|---|
-| `naca4_thickness` | 12.09 |
-| `naca4_camber` | 11.63 |
-| `elliptic_wing` | 9.28 |
+| `naca4_thickness` | 7.37 |
+| `naca4_camber` | 12.18 |
+| `elliptic_wing` | 9.87 |
