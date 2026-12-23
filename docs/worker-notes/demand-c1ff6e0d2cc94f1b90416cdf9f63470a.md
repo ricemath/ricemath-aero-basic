@@ -11,3 +11,4 @@ Next: run tools/gate.sh and confirm GATE GREEN.
 - 2026-12-23T14:57:50Z launcher: no commit for 60 s; 543 s elapsed. Files changed so far: docs/worker-notes/demand-c1ff6e0d2cc94f1b90416cdf9f63470a.md, matlab/generated/ricemath_aerobasic_mex_table.h, tools/matlab/gen_mex.py.
 - 2026-12-23T14:58:51Z launcher: no commit for 60 s; 603 s elapsed. Files changed so far: docs/worker-notes/demand-c1ff6e0d2cc94f1b90416cdf9f63470a.md, matlab/generated/ricemath_aerobasic_mex_table.h, tools/matlab/gen_mex.py.
 - 2026-12-23T14:59:53Z launcher: no commit for 61 s; 666 s elapsed. Files changed so far: docs/worker-notes/demand-c1ff6e0d2cc94f1b90416cdf9f63470a.md, matlab/generated/ricemath_aerobasic_mex_table.h, tools/matlab/gen_mex.py.
+- 2026-12-23T15:00:56Z launcher: no commit for 60 s; 729 s elapsed. Files changed so far: docs/worker-notes/demand-c1ff6e0d2cc94f1b90416cdf9f63470a.md, matlab/generated/ricemath_aerobasic_mex_table.h, tools/matlab/gen_mex.py.
