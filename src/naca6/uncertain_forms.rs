@@ -4,7 +4,7 @@
 use super::{naca6_mean_line, naca6_mean_line_g_h};
 use crate::float::Float;
 use crate::uncertain::{
-    Field, Inputs, Measured, Propagated, Range, UncertainError, Unavailable, assemble, corr_f64,
+    Field, Inputs, Measured, Propagated, Range, Unavailable, UncertainError, assemble, corr_f64,
     std_devs_of,
 };
 
@@ -44,7 +44,11 @@ fn t_ln_t(t: f64) -> f64 {
 
 /// `t ln |t|` with the limit 0.
 fn t_ln_abs(t: f64) -> f64 {
-    if t == 0.0 { 0.0 } else { t * libm::log(libm::fabs(t)) }
+    if t == 0.0 {
+        0.0
+    } else {
+        t * libm::log(libm::fabs(t))
+    }
 }
 
 /// `ln |t|`, `-infinity` at 0.

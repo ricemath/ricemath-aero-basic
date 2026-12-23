@@ -7,7 +7,7 @@ use crate::dual::{Dual, clean};
 use crate::float::Float;
 use crate::naca4::check_mp;
 use crate::uncertain::{
-    Field, Inputs, Measured, Propagated, Range, Uncertain, UncertainError, Unavailable, assemble,
+    Field, Inputs, Measured, Propagated, Range, Unavailable, Uncertain, UncertainError, assemble,
     corr_f64, std_devs_of,
 };
 

@@ -10,8 +10,8 @@ use ricemath_aero_basic::thin_airfoil::{
     thin_naca4_propagate, thin_naca4_u,
 };
 use ricemath_aero_basic::thwaites::{
-    head_entrainment_f_cb, head_entrainment_f_cb_u, head_h1_cb, head_h1_cb_propagate,
-    head_h1_cb_u, kp_delta_star_ratio, kp_delta_star_ratio_u, kp_theta_ratio, kp_theta_ratio_u,
+    head_entrainment_f_cb, head_entrainment_f_cb_u, head_h1_cb, head_h1_cb_propagate, head_h1_cb_u,
+    kp_delta_star_ratio, kp_delta_star_ratio_u, kp_theta_ratio, kp_theta_ratio_u,
     kp_wall_shear_parameter, kp_wall_shear_parameter_u, ludwieg_tillmann_cf,
     ludwieg_tillmann_cf_propagate, ludwieg_tillmann_cf_u, thwaites_h_cb, thwaites_h_cb_u,
     thwaites_l_cb, thwaites_l_cb_propagate, thwaites_l_cb_u, thwaites_lambda, thwaites_lambda_u,
@@ -26,23 +26,47 @@ fn m(v: f64, s: f64) -> Measured<f64> {
 fn value_bits_equal_the_plain_result_and_exact_inputs_give_zero() {
     for s in [0.0, 0.001] {
         let r = thwaites_l_cb_u(m(0.05, s)).unwrap();
-        assert_eq!(r.value.to_bits(), thwaites_l_cb(0.05_f64).unwrap().to_bits());
+        assert_eq!(
+            r.value.to_bits(),
+            thwaites_l_cb(0.05_f64).unwrap().to_bits()
+        );
         let r = thwaites_h_cb_u(m(0.05, s)).unwrap();
-        assert_eq!(r.value.to_bits(), thwaites_h_cb(0.05_f64).unwrap().to_bits());
+        assert_eq!(
+            r.value.to_bits(),
+            thwaites_h_cb(0.05_f64).unwrap().to_bits()
+        );
         let r = kp_delta_star_ratio_u(m(3.0, s)).unwrap();
-        assert_eq!(r.value.to_bits(), kp_delta_star_ratio(3.0_f64).unwrap().to_bits());
+        assert_eq!(
+            r.value.to_bits(),
+            kp_delta_star_ratio(3.0_f64).unwrap().to_bits()
+        );
         let r = kp_theta_ratio_u(m(3.0, s)).unwrap();
-        assert_eq!(r.value.to_bits(), kp_theta_ratio(3.0_f64).unwrap().to_bits());
+        assert_eq!(
+            r.value.to_bits(),
+            kp_theta_ratio(3.0_f64).unwrap().to_bits()
+        );
         let r = kp_wall_shear_parameter_u(m(3.0, s)).unwrap();
-        assert_eq!(r.value.to_bits(), kp_wall_shear_parameter(3.0_f64).unwrap().to_bits());
+        assert_eq!(
+            r.value.to_bits(),
+            kp_wall_shear_parameter(3.0_f64).unwrap().to_bits()
+        );
         let r = head_h1_cb_u(m(2.0, s)).unwrap();
         assert_eq!(r.value.to_bits(), head_h1_cb(2.0_f64).unwrap().to_bits());
         let r = head_entrainment_f_cb_u(m(4.0, s)).unwrap();
-        assert_eq!(r.value.to_bits(), head_entrainment_f_cb(4.0_f64).unwrap().to_bits());
+        assert_eq!(
+            r.value.to_bits(),
+            head_entrainment_f_cb(4.0_f64).unwrap().to_bits()
+        );
         let r = ludwieg_tillmann_cf_u(m(1.4, s), m(3000.0, s)).unwrap();
-        assert_eq!(r.value.to_bits(), ludwieg_tillmann_cf(1.4_f64, 3000.0).unwrap().to_bits());
+        assert_eq!(
+            r.value.to_bits(),
+            ludwieg_tillmann_cf(1.4_f64, 3000.0).unwrap().to_bits()
+        );
         let r = thwaites_lambda_u(m(1e-3, s * 1e-3), m(1e-5, 0.0), m(2.0, s)).unwrap();
-        assert_eq!(r.value.to_bits(), thwaites_lambda(1e-3_f64, 1e-5, 2.0).unwrap().to_bits());
+        assert_eq!(
+            r.value.to_bits(),
+            thwaites_lambda(1e-3_f64, 1e-5, 2.0).unwrap().to_bits()
+        );
         if s == 0.0 {
             assert_eq!(r.std_dev, 0.0);
         }
@@ -64,7 +88,10 @@ fn value_bits_equal_the_plain_result_and_exact_inputs_give_zero() {
     assert_eq!(t.cm_c4.unwrap().std_dev, 0.0);
     assert_eq!(cm_c4.to_bits(), t.cm_c4.unwrap().value.to_bits());
     let f = thin_naca4_fourier_u(m(0.02, 0.001), m(0.4, 0.01), 3).unwrap();
-    assert_eq!(f.value.to_bits(), thin_naca4_fourier(0.02_f64, 0.4, 3).unwrap().to_bits());
+    assert_eq!(
+        f.value.to_bits(),
+        thin_naca4_fourier(0.02_f64, 0.4, 3).unwrap().to_bits()
+    );
 }
 
 /// Central difference of `f` at `x` in the input `k`.
@@ -145,12 +172,52 @@ fn near_limit_warns_and_names_the_input() {
     let w = r.warning.unwrap();
     assert_eq!(w.kind, WarningKind::NearLimit);
     assert_eq!(w.input, "lambda");
-    assert_eq!(kp_theta_ratio_u(m(11.0, 0.6)).unwrap().warning.unwrap().input, "lambda");
-    assert_eq!(head_entrainment_f_cb_u(m(3.001, 0.01)).unwrap().warning.unwrap().input, "h1");
-    assert_eq!(head_h1_cb_u(m(1.15, 0.05)).unwrap().warning.unwrap().input, "h");
-    assert_eq!(naca6_mean_line_g_h_u(m(0.99, 0.01)).unwrap().g.unwrap().warning.unwrap().input, "a");
-    assert_eq!(thin_naca4_fourier_u(m(0.02, 0.02), m(0.4, 0.01), 2).unwrap().warning.unwrap().input, "m");
-    assert_eq!(ludwieg_tillmann_cf_u(m(1.4, 0.0), m(100.0, 60.0)).unwrap().warning.unwrap().input, "re_theta");
+    assert_eq!(
+        kp_theta_ratio_u(m(11.0, 0.6))
+            .unwrap()
+            .warning
+            .unwrap()
+            .input,
+        "lambda"
+    );
+    assert_eq!(
+        head_entrainment_f_cb_u(m(3.001, 0.01))
+            .unwrap()
+            .warning
+            .unwrap()
+            .input,
+        "h1"
+    );
+    assert_eq!(
+        head_h1_cb_u(m(1.15, 0.05)).unwrap().warning.unwrap().input,
+        "h"
+    );
+    assert_eq!(
+        naca6_mean_line_g_h_u(m(0.99, 0.01))
+            .unwrap()
+            .g
+            .unwrap()
+            .warning
+            .unwrap()
+            .input,
+        "a"
+    );
+    assert_eq!(
+        thin_naca4_fourier_u(m(0.02, 0.02), m(0.4, 0.01), 2)
+            .unwrap()
+            .warning
+            .unwrap()
+            .input,
+        "m"
+    );
+    assert_eq!(
+        ludwieg_tillmann_cf_u(m(1.4, 0.0), m(100.0, 60.0))
+            .unwrap()
+            .warning
+            .unwrap()
+            .input,
+        "re_theta"
+    );
     // A nominal value outside the range is an error, as in the plain call.
     assert!(thwaites_l_cb_u(m(0.2, 0.01)).is_err());
 }
@@ -193,11 +260,21 @@ fn corner_std_dev_is_not_below_the_monte_carlo_value() {
     // thwaites_l_cb at the corner lambda = 0: the slope changes from 1.57 to 1.5702.
     let r = thwaites_l_cb_u(m(0.001, 0.01)).unwrap();
     assert_eq!(r.warning.unwrap().kind, WarningKind::NearLimit);
-    let mc = mc_std(&|a, _| thwaites_l_cb(a).unwrap(), [0.001, 0.0], [0.01, 0.0], 0.0);
+    let mc = mc_std(
+        &|a, _| thwaites_l_cb(a).unwrap(),
+        [0.001, 0.0],
+        [0.01, 0.0],
+        0.0,
+    );
     assert!(r.std_dev >= 0.99 * mc, "{} < {mc}", r.std_dev);
     // On the other side of the corner, with a linked second input unused by the formula.
     let r = thwaites_l_cb_u(m(-0.015, 0.01)).unwrap();
-    let mc = mc_std(&|a, _| thwaites_l_cb(a).unwrap(), [-0.015, 0.0], [0.01, 0.0], 0.0);
+    let mc = mc_std(
+        &|a, _| thwaites_l_cb(a).unwrap(),
+        [-0.015, 0.0],
+        [0.01, 0.0],
+        0.0,
+    );
     assert!(r.std_dev >= 0.99 * mc);
 }
 
@@ -231,10 +308,7 @@ fn slope_of_the_mean_line_is_unavailable_near_x_equal_a() {
 
 #[test]
 fn bad_inputs_are_errors() {
-    assert!(matches!(
-        Measured::new(1.0_f64, -1.0),
-        Err(_) | Ok(_)
-    ));
+    assert!(Measured::new(1.0_f64, -1.0).is_err());
     let e = thwaites_l_cb_propagate(&[0.0_f64], &[f64::NAN], None).unwrap_err();
     assert!(matches!(e, UncertainError::BadStdDev { input: "lambda" }));
     let c = [[1.0, 2.0], [2.0, 1.0]];
@@ -246,16 +320,56 @@ fn bad_inputs_are_errors() {
 fn monte_carlo_agrees_for_five_functions_one_with_correlated_inputs() {
     let near = |a: f64, b: f64| assert!((a / b - 1.0).abs() < 0.03, "{a} vs {b}");
     let r = ludwieg_tillmann_cf_u(m(1.4, 0.02), m(3000.0, 100.0)).unwrap();
-    near(r.std_dev, mc_std(&|h, re| ludwieg_tillmann_cf(h, re).unwrap(), [1.4, 3000.0], [0.02, 100.0], 0.0));
+    near(
+        r.std_dev,
+        mc_std(
+            &|h, re| ludwieg_tillmann_cf(h, re).unwrap(),
+            [1.4, 3000.0],
+            [0.02, 100.0],
+            0.0,
+        ),
+    );
     let r = head_entrainment_f_cb_u(m(4.0, 0.05)).unwrap();
-    near(r.std_dev, mc_std(&|h, _| head_entrainment_f_cb(h).unwrap(), [4.0, 0.0], [0.05, 0.0], 0.0));
+    near(
+        r.std_dev,
+        mc_std(
+            &|h, _| head_entrainment_f_cb(h).unwrap(),
+            [4.0, 0.0],
+            [0.05, 0.0],
+            0.0,
+        ),
+    );
     let r = thwaites_h_cb_u(m(0.03, 0.005)).unwrap();
-    near(r.std_dev, mc_std(&|l, _| thwaites_h_cb(l).unwrap(), [0.03, 0.0], [0.005, 0.0], 0.0));
+    near(
+        r.std_dev,
+        mc_std(
+            &|l, _| thwaites_h_cb(l).unwrap(),
+            [0.03, 0.0],
+            [0.005, 0.0],
+            0.0,
+        ),
+    );
     let r = naca6_mean_line_u(m(0.8, 0.0), m(0.4, 0.01), m(0.3, 0.005)).unwrap();
-    near(r.yc.unwrap().std_dev, mc_std(&|c, x| naca6_mean_line(0.8_f64, c, x).unwrap()[0], [0.4, 0.3], [0.01, 0.005], 0.0));
+    near(
+        r.yc.unwrap().std_dev,
+        mc_std(
+            &|c, x| naca6_mean_line(0.8_f64, c, x).unwrap()[0],
+            [0.4, 0.3],
+            [0.01, 0.005],
+            0.0,
+        ),
+    );
     let c = [[1.0, 0.8], [0.8, 1.0]];
     let p = thin_naca4_fourier_propagate(&[0.03_f64, 0.4], &[0.002, 0.02], Some(&c), 3).unwrap();
-    near(p.output.std_dev, mc_std(&|a, b| thin_naca4_fourier(a, b, 3).unwrap(), [0.03, 0.4], [0.002, 0.02], 0.8));
+    near(
+        p.output.std_dev,
+        mc_std(
+            &|a, b| thin_naca4_fourier(a, b, 3).unwrap(),
+            [0.03, 0.4],
+            [0.002, 0.02],
+            0.8,
+        ),
+    );
     let q = thin_naca4_fourier_propagate(&[0.03_f64, 0.4], &[0.002, 0.02], None, 3).unwrap();
     assert!((p.output.std_dev - q.output.std_dev).abs() > 1e-9);
 }

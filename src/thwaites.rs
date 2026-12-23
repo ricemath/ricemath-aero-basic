@@ -506,9 +506,8 @@ pub use uncertain_forms::{
     head_entrainment_f_cb_propagate, head_entrainment_f_cb_u, head_h1_cb_propagate, head_h1_cb_u,
     kp_delta_star_ratio_propagate, kp_delta_star_ratio_u, kp_theta_ratio_propagate,
     kp_theta_ratio_u, kp_wall_shear_parameter_propagate, kp_wall_shear_parameter_u,
-    ludwieg_tillmann_cf_propagate, ludwieg_tillmann_cf_u, thwaites_h_cb_propagate,
-    thwaites_h_cb_u, thwaites_l_cb_propagate, thwaites_l_cb_u, thwaites_lambda_propagate,
-    thwaites_lambda_u,
+    ludwieg_tillmann_cf_propagate, ludwieg_tillmann_cf_u, thwaites_h_cb_propagate, thwaites_h_cb_u,
+    thwaites_l_cb_propagate, thwaites_l_cb_u, thwaites_lambda_propagate, thwaites_lambda_u,
 };
 
 #[cfg(test)]

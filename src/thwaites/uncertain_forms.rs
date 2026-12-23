@@ -7,7 +7,7 @@ use super::{
 };
 use crate::float::Float;
 use crate::uncertain::{
-    Inputs, Measured, Propagated, Range, Uncertain, UncertainError, Unavailable, Warning,
+    Inputs, Measured, Propagated, Range, Unavailable, Uncertain, UncertainError, Warning,
     WarningKind, assemble, corr_f64, std_devs_of,
 };
 
@@ -34,7 +34,9 @@ fn finish1<T: Float>(
         if sd > 0.0 && (inp.values[0] - sm.at).abs() <= 2.0 * sd {
             let u = sm.g_lo.abs().max(sm.g_hi.abs()) * sd;
             if sm.s > 0.01 * u {
-                return Err(UncertainError::Unavailable(Unavailable { reason: sm.reason }));
+                return Err(UncertainError::Unavailable(Unavailable {
+                    reason: sm.reason,
+                }));
             }
             let side = if sm.g_lo.abs() >= sm.g_hi.abs() {
                 sm.g_lo
@@ -128,7 +130,7 @@ macro_rules! one_input {
             let y = $plain(x)?;
             let (inp, _r) = inputs1($name, x, std_devs[0], corr, $range)?;
             let xv = inp.values[0];
-            finish1(y, $grad(xv), &inp, $seam(xv), true)
+            finish1(y, $grad(xv), &inp, ($seam as Option<fn(f64) -> Seam>).map(|f| f(xv)), true)
         }
 
         #[doc = concat!("The ", $what, " from a measured input.")]
@@ -168,17 +170,17 @@ macro_rules! one_input {
     };
 }
 
-fn lcb_seam(x: f64) -> Option<Seam> {
+fn lcb_seam(x: f64) -> Seam {
     let lo = |l: f64| 0.22 + 1.57 * l - 1.8 * l * l;
     let hi = |l: f64| 0.22 + 1.402 * l + 0.018 * l / (l + 0.107);
     // The gradient of each side at the nominal point; the step at the seam.
-    Some(Seam {
+    Seam {
         at: 0.0,
         s: (hi(0.0) - lo(0.0)).abs(),
         g_lo: 1.57 - 3.6 * x,
         g_hi: 1.402 + 0.018 * 0.107 / ((x + 0.107) * (x + 0.107)),
         reason: "jump in the output near lambda = 0",
-    })
+    }
 }
 
 fn lcb_grad(l: f64) -> f64 {
@@ -208,24 +210,24 @@ fn h1_hi_grad(h: f64) -> f64 {
     -3.064 * 1.5501 * libm::pow(h - 0.6778, -4.064)
 }
 
-fn h1_seam(h: f64) -> Option<Seam> {
+fn h1_seam(h: f64) -> Seam {
     let lo = 3.3 + 0.8234 * libm::pow(1.6 - 1.1, -1.287);
     let hi = 3.3 + 1.5501 * libm::pow(1.6 - 0.6778, -3.064);
-    Some(Seam {
+    Seam {
         at: 1.6,
         s: (hi - lo).abs(),
         g_lo: h1_lo_grad(h),
         g_hi: h1_hi_grad(h),
         reason: "jump in the output near h = 1.6",
-    })
+    }
 }
 
 fn h1_grad(h: f64) -> f64 {
-    if h <= 1.6 { h1_lo_grad(h) } else { h1_hi_grad(h) }
-}
-
-fn no_seam(_x: f64) -> Option<Seam> {
-    None
+    if h <= 1.6 {
+        h1_lo_grad(h)
+    } else {
+        h1_hi_grad(h)
+    }
 }
 
 const LAMBDA_CB: Range = Range {
@@ -240,34 +242,88 @@ const KP: Range = Range {
 };
 
 one_input!(
-    thwaites_l_cb, thwaites_l_cb_propagate, thwaites_l_cb_u, "lambda", LAMBDA_CB, lcb_grad,
-    lcb_seam, "0.02", "Thwaites shear function `l(lambda)`"
+    thwaites_l_cb,
+    thwaites_l_cb_propagate,
+    thwaites_l_cb_u,
+    "lambda",
+    LAMBDA_CB,
+    lcb_grad,
+    Some(lcb_seam),
+    "0.02",
+    "Thwaites shear function `l(lambda)`"
 );
 one_input!(
-    thwaites_h_cb, thwaites_h_cb_propagate, thwaites_h_cb_u, "lambda", LAMBDA_CB, hcb_grad,
-    no_seam, "0.02", "Thwaites shape factor `H(lambda)`"
+    thwaites_h_cb,
+    thwaites_h_cb_propagate,
+    thwaites_h_cb_u,
+    "lambda",
+    LAMBDA_CB,
+    hcb_grad,
+    None,
+    "0.02",
+    "Thwaites shape factor `H(lambda)`"
 );
 one_input!(
-    kp_delta_star_ratio, kp_delta_star_ratio_propagate, kp_delta_star_ratio_u, "lambda", KP,
-    |_l: f64| -1.0 / 120.0, no_seam, "1.0", "displacement thickness ratio"
+    kp_delta_star_ratio,
+    kp_delta_star_ratio_propagate,
+    kp_delta_star_ratio_u,
+    "lambda",
+    KP,
+    |_l: f64| -1.0 / 120.0,
+    None,
+    "1.0",
+    "displacement thickness ratio"
 );
 one_input!(
-    kp_theta_ratio, kp_theta_ratio_propagate, kp_theta_ratio_u, "lambda", KP,
-    |l: f64| -1.0 / 945.0 - 2.0 * l / 9072.0, no_seam, "1.0", "momentum thickness ratio"
+    kp_theta_ratio,
+    kp_theta_ratio_propagate,
+    kp_theta_ratio_u,
+    "lambda",
+    KP,
+    |l: f64| -1.0 / 945.0 - 2.0 * l / 9072.0,
+    None,
+    "1.0",
+    "momentum thickness ratio"
 );
 one_input!(
-    kp_wall_shear_parameter, kp_wall_shear_parameter_propagate, kp_wall_shear_parameter_u,
-    "lambda", KP, |_l: f64| 1.0 / 6.0, no_seam, "1.0", "wall shear parameter"
+    kp_wall_shear_parameter,
+    kp_wall_shear_parameter_propagate,
+    kp_wall_shear_parameter_u,
+    "lambda",
+    KP,
+    |_l: f64| 1.0 / 6.0,
+    None,
+    "1.0",
+    "wall shear parameter"
 );
 one_input!(
-    head_h1_cb, head_h1_cb_propagate, head_h1_cb_u, "h",
-    Range { lo: 1.1, hi: f64::INFINITY, lo_open: true }, h1_grad, h1_seam, "2.0",
+    head_h1_cb,
+    head_h1_cb_propagate,
+    head_h1_cb_u,
+    "h",
+    Range {
+        lo: 1.1,
+        hi: f64::INFINITY,
+        lo_open: true
+    },
+    h1_grad,
+    h1_seam,
+    "2.0",
     "Head entrainment shape factor `H1(H)`"
 );
 one_input!(
-    head_entrainment_f_cb, head_entrainment_f_cb_propagate, head_entrainment_f_cb_u, "h1",
-    Range { lo: 3.0, hi: f64::INFINITY, lo_open: true },
-    |h1: f64| 0.0306 * -0.6169 * libm::pow(h1 - 3.0, -1.6169), no_seam, "4.0",
+    head_entrainment_f_cb,
+    head_entrainment_f_cb_propagate,
+    head_entrainment_f_cb_u,
+    "h1",
+    Range {
+        lo: 3.0,
+        hi: f64::INFINITY,
+        lo_open: true
+    },
+    |h1: f64| 0.0306 * -0.6169 * libm::pow(h1 - 3.0, -1.6169),
+    None,
+    "4.0",
     "Head entrainment coefficient `F(H1)`"
 );
 
@@ -328,9 +384,21 @@ pub fn thwaites_lambda_propagate<T: Float>(
         values: v,
         std_devs: u,
         ranges: [
-            Range { lo: 0.0, hi: inf, lo_open: false },
-            Range { lo: 0.0, hi: inf, lo_open: true },
-            Range { lo: -inf, hi: inf, lo_open: false },
+            Range {
+                lo: 0.0,
+                hi: inf,
+                lo_open: false,
+            },
+            Range {
+                lo: 0.0,
+                hi: inf,
+                lo_open: true,
+            },
+            Range {
+                lo: -inf,
+                hi: inf,
+                lo_open: false,
+            },
         ],
     };
     assemble(y, lambda_grad(v[0], v[1], v[2]), &inp, &r, true)
@@ -428,8 +496,16 @@ pub fn ludwieg_tillmann_cf_propagate<T: Float>(
         values: v,
         std_devs: u,
         ranges: [
-            Range { lo: 1.0, hi: inf, lo_open: true },
-            Range { lo: 0.0, hi: inf, lo_open: true },
+            Range {
+                lo: 1.0,
+                hi: inf,
+                lo_open: true,
+            },
+            Range {
+                lo: 0.0,
+                hi: inf,
+                lo_open: true,
+            },
         ],
     };
     assemble(y, g, &inp, &r, true)

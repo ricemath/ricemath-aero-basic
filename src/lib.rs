@@ -47,9 +47,9 @@ pub use batch::{
     BatchError, batch_kernel, elliptic_wing_batch, naca4_camber_batch, naca4_thickness_batch,
 };
 
+mod dual;
 pub mod linalg;
 pub mod naca4;
-mod dual;
 pub mod uncertain;
 
 pub mod joukowski;

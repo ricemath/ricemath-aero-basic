@@ -37,9 +37,7 @@ fn the_derivatives_and_std_devs_agree_with_the_mpmath_reference() {
                 one(kp_wall_shear_parameter_propagate(&[v[0]], &[s[0]], None))
             }
             "head_h1_cb" => one(head_h1_cb_propagate(&[v[0]], &[s[0]], None)),
-            "head_entrainment_f_cb" => {
-                one(head_entrainment_f_cb_propagate(&[v[0]], &[s[0]], None))
-            }
+            "head_entrainment_f_cb" => one(head_entrainment_f_cb_propagate(&[v[0]], &[s[0]], None)),
             "ludwieg_tillmann_cf" => one(ludwieg_tillmann_cf_propagate(
                 &[v[0], v[1]],
                 &[s[0], s[1]],
@@ -55,22 +53,23 @@ fn the_derivatives_and_std_devs_agree_with_the_mpmath_reference() {
                 one(Ok(r.into_iter().nth(out).unwrap()))
             }
             "naca6_mean_line" => {
-                let r = naca6_mean_line_propagate(
-                    &[v[0], v[1], v[2]],
-                    &[s[0], s[1], s[2]],
-                    None,
-                )
-                .unwrap();
+                let r = naca6_mean_line_propagate(&[v[0], v[1], v[2]], &[s[0], s[1], s[2]], None)
+                    .unwrap();
                 one(Ok(r.into_iter().nth(out).unwrap()))
             }
             "thin_naca4" => {
-                let r = thin_naca4_propagate(&[v[0], v[1], v[2]], &[s[0], s[1], s[2]], None)
-                    .unwrap();
+                let r =
+                    thin_naca4_propagate(&[v[0], v[1], v[2]], &[s[0], s[1], s[2]], None).unwrap();
                 one(Ok(r.into_iter().nth(out).unwrap()))
             }
             n if n.starts_with("thin_naca4_fourier:") => {
                 let order = n.rsplit(':').next().unwrap().parse().unwrap();
-                one(thin_naca4_fourier_propagate(&[v[0], v[1]], &[s[0], s[1]], None, order))
+                one(thin_naca4_fourier_propagate(
+                    &[v[0], v[1]],
+                    &[s[0], s[1]],
+                    None,
+                    order,
+                ))
             }
             other => panic!("unknown function {other}"),
         };
