@@ -44,14 +44,13 @@ contains
     end if
   end subroutine check
 
-  !> Splits s at the character sep into at most n parts.
-  function split(s, sep, n) result(parts)
+  !> Splits s at the character sep into n parts (at most size(parts)).
+  subroutine split(s, sep, parts, n)
     character(len=*), intent(in) :: s
     character(len=1), intent(in) :: sep
+    character(len=*), intent(out) :: parts(:)
     integer, intent(out) :: n
-    character(len=:), allocatable :: parts(:)
     integer :: start, p
-    allocate (character(len=len(s)) :: parts(len(s) + 1))
     parts = ' '
     n = 0
     start = 1
@@ -64,8 +63,9 @@ contains
       end if
       parts(n) = s(start:start + p - 2)
       start = start + p
+      if (n == size(parts)) exit
     end do
-  end function split
+  end subroutine split
 
   subroutine run_file(path, kind)
     character(len=*), intent(in) :: path
@@ -99,12 +99,12 @@ contains
 
   subroutine row_naca6(line)
     character(len=*), intent(in) :: line
-    character(len=:), allocatable :: f(:), a(:)
+    character(len=2048) :: f(16), a(32)
     integer :: nf, na, index
     real(c_double) :: v(3), o, k, out(2)
     integer(c_int32_t) :: status
-    f = split(line, achar(9), nf)
-    a = split(trim(f(3)), ',', na)
+    call split(line, achar(9), f, nf)
+    call split(trim(f(3)), ',', a, na)
     read (a(1), *) v(1)
     read (f(4), *) index
     read (f(5), *) o
@@ -122,12 +122,12 @@ contains
 
   subroutine row_naca5(line)
     character(len=*), intent(in) :: line
-    character(len=:), allocatable :: f(:), a(:)
+    character(len=2048) :: f(16), a(32)
     integer :: nf, na, index, des
     real(c_double) :: cl, x, o, k, out(4)
     integer(c_int32_t) :: status
-    f = split(line, achar(9), nf)
-    a = split(trim(f(3)), ',', na)
+    call split(line, achar(9), f, nf)
+    call split(trim(f(3)), ',', a, na)
     read (a(1), *) des
     read (f(4), *) index
     read (f(5), *) o
@@ -145,13 +145,13 @@ contains
 
   subroutine row_vlm(line)
     character(len=*), intent(in) :: line
-    character(len=:), allocatable :: f(:), a(:), s(:)
+    character(len=2048) :: f(16), a(32), s(256)
     integer :: nf, na, ns, index, strips, rows_, sp, i
     real(c_double) :: ar, taper, sweep, alpha, dih, mref(2), o, out(3)
     real(c_double), allocatable :: slopes(:)
     integer(c_int32_t) :: status
-    f = split(line, achar(9), nf)
-    a = split(trim(f(3)), ',', na)
+    call split(line, achar(9), f, nf)
+    call split(trim(f(3)), ',', a, na)
     read (a(1), *) ar
     read (a(2), *) taper
     read (a(3), *) sweep
@@ -166,7 +166,7 @@ contains
     if (trim(a(11)) == '-') then
       allocate (slopes(0))
     else
-      s = split(trim(a(11)), ';', ns)
+      call split(trim(a(11)), ';', s, ns)
       allocate (slopes(ns))
       do i = 1, ns
         read (s(i), *) slopes(i)
@@ -182,13 +182,14 @@ contains
 
   subroutine row_lifting(line)
     character(len=*), intent(in) :: line
-    character(len=:), allocatable :: f(:), a(:)
+    character(len=2048) :: f(16), a(32)
     integer :: nf, na, index, i
-    real(c_double) :: ar, taper, o, k, out(3), ctx(2), slope, beta
+    real(c_double) :: ar, taper, o, k, out(3), slope, beta
+    real(c_double), target :: ctx(2)
     real(c_double), allocatable :: alpha(:)
     integer(c_int32_t) :: status
-    f = split(line, achar(9), nf)
-    a = split(trim(f(4)), ',', na)
+    call split(line, achar(9), f, nf)
+    call split(trim(f(4)), ',', a, na)
     read (a(1), *) ar
     read (a(2), *) taper
     read (a(3), *) slope
@@ -212,7 +213,8 @@ contains
   end subroutine row_lifting
 
   subroutine invalid_inputs()
-    real(c_double) :: out(4), ctx(2), none(0), mref(2)
+    real(c_double) :: out(4), none(0), mref(2)
+    real(c_double), target :: ctx(2)
     integer(c_int32_t) :: status
     character(len=32) :: field
     ! Given a bad input, when a new function runs, then the status is invalid input and the program goes on.

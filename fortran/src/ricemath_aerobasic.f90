@@ -528,7 +528,8 @@ module ricemath_aerobasic
       type(rm_aerobasic_detail), intent(inout) :: detail
       integer(c_int32_t) :: rc
     end function rm_aerobasic_naca6_mean_line_g_h_f32
-    function rm_aerobasic_vlm_general(aspect_ratio, taper, sweep, alpha, strips, rows, spacing, dihedral, camber_slope, camber_slope_len, moment_ref, work, work_len, out, detail) &
+    function rm_aerobasic_vlm_general(aspect_ratio, taper, sweep, alpha, strips, rows, spacing, &
+        dihedral, camber_slope, camber_slope_len, moment_ref, work, work_len, out, detail) &
         bind(C, name="rm_aerobasic_vlm_general") result(rc)
       import
       real(c_double), value :: aspect_ratio
@@ -548,7 +549,8 @@ module ricemath_aerobasic
       type(rm_aerobasic_detail), intent(inout) :: detail
       integer(c_int32_t) :: rc
     end function rm_aerobasic_vlm_general
-    function rm_aerobasic_vlm_general_f32(aspect_ratio, taper, sweep, alpha, strips, rows, spacing, dihedral, camber_slope, camber_slope_len, moment_ref, work, work_len, out, detail) &
+    function rm_aerobasic_vlm_general_f32(aspect_ratio, taper, sweep, alpha, strips, rows, spacing, &
+        dihedral, camber_slope, camber_slope_len, moment_ref, work, work_len, out, detail) &
         bind(C, name="rm_aerobasic_vlm_general_f32") result(rc)
       import
       real(c_float), value :: aspect_ratio
@@ -568,7 +570,8 @@ module ricemath_aerobasic
       type(rm_aerobasic_detail), intent(inout) :: detail
       integer(c_int32_t) :: rc
     end function rm_aerobasic_vlm_general_f32
-    function rm_aerobasic_lifting_line_general(aspect_ratio, taper, alpha, alpha_len, a0, work, work_len, out, detail) &
+    function rm_aerobasic_lifting_line_general(aspect_ratio, taper, alpha, alpha_len, a0, work, &
+        work_len, out, detail) &
         bind(C, name="rm_aerobasic_lifting_line_general") result(rc)
       import
       real(c_double), value :: aspect_ratio
@@ -582,7 +585,8 @@ module ricemath_aerobasic
       type(rm_aerobasic_detail), intent(inout) :: detail
       integer(c_int32_t) :: rc
     end function rm_aerobasic_lifting_line_general
-    function rm_aerobasic_lifting_line_general_f32(aspect_ratio, taper, alpha, alpha_len, a0, work, work_len, out, detail) &
+    function rm_aerobasic_lifting_line_general_f32(aspect_ratio, taper, alpha, alpha_len, a0, work, &
+        work_len, out, detail) &
         bind(C, name="rm_aerobasic_lifting_line_general_f32") result(rc)
       import
       real(c_float), value :: aspect_ratio
@@ -596,7 +600,8 @@ module ricemath_aerobasic
       type(rm_aerobasic_detail), intent(inout) :: detail
       integer(c_int32_t) :: rc
     end function rm_aerobasic_lifting_line_general_f32
-    function rm_aerobasic_lifting_line_nonlinear(aspect_ratio, taper, alpha, alpha_len, section, context, damping, tolerance, max_steps, work, work_len, out, detail) &
+    function rm_aerobasic_lifting_line_nonlinear(aspect_ratio, taper, alpha, alpha_len, section, &
+        context, damping, tolerance, max_steps, work, work_len, out, detail) &
         bind(C, name="rm_aerobasic_lifting_line_nonlinear") result(rc)
       import
       real(c_double), value :: aspect_ratio
@@ -614,7 +619,8 @@ module ricemath_aerobasic
       type(rm_aerobasic_detail), intent(inout) :: detail
       integer(c_int32_t) :: rc
     end function rm_aerobasic_lifting_line_nonlinear
-    function rm_aerobasic_lifting_line_nonlinear_f32(aspect_ratio, taper, alpha, alpha_len, section, context, damping, tolerance, max_steps, work, work_len, out, detail) &
+    function rm_aerobasic_lifting_line_nonlinear_f32(aspect_ratio, taper, alpha, alpha_len, &
+        section, context, damping, tolerance, max_steps, work, work_len, out, detail) &
         bind(C, name="rm_aerobasic_lifting_line_nonlinear_f32") result(rc)
       import
       real(c_float), value :: aspect_ratio
