@@ -4,6 +4,7 @@
 #define NF_FIELDS 8u
 #define NF_TOKENS 16u
 #define NF_ALPHA 16u
+#define NF_TOK_CAP ((size_t)256)
 #define NF_DBL_EPS 2.220446049250313e-16
 typedef XLOPER12 *(*FnLlGeneral)(double, double, XLOPER12 *, double, double);
 typedef XLOPER12 *(*FnLlNonlinear)(double, double, XLOPER12 *, double, double, double, double, double, double);
@@ -31,7 +32,7 @@ static size_t nf_fields(char *line, char **f) {
 static size_t nf_tokens(char *text, char sep, char **tok) {
   size_t n = 0;
   char *p = text;
-  while (n < NF_TOKENS * 16u && p != NULL) {
+  while (n < NF_TOK_CAP && p != NULL) {
     tok[n++] = p;
     p = strchr(p, sep);
     if (p != NULL) { *p++ = '\0'; }
@@ -72,7 +73,7 @@ static size_t nf_naca_file(const char *dir, const char *name, size_t *diffs) {
     (void)snprintf(symbol_name, sizeof symbol_name, "xll_%s", f[0]);
     FARPROC proc = GetProcAddress(g_xll, symbol_name);
     check(proc != NULL, symbol_name);
-    char *tok[NF_TOKENS * 16u];
+    char *tok[NF_TOK_CAP] = {0};
     const size_t na = nf_tokens(f[2], ',', tok);
     double a[NF_TOKENS] = {0};
     for (size_t i = 0; i < na && i < NF_TOKENS; i++) { a[i] = strtod(tok[i], NULL); }
@@ -92,14 +93,15 @@ static size_t nf_ll_file(const char *dir, size_t *diffs) {
   FILE *file = nf_open(dir, "lifting_line_general.tsv");
   FnLlGeneral general = NULL;
   FnLlNonlinear nonlinear = NULL;
-  if (file == NULL || symbol("xll_lifting_line_general", sizeof general, (void *)&general) == NULL ||
-      symbol("xll_lifting_line_nonlinear", sizeof nonlinear, (void *)&nonlinear) == NULL) { return 0; }
+  if (file == NULL) { return 0; }
+  if (symbol("xll_lifting_line_general", sizeof general, (void *)&general) == NULL ||
+      symbol("xll_lifting_line_nonlinear", sizeof nonlinear, (void *)&nonlinear) == NULL) { (void)fclose(file); return 0; }
   static char line[NF_LINE];
   size_t rows = 0;
   while (fgets(line, (int)sizeof line, file) != NULL) {
     char *f[NF_FIELDS] = {0};
     if (line[0] == '#' || strncmp(line, "function", 8) == 0 || nf_fields(line, f) < NF_FIELDS) { continue; }
-    char *tok[NF_TOKENS * 16u];
+    char *tok[NF_TOK_CAP] = {0};
     const size_t na = nf_tokens(f[3], ',', tok);
     double a[NF_ALPHA * 4u] = {0};
     for (size_t i = 0; i < na && i < NF_ALPHA * 4u; i++) { a[i] = strtod(tok[i], NULL); }
@@ -121,27 +123,34 @@ static size_t nf_ll_file(const char *dir, size_t *diffs) {
   (void)fclose(file);
   return rows;
 }
+/* Reads the ten numbers and the slope list of a vortex lattice row; gives the slope count. */
+static size_t nf_vlm_args(char **tok, double *p, double *slopes) {
+  for (size_t i = 0; i < 10u; i++) { p[i] = strtod(tok[i], NULL); }
+  p[7] = strcmp(tok[7], "cosine") == 0 ? 1.0 : 0.0;
+  if (strcmp(tok[10], "-") == 0) { return 0; }
+  char *slope_text[NF_TOK_CAP] = {0};
+  const size_t ns = nf_tokens(tok[10], ';', slope_text);
+  for (size_t i = 0; i < ns && i < 256u; i++) { slopes[i] = strtod(slope_text[i], NULL); }
+  return ns;
+}
 /* Vortex lattice file: function, case, args, index, value; args ar, taper, sweep, alpha, dihedral, strips, rows, spacing, xref, zref, slopes. */
 static size_t nf_vlm_file(const char *dir, size_t *diffs) {
   FILE *file = nf_open(dir, "vlm_general.tsv");
   FnVlmGeneral fn = NULL;
-  if (file == NULL || symbol("xll_vlm_general", sizeof fn, (void *)&fn) == NULL) { return 0; }
+  if (file == NULL) { return 0; }
+  if (symbol("xll_vlm_general", sizeof fn, (void *)&fn) == NULL) { (void)fclose(file); return 0; }
   static char line[NF_LINE];
   size_t rows = 0;
   while (fgets(line, (int)sizeof line, file) != NULL) {
     char *f[NF_FIELDS] = {0};
     if (line[0] == '#' || strncmp(line, "function", 8) == 0 || nf_fields(line, f) < 5u) { continue; }
-    char *tok[NF_TOKENS * 16u];
-    check(nf_tokens(f[2], ',', tok) == 11u, "vlm_general row has 11 arguments");
+    char *tok[NF_TOK_CAP] = {0};
+    const size_t nt = nf_tokens(f[2], ',', tok);
+    check(nt == 11u, "vlm_general row has 11 arguments");
+    if (nt < 11u) { continue; }
     double p[10] = {0};
-    for (size_t i = 0; i < 10u; i++) { p[i] = i == 7u ? (strcmp(tok[i], "cosine") == 0 ? 1.0 : 0.0) : strtod(tok[i], NULL); }
-    char *slope_text[NF_TOKENS * 16u];
-    size_t ns = 0;
     double slopes[256] = {0};
-    if (strcmp(tok[10], "-") != 0) {
-      ns = nf_tokens(tok[10], ';', slope_text);
-      for (size_t i = 0; i < ns && i < 256u; i++) { slopes[i] = strtod(slope_text[i], NULL); }
-    }
+    const size_t ns = nf_vlm_args(tok, p, slopes);
     nf_cells(g_nf_slopes, slopes, ns);
     const double moment[2] = {p[8], p[9]};
     nf_cells(g_nf_moment, moment, 2u);

@@ -634,7 +634,7 @@ static void boundary_layer_replay(const char *dir) {
     check(seen[i], "each of the ten boundary-layer functions has a replay row");
   }
 }
-#include "newfns.c"
+#include "newfns.inc"
 int main(int argc, char **argv) {
   if (argc < 5) { return 2; }
   wchar_t path[PATH_CAP];
