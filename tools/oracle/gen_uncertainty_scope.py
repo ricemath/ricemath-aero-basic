@@ -316,7 +316,8 @@ Names include their defining module; crate-root re-exports denote the same funct
 ## Junction calculations
 
 mpmath VERSION at 50 decimal digits, with exact decimal constants from the local source formulas;
-18 significant digits are shown. These are branch limits, not finite-difference samples of
+18 significant digits are shown. Residual steps below 1e-45 reflect 50-digit rounding
+of continuous formulas. These are branch limits, not finite-difference samples of
 the Rust implementation. A step is right limit minus left limit. Slopes differentiate with
 respect to the crossing input with the other inputs held fixed. For camber/surface examples,
 m=0.02, p=0.4, t=0.12, design_cl=0.3, open trailing edge; standard 5-digit p=0.15.

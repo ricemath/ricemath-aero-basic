@@ -12,3 +12,4 @@ The package regression checks and host/SIMD/ARM64 clippy checks now pass. Both g
 Native one-bit mutation checks and source-signature parsing checks now pass; the focused suite has six passing tests in 0.02 seconds. Added explicit high-precision NACA6 limit calculations; full gate has reached workspace tests with no failures.
 Workspace tests, no_std host tests, documentation builds and the microcontroller build passed. Scope now includes computed one-sided g/h slopes and NACA6 logarithmic seam limits; final Python lint and focused tests pass.
 Gate reached Java and WebAssembly replay successfully, then npm packaging hit the read-only default cache. Rerunning the unchanged gate with npm_config_cache under /tmp, an allowed writable location.
+Final inventory has 334 pins, including 75 C declarations and 81 scalar cases per precision (27 APIs, three cases each). Added files total well below 3000 lines; 37 new functions. Gate rerun uses the writable npm cache.
