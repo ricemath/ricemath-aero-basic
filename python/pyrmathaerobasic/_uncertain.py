@@ -118,7 +118,7 @@ def _correlation(objects: list) -> list[float] | None:
             elif left is not None and right is not None and sigma[i] > 0 and sigma[j] > 0:
                 cover: Any = getattr(left, "covariance", None)
                 if callable(cover):
-                    matrix[i * count + j] = float(cast("float", cover(right))) / (
+                    matrix[i * count + j] = cast("float", cover(right)) / (
                         sigma[i] * sigma[j]
                     )
     return matrix
