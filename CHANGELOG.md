@@ -6,6 +6,7 @@ All notable changes for users of ricemath-aero-basic. Each release has its own h
 
 ## Unreleased
 
+- Add Fortran measured procedures (module `ricemath_aerobasic_uncertain`, types `measured` and `measured_result`, `aerobasic_note_text`) as same-name generics of the plain procedures, with an optional correlation matrix; plain calls do not change.
 - Python: the scalar functions accept uncertain numbers (objects with `nominal` and `std_dev`) after the plain call refuses an argument; add `NearLimitWarning`, the `unavailable` field of results and plain-first stub overloads; plain calls do not change.
 - Add Ada measured overloads (`Measured`, `Measured_Result`, `Image` of a note) for the Thwaites, Kays-Pantankar, Head and Ludwieg-Tillmann correlations; plain calls do not change.
 - Document the Go calls with uncertainty in docs/go.md, after the plain calls; plain calls do not change.
