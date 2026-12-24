@@ -10,6 +10,9 @@ export declare const STATUS: Readonly<{
   NULL_POINTER: 5;
   PANIC: 6;
   UNKNOWN_ERROR: 7;
+  BAD_STD_DEV: 8;
+  BAD_CORRELATION: 9;
+  UNAVAILABLE: 10;
   BAD_CALL: 100;
 }>;
 

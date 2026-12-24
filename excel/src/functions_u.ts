@@ -38,3 +38,361 @@ function many(
 ): Cell[][] {
   return fields.map((f) => cells(result[f] as Quantity, result, f));
 }
+
+/**
+ * , with its standard deviation from the standard deviations of the inputs.
+ * @customfunction NACA4_THICKNESS_U
+ * @param t Thickness/chord, finite in (0, 1].
+ * @param x Position in chord units, finite in [0, 1].
+ * @param te Dimensionless trailing edge: 0 (open), 1 (closed).
+ * @param sd_t Standard deviation of t, in the unit of t; empty counts as 0.
+ * @param sd_x Standard deviation of x, in the unit of x; empty counts as 0.
+ * @returns One row for each output (value): value, std_dev, note. The note is empty, or near_limit with the input name; an unavailable output has #N/A and its reason in the note.
+ */
+export function naca4_thickness_u(t: number, x: number, te: number, sd_t: number, sd_x: number): Cell[][] {
+  return call(() => one(engine().f64.naca4Thickness(rec("t", t, sd_t), rec("x", x, sd_x), trailingEdge(te))));
+}
+
+/**
+ * , with its standard deviation from the standard deviations of the inputs.
+ * @customfunction NACA4_CAMBER_U
+ * @param m Camber/chord, finite in [0, 0.5].
+ * @param p Camber position in chord units, finite in [0, 1); positive when m > 0.
+ * @param x Position in chord units, finite in [0, 1].
+ * @param sd_m Standard deviation of m, in the unit of m; empty counts as 0.
+ * @param sd_p Standard deviation of p, in the unit of p; empty counts as 0.
+ * @param sd_x Standard deviation of x, in the unit of x; empty counts as 0.
+ * @returns One row for each output (yc, slope): value, std_dev, note. The note is empty, or near_limit with the input name; an unavailable output has #N/A and its reason in the note.
+ */
+export function naca4_camber_u(m: number, p: number, x: number, sd_m: number, sd_p: number, sd_x: number): Cell[][] {
+  return call(() => many(engine().f64.naca4Camber(rec("m", m, sd_m), rec("p", p, sd_p), rec("x", x, sd_x)), ["yc","slope"]));
+}
+
+/**
+ * , with its standard deviation from the standard deviations of the inputs.
+ * @customfunction NACA4_SURFACE_U
+ * @param m Camber/chord, finite in [0, 0.5].
+ * @param p Camber position in chord units, finite in [0, 1); positive when m > 0.
+ * @param t Thickness/chord, finite in (0, 1].
+ * @param x Mean-line position in chord units, finite in [0, 1].
+ * @param te Dimensionless trailing edge: 0 (open), 1 (closed).
+ * @param sd_m Standard deviation of m, in the unit of m; empty counts as 0.
+ * @param sd_p Standard deviation of p, in the unit of p; empty counts as 0.
+ * @param sd_t Standard deviation of t, in the unit of t; empty counts as 0.
+ * @param sd_x Standard deviation of x, in the unit of x; empty counts as 0.
+ * @returns One row for each output (xu, yu, xl, yl): value, std_dev, note. The note is empty, or near_limit with the input name; an unavailable output has #N/A and its reason in the note.
+ */
+export function naca4_surface_u(m: number, p: number, t: number, x: number, te: number, sd_m: number, sd_p: number, sd_t: number, sd_x: number): Cell[][] {
+  return call(() => many(engine().f64.naca4Surface(rec("m", m, sd_m), rec("p", p, sd_p), rec("t", t, sd_t), rec("x", x, sd_x), trailingEdge(te)), ["xu","yu","xl","yl"]));
+}
+
+/**
+ * , with its standard deviation from the standard deviations of the inputs.
+ * @customfunction NACA4_THICKNESS_MAX_U
+ * @param t Thickness/chord, finite in (0, 1].
+ * @param te Dimensionless trailing edge: 0 (open), 1 (closed).
+ * @param sd_t Standard deviation of t, in the unit of t; empty counts as 0.
+ * @returns One row for each output (x, value): value, std_dev, note. The note is empty, or near_limit with the input name; an unavailable output has #N/A and its reason in the note.
+ */
+export function naca4_thickness_max_u(t: number, te: number, sd_t: number): Cell[][] {
+  return call(() => many(engine().f64.naca4ThicknessMax(rec("t", t, sd_t), trailingEdge(te)), ["x","value"]));
+}
+
+/**
+ * , with its standard deviation from the standard deviations of the inputs.
+ * @customfunction JOUKOWSKI_POINT_U
+ * @param mux Circle offset in mapping units, finite in [0, 0.5].
+ * @param muy Circle offset in mapping units, finite in [0, 0.5].
+ * @param theta Circle angle in radians, finite.
+ * @param sd_mux Standard deviation of mux, in the unit of mux; empty counts as 0.
+ * @param sd_muy Standard deviation of muy, in the unit of muy; empty counts as 0.
+ * @param sd_theta Standard deviation of theta, in the unit of theta; empty counts as 0.
+ * @returns One row for each output (x, y): value, std_dev, note. The note is empty, or near_limit with the input name; an unavailable output has #N/A and its reason in the note.
+ */
+export function joukowski_point_u(mux: number, muy: number, theta: number, sd_mux: number, sd_muy: number, sd_theta: number): Cell[][] {
+  return call(() => many(engine().f64.joukowskiPoint(rec("mux", mux, sd_mux), rec("muy", muy, sd_muy), rec("theta", theta, sd_theta)), ["x","y"]));
+}
+
+/**
+ * , with its standard deviation from the standard deviations of the inputs.
+ * @customfunction JOUKOWSKI_LIFT_U
+ * @param mux Circle offset in mapping units, finite in [0, 0.5].
+ * @param muy Circle offset in mapping units, finite in [0, 0.5].
+ * @param alpha Angle of attack in radians, finite.
+ * @param sd_mux Standard deviation of mux, in the unit of mux; empty counts as 0.
+ * @param sd_muy Standard deviation of muy, in the unit of muy; empty counts as 0.
+ * @param sd_alpha Standard deviation of alpha, in the unit of alpha; empty counts as 0.
+ * @returns One row for each output (cl, chord, gamma): value, std_dev, note. The note is empty, or near_limit with the input name; an unavailable output has #N/A and its reason in the note.
+ */
+export function joukowski_lift_u(mux: number, muy: number, alpha: number, sd_mux: number, sd_muy: number, sd_alpha: number): Cell[][] {
+  return call(() => many(engine().f64.joukowskiLift(rec("mux", mux, sd_mux), rec("muy", muy, sd_muy), rec("alpha", alpha, sd_alpha)), ["cl","chord","gamma"]));
+}
+
+/**
+ * , with its standard deviation from the standard deviations of the inputs.
+ * @customfunction JOUKOWSKI_CP_U
+ * @param mux Circle offset in mapping units, finite in [0, 0.5].
+ * @param muy Circle offset in mapping units, finite in [0, 0.5].
+ * @param alpha Angle of attack in radians, finite.
+ * @param theta Circle angle in radians, finite.
+ * @param sd_mux Standard deviation of mux, in the unit of mux; empty counts as 0.
+ * @param sd_muy Standard deviation of muy, in the unit of muy; empty counts as 0.
+ * @param sd_alpha Standard deviation of alpha, in the unit of alpha; empty counts as 0.
+ * @param sd_theta Standard deviation of theta, in the unit of theta; empty counts as 0.
+ * @returns One row for each output (value): value, std_dev, note. The note is empty, or near_limit with the input name; an unavailable output has #N/A and its reason in the note.
+ */
+export function joukowski_cp_u(mux: number, muy: number, alpha: number, theta: number, sd_mux: number, sd_muy: number, sd_alpha: number, sd_theta: number): Cell[][] {
+  return call(() => one(engine().f64.joukowskiCp(rec("mux", mux, sd_mux), rec("muy", muy, sd_muy), rec("alpha", alpha, sd_alpha), rec("theta", theta, sd_theta))));
+}
+
+/**
+ * , with its standard deviation from the standard deviations of the inputs.
+ * @customfunction ELLIPTIC_WING_U
+ * @param aspect_ratio Dimensionless, finite and above 0.
+ * @param a0 Section lift slope per radian, finite and above 0.
+ * @param alpha Angle of attack in radians, finite.
+ * @param sd_aspect_ratio Standard deviation of aspect_ratio, in the unit of aspect_ratio; empty counts as 0.
+ * @param sd_a0 Standard deviation of a0, in the unit of a0; empty counts as 0.
+ * @param sd_alpha Standard deviation of alpha, in the unit of alpha; empty counts as 0.
+ * @returns One row for each output (CL, CDi): value, std_dev, note. The note is empty, or near_limit with the input name; an unavailable output has #N/A and its reason in the note.
+ */
+export function elliptic_wing_u(aspect_ratio: number, a0: number, alpha: number, sd_aspect_ratio: number, sd_a0: number, sd_alpha: number): Cell[][] {
+  return call(() => many(engine().f64.ellipticWing(rec("aspect_ratio", aspect_ratio, sd_aspect_ratio), rec("a0", a0, sd_a0), rec("alpha", alpha, sd_alpha)), ["CL","CDi"]));
+}
+
+/**
+ * , with its standard deviation from the standard deviations of the inputs.
+ * @customfunction NACA5_CONSTANTS_U
+ * @param design_cl Design lift coefficient, dimensionless, finite in (0, 2].
+ * @param p Camber position in chord units, finite in [0.05, 0.4].
+ * @param sd_design_cl Standard deviation of design_cl, in the unit of design_cl; empty counts as 0.
+ * @param sd_p Standard deviation of p, in the unit of p; empty counts as 0.
+ * @returns One row for each output (m, k1): value, std_dev, note. The note is empty, or near_limit with the input name; an unavailable output has #N/A and its reason in the note.
+ */
+export function naca5_constants_u(design_cl: number, p: number, sd_design_cl: number, sd_p: number): Cell[][] {
+  return call(() => many(engine().f64.naca5Constants(rec("design_cl", design_cl, sd_design_cl), rec("p", p, sd_p)), ["m","k1"]));
+}
+
+/**
+ * , with its standard deviation from the standard deviations of the inputs.
+ * @customfunction NACA5_CAMBER_U
+ * @param design_cl Design lift coefficient, dimensionless, finite in (0, 2].
+ * @param p Camber position in chord units, finite in [0.05, 0.4].
+ * @param x Position in chord units, finite in [0, 1].
+ * @param sd_design_cl Standard deviation of design_cl, in the unit of design_cl; empty counts as 0.
+ * @param sd_p Standard deviation of p, in the unit of p; empty counts as 0.
+ * @param sd_x Standard deviation of x, in the unit of x; empty counts as 0.
+ * @returns One row for each output (yc, slope): value, std_dev, note. The note is empty, or near_limit with the input name; an unavailable output has #N/A and its reason in the note.
+ */
+export function naca5_camber_u(design_cl: number, p: number, x: number, sd_design_cl: number, sd_p: number, sd_x: number): Cell[][] {
+  return call(() => many(engine().f64.naca5Camber(rec("design_cl", design_cl, sd_design_cl), rec("p", p, sd_p), rec("x", x, sd_x)), ["yc","slope"]));
+}
+
+/**
+ * , with its standard deviation from the standard deviations of the inputs.
+ * @customfunction NACA5_SURFACE_U
+ * @param design_cl Design lift coefficient, dimensionless, finite in (0, 2].
+ * @param p Camber position in chord units, finite in [0.05, 0.4].
+ * @param t Thickness/chord, finite in (0, 1].
+ * @param x Mean-line position in chord units, finite in [0, 1].
+ * @param te Dimensionless trailing edge: 0 (open), 1 (closed).
+ * @param sd_design_cl Standard deviation of design_cl, in the unit of design_cl; empty counts as 0.
+ * @param sd_p Standard deviation of p, in the unit of p; empty counts as 0.
+ * @param sd_t Standard deviation of t, in the unit of t; empty counts as 0.
+ * @param sd_x Standard deviation of x, in the unit of x; empty counts as 0.
+ * @returns One row for each output (xu, yu, xl, yl): value, std_dev, note. The note is empty, or near_limit with the input name; an unavailable output has #N/A and its reason in the note.
+ */
+export function naca5_surface_u(design_cl: number, p: number, t: number, x: number, te: number, sd_design_cl: number, sd_p: number, sd_t: number, sd_x: number): Cell[][] {
+  return call(() => many(engine().f64.naca5Surface(rec("design_cl", design_cl, sd_design_cl), rec("p", p, sd_p), rec("t", t, sd_t), rec("x", x, sd_x), trailingEdge(te)), ["xu","yu","xl","yl"]));
+}
+
+/**
+ * , with its standard deviation from the standard deviations of the inputs.
+ * @customfunction THIN_NACA4_U
+ * @param m Camber/chord, finite in [0, 0.5].
+ * @param p Camber position in chord units, finite in [0, 1); positive when m > 0.
+ * @param alpha Angle of attack in radians, finite.
+ * @param sd_m Standard deviation of m, in the unit of m; empty counts as 0.
+ * @param sd_p Standard deviation of p, in the unit of p; empty counts as 0.
+ * @param sd_alpha Standard deviation of alpha, in the unit of alpha; empty counts as 0.
+ * @returns One row for each output (alpha_l0, cl, cm_le, cm_c4): value, std_dev, note. The note is empty, or near_limit with the input name; an unavailable output has #N/A and its reason in the note.
+ */
+export function thin_naca4_u(m: number, p: number, alpha: number, sd_m: number, sd_p: number, sd_alpha: number): Cell[][] {
+  return call(() => many(engine().f64.thinNaca4(rec("m", m, sd_m), rec("p", p, sd_p), rec("alpha", alpha, sd_alpha)), ["alpha_l0","cl","cm_le","cm_c4"]));
+}
+
+/**
+ * , with its standard deviation from the standard deviations of the inputs.
+ * @customfunction THIN_NACA4_FOURIER_U
+ * @param m Camber/chord, finite in [0, 0.5].
+ * @param p Camber position in chord units, finite in [0, 1); positive when m > 0.
+ * @param n Dimensionless integer in [1, 100000].
+ * @param sd_m Standard deviation of m, in the unit of m; empty counts as 0.
+ * @param sd_p Standard deviation of p, in the unit of p; empty counts as 0.
+ * @returns One row for each output (value): value, std_dev, note. The note is empty, or near_limit with the input name; an unavailable output has #N/A and its reason in the note.
+ */
+export function thin_naca4_fourier_u(m: number, p: number, n: number, sd_m: number, sd_p: number): Cell[][] {
+  return call(() => one(engine().f64.thinNaca4Fourier(rec("m", m, sd_m), rec("p", p, sd_p), n)));
+}
+
+/**
+ * , with its standard deviation from the standard deviations of the inputs.
+ * @customfunction THWAITES_LAMBDA_U
+ * @param theta Nonnegative momentum thickness, in length units.
+ * @param nu Positive kinematic viscosity, length squared per time.
+ * @param dudx Finite speed gradient per time.
+ * @param sd_theta Standard deviation of theta, in the unit of theta; empty counts as 0.
+ * @param sd_nu Standard deviation of nu, in the unit of nu; empty counts as 0.
+ * @param sd_dudx Standard deviation of dudx, in the unit of dudx; empty counts as 0.
+ * @returns One row for each output (value): value, std_dev, note. The note is empty, or near_limit with the input name; an unavailable output has #N/A and its reason in the note.
+ */
+export function thwaites_lambda_u(theta: number, nu: number, dudx: number, sd_theta: number, sd_nu: number, sd_dudx: number): Cell[][] {
+  return call(() => one(engine().f64.thwaitesLambda(rec("theta", theta, sd_theta), rec("nu", nu, sd_nu), rec("dudx", dudx, sd_dudx))));
+}
+
+/**
+ * , with its standard deviation from the standard deviations of the inputs.
+ * @customfunction THWAITES_L_CB_U
+ * @param lambda Dimensionless pressure-gradient parameter in the model range.
+ * @param sd_lambda Standard deviation of lambda, in the unit of lambda; empty counts as 0.
+ * @returns One row for each output (value): value, std_dev, note. The note is empty, or near_limit with the input name; an unavailable output has #N/A and its reason in the note.
+ */
+export function thwaites_l_cb_u(lambda: number, sd_lambda: number): Cell[][] {
+  return call(() => one(engine().f64.thwaitesLCb(rec("lambda", lambda, sd_lambda))));
+}
+
+/**
+ * , with its standard deviation from the standard deviations of the inputs.
+ * @customfunction THWAITES_H_CB_U
+ * @param lambda Dimensionless pressure-gradient parameter in the model range.
+ * @param sd_lambda Standard deviation of lambda, in the unit of lambda; empty counts as 0.
+ * @returns One row for each output (value): value, std_dev, note. The note is empty, or near_limit with the input name; an unavailable output has #N/A and its reason in the note.
+ */
+export function thwaites_h_cb_u(lambda: number, sd_lambda: number): Cell[][] {
+  return call(() => one(engine().f64.thwaitesHCb(rec("lambda", lambda, sd_lambda))));
+}
+
+/**
+ * , with its standard deviation from the standard deviations of the inputs.
+ * @customfunction KP_DELTA_STAR_RATIO_U
+ * @param lambda Dimensionless pressure-gradient parameter in the model range.
+ * @param sd_lambda Standard deviation of lambda, in the unit of lambda; empty counts as 0.
+ * @returns One row for each output (value): value, std_dev, note. The note is empty, or near_limit with the input name; an unavailable output has #N/A and its reason in the note.
+ */
+export function kp_delta_star_ratio_u(lambda: number, sd_lambda: number): Cell[][] {
+  return call(() => one(engine().f64.kpDeltaStarRatio(rec("lambda", lambda, sd_lambda))));
+}
+
+/**
+ * , with its standard deviation from the standard deviations of the inputs.
+ * @customfunction KP_THETA_RATIO_U
+ * @param lambda Dimensionless pressure-gradient parameter in the model range.
+ * @param sd_lambda Standard deviation of lambda, in the unit of lambda; empty counts as 0.
+ * @returns One row for each output (value): value, std_dev, note. The note is empty, or near_limit with the input name; an unavailable output has #N/A and its reason in the note.
+ */
+export function kp_theta_ratio_u(lambda: number, sd_lambda: number): Cell[][] {
+  return call(() => one(engine().f64.kpThetaRatio(rec("lambda", lambda, sd_lambda))));
+}
+
+/**
+ * , with its standard deviation from the standard deviations of the inputs.
+ * @customfunction KP_WALL_SHEAR_PARAMETER_U
+ * @param lambda Dimensionless pressure-gradient parameter in the model range.
+ * @param sd_lambda Standard deviation of lambda, in the unit of lambda; empty counts as 0.
+ * @returns One row for each output (value): value, std_dev, note. The note is empty, or near_limit with the input name; an unavailable output has #N/A and its reason in the note.
+ */
+export function kp_wall_shear_parameter_u(lambda: number, sd_lambda: number): Cell[][] {
+  return call(() => one(engine().f64.kpWallShearParameter(rec("lambda", lambda, sd_lambda))));
+}
+
+/**
+ * , with its standard deviation from the standard deviations of the inputs.
+ * @customfunction HEAD_H1_CB_U
+ * @param h Dimensionless shape factor in the model range.
+ * @param sd_h Standard deviation of h, in the unit of h; empty counts as 0.
+ * @returns One row for each output (value): value, std_dev, note. The note is empty, or near_limit with the input name; an unavailable output has #N/A and its reason in the note.
+ */
+export function head_h1_cb_u(h: number, sd_h: number): Cell[][] {
+  return call(() => one(engine().f64.headH1Cb(rec("h", h, sd_h))));
+}
+
+/**
+ * , with its standard deviation from the standard deviations of the inputs.
+ * @customfunction HEAD_ENTRAINMENT_F_CB_U
+ * @param h1 Dimensionless entrainment shape parameter, above 3.
+ * @param sd_h1 Standard deviation of h1, in the unit of h1; empty counts as 0.
+ * @returns One row for each output (value): value, std_dev, note. The note is empty, or near_limit with the input name; an unavailable output has #N/A and its reason in the note.
+ */
+export function head_entrainment_f_cb_u(h1: number, sd_h1: number): Cell[][] {
+  return call(() => one(engine().f64.headEntrainmentFCb(rec("h1", h1, sd_h1))));
+}
+
+/**
+ * , with its standard deviation from the standard deviations of the inputs.
+ * @customfunction LUDWIEG_TILLMANN_CF_U
+ * @param h Dimensionless shape factor in the model range.
+ * @param re_theta Positive momentum-thickness Reynolds number.
+ * @param sd_h Standard deviation of h, in the unit of h; empty counts as 0.
+ * @param sd_re_theta Standard deviation of re_theta, in the unit of re_theta; empty counts as 0.
+ * @returns One row for each output (value): value, std_dev, note. The note is empty, or near_limit with the input name; an unavailable output has #N/A and its reason in the note.
+ */
+export function ludwieg_tillmann_cf_u(h: number, re_theta: number, sd_h: number, sd_re_theta: number): Cell[][] {
+  return call(() => one(engine().f64.ludwiegTillmannCf(rec("h", h, sd_h), rec("re_theta", re_theta, sd_re_theta))));
+}
+
+/**
+ * , with its standard deviation from the standard deviations of the inputs.
+ * @customfunction NACA5_REFLEX_CAMBER_U
+ * @param designation Dimensionless designation: 221, 231, 241 or 251.
+ * @param design_cl Dimensionless design lift, finite in (0, 2].
+ * @param x Position in chord units, finite in [0, 1].
+ * @param sd_design_cl Standard deviation of design_cl, in the unit of design_cl; empty counts as 0.
+ * @param sd_x Standard deviation of x, in the unit of x; empty counts as 0.
+ * @returns One row for each output (yc, slope): value, std_dev, note. The note is empty, or near_limit with the input name; an unavailable output has #N/A and its reason in the note.
+ */
+export function naca5_reflex_camber_u(designation: number, design_cl: number, x: number, sd_design_cl: number, sd_x: number): Cell[][] {
+  return call(() => many(engine().f64.naca5ReflexCamber(designation, rec("design_cl", design_cl, sd_design_cl), rec("x", x, sd_x)), ["yc","slope"]));
+}
+
+/**
+ * , with its standard deviation from the standard deviations of the inputs.
+ * @customfunction NACA5_REFLEX_SURFACE_U
+ * @param designation Dimensionless designation: 221, 231, 241 or 251.
+ * @param design_cl Dimensionless design lift, finite in (0, 2].
+ * @param t Thickness/chord, finite in (0, 1].
+ * @param x Position in chord units, finite in [0, 1].
+ * @param te Dimensionless edge: 0 open or 1 closed.
+ * @param sd_design_cl Standard deviation of design_cl, in the unit of design_cl; empty counts as 0.
+ * @param sd_t Standard deviation of t, in the unit of t; empty counts as 0.
+ * @param sd_x Standard deviation of x, in the unit of x; empty counts as 0.
+ * @returns One row for each output (xu, yu, xl, yl): value, std_dev, note. The note is empty, or near_limit with the input name; an unavailable output has #N/A and its reason in the note.
+ */
+export function naca5_reflex_surface_u(designation: number, design_cl: number, t: number, x: number, te: number, sd_design_cl: number, sd_t: number, sd_x: number): Cell[][] {
+  return call(() => many(engine().f64.naca5ReflexSurface(designation, rec("design_cl", design_cl, sd_design_cl), rec("t", t, sd_t), rec("x", x, sd_x), trailingEdge(te)), ["xu","yu","xl","yl"]));
+}
+
+/**
+ * , with its standard deviation from the standard deviations of the inputs.
+ * @customfunction NACA6_MEAN_LINE_U
+ * @param a Dimensionless loaded chord fraction, finite in [0, 1).
+ * @param design_cl Dimensionless design lift, finite in (0, 2].
+ * @param x Position in chord units, finite in (0, 1].
+ * @param sd_a Standard deviation of a, in the unit of a; empty counts as 0.
+ * @param sd_design_cl Standard deviation of design_cl, in the unit of design_cl; empty counts as 0.
+ * @param sd_x Standard deviation of x, in the unit of x; empty counts as 0.
+ * @returns One row for each output (yc, slope): value, std_dev, note. The note is empty, or near_limit with the input name; an unavailable output has #N/A and its reason in the note.
+ */
+export function naca6_mean_line_u(a: number, design_cl: number, x: number, sd_a: number, sd_design_cl: number, sd_x: number): Cell[][] {
+  return call(() => many(engine().f64.naca6MeanLine(rec("a", a, sd_a), rec("design_cl", design_cl, sd_design_cl), rec("x", x, sd_x)), ["yc","slope"]));
+}
+
+/**
+ * , with its standard deviation from the standard deviations of the inputs.
+ * @customfunction NACA6_MEAN_LINE_G_H_U
+ * @param a Dimensionless loaded chord fraction, finite in [0, 1).
+ * @param sd_a Standard deviation of a, in the unit of a; empty counts as 0.
+ * @returns One row for each output (g, h): value, std_dev, note. The note is empty, or near_limit with the input name; an unavailable output has #N/A and its reason in the note.
+ */
+export function naca6_mean_line_g_h_u(a: number, sd_a: number): Cell[][] {
+  return call(() => many(engine().f64.naca6MeanLineGH(rec("a", a, sd_a)), ["g","h"]));
+}

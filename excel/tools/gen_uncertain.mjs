@@ -64,8 +64,10 @@ for (const m of src.matchAll(blocks)) {
   const fn = m[2];
   const info = members.get(fn);
   if (info === undefined) continue;
-  const line = dts.split("\n").find((l) => l.includes(` ${info.member}(`));
-  if (line === undefined || !line.includes("Measurable")) continue;
+  const measuredForm = dts
+    .split("\n")
+    .some((l) => l.includes(` ${info.member}(`) && l.includes("Measurable"));
+  if (!measuredForm) continue;
   const doc = m[1].split("\n").map((l) => l.replace(/^\s*\*\s?/, "").trim());
   const desc = doc[0].replace(/\.$/, "");
   const id = doc.find((l) => l.startsWith("@customfunction")).split(/\s+/)[1];
