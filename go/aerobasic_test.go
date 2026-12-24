@@ -66,7 +66,7 @@ func TestErrors(t *testing.T) {
 
 func TestFixtureReader(t *testing.T) {
 	for _, name := range []string{"cases.tsv", "cases_f32.tsv"} {
-		tb, err := fixture.Read(filepath.Join("..", "tests", "fixtures", name))
+		tb, err := fixture.Read(filepath.Join("testdata", "fixtures", name))
 		if err != nil {
 			t.Fatal(err)
 		}
