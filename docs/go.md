@@ -274,7 +274,7 @@ The optional cgo package does not expose these three calls because the C header 
 
 ## Calls with uncertainty
 
-Some functions also have a call that takes numbers with a standard deviation. The name ends in `U`. Each input is a `Measured` value, in the same order as the plain call. The result is an `Uncertain` value with `Value` and `StdDev`. Use `Exact(x)` for an input with no uncertainty.
+Each function that `docs/uncertainty-scope.md` marks as in scope also has a call that takes numbers with a standard deviation: the Thwaites and head functions, `EllipticWing`, the Joukowski functions, the NACA 4-digit, 5-digit, reflexed 5-digit and 6-series functions, and `ThinNaca4` with `ThinNaca4Fourier`. The name ends in `U`. Each input is a `Measured` value, in the same order as the plain call. An exact choice (trailing edge, designation, Fourier order) stays a plain argument. The result is an `Uncertain` value with `Value` and `StdDev`; a function with more outputs gives a struct of `Field` values (for example `Naca4CamberU` gives `Yc` and `Slope`), and an output that is not available has NaN and an `Err` field with the reason. Use `Exact(x)` for an input with no uncertainty. The name with the ending `Propagate` takes slices and a correlation matrix and also gives the gradient. A test in `go/` fails when a function in scope has no `U` or `Propagate` form.
 
 The plain call and the `U` call side by side, for `ThwaitesLambda`:
 
