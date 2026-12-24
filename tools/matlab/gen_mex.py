@@ -151,7 +151,8 @@ def measured_adapter(name: str, inputs: list[list[str]]) -> str:
         f"static const char *const rm_mex_names_{name}[] = {{{names}}};\n"
         f"static int32_t rm_mex_u_{name}(const double *v, const double *s, const double *x,\n"
         "    rm_measured_out *out, double *grad, RmAerobasicErrorDetail *d)\n{\n"
-        f"  return rm_aerobasic_{name}_propagate({call});\n}}\n"
+        + ("" if exact else "  (void)x;\n")
+        + f"  return rm_aerobasic_{name}_propagate({call});\n}}\n"
     )
 
 

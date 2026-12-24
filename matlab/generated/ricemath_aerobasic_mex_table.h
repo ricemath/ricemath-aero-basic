@@ -61,6 +61,7 @@ static const char *const rm_mex_names_naca4_camber[] = {"m", "p", "x"};
 static int32_t rm_mex_u_naca4_camber(const double *v, const double *s, const double *x,
     rm_measured_out *out, double *grad, RmAerobasicErrorDetail *d)
 {
+  (void)x;
   return rm_aerobasic_naca4_camber_propagate(v, s, NULL, out, grad, d);
 }
 
@@ -121,6 +122,7 @@ static const char *const rm_mex_names_joukowski_point[] = {"mux", "muy", "theta"
 static int32_t rm_mex_u_joukowski_point(const double *v, const double *s, const double *x,
     rm_measured_out *out, double *grad, RmAerobasicErrorDetail *d)
 {
+  (void)x;
   return rm_aerobasic_joukowski_point_propagate(v, s, NULL, out, grad, d);
 }
 
@@ -141,6 +143,7 @@ static const char *const rm_mex_names_joukowski_lift[] = {"mux", "muy", "alpha"}
 static int32_t rm_mex_u_joukowski_lift(const double *v, const double *s, const double *x,
     rm_measured_out *out, double *grad, RmAerobasicErrorDetail *d)
 {
+  (void)x;
   return rm_aerobasic_joukowski_lift_propagate(v, s, NULL, out, grad, d);
 }
 
@@ -161,6 +164,7 @@ static const char *const rm_mex_names_joukowski_cp[] = {"mux", "muy", "alpha", "
 static int32_t rm_mex_u_joukowski_cp(const double *v, const double *s, const double *x,
     rm_measured_out *out, double *grad, RmAerobasicErrorDetail *d)
 {
+  (void)x;
   return rm_aerobasic_joukowski_cp_propagate(v, s, NULL, out, grad, d);
 }
 
@@ -201,6 +205,7 @@ static const char *const rm_mex_names_elliptic_wing[] = {"aspect_ratio", "a0", "
 static int32_t rm_mex_u_elliptic_wing(const double *v, const double *s, const double *x,
     rm_measured_out *out, double *grad, RmAerobasicErrorDetail *d)
 {
+  (void)x;
   return rm_aerobasic_elliptic_wing_propagate(v, s, NULL, out, grad, d);
 }
 
@@ -221,6 +226,7 @@ static const char *const rm_mex_names_naca5_constants[] = {"design_cl", "p"};
 static int32_t rm_mex_u_naca5_constants(const double *v, const double *s, const double *x,
     rm_measured_out *out, double *grad, RmAerobasicErrorDetail *d)
 {
+  (void)x;
   return rm_aerobasic_naca5_constants_propagate(v, s, NULL, out, grad, d);
 }
 
@@ -241,6 +247,7 @@ static const char *const rm_mex_names_naca5_camber[] = {"design_cl", "p", "x"};
 static int32_t rm_mex_u_naca5_camber(const double *v, const double *s, const double *x,
     rm_measured_out *out, double *grad, RmAerobasicErrorDetail *d)
 {
+  (void)x;
   return rm_aerobasic_naca5_camber_propagate(v, s, NULL, out, grad, d);
 }
 
@@ -376,6 +383,7 @@ static const char *const rm_mex_names_naca6_mean_line[] = {"a", "design_cl", "x"
 static int32_t rm_mex_u_naca6_mean_line(const double *v, const double *s, const double *x,
     rm_measured_out *out, double *grad, RmAerobasicErrorDetail *d)
 {
+  (void)x;
   return rm_aerobasic_naca6_mean_line_propagate(v, s, NULL, out, grad, d);
 }
 
@@ -396,6 +404,7 @@ static const char *const rm_mex_names_naca6_mean_line_g_h[] = {"a"};
 static int32_t rm_mex_u_naca6_mean_line_g_h(const double *v, const double *s, const double *x,
     rm_measured_out *out, double *grad, RmAerobasicErrorDetail *d)
 {
+  (void)x;
   return rm_aerobasic_naca6_mean_line_g_h_propagate(v, s, NULL, out, grad, d);
 }
 
@@ -416,6 +425,7 @@ static const char *const rm_mex_names_thin_naca4[] = {"m", "p", "alpha"};
 static int32_t rm_mex_u_thin_naca4(const double *v, const double *s, const double *x,
     rm_measured_out *out, double *grad, RmAerobasicErrorDetail *d)
 {
+  (void)x;
   return rm_aerobasic_thin_naca4_propagate(v, s, NULL, out, grad, d);
 }
 
@@ -497,6 +507,7 @@ static const char *const rm_mex_names_thwaites_lambda[] = {"theta", "nu", "dudx"
 static int32_t rm_mex_u_thwaites_lambda(const double *v, const double *s, const double *x,
     rm_measured_out *out, double *grad, RmAerobasicErrorDetail *d)
 {
+  (void)x;
   return rm_aerobasic_thwaites_lambda_propagate(v, s, NULL, out, grad, d);
 }
 
@@ -517,6 +528,7 @@ static const char *const rm_mex_names_thwaites_l_cb[] = {"lambda"};
 static int32_t rm_mex_u_thwaites_l_cb(const double *v, const double *s, const double *x,
     rm_measured_out *out, double *grad, RmAerobasicErrorDetail *d)
 {
+  (void)x;
   return rm_aerobasic_thwaites_l_cb_propagate(v, s, NULL, out, grad, d);
 }
 
@@ -537,6 +549,7 @@ static const char *const rm_mex_names_thwaites_h_cb[] = {"lambda"};
 static int32_t rm_mex_u_thwaites_h_cb(const double *v, const double *s, const double *x,
     rm_measured_out *out, double *grad, RmAerobasicErrorDetail *d)
 {
+  (void)x;
   return rm_aerobasic_thwaites_h_cb_propagate(v, s, NULL, out, grad, d);
 }
 
@@ -557,6 +570,7 @@ static const char *const rm_mex_names_kp_delta_star_ratio[] = {"lambda"};
 static int32_t rm_mex_u_kp_delta_star_ratio(const double *v, const double *s, const double *x,
     rm_measured_out *out, double *grad, RmAerobasicErrorDetail *d)
 {
+  (void)x;
   return rm_aerobasic_kp_delta_star_ratio_propagate(v, s, NULL, out, grad, d);
 }
 
@@ -577,6 +591,7 @@ static const char *const rm_mex_names_kp_theta_ratio[] = {"lambda"};
 static int32_t rm_mex_u_kp_theta_ratio(const double *v, const double *s, const double *x,
     rm_measured_out *out, double *grad, RmAerobasicErrorDetail *d)
 {
+  (void)x;
   return rm_aerobasic_kp_theta_ratio_propagate(v, s, NULL, out, grad, d);
 }
 
@@ -597,6 +612,7 @@ static const char *const rm_mex_names_kp_wall_shear_parameter[] = {"lambda"};
 static int32_t rm_mex_u_kp_wall_shear_parameter(const double *v, const double *s, const double *x,
     rm_measured_out *out, double *grad, RmAerobasicErrorDetail *d)
 {
+  (void)x;
   return rm_aerobasic_kp_wall_shear_parameter_propagate(v, s, NULL, out, grad, d);
 }
 
@@ -617,6 +633,7 @@ static const char *const rm_mex_names_head_h1_cb[] = {"h"};
 static int32_t rm_mex_u_head_h1_cb(const double *v, const double *s, const double *x,
     rm_measured_out *out, double *grad, RmAerobasicErrorDetail *d)
 {
+  (void)x;
   return rm_aerobasic_head_h1_cb_propagate(v, s, NULL, out, grad, d);
 }
 
@@ -637,6 +654,7 @@ static const char *const rm_mex_names_head_entrainment_f_cb[] = {"h1"};
 static int32_t rm_mex_u_head_entrainment_f_cb(const double *v, const double *s, const double *x,
     rm_measured_out *out, double *grad, RmAerobasicErrorDetail *d)
 {
+  (void)x;
   return rm_aerobasic_head_entrainment_f_cb_propagate(v, s, NULL, out, grad, d);
 }
 
@@ -657,6 +675,7 @@ static const char *const rm_mex_names_ludwieg_tillmann_cf[] = {"h", "re_theta"};
 static int32_t rm_mex_u_ludwieg_tillmann_cf(const double *v, const double *s, const double *x,
     rm_measured_out *out, double *grad, RmAerobasicErrorDetail *d)
 {
+  (void)x;
   return rm_aerobasic_ludwieg_tillmann_cf_propagate(v, s, NULL, out, grad, d);
 }
 

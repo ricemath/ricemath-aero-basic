@@ -175,8 +175,7 @@ static void rm_record(const char *name, const mxArray *a, double *value, double 
   *value = rm_scalar(v, 'd');
   *std_dev = rm_scalar(s, 'd');
 }
-static void rm_gather(const RmMexEntry *e, const RmMexMeasured *m, const mxArray *prhs[],
-                      double *v, double *s, double *x)
+static void rm_gather(const RmMexEntry *e, const mxArray *prhs[], double *v, double *s, double *x)
 {
   size_t r = 0;
   size_t k = 0;
@@ -197,7 +196,6 @@ static void rm_gather(const RmMexEntry *e, const RmMexMeasured *m, const mxArray
       r++;
     }
   }
-  (void)m;
 }
 static void rm_note_warning(const char *name, const RmMexMeasured *m, uint32_t seen)
 {
@@ -233,11 +231,12 @@ static void rm_measured_call(const RmMexEntry *e, mxArray *plhs[], const mxArray
   }
   if (m == NULL) {
     rm_fail("invalid_input", e->name, "this function takes no measured input");
+    return;
   }
   double v[RM_MEX_MAX_IN] = {0};
   double s[RM_MEX_MAX_IN] = {0};
   double x[RM_MEX_MAX_IN] = {0};
-  rm_gather(e, m, prhs, v, s, x);
+  rm_gather(e, prhs, v, s, x);
   rm_measured_out out[RM_MEX_MAX_OUT];
   double grad[RM_MEX_MAX_OUT * RM_MEX_MAX_IN] = {0};
   (void)memset(out, 0, sizeof out);
