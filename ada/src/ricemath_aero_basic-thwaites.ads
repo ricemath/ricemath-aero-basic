@@ -14,7 +14,7 @@ is
    package Unc is new Ricemath_Aero_Basic.Uncertain (Real);
    subtype Measured is Unc.Measured;
    subtype Measured_Result is Unc.Measured_Result;
-   subtype Correlation is Unc.Matrix;
+   subtype Correlation_Matrix is Unc.Matrix;
    procedure Thwaites_Theta
      (X, U   : Real_Array;
       Nu     : Real;
@@ -54,7 +54,7 @@ is
       E               : out Error);
    procedure Thwaites_Lambda
      (Theta, Nu, Dudx : Measured;
-      Corr            : Correlation;
+      Corr            : Correlation_Matrix;
       Result          : out Measured_Result;
       Ok              : out Boolean;
       E               : out Error);
@@ -100,7 +100,7 @@ is
       E           : out Error);
    procedure Ludwieg_Tillmann_Cf
      (H, Re_Theta : Measured;
-      Corr        : Correlation;
+      Corr        : Correlation_Matrix;
       Result      : out Measured_Result;
       Ok          : out Boolean;
       E           : out Error);

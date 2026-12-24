@@ -6,6 +6,7 @@ generic
 package Ricemath_Aero_Basic.Uncertain with
     SPARK_Mode => Off  --  Float arithmetic.
 is
+   subtype Input_Count is Positive range 1 .. 8;
    type Real_Array is array (Positive range <>) of Real;
    type Matrix is array (Positive range <>, Positive range <>) of Real;
 
@@ -34,7 +35,7 @@ is
 
    --  One output with its gradient (one entry per input). Value and Std_Dev
    --  are 0.0 when the note says Unavailable; use Get_Value to check.
-   type Measured_Result (Inputs : Positive := 1) is record
+   type Measured_Result (Inputs : Input_Count := 1) is record
       Value    : Real := 0.0;
       Std_Dev  : Real := 0.0;
       Gradient : Real_Array (1 .. Inputs) := [others => 0.0];

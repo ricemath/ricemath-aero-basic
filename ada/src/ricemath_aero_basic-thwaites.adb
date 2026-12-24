@@ -305,7 +305,8 @@ package body Ricemath_Aero_Basic.Thwaites is
 
    procedure ML is new
      Measured_One (L, Lcb_Grad, "lambda", -0.09, 0.1, True, 0.0, 0.0,
-                   Lcb_Lo_Grad, Lcb_Hi_Grad, "jump in the output near lambda = 0");
+                   Lcb_Lo_Grad, Lcb_Hi_Grad,
+                   "jump in the output near lambda = 0");
    procedure MH is new Measured_One (H, Shape_Grad, "lambda", -0.09, 0.1);
    procedure MD is new
      Measured_One (D, Displacement_Grad, "lambda", -12.0, 12.0);
@@ -363,7 +364,7 @@ package body Ricemath_Aero_Basic.Thwaites is
 
    procedure Thwaites_Lambda
      (Theta, Nu, Dudx : Measured;
-      Corr            : Correlation;
+      Corr            : Correlation_Matrix;
       Result          : out Measured_Result;
       Ok              : out Boolean;
       E               : out Error)
@@ -418,7 +419,7 @@ package body Ricemath_Aero_Basic.Thwaites is
 
    procedure Ludwieg_Tillmann_Cf
      (H, Re_Theta : Measured;
-      Corr        : Correlation;
+      Corr        : Correlation_Matrix;
       Result      : out Measured_Result;
       Ok          : out Boolean;
       E           : out Error)
