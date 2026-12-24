@@ -358,6 +358,26 @@ Not in this language: batch_kernel, elliptic_wing_batch, naca4_camber_batch, nac
 
 The function `rm_aerobasic_lifting_line_nonlinear` takes a section lift function. In COBOL, write the function as a COBOL program and pass it as a `PROCEDURE-POINTER` that you set with `SET ... TO ENTRY`. The program `RM-SECTION` in `cobol/tests/rm-replay.cob` is an example. A small C file, `cobol/src/nonlinear.c`, links the COBOL program to the C callback type. Every function of the C library can be called from COBOL this way.
 
+## Measured inputs: paired calls
+
+Each function has a second call that takes a measured value and its standard deviation for every input. The plain call and the measured call sit side by side. Use the copybook `rm-aerobasic-u.cpy`; entries in it end in `-U`. The example is `cobol/examples/uncertain.cob`.
+
+| Plain call | Measured call |
+|---|---|
+| `rm_aerobasic_naca4_thickness` with `BY VALUE t x edge` | `rm_aerobasic_naca4_thickness_propagate` with the tables `RM-VALUES-TABLE-U`, `RM-STD-DEVS-TABLE-U` BY REFERENCE, then a null correlation (`RM-NO-CORR-U`) BY VALUE, then `edge` BY VALUE |
+
+Fill `RM-VALUES-U` and `RM-STD-DEVS-U` in the order of the plain call. A standard deviation of 0 marks an exact input. Pass `RM-NO-CORR-U` BY VALUE for independent inputs, or pass `RM-CORR-TABLE-U` BY REFERENCE for a row-major correlation matrix. Exact choices (edge, designation, Fourier order) stay plain integers BY VALUE. The results are in `RM-OUT-U` (value, standard deviation and note of each output) and `RM-GRAD-U` (one row per output, one column per input). The copybook names the input and output counts of every function, for example `RM-NACA4-THICKNESS-IN-U`.
+
+A negative, infinite or NaN standard deviation gives status 8 and `RM-FIELD` names `std_devs` or the input. An input outside the range of the plain call gives the same error as the plain call. A call that returns 0 can still carry a note, so read the note of every output.
+
+### Note access
+
+`RM-OUT-NOTE-U` of each output holds the note. Its low byte is the kind: `RM-NOTE-NONE-U` (0), `RM-NOTE-NEAR-LIMIT-U` (1: the value is valid, but an input is within two standard deviations of a limit or a seam) and `RM-NOTE-UNAVAILABLE-U` (2: this output has no standard deviation, and its value and deviation are NaN). Bits 8 to 15 hold the input of a near-limit note or the reason of an unavailable output. `CALL STATIC "rm_aero_basic_note_text" USING BY VALUE note RETURNING RM-NOTE-PTR-U` gives the text. Declare an item `RM-NOTE-TEXT-U PIC X(80)` in the LINKAGE SECTION, use `SET ADDRESS OF RM-NOTE-TEXT-U TO RM-NOTE-PTR-U`, and cut the text at the first NUL byte, as the example does. Next to a corner, when the step is 0.01 times the largest deviation or less, the deviation grows by the step and the gradient is the one of the winning side. A larger jump leaves the affected outputs unavailable and the others usable.
+
+## Plain calls do not change
+
+Every plain call keeps its arguments, its errors, its result bits and its speed. The measured calls add a copybook and a library file of calls; no plain program needs a change.
+
 ## Functions the test program does not call
 
 The test program replays the test data of the repository for the functions that have data, and one invalid input. These functions have no data. A call to each of them follows the pattern of the example above.
