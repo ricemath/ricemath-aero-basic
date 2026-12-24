@@ -30,11 +30,11 @@ for part in parts:
         continue
     pascal = name[0].upper() + name[1:]
     sig = sigs.get(name.lower())
-    part = re.sub(r"(?m)^### \w+", "### " + pascal, part, count=1)
+    section = re.sub(r"(?m)^### \w+", "### " + pascal, part, count=1)
     if sig:
-        part = re.sub(r"\*\*Call:\*\* `[^\n]*`\.", f"**Call:** `{sig}`.", part)
-    part = part.replace("AeroBasicException", "AeroBasicException").replace("Java", "C#")
-    out.append(part.rstrip() + "\n")
+        section = re.sub(r"\*\*Call:\*\* `[^\n]*`\.", f"**Call:** `{sig}`.", section)
+    section = section.replace("AeroBasicException", "AeroBasicException").replace("Java", "C#")
+    out.append(section.rstrip() + "\n")
 Path("target/csharp").mkdir(parents=True, exist_ok=True)
 Path("target/csharp/functions.md").write_text("\n".join(out), encoding="utf-8")
 print(len(out), "sections")

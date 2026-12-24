@@ -8,14 +8,14 @@ import (
 	"testing"
 )
 
-// licenceFiles are the licence files that the module folder must hold for pkg.go.dev.
-var licenceFiles = []string{"LICENSE-MIT", "LICENSE-APACHE", "NOTICE"}
+// licenseFiles are the license files that the module folder must hold for pkg.go.dev.
+var licenseFiles = []string{"LICENSE-MIT", "LICENSE-APACHE", "NOTICE"}
 
-// TestLicenceFilesInModuleFolder fails when one of the licence files is missing from go/.
+// TestLicenseFilesInModuleFolder fails when one of the license files is missing from go/.
 // It reads through an fs.FS rooted at the module folder, so the file name is never a raw path.
-func TestLicenceFilesInModuleFolder(t *testing.T) {
+func TestLicenseFilesInModuleFolder(t *testing.T) {
 	module := os.DirFS(".")
-	for _, name := range licenceFiles {
+	for _, name := range licenseFiles {
 		info, err := fs.Stat(module, name)
 		if err != nil {
 			t.Fatalf("go/%s is missing: %v", name, err)
@@ -26,12 +26,12 @@ func TestLicenceFilesInModuleFolder(t *testing.T) {
 	}
 }
 
-// TestLicenceFilesEqualRoot compares the copies in go/ with the root files when the root files are there.
+// TestLicenseFilesEqualRoot compares the copies in go/ with the root files when the root files are there.
 // A module zip made from go/ alone has no root, so the test then passes without a comparison.
-func TestLicenceFilesEqualRoot(t *testing.T) {
+func TestLicenseFilesEqualRoot(t *testing.T) {
 	module := os.DirFS(".")
 	root := os.DirFS("..")
-	for _, name := range licenceFiles {
+	for _, name := range licenseFiles {
 		want, err := fs.ReadFile(root, name)
 		if errors.Is(err, fs.ErrNotExist) {
 			continue

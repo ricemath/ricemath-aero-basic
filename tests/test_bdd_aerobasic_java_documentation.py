@@ -53,14 +53,29 @@ def test_documented_calls_run() -> None:
         src = Path(tmp) / "src" / "DocCheck.java"
         src.parent.mkdir()
         src.write_text(code)
-        files = [
-            str(f) for f in sorted(JAVA.glob("*.java")) if f.name != "package-info.java"
-        ]
-        subprocess.run(["javac", "--release", "22", "-d", str(out), *files, str(src)], check=True)
+        files = [str(f) for f in sorted(JAVA.glob("*.java")) if f.name != "package-info.java"]
+        # Literal command lines: the paths travel in @argfiles read from the working folder.
+        (Path(tmp) / "javac.args").write_text(
+            "\n".join(["--release", "22", "-d", "classes", *files, str(src)]) + "\n"
+        )
+        (Path(tmp) / "java.args").write_text(
+            "\n".join(
+                [
+                    "--enable-native-access=ALL-UNNAMED",
+                    f"-Dricemath.aero-basic.lib={lib}",
+                    "-cp",
+                    "classes",
+                    "com.ricemath.aerobasic.DocCheck",
+                ]
+            )
+            + "\n"
+        )
+        subprocess.run(
+            ["/usr/bin/env", "javac", "@javac.args"], cwd=tmp, check=True, timeout=50
+        )
         run = subprocess.run(
-            ["java", "--enable-native-access=ALL-UNNAMED", f"-Dricemath.aero-basic.lib={lib}",
-             "-cp", str(out), "com.ricemath.aerobasic.DocCheck"],
-            check=True, capture_output=True, text=True, timeout=50,
+            ["/usr/bin/env", "java", "@java.args"],
+            cwd=tmp, check=True, capture_output=True, text=True, timeout=50,
         )
     assert run.stdout.strip() == "OK"
 
@@ -84,7 +99,9 @@ def test_scope_coverage() -> None:
 
 def test_pages_check() -> None:
     """Scenario: Validate generated sources and pages."""
-    subprocess.run(["python3", "-I", str(ROOT / "tools/check_pages.py")], check=True, timeout=50)
+    subprocess.run(
+        ["/usr/bin/env", "python3", "-I", "tools/check_pages.py"], cwd=ROOT, check=True, timeout=50
+    )
 
 
 def test_no_build_machine_named() -> None:

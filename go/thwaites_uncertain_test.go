@@ -63,7 +63,10 @@ func TestReferenceReplayThwaitesFamily(t *testing.T) {
 	for _, line := range strings.Split(strings.TrimSpace(string(raw)), "\n") {
 		c := strings.Split(line, "\t")
 		v, s, wantG := floatList(t, c[2]), floatList(t, c[3]), floatList(t, c[4])
-		wantSD, _ := strconv.ParseFloat(c[5], 64)
+		wantSD, perr := strconv.ParseFloat(c[5], 64)
+		if perr != nil {
+			t.Fatal(perr)
+		}
 		p, err := propagateByName(c[0], v, s)
 		if err != nil {
 			if err.Error() == "not in this file" {
@@ -98,9 +101,9 @@ func TestThwaitesFamilyDiagnostics(t *testing.T) {
 		t.Fatalf("jump: %v", err)
 	}
 	// A corner seam near lambda = 0 gives a warning.
-	u, err := ThwaitesLCbU(Measured[float64]{Value: 0.001, StdDev: 0.002})
-	if err != nil || u.Warning == nil || u.Warning.Input != "lambda" {
-		t.Fatalf("corner: %+v %v", u, err)
+	u, uerr := ThwaitesLCbU(Measured[float64]{Value: 0.001, StdDev: 0.002})
+	if uerr != nil || u.Warning == nil || u.Warning.Input != "lambda" {
+		t.Fatalf("corner: %+v %v", u, uerr)
 	}
 	// Bad correlation.
 	_, err = LudwiegTillmannCfPropagate([]float64{1.5, 1000}, []float64{0.01, 10}, [][]float64{{1, 2}, {2, 1}})
@@ -119,7 +122,10 @@ func TestThwaitesFamilyUMatchesPropagateAndPlain(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	plain, _ := ThwaitesLambda(0.001, 1.5e-5, 3.0)
+	plain, perr := ThwaitesLambda(0.001, 1.5e-5, 3.0)
+	if perr != nil {
+		t.Fatal(perr)
+	}
 	if u.StdDev != p.Output.StdDev || u.Value != plain || math.Float64bits(p.Output.Value) != math.Float64bits(plain) {
 		t.Fatalf("U %+v propagate %+v plain %v", u, p.Output, plain)
 	}
