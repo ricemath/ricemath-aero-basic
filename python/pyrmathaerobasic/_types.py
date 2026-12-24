@@ -57,6 +57,7 @@ CLASSES = (
     "LibraryNotFoundError",
     "LiftingLine",
     "Naca5Constants",
+    "NearLimitWarning",
     "Naca5ReflexConstants",
     "Naca6MeanLineGH",
     "NotConvergedError",
@@ -229,6 +230,10 @@ class PanicError(AeroBasicError):
 
 class UnknownError(AeroBasicError):
     """The C library gave an error that this package does not know."""
+
+
+class NearLimitWarning(UserWarning):
+    """The two-standard-deviation interval of an input leaves its range, or C reports a corner."""
 
 
 class LibraryNotFoundError(OSError):
