@@ -319,6 +319,10 @@ contains
     if (.not. present(field)) return
     field = ' '
     if (status == 0) return
+    if (iand(status, 255_c_int32_t) == AEROBASIC_BAD_STD_DEV) then
+      field = 'std_dev'
+      return
+    end if
     do i = 1, min(len(field), 32)
       if (det%field(i) == c_null_char) exit
       field(i:i) = det%field(i)
