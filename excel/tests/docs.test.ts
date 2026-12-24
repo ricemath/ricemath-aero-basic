@@ -48,7 +48,7 @@ await test("docs/excel.md has the user-page sections, a full section per functio
   const functions = parsed.functions as { id: string }[];
   assert.ok(functions.length > 0);
   const fields = ["In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"];
-  for (const item of functions) {
+  for (const item of functions.filter((f) => !f.id.endsWith("_U"))) {
     const head = `\n### \`${item.id}\`\n`;
     const at = doc.indexOf(head);
     assert.ok(at >= 0, `docs/excel.md has no section for ${item.id}`);
@@ -63,6 +63,12 @@ await test("docs/excel.md has the user-page sections, a full section per functio
       `${item.id} has no table`,
     );
   }
+  const uncertain = functions.filter((f) => f.id.endsWith("_U"));
+  assert.ok(uncertain.length > 0);
+  const later = doc.slice(doc.indexOf("\n## Uncertainty\n"));
+  assert.ok(later.includes("existing formula gives the same result"), "no unchanged-formulas text");
+  assert.ok(doc.indexOf("\n## Uncertainty\n") > doc.indexOf("\n## Errors\n"));
+  for (const item of uncertain) assert.ok(later.includes(`\`${item.id}\``), `${item.id} is not listed`);
   for (const section of [
     "Install",
     "Quick start",

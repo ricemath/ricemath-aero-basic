@@ -1164,6 +1164,20 @@ All functions use double precision (64 bits). There is no single-precision funct
 
 The add-in does no math of its own. It calls the library through WebAssembly, so a result is the same as the result of the library in other languages. The examples on this page show 12 significant digits.
 
+## Uncertainty
+
+Use this section when your inputs are measured numbers. The formulas above do not change: an existing formula gives the same result as before.
+
+A cell holds one number, so the name of a function cannot accept a number with a standard deviation. For each function that takes real inputs there is a second function with `_U` at the end. It takes the inputs in the same order as the plain function, then one standard deviation for each input in the same order. An exact choice (`te`, `n`, `designation`) has no standard deviation. An empty standard deviation cell counts as 0, and a standard deviation of 0 means an exact input. A standard deviation has the unit of its input; for a temperature it is a difference.
+
+| Plain formula | Formula with standard deviations |
+|---|---|
+| `=AEROBASIC.NACA4_THICKNESS(0.12, 0.3, 0)` gives `0.060017266394` | `=AEROBASIC.NACA4_THICKNESS_U(0.12, 0.3, 0, 0.001, 0.01)` gives one row: `0.060017266394`, `0.000500144491`, and an empty note |
+
+The result of a `_U` function is one row for each output with three cells: value, std_dev and note. The value has the same bits as the result of the plain function. The note cell is empty, or it holds `near_limit: ` and the name of the input, when the nominal value plus or minus 2 standard deviations leaves the range of that input. A nominal value outside the range is an error, as in the plain call. When an output has no reliable standard deviation, its first two cells are `#N/A` and its note cell holds the reason; the other outputs are normal. A refused call, for example a negative or not finite standard deviation, shows `#NUM!` and the message names `std_dev`.
+
+The `_U` functions are: `NACA4_THICKNESS_U`, `NACA4_CAMBER_U`, `NACA4_SURFACE_U`, `NACA4_THICKNESS_MAX_U`, `JOUKOWSKI_POINT_U`, `JOUKOWSKI_LIFT_U`, `JOUKOWSKI_CP_U`, `ELLIPTIC_WING_U`, `NACA5_CONSTANTS_U`, `NACA5_CAMBER_U`, `NACA5_SURFACE_U`, `NACA5_REFLEX_CAMBER_U`, `NACA5_REFLEX_SURFACE_U`, `NACA6_MEAN_LINE_U`, `NACA6_MEAN_LINE_G_H_U`, `THIN_NACA4_U`, `THIN_NACA4_FOURIER_U`, `THWAITES_LAMBDA_U`, `THWAITES_L_CB_U`, `THWAITES_H_CB_U`, `KP_DELTA_STAR_RATIO_U`, `KP_THETA_RATIO_U`, `KP_WALL_SHEAR_PARAMETER_U`, `HEAD_H1_CB_U`, `HEAD_ENTRAINMENT_F_CB_U` and `LUDWIEG_TILLMANN_CF_U`. Each function that the uncertainty scope marks as in scope exists in Excel, so no function is left out. Functions with ranges or work counts (for example `LIFTING_LINE`, `VLM` and `SOLVE_DENSE`) have no `_U` form.
+
 ## Release notes
 
 Version 0.1: the first release of the Excel add-in, with 18 functions. Nothing is published yet.
