@@ -878,6 +878,25 @@ Use the `_f32` suffix for single precision. Both backends allocate their own wor
   ```
 
 
+### Numbers with a standard deviation
+
+The plain calls above do not change. Each scalar function also accepts an object with numeric
+`nominal` and `std_dev` (and, for correlations, a method `covariance(other)`) in place of a plain
+number, in the same argument order:
+
+```text
+import pyrmathaerobasic as aero
+
+plain = aero.naca4_thickness(0.12, 0.3, aero.TrailingEdge.CLOSED)  # plain call
+tracked = aero.naca4_thickness(t, 0.3, aero.TrailingEdge.CLOSED)  # t has nominal 0.12 and a std_dev
+```
+
+The nominal bits equal the plain call. The variance is the sum over i and j of
+g[i] g[j] u[i] u[j] r[i][j] (identity correlation by default); deviations use the input units, and a
+temperature deviation is a difference. Near a limit the call warns with `NearLimitWarning`
+(reported deviation u + s). Outputs made unreliable by a jump are unavailable with a reason; if none
+is available the call raises the binding error. Plain calls do not change.
+
 ## Errors
 
 A function returns a `float`, a tuple or a named tuple, or it raises an exception.
@@ -937,24 +956,6 @@ The largest error is 105.6 for 64-bit numbers (`naca5_camber`) and 170 for 32-bi
 The [validation report](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/validation-report.json) gives the largest error of each function.
 The values agree with the mathematical models. They are not a comparison with measured airfoil data.
 
-## Numbers with a standard deviation
-
-The plain calls above do not change. Each scalar function also accepts an object with numeric
-`nominal` and `std_dev` (and, for correlations, a method `covariance(other)`) in place of a plain
-number, in the same argument order:
-
-```python
-import pyrmathaerobasic as aero
-
-plain = aero.naca4_thickness(0.12, 0.3)  # plain call
-tracked = aero.naca4_thickness(t, 0.3)  # t has nominal 0.12 and a std_dev
-```
-
-The nominal bits equal the plain call. The variance is the sum over i and j of
-g[i] g[j] u[i] u[j] r[i][j] (identity correlation by default); deviations use the input units, and a
-temperature deviation is a difference. Near a limit the call warns with `NearLimitWarning`
-(reported deviation u + s). Outputs made unreliable by a jump are unavailable with a reason; if none
-is available the call raises the binding error. Plain calls do not change.
 
 ## Release notes
 
