@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Scenarios of tests/features/aerobasic_matlab.feature (Octave offline; skipped without the MEX file)."""
+"""Scenarios of tests/features/aerobasic_matlab.feature (Octave; skipped without the MEX file)."""
 
 import re
 import shutil
@@ -22,7 +22,8 @@ def run_octave(test_file: str) -> str:
         f"[p,t]=test('matlab/tests/{test_file}','quiet');printf('%d of %d\\n',p,t);exit(p~=t);"
     )
     done = subprocess.run(
-        ["octave", "--no-gui", "--no-window-system", "--norc", "--quiet", "--eval", code],
+        [str(shutil.which("octave")), "--no-gui", "--no-window-system", "--norc"]
+        + ["--quiet", "--eval", code],
         cwd=ROOT,
         capture_output=True,
         text=True,
