@@ -92,6 +92,24 @@ Half thickness: 0.052940 chord
 INVALID_INPUT: t
 ```
 
+## Uncertainty
+
+Every in-scope method has two more forms next to the plain call. The first takes `Measured` values (a value and a standard deviation) in the same argument order. The second, named with a `Propagate` suffix, takes arrays of values and standard deviations and an optional correlation matrix. Exact choices such as the trailing edge stay plain `int` values. The scope is in `docs/uncertainty-scope.md`.
+
+Plain and measured calls side by side:
+
+```java
+double plain = AeroBasic.naca4Thickness(0.12, 0.5, 0);
+UncertainResult measured = AeroBasic.naca4Thickness(new Measured(0.12, 0.01), new Measured(0.5, 0.0), 0);
+UncertainResult arrays = AeroBasic.naca4ThicknessPropagate(
+    new double[] {0.12, 0.5}, new double[] {0.01, 0.0}, null, 0);
+double nominal = measured.output(0).value();
+double stdDev = measured.output(0).stdDev();
+double[] gradient = measured.output(0).gradient();
+```
+
+`nominal` has the same bits as `plain`. The uncertainty is in `stdDev()` and `gradient()`. A warning named `near_limit` in `warnings()` says an input is near a limit of its range. Plain calls do not change: they keep their types, results and errors, and they need no `Measured` value.
+
 ## Errors and memory
 
 Catch `AeroBasicException` to handle C input and solver errors. `kind()` is an enum: `INVALID_INPUT`, `NOT_FINITE`, `NOT_CONVERGED`, `SINGULAR`, `NULL_POINTER`, `PANIC` or `UNKNOWN_ERROR`. The exception message includes the kind, field and reason. No solver status is returned as a number.
