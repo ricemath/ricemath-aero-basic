@@ -140,8 +140,12 @@ fn check_rejects_missing_level_entry_and_old_count() {
     let original = workflow();
     assert!(valid(&original));
     assert!(!valid(&original.replace("-eq 10", "-eq 5")));
-    assert!(!valid(&original.replace("target-feature=-fma", "target-feature=+fma")));
-    assert!(!valid(&original.replace("level: x86-64-v4", "level: x86-64-v3")));
+    assert!(!valid(
+        &original.replace("target-feature=-fma", "target-feature=+fma")
+    ));
+    assert!(!valid(
+        &original.replace("level: x86-64-v4", "level: x86-64-v3")
+    ));
 }
 
 /// Given the C page, when read, then the level archives and the check of a processor are documented.
@@ -156,7 +160,9 @@ fn page_documents_level_archives() {
     ] {
         assert!(page.contains(required), "C page lacks {required}");
     }
-    let normal = page.find("| `x86_64-unknown-linux-gnu` | Linux, x86-64, glibc |").unwrap_or(usize::MAX);
+    let normal = page
+        .find("| `x86_64-unknown-linux-gnu` | Linux, x86-64, glibc |")
+        .unwrap_or(usize::MAX);
     let level = page.find("| x86-64-v3 |").unwrap_or(0);
     assert!(normal < level, "the normal archive must come first");
 }
