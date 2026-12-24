@@ -7,6 +7,7 @@ function varargout = elliptic_wing(aspect_ratio, a0, alpha)
 %   alpha: Angle of attack. Unit: radian.
 %   The call writes 2 value(s) to `out`, in this order: `out[0]` = CL, `out[1]` = CDi. two numbers with no unit: the lift coefficient and the induced drag coefficient. The span efficiency is exactly 1.
 %   Output fields: CL, CDi.
+%   A scalar struct with fields value and std_dev is a measured input; the result then holds value, std_dev and gradient.
 %   Real arrays of one size or scalars broadcast; input shape is kept.
 %   Single input calls the single precision C export and gives single.
 %   Errors: result = f(...) throws ricemath:aerobasic:<kind>; [result, err] = f(...) gives

@@ -7,6 +7,7 @@ function varargout = thin_naca4_fourier(m, p, n)
 %   n: Number of the Fourier term. Unit: none.
 %   The call writes 1 value(s) to `out`, in this order: `out[0]` = coefficient. the coefficient, with no unit. It is 0 for a flat plate.
 %   Output fields: coefficient.
+%   A scalar struct with fields value and std_dev is a measured input; the result then holds value, std_dev and gradient.
 %   Real arrays of one size or scalars broadcast; input shape is kept.
 %   Single input calls the single precision C export and gives single.
 %   Errors: result = f(...) throws ricemath:aerobasic:<kind>; [result, err] = f(...) gives
