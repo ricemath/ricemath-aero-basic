@@ -193,6 +193,51 @@ TMPDIR="$PWD/target/xll/tmp" XDG_RUNTIME_DIR="$PWD/target/xll/tmp" \
   wine target/xll/harness.exe target/xll/ricemath_aerobasic.xll target/xll/fixture_results.tsv tests/fixtures
 ```
 
+## Uncertainty (optional)
+
+Existing formulas do not change. A function with the suffix `_U` takes the same
+inputs in the same order, then one standard deviation for each input in the same
+order. The same name cannot work, because a cell holds one number.
+The result is a row for each output: value, std_dev, note. The value has the bits
+of the plain result. The note cell is empty, or has `near_limit: <input>` as text.
+An unavailable output has `#N/A` in the first two cells and the reason in the note
+cell. An empty standard deviation cell counts as 0. A refused call shows the error
+that the add-in uses for bad input. Enum and count inputs (`te`, `n`,
+`designation`) are exact and have no standard deviation.
+
+| Plain | With standard deviations |
+| --- | --- |
+| `=AEROBASIC.NACA4_THICKNESS(0.12,0.3,0)` | `=AEROBASIC.NACA4_THICKNESS_U(0.12,0.3,0,0.001,0)` |
+
+| Excel name | Arguments | C function |
+| --- | --- | --- |
+| `AEROBASIC.NACA4_THICKNESS_U` | `t, x, te, sd_t, sd_x` | `rm_aero_basic_naca4_thickness_u` |
+| `AEROBASIC.NACA4_CAMBER_U` | `m, p, x, sd_m, sd_p, sd_x` | `rm_aero_basic_naca4_camber_u` |
+| `AEROBASIC.NACA4_SURFACE_U` | `m, p, t, x, te, sd_m, sd_p, sd_t, sd_x` | `rm_aero_basic_naca4_surface_u` |
+| `AEROBASIC.NACA4_THICKNESS_MAX_U` | `t, te, sd_t` | `rm_aero_basic_naca4_thickness_max_u` |
+| `AEROBASIC.JOUKOWSKI_POINT_U` | `mux, muy, theta, sd_mux, sd_muy, sd_theta` | `rm_aero_basic_joukowski_point_u` |
+| `AEROBASIC.JOUKOWSKI_LIFT_U` | `mux, muy, alpha, sd_mux, sd_muy, sd_alpha` | `rm_aero_basic_joukowski_lift_u` |
+| `AEROBASIC.JOUKOWSKI_CP_U` | `mux, muy, alpha, theta, sd_mux, sd_muy, sd_alpha, sd_theta` | `rm_aero_basic_joukowski_cp_u` |
+| `AEROBASIC.ELLIPTIC_WING_U` | `aspect_ratio, a0, alpha, sd_aspect_ratio, sd_a0, sd_alpha` | `rm_aero_basic_elliptic_wing_u` |
+| `AEROBASIC.NACA5_CONSTANTS_U` | `design_cl, p, sd_design_cl, sd_p` | `rm_aero_basic_naca5_constants_u` |
+| `AEROBASIC.NACA5_CAMBER_U` | `design_cl, p, x, sd_design_cl, sd_p, sd_x` | `rm_aero_basic_naca5_camber_u` |
+| `AEROBASIC.NACA5_SURFACE_U` | `design_cl, p, t, x, te, sd_design_cl, sd_p, sd_t, sd_x` | `rm_aero_basic_naca5_surface_u` |
+| `AEROBASIC.THIN_NACA4_U` | `m, p, alpha, sd_m, sd_p, sd_alpha` | `rm_aero_basic_thin_naca4_u` |
+| `AEROBASIC.THIN_NACA4_FOURIER_U` | `m, p, n, sd_m, sd_p` | `rm_aero_basic_thin_naca4_fourier_u` |
+| `AEROBASIC.THWAITES_LAMBDA_U` | `theta, nu, dudx, sd_theta, sd_nu, sd_dudx` | `rm_aero_basic_thwaites_lambda_u` |
+| `AEROBASIC.THWAITES_L_CB_U` | `lambda, sd_lambda` | `rm_aero_basic_thwaites_l_cb_u` |
+| `AEROBASIC.THWAITES_H_CB_U` | `lambda, sd_lambda` | `rm_aero_basic_thwaites_h_cb_u` |
+| `AEROBASIC.KP_DELTA_STAR_RATIO_U` | `lambda, sd_lambda` | `rm_aero_basic_kp_delta_star_ratio_u` |
+| `AEROBASIC.KP_THETA_RATIO_U` | `lambda, sd_lambda` | `rm_aero_basic_kp_theta_ratio_u` |
+| `AEROBASIC.KP_WALL_SHEAR_PARAMETER_U` | `lambda, sd_lambda` | `rm_aero_basic_kp_wall_shear_parameter_u` |
+| `AEROBASIC.HEAD_H1_CB_U` | `h, sd_h` | `rm_aero_basic_head_h1_cb_u` |
+| `AEROBASIC.HEAD_ENTRAINMENT_F_CB_U` | `h1, sd_h1` | `rm_aero_basic_head_entrainment_f_cb_u` |
+| `AEROBASIC.LUDWIEG_TILLMANN_CF_U` | `h, re_theta, sd_h, sd_re_theta` | `rm_aero_basic_ludwieg_tillmann_cf_u` |
+| `AEROBASIC.NACA5_REFLEX_CAMBER_U` | `designation, design_cl, x, sd_design_cl, sd_x` | `rm_aero_basic_naca5_reflex_camber_u` |
+| `AEROBASIC.NACA5_REFLEX_SURFACE_U` | `designation, design_cl, t, x, te, sd_design_cl, sd_t, sd_x` | `rm_aero_basic_naca5_reflex_surface_u` |
+| `AEROBASIC.NACA6_MEAN_LINE_U` | `a, design_cl, x, sd_a, sd_design_cl, sd_x` | `rm_aero_basic_naca6_mean_line_u` |
+| `AEROBASIC.NACA6_MEAN_LINE_G_H_U` | `a, sd_a` | `rm_aero_basic_naca6_mean_line_g_h_u` |
+
 ## Example
 
 These are three scalar results from different modules and one invalid-thickness
