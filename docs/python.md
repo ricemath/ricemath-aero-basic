@@ -79,7 +79,7 @@ Angles are in radians. `te` is a `TrailingEdge` value or its number.
 | `AeroBasicError` | The base class of the calculation errors |
 | `InvalidInputError`, `NotFiniteError`, `NotConvergedError`, `SingularError` | The errors of the Rust core |
 | `NullPointerError`, `PanicError`, `UnknownError` | Internal errors of the C library |
-| `NearLimitWarning` | A `UserWarning`: an uncertain input is within two standard deviations of a limit. An uncertain number is any object with numeric `nominal` and `std_dev` (and, for correlations, a method `covariance(other)`); the scalar functions accept it after the plain call has refused an argument |
+| `NearLimitWarning` | A `UserWarning`: an input is within two standard deviations of a limit (see the section on inputs with a standard deviation below) |
 | `LibraryNotFoundError` | The import of the ctypes layer found no C library |
 | `WingMoment` | named tuple | `cl`, `cdi`, `moment` |
 | `vlm_general`, `vlm_general_f32` | aspect_ratio, taper, sweep, alpha, strips, rows, options | WingMoment |
@@ -141,3 +141,23 @@ Designation is 221, 231, 241 or 251. Design lift is dimensionless and in (0,2].
 For reflexed mean lines x is in [0,1]; for the 6-series x is in (0,1].
 Thickness t is in (0,1]; te is 0 (open) or 1 (closed). Coordinates and thickness
 use chord units; slopes and a have no units. The 6-series a is in [0,1).
+
+## Numbers with a standard deviation
+
+The plain calls above do not change. A scalar function also accepts an object with numeric `nominal`
+and `std_dev` (and, for correlations, a method `covariance(other)`) in place of a plain number. The
+argument order is the same. The result carries the propagated standard deviation, and its nominal
+value has the same bits as the plain call.
+
+```python
+import pyrmathaerobasic as aero
+
+plain = aero.naca4_thickness(0.12, 0.3)     # plain call
+tracked = aero.naca4_thickness(t, 0.3)      # t has nominal 0.12 and a std_dev
+```
+
+Variance is the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with identity correlation by default.
+Deviations are in the unit of the input; for a temperature difference the deviation is a difference.
+Near a limit or seam the call warns with `NearLimitWarning`. An output that a jump makes unreliable
+is unavailable, with the reason; if no output is available the call raises the binding error.
+Plain calls do not change.
