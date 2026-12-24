@@ -232,9 +232,3 @@ var (
 	negInf = math.Inf(-1)
 	posInf = math.Inf(1)
 )
-
-// fieldsOf turns Fields into a fixed number of outputs.
-func fieldsOf[T Float](values []T, nominal Side, sm *seamX, in *Inputs, corr [][]float64) ([]Field[T], error) {
-	parts, errs := partsOf(values, nominal, sm, in, corr, false)
-	return Fields(parts, errs)
-}
