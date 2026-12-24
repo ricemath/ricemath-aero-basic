@@ -55,7 +55,7 @@ The same call in other languages (each language page has the full list of names)
 - **JavaScript:** `m.f64.naca4Thickness(0.12, 0.3, 0)` and `m.f64.naca4Thickness({ value: 0.12, stdDev: 0.01 }, 0.3, 0)`. The call treats the inputs as independent.
 - **R:** `naca4_thickness(0.12, 0.3)` and `naca4_thickness(t, 0.3)`, where `t` is an `uncertain` object.
 - **Perl and MATLAB:** the same function names. The calls treat the inputs as independent.
-- **Go:** the same name with the suffix `U`. **Excel:** the same name with `_U`, with values and standard deviations from cells. **COBOL:** calls with `_u`. **Ada and Fortran:** the same name. **Python:** pass objects with `nominal` and `std_dev` attributes.
+- **Go:** the same name with the suffix `U`, for example `Naca4ThicknessU(t, x, te)` with `Measured` values. **Excel:** the same name with `_U`, with values and standard deviations from cells. **COBOL:** a second call, `_propagate`, with the tables of values and standard deviations. **Ada and Fortran:** the same name. **Python:** pass objects with `nominal` and `std_dev` attributes.
 
 ## A warning
 

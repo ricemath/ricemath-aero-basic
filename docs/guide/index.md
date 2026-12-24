@@ -30,6 +30,8 @@ These task groups follow the [README](../../README.md) in the same order.
 | How do I model a flat swept wing with a vortex lattice (VLM) or horseshoe vortices? | `vlm` | [Falkner vortex lattice](wing-lift-and-induced-drag.md) |
 | How do I solve simultaneous linear equations, A x = b, with partial pivoting? | `solve_dense` | [Dense linear solve](solve-dense-linear-system.md) |
 
+For measured inputs, see [numbers with an uncertainty](numbers-with-an-uncertainty.md). The plain calls on every other page do not change.
+
 Each task page has a runnable example, input units and ranges, error handling and fixture agreement.
 For model restrictions, see [PLAN.md](../../PLAN.md); for function contracts, see the [specifications](../../spec/).
 The [validation report](../validation-report.json) measures numerical agreement with the stated models. It does not validate against measured airfoil data.

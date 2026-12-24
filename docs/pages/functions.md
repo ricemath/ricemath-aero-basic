@@ -106,6 +106,8 @@ let [_, cl, _, _] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
 
 **It fails when:** `t` or `x` is not a finite number or is out of range.
 
+**Uncertain form:** `naca4_thickness_u` takes a measured number (value and standard deviation) for each real input, in the order of the plain call; `naca4_thickness_propagate` also gives the gradient. A `near_limit` warning names an input that is within two standard deviations of its limit. Limits: t in (0,1], x in [0,1], te exact. Corners and jumps: E: x=0 square-root endpoint; te selects a polynomial. At a jump that output is unavailable, with the reason, and the other outputs are normal. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** It uses the polynomial that defines the NACA thickness.
 
 ### naca4_camber
@@ -124,6 +126,8 @@ let [_, cl, _, _] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
 **Result:** two numbers: the height of the mean line and its slope. The slope has no unit and is not an angle.
 
 **It fails when:** `m`, `p` or `x` is not a finite number or is out of range, or `p` is 0 while `m` is above 0.
+
+**Uncertain form:** `naca4_camber_u` takes a measured number (value and standard deviation) for each real input, in the order of the plain call; `naca4_camber_propagate` also gives the gradient. A `near_limit` warning names an input that is within two standard deviations of its limit. Limits: m in [0,0.5], p in [0,1), p>0 if m>0; x in [0,1]. Corners and jumps: C4: x=p; B: m=0. At a jump that output is unavailable, with the reason, and the other outputs are normal. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** It uses two parabolas that join at the place of the largest camber.
 
@@ -146,6 +150,8 @@ let [_, cl, _, _] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
 
 **It fails when:** `m`, `p`, `t` or `x` is not a finite number or is out of range.
 
+**Uncertain form:** `naca4_surface_u` takes a measured number (value and standard deviation) for each real input, in the order of the plain call; `naca4_surface_propagate` also gives the gradient. A `near_limit` warning names an input that is within two standard deviations of its limit. Limits: camber limits; t in (0,1], te exact. Corners and jumps: S4: x=p; E: x=0; B: m=0; te exact. At a jump that output is unavailable, with the reason, and the other outputs are normal. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** It adds the half thickness to the mean line along the normal of the mean line.
 
 ### naca4_thickness_max
@@ -163,6 +169,8 @@ let [_, cl, _, _] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
 **Result:** two numbers: the place of the largest thickness (about 0.3 of the chord) and the half thickness at that place.
 
 **It fails when:** `t` is not a finite number or is out of range.
+
+**Uncertain form:** `naca4_thickness_max_u` takes a measured number (value and standard deviation) for each real input, in the order of the plain call; `naca4_thickness_max_propagate` also gives the gradient. A `near_limit` warning names an input that is within two standard deviations of its limit. Limits: t in (0,1], te exact. Corners and jumps: No interior seam; te selects a polynomial; bisection rounds the root. At a jump that output is unavailable, with the reason, and the other outputs are normal. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** It finds the place where the slope of the thickness is zero, with a bisection search.
 
@@ -184,6 +192,8 @@ let [_, cl, _, _] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
 
 **It fails when:** `design_cl` or `p` is not a finite number or is out of range, or a result is not finite.
 
+**Uncertain form:** `naca5_constants_u` takes a measured number (value and standard deviation) for each real input, in the order of the plain call; `naca5_constants_propagate` also gives the gradient. A `near_limit` warning names an input that is within two standard deviations of its limit. Limits: design_cl in (0,2], p in [0.05,0.4]. Corners and jumps: No interior seam; bisection rounds m. At a jump that output is unavailable, with the reason, and the other outputs are normal. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** It solves the join condition with a bisection search and finds the scale from an integral in closed form.
 
 ### naca5_camber
@@ -202,6 +212,8 @@ let [_, cl, _, _] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
 **Result:** two numbers: the height of the mean line and its slope. The slope has no unit.
 
 **It fails when:** `design_cl`, `p` or `x` is not a finite number or is out of range, or a result is not finite.
+
+**Uncertain form:** `naca5_camber_u` takes a measured number (value and standard deviation) for each real input, in the order of the plain call; `naca5_camber_propagate` also gives the gradient. A `near_limit` warning names an input that is within two standard deviations of its limit. Limits: constants limits; x in [0,1]. Corners and jumps: C5: x=m(p). At a jump that output is unavailable, with the reason, and the other outputs are normal. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** It uses the two cubic parts of the standard mean line.
 
@@ -224,6 +236,8 @@ let [_, cl, _, _] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
 
 **It fails when:** `design_cl`, `p`, `t` or `x` is not a finite number or is out of range, or a result is not finite.
 
+**Uncertain form:** `naca5_surface_u` takes a measured number (value and standard deviation) for each real input, in the order of the plain call; `naca5_surface_propagate` also gives the gradient. A `near_limit` warning names an input that is within two standard deviations of its limit. Limits: constants limits; t in (0,1], x in [0,1], te exact. Corners and jumps: S5: x=m(p); E: x=0; te exact. At a jump that output is unavailable, with the reason, and the other outputs are normal. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** It adds the NACA 4-digit half thickness to the 5-digit mean line along the normal of the mean line.
 
 ## Thin airfoil theory
@@ -245,6 +259,8 @@ let [_, cl, _, _] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
 
 **It fails when:** `m`, `p` or `alpha` is not a finite number or is out of range, or a result is not finite.
 
+**Uncertain form:** `thin_naca4_u` takes a measured number (value and standard deviation) for each real input, in the order of the plain call; `thin_naca4_propagate` also gives the gradient. A `near_limit` warning names an input that is within two standard deviations of its limit. Limits: camber m,p limits; alpha finite. Corners and jumps: T: break angle=1; B: m=0. At a jump that output is unavailable, with the reason, and the other outputs are normal. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** It uses closed-form integrals of the slope of the mean line from thin airfoil theory.
 
 ### thin_naca4_fourier
@@ -263,6 +279,8 @@ let [_, cl, _, _] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
 **Result:** the coefficient, with no unit. It is 0 for a flat plate.
 
 **It fails when:** `m` or `p` is out of range, `n` is 0 or above 100000, or the result is not finite.
+
+**Uncertain form:** `thin_naca4_fourier_u` takes a measured number (value and standard deviation) for each real input, in the order of the plain call; `thin_naca4_fourier_propagate` also gives the gradient. A `near_limit` warning names an input that is within two standard deviations of its limit. Limits: camber m,p limits; exact n in 1..=100000. Corners and jumps: B: m=0; n=1 versus n>=2 is exact mode selection. At a jump that output is unavailable, with the reason, and the other outputs are normal. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** It uses the closed form of the integral of the slope times the cosine of `n` times the angle.
 
@@ -285,6 +303,8 @@ let [_, cl, _, _] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
 
 **It fails when:** `mux`, `muy` or `theta` is not a finite number or is out of range, or a result is not finite.
 
+**Uncertain form:** `joukowski_point_u` takes a measured number (value and standard deviation) for each real input, in the order of the plain call; `joukowski_point_propagate` also gives the gradient. A `near_limit` warning names an input that is within two standard deviations of its limit. Limits: mux,muy in [0,0.5], theta finite radians. Corners and jumps: No formula switch; map poles excluded by finite result check. At a jump that output is unavailable, with the reason, and the other outputs are normal. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** It maps a point of a circle with the Joukowski map `z = zeta + 1/zeta`.
 
 ### joukowski_lift
@@ -303,6 +323,8 @@ let [_, cl, _, _] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
 **Result:** three numbers: the lift coefficient (no unit), the chord and the circulation. The circulation is the strength of the flow loop that makes the lift. The air speed is 1.
 
 **It fails when:** `mux`, `muy` or `alpha` is not a finite number or is out of range, the search for the front edge does not converge, or a result is not finite.
+
+**Uncertain form:** `joukowski_lift_u` takes a measured number (value and standard deviation) for each real input, in the order of the plain call; `joukowski_lift_propagate` also gives the gradient. A `near_limit` warning names an input that is within two standard deviations of its limit. Limits: mux,muy in [0,0.5], alpha finite radians. Corners and jumps: No interior model seam; chord extremum found by bisection. At a jump that output is unavailable, with the reason, and the other outputs are normal. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** It uses the Kutta-Joukowski law with the circulation of the circle flow.
 
@@ -323,6 +345,8 @@ let [_, cl, _, _] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
 **Result:** the pressure coefficient, with no unit. The air speed is 1.
 
 **It fails when:** `mux`, `muy`, `alpha` or `theta` is not a finite number or is out of range, or the result is not finite (for example at the back edge).
+
+**Uncertain form:** `joukowski_cp_u` takes a measured number (value and standard deviation) for each real input, in the order of the plain call; `joukowski_cp_propagate` also gives the gradient. A `near_limit` warning names an input that is within two standard deviations of its limit. Limits: mux,muy in [0,0.5], alpha,theta finite radians. Corners and jumps: J: zero map derivative at trailing edge; no limiting value substituted. At a jump that output is unavailable, with the reason, and the other outputs are normal. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** It computes `1 - (q / d)^2` from the speed `q` on the circle and the stretch `d` of the map.
 
@@ -347,6 +371,8 @@ let [_, cl, _, _] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
 
 **It fails when:** `m`, `p` or `t` is out of range, `out` has a wrong length, or a coordinate is not finite. It writes nothing when an input check fails.
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 **Method:** It puts the points at cosine spacing and finds each point with the same rule as `naca4_surface`.
 
 ### hess_smith
@@ -366,6 +392,8 @@ let [_, cl, _, _] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
 **Result:** three numbers with no unit: the lift coefficient from the circulation, the lift coefficient from the pressure and the moment coefficient about the origin. The function also fills `cp` with the pressure on each panel. The air speed is 1.
 
 **It fails when:** there are fewer than 4 points, a coordinate or `alpha` is not finite, a panel has zero length, `work` or `cp` has a wrong size, the equations have no single answer, or a result is not finite.
+
+**Uncertain form:** none. This function takes plain numbers only.
 
 **Method:** It puts a source and a vortex on each panel and solves the linear equations for the flow, with the Hess-Smith method.
 
@@ -392,6 +420,8 @@ let [_, cl, _, _] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
 
 **It fails when:** an input is not a finite number or is out of range, `work` is too short, the equations have no single answer, or the result is not finite (for example when the lift is zero, so the efficiency has no value).
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 **Method:** It solves the linear equations of Prandtl lifting-line theory with a Fourier series.
 
 ### elliptic_wing
@@ -410,6 +440,8 @@ let [_, cl, _, _] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
 **Result:** two numbers with no unit: the lift coefficient and the induced drag coefficient. The span efficiency is exactly 1.
 
 **It fails when:** `aspect_ratio` or `a0` is not a finite number above 0, `alpha` is not finite, or a result is not finite.
+
+**Uncertain form:** `elliptic_wing_u` takes a measured number (value and standard deviation) for each real input, in the order of the plain call; `elliptic_wing_propagate` also gives the gradient. A `near_limit` warning names an input that is within two standard deviations of its limit. Limits: aspect_ratio>0, a0>0, alpha finite radians. Corners and jumps: No interior seam. At a jump that output is unavailable, with the reason, and the other outputs are normal. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** It uses the closed form `CL = a0 alpha / (1 + a0 / (pi AR))` and `CDi = CL^2 / (pi AR)`.
 
@@ -433,6 +465,8 @@ let [_, cl, _, _] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
 
 **It fails when:** an input is not a finite number or is out of range, `n` is odd, `work` is too short, the equations have no single answer, or a result is not finite.
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 **Method:** It puts one horseshoe vortex on each strip and solves the linear equations for the strength of each vortex.
 
 ### vlm_general
@@ -454,6 +488,8 @@ let [_, cl, _, _] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
 **Result:** three numbers with no unit: lift coefficient, induced drag coefficient and pitching moment coefficient (nose up is positive, reference chord is area divided by span).
 
 **It fails when:** an input is out of range (the error names it), the equations have no single answer, or a result is not finite.
+
+**Uncertain form:** none. This function takes plain numbers only.
 
 **Method:** One horseshoe vortex on each panel; the Biot-Savart law gives the influence; the flow must not pass through the surface at each control point. The derivation is in the module doc.
 
@@ -481,6 +517,8 @@ let mut work = [0.0_f64; 12];
 let result = lifting_line_general(8.0, 0.4, &[0.06, 0.1, 0.12], 6.0, &mut work).unwrap();
 assert!(result[0] > 0.0 && result[2] > 0.0);
 ```
+
+**Uncertain form:** none. This function takes plain numbers only.
 
 **Method:** All sine terms of the unswept lifting-line equation. The section lift changes linearly with effective angle. Angles are relative to each section's zero-lift angle. This function is available in Rust.
 
@@ -511,6 +549,8 @@ let result = lifting_line_nonlinear(8.0, 0.4, &[0.06, 0.1, 0.12],
 assert!(result[0] > 0.0);
 ```
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 **Method:** Starts from zero circulation and uses damped updates of the full sine series. It checks the difference before damping. Sweep and section data tables are outside this function. This function is available in Rust.
 
 ## Linear equations
@@ -530,6 +570,8 @@ assert!(result[0] > 0.0);
 **Result:** nothing. On success, the last number of each row holds the answer for that row. The function overwrites the other numbers, so keep a copy if you need them.
 
 **It fails when:** `n` is 0, the length of `a` is not `n * (n + 1)`, a number is not finite, the equations have no single answer, or a result is not finite.
+
+**Uncertain form:** none. This function takes plain numbers only.
 
 **Method:** It uses Gaussian elimination with row swaps.
 

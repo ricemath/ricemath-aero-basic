@@ -110,6 +110,9 @@ double[] gradient = measured.output(0).gradient();
 
 `nominal` has the same bits as `plain`. The uncertainty is in `stdDev()` and `gradient()`. A warning named `near_limit` in `warnings()` says an input is near a limit of its range. Plain calls do not change: they keep their types, results and errors, and they need no `Measured` value.
 
+For when to use uncertain numbers, how a warning looks and which outputs can be unavailable, see the [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
+
 ## Errors and memory
 
 Catch `AeroBasicException` to handle C input and solver errors. `kind()` is an enum: `INVALID_INPUT`, `NOT_FINITE`, `NOT_CONVERGED`, `SINGULAR`, `NULL_POINTER`, `PANIC` or `UNKNOWN_ERROR`. The exception message includes the kind, field and reason. No solver status is returned as a number.

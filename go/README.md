@@ -999,6 +999,10 @@ Each function is generic over `float64` and `float32`. Use `float64` unless you 
 
 The Go package follows the same formulas as the other languages of this library. Its results agree with the Rust results for the same inputs. The examples on this page print 6 digits. The panel method and the lifting-line method are numerical, so more panels or points give a better answer. The closed-form functions are exact to the number type.
 
+## Numbers with an uncertainty
+
+This section is optional. The plain functions above do not change. Each in-scope function has a twin with the suffix `U`, for example `Naca4ThicknessU(t, x, te)`, which takes `Measured` values (use `NewMeasured(value, stdDev)`) in the same order. See the [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 ## Release notes
 
 Version 0.1.1: the Go package has the 17 functions of this page.
