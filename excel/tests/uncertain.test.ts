@@ -34,14 +34,14 @@ await test("the _U functions agree with the reference table in value and std_dev
     const s = sds.split(",").map(Number);
     const tail = exact === undefined ? [] : [Number(exact)];
     const rows = fn(...v, ...tail, ...s) as number[][];
-    const plainResult = (plainFns[base] as Fn)(...v, ...tail);
+    const plainResult = plainFns[base]!(...v, ...tail);
     const nominal = typeof plainResult === "number" ? [plainResult] : (plainResult as number[][])[0];
-    const row = rows[Number(out)] as (number | string)[];
+    const row = rows[Number(out)]!;
     assert.equal(row[0], (nominal as number[])[Number(out)], `${name} value bits`);
     assert.ok(near(row[1] as number, Number(sd), 1e-9), `${name} ${out} std_dev`);
     checked += 1;
   }
-  assert.ok(checked > 30, `checked ${checked}`);
+  assert.ok(checked > 30, `checked ${String(checked)}`);
 });
 
 await test("an empty standard deviation cell counts as 0 and gives std_dev 0", (): void => {
@@ -58,11 +58,11 @@ await test("a bad std_dev is refused with #NUM! and the name std_dev", (): void 
 
 await test("a near limit input gives the result and a named warning in the note", (): void => {
   const [row] = uncertain.naca4_thickness_u(0.12, 0.999, 0, 0, 0.01);
-  assert.equal(row?.[0], plain.naca4_thickness(0.12, 0.999, 0));
-  assert.equal(row?.[2], "near_limit: x");
+  assert.equal(row[0], plain.naca4_thickness(0.12, 0.999, 0));
+  assert.equal(row[2], "near_limit: x");
   const exact = uncertain.naca4_thickness_u(0.12, 0.3, 0, 0, 0)[0];
-  assert.equal(exact?.[1], 0);
-  assert.equal(exact?.[2], "");
+  assert.equal(exact[1], 0);
+  assert.equal(exact[2], "");
 });
 
 await test("a multi-output function gives one row for each output", (): void => {
