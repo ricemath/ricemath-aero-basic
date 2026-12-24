@@ -8,7 +8,7 @@ import type {
   Quantity,
 } from "../../wasm/js/aero-basic.js";
 
-/** One cell of a _U result row: a number, the note text, or an Excel error. */
+// One cell of a _U result row: a number, the note text, or an Excel error.
 export type Cell = number | string | Error;
 type Dev = number | string | null | undefined;
 

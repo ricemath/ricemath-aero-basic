@@ -1033,7 +1033,7 @@
     {
       "id": "NACA4_THICKNESS_U",
       "name": "NACA4_THICKNESS_U",
-      "description": "One cell of a _U result row: a number, the note text, or an Excel error. */ export type Cell = number | string | Error; type Dev = number | string | null | undefined;  // An empty standard deviation cell counts as 0; a bad one is refused with its name. function sd(name: string, value: Dev): number { if (value === undefined || value === null || value === \"\") return 0; if (typeof value !== \"number\" || !Number.isFinite(value) || value < 0) { invalid(`std_dev of ${name}`, \"must be a finite number, not negative\"); } return value; } function rec(name: string, value: number, dev: Dev): Measurable { return { value, stdDev: sd(name, dev) }; } function warned(notes: MeasuredNotes, output: string): string { const inputs = notes.warnings.filter((w) => w.output === output).map((w) => w.input); return inputs.length === 0 ? \"\" : `near_limit: ${[...new Set(inputs)].join(\", \")}`; } function cells(q: Quantity, notes: MeasuredNotes, output: string): Cell[] { const reason = notes.unavailable[output]; if (reason !== undefined || q.value === null || q.stdDev === null) { return [errorCell(\"#N/A\", reason ?? \"\"), errorCell(\"#N/A\", reason ?? \"\"), reason ?? \"\"]; } return [q.value, q.stdDev, warned(notes, output)]; } function one(result: Quantity & MeasuredNotes): Cell[][] { return [cells(result, result, \"value\")]; } function many( result: Readonly<Record<string, Quantity>> & MeasuredNotes, fields: readonly string[], ): Cell[][] { return fields.map((f) => cells(result[f] as Quantity, result, f)); }  /** , with its standard deviation from the standard deviations of the inputs.",
+      "description": "Returns the NACA 4-digit half thickness, with its standard deviation from the standard deviations of the inputs.",
       "parameters": [
         {
           "name": "t",
@@ -1074,7 +1074,7 @@
     {
       "id": "NACA4_CAMBER_U",
       "name": "NACA4_CAMBER_U",
-      "description": ", with its standard deviation from the standard deviations of the inputs.",
+      "description": "Returns the NACA 4-digit mean line and slope, with its standard deviation from the standard deviations of the inputs.",
       "parameters": [
         {
           "name": "m",
@@ -1121,7 +1121,7 @@
     {
       "id": "NACA4_SURFACE_U",
       "name": "NACA4_SURFACE_U",
-      "description": ", with its standard deviation from the standard deviations of the inputs.",
+      "description": "Returns the upper and lower NACA 4-digit surface points, with its standard deviation from the standard deviations of the inputs.",
       "parameters": [
         {
           "name": "m",
@@ -1186,7 +1186,7 @@
     {
       "id": "NACA4_THICKNESS_MAX_U",
       "name": "NACA4_THICKNESS_MAX_U",
-      "description": ", with its standard deviation from the standard deviations of the inputs.",
+      "description": "Returns the maximum half thickness of a NACA 4-digit section, with its standard deviation from the standard deviations of the inputs.",
       "parameters": [
         {
           "name": "t",
@@ -1215,7 +1215,7 @@
     {
       "id": "JOUKOWSKI_POINT_U",
       "name": "JOUKOWSKI_POINT_U",
-      "description": ", with its standard deviation from the standard deviations of the inputs.",
+      "description": "Returns a point of the Joukowski airfoil, with its standard deviation from the standard deviations of the inputs.",
       "parameters": [
         {
           "name": "mux",
@@ -1262,7 +1262,7 @@
     {
       "id": "JOUKOWSKI_LIFT_U",
       "name": "JOUKOWSKI_LIFT_U",
-      "description": ", with its standard deviation from the standard deviations of the inputs.",
+      "description": "Returns the lift of the Joukowski airfoil, with its standard deviation from the standard deviations of the inputs.",
       "parameters": [
         {
           "name": "mux",
@@ -1309,7 +1309,7 @@
     {
       "id": "JOUKOWSKI_CP_U",
       "name": "JOUKOWSKI_CP_U",
-      "description": ", with its standard deviation from the standard deviations of the inputs.",
+      "description": "Returns the pressure coefficient on the Joukowski airfoil, with its standard deviation from the standard deviations of the inputs.",
       "parameters": [
         {
           "name": "mux",
@@ -1368,7 +1368,7 @@
     {
       "id": "ELLIPTIC_WING_U",
       "name": "ELLIPTIC_WING_U",
-      "description": ", with its standard deviation from the standard deviations of the inputs.",
+      "description": "Returns the lift of an elliptic wing, with its standard deviation from the standard deviations of the inputs.",
       "parameters": [
         {
           "name": "aspect_ratio",
@@ -1415,7 +1415,7 @@
     {
       "id": "NACA5_CONSTANTS_U",
       "name": "NACA5_CONSTANTS_U",
-      "description": ", with its standard deviation from the standard deviations of the inputs.",
+      "description": "Returns the constants of a NACA 5-digit mean line, with its standard deviation from the standard deviations of the inputs.",
       "parameters": [
         {
           "name": "design_cl",
@@ -1450,7 +1450,7 @@
     {
       "id": "NACA5_CAMBER_U",
       "name": "NACA5_CAMBER_U",
-      "description": ", with its standard deviation from the standard deviations of the inputs.",
+      "description": "Returns the NACA 5-digit mean line and slope, with its standard deviation from the standard deviations of the inputs.",
       "parameters": [
         {
           "name": "design_cl",
@@ -1497,7 +1497,7 @@
     {
       "id": "NACA5_SURFACE_U",
       "name": "NACA5_SURFACE_U",
-      "description": ", with its standard deviation from the standard deviations of the inputs.",
+      "description": "Returns the upper and lower NACA 5-digit surface points, with its standard deviation from the standard deviations of the inputs.",
       "parameters": [
         {
           "name": "design_cl",
@@ -1562,7 +1562,7 @@
     {
       "id": "THIN_NACA4_U",
       "name": "THIN_NACA4_U",
-      "description": ", with its standard deviation from the standard deviations of the inputs.",
+      "description": "Returns the thin-airfoil results of a NACA 4-digit mean line, with its standard deviation from the standard deviations of the inputs.",
       "parameters": [
         {
           "name": "m",
@@ -1609,7 +1609,7 @@
     {
       "id": "THIN_NACA4_FOURIER_U",
       "name": "THIN_NACA4_FOURIER_U",
-      "description": ", with its standard deviation from the standard deviations of the inputs.",
+      "description": "Returns a Fourier coefficient of a NACA 4-digit mean line, with its standard deviation from the standard deviations of the inputs.",
       "parameters": [
         {
           "name": "m",
@@ -1650,7 +1650,7 @@
     {
       "id": "THWAITES_LAMBDA_U",
       "name": "THWAITES_LAMBDA_U",
-      "description": ", with its standard deviation from the standard deviations of the inputs.",
+      "description": "Returns the thwaites lambda boundary-layer result, with its standard deviation from the standard deviations of the inputs.",
       "parameters": [
         {
           "name": "theta",
@@ -1697,7 +1697,7 @@
     {
       "id": "THWAITES_L_CB_U",
       "name": "THWAITES_L_CB_U",
-      "description": ", with its standard deviation from the standard deviations of the inputs.",
+      "description": "Returns the thwaites l cb boundary-layer result, with its standard deviation from the standard deviations of the inputs.",
       "parameters": [
         {
           "name": "lambda",
@@ -1720,7 +1720,7 @@
     {
       "id": "THWAITES_H_CB_U",
       "name": "THWAITES_H_CB_U",
-      "description": ", with its standard deviation from the standard deviations of the inputs.",
+      "description": "Returns the thwaites h cb boundary-layer result, with its standard deviation from the standard deviations of the inputs.",
       "parameters": [
         {
           "name": "lambda",
@@ -1743,7 +1743,7 @@
     {
       "id": "KP_DELTA_STAR_RATIO_U",
       "name": "KP_DELTA_STAR_RATIO_U",
-      "description": ", with its standard deviation from the standard deviations of the inputs.",
+      "description": "Returns the kp delta star ratio boundary-layer result, with its standard deviation from the standard deviations of the inputs.",
       "parameters": [
         {
           "name": "lambda",
@@ -1766,7 +1766,7 @@
     {
       "id": "KP_THETA_RATIO_U",
       "name": "KP_THETA_RATIO_U",
-      "description": ", with its standard deviation from the standard deviations of the inputs.",
+      "description": "Returns the kp theta ratio boundary-layer result, with its standard deviation from the standard deviations of the inputs.",
       "parameters": [
         {
           "name": "lambda",
@@ -1789,7 +1789,7 @@
     {
       "id": "KP_WALL_SHEAR_PARAMETER_U",
       "name": "KP_WALL_SHEAR_PARAMETER_U",
-      "description": ", with its standard deviation from the standard deviations of the inputs.",
+      "description": "Returns the kp wall shear parameter boundary-layer result, with its standard deviation from the standard deviations of the inputs.",
       "parameters": [
         {
           "name": "lambda",
@@ -1812,7 +1812,7 @@
     {
       "id": "HEAD_H1_CB_U",
       "name": "HEAD_H1_CB_U",
-      "description": ", with its standard deviation from the standard deviations of the inputs.",
+      "description": "Returns the head h1 cb boundary-layer result, with its standard deviation from the standard deviations of the inputs.",
       "parameters": [
         {
           "name": "h",
@@ -1835,7 +1835,7 @@
     {
       "id": "HEAD_ENTRAINMENT_F_CB_U",
       "name": "HEAD_ENTRAINMENT_F_CB_U",
-      "description": ", with its standard deviation from the standard deviations of the inputs.",
+      "description": "Returns the head entrainment f cb boundary-layer result, with its standard deviation from the standard deviations of the inputs.",
       "parameters": [
         {
           "name": "h1",
@@ -1858,7 +1858,7 @@
     {
       "id": "LUDWIEG_TILLMANN_CF_U",
       "name": "LUDWIEG_TILLMANN_CF_U",
-      "description": ", with its standard deviation from the standard deviations of the inputs.",
+      "description": "Returns the ludwieg tillmann cf boundary-layer result, with its standard deviation from the standard deviations of the inputs.",
       "parameters": [
         {
           "name": "h",
@@ -1893,7 +1893,7 @@
     {
       "id": "NACA5_REFLEX_CAMBER_U",
       "name": "NACA5_REFLEX_CAMBER_U",
-      "description": ", with its standard deviation from the standard deviations of the inputs.",
+      "description": "Returns height in chord units and dimensionless slope of a reflexed mean line, with its standard deviation from the standard deviations of the inputs.",
       "parameters": [
         {
           "name": "designation",
@@ -1934,7 +1934,7 @@
     {
       "id": "NACA5_REFLEX_SURFACE_U",
       "name": "NACA5_REFLEX_SURFACE_U",
-      "description": ", with its standard deviation from the standard deviations of the inputs.",
+      "description": "Returns upper and lower reflexed surface points in chord units, with its standard deviation from the standard deviations of the inputs.",
       "parameters": [
         {
           "name": "designation",
@@ -1993,7 +1993,7 @@
     {
       "id": "NACA6_MEAN_LINE_U",
       "name": "NACA6_MEAN_LINE_U",
-      "description": ", with its standard deviation from the standard deviations of the inputs.",
+      "description": "Returns height in chord units and dimensionless slope of a 6-series mean line, with its standard deviation from the standard deviations of the inputs.",
       "parameters": [
         {
           "name": "a",
@@ -2040,7 +2040,7 @@
     {
       "id": "NACA6_MEAN_LINE_G_H_U",
       "name": "NACA6_MEAN_LINE_G_H_U",
-      "description": ", with its standard deviation from the standard deviations of the inputs.",
+      "description": "Returns the dimensionless g and h of a 6-series mean line, with its standard deviation from the standard deviations of the inputs.",
       "parameters": [
         {
           "name": "a",
