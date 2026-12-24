@@ -15,10 +15,12 @@ import argparse
 import hashlib
 import pathlib
 import sys
-from collections.abc import Callable
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import mpmath as mp
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 Num = Any
 
