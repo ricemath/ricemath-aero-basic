@@ -576,7 +576,30 @@ test('platform and C workflows match the template outside library env values', (
         .replace(header, `${header}  LIB_UNCERTAIN_HEADER: ricemath_aero_basic_uncertain.h\n`)
         .replace(copy, `${copy}          cp capi/include/"$LIB_UNCERTAIN_HEADER" "$package/include/"\n`);
     }
-    assert.equal(readFileSync(join(root, '.github/workflows', name), 'utf8'), expected);
+    const actual = readFileSync(join(root, '.github/workflows', name), 'utf8');
+    if (name === 'release-ci.yml') {
+      assert.equal(actual, expected);
+      continue;
+    }
+    // Owner decision D214: the C archives add Windows on ARM64 and processor levels. Each template
+    // line stays, in order, except the lines that these additions change.
+    const changed = [
+      /^        if: runner\.os [!=]= 'Windows'$/,
+      /-requires Microsoft\.VisualStudio\.Component\.VC\.Tools\.x86\.x64/,
+      /VsDevCmd\.bat.* -arch=x64 /,
+      /^          name: c-archive-\$\{\{ matrix\.target \}\}$/,
+      /-eq 5$/,
+      /^          for target in /,
+      /gh release create/,
+    ];
+    const kept = expected.split('\n').filter((line) => !changed.some((pattern) => pattern.test(line)));
+    const rest = actual.split('\n');
+    let at = 0;
+    for (const line of kept) {
+      const found = rest.indexOf(line, at);
+      assert.notEqual(found, -1, `template line missing or moved: ${line}`);
+      at = found + 1;
+    }
   }
 });
 
@@ -645,9 +668,12 @@ test('Maven workflow replays the packaged jar with repository fixtures on every 
   const c = readFileSync(join(root, '.github/workflows/c-release.yml'), 'utf8');
   const pairs = (value) => [...value.matchAll(/- target: (\S+)\n\s+os: (\S+)/g)]
     .map((match) => match.slice(1));
-  assert.deepEqual(pairs(text), pairs(c));
+  // The C matrix repeats a target for each processor level; the jar replay has no Windows ARM64 runner.
+  const unique = (list) => list.filter((pair, index) => list.findIndex((other) => other[0] === pair[0]) === index);
+  const cPairs = unique(pairs(c)).filter(([target]) => target !== 'aarch64-pc-windows-msvc');
+  assert.deepEqual(pairs(text), cPairs);
   const replay = text.split('\n  replay:\n')[1].split('\n  publish:\n')[0];
-  for (const [, os] of pairs(c)) assert.ok(replay.includes(os), os);
+  for (const [, os] of cPairs) assert.ok(replay.includes(os), os);
   assert.match(replay, /uses: actions\/checkout@[0-9a-f]{40}/);
   assert.match(replay, /unset RICEMATH_AERO_BASIC_LIB/);
   assert.match(replay, /com\.ricemath\.aerobasic\.ReplayTest/);
