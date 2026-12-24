@@ -5,6 +5,7 @@
 program replay
   use, intrinsic :: iso_c_binding
   use, intrinsic :: iso_fortran_env, only: int64
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_nan
   use ricemath_aerobasic
   implicit none
 
@@ -100,7 +101,7 @@ contains
   function as_int(v) result(k)
     real(c_double), intent(in) :: v
     integer :: k
-    if (v /= v) then
+    if (ieee_is_nan(v)) then
       k = 0
     else if (abs(v) > 2.0e9_c_double) then
       k = int(sign(2.0e9_c_double, v))
@@ -115,7 +116,7 @@ contains
     character(len=:), allocatable :: parts(:)
     real(c_double), allocatable :: x(:), want(:), out(:), a(:), cp(:), nodes(:)
     integer(c_int32_t) :: status, want_status
-    integer :: number, n, i, nn, ios
+    integer :: number, n, nn, ios
     character(len=64) :: field, want_field
     logical :: same
 

@@ -785,7 +785,8 @@ module ricemath_aerobasic
   public :: rm_aerobasic_ludwieg_tillmann_cf, rm_aerobasic_ludwieg_tillmann_cf_f32
   public :: rm_aerobasic_thwaites_lambda, rm_aerobasic_thwaites_lambda_f32
   public :: rm_aerobasic_thwaites_theta, rm_aerobasic_thwaites_theta_f32
-  public :: aerobasic_kp_delta_star_ratio, aerobasic_kp_theta_ratio, aerobasic_kp_wall_shear_parameter, aerobasic_ludwieg_tillmann_cf, aerobasic_thwaites_lambda, aerobasic_thwaites_theta
+  public :: aerobasic_kp_delta_star_ratio, aerobasic_kp_theta_ratio, aerobasic_kp_wall_shear_parameter
+  public :: aerobasic_ludwieg_tillmann_cf, aerobasic_thwaites_lambda, aerobasic_thwaites_theta
   public :: rm_aerobasic_solve_dense, rm_aerobasic_solve_dense_f32
   public :: rm_aerobasic_naca4_thickness, rm_aerobasic_naca4_thickness_f32
   public :: rm_aerobasic_naca4_camber, rm_aerobasic_naca4_camber_f32
