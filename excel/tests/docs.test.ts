@@ -68,7 +68,8 @@ await test("docs/excel.md has the user-page sections, a full section per functio
   const later = doc.slice(doc.indexOf("\n## Uncertainty\n"));
   assert.ok(later.includes("existing formula gives the same result"), "no unchanged-formulas text");
   assert.ok(doc.indexOf("\n## Uncertainty\n") > doc.indexOf("\n## Errors\n"));
-  for (const item of uncertain) assert.ok(later.includes(`\`${item.id}\``), `${item.id} is not listed`);
+  for (const item of uncertain)
+    assert.ok(later.includes(`\`${item.id}\``), `${item.id} is not listed`);
   for (const section of [
     "Install",
     "Quick start",

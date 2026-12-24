@@ -98,7 +98,10 @@ for (const m of src.matchAll(blocks)) {
     .map((p) => (p === "te" ? "trailingEdge(te)" : EXACT.has(p) ? p : `rec("${p}", ${p}, sd_${p})`))
     .join(", ");
   const head = `export function ${fn}_u(${sig.join(", ")}): Cell[][] {`;
-  text += head.length <= 100 ? `${head}\n` : `export function ${fn}_u(\n${sig.map((p) => `  ${p},\n`).join("")}): Cell[][] {\n`;
+  text +=
+    head.length <= 100
+      ? `${head}\n`
+      : `export function ${fn}_u(\n${sig.map((p) => `  ${p},\n`).join("")}): Cell[][] {\n`;
   const list = fields ? `[${fields.map((f) => `"${f}"`).join(", ")}]` : "";
   const call = `engine().f64.${info.member}(${args})`;
   const inner = fields ? `many(${call}, ${list})` : `one(${call})`;
@@ -109,13 +112,21 @@ for (const m of src.matchAll(blocks)) {
     if (callLine.length <= 100) text += `  return call(() =>\n${callLine}\n  );\n}\n`;
     else {
       const flatCall = `      ${call},`;
-      const argLines = flatCall.length <= 100 ? "" : params
-        .map((p) => (p === "te" ? "trailingEdge(te)" : EXACT.has(p) ? p : `rec("${p}", ${p}, sd_${p})`))
-        .map((a) => `        ${a},\n`)
-        .join("");
+      const argLines =
+        flatCall.length <= 100
+          ? ""
+          : params
+              .map((p) =>
+                p === "te" ? "trailingEdge(te)" : EXACT.has(p) ? p : `rec("${p}", ${p}, sd_${p})`,
+              )
+              .map((a) => `        ${a},\n`)
+              .join("");
       const open = fields ? "    many(\n" : "    one(\n";
       const close = fields ? `      ${list},\n    ),\n` : "    ),\n";
-      const callText = flatCall.length <= 100 ? `${flatCall}\n` : `      engine().f64.${info.member}(\n${argLines}      ),\n`;
+      const callText =
+        flatCall.length <= 100
+          ? `${flatCall}\n`
+          : `      engine().f64.${info.member}(\n${argLines}      ),\n`;
       text += `  return call(() =>\n${open}${callText}${close}  );\n}\n`;
     }
   }
@@ -125,7 +136,9 @@ for (const m of src.matchAll(blocks)) {
 const target = join(root, "excel/src/functions_u.ts");
 if (process.argv.includes("--check")) {
   if (readFileSync(target, "utf8") !== out) {
-    console.error("gen_uncertain: functions_u.ts is out of date; run node excel/tools/gen_uncertain.mjs");
+    console.error(
+      "gen_uncertain: functions_u.ts is out of date; run node excel/tools/gen_uncertain.mjs",
+    );
     process.exit(1);
   }
 } else writeFileSync(target, out);
