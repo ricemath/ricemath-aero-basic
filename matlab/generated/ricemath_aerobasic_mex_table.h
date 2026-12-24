@@ -336,7 +336,7 @@ static const char *const rm_mex_names_naca5_reflex_camber[] = {"design_cl", "x"}
 static int32_t rm_mex_u_naca5_reflex_camber(const double *v, const double *s, const double *x,
     rm_measured_out *out, double *grad, RmAerobasicErrorDetail *d)
 {
-  return rm_aerobasic_naca5_reflex_camber_propagate(v, s, NULL, (int32_t)x[0], out, grad, d);
+  return rm_aerobasic_naca5_reflex_camber_propagate((int32_t)x[0], v, s, NULL, out, grad, d);
 }
 
 static int32_t rm_mex_naca5_reflex_surface(const double *a, double *out,
@@ -356,7 +356,7 @@ static const char *const rm_mex_names_naca5_reflex_surface[] = {"design_cl", "t"
 static int32_t rm_mex_u_naca5_reflex_surface(const double *v, const double *s, const double *x,
     rm_measured_out *out, double *grad, RmAerobasicErrorDetail *d)
 {
-  return rm_aerobasic_naca5_reflex_surface_propagate(v, s, NULL, (int32_t)x[0], (int32_t)x[1], out, grad, d);
+  return rm_aerobasic_naca5_reflex_surface_propagate((int32_t)x[0], v, s, NULL, (int32_t)x[1], out, grad, d);
 }
 
 static int32_t rm_mex_naca6_mean_line(const double *a, double *out,

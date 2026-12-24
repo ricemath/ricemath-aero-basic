@@ -141,9 +141,12 @@ def propagated() -> set[str]:
 def measured_adapter(name: str, inputs: list[list[str]]) -> str:
     """Generate the adapter from plain-order arrays to the C propagation export."""
     exact = [ty for ty, _ in inputs if ty != "double"]
+    lead = 0
+    while lead < len(inputs) and inputs[lead][0] != "double":
+        lead += 1
     args = [f"({ty})x[{k}]" for k, ty in enumerate(exact)]
     names = ", ".join(f'"{arg}"' for ty, arg in inputs if ty == "double")
-    call = ", ".join(["v", "s", "NULL", *args, "out", "grad", "d"])
+    call = ", ".join([*args[:lead], "v", "s", "NULL", *args[lead:], "out", "grad", "d"])
     return (
         f"static const char *const rm_mex_names_{name}[] = {{{names}}};\n"
         f"static int32_t rm_mex_u_{name}(const double *v, const double *s, const double *x,\n"

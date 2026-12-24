@@ -267,7 +267,11 @@ static void rm_measured_call(const RmMexEntry *e, mxArray *plhs[], const mxArray
     mxDestroyArray(gone);
     return;
   }
-  plhs[0] = mxCreateStructMatrix(1, 1, e->nout, e->fields);
+  const char *keys[RM_MEX_MAX_OUT];
+  for (int j = 0; j < e->nout; j++) {
+    keys[j] = e->fields[j];
+  }
+  plhs[0] = mxCreateStructMatrix(1, 1, e->nout, keys);
   for (int j = 0; j < e->nout; j++) {
     mxSetFieldByNumber(plhs[0], 0, j, rm_out_struct(&out[j], &grad[(size_t)j * n], n));
   }
