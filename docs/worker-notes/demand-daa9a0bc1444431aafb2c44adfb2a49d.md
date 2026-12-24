@@ -1,2 +1,3 @@
 Plan: add Java uncertainty README section, feature + bdd test modeled on python one, verify Java API.
 Added README section, feature, bdd test; 5 pass. Running gate.
+- 2026-12-24T06:13:34Z launcher: no commit for 60 s; 182 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-daa9a0bc1444431aafb2c44adfb2a49d.md, fortran/README.md, fortran/fpm.toml, fortran/src/ricemath_aerobasic.f90, fortran/src/ricemath_aerobasic_uncertain.f90, fortran/test/uncertain.f90, java/README.md, tests/features/aerobasic_java_documentation.feature, tests/fortran_uncertain.rs, tests/test_bdd_aerobasic_java_documentation.py.
