@@ -68,7 +68,7 @@ def _find_measured(value: object, depth: int = 0) -> bool:
     """Tell whether a value, or a short sequence of values, holds an uncertain number."""
     if _measured(value):
         return True
-    if depth < 2 and isinstance(value, (list, tuple)):
+    if depth < 3 and isinstance(value, (list, tuple)):
         return any(_find_measured(item, depth + 1) for item in value)
     return False
 
