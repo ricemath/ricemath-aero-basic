@@ -62,7 +62,8 @@ end
 %! % Given mixed inputs and zero deviations, then exact inputs give zero deviation.
 %! r = ricemath.aerobasic.naca4_camber(measured(0.02, 0), 0.4, 0.3);
 %! assert(r.yc.std_dev, 0);
-%! assert(r.yc.value, ricemath.aerobasic.naca4_camber(0.02, 0.4, 0.3).yc);
+%! plain = ricemath.aerobasic.naca4_camber(0.02, 0.4, 0.3);
+%! assert(r.yc.value, plain.yc);
 %! m = ricemath.aerobasic.naca4_camber(measured(0.02, 0.001), 0.4, 0.3);
 %! assert(m.yc.std_dev > 0);
 %! assert(numel(m.yc.gradient), 3);
