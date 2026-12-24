@@ -229,9 +229,8 @@ package body Ricemath_Aero_Basic.Thwaites is
    function H1_Grad (X : Real) return Real
    is (if X <= 1.6 then H1_Lo_Grad (X) else H1_Hi_Grad (X));
    function H1_Step return Real
-   is (abs
-         ((3.3 + 1.5501 * Power (1.6 - 0.6778, -3.064))
-          - (3.3 + 0.8234 * Power (1.6 - 1.1, -1.287))));
+   is (abs ((3.3 + 1.5501 * Power (1.6 - 0.6778, -3.064))
+            - (3.3 + 0.8234 * Power (1.6 - 1.1, -1.287))));
    function Entrainment_Grad (X : Real) return Real
    is (0.0306 * (-0.6169) * Power (X - 3.0, -1.6169));
 
@@ -254,10 +253,7 @@ package body Ricemath_Aero_Basic.Thwaites is
       E   : out Error);
 
    procedure Measured_One
-     (X   : Measured;
-      Res : out Measured_Result;
-      Ok  : out Boolean;
-      E   : out Error)
+     (X : Measured; Res : out Measured_Result; Ok : out Boolean; E : out Error)
    is
       V, G, Total, Seam_Grad : Real;
       Hit, Jump              : Boolean;
@@ -279,8 +275,16 @@ package body Ricemath_Aero_Basic.Thwaites is
       Res.Value := V;
       if Has_Seam then
          Unc.Seam_One
-           (X.Value, X.Std_Dev, At_X, Step, G_Lo (X.Value), G_Hi (X.Value),
-            Hit, Jump, Total, Seam_Grad);
+           (X.Value,
+            X.Std_Dev,
+            At_X,
+            Step,
+            G_Lo (X.Value),
+            G_Hi (X.Value),
+            Hit,
+            Jump,
+            Total,
+            Seam_Grad);
          if Jump then
             Res.Value := 0.0;
             Res.Note := Unc.Gone (Reason);
@@ -304,9 +308,18 @@ package body Ricemath_Aero_Basic.Thwaites is
    end Measured_One;
 
    procedure ML is new
-     Measured_One (L, Lcb_Grad, "lambda", -0.09, 0.1, True, 0.0, 0.0,
-                   Lcb_Lo_Grad, Lcb_Hi_Grad,
-                   "jump in the output near lambda = 0");
+     Measured_One
+       (L,
+        Lcb_Grad,
+        "lambda",
+        -0.09,
+        0.1,
+        True,
+        0.0,
+        0.0,
+        Lcb_Lo_Grad,
+        Lcb_Hi_Grad,
+        "jump in the output near lambda = 0");
    procedure MH is new Measured_One (H, Shape_Grad, "lambda", -0.09, 0.1);
    procedure MD is new
      Measured_One (D, Displacement_Grad, "lambda", -12.0, 12.0);
@@ -314,8 +327,18 @@ package body Ricemath_Aero_Basic.Thwaites is
    procedure MW is new
      Measured_One (W, Wall_Shear_Grad, "lambda", -12.0, 12.0);
    procedure MH1 is new
-     Measured_One (H1, H1_Grad, "h", 1.1, Real'Last, True, 1.6, H1_Step,
-                   H1_Lo_Grad, H1_Hi_Grad, "jump in the output near h = 1.6");
+     Measured_One
+       (H1,
+        H1_Grad,
+        "h",
+        1.1,
+        Real'Last,
+        True,
+        1.6,
+        H1_Step,
+        H1_Lo_Grad,
+        H1_Hi_Grad,
+        "jump in the output near h = 1.6");
    procedure MF is new
      Measured_One (F, Entrainment_Grad, "h1", 3.0, Real'Last);
 
@@ -369,10 +392,10 @@ package body Ricemath_Aero_Basic.Thwaites is
       Ok              : out Boolean;
       E               : out Error)
    is
-      V, T2   : Real;
-      S       : constant Unc.Real_Array :=
+      V, T2 : Real;
+      S     : constant Unc.Real_Array :=
         [Theta.Std_Dev, Nu.Std_Dev, Dudx.Std_Dev];
-      G       : Unc.Real_Array (1 .. 3);
+      G     : Unc.Real_Array (1 .. 3);
    begin
       Result := (Inputs => 3, others => <>);
       Unc.Check_Std_Devs (S, Ok, E);
@@ -413,8 +436,7 @@ package body Ricemath_Aero_Basic.Thwaites is
       Ok              : out Boolean;
       E               : out Error) is
    begin
-      Thwaites_Lambda
-        (Theta, Nu, Dudx, Unc.Identity (3), Result, Ok, E);
+      Thwaites_Lambda (Theta, Nu, Dudx, Unc.Identity (3), Result, Ok, E);
    end Thwaites_Lambda;
 
    procedure Ludwieg_Tillmann_Cf
@@ -441,15 +463,14 @@ package body Ricemath_Aero_Basic.Thwaites is
       if not Ok then
          return;
       end if;
-      G :=
-        [-0.678 * Real (Wide.Log (10.0)) * V, -0.268 * V / Re_Theta.Value];
+      G := [-0.678 * Real (Wide.Log (10.0)) * V, -0.268 * V / Re_Theta.Value];
       Result.Value := V;
       Result.Gradient := G;
       Result.Std_Dev := Unc.Deviation (G, S, Corr);
       if Unc.Near_Limit_Of (H.Value, H.Std_Dev, 1.0, Real'Last) then
          Result.Note := Unc.Near ("h");
       elsif Unc.Near_Limit_Of
-          (Re_Theta.Value, Re_Theta.Std_Dev, 0.0, Real'Last)
+              (Re_Theta.Value, Re_Theta.Std_Dev, 0.0, Real'Last)
       then
          Result.Note := Unc.Near ("re_theta");
       end if;

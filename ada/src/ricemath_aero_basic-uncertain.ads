@@ -49,8 +49,7 @@ is
    function Identity (N : Positive) return Matrix;
 
    --  Not-negative finite deviations: else Invalid ("std_dev", ...).
-   procedure Check_Std_Devs
-     (S : Real_Array; Ok : out Boolean; E : out Error);
+   procedure Check_Std_Devs (S : Real_Array; Ok : out Boolean; E : out Error);
 
    --  Square, unit diagonal, symmetric, entries in [-1, 1].
    procedure Check_Corr

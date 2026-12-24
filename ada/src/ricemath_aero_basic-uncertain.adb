@@ -23,8 +23,8 @@ package body Ricemath_Aero_Basic.Uncertain is
 
    function Image (N : Note_Record) return String
    is (case N.Kind is
-         when None => "none",
-         when Near_Limit => "near_limit: " & N.Text (1 .. N.Text_Length),
+         when None        => "none",
+         when Near_Limit  => "near_limit: " & N.Text (1 .. N.Text_Length),
          when Unavailable => "unavailable: " & N.Text (1 .. N.Text_Length));
 
    function Get_Value (R : Measured_Result) return Real is
@@ -52,8 +52,8 @@ package body Ricemath_Aero_Basic.Uncertain is
       return M;
    end Identity;
 
-   procedure Check_Std_Devs
-     (S : Real_Array; Ok : out Boolean; E : out Error) is
+   procedure Check_Std_Devs (S : Real_Array; Ok : out Boolean; E : out Error)
+   is
    begin
       Ok := True;
       E := (Kind => Not_Finite);
@@ -98,9 +98,11 @@ package body Ricemath_Aero_Basic.Uncertain is
          for J in G'Range loop
             V :=
               V
-              + G (I) * G (J)
+              + G (I)
+                * G (J)
                 * C (C'First (1) + I - G'First, C'First (2) + J - G'First)
-                * S (S'First + I - G'First) * S (S'First + J - G'First);
+                * S (S'First + I - G'First)
+                * S (S'First + J - G'First);
          end loop;
       end loop;
       return Elementary.Sqrt (Real'Max (V, 0.0));
