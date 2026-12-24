@@ -286,6 +286,7 @@ gcc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include java/src/test/nativ
 java --enable-native-access=ALL-UNNAMED -Dricemath.aero-basic.lib="$java_native_lib" -cp target/java com.ricemath.aerobasic.NativeComparisonTest "$PWD/target/java/native-results"
 java --enable-native-access=ALL-UNNAMED -Dricemath.aero-basic.lib="$java_native_lib" -cp target/java com.ricemath.aerobasic.LoaderTest "$java_native_lib"
 java --enable-native-access=ALL-UNNAMED -cp target/java com.ricemath.aerobasic.MeasuredTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.aero-basic.lib="$java_native_lib" -cp target/java com.ricemath.aerobasic.PropagateTest
 for java_test in BindingTest ReplayTest Example; do
   java --enable-native-access=ALL-UNNAMED -Dricemath.aero-basic.lib="$java_native_lib" -cp target/java "com.ricemath.aerobasic.$java_test"
 done

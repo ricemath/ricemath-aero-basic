@@ -77,7 +77,7 @@ public final class PropagateTest {
         BindingTest.check(rows == 43, "all reference rows replayed");
 
         // Exact inputs, identity default and correlated variance.
-        double[] v = {0.4, 5.0e5};
+        double[] v = {1.4, 5.0e5};
         double[] s = {0.02, 1.0e4};
         double[] identity = {1.0, 0.0, 0.0, 1.0};
         var plain = AeroBasic.ludwiegTillmannCfPropagate(v, s, null).output(0);
@@ -90,20 +90,20 @@ public final class PropagateTest {
         var tied = AeroBasic.ludwiegTillmannCfPropagate(v, s, corr).output(0);
         double var = g[0] * g[0] * s[0] * s[0] + g[1] * g[1] * s[1] * s[1] + 2 * g[0] * g[1] * s[0] * s[1] * r;
         agree(tied.stdDev(), Math.sqrt(var), "correlated variance");
-        var exact = AeroBasic.ludwiegTillmannCf(Measured.exact(0.4), Measured.exact(5.0e5)).output(0);
+        var exact = AeroBasic.ludwiegTillmannCf(Measured.exact(1.4), Measured.exact(5.0e5)).output(0);
         BindingTest.check(exact.stdDev() == 0.0, "all exact inputs give zero stdDev");
-        var half = AeroBasic.ludwiegTillmannCf(new Measured(0.4, 0.02), Measured.exact(5.0e5)).output(0);
+        var half = AeroBasic.ludwiegTillmannCf(new Measured(1.4, 0.02), Measured.exact(5.0e5)).output(0);
         agree(half.stdDev(), Math.abs(g[0]) * s[0], "an exact input adds no variance");
 
         // The nominal value is the plain result, bit for bit.
-        BindingTest.check(Double.doubleToLongBits(plain.value()) == Double.doubleToLongBits(AeroBasic.ludwiegTillmannCf(0.4, 5.0e5)), "plain bits");
+        BindingTest.check(Double.doubleToLongBits(plain.value()) == Double.doubleToLongBits(AeroBasic.ludwiegTillmannCf(1.4, 5.0e5)), "plain bits");
         BindingTest.check(Double.doubleToLongBits(AeroBasic.thwaitesLCb(new Measured(0.05, 0.001)).output(0).value())
             == Double.doubleToLongBits(AeroBasic.thwaitesLCb(0.05)), "plain bits, one input");
         BindingTest.check(AeroBasic.thwaitesLCb(0.05f) == AeroBasic.thwaitesLCb(0.05f), "float overload still resolves");
         var s4 = AeroBasic.naca4SurfacePropagate(new double[] {0.02, 0.4, 0.12, 0.5}, new double[] {0, 0, 0, 0}, null, 0);
         var p4 = AeroBasic.naca4Surface(0.02, 0.4, 0.12, 0.5, 0);
         BindingTest.check(s4.output(0).value() == p4.xu() && s4.output(3).value() == p4.yl(), "surface nominal bits");
-        BindingTest.check(AeroBasic.naca5ReflexCamber(210, Measured.exact(0.3), Measured.exact(0.4)).outputs().size() == 2, "designation overload");
+        BindingTest.check(AeroBasic.naca5ReflexCamber(221, Measured.exact(0.3), Measured.exact(0.4)).outputs().size() == 2, "designation overload");
 
         // Failures.
         expect(() -> AeroBasic.thwaitesLCb(Measured.exact(100.0)), AeroBasicException.Kind.INVALID_INPUT);
