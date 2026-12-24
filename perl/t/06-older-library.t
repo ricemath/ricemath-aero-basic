@@ -2,8 +2,9 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
+use Carp       qw(croak);
 use File::Temp qw(tempdir);
-use FindBin     qw($Bin);
+use FindBin    qw($Bin);
 
 # A stub C library, built here with cc, that has one plain export and the note text, but no
 # _propagate export. It stands for the released library 0.1.2.
@@ -27,9 +28,9 @@ skip_all('no C compiler (cc)') if system('cc --version >/dev/null 2>&1') != 0;
 my $dir = tempdir( CLEANUP => 1 );
 my $src = "$dir/stub.c";
 my $lib = "$dir/libricemath_aero_basic_capi.so";
-open my $out_c, '>', $src or die "write $src: $!";
-print {$out_c} $source or die "write $src: $!";
-close $out_c or die "close $src: $!";
+open my $out_c, '>', $src or croak "write $src: $!";
+print {$out_c} $source or croak "write $src: $!";
+close $out_c           or croak "close $src: $!";
 system( 'cc', '-shared', '-fPIC', '-o', $lib, $src ) == 0
     or skip_all('cc cannot build the stub library');
 
@@ -51,14 +52,14 @@ PERL
 my $output = do {
     local $ENV{RICEMATH_AERO_BASIC_LIB} = $lib;
     open my $pipe, '-|', $^X, "-I$Bin/../lib", '-e', $child
-        or die "cannot start perl: $!";
+        or croak "cannot start perl: $!";
     local $/ = undef;
     my $text = <$pipe>;
     ok( close($pipe), 'the child process exits with status 0' );
     $text // q{};
 };
 
-like( $output, qr/^plain=1$/msx, 'a plain call works with the older library' );
+like( $output, qr/^plain=1$/msx,        'a plain call works with the older library' );
 like( $output, qr/^measured=error$/msx, 'a measured call throws' );
 like(
     $output,

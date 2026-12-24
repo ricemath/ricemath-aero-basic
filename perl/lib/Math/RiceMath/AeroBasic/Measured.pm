@@ -79,12 +79,13 @@ sub too_old {
     my $reason = 'the installed C library is too old for measured values; '
         . 'measured values need a C library newer than 0.1.2';
     croak bless {
-        message => "$symbol: $reason",
-        field   => $symbol,
-        reason  => $reason,
-        kind    => 0,
+        message   => "$symbol: $reason",
+        field     => $symbol,
+        reason    => $reason,
+        kind      => 0,
         kind_name => 'ok',
-    }, 'Math::RiceMath::AeroBasic::Error::LibraryNotFound';
+        },
+        'Math::RiceMath::AeroBasic::Error::LibraryNotFound';
 }
 
 # Looks up one export; a missing export throws too_old, a missing library keeps its own error.
@@ -103,8 +104,8 @@ sub native_function {
     return $native{$key} //= do {
         my @types = ( ('sint32') x $lead, "${real}[]", "${real}[]", 'opaque' );
         push @types, $base eq 'thin_naca4_fourier' ? 'uint32' : 'sint32' if $tail;
-        lookup( "rm_aerobasic_${base}_propagate$suffix", [ @types, 'opaque', 'opaque', 'detail' ],
-            'sint32' );
+        lookup( "rm_aerobasic_${base}_propagate$suffix",
+            [ @types, 'opaque', 'opaque', 'detail' ], 'sint32' );
     };
 }
 
