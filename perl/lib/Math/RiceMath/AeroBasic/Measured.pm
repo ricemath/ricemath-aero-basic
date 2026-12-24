@@ -1,7 +1,7 @@
 package Math::RiceMath::AeroBasic::Measured;
 use strict;
 use warnings;
-use Carp                  qw(carp);
+use Carp                  qw(carp croak);
 use Scalar::Util          qw(blessed looks_like_number);
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
 use Math::RiceMath::AeroBasic::Error;
@@ -73,6 +73,29 @@ sub measured_argument {
     return ( $arg->{value}, $sd );
 }
 
+# A C library without a measured export throws LibraryNotFound, the class of a missing library.
+sub too_old {
+    my ($symbol) = @_;
+    my $reason = 'the installed C library is too old for measured values; '
+        . 'measured values need a C library newer than 0.1.2';
+    croak bless {
+        message => "$symbol: $reason",
+        field   => $symbol,
+        reason  => $reason,
+        kind    => 0,
+        kind_name => 'ok',
+    }, 'Math::RiceMath::AeroBasic::Error::LibraryNotFound';
+}
+
+# Looks up one export; a missing export throws too_old, a missing library keeps its own error.
+sub lookup {
+    my ( $symbol, $args, $ret ) = @_;
+    my $ffi = Math::RiceMath::AeroBasic::FFI::instance();
+    my $fn  = eval { $ffi->function( $symbol => $args => $ret ) };
+    too_old($symbol) if !$fn;
+    return $fn;
+}
+
 sub native_function {
     my ( $base, $real, $lead, $tail ) = @_;
     my $suffix = $real eq 'float' ? '_f32' : q{};
@@ -80,16 +103,14 @@ sub native_function {
     return $native{$key} //= do {
         my @types = ( ('sint32') x $lead, "${real}[]", "${real}[]", 'opaque' );
         push @types, $base eq 'thin_naca4_fourier' ? 'uint32' : 'sint32' if $tail;
-        Math::RiceMath::AeroBasic::FFI::instance()
-            ->function( "rm_aerobasic_${base}_propagate$suffix",
-            [ @types, 'opaque', 'opaque', 'detail' ] => 'sint32' );
+        lookup( "rm_aerobasic_${base}_propagate$suffix", [ @types, 'opaque', 'opaque', 'detail' ],
+            'sint32' );
     };
 }
 
 sub note_text {
     my ($note) = @_;
-    $note_fn //= Math::RiceMath::AeroBasic::FFI::instance()
-        ->function( 'rm_aero_basic_note_text' => ['uint32'] => 'string' );
+    $note_fn //= lookup( 'rm_aero_basic_note_text', ['uint32'], 'string' );
     return $note_fn->call($note) // 'no standard deviation is available';
 }
 

@@ -17,6 +17,16 @@ if ( !$native_lib ) {
     plan( skip_all => 'no C library: set RICEMATH_AERO_BASIC_LIB' );
 }
 
+# The measured exports are newer than the C library 0.1.2. Where the library lacks them, the
+# measured parts are skipped with the reason; in the repository checkout (RICEMATH_AERO_BASIC_REQUIRE
+# set) nothing is skipped and a missing export is a failure.
+my $measured_ok = eval { naca4_thickness( { value => 0.12, std_dev => 0.004 }, 0.3, 1 ); 1 };
+my $measured_why
+    = $measured_ok ? q{} : "the C library is too old for measured values: $@";
+ok( $measured_ok, 'the C library has the measured exports' )
+    if $ENV{RICEMATH_AERO_BASIC_REQUIRE};
+my $skip_measured = !$measured_ok && !$ENV{RICEMATH_AERO_BASIC_REQUIRE};
+
 sub warnings_of {
     my ($code) = @_;
     my @seen;
