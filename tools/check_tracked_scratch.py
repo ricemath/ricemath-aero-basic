@@ -1,16 +1,16 @@
-#!/usr/bin/env python3
 """Fail when a tracked file is a scratch, build or compiled leftover.
 
-Run from the repository root (the gate does this). With git, the file list is
-`git ls-files`. In a copy without git, the list is every file under the folder,
-except `target/` and `.git/`. Use `--stdin` to check a list of paths read from
-standard input, and `--self-test` to check the pattern rules themselves.
+Run from the repository root (the gate does this). By default the list is every file
+under the folder, except `target/` and `.git/`, which is the file list of a copy without
+git. With `--stdin`, the paths come from standard input: the gate pipes `git ls-files`
+into it when git is present. `--self-test` checks the pattern rules themselves.
 Standard library only.
 """
+
 import fnmatch
 import os
-import subprocess
 import sys
+from pathlib import Path
 
 # Directory names (any depth) that must never be tracked.
 DIR_GLOBS = (".scratch*", "obj")
@@ -24,17 +24,21 @@ NAME_GLOBS = ("*.orig", "*.tmp", ".grok-write-*")
 EXTENSIONS = (".o", ".so", ".a", ".dll", ".exe", ".class", ".pyc")
 
 
-def bad_reason(path):
-    """Return why a tracked path is bad, or None when it is allowed."""
-    parts = path.split("/")
-    name = parts[-1]
-    for part in parts[:-1]:
+def dir_reason(path: str) -> str | None:
+    """Return why a path sits inside a forbidden folder, or None."""
+    for part in path.split("/")[:-1]:
         for glob in DIR_GLOBS:
             if fnmatch.fnmatchcase(part, glob):
                 return f"inside a {glob} folder"
     for prefix in PREFIXES:
         if path.startswith(prefix):
             return f"under {prefix}"
+    return None
+
+
+def name_reason(path: str) -> str | None:
+    """Return why a file name or path is forbidden, or None."""
+    name = path.rsplit("/", 1)[-1]
     for glob in PATH_GLOBS:
         if fnmatch.fnmatchcase(path, glob):
             return f"matches {glob}"
@@ -47,52 +51,77 @@ def bad_reason(path):
     return None
 
 
-def tracked_paths():
-    """Return the file list: git's index, or the files of a copy without git."""
-    if os.path.exists(".git"):
-        listing = subprocess.run(["git", "ls-files", "-z"], capture_output=True, check=False)
-        if listing.returncode == 0:
-            return [p for p in listing.stdout.decode("utf-8", "replace").split("\0") if p]
+def bad_reason(path: str) -> str | None:
+    """Return why a tracked path is bad, or None when it is allowed."""
+    return dir_reason(path) or name_reason(path)
+
+
+def walk_copy() -> list[str]:
+    """Return every file under the folder, leaving out target/ and .git/."""
     paths = []
     for root, dirs, files in os.walk("."):
         dirs[:] = [d for d in dirs if d not in ("target", ".git")]
         for name in files:
-            paths.append(os.path.relpath(os.path.join(root, name), ".").replace(os.sep, "/"))
+            relative = (Path(root) / name).relative_to(".")
+            paths.append(relative.as_posix())
     return sorted(paths)
 
 
-def self_test():
-    """Check the rules on one path of each kind, and one good path."""
+def self_test() -> None:
+    """Check the rules on one path of each kind, and on allowed paths."""
     bad = [
-        "perl/MYMETA.json", "perl/MYMETA.yml", "perl/pm_to_blib", "perl/blib/lib/X.pm",
-        "python/build/x", "obj/a.txt", "src/obj/a.txt", ".scratch-1/a", "a/b.orig",
-        "notes.tmp", ".grok-write-7", "x/y.o", "lib/z.so", "q.a", "w.dll", "e.exe",
-        "J.class", "m.pyc",
+        "perl/MYMETA.json",
+        "perl/MYMETA.yml",
+        "perl/pm_to_blib",
+        "perl/blib/lib/X.pm",
+        "python/build/x",
+        "obj/a.txt",
+        "src/obj/a.txt",
+        ".scratch-1/a",
+        "a/b.orig",
+        "notes.tmp",
+        ".grok-write-7",
+        "x/y.o",
+        "lib/z.so",
+        "q.a",
+        "w.dll",
+        "e.exe",
+        "J.class",
+        "m.pyc",
     ]
     good = ["perl/Makefile.PL", "src/lib.rs", "tools/gate.sh", "docs/objects.md", "perl/blib.txt"]
     for path in bad:
         if bad_reason(path) is None:
-            raise SystemExit(f"self-test: {path} should be refused")
+            message = f"self-test: {path} should be refused"
+            raise SystemExit(message)
     for path in good:
         if bad_reason(path) is not None:
-            raise SystemExit(f"self-test: {path} should be allowed")
+            message = f"self-test: {path} should be allowed"
+            raise SystemExit(message)
     print(f"self-test: {len(bad)} refused, {len(good)} allowed")
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Check the tracked files, or the paths on standard input with --stdin."""
     if "--self-test" in argv:
         self_test()
         return 0
     if "--stdin" in argv:
         paths = [line.strip() for line in sys.stdin if line.strip()]
     else:
-        paths = tracked_paths()
-    refused = [(p, bad_reason(p)) for p in paths if bad_reason(p) is not None]
-    for path, reason in refused:
-        print(f"gate: ERROR: tracked scratch or build file: {path} ({reason})", file=sys.stderr)
+        paths = walk_copy()
+    refused = []
+    for path in paths:
+        reason = bad_reason(path)
+        if reason is not None:
+            refused.append(path)
+            print(f"gate: ERROR: tracked scratch or build file: {path} ({reason})", file=sys.stderr)
     if refused:
-        raise SystemExit(f"gate: ERROR: {len(refused)} tracked scratch or build file(s); "
-                         "git rm them and add a .gitignore pattern")
+        message = (
+            f"gate: ERROR: {len(refused)} tracked scratch or build file(s); "
+            "git rm them and add a .gitignore pattern"
+        )
+        raise SystemExit(message)
     print(f"tracked files: {len(paths)} checked, none is a scratch or build file")
     return 0
 
