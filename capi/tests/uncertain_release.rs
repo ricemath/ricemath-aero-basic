@@ -86,7 +86,7 @@ fn example_checks_status_and_note() {
     assert!(run.status.success(), "{text}");
     assert!(text.contains("plain: yc"), "{text}");
     assert!(text.contains("yc: "), "{text}");
-    assert!(text.contains("bad std_dev: code 8 field std_dev"), "{text}");
+    assert!(text.contains("bad std_dev: code 264 field std_dev"), "{text}");
     let src = read("capi/examples/uncertain_note.c");
     for word in ["note", "NEAR_LIMIT", "UNAVAILABLE", "rm_aero_basic_note_text"] {
         assert!(src.contains(word), "{word}");

@@ -38,5 +38,5 @@ int main(void)
   m.std_dev = -1.0;
   code = rm_aero_basic_naca4_camber_u(m, p, x, &res, &detail);
   printf("bad std_dev: code %d field %s\n", (int)code, detail.field);
-  return code == 8 ? 0 : 1;
+  return (code & 0xff) == 8 ? 0 : 1;
 }

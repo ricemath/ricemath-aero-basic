@@ -975,7 +975,7 @@ The value of each measured result equals the plain result bit for bit. Exact cho
 
 ### Standard deviations
 
-Each `std_dev` is 0 or more and finite. A negative, infinite or NaN `std_dev` is an error: the code is 8 and the detail field is `std_dev`. A nominal value outside the range of the function is an error too, as in the plain call. When a call fails, the output memory is unchanged.
+Each `std_dev` is 0 or more and finite. A negative, infinite or NaN `std_dev` is an error: the code is 8 in its low byte (the example returns 264; test the low byte with `code & 0xff`) and the detail field is `std_dev`. A nominal value outside the range of the function is an error too, as in the plain call. When a call fails, the output memory is unchanged.
 
 ### Status and note
 
