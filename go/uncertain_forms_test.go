@@ -42,58 +42,108 @@ func single(p Propagated[float64], err error) ([]Propagated[float64], error) {
 func formCases() []formCase {
 	te := TrailingEdgeOpen
 	return []formCase{
-		{"naca4_thickness", []float64{0.12, 0.3},
+		{
+			"naca4_thickness",
+			[]float64{0.12, 0.3},
 			func(v []float64) ([]float64, error) { return one(Naca4Thickness(v[0], v[1], te)) },
-			func(v, s []float64) ([]Propagated[float64], error) { return single(Naca4ThicknessPropagate(v, s, nil, te)) }},
-		{"naca4_camber", []float64{0.04, 0.4, 0.2},
+			func(v, s []float64) ([]Propagated[float64], error) {
+				return single(Naca4ThicknessPropagate(v, s, nil, te))
+			},
+		},
+		{
+			"naca4_camber",
+			[]float64{0.04, 0.4, 0.2},
 			func(v []float64) ([]float64, error) { return arr(Naca4Camber(v[0], v[1], v[2])) },
-			func(v, s []float64) ([]Propagated[float64], error) { return Naca4CamberPropagate(v, s, nil) }},
-		{"naca4_surface", []float64{0.04, 0.4, 0.12, 0.2},
+			func(v, s []float64) ([]Propagated[float64], error) { return Naca4CamberPropagate(v, s, nil) },
+		},
+		{
+			"naca4_surface",
+			[]float64{0.04, 0.4, 0.12, 0.2},
 			func(v []float64) ([]float64, error) { return arr(Naca4Surface(v[0], v[1], v[2], v[3], te)) },
-			func(v, s []float64) ([]Propagated[float64], error) { return Naca4SurfacePropagate(v, s, nil, te) }},
-		{"elliptic_wing", []float64{8, 6.3, 0.1},
+			func(v, s []float64) ([]Propagated[float64], error) { return Naca4SurfacePropagate(v, s, nil, te) },
+		},
+		{
+			"elliptic_wing",
+			[]float64{8, 6.3, 0.1},
 			func(v []float64) ([]float64, error) { return arr(EllipticWing(v[0], v[1], v[2])) },
-			func(v, s []float64) ([]Propagated[float64], error) { return EllipticWingPropagate(v, s, nil) }},
-		{"joukowski_point", []float64{0.1, 0.05, 1.0},
+			func(v, s []float64) ([]Propagated[float64], error) { return EllipticWingPropagate(v, s, nil) },
+		},
+		{
+			"joukowski_point",
+			[]float64{0.1, 0.05, 1.0},
 			func(v []float64) ([]float64, error) { return arr(JoukowskiPoint(v[0], v[1], v[2])) },
-			func(v, s []float64) ([]Propagated[float64], error) { return JoukowskiPointPropagate(v, s, nil) }},
-		{"joukowski_lift", []float64{0.1, 0.05, 0.1},
+			func(v, s []float64) ([]Propagated[float64], error) { return JoukowskiPointPropagate(v, s, nil) },
+		},
+		{
+			"joukowski_lift",
+			[]float64{0.1, 0.05, 0.1},
 			func(v []float64) ([]float64, error) { return arr(JoukowskiLift(v[0], v[1], v[2])) },
-			func(v, s []float64) ([]Propagated[float64], error) { return JoukowskiLiftPropagate(v, s, nil) }},
-		{"joukowski_cp", []float64{0.1, 0.05, 0.1, 1.0},
+			func(v, s []float64) ([]Propagated[float64], error) { return JoukowskiLiftPropagate(v, s, nil) },
+		},
+		{
+			"joukowski_cp",
+			[]float64{0.1, 0.05, 0.1, 1.0},
 			func(v []float64) ([]float64, error) { return one(JoukowskiCp(v[0], v[1], v[2], v[3])) },
-			func(v, s []float64) ([]Propagated[float64], error) { return single(JoukowskiCpPropagate(v, s, nil)) }},
-		{"naca5_constants", []float64{0.3, 0.15},
+			func(v, s []float64) ([]Propagated[float64], error) { return single(JoukowskiCpPropagate(v, s, nil)) },
+		},
+		{
+			"naca5_constants",
+			[]float64{0.3, 0.15},
 			func(v []float64) ([]float64, error) { return arr(Naca5Constants(v[0], v[1])) },
-			func(v, s []float64) ([]Propagated[float64], error) { return Naca5ConstantsPropagate(v, s, nil) }},
-		{"naca5_camber", []float64{0.3, 0.15, 0.1},
+			func(v, s []float64) ([]Propagated[float64], error) { return Naca5ConstantsPropagate(v, s, nil) },
+		},
+		{
+			"naca5_camber",
+			[]float64{0.3, 0.15, 0.1},
 			func(v []float64) ([]float64, error) { return arr(Naca5Camber(v[0], v[1], v[2])) },
-			func(v, s []float64) ([]Propagated[float64], error) { return Naca5CamberPropagate(v, s, nil) }},
-		{"naca5_surface", []float64{0.3, 0.15, 0.12, 0.1},
+			func(v, s []float64) ([]Propagated[float64], error) { return Naca5CamberPropagate(v, s, nil) },
+		},
+		{
+			"naca5_surface",
+			[]float64{0.3, 0.15, 0.12, 0.1},
 			func(v []float64) ([]float64, error) { return arr(Naca5Surface(v[0], v[1], v[2], v[3], te)) },
-			func(v, s []float64) ([]Propagated[float64], error) { return Naca5SurfacePropagate(v, s, nil, te) }},
-		{"naca5_reflex_camber", []float64{0.3, 0.1},
+			func(v, s []float64) ([]Propagated[float64], error) { return Naca5SurfacePropagate(v, s, nil, te) },
+		},
+		{
+			"naca5_reflex_camber",
+			[]float64{0.3, 0.1},
 			func(v []float64) ([]float64, error) { return arr(Naca5ReflexCamber(231, v[0], v[1])) },
-			func(v, s []float64) ([]Propagated[float64], error) { return Naca5ReflexCamberPropagate(231, v, s, nil) }},
-		{"naca5_reflex_surface", []float64{0.3, 0.12, 0.1},
+			func(v, s []float64) ([]Propagated[float64], error) { return Naca5ReflexCamberPropagate(231, v, s, nil) },
+		},
+		{
+			"naca5_reflex_surface",
+			[]float64{0.3, 0.12, 0.1},
 			func(v []float64) ([]float64, error) { return arr(Naca5ReflexSurface(231, v[0], v[1], v[2], te)) },
 			func(v, s []float64) ([]Propagated[float64], error) {
 				return Naca5ReflexSurfacePropagate(231, v, s, nil, te)
-			}},
-		{"naca6_mean_line", []float64{0.8, 0.4, 0.3},
+			},
+		},
+		{
+			"naca6_mean_line",
+			[]float64{0.8, 0.4, 0.3},
 			func(v []float64) ([]float64, error) { return arr(Naca6MeanLine(v[0], v[1], v[2])) },
-			func(v, s []float64) ([]Propagated[float64], error) { return Naca6MeanLinePropagate(v, s, nil) }},
-		{"naca6_mean_line_g_h", []float64{0.2},
+			func(v, s []float64) ([]Propagated[float64], error) { return Naca6MeanLinePropagate(v, s, nil) },
+		},
+		{
+			"naca6_mean_line_g_h",
+			[]float64{0.2},
 			func(v []float64) ([]float64, error) { return arr(Naca6MeanLineGH(v[0])) },
-			func(v, s []float64) ([]Propagated[float64], error) { return Naca6MeanLineGHPropagate(v, s, nil) }},
-		{"thin_naca4", []float64{0.02, 0.4, 0.05},
+			func(v, s []float64) ([]Propagated[float64], error) { return Naca6MeanLineGHPropagate(v, s, nil) },
+		},
+		{
+			"thin_naca4",
+			[]float64{0.02, 0.4, 0.05},
 			func(v []float64) ([]float64, error) { return arr(ThinNaca4(v[0], v[1], v[2])) },
-			func(v, s []float64) ([]Propagated[float64], error) { return ThinNaca4Propagate(v, s, nil) }},
-		{"thin_naca4_fourier", []float64{0.03, 0.4},
+			func(v, s []float64) ([]Propagated[float64], error) { return ThinNaca4Propagate(v, s, nil) },
+		},
+		{
+			"thin_naca4_fourier",
+			[]float64{0.03, 0.4},
 			func(v []float64) ([]float64, error) { return one(ThinNaca4Fourier(v[0], v[1], 3)) },
 			func(v, s []float64) ([]Propagated[float64], error) {
 				return single(ThinNaca4FourierPropagate(v, s, nil, 3))
-			}},
+			},
+		},
 	}
 }
 

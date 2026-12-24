@@ -125,8 +125,10 @@ func naca6MeanLineParts[T Float](values, stdDevs []T, corr [][]float64, strict b
 	v := toF64s(values)
 	u := toF64s(stdDevs)
 	gYc, gSlope := naca6Gradients(v[0], v[1], v[2])
-	in := &Inputs{Names: names, Values: v, StdDevs: u,
-		Ranges: []Range{rg(0, 1, false), rg(0, 2, true), rg(0, 1, true)}}
+	in := &Inputs{
+		Names: names, Values: v, StdDevs: u,
+		Ranges: []Range{rg(0, 1, false), rg(0, 2, true), rg(0, 1, true)},
+	}
 	// The slope has an infinite derivative at x = a: near that place no correct standard
 	// deviation exists.
 	nearSeam := (u[0] > 0 || u[2] > 0) && math.Abs(v[2]-v[0]) <= 2.0*(u[0]+u[2])

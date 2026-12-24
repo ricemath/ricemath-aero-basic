@@ -96,8 +96,10 @@ func thinNaca4Parts[T Float](values, stdDevs []T, corr [][]float64, strict bool)
 	cl := alphaD.sub(aL0).k(2.0 * pi)
 	cmLe := mode0.add(mode1).sub(mode2.k(0.5)).k(pi / 2.0).neg()
 	cmC4 := mode2.sub(mode1).k(pi / 4.0)
-	in := &Inputs{Names: names, Values: v, StdDevs: toF64s(stdDevs),
-		Ranges: []Range{rg(0, 0.5, false), rg(0, 1, true), rg(negInf, posInf, false)}}
+	in := &Inputs{
+		Names: names, Values: v, StdDevs: toF64s(stdDevs),
+		Ranges: []Range{rg(0, 0.5, false), rg(0, 1, true), rg(negInf, posInf, false)},
+	}
 	parts := make([]Propagated[T], 4)
 	errs := make([]error, 4)
 	for i, d := range []dual{aL0, cl, cmLe, cmC4} {

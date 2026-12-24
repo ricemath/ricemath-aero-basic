@@ -163,8 +163,10 @@ func naca5SurfaceParts[T Float](values, stdDevs []T, corr [][]float64, te Traili
 		return Side{Grads: gradsOf(4, sd[:]...), AtSeam: valsOf(sa[:]...)}
 	}
 	sm := &seamX{input: "x", dist: v[3] - mv, grad: []float64{-gAt(m, 0), -gAt(m, 1), 0, 1}, reason: "jump at the seam x = m", other: side(!a)}
-	in := &Inputs{Names: names, Values: v, StdDevs: toF64s(stdDevs),
-		Ranges: append(append([]Range{}, naca5Ranges...), rg(0, 1, true), rg(0, 1, false))}
+	in := &Inputs{
+		Names: names, Values: v, StdDevs: toF64s(stdDevs),
+		Ranges: append(append([]Range{}, naca5Ranges...), rg(0, 1, true), rg(0, 1, false)),
+	}
 	p, e := partsOf(y[:], side(a), sm, in, c, strict)
 	return p, e, nil
 }
@@ -240,8 +242,10 @@ func naca5ReflexSurfaceParts[T Float](designation int, values, stdDevs []T, corr
 		return Side{Grads: gradsOf(3, sd[:]...), AtSeam: valsOf(sa[:]...)}
 	}
 	sm := &seamX{input: "x", dist: v[2] - m, grad: []float64{0, 0, 1}, reason: "jump at the seam x = m", other: side(!a)}
-	in := &Inputs{Names: names, Values: v, StdDevs: toF64s(stdDevs),
-		Ranges: []Range{rg(0, 2, true), rg(0, 1, true), rg(0, 1, false)}}
+	in := &Inputs{
+		Names: names, Values: v, StdDevs: toF64s(stdDevs),
+		Ranges: []Range{rg(0, 2, true), rg(0, 1, true), rg(0, 1, false)},
+	}
 	p, e := partsOf(y[:], side(a), sm, in, c, strict)
 	return p, e, nil
 }

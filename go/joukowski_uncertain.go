@@ -143,11 +143,15 @@ func joukowskiCpParts[T Float](values, stdDevs []T, corr [][]float64, strict boo
 	twoPi := 2.0 * math.Pi
 	raw := v[3] + beta.v
 	dist := raw - twoPi*math.Round(raw/twoPi)
-	sm := &seamX{input: "theta", dist: dist, grad: []float64{beta.g[0], beta.g[1], 0, 1},
+	sm := &seamX{
+		input: "theta", dist: dist, grad: []float64{beta.g[0], beta.g[1], 0, 1},
 		reason: "no single slope near the trailing edge theta = -beta",
-		other:  Side{Grads: grads, AtSeam: []float64{posInf}}}
-	in := &Inputs{Names: names, Values: v, StdDevs: toF64s(stdDevs),
-		Ranges: []Range{rg(0, 0.5, false), rg(0, 0.5, false), rg(negInf, posInf, false), rg(negInf, posInf, false)}}
+		other:  Side{Grads: grads, AtSeam: []float64{posInf}},
+	}
+	in := &Inputs{
+		Names: names, Values: v, StdDevs: toF64s(stdDevs),
+		Ranges: []Range{rg(0, 0.5, false), rg(0, 0.5, false), rg(negInf, posInf, false), rg(negInf, posInf, false)},
+	}
 	p, e := partsOf([]T{y}, side, sm, in, c, strict)
 	return p, e, nil
 }

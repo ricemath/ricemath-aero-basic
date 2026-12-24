@@ -61,8 +61,10 @@ func naca4ThicknessCore[T Float](values, stdDevs []T, corr [][]float64, te Trail
 	if x > 0 {
 		dx = 5.0 * t * (0.2969/(2.0*root) + dpoly)
 	}
-	in := &Inputs{Names: names, Values: toF64s(values), StdDevs: toF64s(stdDevs),
-		Ranges: []Range{rg(0, 1, true), rg(0, 1, false)}}
+	in := &Inputs{
+		Names: names, Values: toF64s(values), StdDevs: toF64s(stdDevs),
+		Ranges: []Range{rg(0, 1, true), rg(0, 1, false)},
+	}
 	return assemble(y, []float64{5.0 * (0.2969*root + poly), dx}, in, c, strict)
 }
 
@@ -98,8 +100,10 @@ func naca4CamberParts[T Float](values, stdDevs []T, corr [][]float64, strict boo
 		return Side{Grads: gradsOf(3, camSideSlice(s, dm, dp, dx)...), AtSeam: valsOf(camSideSlice(s, dm, dp, at)...)}
 	}
 	sm := &seamX{input: "x", dist: v[2] - v[1], grad: []float64{0, -1, 1}, reason: "jump at the seam x = p", other: side(!a)}
-	in := &Inputs{Names: names, Values: v, StdDevs: toF64s(stdDevs),
-		Ranges: []Range{rg(0, 0.5, false), rg(0, 1, false), rg(0, 1, false)}}
+	in := &Inputs{
+		Names: names, Values: v, StdDevs: toF64s(stdDevs),
+		Ranges: []Range{rg(0, 0.5, false), rg(0, 1, false), rg(0, 1, false)},
+	}
 	p, e := partsOf(y[:], side(a), sm, in, c, strict)
 	return p, e, nil
 }
@@ -154,8 +158,10 @@ func naca4SurfaceParts[T Float](values, stdDevs []T, corr [][]float64, te Traili
 		return Side{Grads: gradsOf(4, surfSideSlice(s, d, a4)...), AtSeam: valsOf(surfSideSlice(s, at, a4)...)}
 	}
 	sm := &seamX{input: "x", dist: v[3] - v[1], grad: []float64{0, -1, 0, 1}, reason: "jump at the seam x = p", other: side(!a)}
-	in := &Inputs{Names: names, Values: v, StdDevs: toF64s(stdDevs),
-		Ranges: []Range{rg(0, 0.5, false), rg(0, 1, false), rg(0, 1, true), rg(0, 1, false)}}
+	in := &Inputs{
+		Names: names, Values: v, StdDevs: toF64s(stdDevs),
+		Ranges: []Range{rg(0, 0.5, false), rg(0, 1, false), rg(0, 1, true), rg(0, 1, false)},
+	}
 	p, e := partsOf(y[:], side(a), sm, in, c, strict)
 	return p, e, nil
 }
@@ -253,8 +259,10 @@ func EllipticWingPropagate[T Float](values, stdDevs []T, corr [][]float64) ([]Pr
 	clA := alpha / (d * d)
 	clAl := a0 / d
 	cdiOf := func(dcl float64) float64 { return 2.0 * cl * dcl / pa }
-	in := &Inputs{Names: names, Values: v, StdDevs: toF64s(stdDevs),
-		Ranges: []Range{rg(0, posInf, true), rg(0, posInf, true), rg(negInf, posInf, false)}}
+	in := &Inputs{
+		Names: names, Values: v, StdDevs: toF64s(stdDevs),
+		Ranges: []Range{rg(0, posInf, true), rg(0, posInf, true), rg(negInf, posInf, false)},
+	}
 	g1, err := assemble(y[0], []float64{clR, clA, clAl}, in, c, true)
 	if err != nil {
 		return nil, err
