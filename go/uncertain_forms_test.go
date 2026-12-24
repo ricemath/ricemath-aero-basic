@@ -293,7 +293,7 @@ func TestRestWarningsAndUnavailableOutputs(t *testing.T) {
 }
 
 func TestRestReferenceReplay(t *testing.T) {
-	raw, err := os.ReadFile("../tests/data/uncertain_reference.tsv")
+	raw, err := os.ReadFile("testdata/data/uncertain_reference.tsv")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -350,7 +350,7 @@ func pascal(s string) string {
 // TestEveryInScopeFunctionHasAnUncertainForm fails when a function that docs/uncertainty-scope.md
 // marks as in scope has no U form or no Propagate form in Go.
 func TestEveryInScopeFunctionHasAnUncertainForm(t *testing.T) {
-	raw, err := os.ReadFile("../docs/uncertainty-scope.md")
+	raw, err := readRepoFile(t, "../docs/uncertainty-scope.md")
 	if err != nil {
 		t.Fatal(err)
 	}

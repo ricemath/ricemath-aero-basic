@@ -55,7 +55,7 @@ func propagateByName(name string, v, s []float64) (Propagated[float64], error) {
 }
 
 func TestReferenceReplayThwaitesFamily(t *testing.T) {
-	raw, err := os.ReadFile("../tests/data/uncertain_reference.tsv")
+	raw, err := os.ReadFile("testdata/data/uncertain_reference.tsv")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -29,7 +29,7 @@ var pageBanned = []string{
 var allGoFunctions = append(append([]string{}, goFunctions...), "Vlm")
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	raw, err := os.ReadFile("../docs/go.md")
+	raw, err := readRepoFile(t, "../docs/go.md")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -44,7 +44,7 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc, err := os.ReadFile("../docs/go.md")
+	doc, err := readRepoFile(t, "../docs/go.md")
 	if err != nil {
 		t.Fatal(err)
 	}
