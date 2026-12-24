@@ -105,8 +105,8 @@ func TestCornersAndSimultaneousSeams(t *testing.T) {
 	}
 	// A small step scales the gradient by (u+s)/u.
 	sides, seams = seamFixture(0.0001)
-	vals, errs, _ = PropagateParts([]float64{1, 5}, sides, seams, in, nil)
-	if errs[0] != nil || math.Abs(vals[0].Output.StdDev-0.03-0.0001) > 1e-12 {
+	vals, errs, perr := PropagateParts([]float64{1, 5}, sides, seams, in, nil)
+	if perr != nil || errs[0] != nil || math.Abs(vals[0].Output.StdDev-0.03-0.0001) > 1e-12 {
 		t.Fatalf("step: %v %v", vals[0], errs[0])
 	}
 }

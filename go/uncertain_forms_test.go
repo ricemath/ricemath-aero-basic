@@ -243,17 +243,26 @@ func TestRestBadStdDevNamesTheInput(t *testing.T) {
 func TestRestUFormsMatchPlainCalls(t *testing.T) {
 	m := func(v, s float64) Measured[float64] { return Measured[float64]{Value: v, StdDev: s} }
 	r, err := EllipticWingU(m(8, 0), m(6.3, 0), m(0.1, 0.01))
-	want, _ := EllipticWing(8.0, 6.3, 0.1)
+	want, werr := EllipticWing(8.0, 6.3, 0.1)
+	if werr != nil {
+		t.Fatal(werr)
+	}
 	if err != nil || r.Cl.Value != want[0] || r.Cdi.Value != want[1] || r.Cl.StdDev <= 0 {
 		t.Fatalf("%v %v", r, err)
 	}
 	pt, err := Naca4ThicknessU(m(0.12, 0.001), m(0.3, 0.01), TrailingEdgeOpen)
-	y, _ := Naca4Thickness(0.12, 0.3, TrailingEdgeOpen)
+	y, yerr := Naca4Thickness(0.12, 0.3, TrailingEdgeOpen)
+	if yerr != nil {
+		t.Fatal(yerr)
+	}
 	if err != nil || pt.Value != y || pt.StdDev <= 0 || pt.Warning != nil {
 		t.Fatalf("%v %v", pt, err)
 	}
 	cp, err := JoukowskiCpU(m(0.1, 0.001), m(0.05, 0.001), m(0.1, 0.01), m(1, 0.01))
-	y2, _ := JoukowskiCp(0.1, 0.05, 0.1, 1.0)
+	y2, y2err := JoukowskiCp(0.1, 0.05, 0.1, 1.0)
+	if y2err != nil {
+		t.Fatal(y2err)
+	}
 	if err != nil || cp.Value != y2 {
 		t.Fatalf("%v %v", cp, err)
 	}
@@ -319,9 +328,15 @@ func TestRestReferenceReplay(t *testing.T) {
 		if prop == nil {
 			continue
 		}
-		k, _ := strconv.Atoi(c[1])
+		k, kerr := strconv.Atoi(c[1])
+		if kerr != nil {
+			t.Fatal(kerr)
+		}
 		v, s, wantG := floatList(t, c[2]), floatList(t, c[3]), floatList(t, c[4])
-		wantSD, _ := strconv.ParseFloat(c[5], 64)
+		wantSD, perr := strconv.ParseFloat(c[5], 64)
+		if perr != nil {
+			t.Fatal(perr)
+		}
 		p, err := prop(v, s)
 		if err != nil {
 			t.Fatalf("%s: %v", c[0], err)
@@ -355,7 +370,10 @@ func TestEveryInScopeFunctionHasAnUncertainForm(t *testing.T) {
 		t.Fatal(err)
 	}
 	declared := map[string]bool{}
-	files, _ := filepath.Glob("*.go")
+	files, gerr := filepath.Glob("*.go")
+	if gerr != nil {
+		t.Fatal(gerr)
+	}
 	fset := token.NewFileSet()
 	for _, f := range files {
 		if strings.HasSuffix(f, "_test.go") {
