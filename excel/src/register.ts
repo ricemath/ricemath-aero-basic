@@ -2,6 +2,7 @@ import { load } from "../../wasm/js/aero-basic.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import type { ExcelErrorCode } from "./engine.ts";
 import * as fns from "./functions.ts";
+import * as ufns from "./functions_u.ts";
 
 // The few Office.js declarations this page needs (no typings package).
 declare const Office: { onReady: (callback?: () => void) => Promise<unknown> };

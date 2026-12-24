@@ -16,13 +16,18 @@ export function engine(): AeroBasic {
 export function setErrorFactory(factory: (code: ExcelErrorCode, message: string) => Error): void {
   errorFactory = factory;
 }
+/** An Excel error as a cell of a result row (for example #N/A in a _U row). */
+export function errorCell(code: ExcelErrorCode, message: string): Error {
+  return errorFactory(code, message);
+}
 export function call<T>(fn: () => T): T {
   try {
     return fn();
   } catch (error: unknown) {
     if (!(error instanceof AeroBasicError)) throw error;
     const kind = error.status & 255;
-    const code = kind === STATUS.INVALID_INPUT || kind === STATUS.NOT_FINITE ? "#NUM!" : "#VALUE!";
+    const code = kind === STATUS.INVALID_INPUT || kind === STATUS.NOT_FINITE || kind === STATUS.BAD_STD_DEV
+        ? "#NUM!" : "#VALUE!";
     throw errorFactory(code, error.message);
   }
 }
