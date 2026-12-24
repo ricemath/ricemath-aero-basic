@@ -43,6 +43,7 @@ aerobasic_version <- function() .Call(C_ab_version)
 
 #' Solves a dense system. `a` is a square matrix; `b` the right side.
 solve_dense <- function(a, b) {
+  .reject_u("solve_dense", a, b)
   a <- as.matrix(a)
   if (nrow(a) != ncol(a) || length(b) != nrow(a)) {
     stop(structure(class = c("aerobasic_error", "error", "condition"),
@@ -85,6 +86,7 @@ naca4_nodes <- function(m, p, t, n, te = "open") {
 }
 #' `nodes` is a matrix of x, y rows (at least 2 rows).
 hess_smith <- function(nodes, alpha) {
+  .reject_u("hess_smith", nodes, alpha)
   nodes <- as.matrix(nodes)
   v <- .call(14, alpha, as.vector(t(nodes)))
   c(.named(v[1:3], c("cl_circulation", "cl_pressure", "cm_origin")), list(cp = v[-(1:3)]))
@@ -99,6 +101,7 @@ vlm <- function(aspect_ratio, taper, sweep, alpha, n) {
 
 # Momentum thickness from equal-length station and edge-speed vectors.
 thwaites_theta <- function(x, u, nu) {
+  .reject_u("thwaites_theta", x, u, nu)
   if (length(x) != length(u)) {
     stop(structure(class = c("aerobasic_error", "error", "condition"),
                    list(message = "invalid_input (x): x and u must have equal lengths",
@@ -152,6 +155,7 @@ lifting_line_general <- function(aspect_ratio, taper, alpha, a0) {
 # An error in `section` is caught and becomes an aerobasic_error of kind not_finite.
 lifting_line_nonlinear <- function(aspect_ratio, taper, alpha, section, damping = 0.5,
                                    tolerance = 1e-10, max_steps = 2000) {
+  .reject_u("lifting_line_nonlinear", aspect_ratio, taper, alpha, damping, tolerance, max_steps)
   args <- as.double(c(aspect_ratio, taper, damping, tolerance, max_steps, alpha))
   r <- .Call(C_ab_lifting_line_nonlinear, args, section, environment())
   if (r[[1]] != 0L) {
