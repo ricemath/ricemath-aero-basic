@@ -61,7 +61,7 @@ cd "$script_dir/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
-for tool in c++ cargo clang-tidy cppcheck g++ gcc gnat gnatcheck gnatformat gnatprove gprbuild node ruff rustup tsc; do
+for tool in c++ cargo clang-tidy cppcheck dotnet g++ gcc gnat gnatcheck gnatformat gnatprove gprbuild javac java javadoc jar node ruff rustup tsc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
@@ -147,7 +147,7 @@ FOLDERS = ("src/", "tests/", "examples/", "benches/")
 # Files outside FOLDERS that a test reads (Cargo.toml `include`, docs/release-checklist-0.1.md).
 EXTRA = (
     "PLAN.md", "docs/guide/", "docs/validation-report.json", "docs/c-api.md", "docs/wasm.md",
-    "docs/benchmarks.md",
+    "docs/benchmarks.md", "docs/uncertainty-scope.md", "capi/include/",
     "spec/",
 )
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
@@ -206,6 +206,9 @@ cargo fmt --all --check
 
 step "cargo clippy -D warnings"
 cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
+
+step "cargo clippy with the feature simd (host target)"
+cargo clippy --offline --locked $J --workspace --all-targets --features simd -- -D warnings
 
 step "cargo clippy for aarch64-unknown-linux-gnu with the feature simd"
 require_target aarch64-unknown-linux-gnu
@@ -270,6 +273,139 @@ RUSTDOCFLAGS="-D warnings" cargo doc --offline --locked $J --workspace --no-deps
 step "no_std build for a microcontroller target (thumbv7em-none-eabihf)"
 cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
 
+step "Java: Java 22 API, header coverage, reference replay and Javadoc"
+mkdir -p target/java target/java-doc
+javac --release 22 -Xlint:all -Werror -d target/java $(find java/src -name '*.java' | sort)
+javadoc --release 22 -quiet -Xdoclint:all -Werror -d target/java-doc java/src/main/java/com/ricemath/aerobasic/*.java
+java_native_lib="$PWD/target/release/libricemath_aero_basic_capi.so"
+case "$(uname -s)" in
+  Darwin) java_native_lib="$PWD/target/release/libricemath_aero_basic_capi.dylib" ;;
+  MINGW*|MSYS*) java_native_lib="$PWD/target/release/ricemath_aero_basic_capi.dll" ;;
+esac
+gcc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include java/src/test/native_results.c target/release/libricemath_aero_basic_capi.a -ldl -lpthread -lm -o target/java/native-results
+java --enable-native-access=ALL-UNNAMED -Dricemath.aero-basic.lib="$java_native_lib" -cp target/java com.ricemath.aerobasic.NativeComparisonTest "$PWD/target/java/native-results"
+java --enable-native-access=ALL-UNNAMED -Dricemath.aero-basic.lib="$java_native_lib" -cp target/java com.ricemath.aerobasic.LoaderTest "$java_native_lib"
+java --enable-native-access=ALL-UNNAMED -cp target/java com.ricemath.aerobasic.MeasuredTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.aero-basic.lib="$java_native_lib" -cp target/java com.ricemath.aerobasic.PropagateTest
+for java_test in BindingTest ReplayTest Example; do
+  java --enable-native-access=ALL-UNNAMED -Dricemath.aero-basic.lib="$java_native_lib" -cp target/java "com.ricemath.aerobasic.$java_test"
+done
+awk '/^<!-- expected output of Java Example -->$/ { m = 1; next }
+  m == 1 && /^```text$/ { m = 2; next }
+  m == 2 && /^```$/ { exit }
+  m == 2 { print }' java/README.md > target/java/example.expected
+test -s target/java/example.expected || fail "Java example expected output is missing"
+java --enable-native-access=ALL-UNNAMED -Dricemath.aero-basic.lib="$java_native_lib" -cp target/java com.ricemath.aerobasic.Example > target/java/example.out
+diff -u target/java/example.expected target/java/example.out
+
+step "C# and .NET: build with no package source, format check, header coverage and replay"
+export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+mkdir -p target/csharp
+for cs_project in csharp/src/RiceMath.AeroBasic.csproj csharp/tests/RiceMath.AeroBasic.Tests.csproj; do
+  dotnet restore "$cs_project" --source "$PWD/target/csharp/no-package-source"
+  dotnet build "$cs_project" -c Release --no-restore
+  dotnet format "$cs_project" --verify-no-changes --no-restore
+done
+cs_native_lib="$PWD/target/release/libricemath_aero_basic_capi.so"
+case "$(uname -s)" in
+  Darwin) cs_native_lib="$PWD/target/release/libricemath_aero_basic_capi.dylib" ;;
+  MINGW*|MSYS*) cs_native_lib="$PWD/target/release/ricemath_aero_basic_capi.dll" ;;
+esac
+RICEMATH_AERO_BASIC_LIB="$cs_native_lib" dotnet run --project csharp/tests/RiceMath.AeroBasic.Tests.csproj -c Release --no-build --no-restore
+
+step "NuGet package: pack for this platform into target/, check fields and version, replay from the package"
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) cs_rid=linux-x64 ;;
+  Linux-aarch64|Linux-arm64) cs_rid=linux-arm64 ;;
+  Darwin-x86_64) cs_rid=osx-x64 ;;
+  Darwin-arm64) cs_rid=osx-arm64 ;;
+  MINGW*|MSYS*) cs_rid=win-x64 ;;
+  *) fail "no NuGet runtime folder for this platform" ;;
+esac
+cs_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+test -n "$cs_version" || fail "Cargo.toml has no version"
+cs_stage="$PWD/target/csharp/native-stage"
+cs_feed="$PWD/target/nuget"
+cs_cache="$PWD/target/csharp/package-cache"
+cs_home="$PWD/target/csharp/replay-home"
+mkdir -p "$cs_stage/$cs_rid/native" "$cs_cache"
+cp "$cs_native_lib" "$cs_stage/$cs_rid/native/"
+cs_pack_dir="$PWD/target/csharp/pack-out"
+cs_pack_files=(target/nuget/RiceMath.AeroBasic.*.nupkg target/nuget/RiceMath.AeroBasic.*.snupkg)
+for cs_old in "${cs_pack_files[@]}"; do [[ -e "$cs_old" ]] && : > /dev/null; done
+dotnet pack csharp/src/RiceMath.AeroBasic.csproj -c Release --no-restore -p:NativeRuntimeDir="$cs_stage" -o "$cs_feed"
+cs_package="$cs_feed/RiceMath.AeroBasic.$cs_version.nupkg"
+test -f "$cs_package" || fail "the package file for version $cs_version was not made (is the version of csharp/src equal to Cargo.toml?)"
+python3 -I - "$cs_package" "$cs_version" "$cs_rid" <<'PY' || fail "NuGet package fields, version or library file are wrong"
+import re
+import sys
+import zipfile
+package, version, rid = sys.argv[1:4]
+archive = zipfile.ZipFile(package)
+names = archive.namelist()
+nuspec = archive.read([n for n in names if n.endswith(".nuspec")][0]).decode()
+def field(tag):
+    match = re.search(r"<%s(?: [^>]*)?>([^<]*)</%s>" % (tag, tag), nuspec)
+    return match.group(1).strip() if match else ""
+assert field("id") == "RiceMath.AeroBasic", field("id")
+assert field("version") == version, (field("version"), version)
+assert field("license") == "MIT OR Apache-2.0", field("license")
+assert field("readme") == "README.md", field("readme")
+assert field("projectUrl").rstrip("/") == "https://ricemath.com", field("projectUrl")
+assert re.search(r'<repository [^>]*url="https://github.com/ricemath/ricemath-aero-basic"', nuspec), "repository url"
+assert "<dependency " not in nuspec, "the package must have no dependency"
+assert "README.md" in names
+assert any(n.startswith("runtimes/%s/native/" % rid) for n in names), names
+assert any(n.startswith("lib/net10.0/") and n.endswith(".xml") for n in names), "XML documentation"
+PY
+rm -rf "$cs_cache" "$PWD/target/csharp/RiceMath.AeroBasic.Tests-package"
+mkdir -p "$cs_cache"
+cs_replay=csharp/tests/RiceMath.AeroBasic.Tests.csproj
+dotnet restore "$cs_replay" --source "$cs_feed" --packages "$cs_cache" -p:AeroPackageVersion="$cs_version" -p:RestorePackagesPath="$cs_cache"
+dotnet build "$cs_replay" -c Release --no-restore -p:AeroPackageVersion="$cs_version"
+env -u RICEMATH_AERO_BASIC_LIB dotnet run --project "$cs_replay" -c Release --no-build --no-restore -p:AeroPackageVersion="$cs_version"
+
+step "Java jar: pom.xml fields and version, jar for this platform, replay from the jar"
+python3 -I - <<'PY' || fail "java/pom.xml is not valid or not equal to Cargo.toml"
+import re
+import xml.etree.ElementTree as ET
+ns = {"m": "http://maven.apache.org/POM/4.0.0"}
+root = ET.parse("java/pom.xml").getroot()
+def text(path):
+    node = root.find(path, ns)
+    return node.text.strip() if node is not None and node.text else ""
+cargo = re.search(r'^version = "([^"]+)"', open("Cargo.toml").read(), re.M).group(1)
+assert text("m:groupId") == "com.ricemath"
+assert text("m:artifactId") == "ricemath-aero-basic"
+assert text("m:version") == cargo, (text("m:version"), cargo)
+for field in ("m:name", "m:description", "m:url", "m:scm/m:url", "m:scm/m:connection", "m:developers/m:developer/m:name"):
+    assert text(field), field
+assert text("m:url") == "https://ricemath.com"
+names = " ".join(n.text for n in root.findall("m:licenses/m:license/m:name", ns))
+assert "MIT" in names and "Apache" in names
+assert root.find("m:dependencies", ns) is None
+plugins = " ".join(n.text for n in root.findall(".//m:plugin/m:artifactId", ns))
+assert "maven-source-plugin" in plugins and "maven-javadoc-plugin" in plugins
+PY
+java_platform="$(uname -s | tr 'A-Z' 'a-z')-$(uname -m)"
+case "$java_platform" in
+  darwin-*) java_platform="macos-${java_platform#darwin-}" ;;
+  mingw*|msys*) java_platform="windows-x86_64" ;;
+esac
+java_platform="${java_platform/arm64/aarch64}"
+java_platform="${java_platform/amd64/x86_64}"
+mkdir -p "target/java-jar/stage/native/$java_platform" target/java-jar/classes
+cp "$java_native_lib" "target/java-jar/stage/native/$java_platform/"
+javac --release 22 -Xlint:all -Werror -d target/java-jar/classes $(find java/src/main -name '*.java' | sort)
+jar --create --file target/java-jar/ricemath-aero-basic.jar -C target/java-jar/classes . -C target/java-jar/stage native
+(
+  unset RICEMATH_AERO_BASIC_LIB
+  for java_test in ReplayTest BindingTest; do
+    java --enable-native-access=ALL-UNNAMED -cp "target/java-jar/ricemath-aero-basic.jar:target/java" "com.ricemath.aerobasic.$java_test"
+  done
+  java --enable-native-access=ALL-UNNAMED -cp "target/java-jar/ricemath-aero-basic.jar:target/java" com.ricemath.aerobasic.LoaderTest jar
+)
+
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
 require_tool cc
 cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
@@ -294,8 +430,10 @@ mkdir -p target/wasm
 cp target/wasm32-unknown-unknown/release/ricemath_aero_basic_wasm.wasm target/wasm/
 node wasm/tests/check-types.mjs target/wasm/ricemath_aero_basic_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-aero-basic-wasm --example fixture_results > target/wasm/fixture_results.tsv
-node wasm/tests/replay.mjs target/wasm/ricemath_aero_basic_wasm.wasm target/wasm/fixture_results.tsv
-node --test wasm/tests/readme.mjs
+cargo run --offline --locked $J --quiet -p ricemath-aero-basic-wasm --example fixture_results -- --expanded > target/wasm/expanded_results.tsv
+node wasm/tests/replay.mjs target/wasm/ricemath_aero_basic_wasm.wasm target/wasm/expanded_results.tsv
+node --test wasm/tests/readme.mjs wasm/tests/general.mjs
+node --test wasm/tests/measured.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 require_tool node
@@ -318,10 +456,11 @@ cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --targ
 cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3
 mkdir -p target/pyo3/module
 cp target/pyo3/release/lib_native_pyo3.so target/pyo3/module/_native_pyo3.abi3.so
+cargo run --offline --locked $J --quiet -p ricemath-aero-basic-wasm --example fixture_results -- --families > target/pyo3/family_results.tsv
 
 step "Python: tests of both layers, fixture replay with the bits of the native build, documents"
 # test_wheel.py needs an installed wheel: the next step runs it.
-RICEMATH_AERO_BASIC_PYO3="$PWD/target/pyo3/module" RICEMATH_AERO_BASIC_RESULTS="$PWD/target/wasm/fixture_results.tsv" \
+RICEMATH_AERO_BASIC_PYO3="$PWD/target/pyo3/module" RICEMATH_AERO_BASIC_RESULTS="$PWD/target/pyo3/family_results.tsv" \
   PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 \
   python3 -m pytest -q -p no:cacheprovider --ignore python/tests/test_wheel.py python/tests
 
@@ -341,7 +480,7 @@ python3 -m venv --without-pip --system-site-packages "$wheel_dir/venv"
 "$wheel_dir/venv/bin/python" -I tools/wheel.py install "$wheel_dir"/*.whl
 # Outside the repository folders, with no path variable: the wheel loads its own libraries.
 (cd "$wheel_dir" && env -u PYTHONPATH -u RICEMATH_AERO_BASIC_LIB -u RICEMATH_AERO_BASIC_PYO3 \
-  RICEMATH_AERO_BASIC_RESULTS="$OLDPWD/target/wasm/fixture_results.tsv" PYTHONDONTWRITEBYTECODE=1 \
+  RICEMATH_AERO_BASIC_RESULTS="$OLDPWD/target/pyo3/family_results.tsv" PYTHONDONTWRITEBYTECODE=1 \
   venv/bin/python -m pytest -q -p no:cacheprovider --rootdir . \
   "$OLDPWD"/python/tests/test_wheel.py "$OLDPWD"/python/tests/test_replay.py "$OLDPWD"/python/tests/test_api.py)
 
@@ -392,14 +531,14 @@ cp -R perl "$perl_dist_tmp/dist"
   make distcheck
   make dist
 )
-tar -xzf "$perl_dist_tmp/dist/Math-RiceMath-AeroBasic-v0.1.1.tar.gz" -C "$perl_unpack_tmp"
+tar -xzf "$perl_dist_tmp/dist/Math-RiceMath-AeroBasic-v0.1.2.tar.gz" -C "$perl_unpack_tmp"
 perl_native_lib="$PWD/target/release/libricemath_aero_basic_capi.so"
 case "$(uname -s)" in
   Darwin) perl_native_lib="$PWD/target/release/libricemath_aero_basic_capi.dylib" ;;
   MINGW*|MSYS*) perl_native_lib="$PWD/target/release/ricemath_aero_basic_capi.dll" ;;
 esac
 (
-  cd "$perl_unpack_tmp/Math-RiceMath-AeroBasic-v0.1.1"
+  cd "$perl_unpack_tmp/Math-RiceMath-AeroBasic-v0.1.2"
   unset RICEMATH_AERO_BASIC_RESULTS
   export RICEMATH_AERO_BASIC_LIB="$perl_native_lib"
   perl Makefile.PL
@@ -464,7 +603,7 @@ require_tool node
 require_target wasm32-unknown-unknown
 [ -f target/wasm/ricemath_aero_basic_wasm.wasm ] || fail "required wasm module is not built"
 RICEMATH_AERO_BASIC_WASM="$PWD/target/wasm/ricemath_aero_basic_wasm.wasm" \
-  RICEMATH_AERO_BASIC_RESULTS="$PWD/target/wasm/fixture_results.tsv" \
+  RICEMATH_AERO_BASIC_RESULTS="$PWD/target/wasm/expanded_results.tsv" \
   node --experimental-strip-types --test excel/tests/*.test.ts
 
 step "Excel: add-in build"
@@ -501,7 +640,7 @@ need_tool octave
 cargo build --offline --locked $J --release -p ricemath-aero-basic-capi
 mkdir -p target/matlab
 CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_aero_basic_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_aerobasic_mex.mex
-cargo run --offline --locked $J --quiet -p ricemath-aero-basic-wasm --example fixture_results > target/matlab/fixture_results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-aero-basic-wasm --example fixture_results -- --families > target/matlab/fixture_results.tsv
 RICEMATH_AERO_BASIC_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 echo "MATLAB build and test seconds: $((SECONDS - M_T1))"
 step "XLL: capi static library (windows-gnu)"
@@ -529,7 +668,9 @@ step "XLL: UDF harness under wine"
 need_tool wine
 cargo run --offline --locked $J --quiet -p ricemath-aero-basic-wasm --example fixture_results > target/xll/fixture_results.tsv
 mkdir -p target/xll/wine target/xll/tmp
-TMPDIR="$PWD/target/xll/tmp" XDG_RUNTIME_DIR="$PWD/target/xll/tmp" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_aerobasic.xll target/xll/fixture_results.tsv tests/fixtures
+# Unix socket paths have a fixed byte limit; keep Wine runtime paths independent of checkout depth.
+XLL_RUNTIME=$(mktemp -d /tmp/aerobasic-xll-runtime.XXXXXX)
+TMPDIR="$XLL_RUNTIME" XDG_RUNTIME_DIR="$XLL_RUNTIME" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_aerobasic.xll target/xll/fixture_results.tsv tests/fixtures tests/data
 echo "XLL step seconds: $((SECONDS - XLL_T0))"
 export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
@@ -608,5 +749,21 @@ gnatprove -q -P ada/ricemath_aero_basic.gpr --level=2 --mode=all --report=fail
 step "Ada: AUnit tests for Float and Long_Float"
 gprbuild -q -P "$ADA_TESTS_GPR"
 "$ADA_OBJ_DIR/tests/test_runner"
+gprbuild -q -P "$ADA_TESTS_GPR" general_example.adb
+"$ADA_OBJ_DIR/tests/general_example" > target/ada/general-example.out
+python3 -I - <<'PYEXAMPLE'
+from pathlib import Path
+text = Path("docs/ada.md").read_text()
+expected = text.split("<!-- expanded wing example output -->", 1)[1].split("```text\n", 1)[1].split("```", 1)[0]
+assert Path("target/ada/general-example.out").read_text() == expected
+PYEXAMPLE
 echo "Ada step seconds: $((SECONDS - ADA_T0))"
+
+step "COBOL: every function of the C header has a call or a named reason (standard-library check)"
+python3 -I cobol/tests/check_coverage.py --self-test
+python3 -I cobol/tests/check_coverage.py
+step "COBOL: GnuCOBOL 3 or later, replay of the test data and one invalid input"
+require_tool cobc
+cobc --version | head -n 1 | grep -Eq 'GnuCOBOL\) ([3-9]|[1-9][0-9])\.' || fail "required tool cobc must be GnuCOBOL 3 or later"
+sh cobol/tests/run.sh
 printf '\nGATE GREEN\n'

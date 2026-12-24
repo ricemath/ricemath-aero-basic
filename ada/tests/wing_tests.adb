@@ -6,6 +6,8 @@ with Ricemath_Aero_Basic; use Ricemath_Aero_Basic;
 with Ricemath_Aero_Basic.Lifting_Line;
 with Ricemath_Aero_Basic.Naca5;
 
+with General_Tests;
+
 package body Wing_Tests is
    function Image (E : Error) return String
    is (case E.Kind is
@@ -171,6 +173,7 @@ package body Wing_Tests is
    begin
       Register_Routine (T, Replay_Long'Access, "wing replay f64");
       Register_Routine (T, Replay_Float'Access, "wing replay f32");
+      Register_Routine (T, General_Tests.Run'Access, "expanded wing references");
       Register_Routine (T, Rust_Tests'Access, "wing Rust tests");
    end Register_Tests;
 end Wing_Tests;

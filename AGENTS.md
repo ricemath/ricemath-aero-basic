@@ -120,6 +120,7 @@
 | `tools/lint/` | Lint standard v1 files and `check_lints.py` |
 | `spec/` | One spec per module |
 | `docs/` | Generated reports (made by rows) |
+| `java/` | The Java 22 Foreign Function and Memory binding, plain Java tests and user page |
 | `capi/`, `wasm/` | The C library and the WebAssembly module with its JavaScript wrapper |
 | `python/` | The Python package `pyrmathaerobasic`: `pyo3/` (the compiled module, its own cargo workspace), `pyrmathaerobasic/` (types and the ctypes layer), `tests/`; the release steps are in `docs/python-release.md` |
 

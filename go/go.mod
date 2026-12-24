@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-aero-basic/go
+module ricemath.com/aero-basic
 
 go 1.24

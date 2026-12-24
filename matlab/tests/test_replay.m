@@ -18,7 +18,13 @@ end
 %!           'naca4_thickness_max', 'joukowski_point', 'joukowski_lift', 'joukowski_cp', ...
 %!           'lifting_line', 'elliptic_wing', 'naca5_constants', 'naca5_camber', ...
 %!           'naca5_surface', 'naca4_nodes', 'hess_smith', 'thin_naca4', ...
-%!           'thin_naca4_fourier', 'vlm'};
+%!           'thin_naca4_fourier', 'vlm', ...
+%!           'thwaites_theta', 'thwaites_lambda', 'thwaites_l_cb', ...
+%!           'thwaites_h_cb', 'kp_delta_star_ratio', 'kp_theta_ratio', ...
+%!           'kp_wall_shear_parameter', 'head_h1_cb', 'head_entrainment_f_cb', ...
+%!           'ludwieg_tillmann_cf', 'naca5_reflex_constants', ...
+%!           'naca5_reflex_camber', 'naca5_reflex_surface', ...
+%!           'naca6_mean_line', 'naca6_mean_line_g_h'};
 %!endfunction
 %!function v = hex_values(text)
 %!  % A field of only "-" is no value: it gives an empty list, never a hex number.
@@ -58,6 +64,9 @@ end
 %!      [r, err] = f(a(1), a(2), a(3), a(4), a(5) + 1);
 %!    case 'hess_smith'
 %!      [r, err] = f(a(2:end), a(1));
+%!    case 'thwaites_theta'
+%!      n = (numel(a) - 1) / 2;
+%!      [r, err] = f(a(2:1+n), a(2+n:end), a(1));
 %!    case 'vlm'
 %!      [r, err] = f(a(1), a(2), a(3), a(4), a(5));
 %!    otherwise
@@ -96,6 +105,10 @@ end
 %!    end
 %!    rows = rows + 1;
 %!    number = str2double(f{3});
+%!    % Wasm reserves two expanded wing slots before the new section families.
+%!    if number >= 30
+%!      number = number - 2;
+%!    end
 %!    assert(any(strcmp(f{2}, {'f64', 'f32'})), 'line %d: invalid precision', k);
 %!    assert(number >= 0 && number < numel(names) && fix(number) == number);
 %!    p = 1 + strcmp(f{2}, 'f32');
@@ -136,7 +149,56 @@ end
 %! assert(numel(diffs), 0);
 %! assert(rows, finish);
 %! assert(all(seen(:)), true);
-%! assert(sort(ricemath_aerobasic_mex('functions')), sort(function_names()'));
+%! % Expanded wing references are replayed in test_general.m.
+%! expected = [function_names(), {'vlm_general', 'lifting_line_general', 'lifting_line_nonlinear'}];
+%! assert(sort(ricemath_aerobasic_mex('functions')), sort(expected'));
+%!function rows = bl_rows()
+%!  % Oracle rows of the boundary-layer functions, as {function, args, value}; the fixture is the
+%!  % mpmath reference that the Rust tests of this part compare with (relative 1e-12).
+%!  rows = {};
+%!  lines = strsplit(fileread('tests/fixtures/x38_boundary_layer.tsv'), "\n");
+%!  for k = 1:numel(lines)
+%!    f = strsplit(lines{k}, "\t");
+%!    if isempty(lines{k}) || lines{k}(1) == '#' || numel(f) ~= 4 || strcmp(f{1}, 'function')
+%!      continue
+%!    end
+%!    rows(end + 1, :) = {f{1}, str2double(strsplit(f{3}, ',')), str2double(f{4})};
+%!  end
+%!  % Closed forms of tests/thwaites_kph.rs and the documented points of src/thwaites.rs.
+%!  rows(end + 1, :) = {'kp_delta_star_ratio', 0, 3 / 10};
+%!  rows(end + 1, :) = {'kp_theta_ratio', 0, 37 / 315};
+%!  rows(end + 1, :) = {'kp_wall_shear_parameter', 0, 2};
+%!  rows(end + 1, :) = {'kp_wall_shear_parameter', -12, 0};
+%!  rows(end + 1, :) = {'thwaites_lambda', [sqrt(0.075 * 1e-5 / 2), 1e-5, 2], 0.075};
+%!  rows(end + 1, :) = {'thwaites_h_cb', 0, 2.59};
+%!endfunction
+%!test
+%! % Given the ten boundary-layer functions, each has a row and agrees with the Rust result.
+%! ten = {'thwaites_theta', 'thwaites_lambda', 'thwaites_l_cb', 'thwaites_h_cb', ...
+%!        'kp_delta_star_ratio', 'kp_theta_ratio', 'kp_wall_shear_parameter', ...
+%!        'head_h1_cb', 'head_entrainment_f_cb', 'ludwieg_tillmann_cf'};
+%! seen = false(1, numel(ten));
+%! rows = bl_rows();
+%! for k = 1:size(rows, 1)
+%!   name = rows{k, 1};
+%!   a = rows{k, 2};
+%!   want = rows{k, 3};
+%!   [r, err] = call_row(name, a);
+%!   assert(isempty(err), name);
+%!   tol = 1e-12 * abs(want) + 1e-15;
+%!   if strcmp(name, 'thwaites_h_cb')
+%!     tol = 0.02;
+%!   end
+%!   assert(abs(r - want) <= tol, sprintf('%s row %d: %.17g, want %.17g', name, k, r, want));
+%!   seen(strcmp(name, ten)) = true;
+%! end
+%! % Flat plate: Blasius theta = 0.664 sqrt(nu x / U) within 2 percent, as the Rust doc test.
+%! [th, err] = ricemath.aerobasic.thwaites_theta([0, 0.5, 1], [10, 10, 10], 1.5e-5);
+%! assert(isempty(err));
+%! assert(abs(th / (0.664 * sqrt(1.5e-5 / 10)) - 1) < 0.02);
+%! seen(1) = true;
+%! missing = ten(~seen);
+%! assert(isempty(missing), ['no replay row for ' strjoin(missing, ', ')]);
 %!test
 %! % Given the variable unset, the test fails with a message naming it.
 %! saved = getenv('RICEMATH_AERO_BASIC_RESULTS');

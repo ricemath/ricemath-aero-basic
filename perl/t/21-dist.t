@@ -33,13 +33,14 @@ run_ok( 'perl Makefile.PL', $^X, 'Makefile.PL' );
 my $check = run_ok( 'make distcheck', 'make', 'distcheck' );
 unlike( $check, qr/Not\ in\ MANIFEST|No\ such\ file/msx, 'distcheck lists no difference' );
 run_ok( 'make distmeta', 'make', 'distmeta' );
-my $meta      = CPAN::Meta->load_file('Math-RiceMath-AeroBasic-v0.1.1/META.json');
+my $meta      = CPAN::Meta->load_file('Math-RiceMath-AeroBasic-v0.1.2/META.json');
 my $raw       = $meta->as_struct;
 my $validator = CPAN::Meta::Validator->new($raw);
 ok( $validator->is_valid, 'metadata validates' ) or diag( $validator->errors );
 is( $raw->{'meta-spec'}{version}, 2,                                     'meta-spec 2' );
 is( $raw->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'author' );
 is( $raw->{license},              [qw(mit apache_2_0)],                  'dual license' );
+is( $raw->{prereqs}{runtime}{requires}{'Alien::RiceMath'}, 0, 'Alien runtime prerequisite' );
 is( $raw->{resources},
     {   homepage   => 'https://github.com/ricemath/ricemath-aero-basic/blob/HEAD/docs/perl.md',
         repository => {
@@ -53,7 +54,7 @@ is( $raw->{resources},
 );
 run_ok( 'make dist', 'make', 'dist' );
 my @tar = glob 'Math-RiceMath-AeroBasic-*.tar.gz';
-is( \@tar, ['Math-RiceMath-AeroBasic-v0.1.1.tar.gz'], 'strict version tarball' );
+is( \@tar, ['Math-RiceMath-AeroBasic-v0.1.2.tar.gz'], 'strict version tarball' );
 
 chdir q{/} or croak "chdir: $!";
 done_testing;

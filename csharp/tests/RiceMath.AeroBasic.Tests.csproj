@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>RiceMath.AeroBasic.Tests</AssemblyName>
+    <RootNamespace>RiceMath.AeroBasic.Tests</RootNamespace>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <!-- Set AeroPackageVersion to replay against the packed package instead of the project. -->
+  <ItemGroup Condition="'$(AeroPackageVersion)' == ''">
+    <ProjectReference Include="../src/RiceMath.AeroBasic.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(AeroPackageVersion)' != ''">
+    <PackageReference Include="RiceMath.AeroBasic" Version="$(AeroPackageVersion)" />
+  </ItemGroup>
+</Project>

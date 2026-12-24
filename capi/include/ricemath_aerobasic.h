@@ -102,6 +102,26 @@ int32_t rm_aerobasic_naca4_nodes_f32(float m, float p, float t, int32_t te, floa
 int32_t rm_aerobasic_hess_smith(const double *nodes, size_t nodes_len, double alpha, double *work, size_t work_len, double *cp, size_t cp_len, double *out, RmAerobasicErrorDetail *detail);
 /* Solves the panel flow; nodes are x, y pairs, cp has `nodes_len - 1` entries; writes 3 values to out. */
 int32_t rm_aerobasic_hess_smith_f32(const float *nodes, size_t nodes_len, float alpha, float *work, size_t work_len, float *cp, size_t cp_len, float *out, RmAerobasicErrorDetail *detail);
+/* Writes m, k1 and k2/k1 of a reflexed NACA 5-digit mean line to out (3 values). */
+int32_t rm_aerobasic_naca5_reflex_constants(int32_t designation, double *out, RmAerobasicErrorDetail *detail);
+/* Writes m, k1 and k2/k1 of a reflexed NACA 5-digit mean line to out (3 values). */
+int32_t rm_aerobasic_naca5_reflex_constants_f32(int32_t designation, float *out, RmAerobasicErrorDetail *detail);
+/* Writes camber and slope of a reflexed NACA 5-digit mean line at x to out (2 values). */
+int32_t rm_aerobasic_naca5_reflex_camber(int32_t designation, double design_cl, double x, double *out, RmAerobasicErrorDetail *detail);
+/* Writes camber and slope of a reflexed NACA 5-digit mean line at x to out (2 values). */
+int32_t rm_aerobasic_naca5_reflex_camber_f32(int32_t designation, float design_cl, float x, float *out, RmAerobasicErrorDetail *detail);
+/* Writes xu, yu, xl, yl of a reflexed NACA 5-digit section at x to out (4 values). */
+int32_t rm_aerobasic_naca5_reflex_surface(int32_t designation, double design_cl, double t, double x, int32_t te, double *out, RmAerobasicErrorDetail *detail);
+/* Writes xu, yu, xl, yl of a reflexed NACA 5-digit section at x to out (4 values). */
+int32_t rm_aerobasic_naca5_reflex_surface_f32(int32_t designation, float design_cl, float t, float x, int32_t te, float *out, RmAerobasicErrorDetail *detail);
+/* Writes yc and slope of a NACA 6-series mean line at x to out (2 values). */
+int32_t rm_aerobasic_naca6_mean_line(double a, double design_cl, double x, double *out, RmAerobasicErrorDetail *detail);
+/* Writes yc and slope of a NACA 6-series mean line at x to out (2 values). */
+int32_t rm_aerobasic_naca6_mean_line_f32(float a, float design_cl, float x, float *out, RmAerobasicErrorDetail *detail);
+/* Writes g and h of a NACA 6-series mean line to out (2 values). */
+int32_t rm_aerobasic_naca6_mean_line_g_h(double a, double *out, RmAerobasicErrorDetail *detail);
+/* Writes g and h of a NACA 6-series mean line to out (2 values). */
+int32_t rm_aerobasic_naca6_mean_line_g_h_f32(float a, float *out, RmAerobasicErrorDetail *detail);
 /* Writes the thin-airfoil results to out (4 values). */
 int32_t rm_aerobasic_thin_naca4(double m, double p, double alpha, double *out, RmAerobasicErrorDetail *detail);
 /* Writes the thin-airfoil results to out (4 values). */
@@ -114,6 +134,58 @@ int32_t rm_aerobasic_thin_naca4_fourier_f32(float m, float p, uint32_t n, float 
 int32_t rm_aerobasic_vlm(double aspect_ratio, double taper, double sweep, double alpha, size_t n, double *work, size_t work_len, double *out, RmAerobasicErrorDetail *detail);
 /* Writes the vortex-lattice lift and induced drag to out (2 values); work has `work_len` entries. */
 int32_t rm_aerobasic_vlm_f32(float aspect_ratio, float taper, float sweep, float alpha, size_t n, float *work, size_t work_len, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the momentum thickness at the last station to out (1 value); x and u have `len` entries. */
+int32_t rm_aerobasic_thwaites_theta(const double *x, const double *u, size_t len, double nu, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the momentum thickness at the last station to out (1 value); x and u have `len` entries. */
+int32_t rm_aerobasic_thwaites_theta_f32(const float *x, const float *u, size_t len, float nu, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the Thwaites pressure-gradient parameter to out (1 value). */
+int32_t rm_aerobasic_thwaites_lambda(double theta, double nu, double dudx, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the Thwaites pressure-gradient parameter to out (1 value). */
+int32_t rm_aerobasic_thwaites_lambda_f32(float theta, float nu, float dudx, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the Thwaites shear correlation l to out (1 value). */
+int32_t rm_aerobasic_thwaites_l_cb(double lambda, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the Thwaites shear correlation l to out (1 value). */
+int32_t rm_aerobasic_thwaites_l_cb_f32(float lambda, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the shape factor H of the Thwaites method to out (1 value). */
+int32_t rm_aerobasic_thwaites_h_cb(double lambda, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the shape factor H of the Thwaites method to out (1 value). */
+int32_t rm_aerobasic_thwaites_h_cb_f32(float lambda, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the displacement thickness ratio of the quartic profile to out (1 value). */
+int32_t rm_aerobasic_kp_delta_star_ratio(double lambda, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the displacement thickness ratio of the quartic profile to out (1 value). */
+int32_t rm_aerobasic_kp_delta_star_ratio_f32(float lambda, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the momentum thickness ratio of the quartic profile to out (1 value). */
+int32_t rm_aerobasic_kp_theta_ratio(double lambda, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the momentum thickness ratio of the quartic profile to out (1 value). */
+int32_t rm_aerobasic_kp_theta_ratio_f32(float lambda, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the wall shear parameter of the quartic profile to out (1 value). */
+int32_t rm_aerobasic_kp_wall_shear_parameter(double lambda, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the wall shear parameter of the quartic profile to out (1 value). */
+int32_t rm_aerobasic_kp_wall_shear_parameter_f32(float lambda, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the Head entrainment shape parameter H1 to out (1 value). */
+int32_t rm_aerobasic_head_h1_cb(double h, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the Head entrainment shape parameter H1 to out (1 value). */
+int32_t rm_aerobasic_head_h1_cb_f32(float h, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the Head entrainment function F to out (1 value). */
+int32_t rm_aerobasic_head_entrainment_f_cb(double h1, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the Head entrainment function F to out (1 value). */
+int32_t rm_aerobasic_head_entrainment_f_cb_f32(float h1, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the Ludwieg-Tillmann skin-friction coefficient to out (1 value). */
+int32_t rm_aerobasic_ludwieg_tillmann_cf(double h, double re_theta, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the Ludwieg-Tillmann skin-friction coefficient to out (1 value). */
+int32_t rm_aerobasic_ludwieg_tillmann_cf_f32(float h, float re_theta, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the vortex-lattice lift, induced drag and moment to out (3 values); spacing is 0 (equal) or 1 (cosine), `moment_ref` is x and z (2 values), `camber_slope` has `camber_slope_len` entries (0 for none); work has `work_len` entries. */
+int32_t rm_aerobasic_vlm_general(double aspect_ratio, double taper, double sweep, double alpha, size_t strips, size_t rows, int32_t spacing, double dihedral, const double *camber_slope, size_t camber_slope_len, const double *moment_ref, double *work, size_t work_len, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the vortex-lattice lift, induced drag and moment to out (3 values); spacing is 0 (equal) or 1 (cosine), `moment_ref` is x and z (2 values), `camber_slope` has `camber_slope_len` entries (0 for none); work has `work_len` entries. */
+int32_t rm_aerobasic_vlm_general_f32(float aspect_ratio, float taper, float sweep, float alpha, size_t strips, size_t rows, int32_t spacing, float dihedral, const float *camber_slope, size_t camber_slope_len, const float *moment_ref, float *work, size_t work_len, float *out, RmAerobasicErrorDetail *detail);
+/* Writes lift, induced drag and rolling moment to out (3 values); alpha has `alpha_len` station angles; work has `work_len` entries. */
+int32_t rm_aerobasic_lifting_line_general(double aspect_ratio, double taper, const double *alpha, size_t alpha_len, double a0, double *work, size_t work_len, double *out, RmAerobasicErrorDetail *detail);
+/* Writes lift, induced drag and rolling moment to out (3 values); alpha has `alpha_len` station angles; work has `work_len` entries. */
+int32_t rm_aerobasic_lifting_line_general_f32(float aspect_ratio, float taper, const float *alpha, size_t alpha_len, float a0, float *work, size_t work_len, float *out, RmAerobasicErrorDetail *detail);
+/* Writes lift, induced drag and rolling moment to out (3 values); section is called as section(station, angle, context) and returns the section lift; work has `work_len` entries. */
+int32_t rm_aerobasic_lifting_line_nonlinear(double aspect_ratio, double taper, const double *alpha, size_t alpha_len, double (*section)(size_t, double, void *), void *context, double damping, double tolerance, uint32_t max_steps, double *work, size_t work_len, double *out, RmAerobasicErrorDetail *detail);
+/* Writes lift, induced drag and rolling moment to out (3 values); section is called as section(station, angle, context) and returns the section lift; work has `work_len` entries. */
+int32_t rm_aerobasic_lifting_line_nonlinear_f32(float aspect_ratio, float taper, const float *alpha, size_t alpha_len, float (*section)(size_t, float, void *), void *context, float damping, float tolerance, uint32_t max_steps, float *work, size_t work_len, float *out, RmAerobasicErrorDetail *detail);
 /* Extracts the low-byte error kind from a packed code. */
 int32_t rm_aerobasic_error_kind(int32_t code);
 /* Returns a static, zero-terminated error kind name. */

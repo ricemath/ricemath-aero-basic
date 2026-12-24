@@ -89,3 +89,72 @@ thin_naca4_fourier <- function(m, p, n) .call(16, m, p, n)
 vlm <- function(aspect_ratio, taper, sweep, alpha, n) {
   .named(.call(17, aspect_ratio, taper, sweep, alpha, n), c("cl", "cdi"))
 }
+
+# Momentum thickness from equal-length station and edge-speed vectors.
+thwaites_theta <- function(x, u, nu) {
+  if (length(x) != length(u)) {
+    stop(structure(class = c("aerobasic_error", "error", "condition"),
+                   list(message = "invalid_input (x): x and u must have equal lengths",
+                        call = NULL, kind = "invalid_input", field = "x", status = 257L)))
+  }
+  .call(18, nu, x, u)
+}
+thwaites_lambda <- function(theta, nu, dudx) .call(19, theta, nu, dudx)
+thwaites_l_cb <- function(lambda_) .call(20, lambda_)
+thwaites_h_cb <- function(lambda_) .call(21, lambda_)
+kp_delta_star_ratio <- function(lambda_) .call(22, lambda_)
+kp_theta_ratio <- function(lambda_) .call(23, lambda_)
+kp_wall_shear_parameter <- function(lambda_) .call(24, lambda_)
+head_h1_cb <- function(h) .call(25, h)
+head_entrainment_f_cb <- function(h1) .call(26, h1)
+ludwieg_tillmann_cf <- function(h, re_theta) .call(27, h, re_theta)
+
+# Reflexed NACA 5-digit sections; `designation` is the whole number (for example 221).
+naca5_reflex_constants <- function(designation) {
+  .named(.call(28, designation), c("m", "k1", "k2_k1"))
+}
+naca5_reflex_camber <- function(designation, design_cl, x) {
+  .named(.call(29, designation, design_cl, x), c("yc", "slope"))
+}
+naca5_reflex_surface <- function(designation, design_cl, t, x, te = "open") {
+  .named(.call(30, designation, design_cl, t, x, .edge(te)), c("xu", "yu", "xl", "yl"))
+}
+# NACA 6-series mean line with the chord fraction `a` of the loading.
+naca6_mean_line <- function(a, design_cl, x) .named(.call(31, a, design_cl, x), c("yc", "slope"))
+naca6_mean_line_g_h <- function(a) .named(.call(32, a), c("g", "h"))
+
+# General vortex lattice. `spacing` is "equal" or "cosine"; `moment_ref` is c(x, z);
+# `camber_slope` is empty or has strips * rows values. The result has cl, cdi and cm.
+vlm_general <- function(aspect_ratio, taper, sweep, alpha, strips, rows = 1, spacing = "equal",
+                        dihedral = 0, camber_slope = numeric(0), moment_ref = c(0, 0)) {
+  spacing <- match.arg(spacing, c("equal", "cosine"))
+  if (length(moment_ref) != 2) {
+    stop(structure(class = c("aerobasic_error", "error", "condition"),
+                   list(message = "invalid_input (moment_ref): needs x and z", call = NULL,
+                        kind = "invalid_input", field = "moment_ref", status = 100L)))
+  }
+  .named(.call(33, aspect_ratio, taper, sweep, alpha, strips, rows, as.numeric(spacing == "cosine"),
+               dihedral, moment_ref, camber_slope), c("cl", "cdi", "cm"))
+}
+
+# `alpha` has the station angles in the order of the library; `a0` is the section slope.
+lifting_line_general <- function(aspect_ratio, taper, alpha, a0) {
+  .named(.call(34, aspect_ratio, taper, a0, alpha), c("cl", "cdi", "roll"))
+}
+# `section(station, angle)` gives the section lift as one number; stations count from 1.
+# An error in `section` is caught and becomes an aerobasic_error of kind not_finite.
+lifting_line_nonlinear <- function(aspect_ratio, taper, alpha, section, damping = 0.5,
+                                   tolerance = 1e-10, max_steps = 2000) {
+  args <- as.double(c(aspect_ratio, taper, damping, tolerance, max_steps, alpha))
+  r <- .Call(C_ab_lifting_line_nonlinear, args, section, environment())
+  if (r[[1]] != 0L) {
+    code <- r[[1]]
+    kind <- if (code == 100L) "invalid_input" else .kinds[bitwAnd(code, 255L)]
+    if (is.na(kind)) kind <- "unknown_error"
+    field <- r[[3]]
+    msg <- paste0(kind, if (nzchar(field)) paste0(" (", field, ")") else "", ": ", r[[4]])
+    stop(structure(class = c("aerobasic_error", "error", "condition"),
+                   list(message = msg, call = sys.call(), kind = kind, field = field, status = code)))
+  }
+  .named(r[[2]], c("cl", "cdi", "roll"))
+}

@@ -7,7 +7,7 @@ Give a few numbers and get the outline of a NACA 4-digit or 5-digit airfoil, the
 Each package is generic over Float or Long_Float. Errors are values, not exceptions.
 
 Home page and user guide: https://ricemath.com/aerobasic"""
-version = "0.1.1"
+version = "0.1.2"
 website = "https://ricemath.com/aerobasic"
 licenses = "MIT OR Apache-2.0"
 project-files = ["ricemath_aero_basic.gpr"]

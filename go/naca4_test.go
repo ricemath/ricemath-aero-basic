@@ -57,12 +57,12 @@ func TestNaca4ThicknessReplayOfTheSevenFunctions(t *testing.T) {
 }
 
 func TestNaca4ThicknessScalesAndMaxIsAMaximum(t *testing.T) {
-	a, _ := Naca4Thickness(0.06, 0.3, TrailingEdgeOpen)
-	b, _ := Naca4Thickness(0.12, 0.3, TrailingEdgeOpen)
+	a, ea := Naca4Thickness(0.06, 0.3, TrailingEdgeOpen)
+	b, eb := Naca4Thickness(0.12, 0.3, TrailingEdgeOpen)
 	m, err := Naca4ThicknessMax(0.12, TrailingEdgeOpen)
 	require(t, math.Abs(b-2*a) <= 2*0x1p-52*b && err == nil && math.Abs(m[0]-0.2998278780701444) < 1e-15, m)
-	y, _ := Naca4Thickness(0.12, m[0]+1e-3, TrailingEdgeOpen)
-	require(t, y < m[1], y)
+	y, ey := Naca4Thickness(0.12, m[0]+1e-3, TrailingEdgeOpen)
+	require(t, ea == nil && eb == nil && ey == nil && y < m[1], y)
 }
 
 func TestNaca4ThicknessInputsAreChecked(t *testing.T) {
@@ -77,9 +77,9 @@ func TestNaca4ThicknessInputsAreChecked(t *testing.T) {
 func TestNaca4SurfaceSymmetricSectionAndTrailingEdges(t *testing.T) {
 	s, err := Naca4Surface(0.0, 0.0, 0.12, 0.25, TrailingEdgeOpen)
 	require(t, err == nil && s[0] == s[2] && s[1] == -s[3], s)
-	open, _ := Naca4Thickness(0.1, 1.0, TrailingEdgeOpen)
-	closed, _ := Naca4Thickness(float32(0.1), 1.0, TrailingEdgeClosed)
-	require(t, math.Abs(open-0.00105) < 1e-15 && math.Abs(float64(closed)) < 1e-7, open)
+	open, eo := Naca4Thickness(0.1, 1.0, TrailingEdgeOpen)
+	closed, ec := Naca4Thickness(float32(0.1), 1.0, TrailingEdgeClosed)
+	require(t, eo == nil && ec == nil && math.Abs(open-0.00105) < 1e-15 && math.Abs(float64(closed)) < 1e-7, open)
 	require(t, TrailingEdgeOpen.String() == "Open" && TrailingEdgeClosed.String() == "Closed", "String")
 	below, e1 := Naca4Camber(0.04, 0.4, 0.4-1e-9)
 	at, e2 := Naca4Camber(0.04, 0.4, 0.4)

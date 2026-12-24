@@ -1,5 +1,100 @@
 # WebAssembly module and JavaScript wrapper
 
+### `naca5_reflex_constants`
+
+**In plain words:** Gives the three constants of a reflexed 5-digit mean line.
+
+- **Call:** `m.f64.naca5ReflexConstants(221)`. Use `m.f32` for single precision.
+- **Inputs:** designation is 221, 231, 241 or 251, with no units. All numeric inputs must be finite.
+- **Result:** m, k1 and k2k1 have no units.
+- **Errors:** `AeroBasicError` names an invalid input or a nonfinite result.
+- **Method:** Published reflexed mean-line constants.
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.naca5ReflexConstants(221)));
+  ```
+
+  ```text
+  {"m":0.13,"k1":51.99,"k2k1":0.0007638537713571533}
+  ```
+
+### `naca5_reflex_camber`
+
+**In plain words:** Gives the height and slope of a reflexed mean line.
+
+- **Call:** `m.f64.naca5ReflexCamber(221, 0.3, 0.5)`. Use `m.f32` for single precision.
+- **Inputs:** designation as above; design_cl in (0,2], with no units; x in [0,1] in chord units. All numeric inputs must be finite.
+- **Result:** yc is in chord units; slope has no units.
+- **Errors:** `AeroBasicError` names an invalid input or a nonfinite result.
+- **Method:** Piecewise cubic reflexed mean line.
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.naca5ReflexCamber(221, 0.3, 0.5)));
+  ```
+
+  ```text
+  {"yc":0.007674516718223003,"slope":-0.02067716174413784}
+  ```
+
+### `naca5_reflex_surface`
+
+**In plain words:** Gives upper and lower surface points of a reflexed section.
+
+- **Call:** `m.f64.naca5ReflexSurface(221, 0.3, 0.12, 0.5, 0)`. Use `m.f32` for single precision.
+- **Inputs:** designation and design_cl as above; t in (0,1] and x in [0,1] in chord units; te is 0 (open) or 1 (closed). All numeric inputs must be finite.
+- **Result:** xu, yu, xl and yl are in chord units.
+- **Errors:** `AeroBasicError` names an invalid input or a nonfinite result.
+- **Method:** NACA 4-digit thickness normal to the reflexed mean line.
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.naca5ReflexSurface(221, 0.3, 0.12, 0.5, 0)));
+  ```
+
+  ```text
+  {"xu":0.5010944202214361,"yu":0.06060345517596021,"xl":0.49890557977856387,"yl":-0.04525442173951421}
+  ```
+
+### `naca6_mean_line`
+
+**In plain words:** Gives the height and slope of a 6-series mean line.
+
+- **Call:** `m.f64.naca6MeanLine(0.5, 0.3, 0.5)`. Use `m.f32` for single precision.
+- **Inputs:** a in [0,1) and design_cl in (0,2], with no units; x in (0,1] in chord units. All numeric inputs must be finite.
+- **Result:** yc is in chord units; slope has no units.
+- **Errors:** `AeroBasicError` names an invalid input or a nonfinite result.
+- **Method:** NACA 6-series logarithmic mean-line equations.
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.naca6MeanLine(0.5, 0.3, 0.5)));
+  ```
+
+  ```text
+  {"yc":0.022063560015265164,"slope":-0.015915494309189534}
+  ```
+
+### `naca6_mean_line_g_h`
+
+**In plain words:** Gives the two constants of a 6-series mean line.
+
+- **Call:** `m.f64.naca6MeanLineGH(0.5)`. Use `m.f32` for single precision.
+- **Inputs:** a in [0,1), with no units. All numeric inputs must be finite.
+- **Result:** g and h have no units.
+- **Errors:** `AeroBasicError` names an invalid input or a nonfinite result.
+- **Method:** NACA 6-series defining equations for g and h.
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.naca6MeanLineGH(0.5)));
+  ```
+
+  ```text
+  {"g":-0.20171320486001365,"h":-0.5}
+  ```
+
 ## Status
 
 | Part | Content | Status |
@@ -152,6 +247,10 @@ try {
 }
 ```
 
+## Measured inputs in JavaScript
+
+The measured form of a member takes `{ value, stdDev }` records and plain numbers in the order of the plain arguments. The wrapper checks for a record only after the plain path finds a nonnumeric argument, so plain calls keep their signatures, errors, result bits and speed. The module exports `rm_aerobasic_wasm_measured` and `rm_aerobasic_wasm_measured_f32` (the argument list holds the lead exact values, the values, the deviations and the tail exact values), `rm_aerobasic_wasm_measured_info` and `rm_aerobasic_wasm_note_text`. They call the `_propagate` functions of the C library with independent inputs. The result list holds, for each output, the value, the deviation, the encoded note and the gradient. The member gives `{ value, stdDev, gradient }` for each output, with `warnings` (`near_limit`, also written with `console.warn`) and `unavailable` (the reason for an output with no deviation). Status 8 (`bad_std_dev`), 9 (`bad_correlation`) and 10 (`unavailable`) are the new kinds. Tests: `wasm/tests/measured.mjs`.
+
 ## Tests and proof of equal bits
 
 The gate step "WebAssembly: module builds; types check and fixture replay under Node, same bits as
@@ -194,3 +293,77 @@ liftingLine AR=8 taper=0.5 n=4: 0.24954377346831438 0.0025142066717584476 0.9854
 thinNaca4 f32 m=0.02 p=0.4 alpha=0.05: -0.036254677921533585 0.5419541597366333 -0.18860803544521332 -0.05311950668692589
 failed call naca4Thickness t=0: status 257 code invalid_input input "t" reason "must be finite and greater than 0"
 ```
+
+## Expanded wing calls
+
+### `lifting_line_general`
+
+**In plain words:** Finds lift, induced drag and roll for a straight wing with a different angle at each span station.
+
+**Call:** `m.f64.liftingLineGeneral(8, 0.4, 6, [0.06, 0.1, 0.12])`. Use `m.f32` for single precision.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| ar, taper, a0 | number | none, none, per radian | aspect ratio, tip/root chord ratio, section slope | ar and a0 > 0; taper in [0,10] |
+| alpha | number[] | radians | full-span station angles | 1..500 finite values |
+| work | number[] | none | overwritten scratch space | at least n*(n+1) values; tail preserved |
+
+**Result:** A frozen record with CL, CDi and Cl (roll). Values have no units.
+
+**Errors:** `AeroBasicError` names invalid inputs; singular systems and nonfinite arithmetic are reported.
+
+**Example:**
+
+  ```js
+  const r = m.f64.liftingLineGeneral(8, 0.4, 6, [0.06, 0.1, 0.12]);
+  console.log([r.CL, r.CDi, r.Cl].map(x => x.toFixed(6)).join(" "));
+  ```
+
+  ```text
+  0.466521 0.009426 0.020240
+  ```
+
+**Method:** Full-span Fourier collocation with every integer sine order.
+
+### `vlm_general`
+
+**In plain words:** Finds lift, induced drag and pitch for a wing with several chord rows, camber slopes and dihedral.
+
+**Call:** `m.f64.vlmGeneral(6, 1, 0, 0.1, 10, 1)`. Use `m.f32` for single precision.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| ar, taper, sweep, alpha | number | none, none, radians, radians | wing geometry and incidence | ar>0; taper in [0,10]; absolute sweep<=1.4; finite alpha |
+| strips, rows | int | none | span strips and chord rows | even strips in 2..100; rows in 1..8; product<=200 |
+| options | VlmOptions[T] | radians and half-span units | spacing, dihedral, slopes, moment reference | see options below |
+| work | number[] | none | overwritten scratch space | at least N*(N+1); tail preserved |
+
+**Result:** A frozen record with CL, CDi and CM (pitch). Values have no units.
+
+**Errors:** `AeroBasicError` names invalid inputs; singular systems and nonfinite arithmetic are reported.
+
+**Example:**
+
+  ```js
+  const r = m.f64.vlmGeneral(6, 1, 0, 0.1, 10, 1);
+  console.log([r.CL, r.CDi, r.CM].map(x => x.toFixed(6)).join(" "));
+  ```
+
+  ```text
+  0.443139 0.009611 -0.110231
+  ```
+
+**Method:** Three-dimensional horseshoe influences, a dense solve and Trefftz-plane induced drag.
+
+`liftingLineGeneral` uses station theta=pi*(j+1)/(n+1), y/b=-cos(theta)/2; alpha is relative to section zero lift. Positive Cl means more lift at positive y. `vlmGeneral` accepts optional arguments after its six plain arguments: spacing (0 equal, 1 cosine), dihedral in [-1.2,1.2] radians, xref, zref (finite half-span units), and empty or N camber slopes in [-1,1], ordered by strip then chord row. Defaults are all zero and no slopes. Workspace is allocated inside WebAssembly.
+
+Not in this language: lifting_line_nonlinear
+
+`lifting_line_nonlinear` needs a caller section callback. The current WebAssembly module has no imports or callback channel, so it cannot offer this function. Use native Go, Ada or Rust for a caller curve.
+
+
+The packed `call` ABI appends function 28 `lifting_line_general` with arguments `[AR,taper,a0,...alpha]`, and function 29 `vlm_general` with `[AR,taper,sweep,alpha,strips,rows,spacing,dihedral,xref,zref,...slopes]`. Counts and spacing remain f64 numbers even for f32 calls. The earlier function numbers and results are unchanged.

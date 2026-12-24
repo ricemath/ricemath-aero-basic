@@ -23,7 +23,7 @@ ITEM = re.compile(r"^pub (?:const fn|fn|const|struct) (\w+)", re.MULTILINE)
 
 def fixture_keys(name: str) -> set[tuple[str, str]] | None:
     """Return the (function, method) pairs of a fixture file, or None when it is missing."""
-    path = ROOT / "tests" / "fixtures" / name
+    path = ROOT / name if name.startswith("tests/data/") else ROOT / "tests" / "fixtures" / name
     if not path.is_file():
         return None
     rows = [line.split("\t") for line in path.read_text(encoding="utf-8").splitlines()

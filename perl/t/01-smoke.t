@@ -9,7 +9,7 @@ use Test2::V0;
 use Math::RiceMath::AeroBasic ();
 
 # Given the public version and a platform, when inspected, then CPAN and native names are strict.
-is( $Math::RiceMath::AeroBasic::VERSION, 'v0.1.1', 'release version' );
+is( $Math::RiceMath::AeroBasic::VERSION, 'v0.1.2', 'release version' );
 for my $case (
     [ 'linux',   ['libricemath_aero_basic_capi.so'] ],
     [ 'darwin',  ['libricemath_aero_basic_capi.dylib'] ],
@@ -42,6 +42,44 @@ touch($native);
     my $alien = mock 'Alien::RiceMath' => ( add => [ dynamic_libs => sub { return $native; } ] );
     my $check = mock 'FFI::CheckLib'   => ( add => [ find_lib     => sub { return $native; } ] );
     is( Math::RiceMath::AeroBasic::library_path(), $native, 'optional Alien provider' );
+    my $other = File::Spec->catfile( $tmp, 'libricemath_other_capi.so' );
+    touch($other);
+
+    # Given another module first, when Alien is searched, then only our library is selected.
+    $alien->override( dynamic_libs => sub { return ( $other, $native ); } );
+    is( Math::RiceMath::AeroBasic::library_path(), $native, 'Alien skips another module first' );
+
+    # Given no matching Alien file, when resolved, then discovery continues to CheckLib.
+    $alien->override( dynamic_libs => sub { return $other; } );
+
+    is( Math::RiceMath::AeroBasic::library_path(), $native, 'wrong Alien file falls through' );
+
+    # Given a targeted API, when resolved, then its module-specific result takes precedence.
+    $alien->override( dynamic_libs => sub { croak 'dynamic_libs must not be called'; } );
+    {
+        my $targeted = mock 'Alien::RiceMath' => (
+            add => [
+                library_for => sub {
+                    is( $_[1], 'ricemath_aero_basic_capi', 'Alien module key' );
+                    return $native;
+                }
+            ]
+        );
+        is( Math::RiceMath::AeroBasic::library_path(), $native, 'targeted Alien provider' );
+        $targeted->override( library_for => sub { return $other; } );
+
+        is( Math::RiceMath::AeroBasic::library_path(),
+            $native, 'targeted wrong file falls through' );
+        $targeted->override( library_for => sub { croak 'Alien failed'; } );
+        is( Math::RiceMath::AeroBasic::library_path(),
+            $native, 'targeted Alien failure falls through' );
+    }
+
+    # Given an Alien exception, when resolved, then the next discovery step still runs.
+    $alien->override( dynamic_libs => sub { croak 'Alien failed'; } );
+    is( Math::RiceMath::AeroBasic::library_path(), $native, 'Alien failure falls through' );
+    $alien->override( dynamic_libs => sub { return ( undef, [], "$tmp/missing", $tmp ); } );
+    is( Math::RiceMath::AeroBasic::library_path(), $native, 'Alien directory and invalid entries' );
     $alien->override( dynamic_libs => sub { return; } );
     my $share = File::Spec->catdir( $tmp, qw(auto share dist Math-RiceMath-AeroBasic) );
     make_path($share);
@@ -77,7 +115,8 @@ subtest 'live FFI' => sub {
     my $path = eval { Math::RiceMath::AeroBasic::library_path() };
     if ( !$path ) {
         diag("Native library unavailable: $@");
-        plan( skip_all => 'native library is not installed' );
+        my $why = 'no C library: set RICEMATH_AERO_BASIC_LIB (build ricemath-aero-basic-capi)';
+        plan( skip_all => $why );
     }
     ok( Math::RiceMath::AeroBasic::naca4_thickness( 0.12, 0.3, 0 ) > 0, 'positive thickness' );
     is( Math::RiceMath::AeroBasic::naca4_camber( 0, 0, 0.3 ),

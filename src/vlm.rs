@@ -167,6 +167,9 @@ fn check<T: Float>(
     Ok(())
 }
 
+/// Tells you the lift and the induced drag of a flat wing that can taper and sweep back. You need
+/// it when the wing leans back, so `lifting_line` does not fit.
+///
 /// A horseshoe vortex lattice of a flat swept tapered wing (span 2, area `S = 4 / AR`).
 ///
 /// # Usage
@@ -202,6 +205,13 @@ fn check<T: Float>(
 /// let [cl, cdi] = vlm(6.0, 1.0, 0.0, 0.05, 10, &mut work).unwrap();
 /// assert!(cl > 0.0 && cdi > 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// [`lifting_line`](crate::lifting_line()) is faster, but it has no sweep. For several rows along
+/// the chord, camber, dihedral or the pitching moment use
+/// [`vlm_general`](crate::vlm_general::vlm_general). The function calls [`solve_dense`]. Method:
+/// see [vortex lattice method](https://en.wikipedia.org/wiki/Vortex_lattice_method).
 ///
 /// # See also
 ///

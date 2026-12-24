@@ -120,3 +120,23 @@ pub(crate) fn panel<T: Real>(py: Python<'_>, (v, cp): ([T; 3], Vec<T>)) -> PyRes
     let fields = (circulation, pressure, moment, tuple(py, cp)?);
     Ok(shared(py, "Panel")?.call1(fields)?.unbind())
 }
+
+/// Decode the optional lattice settings without exposing an oversized argument list.
+pub(crate) fn lattice_options<T: Real>(o: &Bound<'_, PyAny>) -> PyResult<(i32, T, Vec<T>, [T; 2])> {
+    let o = o.cast::<pyo3::types::PyDict>()?;
+    let spacing = o.get_item("spacing")?.map_or(Ok(0), |v| v.extract())?;
+    let dihedral = o
+        .get_item("dihedral")?
+        .map_or(Ok(0.0), |v| v.extract::<f64>())?;
+    let slopes = o
+        .get_item("camber_slope")?
+        .map_or_else(|| Ok(Vec::new()), |v| flat::<T>(&v, 1))?;
+    let reference = o
+        .get_item("moment_ref")?
+        .map_or_else(|| Ok(vec![T::ZERO; 2]), |v| flat::<T>(&v, 1))?;
+    let reference = reference
+        .as_slice()
+        .try_into()
+        .map_err(|_| PyValueError::new_err("moment_ref must contain two values"))?;
+    Ok((spacing, T::from_f64(dihedral), slopes, reference))
+}

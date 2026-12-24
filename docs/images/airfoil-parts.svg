@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 0 700 270" width="700" height="270" role="img" font-family="sans-serif" font-size="14">
+<title>Parts of an airfoil</title>
+<desc>A side view of a curved wing section. A straight chord line runs from the leading edge at the left to the trailing edge at the right. A dashed mean line curves above the chord. Arrows mark the camber (the height of the mean line over the chord), the thickness, and the angle of attack between the oncoming air and the chord. Illustration, not to scale.</desc>
+<path d="M60,150 C120,70 380,80 580,148 C400,160 150,175 60,150 Z" fill="#4a90d9" fill-opacity="0.22" stroke="currentColor" stroke-width="2"/>
+<line x1="60" y1="150" x2="580" y2="150" stroke="currentColor" stroke-width="1.5"/>
+<path d="M60,150 C200,110 400,115 580,148" fill="none" stroke="#e08a2e" stroke-width="2" stroke-dasharray="7 5"/>
+<line x1="305" y1="150" x2="305" y2="122" stroke="#e08a2e" stroke-width="2"/>
+<text x="313" y="142" fill="currentColor">camber</text>
+<line x1="268" y1="95" x2="268" y2="161" stroke="currentColor" stroke-width="1.5"/>
+<text x="150" y="86" fill="currentColor">thickness</text>
+<line x1="190" y1="90" x2="262" y2="108" stroke="currentColor" stroke-width="1"/>
+<text x="20" y="206" fill="currentColor">leading edge (front)</text>
+<line x1="60" y1="190" x2="60" y2="156" stroke="currentColor" stroke-width="1"/>
+<text x="470" y="206" fill="currentColor">trailing edge (back)</text>
+<line x1="580" y1="190" x2="580" y2="154" stroke="currentColor" stroke-width="1"/>
+<text x="250" y="232" fill="currentColor">chord (the straight line, length 1)</text>
+<text x="400" y="106" fill="#e08a2e">mean line</text>
+<line x1="-60" y1="123" x2="54" y2="149" stroke="#4a90d9" stroke-width="3"/>
+<polygon points="60,150 48,150 52,141" fill="#4a90d9"/>
+<line x1="-60" y1="150" x2="48" y2="150" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="-55" y="102" fill="#4a90d9">air flow</text>
+<text x="-55" y="120" fill="currentColor">angle of attack</text>
+<text x="400" y="258" fill="currentColor" font-size="12">Illustration, not to scale.</text>
+</svg>

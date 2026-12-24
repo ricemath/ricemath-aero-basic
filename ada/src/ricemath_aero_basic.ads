@@ -4,7 +4,7 @@
 package Ricemath_Aero_Basic
   with SPARK_Mode => On, Pure
 is
-   Version : constant String := "0.1.1";
+   Version : constant String := "0.1.2";
 
    --  Why a function gave no result (the variants of the Rust Error).
    type Error_Kind is (Invalid_Input, Not_Finite, Not_Converged, Singular);

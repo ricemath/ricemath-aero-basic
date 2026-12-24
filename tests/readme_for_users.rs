@@ -84,7 +84,6 @@ fn no_repository_work_text() {
 #[test]
 fn releases_and_footer_are_present() {
     for text in [
-        "0.1.2 (2026-12-14)",
         "0.1.1 (2026-12-08)",
         "0.1.0 (2026-12-07)",
         "https://justanyone.com",

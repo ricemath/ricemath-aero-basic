@@ -2,7 +2,7 @@
 // Run: node --test .github/workflows/gate-prerequisites.mjs
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
@@ -13,7 +13,7 @@ const gate = join(root, 'tools', 'gate.sh');
 
 const TOOLS = [
   'c++', 'cargo', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'gnat', 'gnatcheck', 'gnatformat',
-  'gnatprove', 'gprbuild', 'node', 'ruff', 'rustup', 'tsc',
+  'dotnet', 'gnatprove', 'gprbuild', 'java', 'javac', 'javadoc', 'jar', 'node', 'ruff', 'rustup', 'tsc',
 ];
 const TARGETS = ['thumbv7em-none-eabihf'];
 const HASH = '0123456789abcdef0123456789abcdef01234567';
@@ -299,7 +299,7 @@ test('CI setup installs the gate prerequisites and fetches locked manifests', ()
   const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
   for (const line of [
     'set -euo pipefail',
-    'sudo apt-get install -y build-essential clang-tidy cppcheck gnat gprbuild libaunit-dev',
+    'sudo apt-get install -y build-essential clang-tidy cppcheck gnat gprbuild libaunit-dev gnucobol openjdk-22-jdk-headless dotnet-sdk-10.0',
     'rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown',
     'sudo npm install --global typescript@5.9.3',
     'python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0',
@@ -486,8 +486,8 @@ const SETUP_FOR_TOOL = {
   'c++': 'build-essential', 'g++': 'build-essential', gcc: 'build-essential', cc: 'build-essential',
   'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', ruff: 'ruff==', tsc: 'typescript@',
   eslint: 'eslint@', prettier: 'prettier@',
-  gnat: 'gnat', gprbuild: 'gprbuild', gnatformat: 'gnatformat', gnatcheck: 'gnatcheck',
-  gnatprove: 'gnatprove',
+  cobc: 'gnucobol', gnat: 'gnat', gprbuild: 'gprbuild', gnatformat: 'gnatformat', gnatcheck: 'gnatcheck',
+  dotnet: 'dotnet-sdk-10.0', jar: 'openjdk-22-jdk', gnatprove: 'gnatprove', java: 'openjdk-22-jdk', javac: 'openjdk-22-jdk', javadoc: 'openjdk-22-jdk',
 };
 
 test('setup installs every tool, target and module that the gate requires', () => {
@@ -528,3 +528,161 @@ test('CI installs the Excel tools in the prefix used by the offline gate', () =>
   ]) assert.ok(setup.includes(dependency), `setup lacks ${dependency}`);
   assert.equal(gateText.includes('npm install'), false, 'the gate must stay offline');
 });
+
+// Given the platform workflows, when checked, then they own their jobs and use portable runners.
+test('platform workflows own jobs and use portable runners and pinned actions', () => {
+  const folder = join(root, '.github/workflows');
+  for (const name of readdirSync(folder).filter((file) => /\.yml(?:\.new)?$/.test(file))) {
+    assert.ok(name.endsWith('.yml'), `unfinished workflow: ${name}`);
+    const text = readFileSync(join(folder, name), 'utf8');
+    assert.doesNotMatch(text, /macos-1[34](?!\d)|-march=native|target-cpu=native/);
+    for (const line of text.split('\n').filter((item) => /^\s*(?:-\s*)?uses:/.test(item))) {
+      assert.doesNotMatch(line, /\.github\/workflows\//);
+      assert.match(line, /@[0-9a-f]{40} # \S+$/);
+    }
+  }
+});
+
+const platformValues = {
+  LIB_CRATE: 'ricemath-aero-basic',
+  LIB_CAPI_PACKAGE: 'ricemath-aero-basic-capi',
+  LIB_CAPI_FILE: 'ricemath_aero_basic_capi',
+  LIB_HEADER: 'ricemath_aerobasic.h',
+  LIB_WASM_PACKAGE: 'ricemath-aero-basic-wasm',
+  LIB_PYTHON_PACKAGE: 'pyrmathaerobasic',
+  LIB_REPLAY_EXAMPLE: 'fixture_results',
+};
+
+// Given the pinned template, when adapted, then the C and platform jobs keep its contents.
+test('platform and C workflows match the template outside library env values', () => {
+  for (const name of ['release-ci.yml', 'c-release.yml']) {
+    const template = readFileSync(join(root, 'docs/sources/ci-template', name), 'utf8');
+    let expected = template.replace(/^  (LIB_\w+): .+$/gm,
+      (line, key) => key in platformValues ? `  ${key}: ${platformValues[key]}` : line);
+    if (name === 'c-release.yml') {
+      // The only local addition: the optional uncertainty header goes into each C archive.
+      const header = `  LIB_HEADER: ${platformValues.LIB_HEADER}\n`;
+      const copy = '          cp capi/include/"$LIB_HEADER" "$package/include/"\n';
+      assert.ok(expected.includes(header) && expected.includes(copy));
+      expected = expected
+        .replace(header, `${header}  LIB_UNCERTAIN_HEADER: ricemath_aero_basic_uncertain.h\n`)
+        .replace(copy, `${copy}          cp capi/include/"$LIB_UNCERTAIN_HEADER" "$package/include/"\n`);
+    }
+    assert.equal(readFileSync(join(root, '.github/workflows', name), 'utf8'), expected);
+  }
+});
+
+// Given the wheel template, when adapted, then its matrix stays and this library replays both layers.
+test('wheel matrix follows the template and replay uses aero fixtures', () => {
+  const wheel = readFileSync(join(root, '.github/workflows/wheels.yml'), 'utf8');
+  const template = readFileSync(join(root, 'docs/sources/ci-template/wheels.yml'), 'utf8');
+  const matrix = (text) => text.split('      matrix:\n')[1].split('    steps:\n')[0];
+  assert.equal(matrix(wheel), matrix(template));
+  assert.doesNotMatch(wheel, /\broots\b|catalog|wheel_replay\.py/);
+  assert.equal((wheel.match(/for test in test_wheel.py test_replay.py test_api.py; do/g) ?? []).length, 2);
+  assert.equal((wheel.match(/export RICEMATH_AERO_BASIC_RESULTS=/g) ?? []).length, 2);
+  assert.equal((wheel.match(/> "\$RICEMATH_AERO_BASIC_RESULTS"/g) ?? []).length, 2);
+  for (const [key, value] of Object.entries(platformValues)) {
+    if (key === 'LIB_CRATE' || key === 'LIB_HEADER') continue;
+    assert.ok(wheel.includes(`  ${key}: ${value}\n`), key);
+  }
+});
+
+// Given the copied guide, when read, then it records each library value and the template revision.
+test('CI guide records aero values and the pinned template revision', () => {
+  const guide = readFileSync(join(root, 'docs/ci-template.md'), 'utf8');
+  assert.ok(guide.includes('15fc77b485c44db343662499f8178473234f911f'));
+  for (const [key, value] of Object.entries(platformValues)) {
+    assert.ok(guide.includes(`| \`${key}\` | \`${value}\` |`), key);
+  }
+});
+
+// Given the Maven workflow, when read, then publishing requires a pushed version tag.
+test('Maven workflow publishes only version tags with pinned local job steps', () => {
+  const text = readFileSync(join(root, '.github/workflows/maven.yml'), 'utf8');
+  assert.match(text, /tags: \['v\*'\]/);
+  assert.match(text, /workflow_dispatch:/);
+  const publish = text.split('\n  publish:\n')[1];
+  assert.match(publish, /if: github.event_name == 'push' && startsWith\(github.ref, 'refs\/tags\/v'\)/);
+  assert.match(publish, /environment: maven-central/);
+  for (const line of text.split('\n').filter((item) => /^\s*- uses:/.test(item))) {
+    assert.match(line, /@[0-9a-f]{40} # \S+$/);
+    assert.doesNotMatch(line, /uses: ricemath\/|\.github\/workflows\//);
+  }
+});
+
+// Given the NuGet workflow, when read, then only a version tag publishes and every action is pinned.
+test('NuGet workflow publishes only version tags with pinned local job steps', () => {
+  const text = readFileSync(join(root, '.github/workflows/nuget.yml'), 'utf8');
+  assert.match(text, /tags: \['v\*'\]/);
+  assert.match(text, /workflow_dispatch:/);
+  const publish = text.split('\n  publish:\n')[1];
+  assert.match(publish, /if: github.event_name == 'push' && startsWith\(github.ref, 'refs\/tags\/v'\)/);
+  assert.match(publish, /environment: nuget\n/);
+  assert.match(publish, /ERROR:.*NUGET_API_KEY/);
+  assert.match(publish, /already on NuGet; nothing to publish/);
+  const replay = text.split('\n  replay:\n')[1].split('\n  publish:\n')[0];
+  assert.match(replay, /unset RICEMATH_AERO_BASIC_LIB/);
+  const uses = text.split('\n').filter((item) => /^\s*(- )?uses:/.test(item));
+  assert.ok(uses.length > 0);
+  for (const line of uses) {
+    assert.match(line, /@[0-9a-f]{40} # \S+$/);
+    assert.doesNotMatch(line, /uses: ricemath\/|\.github\/workflows\//);
+  }
+});
+
+// Given the C runner matrix, when packaging and replaying Java, then all matching platforms run.
+test('Maven workflow replays the packaged jar with repository fixtures on every C runner', () => {
+  const text = readFileSync(join(root, '.github/workflows/maven.yml'), 'utf8');
+  const c = readFileSync(join(root, '.github/workflows/c-release.yml'), 'utf8');
+  const pairs = (value) => [...value.matchAll(/- target: (\S+)\n\s+os: (\S+)/g)]
+    .map((match) => match.slice(1));
+  assert.deepEqual(pairs(text), pairs(c));
+  const replay = text.split('\n  replay:\n')[1].split('\n  publish:\n')[0];
+  for (const [, os] of pairs(c)) assert.ok(replay.includes(os), os);
+  assert.match(replay, /uses: actions\/checkout@[0-9a-f]{40}/);
+  assert.match(replay, /unset RICEMATH_AERO_BASIC_LIB/);
+  assert.match(replay, /com\.ricemath\.aerobasic\.ReplayTest/);
+  assert.doesNotMatch(replay, /-Dricemath\.aero-basic\.lib=|-Djava\.library\.path=/);
+  const publish = text.split('\n  publish:\n')[1];
+  assert.match(publish, /JAVA_HOME=/);
+  assert.match(publish, /ERROR:.*secrets/);
+  assert.match(publish, /already on Maven Central; nothing to publish/);
+  assert.match(publish, /404/);
+});
+
+// Given the POM, when Maven builds it, then the compiler supports the declared Java release.
+test('Maven POM pins a compiler plugin for Java 22', () => {
+  const pom = readFileSync(join(root, 'java/pom.xml'), 'utf8');
+  assert.match(pom, /<maven.compiler.release>22<\/maven.compiler.release>/);
+  assert.match(pom, /<artifactId>maven-compiler-plugin<\/artifactId>\s*<version>3\.(?:1[3-9]|[2-9]\d)\.\d+<\/version>/);
+});
+
+// Given Central's response, when checking the version, then only absence permits publication.
+for (const [code, status, decision] of [['200', 0, 'publish=no'], ['404', 0, 'publish=yes'], ['503', 1, '']]) {
+  test(`Maven version check handles HTTP ${code} without publishing`, () => {
+    const text = readFileSync(join(root, '.github/workflows/maven.yml'), 'utf8');
+    const step = text.split('      - name: Check the tag and look for the version on Maven Central\n')[1]
+      .split('      - uses:')[0];
+    const script = step.split('        run: |\n')[1].split('\n')
+      .map((line) => line.slice(10)).join('\n')
+      .replace(/^code=\$\(curl .+$/m, 'code="$TEST_HTTP_STATUS"');
+    assert.ok(!script.includes('curl '), 'HTTP request must be replaced in the offline test');
+    const base = mkdtempSync(join(tmpdir(), 'maven-version-'));
+    try {
+      const output = join(base, 'output');
+      writeFileSync(output, '');
+      const version = readFileSync(join(root, 'java/pom.xml'), 'utf8').match(/  <version>([^<]+)</)[1];
+      const result = spawnSync('/bin/bash', ['-euc', script], {
+        cwd: root, encoding: 'utf8', timeout: 5000,
+        env: { PATH: process.env.PATH, GITHUB_REF_NAME: `v${version}`, GITHUB_OUTPUT: output, TEST_HTTP_STATUS: code },
+      });
+      assert.equal(result.status, status, result.stdout + result.stderr);
+      assert.equal(readFileSync(output, 'utf8').trim(), decision);
+      if (code === '200') assert.match(result.stdout, /already on Maven Central/);
+      if (code === '503') assert.match(result.stderr, /HTTP 503; refusing to publish/);
+    } finally {
+      rmSync(base, { recursive: true, force: true });
+    }
+  });
+}

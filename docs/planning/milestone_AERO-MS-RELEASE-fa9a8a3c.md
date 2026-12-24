@@ -1,0 +1,32 @@
+# Milestone AERO-MS-RELEASE-fa9a8a3c: Release: the next version
+
+- AERO-X35-REFLEXED-NACA-5-DIGIT-NACA-6-ADAPL | aerobasic: Ada and Perl support for reflexed NACA 5-digit; NACA 6-series | b541bf34e3ffdece782465b36ceed59a38a6e34c
+  - AERO-X35-REFLEXED-NACA-5-DIGIT-NACA-6-C | aerobasic: C and wasm/TypeScript support for reflexed NACA 5-digit; NACA 6-series | db729422afcb5d32933f2c6356b75b30f1651d61
+    - AERO-X35-REFLEXED-NACA-5-DIGIT-NACA-6-RS | aerobasic: add reflexed NACA 5-digit; NACA 6-series | f906f70bcddf673230215a3bbf79a505d4fe3bf0
+- AERO-X35-REFLEXED-NACA-5-DIGIT-NACA-6-GO | aerobasic: Go support for reflexed NACA 5-digit; NACA 6-series | d064c40051cf692d36307e8d635dc0ab30159c10
+- AERO-X35-REFLEXED-NACA-5-DIGIT-NACA-6-MLXL | aerobasic: MATLAB and Excel support for reflexed NACA 5-digit; NACA 6-series | ed38743ff11f72482b3af29666c551cef74f65db
+- AERO-X35-REFLEXED-NACA-5-DIGIT-NACA-6-PY | aerobasic: Python support for reflexed NACA 5-digit; NACA 6-series | b460adaef529807c38caf64281271bfa688d1a49
+- AERO-X36-VLM-COSINE-SPACING-CAMBER-DI-ADAPL | aerobasic: Ada and Perl support for VLM cosine spacing, camber, dihedral, chordwise rows, moment coefficient | a8451aa1917c41bba99af577690d14bf337d043b
+  - AERO-X36-VLM-COSINE-SPACING-CAMBER-DI-C | aerobasic: C and wasm/TypeScript support for VLM cosine spacing, camber, dihedral, chordwise rows, moment coefficient | c009db1d50120dc2717527eda5918c20051ad04b
+    - AERO-X36-VLM-COSINE-SPACING-CAMBER-DI-RS | aerobasic: add VLM cosine spacing, camber, dihedral, chordwise rows, moment coefficient | 2da7289f9ad3995fca6e5850bea4b6f04df1f29a
+- AERO-X36-VLM-COSINE-SPACING-CAMBER-DI-GO | aerobasic: Go support for VLM cosine spacing, camber, dihedral, chordwise rows, moment coefficient | a70c95b4b5e63ba4dee1de5a01bf1d20a728b5ec
+- AERO-X36-VLM-COSINE-SPACING-CAMBER-DI-MLXL | aerobasic: MATLAB and Excel support for VLM cosine spacing, camber, dihedral, chordwise rows, moment coefficient | 51c0333b17d90e8d1d1b80ea0d1e22265f8bee4c
+- AERO-X36-VLM-COSINE-SPACING-CAMBER-DI-PY | aerobasic: Python support for VLM cosine spacing, camber, dihedral, chordwise rows, moment coefficient | 64a114ca7b285ccfde59f3782cc79f8f1b92c305
+- AERO-X37-LIFTING-LINE-ASYMMETRIC-LOAD-ADAPL | aerobasic: Ada and Perl support for lifting line asymmetric loading, sweep, nonlinear section curve | 7ad9a3299099cc9a429778527ab2a3dfedce57e7
+  - AERO-X37-LIFTING-LINE-ASYMMETRIC-LOAD-C | aerobasic: C and wasm/TypeScript support for lifting line asymmetric loading, sweep, nonlinear section curve | 118fd5c4bce63ae7dd6585d96727d1148e1b97fe
+    - AERO-X37-LIFTING-LINE-ASYMMETRIC-LOAD-RS | aerobasic: add lifting line asymmetric loading, sweep, nonlinear section curve | 28a92c15b2040cfc461edb82452a38d99275cdc3
+- AERO-X37-LIFTING-LINE-ASYMMETRIC-LOAD-GO | aerobasic: Go support for lifting line asymmetric loading, sweep, nonlinear section curve | 8d141edbb1742dd1f22bd44d6223421f1596b884
+- AERO-X37-LIFTING-LINE-ASYMMETRIC-LOAD-MLXL | aerobasic: MATLAB and Excel support for lifting line asymmetric loading, sweep, nonlinear section curve | f332388efc788e48d15d7a89e354529809f70039
+- AERO-X37-LIFTING-LINE-ASYMMETRIC-LOAD-PY | aerobasic: Python support for lifting line asymmetric loading, sweep, nonlinear section curve | 949bcbcdab13c44141d35e7a60d0e07a566866a5
+- AERO-X38-BOUNDARY-LAYERS-THWAITES-INT-ADAPL | aerobasic: Ada and Perl support for boundary layers (Thwaites, integral methods) | 415455b7263a141a58f3dd319bbbf4d6a99cefa3
+  - AERO-X38-BOUNDARY-LAYERS-THWAITES-INT-C | aerobasic: C and wasm/TypeScript support for boundary layers (Thwaites, integral methods) | f1707dbcb07e0b38365b185ecd977203d2061efb
+    - AERO-X38-BOUNDARY-LAYERS-THWAITES-INT-RS | aerobasic: add boundary layers (Thwaites, integral methods) | ec45baee8d4a233bfee983582a956f609259a404
+      - AERO-X38-BOUNDARY-LAYERS-THWAITES-INT-RS-1 | aerobasic: check existing boundary-layer functions and add Thwaites method with tests first | 963df7e47cf155e62288a19fd313830ff9dba693
+      - AERO-X38-BOUNDARY-LAYERS-THWAITES-INT-RS-2 | aerobasic: add Karman-Pohlhausen and Head integral boundary-layer methods with tests first | b901564d73da36e3f966a534930914fec0029043
+      - AERO-X38-BOUNDARY-LAYERS-THWAITES-INT-RS-3 | aerobasic: write x38 boundary-layer expansion doc and pass the gate | none (closed without a recorded merge)
+        - AERO-X38-BOUNDARY-LAYERS-THWAITES-INT-RS-3-1 | aerobasic: x38 boundary-layer oracle and reference fixtures with method source in PROVENANCE.md | 0093601632c547a51c03b423e2c9ed486b85cb54
+        - AERO-X38-BOUNDARY-LAYERS-THWAITES-INT-RS-3-2 | aerobasic: check x38 boundary-layer functions against the oracle fixtures | 1d437cbc426871e5a891820d1d24c2cd85fc14de
+        - AERO-X38-BOUNDARY-LAYERS-THWAITES-INT-RS-3-3 | aerobasic: write x38 boundary-layer expansion doc and pass the gate | 46912aeb24deaf6259d28fa039c9fb1a8a2d51d7
+- AERO-X38-BOUNDARY-LAYERS-THWAITES-INT-GO | aerobasic: Go support for boundary layers (Thwaites, integral methods) | 9483f601498ef0344861f8b95715d8f9133e7fff
+- AERO-X38-BOUNDARY-LAYERS-THWAITES-INT-MLXL | aerobasic: MATLAB and Excel support for boundary layers (Thwaites, integral methods) | 37f717e5bcc02ccab8c895c232bfb0c57ecc6dba
+- AERO-X38-BOUNDARY-LAYERS-THWAITES-INT-PY | aerobasic: Python support for boundary layers (Thwaites, integral methods) | none (closed without a recorded merge)

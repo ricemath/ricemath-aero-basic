@@ -1,6 +1,6 @@
 # Perl user guide for ricemath-aero-basic
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-aero-basic/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-aero-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-aero-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-aero-basic/blob/main/r/README.md) | [Perl (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#perl) | [Java (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-aero-basic/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-aero-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-aero-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-aero-basic/blob/main/r/README.md) | [Perl (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#perl) | [Java](https://github.com/ricemath/ricemath-aero-basic/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET](https://github.com/ricemath/ricemath-aero-basic/blob/main/csharp/README.md) | [Excel (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#vb)
 
 This library does basic math for the shape and the lift of wings. A wing, or an airfoil (the shape of a wing seen from the side), makes lift when air flows past it. Lift is the force that holds an aircraft up. A person who designs a model glider, a drone wing or a wind turbine blade needs to know the outline of the wing and how much lift it gives. This library gives you the outline and the lift from a few numbers. For example, you give the thickness and the curve of a standard wing shape, and the library gives you the points of its top and bottom surface. Then you give the angle of the wing to the air, and the library tells you the lift. All the functions run without a network and without extra packages.
 
@@ -8,15 +8,17 @@ This page is for Perl users. The Perl module is `Math::RiceMath::AeroBasic`. It 
 
 ## Install
 
-Install the prebuilt C library for your system from [GitHub Releases](https://github.com/ricemath/ricemath-aero-basic/releases).
-Extract the archive and set `RICEMATH_AERO_BASIC_LIB` to the full path of its shared library.
-You can also install the C library on your system and make it available to the dynamic loader.
-
 Install the Perl module from [MetaCPAN](https://metacpan.org/pod/Math::RiceMath::AeroBasic):
 
 ```sh
 cpanm Math::RiceMath::AeroBasic
 ```
+
+`cpanm` installs the C library through the `Alien::RiceMath` runtime prerequisite.
+You can also install a prebuilt C library from [GitHub Releases](https://github.com/ricemath/ricemath-aero-basic/releases),
+extract it, and set `RICEMATH_AERO_BASIC_LIB` to its full shared-library path.
+An explicit path works without `Alien::RiceMath`.
+Otherwise the loader checks Alien, installed share directories, `FFI::CheckLib`, system paths, and the repository build, in that order.
 
 To build from source, install Rust 1.85 or later and a C compiler.
 Build the C library with `cargo build --release -p ricemath-aero-basic-capi`.
@@ -27,7 +29,7 @@ Use `perl -Iperl/lib` or `use lib 'perl/lib'`, then `use Math::RiceMath::AeroBas
 
 1. Build the C library: `cargo build --release -p ricemath-aero-basic-capi`.
 2. Install the Perl module `FFI::Platypus` (version 2.00 or later) with your package manager or with `cpanm FFI::Platypus`.
-3. Optional: set the variable `RICEMATH_AERO_BASIC_LIB` to the path of the shared library. If you do not set it, the module loads `target/release/libricemath_aero_basic_capi.so` (`.dylib` on macOS) of the repository.
+3. Optional: set the variable `RICEMATH_AERO_BASIC_LIB` to the path of the shared library. If no installed library is found, the module checks `target/release/libricemath_aero_basic_capi.so` (`.dylib` on macOS) of the repository.
 4. Import the functions that you need. Every function is exported on request only:
 
 ```perl
@@ -117,6 +119,14 @@ Each function has a section below. The `_f32` twin of each function has the same
 | [`elliptic_wing`](#elliptic_wing) | Tells you the lift and the induced drag of a wing that has an elliptic lift spread. |
 | [`vlm`](#vlm) | Tells you the lift and the induced drag of a flat wing that can taper and sweep back. |
 | [`solve_dense`](#solve_dense) | Solves a set of linear equations. |
+| [`naca5_reflex_constants`](#naca5_reflex_constants) | Gives the constants of a reflexed NACA 5-digit centre line. |
+| [`naca5_reflex_camber`](#naca5_reflex_camber) | Gives the height and slope of a reflexed NACA 5-digit centre line. |
+| [`naca5_reflex_surface`](#naca5_reflex_surface) | Gives a top and a bottom surface point of a reflexed NACA 5-digit airfoil. |
+| [`naca6_mean_line`](#naca6_mean_line) | Gives the height and slope of a NACA 6-series centre line. |
+| [`naca6_mean_line_g_h`](#naca6_mean_line_g_h) | Gives the two constants of a NACA 6-series centre line. |
+| [`vlm_general`](#vlm_general) | Like `vlm`, with cosine strips, rows, camber, dihedral and moment. |
+| [`lifting_line_general`](#lifting_line_general) | Gives lift, induced drag and roll for different angles across the span. |
+| [`lifting_line_nonlinear`](#lifting_line_nonlinear) | Like `lifting_line_general`, with your own section lift curve. |
 
 Not in this language: batch_kernel, elliptic_wing_batch, naca4_camber_batch, naca4_thickness_batch
 
@@ -884,6 +894,495 @@ x=1.000000 y=3.000000
 ```
 
 **Method:** It uses Gaussian elimination with row swaps.
+
+### `thwaites_theta`
+
+**In plain words:** Gives the momentum thickness at the last flow station.
+
+**Call:** `thwaites_theta(x, u, nu)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x` | numeric vector | length | Station positions | Starts at zero, strictly increasing, at least two stations |
+| `u` | numeric vector | length/time | Edge speeds | Positive, finite; same length as x |
+| `nu` | number | length²/time | Kinematic viscosity | Positive, finite |
+
+**Result:** Momentum thickness in length units.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`thwaites_theta` and `thwaites_theta_f32` take the same arguments; use `thwaites_theta([0, 0.5, 1], [1, 1, 1], 1.5e-5)`.
+
+**Method:** Thwaites integral method. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `thwaites_lambda`
+
+**In plain words:** Gives the pressure-gradient parameter from momentum thickness.
+
+**Call:** `thwaites_lambda(theta, nu, dudx)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `theta` | number | length | Momentum thickness | Nonnegative, finite |
+| `nu` | number | length²/time | Kinematic viscosity | Positive, finite |
+| `dudx` | number | 1/time | Edge speed gradient | Finite |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`thwaites_lambda` and `thwaites_lambda_f32` take the same arguments; use `thwaites_lambda(0.001, 1.5e-5, 10)`.
+
+**Method:** Thwaites integral method. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `thwaites_l_cb`
+
+**In plain words:** Gives the laminar shear correlation.
+
+**Call:** `thwaites_l_cb(lambda)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `lambda` | number | 1 | Pressure-gradient parameter | [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`thwaites_l_cb` and `thwaites_l_cb_f32` take the same arguments; use `thwaites_l_cb(0.05)`.
+
+**Method:** Thwaites integral method. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `thwaites_h_cb`
+
+**In plain words:** Gives the laminar shape factor.
+
+**Call:** `thwaites_h_cb(lambda)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `lambda` | number | 1 | Pressure-gradient parameter | [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`thwaites_h_cb` and `thwaites_h_cb_f32` take the same arguments; use `thwaites_h_cb(0)`.
+
+**Method:** Thwaites integral method. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `kp_delta_star_ratio`
+
+**In plain words:** Gives the displacement thickness divided by layer thickness.
+
+**Call:** `kp_delta_star_ratio(lambda)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `lambda` | number | 1 | Pressure-gradient parameter | [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`kp_delta_star_ratio` and `kp_delta_star_ratio_f32` take the same arguments; use `kp_delta_star_ratio(0)`.
+
+**Method:** Karman-Pohlhausen quartic profile. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `kp_theta_ratio`
+
+**In plain words:** Gives the momentum thickness divided by layer thickness.
+
+**Call:** `kp_theta_ratio(lambda)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `lambda` | number | 1 | Pressure-gradient parameter | [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`kp_theta_ratio` and `kp_theta_ratio_f32` take the same arguments; use `kp_theta_ratio(0)`.
+
+**Method:** Karman-Pohlhausen quartic profile. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `kp_wall_shear_parameter`
+
+**In plain words:** Gives the wall shear parameter of the quartic profile.
+
+**Call:** `kp_wall_shear_parameter(lambda)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `lambda` | number | 1 | Pressure-gradient parameter | [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`kp_wall_shear_parameter` and `kp_wall_shear_parameter_f32` take the same arguments; use `kp_wall_shear_parameter(-12)`.
+
+**Method:** Karman-Pohlhausen quartic profile. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `head_h1_cb`
+
+**In plain words:** Gives the turbulent entrainment shape parameter.
+
+**Call:** `head_h1_cb(h)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `h` | number | 1 | Shape factor | Above 1.1 for Head; above 1 for skin friction, finite |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`head_h1_cb` and `head_h1_cb_f32` take the same arguments; use `head_h1_cb(1.4)`.
+
+**Method:** Head entrainment fit of Cebeci and Bradshaw. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `head_entrainment_f_cb`
+
+**In plain words:** Gives the turbulent entrainment function.
+
+**Call:** `head_entrainment_f_cb(h1)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `h1` | number | 1 | Entrainment shape parameter | Above 3, finite |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`head_entrainment_f_cb` and `head_entrainment_f_cb_f32` take the same arguments; use `head_entrainment_f_cb(4)`.
+
+**Method:** Head entrainment fit of Cebeci and Bradshaw. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `ludwieg_tillmann_cf`
+
+**In plain words:** Gives the turbulent skin-friction coefficient.
+
+**Call:** `ludwieg_tillmann_cf(h, re_theta)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `h` | number | 1 | Shape factor | Above 1.1 for Head; above 1 for skin friction, finite |
+| `re_theta` | number | 1 | Momentum-thickness Reynolds number | Positive, finite |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`ludwieg_tillmann_cf` and `ludwieg_tillmann_cf_f32` take the same arguments; use `ludwieg_tillmann_cf(1.4, 1000)`.
+
+**Method:** Ludwieg-Tillmann skin-friction law. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `naca5_reflex_constants`
+
+**In plain words:** Gives the constants of a reflexed NACA 5-digit centre line. You need them to build the curve by hand.
+
+**Call:** `naca5_reflex_constants(designation)`. The single precision twin is `naca5_reflex_constants_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `designation` | whole number | none | the three-digit NACA code. | 221, 231, 241 or 251. |
+
+**Result:** A hash reference with `m`, `k1` and `k2_k1`. None has a unit.
+
+**Errors:** `InvalidInput` when the code is not one of the four.
+
+**Example:**
+
+```perl
+use Math::RiceMath::AeroBasic qw(naca5_reflex_constants);
+
+my $r = naca5_reflex_constants(221);
+printf "m=%.6f k1=%.6f k2_k1=%.6f\n", $r->{m}, $r->{k1}, $r->{k2_k1};
+```
+
+Output: `m=0.130000 k1=51.990000 k2_k1=0.000764`
+
+**Method:** The printed constants of NACA Report 537, scaled by the design lift coefficient. See [the reflexed NACA note](expansion/x35-reflexed-naca-5-digit-naca-6.md).
+
+### `naca5_reflex_camber`
+
+**In plain words:** Gives the height and the slope of the centre line of a reflexed NACA 5-digit airfoil at one place on the chord.
+
+**Call:** `naca5_reflex_camber(designation, design_cl, x)`. The single precision twin is `naca5_reflex_camber_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `designation` | whole number | none | the three-digit NACA code. | 221, 231, 241 or 251. |
+| `design_cl` | number | none | design lift coefficient. | above 0, at most 2. |
+| `x` | number | chord fraction | place on the chord. | 0 to 1. |
+
+**Result:** A hash reference with `yc` (height, in chord units) and `slope` (no unit).
+
+**Errors:** `InvalidInput` when an input is out of range. `NotFinite` when a result is not finite.
+
+**Example:**
+
+```perl
+use Math::RiceMath::AeroBasic qw(naca5_reflex_camber);
+
+my $r = naca5_reflex_camber( 221, 0.3, 0.3 );
+printf "yc=%.6f slope=%.6f\n", $r->{yc}, $r->{slope};
+```
+
+Output: `yc=0.012051 slope=-0.022822`
+
+**Method:** Two cubic parts that join at `x = m`. See [the reflexed NACA note](expansion/x35-reflexed-naca-5-digit-naca-6.md).
+
+### `naca5_reflex_surface`
+
+**In plain words:** Gives one point on the top surface and one on the bottom surface of a reflexed NACA 5-digit airfoil.
+
+**Call:** `naca5_reflex_surface(designation, design_cl, t, x, te)`. The single precision twin is `naca5_reflex_surface_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `designation` | whole number | none | the three-digit NACA code. | 221, 231, 241 or 251. |
+| `design_cl` | number | none | design lift coefficient. | above 0, at most 2. |
+| `t` | number | chord fraction | full thickness. | above 0, at most 1. |
+| `x` | number | chord fraction | place on the chord. | 0 to 1. |
+| `te` | whole number | none | trailing edge: 0 open, 1 closed. | 0 or 1. |
+
+**Result:** A hash reference with `xu`, `yu`, `xl` and `yl`, in chord units.
+
+**Errors:** `InvalidInput` when an input is out of range. `NotFinite` when a result is not finite.
+
+**Example:**
+
+```perl
+use Math::RiceMath::AeroBasic qw(naca5_reflex_surface);
+
+my $r = naca5_reflex_surface( 221, 0.3, 0.12, 0.3, 1 );
+printf "xu=%.6f yu=%.6f xl=%.6f yl=%.6f\n", $r->{xu}, $r->{yu}, $r->{xl}, $r->{yl};
+```
+
+Output: `xu=0.301369 yu=0.072042 xl=0.298631 yl=-0.047941`
+
+**Method:** The thickness is put on the normal of the centre line.
+
+### `naca6_mean_line`
+
+**In plain words:** Gives the height and the slope of a NACA 6-series centre line at one place on the chord.
+
+**Call:** `naca6_mean_line(loading, design_cl, x)`. The single precision twin is `naca6_mean_line_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `loading` | number | chord fraction | extent of the design loading (`a`). | 0 up to, not including, 1. |
+| `design_cl` | number | none | design lift coefficient. | above 0, at most 2. |
+| `x` | number | chord fraction | place on the chord. | above 0, at most 1. |
+
+**Result:** A hash reference with `yc` (height, in chord units) and `slope` (no unit).
+
+**Errors:** `InvalidInput` when an input is out of range. `NotFinite` when a result is not finite.
+
+**Example:**
+
+```perl
+use Math::RiceMath::AeroBasic qw(naca6_mean_line);
+
+my $r = naca6_mean_line( 0.5, 0.3, 0.3 );
+printf "yc=%.6f slope=%.6f\n", $r->{yc}, $r->{slope};
+```
+
+Output: `yc=0.020527 slope=0.027006`
+
+**Method:** The closed form of the NACA 6-series mean line. See [the 6-series note](expansion/x35-reflexed-naca-5-digit-naca-6.md).
+
+### `naca6_mean_line_g_h`
+
+**In plain words:** Gives the two constants `g` and `h` of a NACA 6-series centre line.
+
+**Call:** `naca6_mean_line_g_h(loading)`. The single precision twin is `naca6_mean_line_g_h_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `loading` | number | chord fraction | extent of the design loading (`a`). | 0 up to, not including, 1. |
+
+**Result:** A hash reference with `g` and `h`. Neither has a unit.
+
+**Errors:** `InvalidInput` when `loading` is out of range.
+
+**Example:**
+
+```perl
+use Math::RiceMath::AeroBasic qw(naca6_mean_line_g_h);
+
+my $r = naca6_mean_line_g_h(0.5);
+printf "g=%.6f h=%.6f\n", $r->{g}, $r->{h};
+```
+
+Output: `g=-0.201713 h=-0.500000`
+
+**Method:** The closed form of the NACA 6-series constants.
+
+### `vlm_general`
+
+**In plain words:** Like `vlm`, with more choices: strips that are narrow near the tips, several rows along the chord, camber, dihedral and the pitching moment.
+
+**Call:** `vlm_general(aspect_ratio, taper, sweep, alpha, strips, rows, spacing, dihedral, camber_slope, moment_ref, work)`. The single precision twin is `vlm_general_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `aspect_ratio` | number | none | span squared over area. | above 0. |
+| `taper` | number | none | tip chord over root chord. | 0 to 10. |
+| `sweep` | number | radian | lean of the wing. | -1.4 to 1.4. |
+| `alpha` | number | radian | angle of attack. | finite. |
+| `strips` | whole number | none | strips along the span. | even, 2 to 100. |
+| `rows` | whole number | none | rows along the chord. | 1 to 8; `strips * rows` at most 200. |
+| `spacing` | whole number | none | 0 equal, 1 cosine. | 0 or 1. |
+| `dihedral` | number | radian | V shape of the wing. | -1.2 to 1.2. |
+| `camber_slope` | array reference | none | empty, or one slope for each control point. | `strips * rows` numbers from -1 to 1. |
+| `moment_ref` | array reference | none | point `[x, z]` of the moment. | finite. |
+| `work` | array reference | none | work buffer. | at least `N * (N + 1)` numbers, `N = strips * rows`. |
+
+**Result:** A hash reference with `cl`, `cdi` and `cm`. None has a unit.
+
+**Errors:** `InvalidInput` when an input is out of range or `work` is too short. `NotFinite` when a result is not finite.
+
+**Example:**
+
+```perl
+use Math::RiceMath::AeroBasic qw(vlm_general);
+
+my $r = vlm_general( 8, 0.5, 0.1, 0.05, 4, 1, 0, 0, [], [ 0.25, 0 ], [ (0) x 20 ] );
+printf "cl=%.6f cdi=%.6f cm=%.6f\n", $r->{cl}, $r->{cdi}, $r->{cm};
+```
+
+Output: `cl=0.255146 cdi=0.002075 cm=0.142164`
+
+**Method:** One horseshoe vortex on each panel. The flow must not pass through the surface at each control point. See [the VLM note](expansion/x36-vlm-cosine-spacing-camber-di.md).
+
+### `lifting_line_general`
+
+**In plain words:** Gives lift, induced drag and roll for a wing with different angles at points across the span.
+
+**Call:** `lifting_line_general(aspect_ratio, taper, alphas, a0, work)`. The single precision twin is `lifting_line_general_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `aspect_ratio` | number | none | span squared over area. | above 0. |
+| `taper` | number | none | tip chord over root chord. | 0 to 10. |
+| `alphas` | array reference | radian | angle at each span point. | 1 to 500 finite numbers. |
+| `a0` | number | per radian | section lift slope. | above 0. |
+| `work` | array reference | none | work buffer. | at least `n * (n + 1)` numbers. |
+
+**Result:** A hash reference with `cl`, `cdi` and `roll`. None has a unit. A positive `roll` means more lift on the positive side of the span.
+
+**Errors:** `InvalidInput` when an input is out of range or `work` is too short. `NotFinite` when a result is not finite.
+
+**Example:**
+
+```perl
+use Math::RiceMath::AeroBasic qw(lifting_line_general);
+
+my $r = lifting_line_general( 8, 0.5, [ 0.05, 0.05 ], 6.2832, [ (0) x 6 ] );
+printf "cl=%.6f cdi=%.6f roll=%.6f\n", $r->{cl}, $r->{cdi}, $r->{roll};
+```
+
+Output: `cl=0.232254 cdi=0.002146 roll=-0.000000`
+
+**Method:** A sine series with all integer terms. See [the lifting line note](expansion/x37-lifting-line-asymmetric-load.md).
+
+### `lifting_line_nonlinear`
+
+**In plain words:** Like `lifting_line_general`, but you give the section lift curve as a Perl subroutine.
+
+**Call:** `lifting_line_nonlinear(aspect_ratio, taper, alphas, section, context, damping, tolerance, max_steps, work)`. The single precision twin is `lifting_line_nonlinear_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `aspect_ratio` | number | none | span squared over area. | above 0. |
+| `taper` | number | none | tip chord over root chord. | 0 to 10. |
+| `alphas` | array reference | radian | angle at each span point. | 1 to 500 finite numbers. |
+| `section` | code reference | none | called as `section($j, $alpha_effective)`; returns the section lift coefficient. | returns a finite number. |
+| `context` | any | none | a value for your use; `undef` is fine. | none. |
+| `damping` | number | none | share of each step that is taken. | above 0, at most 1. |
+| `tolerance` | number | none | largest allowed change of circulation. | above 0. |
+| `max_steps` | whole number | none | step limit. | above 0. |
+| `work` | array reference | none | work buffer. | at least `2 * n` numbers. |
+
+**Result:** A hash reference with `cl`, `cdi` and `roll`. None has a unit.
+
+**Errors:** `InvalidInput` when an input is out of range. `NotFinite` when a result is not finite. An exception in `section` is caught and becomes an error. It does not cross the C call.
+
+**Example:**
+
+```perl
+use Math::RiceMath::AeroBasic qw(lifting_line_nonlinear);
+
+my $r = lifting_line_nonlinear( 8, 0.5, [ 0.05, 0.05 ],
+    sub { my ( $j, $x ) = @_; return 6.2832 * $x / ( 1 + 2 * $x * $x ) },
+    undef, 0.025, 1e-12, 1000, [ (0) x 6 ] );
+printf "cl=%.6f cdi=%.6f roll=%.6f\n", $r->{cl}, $r->{cdi}, $r->{roll};
+```
+
+Output: `cl=0.231626 cdi=0.002135 roll=-0.000000`
+
+**Method:** A fixed-point iteration with damping. See [the lifting line note](expansion/x37-lifting-line-asymmetric-load.md).
 
 ## Errors
 

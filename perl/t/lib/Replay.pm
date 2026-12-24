@@ -12,7 +12,8 @@ our @EXPORT_OK = qw(read_results bits_of replay_line @NAMES);
 our @NAMES = qw(solve_dense naca4_thickness naca4_camber naca4_surface naca4_thickness_max
     joukowski_point joukowski_lift joukowski_cp lifting_line elliptic_wing
     naca5_constants naca5_camber naca5_surface naca4_nodes hess_smith
-    thin_naca4 thin_naca4_fourier vlm);
+    thin_naca4 thin_naca4_fourier vlm
+    thwaites_theta thwaites_lambda thwaites_l_cb thwaites_h_cb kp_delta_star_ratio kp_theta_ratio kp_wall_shear_parameter head_h1_cb head_entrainment_f_cb ludwieg_tillmann_cf);
 
 # Result field names of the hash results, in the order of the Rust results.
 my %FIELDS = (
@@ -91,6 +92,11 @@ sub perl_args {
         my $alpha = shift @arg;
         my $n     = @arg / 2 - 1;
         return ( [@arg], $alpha, work_of( $n + 1 ), [ (0) x $n ] );
+    }
+    if ( $number == 18 ) {
+        my $nu = shift @arg;
+        my $n  = @arg / 2;
+        return ( [ @arg[ 0 .. $n - 1 ] ], [ @arg[ $n .. $#arg ] ], $nu );
     }
     return @arg;
 }

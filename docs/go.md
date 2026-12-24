@@ -18,13 +18,13 @@ The pure Go package `aerobasic` is in the `go/` folder. It has a Go function for
 
 ## Use
 
-The module path is `github.com/ricemath/ricemath-aero-basic/go`. The package is `aerobasic`. It needs Go 1.24 or newer and uses the standard library only.
+The module path is `ricemath.com/aero-basic`. The package is `aerobasic`. It needs Go 1.24 or newer and uses the standard library only.
 
 The package is not published. Use it from a clone with a `replace` line in your `go.mod`:
 
 ```text
-require github.com/ricemath/ricemath-aero-basic/go v0.0.0
-replace github.com/ricemath/ricemath-aero-basic/go => ../ricemath-aero-basic/go
+require ricemath.com/aero-basic v0.0.0
+replace ricemath.com/aero-basic => ../ricemath-aero-basic/go
 ```
 
 ## API
@@ -40,6 +40,11 @@ Each function is generic over the type set `Float` (`float32` and `float64`). An
 | `naca5_constants` | `Naca5Constants` |
 | `naca5_camber` | `Naca5Camber` |
 | `naca5_surface` | `Naca5Surface` |
+| `naca5_reflex_constants` | `Naca5ReflexConstants` |
+| `naca5_reflex_camber` | `Naca5ReflexCamber` |
+| `naca5_reflex_surface` | `Naca5ReflexSurface` |
+| `naca6_mean_line` | `Naca6MeanLine` |
+| `naca6_mean_line_g_h` | `Naca6MeanLineGH` |
 | `thin_naca4` | `ThinNaca4` |
 | `thin_naca4_fourier` | `ThinNaca4Fourier` |
 | `joukowski_point` | `JoukowskiPoint` |
@@ -51,6 +56,9 @@ Each function is generic over the type set `Float` (`float32` and `float64`). An
 | `elliptic_wing` | `EllipticWing` |
 | `solve_dense` | `SolveDense` |
 | `vlm` | `Vlm` |
+| `lifting_line_general` | `LiftingLineGeneral` |
+| `lifting_line_nonlinear` | `LiftingLineNonlinear` |
+| `vlm_general` | `VlmGeneral` |
 | `TrailingEdge` | `TrailingEdge` |
 | `Error::InvalidInput` | `InvalidInputError`, `ErrInvalidInput` |
 | `Error::NotFinite` | `NotFiniteError`, `ErrNotFinite` |
@@ -84,7 +92,10 @@ The Go tests replay the fixture files and port the Rust tests. The Go steps of `
 
 ```go
 a := []float64{2, 1, 5, 1, 3, 10}
-_ = aero.SolveDense(a, 2)
+if err := aero.SolveDense(a, 2); err != nil {
+	fmt.Println(err)
+	return
+}
 fmt.Printf("%.4f %.4f\n", a[2], a[5])
 ```
 
@@ -109,7 +120,7 @@ invalid input t: must be at most 1
 
 ## cgo package
 
-The package `github.com/ricemath/ricemath-aero-basic/go/cgo` (package name `aerobasiccgo`) is optional. It calls the Rust code itself through the C library of `capi/`, so a Go program that needs the exact Rust results can have them. The pure Go package `aerobasic` stays the default.
+The package `ricemath.com/aero-basic/cgo` (package name `aerobasiccgo`) is optional. It calls the Rust code itself through the C library of `capi/`, so a Go program that needs the exact Rust results can have them. The pure Go package `aerobasic` stays the default.
 
 Build the static library first, from the repository root:
 
@@ -129,3 +140,157 @@ One run of `go test -bench . -benchtime 20000x ./cgo/` on a CPU of the model 11t
 | `BenchmarkVlmCgo` | 8817 |
 
 Each call over cgo pays a fixed cost, so a small function such as `SolveDense` is slower over cgo. A large function such as `Vlm` is faster, because the Rust code does more work for each call. Choose the pure Go package unless you need the Rust bits or your calls are large. Numbers of one run on one machine are only a guide.
+
+## Expanded wing calls
+
+### `LiftingLineGeneral`
+
+**In plain words:** Finds lift, induced drag and roll for a straight wing with a different angle at each span station.
+
+**Call:**
+
+```go
+r, err := aero.LiftingLineGeneral(8.0, 0.4, []float64{0.06, 0.1, 0.12}, 6.0, make([]float64, 12))
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| ar, taper, a0 | T | none, none, per radian | aspect ratio, tip/root chord ratio, section slope | ar and a0 > 0; taper in [0,10] |
+| alpha | []T | radians | full-span station angles | 1..500 finite values |
+| work | []T | none | overwritten scratch space | at least n*(n+1) values; tail preserved |
+
+**Result:** `[3]T` holds [CL, CDi, Cl], with no units. Positive roll means more lift on the positive-y half.
+
+**Errors:** Invalid inputs return `InvalidInputError` with the argument name. Nonfinite arithmetic returns `NotFiniteError`. A zero pivot returns `SingularError`.
+
+**Example:** With imports `fmt` and `aero "ricemath.com/aero-basic"`:
+
+```go
+r, err := aero.LiftingLineGeneral(8.0, 0.4, []float64{0.06, 0.1, 0.12}, 6.0, make([]float64, 12))
+if err != nil { panic(err) }
+fmt.Printf("%.6f %.6f %.6f\n", r[0], r[1], r[2])
+```
+
+It prints:
+
+```text
+0.466521 0.009426 0.020240
+```
+
+**Method:** Full-span Fourier collocation with every integer sine order.
+
+Station j is at theta=pi*(j+1)/(n+1), y/b=-cos(theta)/2. Alpha is relative to section zero lift.
+
+### `LiftingLineNonlinear`
+
+**In plain words:** Finds lift, induced drag and roll using a section lift curve supplied by the caller.
+
+**Call:**
+
+```go
+r, err := aero.LiftingLineNonlinear(8.0, 0.4, []float64{0.06, 0.1, 0.12},
+    func(_ int, a float64) float64 { return 6*a/(1+a*a) },
+    [2]float64{0.1, 1e-10}, 2000, make([]float64, 6))
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| ar, taper, alpha | T, T, []T | none, none, radians | wing and full-span angles | same as the linear call |
+| section | func(int,T) T | none | zero-based station and effective angle to section lift | consistent finite curve |
+| iteration, maxSteps | [2]T, uint32 | none | damping, residual tolerance, evaluations | 0<damping<=1; tolerance>0; steps>0 |
+| work | []T | none | overwritten scratch space | at least 2*n values; tail preserved |
+
+**Result:** `[3]T` holds [CL, CDi, Cl], with no units. Positive roll means more lift on the positive-y half.
+
+**Errors:** Invalid inputs return `InvalidInputError` with the argument name. Nonfinite arithmetic returns `NotFiniteError`. Failure to converge returns `NotConvergedError` with the evaluation count. The native callback does not cross C.
+
+**Example:** With imports `fmt` and `aero "ricemath.com/aero-basic"`:
+
+```go
+r, err := aero.LiftingLineNonlinear(8.0, 0.4, []float64{0.06, 0.1, 0.12},
+    func(_ int, a float64) float64 { return 6*a/(1+a*a) },
+    [2]float64{0.1, 1e-10}, 2000, make([]float64, 6))
+if err != nil { panic(err) }
+fmt.Printf("%.6f %.6f %.6f\n", r[0], r[1], r[2])
+```
+
+It prints:
+
+```text
+0.464112 0.009325 0.019985
+```
+
+**Method:** Damped fixed-point iteration from zero, checking the undamped station residual before each update.
+
+### `VlmGeneral`
+
+**In plain words:** Finds lift, induced drag and pitch for a wing with several chord rows, camber slopes and dihedral.
+
+**Call:**
+
+```go
+r, err := aero.VlmGeneral(6.0, 1.0, 0.0, 0.1, 10, 1, aero.VlmOptions[float64]{}, make([]float64, 110))
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| ar, taper, sweep, alpha | T | none, none, radians, radians | wing geometry and incidence | ar>0; taper in [0,10]; absolute sweep<=1.4; finite alpha |
+| strips, rows | int | none | span strips and chord rows | even strips in 2..100; rows in 1..8; product<=200 |
+| options | VlmOptions[T] | radians and half-span units | spacing, dihedral, slopes, moment reference | see options below |
+| work | []T | none | overwritten scratch space | at least N*(N+1); tail preserved |
+
+**Result:** `[3]T` holds [CL, CDi, CM], with no units. Positive roll means more lift on the positive-y half.
+
+**Errors:** Invalid inputs return `InvalidInputError` with the argument name. Nonfinite arithmetic returns `NotFiniteError`. A zero pivot returns `SingularError`.
+
+**Example:** With imports `fmt` and `aero "ricemath.com/aero-basic"`:
+
+```go
+r, err := aero.VlmGeneral(6.0, 1.0, 0.0, 0.1, 10, 1, aero.VlmOptions[float64]{}, make([]float64, 110))
+if err != nil { panic(err) }
+fmt.Printf("%.6f %.6f %.6f\n", r[0], r[1], r[2])
+```
+
+It prints:
+
+```text
+0.443139 0.009611 -0.110231
+```
+
+**Method:** Three-dimensional horseshoe influences, a dense solve and Trefftz-plane induced drag.
+
+The zero options value gives equal spacing and a flat wing. Set `Spacing: aero.Cosine`, `Dihedral` in [-1.2,1.2], `CamberSlope` to N slopes in [-1,1] in strip-major order, and `MomentRef` to finite [x,z] in half-span units. Slopes may be empty. The default moment reference is the root leading edge.
+
+The optional cgo package does not expose these three calls because the C header has no expanded wing functions. Use the native Go package.
+
+## Calls with uncertainty
+
+Some functions also have a call that takes numbers with a standard deviation. The name ends in `U`. Each input is a `Measured` value, in the same order as the plain call. The result is an `Uncertain` value with `Value` and `StdDev`. Use `Exact(x)` for an input with no uncertainty.
+
+The plain call and the `U` call side by side, for `ThwaitesLambda`:
+
+```go
+lambda, err := aero.ThwaitesLambda(0.002, 1.5e-5, 2.0)
+if err != nil { panic(err) }
+u, err := aero.ThwaitesLambdaU(
+    aero.Measured[float64]{Value: 0.002, StdDev: 0.0001},
+    aero.Measured[float64]{Value: 1.5e-5},
+    aero.Measured[float64]{Value: 2.0, StdDev: 0.1})
+if err != nil { panic(err) }
+fmt.Printf("%.6f\n%.6f %.6f\n", lambda, u.Value, u.StdDev)
+```
+
+It prints:
+
+```text
+0.533333
+0.533333 0.059628
+```
+
+The `Value` of the `U` call has the same bits as the plain result. Plain calls do not change: their signatures and results are the same as before, and they never read a standard deviation.

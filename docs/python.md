@@ -48,6 +48,16 @@ Angles are in radians. `te` is a `TrailingEdge` value or its number.
 | `thin_naca4`, `thin_naca4_f32` | `m, p, alpha` | `ThinAirfoil` | Zero-lift angle, lift and moments |
 | `thin_naca4_fourier`, `thin_naca4_fourier_f32` | `m, p, n` | `float` | Fourier coefficient `n` of the camber slope |
 | `vlm`, `vlm_f32` | `aspect_ratio, taper, sweep, alpha, n` | `WingLift` | Lift and induced drag of a swept wing with `n` strips |
+| `thwaites_theta`, `thwaites_theta_f32` | `x, u, nu` | `float` | Momentum thickness at the last station (Thwaites) |
+| `thwaites_lambda`, `thwaites_lambda_f32` | `theta, nu, dudx` | `float` | Thwaites pressure-gradient parameter |
+| `thwaites_l_cb`, `thwaites_l_cb_f32` | `lam` | `float` | Thwaites shear correlation l |
+| `thwaites_h_cb`, `thwaites_h_cb_f32` | `lam` | `float` | Thwaites shape factor H |
+| `kp_delta_star_ratio`, `kp_delta_star_ratio_f32` | `lam` | `float` | Displacement thickness ratio of the Kármán-Pohlhausen method |
+| `kp_theta_ratio`, `kp_theta_ratio_f32` | `lam` | `float` | Momentum thickness ratio of the Kármán-Pohlhausen method |
+| `kp_wall_shear_parameter`, `kp_wall_shear_parameter_f32` | `lam` | `float` | Wall shear parameter of the Kármán-Pohlhausen method |
+| `head_h1_cb`, `head_h1_cb_f32` | `h` | `float` | Head shape factor H1 from H |
+| `head_entrainment_f_cb`, `head_entrainment_f_cb_f32` | `h1` | `float` | Head entrainment function from H1 |
+| `ludwieg_tillmann_cf`, `ludwieg_tillmann_cf_f32` | `h, re_theta` | `float` | Ludwieg-Tillmann skin friction coefficient |
 
 | Result type | Fields |
 |---|---|
@@ -69,7 +79,12 @@ Angles are in radians. `te` is a `TrailingEdge` value or its number.
 | `AeroBasicError` | The base class of the calculation errors |
 | `InvalidInputError`, `NotFiniteError`, `NotConvergedError`, `SingularError` | The errors of the Rust core |
 | `NullPointerError`, `PanicError`, `UnknownError` | Internal errors of the C library |
+| `NearLimitWarning` | A `UserWarning`: an uncertain input is within two standard deviations of a limit. An uncertain number is any object with numeric `nominal` and `std_dev` (and, for correlations, a method `covariance(other)`); the scalar functions accept it after the plain call has refused an argument |
 | `LibraryNotFoundError` | The import of the ctypes layer found no C library |
+| `WingMoment` | named tuple | `cl`, `cdi`, `moment` |
+| `vlm_general`, `vlm_general_f32` | aspect_ratio, taper, sweep, alpha, strips, rows, options | WingMoment |
+| `lifting_line_general`, `lifting_line_general_f32` | aspect_ratio, taper, alpha, a0 | WingMoment |
+| `lifting_line_nonlinear`, `lifting_line_nonlinear_f32` | aspect_ratio, taper, alpha, section, damping, tolerance, max_steps | WingMoment |
 
 `__version__` is the version of the crate. `BACKEND` is `"pyo3"` or `"ctypes"`.
 
@@ -105,3 +120,24 @@ thin_naca4_f32 m=0.02 p=0.4 alpha=0.05: -0.0362547 0.541954 -0.188608 -0.0531195
 failed call naca4_thickness t=0: code 257 kind 1 invalid_input position 0
 detail field "t" reason "must be finite and greater than 0"
 ```
+
+The [expanded wing examples](../python/README.md#vlm_general) show the plain calls first, followed by options, units, results and errors. Both Python backends provide all three expanded wing functions in both precisions.
+
+## Reflexed and 6-series mean lines
+
+The plain calls below return named tuples. Add `_f32` to choose single precision.
+All numeric inputs must be finite. Invalid inputs raise `InvalidInputError`;
+nonfinite results raise `NotFiniteError`.
+
+| `naca5_reflex_constants`, `naca5_reflex_constants_f32` | designation | Naca5ReflexConstants |
+| `naca5_reflex_camber`, `naca5_reflex_camber_f32` | designation, design_cl, x | Camber |
+| `naca5_reflex_surface`, `naca5_reflex_surface_f32` | designation, design_cl, t, x, te | Surface |
+| `naca6_mean_line`, `naca6_mean_line_f32` | a, design_cl, x | Camber |
+| `naca6_mean_line_g_h`, `naca6_mean_line_g_h_f32` | a | Naca6MeanLineGH |
+| `Naca5ReflexConstants` | `m`, `k1`, `k2k1` | dimensionless constants |
+| `Naca6MeanLineGH` | `g`, `h` | dimensionless constants |
+
+Designation is 221, 231, 241 or 251. Design lift is dimensionless and in (0,2].
+For reflexed mean lines x is in [0,1]; for the 6-series x is in (0,1].
+Thickness t is in (0,1]; te is 0 (open) or 1 (closed). Coordinates and thickness
+use chord units; slopes and a have no units. The 6-series a is in [0,1).

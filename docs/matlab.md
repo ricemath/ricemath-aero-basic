@@ -1,6 +1,6 @@
 # ricemath-aero-basic for MATLAB and Octave
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-aero-basic/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-aero-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-aero-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-aero-basic/blob/main/r/README.md) | [Perl (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#perl) | [Java (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-aero-basic/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-aero-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-aero-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-aero-basic/blob/main/r/README.md) | [Perl (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#perl) | [Java](https://github.com/ricemath/ricemath-aero-basic/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-aero-basic/blob/main/csharp/README.md) | [Excel (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#vb)
 
 This library does basic math for the shape and the lift of wings. A wing, or an airfoil (the shape of a wing seen from the side), makes lift when air flows past it. Lift is the force that holds an aircraft up. A person who designs a model glider, a drone wing or a wind turbine blade needs to know the outline of the wing and how much lift it gives. This library gives you the outline and the lift from a few numbers. For example, you give the thickness and the curve of a standard wing shape, and the library gives you the points of its top and bottom surface. Then you give the angle of the wing to the air, and the library tells you the lift. All the functions run without a network and without extra packages.
 
@@ -875,6 +875,457 @@ x: 1 3
 
 **Method:** It uses Gaussian elimination with row swaps.
 
+### `thwaites_theta`
+
+**In plain words:** Gives the momentum thickness at the last flow station.
+
+**Call:** `ricemath.aerobasic.thwaites_theta(x, u, nu)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x` | numeric vector | length | Station positions | Starts at zero, strictly increasing, at least two stations |
+| `u` | numeric vector | length/time | Edge speeds | Positive, finite; same length as x |
+| `nu` | number | length²/time | Kinematic viscosity | Positive, finite |
+
+**Result:** Momentum thickness in length units.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+```matlab
+[~, err] = ricemath.aerobasic.thwaites_theta([0, 1], [1, 1], -1);
+fprintf('%s\n', err.kind_name);
+```
+
+Printed output:
+
+```text
+invalid_input
+```
+
+**Method:** Thwaites integral method. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `thwaites_lambda`
+
+**In plain words:** Gives the pressure-gradient parameter from momentum thickness.
+
+**Call:** `ricemath.aerobasic.thwaites_lambda(theta, nu, dudx)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `theta` | number | length | Momentum thickness | Nonnegative, finite |
+| `nu` | number | length²/time | Kinematic viscosity | Positive, finite |
+| `dudx` | number | 1/time | Edge speed gradient | Finite |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+```matlab
+[~, err] = ricemath.aerobasic.thwaites_lambda(0.1, -1, 1);
+fprintf('%s\n', err.kind_name);
+```
+
+Printed output:
+
+```text
+invalid_input
+```
+
+**Method:** Thwaites integral method. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `thwaites_l_cb`
+
+**In plain words:** Gives the laminar shear correlation.
+
+**Call:** `ricemath.aerobasic.thwaites_l_cb(lambda)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `lambda` | number | 1 | Pressure-gradient parameter | [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+```matlab
+[~, err] = ricemath.aerobasic.thwaites_l_cb(100);
+fprintf('%s\n', err.kind_name);
+```
+
+Printed output:
+
+```text
+invalid_input
+```
+
+**Method:** Thwaites integral method. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `thwaites_h_cb`
+
+**In plain words:** Gives the laminar shape factor.
+
+**Call:** `ricemath.aerobasic.thwaites_h_cb(lambda)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `lambda` | number | 1 | Pressure-gradient parameter | [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+```matlab
+[~, err] = ricemath.aerobasic.thwaites_h_cb(100);
+fprintf('%s\n', err.kind_name);
+```
+
+Printed output:
+
+```text
+invalid_input
+```
+
+**Method:** Thwaites integral method. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `kp_delta_star_ratio`
+
+**In plain words:** Gives the displacement thickness divided by layer thickness.
+
+**Call:** `ricemath.aerobasic.kp_delta_star_ratio(lambda)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `lambda` | number | 1 | Pressure-gradient parameter | [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+```matlab
+[~, err] = ricemath.aerobasic.kp_delta_star_ratio(100);
+fprintf('%s\n', err.kind_name);
+```
+
+Printed output:
+
+```text
+invalid_input
+```
+
+**Method:** Karman-Pohlhausen quartic profile. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `kp_theta_ratio`
+
+**In plain words:** Gives the momentum thickness divided by layer thickness.
+
+**Call:** `ricemath.aerobasic.kp_theta_ratio(lambda)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `lambda` | number | 1 | Pressure-gradient parameter | [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+```matlab
+[~, err] = ricemath.aerobasic.kp_theta_ratio(100);
+fprintf('%s\n', err.kind_name);
+```
+
+Printed output:
+
+```text
+invalid_input
+```
+
+**Method:** Karman-Pohlhausen quartic profile. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `kp_wall_shear_parameter`
+
+**In plain words:** Gives the wall shear parameter of the quartic profile.
+
+**Call:** `ricemath.aerobasic.kp_wall_shear_parameter(lambda)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `lambda` | number | 1 | Pressure-gradient parameter | [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+```matlab
+[~, err] = ricemath.aerobasic.kp_wall_shear_parameter(100);
+fprintf('%s\n', err.kind_name);
+```
+
+Printed output:
+
+```text
+invalid_input
+```
+
+**Method:** Karman-Pohlhausen quartic profile. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `head_h1_cb`
+
+**In plain words:** Gives the turbulent entrainment shape parameter.
+
+**Call:** `ricemath.aerobasic.head_h1_cb(h)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `h` | number | 1 | Shape factor | Above 1.1 for Head; above 1 for skin friction, finite |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+```matlab
+[~, err] = ricemath.aerobasic.head_h1_cb(0);
+fprintf('%s\n', err.kind_name);
+```
+
+Printed output:
+
+```text
+invalid_input
+```
+
+**Method:** Head entrainment fit of Cebeci and Bradshaw. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `head_entrainment_f_cb`
+
+**In plain words:** Gives the turbulent entrainment function.
+
+**Call:** `ricemath.aerobasic.head_entrainment_f_cb(h1)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `h1` | number | 1 | Entrainment shape parameter | Above 3, finite |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+```matlab
+[~, err] = ricemath.aerobasic.head_entrainment_f_cb(0);
+fprintf('%s\n', err.kind_name);
+```
+
+Printed output:
+
+```text
+invalid_input
+```
+
+**Method:** Head entrainment fit of Cebeci and Bradshaw. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `ludwieg_tillmann_cf`
+
+**In plain words:** Gives the turbulent skin-friction coefficient.
+
+**Call:** `ricemath.aerobasic.ludwieg_tillmann_cf(h, re_theta)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `h` | number | 1 | Shape factor | Above 1.1 for Head; above 1 for skin friction, finite |
+| `re_theta` | number | 1 | Momentum-thickness Reynolds number | Positive, finite |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+```matlab
+[~, err] = ricemath.aerobasic.ludwieg_tillmann_cf(1.4, -1);
+fprintf('%s\n', err.kind_name);
+```
+
+Printed output:
+
+```text
+invalid_input
+```
+
+**Method:** Ludwieg-Tillmann skin-friction law. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+
+### `naca5_reflex_constants`
+
+**In plain words:** Gives the mean-line values of a NACA section.
+
+**Call:** `r = ricemath.aerobasic.naca5_reflex_constants(221)`. Use single inputs for single precision.
+
+**Inputs:** Designation is 221, 231, 241 or 251; design lift is in (0,2]. For reflexed sections x is in [0,1]; for the 6-series x is in (0,1] and a is in [0,1). Thickness t is in (0,1]; te is 0 open or 1 closed. All numeric inputs must be finite.
+
+**Result:** Struct fields `m`, `k1`, `k2k1`. Coordinates and thickness use chord units; slopes and constants have no units.
+
+**Errors:** One output throws `ricemath:aerobasic:invalid_input` for invalid inputs or `ricemath:aerobasic:not_finite` for nonfinite results. Two outputs return an error detail record.
+
+**Example:**
+
+```matlab
+r = ricemath.aerobasic.naca5_reflex_constants(221);
+fprintf('%.6f %.6f %.6f\n', r.m, r.k1, r.k2k1);
+```
+
+Printed output:
+
+```text
+0.130000 51.990000 0.000764
+```
+
+**Method:** The Rust NACA section equations through the C library.
+
+### `naca5_reflex_camber`
+
+**In plain words:** Gives the mean-line values of a NACA section.
+
+**Call:** `r = ricemath.aerobasic.naca5_reflex_camber(221, 0.3, 0.5)`. Use single inputs for single precision.
+
+**Inputs:** Designation is 221, 231, 241 or 251; design lift is in (0,2]. For reflexed sections x is in [0,1]; for the 6-series x is in (0,1] and a is in [0,1). Thickness t is in (0,1]; te is 0 open or 1 closed. All numeric inputs must be finite.
+
+**Result:** Struct fields `yc`, `slope`. Coordinates and thickness use chord units; slopes and constants have no units.
+
+**Errors:** One output throws `ricemath:aerobasic:invalid_input` for invalid inputs or `ricemath:aerobasic:not_finite` for nonfinite results. Two outputs return an error detail record.
+
+**Example:**
+
+```matlab
+r = ricemath.aerobasic.naca5_reflex_camber(221, 0.3, 0.5);
+fprintf('%.6f %.6f\n', r.yc, r.slope);
+```
+
+Printed output:
+
+```text
+0.007675 -0.020677
+```
+
+**Method:** The Rust NACA section equations through the C library.
+
+### `naca5_reflex_surface`
+
+**In plain words:** Gives the surface points of a NACA section.
+
+**Call:** `r = ricemath.aerobasic.naca5_reflex_surface(221, 0.3, 0.12, 0.5, 0)`. Use single inputs for single precision.
+
+**Inputs:** Designation is 221, 231, 241 or 251; design lift is in (0,2]. For reflexed sections x is in [0,1]; for the 6-series x is in (0,1] and a is in [0,1). Thickness t is in (0,1]; te is 0 open or 1 closed. All numeric inputs must be finite.
+
+**Result:** Struct fields `xu`, `yu`, `xl`, `yl`. Coordinates and thickness use chord units; slopes and constants have no units.
+
+**Errors:** One output throws `ricemath:aerobasic:invalid_input` for invalid inputs or `ricemath:aerobasic:not_finite` for nonfinite results. Two outputs return an error detail record.
+
+**Example:**
+
+```matlab
+r = ricemath.aerobasic.naca5_reflex_surface(221, 0.3, 0.12, 0.5, 0);
+fprintf('%.6f %.6f %.6f %.6f\n', r.xu, r.yu, r.xl, r.yl);
+```
+
+Printed output:
+
+```text
+0.501094 0.060603 0.498906 -0.045254
+```
+
+**Method:** The Rust NACA section equations through the C library.
+
+### `naca6_mean_line`
+
+**In plain words:** Gives the mean-line values of a NACA section.
+
+**Call:** `r = ricemath.aerobasic.naca6_mean_line(0.5, 0.3, 0.5)`. Use single inputs for single precision.
+
+**Inputs:** Designation is 221, 231, 241 or 251; design lift is in (0,2]. For reflexed sections x is in [0,1]; for the 6-series x is in (0,1] and a is in [0,1). Thickness t is in (0,1]; te is 0 open or 1 closed. All numeric inputs must be finite.
+
+**Result:** Struct fields `yc`, `slope`. Coordinates and thickness use chord units; slopes and constants have no units.
+
+**Errors:** One output throws `ricemath:aerobasic:invalid_input` for invalid inputs or `ricemath:aerobasic:not_finite` for nonfinite results. Two outputs return an error detail record.
+
+**Example:**
+
+```matlab
+r = ricemath.aerobasic.naca6_mean_line(0.5, 0.3, 0.5);
+fprintf('%.6f %.6f\n', r.yc, r.slope);
+```
+
+Printed output:
+
+```text
+0.022064 -0.015915
+```
+
+**Method:** The Rust NACA section equations through the C library.
+
+### `naca6_mean_line_g_h`
+
+**In plain words:** Gives the mean-line values of a NACA section.
+
+**Call:** `r = ricemath.aerobasic.naca6_mean_line_g_h(0.5)`. Use single inputs for single precision.
+
+**Inputs:** Designation is 221, 231, 241 or 251; design lift is in (0,2]. For reflexed sections x is in [0,1]; for the 6-series x is in (0,1] and a is in [0,1). Thickness t is in (0,1]; te is 0 open or 1 closed. All numeric inputs must be finite.
+
+**Result:** Struct fields `g`, `h`. Coordinates and thickness use chord units; slopes and constants have no units.
+
+**Errors:** One output throws `ricemath:aerobasic:invalid_input` for invalid inputs or `ricemath:aerobasic:not_finite` for nonfinite results. Two outputs return an error detail record.
+
+**Example:**
+
+```matlab
+r = ricemath.aerobasic.naca6_mean_line_g_h(0.5);
+fprintf('%.6f %.6f\n', r.g, r.h);
+```
+
+Printed output:
+
+```text
+-0.201713 -0.500000
+```
+
+**Method:** The Rust NACA section equations through the C library.
+
 ## Errors
 
 Every function has two call forms:
@@ -907,6 +1358,82 @@ Read the [C library page](c-api.md) for units, limits and status codes. Read the
 ## Technical notes
 
 This section is for people who change the library. The gate runs `nice -n 10 tools/gate.sh`. It checks the generated files with `python3 -I tools/matlab/gen_mex.py --check`, the MATLAB style with MISS_HIT, and the C gateway with GCC warnings, clang-tidy and cppcheck. It then runs the native fixture results with every `matlab/tests/test_*.m` file through `matlab/tests/run_tests.m`. `test_docs.m` runs the examples of this page and compares each printed output line by line. It also checks that each function has its own section with the seven bold fields. `tools/check_pages.py` checks the plain-words text, the footer and the banned words. The MATLAB build and `checkcode` are owner steps, because the gate has no MATLAB licence. Replay checks the f64 and f32 bits against native Rust.
+
+### `vlm_general`
+
+**Call:** `ricemath.aerobasic.vlm_general(6, 1, 0, .1, 6, 1, 0, 0, [], [0, 0])`.
+**In plain words:** Computes wing loads.
+
+**Result:** a struct with dimensionless `CL`, `CDi` and pitching `CM`.
+Rounded to six decimals, the result is `0.466521 0.009426 0.020240`.
+**Inputs:** aspect ratio, taper, sweep, incidence, strips, rows, spacing, dihedral, camber slopes and moment reference.
+Angles are radians. Aspect ratio is positive, taper is in [0, 10], and sweep magnitude is at most 1.4.
+Strips must be even in 2..100; rows must be in 1..8; at most 200 panels are allowed.
+Spacing is 0 for equal strips or 1 for cosine strips. Dihedral magnitude is at most 1.2 radians.
+Camber slopes are empty or one per panel in [-1, 1]. Moment reference is [x, z] in wing length units (span 2).
+A single input selects single precision. The gateway allocates the work buffer.
+**Errors:** Invalid inputs raise `ricemath:aerobasic:invalid_input`; nonfinite results or singular systems also raise an error.
+Use `[result, err] = ricemath.aerobasic.vlm_general(...)` to receive error details.
+
+**Method:** The Rust vortex-lattice core with caller geometry and camber slopes.
+
+**Example:**
+```matlab
+r = ricemath.aerobasic.vlm_general(6, 1, 0, .1, 6, 1, 0, 0, [], [0, 0]);
+fprintf('%.6f %.6f %.6f\n', r.CL, r.CDi, r.CM);
+```
+Printed output:
+```text
+0.457438 0.009638 -0.113788
+```
+
+### `lifting_line_general`
+
+**Call:** `ricemath.aerobasic.lifting_line_general(8, .4, [.1], 6)`.
+**In plain words:** Computes wing loads.
+
+**Result:** a struct with dimensionless `CL`, `CDi` and rolling `Cl`.
+Rounded to six decimals, the result is `0.530973 0.011218 -0.000000`.
+**Inputs:** positive aspect ratio, taper in [0, 10], a vector of 1..500 finite station angles in radians, and positive section slope per radian.
+Stations run from negative to positive span. A single input selects single precision; work is allocated by the gateway.
+**Errors:** Invalid inputs raise `ricemath:aerobasic:invalid_input`; nonfinite results and singular systems also raise an error.
+Use `[result, err] = ricemath.aerobasic.lifting_line_general(...)` for error details.
+
+**Method:** The Rust full-span Fourier lifting-line core.
+
+**Example:**
+```matlab
+r = ricemath.aerobasic.lifting_line_general(8, .4, [.1], 6);
+fprintf('%.6f %.6f %.6f\n', r.CL, r.CDi, r.Cl);
+```
+Printed output:
+```text
+0.530973 0.011218 -0.000000
+```
+
+### `lifting_line_nonlinear`
+
+**Call:** `ricemath.aerobasic.lifting_line_nonlinear(8, .4, [.06 .1 .12], @(station, angle) 6 * angle, .1, 1e-10, 2000)`.
+**In plain words:** Computes wing loads for a section curve that you give.
+
+**Result:** a struct with dimensionless `CL`, `CDi` and rolling `Cl`.
+Rounded to six decimals, the result is `0.466521 0.009426 0.020240`.
+**Inputs:** the wing and station angles are the same as for `lifting_line_general`. `section` is a function handle `cl = section(station, angle)`. The station counts from 1 and the angle is in radians. It must return one real number. `damping` is above 0 and not above 1, `tolerance` is positive and `max_steps` is a whole number above 0.
+A single input selects single precision; work is allocated by the gateway. The handle is called in double precision.
+**Errors:** Invalid inputs raise `ricemath:aerobasic:invalid_input`. No convergence raises `ricemath:aerobasic:not_converged`. An error in the section function, or a result that is not one real number, stops the iteration and raises `ricemath:aerobasic:callback`. The error does not cross the C call.
+Use `[result, err] = ricemath.aerobasic.lifting_line_nonlinear(...)` for error details.
+
+**Method:** The Rust damped fixed-point iteration, with your section curve called from C.
+
+**Example:**
+```matlab
+r = ricemath.aerobasic.lifting_line_nonlinear(8, .4, [.06 .1 .12], @(station, angle) 6 * angle, .1, 1e-10, 2000);
+fprintf('%.6f %.6f %.6f\n', r.CL, r.CDi, r.Cl);
+```
+Printed output:
+```text
+0.466521 0.009426 0.020240
+```
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

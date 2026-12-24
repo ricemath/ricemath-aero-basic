@@ -27,6 +27,19 @@ test_that("every f64 fixture row agrees with the C library", {
     fn <- as.integer(r[3])
     seen <- union(seen, fn)
     got <- .Call(ricemathaerobasic:::C_ab_call, fn, from_hex(r[5]))
+    if (fn >= 18L && fn <= 27L) {
+      names <- c("thwaites_theta", "thwaites_lambda", "thwaites_l_cb", "thwaites_h_cb",
+                 "kp_delta_star_ratio", "kp_theta_ratio", "kp_wall_shear_parameter",
+                 "head_h1_cb", "head_entrainment_f_cb", "ludwieg_tillmann_cf")
+      a <- from_hex(r[5])
+      args <- as.list(a)
+      if (fn == 18L) {
+        n <- (length(a) - 1L) / 2L
+        args <- list(a[seq_len(n) + 1L], a[seq_len(n) + 1L + n], a[1])
+      }
+      got <- tryCatch(list(0L, do.call(get(names[fn - 17L]), args), "", ""),
+                      aerobasic_error = function(e) list(e$status, numeric(0), e$field, ""))
+    }
     status <- as.integer(r[7])
     want <- from_hex(r[6])
     bad <- got[[1]] != status ||
@@ -34,7 +47,7 @@ test_that("every f64 fixture row agrees with the C library", {
       (status != 0L && got[[3]] != sub("^-$", "", r[8]))
     if (bad) diffs <- c(diffs, paste("function", fn, "case", r[4]))
   }
-  expect_equal(sort(seen), 0:17)
+  expect_equal(sort(seen), 0:27)
   expect_equal(diffs, character(0))
 })
 
@@ -72,4 +85,9 @@ test_that("each function runs and gives the shape of the result", {
   expect_length(thin_naca4(0.02, 0.4, 0.1), 4)
   expect_length(thin_naca4_fourier(0.02, 0.4, 1), 1)
   expect_length(vlm(6, 0.5, 0.2, 0.1, 6), 2)
+})
+
+test_that("station vector lengths are checked before the C call", {
+  expect_error(thwaites_theta(c(0, 1), 1, 1e-5), class = "aerobasic_error")
+  expect_error(thwaites_theta(numeric(0), numeric(0), 1e-5), class = "aerobasic_error")
 })

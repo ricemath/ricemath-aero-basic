@@ -121,6 +121,9 @@ fn mean_line<T: Float>(m: T, k1: T, x: T) -> [T; 2] {
     }
 }
 
+/// Gives you the two numbers that set the curve of a standard NACA 5-digit airfoil. You need them
+/// when you want to build the curve yourself.
+///
 /// The constants `[m, k1]` of the NACA 5-digit standard mean line.
 ///
 /// # Usage
@@ -156,6 +159,13 @@ fn mean_line<T: Float>(m: T, k1: T, x: T) -> [T; 2] {
 /// assert!((k1 - 15.919_65).abs() < 1e-4);
 /// ```
 ///
+/// # How it fits
+///
+/// You rarely need it alone: [`naca5_camber`] and [`naca5_surface`] compute these numbers for you.
+/// Call it when you want to see `m` and `k1`, or to build the curve yourself.
+/// [`naca4_camber`](crate::naca4_camber) is the 4-digit counterpart of the mean line. Method: see
+/// [bisection search](https://en.wikipedia.org/wiki/Bisection_method).
+///
 /// # See also
 ///
 /// - [`crate::naca5_camber`] — mean-line height and slope.
@@ -168,6 +178,9 @@ pub fn naca5_constants<T: Float>(design_cl: T, p: T) -> Result<[T; 2], Error> {
     Ok([finite(m)?, finite(k1)?])
 }
 
+/// Tells you the height and the slope of the centre line of a standard NACA 5-digit airfoil at one
+/// place along the chord. You need it when you want the curve without the thickness.
+///
 /// The mean line `[yc, dyc/dx]` of the NACA 5-digit standard section at `x` (chord units).
 ///
 /// # Usage
@@ -201,6 +214,13 @@ pub fn naca5_constants<T: Float>(design_cl: T, p: T) -> Result<[T; 2], Error> {
 /// assert!(yc > 0.01 && yc < 0.03 && slope.abs() < 1e-12);
 /// ```
 ///
+/// # How it fits
+///
+/// It sets the curve for [`naca5_surface`]. For the reflexed lines (221, 231, 241, 251) use
+/// [`naca5_reflex_camber`](crate::naca5_reflexed::naca5_reflex_camber). The 4-digit version is
+/// [`naca4_camber`](crate::naca4_camber). Method: see
+/// [cubic](https://en.wikipedia.org/wiki/Cubic_function).
+///
 /// # See also
 ///
 /// - [`crate::naca5_constants`] — computed branch point and scale.
@@ -215,6 +235,9 @@ pub fn naca5_camber<T: Float>(design_cl: T, p: T, x: T) -> Result<[T; 2], Error>
     Ok([finite(yc)?, finite(slope)?])
 }
 
+/// Gives you one point on the top surface and one point on the bottom surface of a standard NACA
+/// 5-digit airfoil. You need it when you draw the outline of such a wing section.
+///
 /// The surface points `[xu, yu, xl, yl]` of the NACA 5-digit section at the mean-line
 /// position `x`: the NACA 4-digit half thickness is laid off normal to the 5-digit mean line.
 ///
@@ -251,6 +274,11 @@ pub fn naca5_camber<T: Float>(design_cl: T, p: T, x: T) -> Result<[T; 2], Error>
 /// assert!(yu > 0.04 && yl < 0.0 && yu > yl);
 /// ```
 ///
+/// # How it fits
+///
+/// Call it for a list of `x` values to draw the outline of the airfoil. [`naca5_constants`] and
+/// [`naca4_thickness`](crate::naca4_thickness) are the two parts it uses.
+///
 /// # See also
 ///
 /// - [`crate::naca5_camber`] — mean line without thickness.
@@ -271,3 +299,9 @@ pub fn naca5_surface<T: Float>(
     let [xu, yu, xl, yl] = crate::naca4::surface_from(yt, yc, slope, x);
     Ok([finite(xu)?, finite(yu)?, finite(xl)?, finite(yl)?])
 }
+
+mod uncertain_forms;
+pub use uncertain_forms::{
+    Naca5CamberU, Naca5ConstantsU, Naca5SurfaceU, naca5_camber_propagate, naca5_camber_u,
+    naca5_constants_propagate, naca5_constants_u, naca5_surface_propagate, naca5_surface_u,
+};

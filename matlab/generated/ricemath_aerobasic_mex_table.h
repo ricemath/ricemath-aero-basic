@@ -228,6 +228,71 @@ static int32_t rm_mex_buffer_hess_smith(const mxArray *p[], int single,
   *result = rm_pack(out, 4, keys, cp);
   return code;
 }
+static int32_t rm_mex_naca5_reflex_constants(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_naca5_reflex_constants((int32_t)a[0], out, d);
+}
+
+static int32_t rm_mex_naca5_reflex_constants_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_naca5_reflex_constants_f32((int32_t)a[0], out, d);
+}
+
+static const char *const rm_mex_fields_naca5_reflex_constants[] = {"m", "k1", "k2k1"};
+static int32_t rm_mex_naca5_reflex_camber(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_naca5_reflex_camber((int32_t)a[0], (double)a[1], (double)a[2], out, d);
+}
+
+static int32_t rm_mex_naca5_reflex_camber_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_naca5_reflex_camber_f32((int32_t)a[0], (float)a[1], (float)a[2], out, d);
+}
+
+static const char *const rm_mex_fields_naca5_reflex_camber[] = {"yc", "slope"};
+static int32_t rm_mex_naca5_reflex_surface(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_naca5_reflex_surface((int32_t)a[0], (double)a[1], (double)a[2], (double)a[3], (int32_t)a[4], out, d);
+}
+
+static int32_t rm_mex_naca5_reflex_surface_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_naca5_reflex_surface_f32((int32_t)a[0], (float)a[1], (float)a[2], (float)a[3], (int32_t)a[4], out, d);
+}
+
+static const char *const rm_mex_fields_naca5_reflex_surface[] = {"xu", "yu", "xl", "yl"};
+static int32_t rm_mex_naca6_mean_line(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_naca6_mean_line((double)a[0], (double)a[1], (double)a[2], out, d);
+}
+
+static int32_t rm_mex_naca6_mean_line_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_naca6_mean_line_f32((float)a[0], (float)a[1], (float)a[2], out, d);
+}
+
+static const char *const rm_mex_fields_naca6_mean_line[] = {"yc", "slope"};
+static int32_t rm_mex_naca6_mean_line_g_h(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_naca6_mean_line_g_h((double)a[0], out, d);
+}
+
+static int32_t rm_mex_naca6_mean_line_g_h_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_naca6_mean_line_g_h_f32((float)a[0], out, d);
+}
+
+static const char *const rm_mex_fields_naca6_mean_line_g_h[] = {"g", "h"};
 static int32_t rm_mex_thin_naca4(const double *a, double *out,
     RmAerobasicErrorDetail *d)
 {
@@ -273,7 +338,265 @@ static int32_t rm_mex_buffer_vlm(const mxArray *p[], int single,
   *result = rm_pack(out, 2, keys, NULL);
   return code;
 }
-#define RM_MEX_COUNT 13
+static int32_t rm_mex_buffer_thwaites_theta(const mxArray *p[], int single,
+    mxArray **result, RmAerobasicErrorDetail *d)
+{
+  const size_t n = rm_vector_length(p[1]);
+  if (n != rm_vector_length(p[2])) {
+    rm_fail("invalid_input", "x", "x and u need the same length, at least 2");
+  }
+  const double nu = rm_scalar(p[3], 'd');
+  mxArray *x = rm_copy_vector(p[1], single);
+  mxArray *u = rm_copy_vector(p[2], single);
+  mxArray *out = rm_buffer(1, single);
+  const int32_t code = single ? rm_aerobasic_thwaites_theta_f32(
+      (const float *)mxGetData(x), (const float *)mxGetData(u), n, (float)nu,
+      (float *)mxGetData(out), d) : rm_aerobasic_thwaites_theta(
+      (const double *)mxGetData(x), (const double *)mxGetData(u), n, nu,
+      (double *)mxGetData(out), d);
+  mxDestroyArray(x);
+  mxDestroyArray(u);
+  const char *keys[] = {"value"};
+  *result = rm_pack(out, 1, keys, NULL);
+  return code;
+}
+static int32_t rm_mex_thwaites_lambda(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_thwaites_lambda((double)a[0], (double)a[1], (double)a[2], out, d);
+}
+
+static int32_t rm_mex_thwaites_lambda_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_thwaites_lambda_f32((float)a[0], (float)a[1], (float)a[2], out, d);
+}
+
+static const char *const rm_mex_fields_thwaites_lambda[] = {"value"};
+static int32_t rm_mex_thwaites_l_cb(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_thwaites_l_cb((double)a[0], out, d);
+}
+
+static int32_t rm_mex_thwaites_l_cb_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_thwaites_l_cb_f32((float)a[0], out, d);
+}
+
+static const char *const rm_mex_fields_thwaites_l_cb[] = {"value"};
+static int32_t rm_mex_thwaites_h_cb(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_thwaites_h_cb((double)a[0], out, d);
+}
+
+static int32_t rm_mex_thwaites_h_cb_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_thwaites_h_cb_f32((float)a[0], out, d);
+}
+
+static const char *const rm_mex_fields_thwaites_h_cb[] = {"value"};
+static int32_t rm_mex_kp_delta_star_ratio(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_kp_delta_star_ratio((double)a[0], out, d);
+}
+
+static int32_t rm_mex_kp_delta_star_ratio_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_kp_delta_star_ratio_f32((float)a[0], out, d);
+}
+
+static const char *const rm_mex_fields_kp_delta_star_ratio[] = {"value"};
+static int32_t rm_mex_kp_theta_ratio(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_kp_theta_ratio((double)a[0], out, d);
+}
+
+static int32_t rm_mex_kp_theta_ratio_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_kp_theta_ratio_f32((float)a[0], out, d);
+}
+
+static const char *const rm_mex_fields_kp_theta_ratio[] = {"value"};
+static int32_t rm_mex_kp_wall_shear_parameter(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_kp_wall_shear_parameter((double)a[0], out, d);
+}
+
+static int32_t rm_mex_kp_wall_shear_parameter_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_kp_wall_shear_parameter_f32((float)a[0], out, d);
+}
+
+static const char *const rm_mex_fields_kp_wall_shear_parameter[] = {"value"};
+static int32_t rm_mex_head_h1_cb(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_head_h1_cb((double)a[0], out, d);
+}
+
+static int32_t rm_mex_head_h1_cb_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_head_h1_cb_f32((float)a[0], out, d);
+}
+
+static const char *const rm_mex_fields_head_h1_cb[] = {"value"};
+static int32_t rm_mex_head_entrainment_f_cb(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_head_entrainment_f_cb((double)a[0], out, d);
+}
+
+static int32_t rm_mex_head_entrainment_f_cb_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_head_entrainment_f_cb_f32((float)a[0], out, d);
+}
+
+static const char *const rm_mex_fields_head_entrainment_f_cb[] = {"value"};
+static int32_t rm_mex_ludwieg_tillmann_cf(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_ludwieg_tillmann_cf((double)a[0], (double)a[1], out, d);
+}
+
+static int32_t rm_mex_ludwieg_tillmann_cf_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_ludwieg_tillmann_cf_f32((float)a[0], (float)a[1], out, d);
+}
+
+static const char *const rm_mex_fields_ludwieg_tillmann_cf[] = {"value"};
+static int32_t rm_mex_buffer_vlm_general(const mxArray *p[], int single,
+    mxArray **result, RmAerobasicErrorDetail *d)
+{
+  const double a1 = rm_scalar(p[1], 'd');
+  const double a2 = rm_scalar(p[2], 'd');
+  const double a3 = rm_scalar(p[3], 'd');
+  const double a4 = rm_scalar(p[4], 'd');
+  const double a5 = rm_scalar(p[5], 's');
+  const double a6 = rm_scalar(p[6], 's');
+  const double a7 = rm_scalar(p[7], 'i');
+  const double a8 = rm_scalar(p[8], 'd');
+  const size_t n = (size_t)a5;
+  const size_t rows = (size_t)a6;
+  const size_t panels = n <= 100 && rows <= 8 ? n * rows : 0;
+  const size_t length = panels <= 200 ? rm_work_length(panels) : 0;
+  const size_t count = rm_vector_length(p[9]);
+  if (rm_vector_length(p[10]) != 2) {
+    rm_fail("invalid_input", "moment_ref", "must contain two values");
+  }
+  mxArray *v = rm_copy_vector(p[9], single);
+  mxArray *ref = rm_copy_vector(p[10], single);
+  mxArray *work = rm_buffer(length, single);
+  mxArray *out = rm_buffer(3, single);
+  const int32_t code = single ? rm_aerobasic_vlm_general_f32((float)a1, (float)a2, (float)a3, (float)a4, n, rows, (int32_t)a7, (float)a8, (const float *)mxGetData(v), count, (const float *)mxGetData(ref), (float *)mxGetData(work), length, (float *)mxGetData(out), d) : rm_aerobasic_vlm_general((double)a1, (double)a2, (double)a3, (double)a4, n, rows, (int32_t)a7, (double)a8, (const double *)mxGetData(v), count, (const double *)mxGetData(ref), (double *)mxGetData(work), length, (double *)mxGetData(out), d);
+  mxDestroyArray(v);
+  mxDestroyArray(work);
+  mxDestroyArray(ref);
+  const char *keys[] = {"CL", "CDi", "CM"};
+  *result = rm_pack(out, 3, keys, NULL);
+  return code;
+}
+static int32_t rm_mex_buffer_lifting_line_general(const mxArray *p[], int single,
+    mxArray **result, RmAerobasicErrorDetail *d)
+{
+  const double ar = rm_scalar(p[1], 'd');
+  const double taper = rm_scalar(p[2], 'd');
+  const double a0 = rm_scalar(p[4], 'd');
+  const size_t n = rm_vector_length(p[3]);
+  const size_t length = n <= 500 ? rm_work_length(n) : 0;
+  mxArray *v = rm_copy_vector(p[3], single);
+  mxArray *work = rm_buffer(length, single);
+  mxArray *out = rm_buffer(3, single);
+  const int32_t code = single ? rm_aerobasic_lifting_line_general_f32((float)ar, (float)taper, (const float *)mxGetData(v), n, (float)a0, (float *)mxGetData(work), length, (float *)mxGetData(out), d) : rm_aerobasic_lifting_line_general((double)ar, (double)taper, (const double *)mxGetData(v), n, (double)a0, (double *)mxGetData(work), length, (double *)mxGetData(out), d);
+  mxDestroyArray(v);
+  mxDestroyArray(work);
+  const char *keys[] = {"CL", "CDi", "Cl"};
+  *result = rm_pack(out, 3, keys, NULL);
+  return code;
+}
+typedef struct { mxArray *fn; int failed; char text[192]; } RmSectionContext;
+static double rm_section_value(size_t station, double angle, RmSectionContext *ctx)
+{
+  if (ctx->failed) {
+    return NAN;
+  }
+  mxArray *in[3] = {ctx->fn, mxCreateDoubleScalar((double)station + 1.0),
+                    mxCreateDoubleScalar(angle)};
+  mxArray *got = NULL;
+  mxArray *trap = mexCallMATLABWithTrap(1, &got, 3, in, "feval");
+  mxDestroyArray(in[1]);
+  mxDestroyArray(in[2]);
+  double value = NAN;
+  if (trap != NULL) {
+    ctx->failed = 1;
+    (void)snprintf(ctx->text, sizeof ctx->text, "the section function raised an error");
+    mxDestroyArray(trap);
+  } else if (got == NULL || !mxIsNumeric(got) ||
+      mxIsComplex(got) || mxGetNumberOfElements(got) != 1) {
+    ctx->failed = 1;
+    (void)snprintf(ctx->text, sizeof ctx->text, "the section function must return one real number");
+  } else {
+    value = mxGetScalar(got);
+  }
+  if (got != NULL) {
+    mxDestroyArray(got);
+  }
+  return value;
+}
+static double rm_section64(size_t station, double angle, void *ctx)
+{
+  return rm_section_value(station, angle, (RmSectionContext *)ctx);
+}
+static float rm_section32(size_t station, float angle, void *ctx)
+{
+  return (float)rm_section_value(station, (double)angle, (RmSectionContext *)ctx);
+}
+static int32_t rm_mex_buffer_lifting_line_nonlinear(const mxArray *p[], int single,
+    mxArray **result, RmAerobasicErrorDetail *d)
+{
+  const double ar = rm_scalar(p[1], 'd');
+  const double taper = rm_scalar(p[2], 'd');
+  const double damping = rm_scalar(p[5], 'd');
+  const double tolerance = rm_scalar(p[6], 'd');
+  const double steps_value = rm_scalar(p[7], 'd');
+  if (!mxIsClass(p[4], "function_handle")) {
+    rm_fail("invalid_input", "section", "must be a function handle");
+  }
+  if (!(steps_value >= 0 && steps_value <= 4294967295.0 && steps_value == floor(steps_value))) {
+    rm_fail("invalid_input", "max_steps", "must be a whole number from 0 to 4294967295");
+  }
+  const uint32_t steps = (uint32_t)steps_value;
+  const size_t n = rm_vector_length(p[3]);
+  const size_t length = n <= 500 ? 2 * n : 0;
+  mxArray *v = rm_copy_vector(p[3], single);
+  mxArray *work = rm_buffer(length, single);
+  mxArray *out = rm_buffer(3, single);
+  RmSectionContext ctx = {mxDuplicateArray(p[4]), 0, {0}};
+  const int32_t code = single ? rm_aerobasic_lifting_line_nonlinear_f32((float)ar, (float)taper, (const float *)mxGetData(v), n, rm_section32, &ctx, (float)damping, (float)tolerance, steps, (float *)mxGetData(work), length, (float *)mxGetData(out), d) : rm_aerobasic_lifting_line_nonlinear((double)ar, (double)taper, (const double *)mxGetData(v), n, rm_section64, &ctx, (double)damping, (double)tolerance, steps, (double *)mxGetData(work), length, (double *)mxGetData(out), d);
+  mxDestroyArray(v);
+  mxDestroyArray(work);
+  mxDestroyArray(ctx.fn);
+  if (ctx.failed) {
+    mxDestroyArray(out);
+    rm_fail("callback", "lifting_line_nonlinear", ctx.text);
+  }
+  const char *keys[] = {"CL", "CDi", "Cl"};
+  *result = rm_pack(out, 3, keys, NULL);
+  return code;
+}
+#define RM_MEX_COUNT 27
 static const RmMexEntry rm_mex_table[] = {
   {"naca4_thickness", 3, "ddi", 1, rm_mex_fields_naca4_thickness, rm_mex_naca4_thickness, rm_mex_naca4_thickness_f32},
   {"naca4_camber", 3, "ddd", 2, rm_mex_fields_naca4_camber, rm_mex_naca4_camber, rm_mex_naca4_camber_f32},
@@ -286,17 +609,35 @@ static const RmMexEntry rm_mex_table[] = {
   {"naca5_constants", 2, "dd", 2, rm_mex_fields_naca5_constants, rm_mex_naca5_constants, rm_mex_naca5_constants_f32},
   {"naca5_camber", 3, "ddd", 2, rm_mex_fields_naca5_camber, rm_mex_naca5_camber, rm_mex_naca5_camber_f32},
   {"naca5_surface", 5, "ddddi", 4, rm_mex_fields_naca5_surface, rm_mex_naca5_surface, rm_mex_naca5_surface_f32},
+  {"naca5_reflex_constants", 1, "i", 3, rm_mex_fields_naca5_reflex_constants, rm_mex_naca5_reflex_constants, rm_mex_naca5_reflex_constants_f32},
+  {"naca5_reflex_camber", 3, "idd", 2, rm_mex_fields_naca5_reflex_camber, rm_mex_naca5_reflex_camber, rm_mex_naca5_reflex_camber_f32},
+  {"naca5_reflex_surface", 5, "idddi", 4, rm_mex_fields_naca5_reflex_surface, rm_mex_naca5_reflex_surface, rm_mex_naca5_reflex_surface_f32},
+  {"naca6_mean_line", 3, "ddd", 2, rm_mex_fields_naca6_mean_line, rm_mex_naca6_mean_line, rm_mex_naca6_mean_line_f32},
+  {"naca6_mean_line_g_h", 1, "d", 2, rm_mex_fields_naca6_mean_line_g_h, rm_mex_naca6_mean_line_g_h, rm_mex_naca6_mean_line_g_h_f32},
   {"thin_naca4", 3, "ddd", 4, rm_mex_fields_thin_naca4, rm_mex_thin_naca4, rm_mex_thin_naca4_f32},
   {"thin_naca4_fourier", 3, "ddu", 1, rm_mex_fields_thin_naca4_fourier, rm_mex_thin_naca4_fourier, rm_mex_thin_naca4_fourier_f32},
+  {"thwaites_lambda", 3, "ddd", 1, rm_mex_fields_thwaites_lambda, rm_mex_thwaites_lambda, rm_mex_thwaites_lambda_f32},
+  {"thwaites_l_cb", 1, "d", 1, rm_mex_fields_thwaites_l_cb, rm_mex_thwaites_l_cb, rm_mex_thwaites_l_cb_f32},
+  {"thwaites_h_cb", 1, "d", 1, rm_mex_fields_thwaites_h_cb, rm_mex_thwaites_h_cb, rm_mex_thwaites_h_cb_f32},
+  {"kp_delta_star_ratio", 1, "d", 1, rm_mex_fields_kp_delta_star_ratio, rm_mex_kp_delta_star_ratio, rm_mex_kp_delta_star_ratio_f32},
+  {"kp_theta_ratio", 1, "d", 1, rm_mex_fields_kp_theta_ratio, rm_mex_kp_theta_ratio, rm_mex_kp_theta_ratio_f32},
+  {"kp_wall_shear_parameter", 1, "d", 1, rm_mex_fields_kp_wall_shear_parameter, rm_mex_kp_wall_shear_parameter, rm_mex_kp_wall_shear_parameter_f32},
+  {"head_h1_cb", 1, "d", 1, rm_mex_fields_head_h1_cb, rm_mex_head_h1_cb, rm_mex_head_h1_cb_f32},
+  {"head_entrainment_f_cb", 1, "d", 1, rm_mex_fields_head_entrainment_f_cb, rm_mex_head_entrainment_f_cb, rm_mex_head_entrainment_f_cb_f32},
+  {"ludwieg_tillmann_cf", 2, "dd", 1, rm_mex_fields_ludwieg_tillmann_cf, rm_mex_ludwieg_tillmann_cf, rm_mex_ludwieg_tillmann_cf_f32},
 };
 typedef struct { const char *name; int nin;
   int32_t (*call)(const mxArray **, int, mxArray **, RmAerobasicErrorDetail *);
 } RmMexBufferEntry;
-#define RM_MEX_BUFFER_COUNT 5
+#define RM_MEX_BUFFER_COUNT 9
 static const RmMexBufferEntry rm_mex_buffers[] = {
   {"solve_dense", 2, rm_mex_buffer_solve_dense},
   {"lifting_line", 6, rm_mex_buffer_lifting_line},
   {"naca4_nodes", 5, rm_mex_buffer_naca4_nodes},
   {"hess_smith", 2, rm_mex_buffer_hess_smith},
   {"vlm", 5, rm_mex_buffer_vlm},
+  {"thwaites_theta", 3, rm_mex_buffer_thwaites_theta},
+  {"vlm_general", 10, rm_mex_buffer_vlm_general},
+  {"lifting_line_general", 4, rm_mex_buffer_lifting_line_general},
+  {"lifting_line_nonlinear", 7, rm_mex_buffer_lifting_line_nonlinear},
 };

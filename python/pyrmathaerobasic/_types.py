@@ -24,8 +24,28 @@ FUNCTION_NAMES = (
     "thin_naca4",
     "thin_naca4_fourier",
     "vlm",
+    "thwaites_theta",
+    "thwaites_lambda",
+    "thwaites_l_cb",
+    "thwaites_h_cb",
+    "kp_delta_star_ratio",
+    "kp_theta_ratio",
+    "kp_wall_shear_parameter",
+    "head_h1_cb",
+    "head_entrainment_f_cb",
+    "ludwieg_tillmann_cf",
+    "naca5_reflex_constants",
+    "naca5_reflex_camber",
+    "naca5_reflex_surface",
+    "naca6_mean_line",
+    "naca6_mean_line_g_h",
+    "vlm_general",
+    "lifting_line_general",
+    "lifting_line_nonlinear",
 )
-FORMS = tuple(name + suffix for name in FUNCTION_NAMES for suffix in ("", "_f32"))
+# Keep native replay numbers stable while following the C declaration order for exports.
+_C_ORDER = FUNCTION_NAMES[:15] + FUNCTION_NAMES[28:33] + FUNCTION_NAMES[15:28] + FUNCTION_NAMES[33:]
+FORMS = tuple(name + suffix for name in _C_ORDER for suffix in ("", "_f32"))
 
 # The public classes of this file.
 CLASSES = (
@@ -37,6 +57,9 @@ CLASSES = (
     "LibraryNotFoundError",
     "LiftingLine",
     "Naca5Constants",
+    "NearLimitWarning",
+    "Naca5ReflexConstants",
+    "Naca6MeanLineGH",
     "NotConvergedError",
     "NotFiniteError",
     "NullPointerError",
@@ -50,6 +73,7 @@ CLASSES = (
     "TrailingEdge",
     "UnknownError",
     "WingLift",
+    "WingMoment",
 )
 
 
@@ -111,6 +135,14 @@ class WingLift(NamedTuple):
 
     cl: float
     cdi: float
+
+
+class WingMoment(NamedTuple):
+    """Dimensionless lift, induced drag and pitching (VLM) or rolling moment."""
+
+    cl: float
+    cdi: float
+    moment: float
 
 
 class Naca5Constants(NamedTuple):
@@ -200,6 +232,10 @@ class UnknownError(AeroBasicError):
     """The C library gave an error that this package does not know."""
 
 
+class NearLimitWarning(UserWarning):
+    """The two-standard-deviation interval of an input leaves its range, or C reports a corner."""
+
+
 class LibraryNotFoundError(OSError):
     """The C library of the ctypes layer is not at any of its locations."""
 
@@ -217,3 +253,18 @@ _ERRORS = {
 def error_of(status: int, name: str, reason: str, steps: int | None) -> AeroBasicError:
     """Give the exception of a C status that is not 0."""
     return _ERRORS.get(status & 255, UnknownError)(status, name, reason, steps)
+
+
+class Naca5ReflexConstants(NamedTuple):
+    """The dimensionless m, k1 and k2/k1 of a reflexed mean line."""
+
+    m: float
+    k1: float
+    k2k1: float
+
+
+class Naca6MeanLineGH(NamedTuple):
+    """The dimensionless g and h of a NACA 6-series mean line."""
+
+    g: float
+    h: float

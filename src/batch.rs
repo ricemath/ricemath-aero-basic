@@ -36,9 +36,16 @@ fn length(name: &'static str, actual: usize, expected: usize) -> Result<(), Batc
     })
 }
 
+/// Tells you which method the batch functions use to process the list.
+///
 /// Returns the active batch kernel name.
 /// # Usage
 /// Use this to identify the implementation used by the batch APIs.
+/// # How it fits
+///
+/// Call it once if you want to know what [`naca4_thickness_batch`], [`naca4_camber_batch`] and
+/// [`elliptic_wing_batch`] will do on this machine.
+///
 /// # Examples
 /// ```
 /// assert!(matches!(ricemath_aero_basic::batch_kernel(), "scalar" | "avx2"));
@@ -51,9 +58,17 @@ pub const fn batch_kernel() -> &'static str {
     "scalar"
 }
 
+/// Tells you which method the batch functions use to process the list.
+///
 /// Returns the active batch kernel name: "avx2" or "scalar".
 /// # Usage
 /// Use this to identify the implementation used by the batch APIs.
+/// # How it fits
+///
+/// Call it once if you want to know what [`naca4_thickness_batch`](crate::naca4_thickness_batch),
+/// [`naca4_camber_batch`](crate::naca4_camber_batch) and
+/// [`elliptic_wing_batch`](crate::elliptic_wing_batch) will do on this machine.
+///
 /// # Examples
 /// ```
 /// assert!(matches!(ricemath_aero_basic::batch_kernel(), "scalar" | "avx2"));
@@ -70,9 +85,17 @@ pub fn batch_kernel() -> &'static str {
     }
 }
 
+/// Tells you which method the batch functions use to process the list.
+///
 /// Returns the active batch kernel name: always "neon" on ARM64 with the feature `simd`.
 /// # Usage
 /// Use this to identify the implementation used by the batch APIs.
+/// # How it fits
+///
+/// Call it once if you want to know what [`naca4_thickness_batch`](crate::naca4_thickness_batch),
+/// [`naca4_camber_batch`](crate::naca4_camber_batch) and
+/// [`elliptic_wing_batch`](crate::elliptic_wing_batch) will do on this machine.
+///
 /// # Examples
 /// ```
 /// assert!(matches!(ricemath_aero_basic::batch_kernel(), "scalar" | "neon"));
@@ -89,6 +112,8 @@ pub const fn batch_kernel() -> &'static str {
 #[cfg(all(feature = "simd", target_arch = "x86_64"))]
 pub use crate::simd::x86_64::force_scalar_kernel;
 
+/// Finds the half thickness at each point in a list of airfoil inputs.
+///
 /// Evaluates [`naca4_thickness`] independently for each lane.
 /// # Usage
 /// Equal slice lengths, including zero. The trailing edge is shared.
@@ -102,6 +127,12 @@ pub use crate::simd::x86_64::force_scalar_kernel;
 /// let mut out = [Err(Error::Singular); 2];
 /// naca4_thickness_batch(&[0.12_f64; 2], &[0.3, 0.5], TrailingEdge::Open, &mut out).unwrap();
 /// ```
+/// # How it fits
+///
+/// It is the list form of [`naca4_thickness`]. [`batch_kernel`] tells you which method runs. The
+/// same pattern is in [`naca4_camber_batch`] and [`elliptic_wing_batch`]. Method: see
+/// [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
+///
 /// # See also
 /// [`naca4_thickness`], [`batch_kernel`].
 pub fn naca4_thickness_batch<T: Float>(
@@ -124,6 +155,8 @@ pub fn naca4_thickness_batch<T: Float>(
     Ok(())
 }
 
+/// Finds the mean line height and slope at each point in a list of airfoil inputs.
+///
 /// Evaluates [`naca4_camber`] independently for each lane.
 /// # Usage
 /// Equal slice lengths, including zero. Each lane has the scalar bits or error.
@@ -136,6 +169,11 @@ pub fn naca4_thickness_batch<T: Float>(
 /// let mut out = [Err(Error::Singular)];
 /// naca4_camber_batch(&[0.02_f32], &[0.4], &[0.3], &mut out).unwrap();
 /// ```
+/// # How it fits
+///
+/// It is the list form of [`naca4_camber`]. See also [`naca4_thickness_batch`] and
+/// [`batch_kernel`].
+///
 /// # See also
 /// [`naca4_camber`], [`batch_kernel`].
 pub fn naca4_camber_batch<T: Float>(
@@ -161,6 +199,8 @@ pub fn naca4_camber_batch<T: Float>(
     Ok(())
 }
 
+/// Finds the lift and induced drag for each elliptic wing in a list of wing inputs.
+///
 /// Evaluates [`elliptic_wing`] independently for each lane.
 /// # Usage
 /// Equal slice lengths, including zero. Each lane has the scalar bits or error.
@@ -173,6 +213,11 @@ pub fn naca4_camber_batch<T: Float>(
 /// let mut out = [Err(Error::Singular)];
 /// elliptic_wing_batch(&[8.0_f64], &[6.0], &[0.1], &mut out).unwrap();
 /// ```
+/// # How it fits
+///
+/// It is the list form of [`elliptic_wing`]. See also [`naca4_thickness_batch`] and
+/// [`batch_kernel`].
+///
 /// # See also
 /// [`elliptic_wing`], [`batch_kernel`].
 pub fn elliptic_wing_batch<T: Float>(

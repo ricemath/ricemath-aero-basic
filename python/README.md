@@ -1,6 +1,6 @@
 # pyrmathaerobasic
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-aero-basic/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-aero-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-aero-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-aero-basic/blob/main/r/README.md) | [Perl (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#perl) | [Java (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-aero-basic/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-aero-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-aero-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-aero-basic/blob/main/r/README.md) | [Perl (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#perl) | [Java](https://github.com/ricemath/ricemath-aero-basic/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET](https://github.com/ricemath/ricemath-aero-basic/blob/main/csharp/README.md) | [Excel (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#vb)
 
 This library does basic math for the shape and the lift of wings. A wing, or an airfoil (the shape of a wing seen from the side), makes lift when air flows past it. Lift is the force that holds an aircraft up. A person who designs a model glider, a drone wing or a wind turbine blade needs to know the outline of the wing and how much lift it gives. This library gives you the outline and the lift from a few numbers. For example, you give the thickness and the curve of a standard wing shape, and the library gives you the points of its top and bottom surface. Then you give the angle of the wing to the air, and the library tells you the lift. All the functions run without a network and without extra packages.
 
@@ -696,6 +696,188 @@ Words to know:
 
 - **Method:** it uses Gaussian elimination with row swaps.
 
+### `vlm_general`
+
+```python
+import pyrmathaerobasic as aero
+
+result = aero.vlm_general(6, 1, 0, 0.1, 6, 1, {})
+print(" ".join(f"{value:.6f}" for value in result))
+```
+
+```text
+0.457438 0.009638 -0.113788
+```
+
+Computes lift, induced drag and pitching moment for a swept wing.
+
+**Inputs and units:** Aspect ratio is positive; taper is in [0, 10]. Sweep and incidence are radians, with |sweep| at most 1.4. Strips are even in 2..100, rows are in 1..8, and their product is at most 200. The final options dictionary can set spacing (0 equal, 1 cosine), dihedral (radians, magnitude at most 1.2), camber_slope (empty or one slope per panel, in [-1, 1]) and moment_ref ([x, z] in wing length units, span 2).
+
+**Result:** a `WingMoment` named tuple with dimensionless `cl`, `cdi` and `moment`. The moment is pitching for VLM and rolling for lifting line.
+
+**Errors:** invalid or nonfinite inputs raise `InvalidInputError`; nonfinite results raise `NotFiniteError`. Linear solves can raise `SingularError`; the nonlinear solver can raise `NotConvergedError`.
+
+Use the `_f32` suffix for single precision. Both backends allocate their own work buffers.
+
+### `lifting_line_general`
+
+```python
+import pyrmathaerobasic as aero
+
+result = aero.lifting_line_general(8, 0.4, [0.1], 6)
+print(" ".join(f"{value:.6f}" for value in result))
+```
+
+```text
+0.530973 0.011218 -0.000000
+```
+
+Computes full-span lift, induced drag and rolling moment from station angles.
+
+**Inputs and units:** Aspect ratio and section slope a0 (per radian) are positive; taper is in [0, 10]. The alpha sequence holds 1..500 finite angles in radians, ordered from negative to positive span.
+
+**Result:** a `WingMoment` named tuple with dimensionless `cl`, `cdi` and `moment`. The moment is pitching for VLM and rolling for lifting line.
+
+**Errors:** invalid or nonfinite inputs raise `InvalidInputError`; nonfinite results raise `NotFiniteError`. Linear solves can raise `SingularError`; the nonlinear solver can raise `NotConvergedError`.
+
+Use the `_f32` suffix for single precision. Both backends allocate their own work buffers.
+
+### `lifting_line_nonlinear`
+
+```python
+import pyrmathaerobasic as aero
+
+result = aero.lifting_line_nonlinear(
+    8, 0.4, [0.1], lambda station, angle: 6 * angle, 0.1, 1e-12, 1000
+)
+print(" ".join(f"{value:.6f}" for value in result))
+```
+
+```text
+0.530973 0.011218 -0.000000
+```
+
+Computes full-span lift using a caller section curve.
+
+**Inputs and units:** Geometry and alpha have the same units and limits as lifting_line_general. The callback takes a zero-based station and effective angle in radians and returns dimensionless section lift. Damping is in (0, 1], tolerance is positive, and max_steps is a positive residual-evaluation count. Callback exceptions are retained until the solver returns, then rethrown.
+
+**Result:** a `WingMoment` named tuple with dimensionless `cl`, `cdi` and `moment`. The moment is pitching for VLM and rolling for lifting line.
+
+**Errors:** invalid or nonfinite inputs raise `InvalidInputError`; nonfinite results raise `NotFiniteError`. Linear solves can raise `SingularError`; the nonlinear solver can raise `NotConvergedError`.
+
+Use the `_f32` suffix for single precision. Both backends allocate their own work buffers.
+
+### `naca5_reflex_constants`
+
+**In plain words:** Gives the reflexed or 6-series mean-line result.
+
+- **Call:** `aero.naca5_reflex_constants(221)` first. Add `_f32` to the name for single precision.
+- **Inputs:** Inputs, units and errors follow the [Python API page](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/python.md).
+- **Result:** The result is a named tuple: `Naca5ReflexConstants(m=0.13, k1=51.99, k2k1=0.0007638537713571533)`.
+
+- **Errors:** Invalid inputs raise `InvalidInputError`; nonfinite results raise `NotFiniteError`.
+- **Method:** The Rust NACA section equations.
+- **Example:**
+
+  ```python
+  import pyrmathaerobasic as aero
+
+  print(aero.naca5_reflex_constants(221))
+  ```
+
+  ```text
+  Naca5ReflexConstants(m=0.13, k1=51.99, k2k1=0.0007638537713571533)
+  ```
+
+### `naca5_reflex_camber`
+
+**In plain words:** Gives the reflexed or 6-series mean-line result.
+
+- **Call:** `aero.naca5_reflex_camber(221, 0.3, 0.5)` first. Add `_f32` to the name for single precision.
+- **Inputs:** Inputs, units and errors follow the [Python API page](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/python.md).
+- **Result:** The result is a named tuple: `Camber(yc=0.007674516718223003, slope=-0.02067716174413784)`.
+
+- **Errors:** Invalid inputs raise `InvalidInputError`; nonfinite results raise `NotFiniteError`.
+- **Method:** The Rust NACA section equations.
+- **Example:**
+
+  ```python
+  import pyrmathaerobasic as aero
+
+  print(aero.naca5_reflex_camber(221, 0.3, 0.5))
+  ```
+
+  ```text
+  Camber(yc=0.007674516718223003, slope=-0.02067716174413784)
+  ```
+
+### `naca5_reflex_surface`
+
+**In plain words:** Gives the reflexed or 6-series mean-line result.
+
+- **Call:** `aero.naca5_reflex_surface(221, 0.3, 0.12, 0.5, 0)` first. Add `_f32` to the name for single precision.
+- **Inputs:** Inputs, units and errors follow the [Python API page](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/python.md).
+- **Result:** The result is a named tuple: `Surface(xu=0.5010944202214361, yu=0.06060345517596021, xl=0.49890557977856387, yl=-0.04525442173951421)`.
+
+- **Errors:** Invalid inputs raise `InvalidInputError`; nonfinite results raise `NotFiniteError`.
+- **Method:** The Rust NACA section equations.
+- **Example:**
+
+  ```python
+  import pyrmathaerobasic as aero
+
+  print(aero.naca5_reflex_surface(221, 0.3, 0.12, 0.5, 0))
+  ```
+
+  ```text
+  Surface(xu=0.5010944202214361, yu=0.06060345517596021, xl=0.49890557977856387, yl=-0.04525442173951421)
+  ```
+
+### `naca6_mean_line`
+
+**In plain words:** Gives the reflexed or 6-series mean-line result.
+
+- **Call:** `aero.naca6_mean_line(0.5, 0.3, 0.5)` first. Add `_f32` to the name for single precision.
+- **Inputs:** Inputs, units and errors follow the [Python API page](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/python.md).
+- **Result:** The result is a named tuple: `Camber(yc=0.022063560015265164, slope=-0.015915494309189534)`.
+
+- **Errors:** Invalid inputs raise `InvalidInputError`; nonfinite results raise `NotFiniteError`.
+- **Method:** The Rust NACA section equations.
+- **Example:**
+
+  ```python
+  import pyrmathaerobasic as aero
+
+  print(aero.naca6_mean_line(0.5, 0.3, 0.5))
+  ```
+
+  ```text
+  Camber(yc=0.022063560015265164, slope=-0.015915494309189534)
+  ```
+
+### `naca6_mean_line_g_h`
+
+**In plain words:** Gives the reflexed or 6-series mean-line result.
+
+- **Call:** `aero.naca6_mean_line_g_h(0.5)` first. Add `_f32` to the name for single precision.
+- **Inputs:** Inputs, units and errors follow the [Python API page](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/python.md).
+- **Result:** The result is a named tuple: `Naca6MeanLineGH(g=-0.20171320486001365, h=-0.5)`.
+
+- **Errors:** Invalid inputs raise `InvalidInputError`; nonfinite results raise `NotFiniteError`.
+- **Method:** The Rust NACA section equations.
+- **Example:**
+
+  ```python
+  import pyrmathaerobasic as aero
+
+  print(aero.naca6_mean_line_g_h(0.5))
+  ```
+
+  ```text
+  Naca6MeanLineGH(g=-0.20171320486001365, h=-0.5)
+  ```
+
+
 ## Errors
 
 A function returns a `float`, a tuple or a named tuple, or it raises an exception.
@@ -758,11 +940,6 @@ The values agree with the mathematical models. They are not a comparison with me
 ## Release notes
 
 Newest first. The [full changelog](https://github.com/ricemath/ricemath-aero-basic/blob/main/CHANGELOG.md) lists all changes.
-
-### 0.1.2 (2026-12-14, PyPI)
-
-- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
-- No change to the functions or their results.
 
 ### 0.1.1 (2026-12-13, PyPI)
 

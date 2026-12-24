@@ -38,9 +38,22 @@ def check_entry(rel: str, path: pathlib.Path, digest: str, rows: str) -> list[st
     return errors
 
 
+def check_general() -> list[str]:
+    """Verify the separate generated full-span data and its generator hashes."""
+    errors = []
+    for name in ("lifting_line_general", "naca5_reflexed", "naca6"):
+        manifest = ROOT / f"tests/data/{name}.sha256"
+        for line in manifest.read_text(encoding="utf-8").splitlines():
+            digest, rel = line.split(None, 1)
+            path = ROOT / rel
+            if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+                errors.append(f"{rel}: sha256 differs from generated data manifest")
+    return errors
+
+
 def main() -> None:
     """Check the MANIFEST; print the faults and exit 1, or print a summary."""
-    errors: list[str] = []
+    errors: list[str] = check_general()
     listed = set()
     for line in (FIX / "MANIFEST").read_text(encoding="utf-8").splitlines():
         if line.startswith("#") or not line.strip():

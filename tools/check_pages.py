@@ -1,7 +1,8 @@
-"""Check the user pages: plain words of every function, Languages line, footer, banned text.
+"""Check the user pages.
 
-Standard library only. Run it with `--self-test` for the built-in cases. A page is checked only
-when it has the line `<!-- user-page -->`.
+It checks the plain words of every function, the Languages line, the footer
+and the banned text. Standard library only. Run it with `--self-test` for the
+built-in cases. A page is checked only when it has the line `<!-- user-page -->`.
 """
 
 import re
@@ -13,10 +14,20 @@ BASE = "https://github.com/ricemath/ricemath-aero-basic/blob/main/"
 CONSTRUCTION = BASE + "docs/pages/under-construction.md#"
 MARK = "<!-- user-page -->"
 LATER = {
-    "Go": "go", "R": "r", "Perl": "perl", "Java": "java", "Ada": "ada", "Kotlin": "kotlin",
-    "Fortran": "fortran", "MATLAB and Octave": "matlab", "C# and .NET": "csharp",
-    "Excel": "excel", "PHP": "php", "Swift": "swift", "Visual Basic": "vb",
-}  # fmt: skip
+    "Go": "go",
+    "R": "r",
+    "Perl": "perl",
+    "Java": "java",
+    "Ada": "ada",
+    "Kotlin": "kotlin",
+    "Fortran": "fortran",
+    "MATLAB and Octave": "matlab",
+    "C# and .NET": "csharp",
+    "Excel": "excel",
+    "PHP": "php",
+    "Swift": "swift",
+    "Visual Basic": "vb",
+}
 
 
 def _later(label: str) -> str:
@@ -31,7 +42,14 @@ LANGUAGES = "**Languages:** " + " | ".join(
         f"[JavaScript and TypeScript]({BASE}wasm/js/README.md)",
         f"[C]({BASE}docs/c-api.md)",
         f"[R]({BASE}r/README.md)",
-        *[_later(label) for label in list(LATER)[2:]],
+        *[
+            f"[Java]({BASE}java/README.md)"
+            if label == "Java"
+            else f"[C# and .NET]({BASE}csharp/README.md)"
+            if label == "C# and .NET"
+            else _later(label)
+            for label in list(LATER)[2:]
+        ],
     ]
 )
 MATLAB_BAR = LANGUAGES.replace(
@@ -40,6 +58,7 @@ MATLAB_BAR = LANGUAGES.replace(
 GO_BAR = LANGUAGES.replace(_later("Go"), f"[Go]({BASE}go/README.md)")
 EXCEL_BAR = LANGUAGES.replace(_later("Excel"), f"[Excel]({BASE}docs/excel.md)")
 ADA_BAR = LANGUAGES.replace(_later("Ada"), f"[Ada]({BASE}docs/ada.md)")
+COBOL_BAR = LANGUAGES + f" | [COBOL]({BASE}cobol/README.md)"
 FIELDS = ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method")
 FOOTER = (
     "---\n"
@@ -50,11 +69,29 @@ FOOTER = (
     f"[Apache Licence 2.0]({BASE}LICENSE-APACHE), at your option.\n\n" + MARK
 )
 BANNED = (
-    "factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
-    "route O", "route X", "not yet published", "names no overlap",
-)  # fmt: skip
-PAGE_GLOBS = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
-              "r/README.md", "docs/*.md", "docs/pages/*.md")  # fmt: skip
+    "factory-progress",
+    "dev-0",
+    "PLAN.md",
+    "mutants",
+    "lint standard",
+    "fixture",
+    "route O",
+    "route X",
+    "not yet published",
+    "names no overlap",
+)
+PAGE_GLOBS = (
+    "README.md",
+    "python/README.md",
+    "wasm/js/README.md",
+    "go/README.md",
+    "r/README.md",
+    "java/README.md",
+    "csharp/README.md",
+    "cobol/README.md",
+    "docs/*.md",
+    "docs/pages/*.md",
+)
 FUNCTIONS = "docs/pages/functions.md"
 PLAIN = "**In plain words:**"
 
@@ -88,7 +125,7 @@ def plain_words(lines: list[str]) -> str | None:
 
 
 def sections(text: str) -> dict[str, tuple[int, str | None]]:
-    """Map the normalised heading name to (heading level, plain-words paragraph or None)."""
+    """Map the normalised heading name to (level, plain-words paragraph or None)."""
     found: dict[str, tuple[int, str | None]] = {}
     for part in re.split(r"^(?=#{1,6} )", text, flags=re.MULTILINE):
         head = re.match(r"(#{1,6}) +`?([A-Za-z_][A-Za-z0-9_]*)", part)
@@ -114,7 +151,7 @@ def banned_hits(text: str) -> list[str]:
 
 
 def field_faults(name: str, text: str, names: list[str]) -> list[str]:
-    """Return the faults of the per-function sections: each needs the 7 bold fields."""
+    """Return the faults of the per-function sections (each needs 7 bold fields)."""
     errors = []
     for part in re.split(r"^(?=#{1,6} )", text, flags=re.MULTILINE):
         head = re.match(r"### +`?([A-Za-z_][A-Za-z0-9_]*)", part)
@@ -131,6 +168,8 @@ def _bars(name: str) -> tuple[str, ...]:
     """Return the Languages lines that a page may have."""
     if name == "go/README.md":
         return (GO_BAR,)
+    if name == "cobol/README.md":
+        return (COBOL_BAR,)
     if name.endswith("docs/excel.md"):
         return (EXCEL_BAR,)
     if name == "docs/ada.md":
@@ -162,7 +201,9 @@ def check_page(name: str, text: str, plain: dict[str, str]) -> list[str]:
     for fn, words in plain.items():
         entry = found.get(norm(fn)) or found.get("new" + norm(fn))
         if entry is None and norm(fn) not in skip:
-            errors.append(f"{name}: no section for {fn} and no 'Not in this language' line")
+            errors.append(
+                f"{name}: no section for {fn} and no 'Not in this language' line"
+            )
         elif entry is not None and entry[1] != words:
             errors.append(f"{name}: the plain words of {fn} differ from {FUNCTIONS}")
     return errors
@@ -193,20 +234,32 @@ def check_root(root: Path, functions: list[str]) -> list[str]:
 def self_test() -> list[str]:
     """Run the built-in cases and return the failures."""
     funcs = ["rafter_length", "roof_pitch"]
-    ref = f"# lib\n\n{LANGUAGES}\n\n### rafter_length\n\n{PLAIN} Tells you a length.\n\n"
+    ref = f"# lib\n\n{LANGUAGES}\n\n### rafter_length\n\n"
+    ref += f"{PLAIN} Tells you a length.\n\n"
     ref += f"### roof_pitch\n\n{PLAIN} Tells you a slope.\nIt is short.\n\n{FOOTER}\n"
-    page = (f"# Page\n\n{LANGUAGES}\n\n### RafterLength\n\n{PLAIN} Tells you a length.\n\n"
-            f"### roofPitch\n\n{PLAIN} Tells you a slope. It is short.\n\n"
-            f"## Release notes\n\nNew.\n\n{FOOTER}\n")  # fmt: skip
+    page = (
+        f"# Page\n\n{LANGUAGES}\n\n### RafterLength\n\n"
+        f"{PLAIN} Tells you a length.\n\n"
+        f"### roofPitch\n\n{PLAIN} Tells you a slope. It is short.\n\n"
+        f"## Release notes\n\nNew.\n\n{FOOTER}\n"
+    )
     hidden = page.replace("### roofPitch", "## x")
     cases = {
         "good": (ref, page, None),
-        "missing section": (ref.replace("### roof_pitch", "## other"), page, "roof_pitch"),
+        "missing section": (
+            ref.replace("### roof_pitch", "## other"),
+            page,
+            "roof_pitch",
+        ),
         "changed words": (ref, page.replace("a length", "a size"), "differ"),
         "missing footer": (ref, page.replace("Copyright", "Copy"), "footer"),
         "banned text": (ref, page + "\nSee PLAN.md\n", "banned"),
         "no languages": (ref, page.replace(LANGUAGES, ""), "Languages"),
-        "no release notes": (ref, page.replace("## Release", "## News"), "Release notes"),
+        "no release notes": (
+            ref,
+            page.replace("## Release", "## News"),
+            "Release notes",
+        ),
         "function left out": (ref, hidden, "no section"),
         "function listed": (ref, hidden + "\nNot in this language: roof_pitch\n", None),
         "Go New prefix": (ref, page.replace("RafterLength", "NewRafterLength"), None),
@@ -222,7 +275,8 @@ def self_test() -> list[str]:
         if expect is None and text:
             failures.append(f"case '{label}' must pass: {text}")
         elif expect is not None and (expect not in text or "md:" not in text):
-            failures.append(f"case '{label}' must fail with '{expect}': {text or 'no error'}")
+            shown = text or "no error"
+            failures.append(f"case '{label}' must fail with '{expect}': {shown}")
     return failures
 
 

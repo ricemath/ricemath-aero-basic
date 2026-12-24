@@ -13,7 +13,13 @@ def test_every_fixture_row_has_the_bits_of_the_core(name: str) -> None:
     """Each row gives the result bits, or the status and the argument name, of the core."""
     module = layer(name)
     lines = rows()
-    assert {function_name(row) for row in lines} == set(_types.FORMS)
+    # Expanded wing references are replayed independently by test_general.py.
+    expanded = {
+        n + suffix
+        for n in ("vlm_general", "lifting_line_general", "lifting_line_nonlinear")
+        for suffix in ("", "_f32")
+    }
+    assert {function_name(row) for row in lines} | expanded == set(_types.FORMS)
     differences = [
         (function_name(row), row[3], outcome(module, row), (row[5], int(row[6]), row[7]))
         for row in lines

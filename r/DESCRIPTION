@@ -1,7 +1,7 @@
 Package: ricemathaerobasic
 Type: Package
 Title: Basic Wing and Airfoil Math
-Version: 0.1.1
+Version: 0.1.2
 Description: Basic math for the shape and the lift of wings: NACA airfoil sections,
     Joukowski airfoils, thin-airfoil theory, lifting line, a panel method,
     a vortex lattice and a dense linear solver. It calls the C library of this repository.

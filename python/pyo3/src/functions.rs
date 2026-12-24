@@ -64,12 +64,41 @@ macro_rules! functions {
                 m.add_function(wrap_pyfunction!($name, m)?)?;
                 m.add_function(wrap_pyfunction!($name32, m)?)?;
             )*
+            m.add_function(wrap_pyfunction!(lifting_line_nonlinear, m)?)?;
+            m.add_function(wrap_pyfunction!(lifting_line_nonlinear_f32, m)?)?;
             Ok(())
         }
     };
 }
 
+fn designation(code: i32) -> Result<u16, aero::Error> {
+    u16::try_from(code).map_err(|_| aero::Error::InvalidInput {
+        name: "designation",
+        reason: "must be a supported reflexed designation",
+    })
+}
+
 functions! {
+    "Constants m, k1 and k2/k1 of a reflexed 5-digit mean line."
+    naca5_reflex_constants naca5_reflex_constants_f32 (designation: code) ["designation", "out"]
+    {} => aero::naca5_reflexed::naca5_reflex_constants::<Real>(self::designation(designation)?), convert::named("Naca5ReflexConstants");
+
+    "Height (chord) and slope of a reflexed 5-digit mean line."
+    naca5_reflex_camber naca5_reflex_camber_f32 (designation: code, design_cl: real, x: real) ["designation", "design_cl", "x", "out"]
+    {} => aero::naca5_reflexed::naca5_reflex_camber(self::designation(designation)?, design_cl, x), convert::named("Camber");
+
+    "Surface points (chord) of a reflexed 5-digit section."
+    naca5_reflex_surface naca5_reflex_surface_f32 (designation: code, design_cl: real, t: real, x: real, te: code) ["designation", "design_cl", "t", "x", "te", "out"]
+    {} => aero::naca5_reflexed::naca5_reflex_surface(self::designation(designation)?, design_cl, t, x, edge(te)?), convert::named("Surface");
+
+    "Height (chord) and slope of a 6-series mean line."
+    naca6_mean_line naca6_mean_line_f32 (a: real, design_cl: real, x: real) ["a", "design_cl", "x", "out"]
+    {} => aero::naca6::naca6_mean_line(a, design_cl, x), convert::named("Camber");
+
+    "Constants g and h of a 6-series mean line."
+    naca6_mean_line_g_h naca6_mean_line_g_h_f32 (a: real) ["a", "out"]
+    {} => aero::naca6::naca6_mean_line_g_h(a), convert::named("Naca6MeanLineGH");
+
     "Solve a dense linear system.\n\n`a` holds `n` rows of `n + 1` values (the last one is the right side), as rows or flat. Returns the `n` solution values. `a` is not changed."
     solve_dense solve_dense_f32 (a: list, n: size) ["a", "a_len", "n", "out"]
     {matrix = flat(a, n.saturating_add(1))} => {
@@ -172,4 +201,137 @@ functions! {
         let mut work = vec![0.0; square(n)];
         aero::vlm(aspect_ratio, taper, sweep, alpha, n, &mut work)
     }, convert::named("WingLift");
+    "Full-span lifting line with station angles in radians."
+    lifting_line_general lifting_line_general_f32
+    (aspect_ratio: real, taper: real, alpha: list, a0: real)
+    ["aspect_ratio", "taper", "alpha", "alpha_len", "a0", "work", "work_len", "out"]
+    {angles = flat(alpha, 1)} => {
+        let mut work = vec![0.0; square(angles.len())];
+        aero::lifting_line_general::lifting_line_general(aspect_ratio, taper, &angles, a0, &mut work)
+    }, convert::named("WingMoment");
+
+    "Vortex lattice with spacing, dihedral, camber slopes and a moment reference."
+    vlm_general vlm_general_f32
+    (aspect_ratio: real, taper: real, sweep: real, alpha: real, strips: size, rows: size,
+     options: list)
+    ["aspect_ratio", "taper", "sweep", "alpha", "strips", "rows", "spacing", "dihedral", "camber_slope", "camber_slope_len", "moment_ref", "work", "work_len", "out"]
+    {settings = lattice_options(options)} => {
+        let (spacing, dihedral, slopes, moment_ref) = settings;
+        let spacing = match spacing {
+            0 => aero::vlm_general::Spacing::Equal,
+            1 => aero::vlm_general::Spacing::Cosine,
+            _ => return Err(aero::Error::InvalidInput {name: "spacing", reason: "must be 0 or 1"}),
+        };
+        let options = aero::vlm_general::VlmOptions {spacing, dihedral, camber_slope: &slopes, moment_ref};
+        let n = if strips <= 100 && rows <= 8 { strips * rows } else { 0 };
+        let mut work = vec![0.0; square(n)];
+        aero::vlm_general::vlm_general(aspect_ratio, taper, sweep, alpha, strips, rows, &options, &mut work)
+    }, convert::named("WingMoment");
+
+    "Boundary layer function `thwaites_theta` of the core."
+    thwaites_theta thwaites_theta_f32 (x: list, u: list, nu: real) ["x", "u", "len", "nu", "out"]
+    {x = flat(x, 1), u = flat(u, 1)} => aero::thwaites::thwaites_theta(&x, &u, nu), convert::float;
+
+    "Boundary layer function `thwaites_lambda` of the core."
+    thwaites_lambda thwaites_lambda_f32 (theta: real, nu: real, dudx: real) ["theta", "nu", "dudx", "out"]
+    {} => aero::thwaites::thwaites_lambda(theta, nu, dudx), convert::float;
+
+    "Boundary layer function `thwaites_l_cb` of the core."
+    thwaites_l_cb thwaites_l_cb_f32 (lam: real) ["lambda", "out"]
+    {} => aero::thwaites::thwaites_l_cb(lam), convert::float;
+
+    "Boundary layer function `thwaites_h_cb` of the core."
+    thwaites_h_cb thwaites_h_cb_f32 (lam: real) ["lambda", "out"]
+    {} => aero::thwaites::thwaites_h_cb(lam), convert::float;
+
+    "Boundary layer function `kp_delta_star_ratio` of the core."
+    kp_delta_star_ratio kp_delta_star_ratio_f32 (lam: real) ["lambda", "out"]
+    {} => aero::thwaites::kp_delta_star_ratio(lam), convert::float;
+
+    "Boundary layer function `kp_theta_ratio` of the core."
+    kp_theta_ratio kp_theta_ratio_f32 (lam: real) ["lambda", "out"]
+    {} => aero::thwaites::kp_theta_ratio(lam), convert::float;
+
+    "Boundary layer function `kp_wall_shear_parameter` of the core."
+    kp_wall_shear_parameter kp_wall_shear_parameter_f32 (lam: real) ["lambda", "out"]
+    {} => aero::thwaites::kp_wall_shear_parameter(lam), convert::float;
+
+    "Boundary layer function `head_h1_cb` of the core."
+    head_h1_cb head_h1_cb_f32 (h: real) ["h", "out"]
+    {} => aero::thwaites::head_h1_cb(h), convert::float;
+
+    "Boundary layer function `head_entrainment_f_cb` of the core."
+    head_entrainment_f_cb head_entrainment_f_cb_f32 (h1: real) ["h1", "out"]
+    {} => aero::thwaites::head_entrainment_f_cb(h1), convert::float;
+
+    "Boundary layer function `ludwieg_tillmann_cf` of the core."
+    ludwieg_tillmann_cf ludwieg_tillmann_cf_f32 (h: real, re_theta: real) ["h", "re_theta", "out"]
+    {} => aero::thwaites::ludwieg_tillmann_cf(h, re_theta), convert::float;
 }
+
+/// Both precisions of the callback solver; Python exceptions stay inside the interpreter.
+macro_rules! nonlinear_form {
+    ($name:ident, $t:ty) => {
+        /// Full-span nonlinear lifting line with a Python section curve.
+        #[pyfunction]
+        fn $name(
+            py: Python<'_>,
+            aspect_ratio: f64,
+            taper: f64,
+            alpha: &Bound<'_, PyAny>,
+            section: &Bound<'_, PyAny>,
+            damping: f64,
+            tolerance: f64,
+            max_steps: u32,
+        ) -> PyResult<Py<PyAny>> {
+            use aero::Float;
+            let angles = convert::flat::<$t>(alpha, 1)?;
+            let mut work = vec![<$t>::ZERO; 2 * angles.len()];
+            let mut error = None;
+            let result = aero::lifting_line_general::lifting_line_nonlinear(
+                <$t>::from_f64(aspect_ratio),
+                <$t>::from_f64(taper),
+                &angles,
+                |station, angle: $t| match section
+                    .call1((station, angle.to_f64()))
+                    .and_then(|v| v.extract::<f64>())
+                {
+                    Ok(value) => <$t>::from_f64(value),
+                    Err(e) => {
+                        error = Some(e);
+                        <$t>::from_f64(f64::NAN)
+                    }
+                },
+                [<$t>::from_f64(damping), <$t>::from_f64(tolerance)],
+                max_steps,
+                &mut work,
+            );
+            if let Some(e) = error {
+                return Err(e);
+            }
+            let result = result.map_err(|e| {
+                convert::raise(
+                    py,
+                    &e,
+                    &[
+                        "aspect_ratio",
+                        "taper",
+                        "alpha",
+                        "alpha_len",
+                        "section",
+                        "context",
+                        "damping",
+                        "tolerance",
+                        "max_steps",
+                        "work",
+                        "work_len",
+                        "out",
+                    ],
+                )
+            })?;
+            convert::named("WingMoment")(py, result)
+        }
+    };
+}
+nonlinear_form!(lifting_line_nonlinear, f64);
+nonlinear_form!(lifting_line_nonlinear_f32, f32);

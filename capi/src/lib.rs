@@ -1,8 +1,9 @@
 //! Stateless C boundary for basic aerodynamics.
 #![cfg_attr(not(feature = "std"), no_std)]
-use core::ffi::c_char;
+use core::ffi::{c_char, c_void};
 use ricemath_aero_basic as aero;
 use ricemath_aero_basic::{Error, Float, TrailingEdge};
+pub mod uncertain;
 type Outcome = Result<(), Fault>;
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
@@ -198,12 +199,15 @@ macro_rules! abi {
     (buffer, $t:ty) => { *mut $t };
     (output, $t:ty) => { *mut $t };
     (size, $t:ty) => { usize };
+    (callback, $t:ty) => { Option<unsafe extern "C" fn(usize, $t, *mut c_void) -> $t> };
+    (context, $t:ty) => { *mut c_void };
 }
 #[rustfmt::skip]
 macro_rules! null {
     ($p:ident, input) => { $p.is_null() };
     ($p:ident, buffer) => { $p.is_null() };
     ($p:ident, output) => { $p.is_null() };
+    ($p:ident, callback) => { $p.is_none() };
     ($p:ident, $kind:ident) => { false };
 }
 #[rustfmt::skip]
@@ -327,9 +331,51 @@ export!("Writes camber and slope at x to out (2 values).", rm_aerobasic_naca5_ca
 export!("Writes xu, yu, xl, yl at x to out (4 values).", rm_aerobasic_naca5_surface, rm_aerobasic_naca5_surface_f32, (design_cl: real, p: real, t: real, x: real, te: code, out: output), |cl, p, t, x, te, out, ps| ret(edge(te).and_then(|e| aero::naca5_surface(cl, p, t, x, e)), out, ps));
 export!("Writes `out_len` nodes as x, y pairs (`2 * out_len` values) to out.", rm_aerobasic_naca4_nodes, rm_aerobasic_naca4_nodes_f32, (m: real, p: real, t: real, te: code, out: buffer, out_len: size), |m, p, t, te, out, out_len, ps| -> Outcome { let e = edge(te).map_err(|e| fault_of(&e, ps))?; let o = view_mut(pairs_mut(out), out_len, "out", ps)?; aero::naca4_nodes(m, p, t, e, o).map_err(|e| fault_of(&e, ps)) });
 export!("Solves the panel flow; nodes are x, y pairs, cp has `nodes_len - 1` entries; writes 3 values to out.", rm_aerobasic_hess_smith, rm_aerobasic_hess_smith_f32, (nodes: input, nodes_len: size, alpha: real, work: buffer, work_len: size, cp: buffer, cp_len: size, out: output), |nodes, nodes_len, alpha, work, work_len, cp, cp_len, out, ps| -> Outcome { let nd = view(pairs(nodes), nodes_len, "nodes", ps)?; let w = view_mut(work, work_len, "work", ps)?; let c = view_mut(cp, cp_len, "cp", ps)?; ret(aero::hess_smith(nd, alpha, w, c), out, ps) });
+fn designation(code: i32) -> Result<u16, Error> {
+    u16::try_from(code).map_err(|_| Error::InvalidInput {
+        name: "designation",
+        reason: "must be 221, 231, 241 or 251",
+    })
+}
+export!("Writes m, k1 and k2/k1 of a reflexed NACA 5-digit mean line to out (3 values).", rm_aerobasic_naca5_reflex_constants, rm_aerobasic_naca5_reflex_constants_f32, (designation: code, out: output), |designation, out, ps| ret(self::designation(designation).and_then(aero::naca5_reflexed::naca5_reflex_constants), out, ps));
+export!("Writes camber and slope of a reflexed NACA 5-digit mean line at x to out (2 values).", rm_aerobasic_naca5_reflex_camber, rm_aerobasic_naca5_reflex_camber_f32, (designation: code, design_cl: real, x: real, out: output), |designation, cl, x, out, ps| ret(self::designation(designation).and_then(|d| aero::naca5_reflexed::naca5_reflex_camber(d, cl, x)), out, ps));
+export!("Writes xu, yu, xl, yl of a reflexed NACA 5-digit section at x to out (4 values).", rm_aerobasic_naca5_reflex_surface, rm_aerobasic_naca5_reflex_surface_f32, (designation: code, design_cl: real, t: real, x: real, te: code, out: output), |designation, cl, t, x, te, out, ps| ret(self::designation(designation).and_then(|d| edge(te).and_then(|e| aero::naca5_reflexed::naca5_reflex_surface(d, cl, t, x, e))), out, ps));
+export!("Writes yc and slope of a NACA 6-series mean line at x to out (2 values).", rm_aerobasic_naca6_mean_line, rm_aerobasic_naca6_mean_line_f32, (a: real, design_cl: real, x: real, out: output), |a, cl, x, out, ps| ret(aero::naca6::naca6_mean_line(a, cl, x), out, ps));
+export!("Writes g and h of a NACA 6-series mean line to out (2 values).", rm_aerobasic_naca6_mean_line_g_h, rm_aerobasic_naca6_mean_line_g_h_f32, (a: real, out: output), |a, out, ps| ret(aero::naca6::naca6_mean_line_g_h(a), out, ps));
 export!("Writes the thin-airfoil results to out (4 values).", rm_aerobasic_thin_naca4, rm_aerobasic_thin_naca4_f32, (m: real, p: real, alpha: real, out: output), |m, p, alpha, out, ps| ret(aero::thin_naca4(m, p, alpha), out, ps));
 export!("Writes Fourier coefficient n to out (1 value).", rm_aerobasic_thin_naca4_fourier, rm_aerobasic_thin_naca4_fourier_f32, (m: real, p: real, n: count, out: output), |m, p, n, out, ps| ret(aero::thin_naca4_fourier(m, p, n).map(|v| [v]), out, ps));
 export!("Writes the vortex-lattice lift and induced drag to out (2 values); work has `work_len` entries.", rm_aerobasic_vlm, rm_aerobasic_vlm_f32, (aspect_ratio: real, taper: real, sweep: real, alpha: real, n: size, work: buffer, work_len: size, out: output), |ar, taper, sweep, alpha, n, work, work_len, out, ps| -> Outcome { let w = view_mut(work, work_len, "work", ps)?; ret(aero::vlm(ar, taper, sweep, alpha, n, w), out, ps) });
+type Section<T> = Option<unsafe extern "C" fn(usize, T, *mut c_void) -> T>;
+fn section_fn<T: Float>(
+    section: Section<T>,
+    context: *mut c_void,
+    ps: &[&[&str]],
+) -> Result<impl FnMut(usize, T) -> T, Fault> {
+    let Some(cb) = section else {
+        return Err(fault_of(
+            &Error::InvalidInput {
+                name: "section",
+                reason: "the callback is null",
+            },
+            ps,
+        ));
+    };
+    // SAFETY: the caller guarantees that the function pointer is valid and accepts the context.
+    Ok(move |i: usize, angle: T| unsafe { cb(i, angle, context) })
+}
+export!("Writes the momentum thickness at the last station to out (1 value); x and u have `len` entries.", rm_aerobasic_thwaites_theta, rm_aerobasic_thwaites_theta_f32, (x: input, u: input, len: size, nu: real, out: output), |x, u, len, nu, out, ps| -> Outcome { let xs = view(x, len, "x", ps)?; let us = view(u, len, "u", ps)?; ret(aero::thwaites::thwaites_theta(xs, us, nu).map(|v| [v]), out, ps) });
+export!("Writes the Thwaites pressure-gradient parameter to out (1 value).", rm_aerobasic_thwaites_lambda, rm_aerobasic_thwaites_lambda_f32, (theta: real, nu: real, dudx: real, out: output), |theta, nu, dudx, out, ps| ret(aero::thwaites::thwaites_lambda(theta, nu, dudx).map(|v| [v]), out, ps));
+export!("Writes the Thwaites shear correlation l to out (1 value).", rm_aerobasic_thwaites_l_cb, rm_aerobasic_thwaites_l_cb_f32, (lambda: real, out: output), |lambda, out, ps| ret(aero::thwaites::thwaites_l_cb(lambda).map(|v| [v]), out, ps));
+export!("Writes the shape factor H of the Thwaites method to out (1 value).", rm_aerobasic_thwaites_h_cb, rm_aerobasic_thwaites_h_cb_f32, (lambda: real, out: output), |lambda, out, ps| ret(aero::thwaites::thwaites_h_cb(lambda).map(|v| [v]), out, ps));
+export!("Writes the displacement thickness ratio of the quartic profile to out (1 value).", rm_aerobasic_kp_delta_star_ratio, rm_aerobasic_kp_delta_star_ratio_f32, (lambda: real, out: output), |lambda, out, ps| ret(aero::thwaites::kp_delta_star_ratio(lambda).map(|v| [v]), out, ps));
+export!("Writes the momentum thickness ratio of the quartic profile to out (1 value).", rm_aerobasic_kp_theta_ratio, rm_aerobasic_kp_theta_ratio_f32, (lambda: real, out: output), |lambda, out, ps| ret(aero::thwaites::kp_theta_ratio(lambda).map(|v| [v]), out, ps));
+export!("Writes the wall shear parameter of the quartic profile to out (1 value).", rm_aerobasic_kp_wall_shear_parameter, rm_aerobasic_kp_wall_shear_parameter_f32, (lambda: real, out: output), |lambda, out, ps| ret(aero::thwaites::kp_wall_shear_parameter(lambda).map(|v| [v]), out, ps));
+export!("Writes the Head entrainment shape parameter H1 to out (1 value).", rm_aerobasic_head_h1_cb, rm_aerobasic_head_h1_cb_f32, (h: real, out: output), |h, out, ps| ret(aero::thwaites::head_h1_cb(h).map(|v| [v]), out, ps));
+export!("Writes the Head entrainment function F to out (1 value).", rm_aerobasic_head_entrainment_f_cb, rm_aerobasic_head_entrainment_f_cb_f32, (h1: real, out: output), |h1, out, ps| ret(aero::thwaites::head_entrainment_f_cb(h1).map(|v| [v]), out, ps));
+export!("Writes the Ludwieg-Tillmann skin-friction coefficient to out (1 value).", rm_aerobasic_ludwieg_tillmann_cf, rm_aerobasic_ludwieg_tillmann_cf_f32, (h: real, re_theta: real, out: output), |h, re_theta, out, ps| ret(aero::thwaites::ludwieg_tillmann_cf(h, re_theta).map(|v| [v]), out, ps));
+export!("Writes the vortex-lattice lift, induced drag and moment to out (3 values); spacing is 0 (equal) or 1 (cosine), `moment_ref` is x and z (2 values), `camber_slope` has `camber_slope_len` entries (0 for none); work has `work_len` entries.", rm_aerobasic_vlm_general, rm_aerobasic_vlm_general_f32, (aspect_ratio: real, taper: real, sweep: real, alpha: real, strips: size, rows: size, spacing: code, dihedral: real, camber_slope: input, camber_slope_len: size, moment_ref: input, work: buffer, work_len: size, out: output), |ar, taper, sweep, alpha, strips, rows, spacing, dihedral, camber, camber_len, mref, work, work_len, out, ps| -> Outcome { let spacing = match spacing { 0 => aero::vlm_general::Spacing::Equal, 1 => aero::vlm_general::Spacing::Cosine, _ => return Err(fault_of(&Error::InvalidInput { name: "spacing", reason: "must be 0 (equal) or 1 (cosine)" }, ps)) }; let c = view(camber, camber_len, "camber_slope", ps)?; let m = <[_; 2]>::try_from(view(mref, 2, "moment_ref", ps)?).map_err(|_| fault_of(&Error::InvalidInput { name: "moment_ref", reason: "must contain two values" }, ps))?; let w = view_mut(work, work_len, "work", ps)?; let o = aero::vlm_general::VlmOptions { spacing, dihedral, camber_slope: c, moment_ref: m }; ret(aero::vlm_general::vlm_general(ar, taper, sweep, alpha, strips, rows, &o, w), out, ps) });
+export!("Writes lift, induced drag and rolling moment to out (3 values); alpha has `alpha_len` station angles; work has `work_len` entries.", rm_aerobasic_lifting_line_general, rm_aerobasic_lifting_line_general_f32, (aspect_ratio: real, taper: real, alpha: input, alpha_len: size, a0: real, work: buffer, work_len: size, out: output), |ar, taper, alpha, alpha_len, a0, work, work_len, out, ps| -> Outcome { let a = view(alpha, alpha_len, "alpha", ps)?; let w = view_mut(work, work_len, "work", ps)?; ret(aero::lifting_line_general::lifting_line_general(ar, taper, a, a0, w), out, ps) });
+export!("Writes lift, induced drag and rolling moment to out (3 values); section is called as section(station, angle, context) and returns the section lift; work has `work_len` entries.", rm_aerobasic_lifting_line_nonlinear, rm_aerobasic_lifting_line_nonlinear_f32, (aspect_ratio: real, taper: real, alpha: input, alpha_len: size, section: callback, context: context, damping: real, tolerance: real, max_steps: count, work: buffer, work_len: size, out: output), |ar, taper, alpha, alpha_len, section, context, damping, tolerance, max_steps, work, work_len, out, ps| -> Outcome { let a = view(alpha, alpha_len, "alpha", ps)?; let w = view_mut(work, work_len, "work", ps)?; let f = section_fn(section, context, ps)?; ret(aero::lifting_line_general::lifting_line_nonlinear(ar, taper, a, f, [damping, tolerance], max_steps, w), out, ps) });
 /// Extracts the low-byte error kind from a packed code.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_aerobasic_error_kind(code: i32) -> i32 {

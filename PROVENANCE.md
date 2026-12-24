@@ -94,3 +94,47 @@ They do not measure agreement with measured airfoil data, and they are not a uni
 | `vlm` | `[CL, CDi]` (1) | Aspect ratio, taper (1), leading-edge sweep, `alpha` (rad), `n`, `work` | Falkner vortex-lattice method: flat wing, one chordwise row, equal-width strips and planar wake. | `\|sweep\| <= 1.4`, `n` even in 2..=500 | 3.327e0 / 6.323e0 |
 
 | Microsoft Excel C API reference (public documentation on Microsoft Learn) | Used for interoperability facts only (XLOPER12 type layout, xltype* and xlf*/xlc* constants, Excel12/Excel12v and xlAutoOpen/xlAutoClose/xlAutoFree12 signatures, calling convention). No documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04. | read: none |
+
+## x38 boundary-layer oracle (PROPOSED for owner approval; not approved by this entry)
+
+Generator: `tools/oracle/x38_boundary_layer.py` (mpmath, 50 digits; it does not import or call the Rust
+crate). Fixture: `tests/fixtures/x38_boundary_layer.tsv`, sha256
+`1bc502832515daef9f5786aaecce3269a52d3f1c065b9dd1a3f71ef6c71598dd`. Each value is computed from the
+published fit named below. The sources were not read in this session (offline), so no table or equation
+number is written: each locator is `missing, not read` and the owner must supply or approve it.
+
+| Function | Source (author, year, title) | Table or equation |
+|---|---|---|
+| `thwaites_l_cb` | Cebeci and Bradshaw (1977), Momentum Transfer in Boundary Layers (fit of Thwaites (1949) l(lambda)) | missing, not read |
+| `head_h1_cb` | Cebeci and Bradshaw (1977), Momentum Transfer in Boundary Layers (fit of Head (1958), ARC R&M 3152) | missing, not read |
+| `head_entrainment_f_cb` | Head (1958), Entrainment in the turbulent boundary layer, ARC R&M 3152 | missing, not read |
+| `ludwieg_tillmann_cf` | Ludwieg and Tillmann (1949), Untersuchungen ueber die Wandschubspannung in turbulenten Reibungsschichten, Ing.-Arch. 17, 288-299 (NACA TM 1285) | missing, not read |
+
+Thwaites (1949) tabulated l(lambda) values are not used: the table was not available.
+| https://raw.githubusercontent.com/ricemath/ricemath-roots/15fc77b485c44db343662499f8178473234f911f/docs/ci-template.md | 2026-12-22 | fd27fba2d1f377fa133f9e04ce338f3efc3375f7e29fa2ee2d6e354e838ae625 | docs/sources/ci-template/ci-template.md |
+
+## Full-span lifting-line extension
+
+`lifting_line_general` and `lifting_line_nonlinear`: method is Fourier lifting-line collocation
+and a damped fixed point; source is the derivation in `src/lifting_line_general.rs`;
+locator: missing; read: none. No external text, aerodynamic code, fitted constants or data tables
+were used. The factors 2 and 4 follow from the circulation normalization, dynamic pressure
+and sine orthogonality, as shown in the module doc. Iteration controls are caller inputs.
+
+`tools/oracle/gen_lifting_line_general.py` uses the already listed BSD-3-Clause mpmath,
+numpy and scipy packages for reference values only (their source is not read). It solves
+at 60 digits with LU / multidimensional Newton and checks with numpy / scipy roots.
+Generated references and their generator/data hashes are under `tests/data/`.
+| https://ntrs.nasa.gov/api/citations/19930091610/downloads/19930091610.pdf | 2026-12-22 | 7c2cf31a0923bcca36527eecdcb5a29928a1a3eb93399c0418b04b287396c1df | docs/sources/naca-report-537.pdf |
+| https://ntrs.nasa.gov/api/citations/19970008124/downloads/19970008124.pdf | 2026-12-22 | e54cefc611505a3821898b49e941b3631f24f605f5b0359e08b972599d8e585a | docs/sources/nasa-tm-4741.pdf |
+| https://ntrs.nasa.gov/api/citations/19930090976/downloads/19930090976.pdf | 2026-12-22 | 9f27283b704821192fc9dba4ed625f62002903b5127bc869cd04ac0a5cc54efd | docs/sources/naca-report-824.pdf |
+
+### Sources of AERO-NACA-FAMILIES-RS (read 2026-12-22)
+
+| Title | Address | Date | sha256 | Terms | What is used |
+|---|---|---|---|---|---|
+| NACA Report 537, Jacobs and Pinkerton, tests of related airfoils with the maximum camber far forward | https://ntrs.nasa.gov/api/citations/19930091610/downloads/19930091610.pdf (docs/sources/naca-report-537.pdf) | 2026-12-22 | 7c2cf31a0923bcca36527eecdcb5a29928a1a3eb93399c0418b04b287396c1df | NASA record: work of the US Government, public use permitted | reflexed mean line equations, the ratio k2/k1 and Table I (m, k1) for 221 to 251; `read: direct` |
+| NASA TM 4741, Ladson, Brooks, Hill and Hicks, computer program to obtain ordinates for NACA airfoils | https://ntrs.nasa.gov/api/citations/19970008124/downloads/19970008124.pdf (docs/sources/nasa-tm-4741.pdf) | 2026-12-22 | e54cefc611505a3821898b49e941b3631f24f605f5b0359e08b972599d8e585a | NASA record: work of the US Government, public use permitted | 3-digit reflex equations and constants table (check of Report 537), 6-series mean line equation with g and h; `read: direct` |
+| NACA Report 824, Abbott, von Doenhoff and Stivers, summary of airfoil data | https://ntrs.nasa.gov/api/citations/19930090976/downloads/19930090976.pdf (docs/sources/naca-report-824.pdf) | 2026-12-22 | 9f27283b704821192fc9dba4ed625f62002903b5127bc869cd04ac0a5cc54efd | NASA record: work of the US Government, public use permitted | not used for a constant; 6-series thickness forms are left out (tables) |
+
+The three PDFs are not in the published package (`Cargo.toml` `include` has no `docs/sources`).

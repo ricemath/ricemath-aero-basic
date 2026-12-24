@@ -1,9 +1,11 @@
 //! WebAssembly module of `ricemath-aero-basic`: a plain C ABI, one numbered call export for `f64`
 //! and one for `f32`, no import. Errors use the codes and detail struct of the C library; status
 //! 100 is a bad call. See `docs/wasm.md`.
+mod measured;
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_aero_basic as aero;
+use ricemath_aero_basic::thwaites;
 use ricemath_aero_basic::{Error, Float, TrailingEdge};
 use ricemath_aero_basic_capi::{self as capi, RmAerobasicErrorDetail};
 /// Status of a bad call: a wrong argument count, an unknown number or a list that is too long.
@@ -12,15 +14,20 @@ pub const RM_AEROBASIC_WASM_BAD_CALL: i32 = 100;
 pub const MAX_VALUES: usize = 16_777_216;
 /// Function names; the index is the function number (the order of the C export lines).
 #[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 18] = [
+pub const FUNCTION_NAMES: [&CStr; 35] = [
     c"solve_dense", c"naca4_thickness", c"naca4_camber", c"naca4_surface", c"naca4_thickness_max",
     c"joukowski_point", c"joukowski_lift", c"joukowski_cp", c"lifting_line", c"elliptic_wing",
     c"naca5_constants", c"naca5_camber", c"naca5_surface", c"naca4_nodes", c"hess_smith",
     c"thin_naca4", c"thin_naca4_fourier", c"vlm",
+    c"thwaites_theta", c"thwaites_lambda", c"thwaites_l_cb", c"thwaites_h_cb", c"kp_delta_star_ratio",
+    c"kp_theta_ratio", c"kp_wall_shear_parameter", c"head_h1_cb", c"head_entrainment_f_cb",
+    c"ludwieg_tillmann_cf", c"lifting_line_general", c"vlm_general",
+    c"naca5_reflex_constants", c"naca5_reflex_camber", c"naca5_reflex_surface",
+    c"naca6_mean_line", c"naca6_mean_line_g_h",
 ];
 /// C parameter names per function number; a core error gets the C code of its parameter.
 #[rustfmt::skip]
-const PARAMS: [&[&str]; 18] = [
+const PARAMS: [&[&str]; 35] = [
     &["a", "a_len", "n", "out"], &["t", "x", "te", "out"], &["m", "p", "x", "out"],
     &["m", "p", "t", "x", "te", "out"], &["t", "te", "out"], &["mux", "muy", "theta", "out"],
     &["mux", "muy", "alpha", "out"], &["mux", "muy", "alpha", "theta", "out"],
@@ -31,6 +38,14 @@ const PARAMS: [&[&str]; 18] = [
     &["nodes", "nodes_len", "alpha", "work", "work_len", "cp", "cp_len", "out"],
     &["m", "p", "alpha", "out"], &["m", "p", "n", "out"],
     &["aspect_ratio", "taper", "sweep", "alpha", "n", "work", "work_len", "out"],
+    &["x", "u", "len", "nu", "out"], &["theta", "nu", "dudx", "out"], &["lambda", "out"], &["lambda", "out"],
+    &["lambda", "out"], &["lambda", "out"], &["lambda", "out"], &["h", "out"], &["h1", "out"],
+    &["h", "re_theta", "out"],
+    &["aspect_ratio", "taper", "alpha", "a0", "work", "out"],
+    &["aspect_ratio", "taper", "sweep", "alpha", "strips", "rows", "dihedral", "camber_slope", "moment_ref", "work", "out"],
+    &["designation", "out"], &["designation", "design_cl", "x", "out"],
+    &["designation", "design_cl", "t", "x", "te", "out"],
+    &["a", "design_cl", "x", "out"], &["a", "out"],
 ];
 /// Failure of [`call`].
 #[derive(Debug)]
@@ -65,6 +80,14 @@ fn work_of<T: Float>(n: usize) -> Result<Vec<T>, Inner> { Ok(vec![T::ZERO; sized
 fn edge(v: f64) -> Result<TrailingEdge, Error> {
     let bad = Error::InvalidInput { name: "te", reason: "must be 0 (open) or 1 (closed)" };
     [TrailingEdge::Open, TrailingEdge::Closed].get(whole(v).unwrap_or(2)).copied().ok_or(bad)
+}
+fn designation(v: f64) -> Result<u16, Error> {
+    whole(v)
+        .and_then(|n| u16::try_from(n).ok())
+        .ok_or(Error::InvalidInput {
+            name: "designation",
+            reason: "must be a supported whole-number designation",
+        })
 }
 #[rustfmt::skip]
 fn fixed<const N: usize>(args: &[f64]) -> Result<[f64; N], Inner> { args.try_into().map_err(|_| Inner::Bad("wrong argument count")) }
@@ -123,6 +146,23 @@ fn body<T: Float>(f: usize, args: &[f64], out: &mut Vec<f64>) -> Result<(), Inne
             put(out, [aero::thin_naca4_fourier::<T>(g(m), g(p), n)?]); }
         17 => { let [ar, taper, sweep, alpha, n] = fixed(args)?; let n = count(n)?;
             put(out, aero::vlm::<T>(g(ar), g(taper), g(sweep), g(alpha), n, &mut work_of(n)?)?); }
+        18 => theta::<T>(args, out)?,
+        19 => scalar!(args, out, [theta, nu, dudx] => [thwaites::thwaites_lambda::<T>(g(theta), g(nu), g(dudx))?]),
+        20 => scalar!(args, out, [l] => [thwaites::thwaites_l_cb::<T>(g(l))?]),
+        21 => scalar!(args, out, [l] => [thwaites::thwaites_h_cb::<T>(g(l))?]),
+        22 => scalar!(args, out, [l] => [thwaites::kp_delta_star_ratio::<T>(g(l))?]),
+        23 => scalar!(args, out, [l] => [thwaites::kp_theta_ratio::<T>(g(l))?]),
+        24 => scalar!(args, out, [l] => [thwaites::kp_wall_shear_parameter::<T>(g(l))?]),
+        25 => scalar!(args, out, [h] => [thwaites::head_h1_cb::<T>(g(h))?]),
+        26 => scalar!(args, out, [h1] => [thwaites::head_entrainment_f_cb::<T>(g(h1))?]),
+        27 => scalar!(args, out, [h, re] => [thwaites::ludwieg_tillmann_cf::<T>(g(h), g(re))?]),
+        28 => general_lifting::<T>(args, out)?,
+        29 => general_vlm::<T>(args, out)?,
+        30 => scalar!(args, out, [d] => aero::naca5_reflexed::naca5_reflex_constants::<T>(designation(d)?)?),
+        31 => scalar!(args, out, [d, cl, x] => aero::naca5_reflexed::naca5_reflex_camber::<T>(designation(d)?, g(cl), g(x))?),
+        32 => scalar!(args, out, [d, cl, t, x, te] => aero::naca5_reflexed::naca5_reflex_surface::<T>(designation(d)?, g(cl), g(t), g(x), edge(te)?)?),
+        33 => scalar!(args, out, [a, cl, x] => aero::naca6::naca6_mean_line::<T>(g(a), g(cl), g(x))?),
+        34 => scalar!(args, out, [a] => aero::naca6::naca6_mean_line_g_h::<T>(g(a))?),
         _ => return Err(Inner::Bad("unknown function number")),
     }
     Ok(())
@@ -147,6 +187,16 @@ fn panel<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Inner> {
     let mut cp = vec![T::ZERO; nodes.len().saturating_sub(1)];
     put(out, aero::hess_smith(&nodes, g(*alpha), &mut work_of(nodes.len())?, &mut cp)?);
     put(out, cp);
+    Ok(())
+}
+/// `thwaites_theta`: the list is `nu`, then `n` values of `x`, then `n` values of `u`.
+#[rustfmt::skip]
+fn theta<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Inner> {
+    let bad = || Inner::Bad("wrong argument count");
+    let (nu, rest) = args.split_first().filter(|(_, r)| r.len() % 2 == 0).ok_or_else(bad)?;
+    let (x, u) = rest.split_at(rest.len() / 2);
+    let (x, u): (Vec<T>, Vec<T>) = (x.iter().map(|v| g(*v)).collect(), u.iter().map(|v| g(*v)).collect());
+    put(out, [thwaites::thwaites_theta(&x, &u, g(*nu))?]);
     Ok(())
 }
 #[derive(Default)]
@@ -174,6 +224,27 @@ fn run<T: Float>(function: u32) -> i32 {
         detail.code
     })
 }
+/// A whole count of at most `i32::MAX` as `i32`, else -1 (the C export then reports the error).
+#[rustfmt::skip]
+fn count_i32(v: f64) -> i32 { whole(v).and_then(|n| i32::try_from(n).ok()).unwrap_or(-1) }
+/// Runs measured function `function` on the stored list; stores the result list and the detail.
+#[rustfmt::skip]
+fn run_measured<T: Float>(function: u32) -> i32 {
+    STATE.with_borrow_mut(|s| {
+        let State { args, out, detail } = s;
+        let f = usize::try_from(function).unwrap_or(usize::MAX);
+        **detail = if let Some((_, d)) = measured::run::<T>(f, args, out) {
+            *d
+        } else {
+            out.clear();
+            let mut d = RmAerobasicErrorDetail { code: RM_AEROBASIC_WASM_BAD_CALL, ..Default::default() };
+            let text = "no measured form or a wrong argument count";
+            d.reason.iter_mut().zip(text.bytes()).for_each(|(c, b)| *c = c_char::from_ne_bytes([b]));
+            d
+        };
+        detail.code
+    })
+}
 #[rustfmt::skip]
 fn set_args(count: usize) -> u32 { STATE.with_borrow_mut(|s| { s.args = vec![0.0; count]; addr(s.args.as_ptr()) }) }
 /// Defines each `extern "C"` export with no mangled name.
@@ -189,6 +260,14 @@ exports! {
     fn rm_aerobasic_wasm_call(function: u32) -> i32 { run::<f64>(function) }
     /// Calls function `function` in `f32` (each float argument rounded to `f32`); gives the status.
     fn rm_aerobasic_wasm_call_f32(function: u32) -> i32 { run::<f32>(function) }
+    /// Measured call of function `function` in `f64` on the list: lead exact values, values, deviations, tail exact values. The result list holds, per output, value, deviation, note and the gradient.
+    fn rm_aerobasic_wasm_measured(function: u32) -> i32 { run_measured::<f64>(function) }
+    /// Measured call in `f32`; see `rm_aerobasic_wasm_measured`.
+    fn rm_aerobasic_wasm_measured_f32(function: u32) -> i32 { run_measured::<f32>(function) }
+    /// Gives the packed layout of the measured form of function `function` (lead, measured count << 8, tail << 16, outputs << 24), or 0 when it has none.
+    fn rm_aerobasic_wasm_measured_info(function: u32) -> u32 { measured::info(usize::try_from(function).unwrap_or(usize::MAX)) }
+    /// Gives the address of the zero-terminated text of an encoded note of a measured result.
+    fn rm_aerobasic_wasm_note_text(note: u32) -> u32 { addr(capi::uncertain::rm_aero_basic_note_text(note)) }
     /// Gives the address of the result list of the last call.
     fn rm_aerobasic_wasm_result_ptr() -> u32 { STATE.with_borrow(|s| addr(s.out.as_ptr())) }
     /// Gives the count of values in the result list of the last call.
@@ -202,11 +281,78 @@ exports! {
     /// Gives the address of the zero-terminated name of a status (`bad_call` for 100).
     fn rm_aerobasic_wasm_status_name(status: i32) -> u32 {
         if status == RM_AEROBASIC_WASM_BAD_CALL { addr(c"bad_call".as_ptr()) }
+        else if status & 255 == 8 { addr(c"bad_std_dev".as_ptr()) }
+        else if status & 255 == 9 { addr(c"bad_correlation".as_ptr()) }
+        else if status & 255 == 10 { addr(c"unavailable".as_ptr()) }
         else { addr(capi::rm_aerobasic_error_kind_name(status)) }
     }
     /// Gives the address of the zero-terminated crate version.
     fn rm_aerobasic_wasm_version() -> u32 { addr(capi::rm_aerobasic_version()) }
 }
+/// Full-span angles follow the three scalar inputs [AR, taper, a0].
+fn general_lifting<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Inner> {
+    let (head, tail) = args
+        .split_at_checked(3)
+        .ok_or(Inner::Bad("expected AR, taper, a0, then station angles"))?;
+    let [ar, taper, a0] = fixed(head)?;
+    let alpha: Vec<T> = tail.iter().copied().map(g).collect();
+    let result = aero::lifting_line_general::lifting_line_general(
+        g(ar),
+        g(taper),
+        &alpha,
+        g(a0),
+        &mut work_of(alpha.len())?,
+    )?;
+    put(out, result);
+    Ok(())
+}
+/// Lattice scalar inputs followed by optional panel slopes.
+fn general_vlm<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Inner> {
+    let (head, tail) = args.split_at_checked(10).ok_or(Inner::Bad(
+        "expected ten lattice inputs, then optional slopes",
+    ))?;
+    let [
+        ar,
+        taper,
+        sweep,
+        alpha,
+        strips,
+        rows,
+        spacing,
+        dihedral,
+        xref,
+        zref,
+    ] = fixed(head)?;
+    let spacing = match whole(spacing) {
+        Some(0) => aero::vlm_general::Spacing::Equal,
+        Some(1) => aero::vlm_general::Spacing::Cosine,
+        _ => return Err(Inner::Bad("spacing must be 0 (equal) or 1 (cosine)")),
+    };
+    let slopes: Vec<T> = tail.iter().copied().map(g).collect();
+    let options = aero::vlm_general::VlmOptions {
+        spacing,
+        dihedral: g(dihedral),
+        camber_slope: &slopes,
+        moment_ref: [g(xref), g(zref)],
+    };
+    let (n, m) = (count(strips)?, count(rows)?);
+    let size = sized(n.checked_mul(m))?;
+    put(
+        out,
+        aero::vlm_general::vlm_general(
+            g(ar),
+            g(taper),
+            g(sweep),
+            g(alpha),
+            n,
+            m,
+            &options,
+            &mut work_of(size)?,
+        )?,
+    );
+    Ok(())
+}
+
 #[cfg(test)]
 #[rustfmt::skip]
 mod tests {
@@ -245,6 +391,18 @@ mod tests {
             (15, vec![0.02, 0.4, 0.1], v(aero::thin_naca4(m, p, a).unwrap())),
             (16, vec![0.02, 0.4, 2.0], v([aero::thin_naca4_fourier(m, p, 2).unwrap()])),
             (17, vec![6.0, 0.5, 0.2, 0.1, 6.0], v(aero::vlm(g(6.0), g(0.5), g(0.2), a, 6, w).unwrap())),
+            (18, vec![1.5e-5, 0.0, 0.5, 1.0, 1.0, 1.1, 1.2], v([thwaites::thwaites_theta(&[g::<T>(0.0), g(0.5), g(1.0)], &[g::<T>(1.0), g(1.1), g(1.2)], g(1.5e-5)).unwrap()])),
+            (19, vec![0.001, 1.5e-5, 10.0], v([thwaites::thwaites_lambda(g::<T>(0.001), g(1.5e-5), g(10.0)).unwrap()])),
+            (20, vec![0.05], v([thwaites::thwaites_l_cb(g::<T>(0.05)).unwrap()])),
+            (21, vec![-0.05], v([thwaites::thwaites_h_cb(g::<T>(-0.05)).unwrap()])),
+            (22, vec![3.0], v([thwaites::kp_delta_star_ratio(g::<T>(3.0)).unwrap()])),
+            (23, vec![3.0], v([thwaites::kp_theta_ratio(g::<T>(3.0)).unwrap()])),
+            (24, vec![-3.0], v([thwaites::kp_wall_shear_parameter(g::<T>(-3.0)).unwrap()])),
+            (25, vec![1.4], v([thwaites::head_h1_cb(g::<T>(1.4)).unwrap()])),
+            (26, vec![4.0], v([thwaites::head_entrainment_f_cb(g::<T>(4.0)).unwrap()])),
+            (27, vec![1.4, 1000.0], v([thwaites::ludwieg_tillmann_cf(g::<T>(1.4), g(1000.0)).unwrap()])),
+            (28, vec![8.0, 0.4, 6.0, 0.06, 0.1, 0.12], v(aero::lifting_line_general::lifting_line_general(g(8.0),g(0.4),&[g::<T>(0.06),g(0.1),g(0.12)],g(6.0),w).unwrap())),
+            (29, vec![6.0, 1.0, 0.0, 0.1, 6.0, 1.0, 0.0, 0.0, 0.0, 0.0], v(aero::vlm_general::vlm_general(g(6.0),g(1.0),g(0.0),g(0.1),6,1,&aero::vlm_general::VlmOptions::plain(),w).unwrap())),
         ]
     }
     fn core_bits<T: Float>() {
@@ -274,6 +432,16 @@ mod tests {
             (14, vec![0.1, 1.0, 0.0], aero::hess_smith(&[[1.0, 0.0]], 0.1, w, &mut []).unwrap_err()),
             (15, vec![0.02, nan, 0.1], aero::thin_naca4(0.02, nan, 0.1).unwrap_err()),
             (17, vec![-6.0, 0.5, 0.2, 0.1, 1.0], aero::vlm(-6.0, 0.5, 0.2, 0.1, 1, w).unwrap_err()),
+            (18, vec![1.5e-5, 0.1, 0.5, 1.0, 1.0], thwaites::thwaites_theta(&[0.1, 0.5], &[1.0, 1.0], 1.5e-5).unwrap_err()),
+            (19, vec![0.001, -1.0, 1.0], thwaites::thwaites_lambda(0.001, -1.0, 1.0).unwrap_err()),
+            (20, vec![0.5], thwaites::thwaites_l_cb(0.5).unwrap_err()),
+            (21, vec![nan], thwaites::thwaites_h_cb(nan).unwrap_err()),
+            (22, vec![13.0], thwaites::kp_delta_star_ratio(13.0).unwrap_err()),
+            (23, vec![13.0], thwaites::kp_theta_ratio(13.0).unwrap_err()),
+            (24, vec![-13.0], thwaites::kp_wall_shear_parameter(-13.0).unwrap_err()),
+            (25, vec![1.1], thwaites::head_h1_cb(1.1).unwrap_err()),
+            (26, vec![3.0], thwaites::head_entrainment_f_cb(3.0).unwrap_err()),
+            (27, vec![1.0, 1000.0], thwaites::ludwieg_tillmann_cf(1.0, 1000.0).unwrap_err()),
         ];
         for (f, args, e) in cases {
             let want = fault_of(f as usize, &e).detail();
@@ -285,7 +453,7 @@ mod tests {
     #[test]
     fn a_wrong_count_or_unknown_number_gives_100_and_an_empty_result() {
         assert_eq!(stored(15, &[0.02, 0.4, 0.1], false).0, 0);
-        let calls = [(15, vec![0.0; 2]), (1, vec![0.1; 4]), (14, vec![0.1, 1.0]), (18, vec![]), (17, vec![6.0, 0.5, 0.2, 0.1, 0.5])];
+        let calls = [(15, vec![0.0; 2]), (1, vec![0.1; 4]), (14, vec![0.1, 1.0]), (28, vec![]), (18, vec![0.0; 2]), (17, vec![6.0, 0.5, 0.2, 0.1, 0.5])];
         for ((f, args), f32) in calls.iter().flat_map(|c| [(c, false), (c, true)]) {
             let (status, out, detail) = stored(*f, args, f32);
             assert_eq!((status, out.len(), detail.code), (100, 0, 100), "function {f}");
@@ -293,16 +461,36 @@ mod tests {
         let mut out = vec![1.0];
         assert!(matches!(call::<f64>(0, &vec![0.0; MAX_VALUES + 1], &mut out), Err(Fault::BadCall(_))) && out.is_empty());
         assert_eq!(rm_aerobasic_wasm_args(u32::try_from(MAX_VALUES + 1).unwrap()), 0);
-        assert_eq!(rm_aerobasic_wasm_function_name(18), 0);
+        assert_eq!(rm_aerobasic_wasm_function_name(35), 0);
     }
     #[test]
     fn function_names_count_the_c_export_lines() {
-        let lines = include_str!("../../capi/src/lib.rs").lines();
-        let exports: Vec<&str> = lines.filter(|l| l.starts_with("export!(")).collect();
-        // Every core function of this row has a C export line, so no core function follows them.
-        assert_eq!((FUNCTION_NAMES.len(), rm_aerobasic_wasm_function_count()), (exports.len(), 18));
-        for (name, line) in FUNCTION_NAMES.iter().zip(exports) {
-            assert!(line.contains(&format!(" rm_aerobasic_{},", name.to_str().unwrap())), "{line}");
-        }
+        let exports: std::collections::BTreeSet<&str> = include_str!("../../capi/src/lib.rs")
+            .lines()
+            .filter(|line| line.starts_with("export!("))
+            .map(|line| {
+                line.split_once("\", ")
+                    .unwrap()
+                    .1
+                    .split(',')
+                    .next()
+                    .unwrap()
+                    .strip_prefix("rm_aerobasic_")
+                    .unwrap()
+            })
+            .collect();
+        let names: std::collections::BTreeSet<&str> = FUNCTION_NAMES
+            .iter()
+            .map(|name| name.to_str().unwrap())
+            .collect();
+        // The import-free wasm ABI cannot pass a section callback; the page explains it.
+        let mut expected = exports;
+        assert!(expected.remove("lifting_line_nonlinear"));
+        assert!(include_str!("../../docs/wasm.md")
+            .contains("Not in this language: lifting_line_nonlinear"));
+        assert_eq!(names, expected);
+        assert_eq!((FUNCTION_NAMES.len(), rm_aerobasic_wasm_function_count()), (names.len(), 35));
+        // Existing function numbers stay stable as C exports and bindings grow.
+        assert_eq!(FUNCTION_NAMES[28..30], [c"lifting_line_general", c"vlm_general"]);
     }
 }

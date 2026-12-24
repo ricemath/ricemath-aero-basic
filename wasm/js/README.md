@@ -1,6 +1,6 @@
 # @ricemath/aero-basic, for JavaScript and TypeScript
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-aero-basic/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-aero-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-aero-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-aero-basic/blob/main/r/README.md) | [Perl (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#perl) | [Java (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-aero-basic/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-aero-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-aero-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-aero-basic/blob/main/r/README.md) | [Perl (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#perl) | [Java](https://github.com/ricemath/ricemath-aero-basic/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET](https://github.com/ricemath/ricemath-aero-basic/blob/main/csharp/README.md) | [Excel (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#vb)
 
 This library does basic math for the shape and the lift of wings. A wing, or an airfoil (the shape of a wing seen from the side), makes lift when air flows past it. Lift is the force that holds an aircraft up. A person who designs a model glider, a drone wing or a wind turbine blade needs to know the outline of the wing and how much lift it gives. This library gives you the outline and the lift from a few numbers. For example, you give the thickness and the curve of a standard wing shape, and the library gives you the points of its top and bottom surface. Then you give the angle of the wing to the air, and the library tells you the lift. All the functions run without a network and without extra packages.
 
@@ -91,6 +91,11 @@ The package exports `load`, `STATUS` and `AeroBasicError`. `load(source?)` gives
 | [`naca4Camber`](#naca4_camber) | Tells you the height and the slope of the curved centre line of a NACA 4-digit airfoil at one place along the chord. |
 | [`naca4Surface`](#naca4_surface) | Gives you one point on the top surface and one point on the bottom surface of a NACA 4-digit airfoil. |
 | [`naca4ThicknessMax`](#naca4_thickness_max) | Tells you where a NACA 4-digit airfoil is thickest and how thick it is there. |
+| [`naca5ReflexConstants`](#naca5_reflex_constants) | Gives the constants of a reflexed 5-digit mean line. |
+| [`naca5ReflexCamber`](#naca5_reflex_camber) | Gives height and slope of a reflexed mean line. |
+| [`naca5ReflexSurface`](#naca5_reflex_surface) | Gives upper and lower reflexed section points. |
+| [`naca6MeanLine`](#naca6_mean_line) | Gives height and slope of a 6-series mean line. |
+| [`naca6MeanLineGH`](#naca6_mean_line_g_h) | Gives the two 6-series mean-line constants. |
 | [`naca5Constants`](#naca5_constants) | Gives you the two numbers that set the curve of a standard NACA 5-digit airfoil. |
 | [`naca5Camber`](#naca5_camber) | Tells you the height and the slope of the centre line of a standard NACA 5-digit airfoil at one place along the chord. |
 | [`naca5Surface`](#naca5_surface) | Gives you one point on the top surface and one point on the bottom surface of a standard NACA 5-digit airfoil. |
@@ -104,6 +109,16 @@ The package exports `load`, `STATUS` and `AeroBasicError`. `load(source?)` gives
 | [`liftingLine`](#lifting_line) | Tells you the lift and the induced drag of a straight wing with a taper and a twist. |
 | [`ellipticWing`](#elliptic_wing) | Tells you the lift and the induced drag of a wing that has an elliptic lift spread. |
 | [`vlm`](#vlm) | Tells you the lift and the induced drag of a flat wing that can taper and sweep back. |
+| [`thwaitesTheta`](#thwaites_theta) | Tells you how thick the boundary layer is along a surface, from the speed of the flow at the edge of the layer. |
+| [`thwaitesLambda`](#thwaites_lambda) | Tells you the pressure-gradient parameter of the Thwaites method at one place. |
+| [`thwaitesLCb`](#thwaites_l_cb) | Gives you the shear number of the Thwaites method for a pressure-gradient parameter. |
+| [`thwaitesHCb`](#thwaites_h_cb) | Gives you the shape factor of a laminar boundary layer for a pressure-gradient parameter. |
+| [`kpDeltaStarRatio`](#kp_delta_star_ratio) | Gives you the displacement thickness divided by the layer thickness for the quartic profile of Karman and Pohlhausen. |
+| [`kpThetaRatio`](#kp_theta_ratio) | Gives you the momentum thickness divided by the layer thickness for the quartic profile of Karman and Pohlhausen. |
+| [`kpWallShearParameter`](#kp_wall_shear_parameter) | Gives you the wall shear of the quartic profile of Karman and Pohlhausen, in a form with no unit. |
+| [`headH1Cb`](#head_h1_cb) | Gives you the entrainment shape parameter of a turbulent boundary layer from its shape factor. |
+| [`headEntrainmentFCb`](#head_entrainment_f_cb) | Gives you the entrainment rate of a turbulent boundary layer from its shape parameter H1. |
+| [`ludwiegTillmannCf`](#ludwieg_tillmann_cf) | Gives you the skin-friction coefficient of a turbulent boundary layer. |
 | [`solveDense`](#solve_dense) | Solves a set of linear equations. |
 | `call(name, args)` | Calls a function by its name in `functionNames` and gives a list. |
 
@@ -677,6 +692,136 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   { CL: 0.2437151074409485, CDi: 0.002107704756781459 }
   ```
 
+### `thwaites_theta`
+**In plain words:** Tells you how thick the boundary layer is along a surface, from the speed of the flow at the edge of the layer. The thickness is the momentum thickness at the last place. You need it to start a laminar boundary-layer estimate.
+- **Call:** `m.f64.thwaitesTheta(nu, x, u)` gives `number`. TypeScript: `thwaitesTheta(nu: number, x: ArrayLike<number>, u: ArrayLike<number>): number`. - **Inputs:** nu (above 0, finite); x (at least 2 values); u (above 0, finite).
+- **Result:** `number`: the momentum thickness at the last place, in the length unit of `x`. **Errors:** `AeroBasicError`, code `not_finite` or `invalid_input`. `nu` is not above 0, the lists have a different length or fewer than 2 values, the first `x` is not 0, `x` does not increase, or a speed is not above 0. **Method:** It integrates the fifth power of the edge speed with the trapezoid rule, as in the laminar integral method of Thwaites (1949).
+- **Example:**
+  ```js
+  console.log(m.f64.thwaitesTheta(1.5e-5, [0, 0.5, 1], [1, 1, 1]));
+  ```
+
+  ```text
+  0.002598076211353316
+  ```
+
+### `thwaites_lambda`
+**In plain words:** Tells you the pressure-gradient parameter of the Thwaites method at one place. A positive value means the flow speeds up, and a negative value means it slows down. You need it to find the shear and the shape of the layer.
+- **Call:** `m.f64.thwaitesLambda(theta, nu, dudx)` gives `number`. TypeScript: `thwaitesLambda(theta: number, nu: number, dudx: number): number`. - **Inputs:** theta (0 or above, finite); nu (above 0, finite); dudx (finite).
+- **Result:** `number`: the parameter, with no unit. **Errors:** `AeroBasicError`, code `not_finite` or `invalid_input`. `theta` is below 0, `nu` is not above 0, or an input is not finite. **Method:** It is the square of `theta`, divided by `nu`, times `dudx`.
+- **Example:**
+  ```js
+  console.log(m.f64.thwaitesLambda(0.001, 1.5e-5, 10));
+  ```
+
+  ```text
+  0.6666666666666666
+  ```
+
+### `thwaites_l_cb`
+**In plain words:** Gives you the shear number of the Thwaites method for a pressure-gradient parameter. You need it to find the wall shear of a laminar layer.
+- **Call:** `m.f64.thwaitesLCb(lambda)` gives `number`. TypeScript: `thwaitesLCb(lambda: number): number`. - **Inputs:** lambda (-0.09 to 0.1).
+- **Result:** `number`: the shear number, with no unit. **Errors:** `AeroBasicError`, code `not_finite` or `invalid_input`. `lambda` is outside -0.09 to 0.1, or is not finite. **Method:** It uses the curve fit of Cebeci and Bradshaw (1977) to the table of Thwaites.
+- **Example:**
+  ```js
+  console.log(m.f64.thwaitesLCb(0.05));
+  ```
+
+  ```text
+  0.29583248407643314
+  ```
+
+### `thwaites_h_cb`
+**In plain words:** Gives you the shape factor of a laminar boundary layer for a pressure-gradient parameter. The shape factor is the displacement thickness divided by the momentum thickness. You need it to see how near the layer is to separation.
+- **Call:** `m.f64.thwaitesHCb(lambda)` gives `number`. TypeScript: `thwaitesHCb(lambda: number): number`. - **Inputs:** lambda (-0.09 to 0.1).
+- **Result:** `number`: the shape factor, with no unit. It is about 2.59 when `lambda` is 0. **Errors:** `AeroBasicError`, code `not_finite` or `invalid_input`. `lambda` is outside -0.09 to 0.1, or is not finite. **Method:** It uses the polynomial fit of Cebeci and Bradshaw (1977).
+- **Example:**
+  ```js
+  console.log(m.f64.thwaitesHCb(0));
+  ```
+
+  ```text
+  2.59359375
+  ```
+
+### `kp_delta_star_ratio`
+**In plain words:** Gives you the displacement thickness divided by the layer thickness for the quartic profile of Karman and Pohlhausen. You need it to size a laminar layer with a simple profile.
+- **Call:** `m.f64.kpDeltaStarRatio(lambda)` gives `number`. TypeScript: `kpDeltaStarRatio(lambda: number): number`. - **Inputs:** lambda (-12 to 12).
+- **Result:** `number`: the ratio, with no unit. It is 0.3 when `lambda` is 0. **Errors:** `AeroBasicError`, code `not_finite` or `invalid_input`. `lambda` is outside -12 to 12, or is not finite. **Method:** It uses the exact result for the quartic velocity profile of Pohlhausen (1921).
+- **Example:**
+  ```js
+  console.log(m.f64.kpDeltaStarRatio(0));
+  ```
+
+  ```text
+  0.3
+  ```
+
+### `kp_theta_ratio`
+**In plain words:** Gives you the momentum thickness divided by the layer thickness for the quartic profile of Karman and Pohlhausen. You need it to size a laminar layer with a simple profile.
+- **Call:** `m.f64.kpThetaRatio(lambda)` gives `number`. TypeScript: `kpThetaRatio(lambda: number): number`. - **Inputs:** lambda (-12 to 12).
+- **Result:** `number`: the ratio, with no unit. It is 37/315 when `lambda` is 0. **Errors:** `AeroBasicError`, code `not_finite` or `invalid_input`. `lambda` is outside -12 to 12, or is not finite. **Method:** It uses the exact result for the quartic velocity profile of Pohlhausen (1921).
+- **Example:**
+  ```js
+  console.log(m.f64.kpThetaRatio(0));
+  ```
+
+  ```text
+  0.11746031746031746
+  ```
+
+### `kp_wall_shear_parameter`
+**In plain words:** Gives you the wall shear of the quartic profile of Karman and Pohlhausen, in a form with no unit. The value is 0 at -12, where the layer separates. You need it to find the shear at the wall.
+- **Call:** `m.f64.kpWallShearParameter(lambda)` gives `number`. TypeScript: `kpWallShearParameter(lambda: number): number`. - **Inputs:** lambda (-12 to 12).
+- **Result:** `number`: the wall shear times the layer thickness, divided by the viscosity times the edge speed, with no unit. **Errors:** `AeroBasicError`, code `not_finite` or `invalid_input`. `lambda` is outside -12 to 12, or is not finite. **Method:** It uses the exact result for the quartic velocity profile of Pohlhausen (1921): 2 plus `lambda` over 6.
+- **Example:**
+  ```js
+  console.log(m.f64.kpWallShearParameter(-3));
+  ```
+
+  ```text
+  1.5
+  ```
+
+### `head_h1_cb`
+**In plain words:** Gives you the entrainment shape parameter of a turbulent boundary layer from its shape factor. You need it with the method of Head.
+- **Call:** `m.f64.headH1Cb(h)` gives `number`. TypeScript: `headH1Cb(h: number): number`. - **Inputs:** h (above 1.1, finite).
+- **Result:** `number`: the parameter H1, with no unit. **Errors:** `AeroBasicError`, code `not_finite` or `invalid_input`. `h` is 1.1 or below, or is not finite. **Method:** It uses the curve fit of Cebeci and Bradshaw (1977) to the data of Head (1958).
+- **Example:**
+  ```js
+  console.log(m.f64.headH1Cb(1.4));
+  ```
+
+  ```text
+  7.177535725326997
+  ```
+
+### `head_entrainment_f_cb`
+**In plain words:** Gives you the entrainment rate of a turbulent boundary layer from its shape parameter H1. You need it to grow the layer step by step with the method of Head.
+- **Call:** `m.f64.headEntrainmentFCb(h1)` gives `number`. TypeScript: `headEntrainmentFCb(h1: number): number`. - **Inputs:** h1 (above 3, finite).
+- **Result:** `number`: the entrainment function F, with no unit. **Errors:** `AeroBasicError`, code `not_finite` or `invalid_input`. `h1` is 3 or below, or is not finite. **Method:** It uses the curve fit of Head (1958), as in Cebeci and Bradshaw (1977).
+- **Example:**
+  ```js
+  console.log(m.f64.headEntrainmentFCb(4));
+  ```
+
+  ```text
+  0.0306
+  ```
+
+### `ludwieg_tillmann_cf`
+**In plain words:** Gives you the skin-friction coefficient of a turbulent boundary layer. You need it to find the drag of the surface.
+- **Call:** `m.f64.ludwiegTillmannCf(h, re_theta)` gives `number`. TypeScript: `ludwiegTillmannCf(h: number, re_theta: number): number`. - **Inputs:** h (above 1, finite); re_theta (above 0, finite).
+- **Result:** `number`: the skin-friction coefficient, with no unit. The fit is made for `re_theta` from 250 to 10000 and `h` from 1.2 to 2.8, and there is no warning outside that range. **Errors:** `AeroBasicError`, code `not_finite` or `invalid_input`. `h` is 1 or below, `re_theta` is not above 0, or an input is not finite. **Method:** It uses the law of Ludwieg and Tillmann (1949).
+- **Example:**
+  ```js
+  console.log(m.f64.ludwiegTillmannCf(1.4, 1000));
+  ```
+
+  ```text
+  0.00434245280493329
+  ```
+
 ### `solve_dense`
 
 **In plain words:** Solves a set of linear equations. You need it when you have your own equations with `n` unknowns and you want the unknowns.
@@ -706,6 +851,203 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   [ 1, 3 ]
   ```
 
+### `lifting_line_general`
+
+**In plain words:** Finds lift, induced drag and roll for a straight wing with a different angle at each span station.
+
+**Call:** `m.f64.liftingLineGeneral(8, 0.4, 6, [0.06, 0.1, 0.12])`. Use `m.f32` for single precision.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| ar, taper, a0 | number | none, none, per radian | aspect ratio, tip/root chord ratio, section slope | ar and a0 > 0; taper in [0,10] |
+| alpha | number[] | radians | full-span station angles | 1..500 finite values |
+| work | number[] | none | overwritten scratch space | at least n*(n+1) values; tail preserved |
+
+**Result:** A frozen record with CL, CDi and Cl (roll). Values have no units.
+
+**Errors:** `AeroBasicError` names invalid inputs; singular systems and nonfinite arithmetic are reported.
+
+**Example:**
+
+  ```js
+  const r = m.f64.liftingLineGeneral(8, 0.4, 6, [0.06, 0.1, 0.12]);
+  console.log([r.CL, r.CDi, r.Cl].map(x => x.toFixed(6)).join(" "));
+  ```
+
+  ```text
+  0.466521 0.009426 0.020240
+  ```
+
+**Method:** Full-span Fourier collocation with every integer sine order.
+
+### `vlm_general`
+
+**In plain words:** Finds lift, induced drag and pitch for a wing with several chord rows, camber slopes and dihedral.
+
+**Call:** `m.f64.vlmGeneral(6, 1, 0, 0.1, 10, 1)`. Use `m.f32` for single precision.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| ar, taper, sweep, alpha | number | none, none, radians, radians | wing geometry and incidence | ar>0; taper in [0,10]; absolute sweep<=1.4; finite alpha |
+| strips, rows | int | none | span strips and chord rows | even strips in 2..100; rows in 1..8; product<=200 |
+| options | VlmOptions[T] | radians and half-span units | spacing, dihedral, slopes, moment reference | see options below |
+| work | number[] | none | overwritten scratch space | at least N*(N+1); tail preserved |
+
+**Result:** A frozen record with CL, CDi and CM (pitch). Values have no units.
+
+**Errors:** `AeroBasicError` names invalid inputs; singular systems and nonfinite arithmetic are reported.
+
+**Example:**
+
+  ```js
+  const r = m.f64.vlmGeneral(6, 1, 0, 0.1, 10, 1);
+  console.log([r.CL, r.CDi, r.CM].map(x => x.toFixed(6)).join(" "));
+  ```
+
+  ```text
+  0.443139 0.009611 -0.110231
+  ```
+
+**Method:** Three-dimensional horseshoe influences, a dense solve and Trefftz-plane induced drag.
+
+`liftingLineGeneral` uses station theta=pi*(j+1)/(n+1), y/b=-cos(theta)/2; alpha is relative to section zero lift. Positive Cl means more lift at positive y. `vlmGeneral` accepts optional arguments after its six plain arguments: spacing (0 equal, 1 cosine), dihedral in [-1.2,1.2] radians, xref, zref (finite half-span units), and empty or N camber slopes in [-1,1], ordered by strip then chord row. Defaults are all zero and no slopes. Workspace is allocated inside WebAssembly.
+
+Not in this language: lifting_line_nonlinear
+
+`lifting_line_nonlinear` needs a caller section callback. The current WebAssembly module has no imports or callback channel, so it cannot offer this function. Use native Go, Ada or Rust for a caller curve.
+
+### `naca5_reflex_constants`
+
+**In plain words:** Gives the three constants of a reflexed 5-digit mean line.
+
+- **Call:** `m.f64.naca5ReflexConstants(221)`. Use `m.f32` for single precision.
+- **Inputs:** designation is 221, 231, 241 or 251, with no units. All numeric inputs must be finite.
+- **Result:** m, k1 and k2k1 have no units.
+- **Errors:** `AeroBasicError` names an invalid input or a nonfinite result.
+- **Method:** Published reflexed mean-line constants.
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.naca5ReflexConstants(221)));
+  ```
+
+  ```text
+  {"m":0.13,"k1":51.99,"k2k1":0.0007638537713571533}
+  ```
+
+### `naca5_reflex_camber`
+
+**In plain words:** Gives the height and slope of a reflexed mean line.
+
+- **Call:** `m.f64.naca5ReflexCamber(221, 0.3, 0.5)`. Use `m.f32` for single precision.
+- **Inputs:** designation as above; design_cl in (0,2], with no units; x in [0,1] in chord units. All numeric inputs must be finite.
+- **Result:** yc is in chord units; slope has no units.
+- **Errors:** `AeroBasicError` names an invalid input or a nonfinite result.
+- **Method:** Piecewise cubic reflexed mean line.
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.naca5ReflexCamber(221, 0.3, 0.5)));
+  ```
+
+  ```text
+  {"yc":0.007674516718223003,"slope":-0.02067716174413784}
+  ```
+
+### `naca5_reflex_surface`
+
+**In plain words:** Gives upper and lower surface points of a reflexed section.
+
+- **Call:** `m.f64.naca5ReflexSurface(221, 0.3, 0.12, 0.5, 0)`. Use `m.f32` for single precision.
+- **Inputs:** designation and design_cl as above; t in (0,1] and x in [0,1] in chord units; te is 0 (open) or 1 (closed). All numeric inputs must be finite.
+- **Result:** xu, yu, xl and yl are in chord units.
+- **Errors:** `AeroBasicError` names an invalid input or a nonfinite result.
+- **Method:** NACA 4-digit thickness normal to the reflexed mean line.
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.naca5ReflexSurface(221, 0.3, 0.12, 0.5, 0)));
+  ```
+
+  ```text
+  {"xu":0.5010944202214361,"yu":0.06060345517596021,"xl":0.49890557977856387,"yl":-0.04525442173951421}
+  ```
+
+### `naca6_mean_line`
+
+**In plain words:** Gives the height and slope of a 6-series mean line.
+
+- **Call:** `m.f64.naca6MeanLine(0.5, 0.3, 0.5)`. Use `m.f32` for single precision.
+- **Inputs:** a in [0,1) and design_cl in (0,2], with no units; x in (0,1] in chord units. All numeric inputs must be finite.
+- **Result:** yc is in chord units; slope has no units.
+- **Errors:** `AeroBasicError` names an invalid input or a nonfinite result.
+- **Method:** NACA 6-series logarithmic mean-line equations.
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.naca6MeanLine(0.5, 0.3, 0.5)));
+  ```
+
+  ```text
+  {"yc":0.022063560015265164,"slope":-0.015915494309189534}
+  ```
+
+### `naca6_mean_line_g_h`
+
+**In plain words:** Gives the two constants of a 6-series mean line.
+
+- **Call:** `m.f64.naca6MeanLineGH(0.5)`. Use `m.f32` for single precision.
+- **Inputs:** a in [0,1), with no units. All numeric inputs must be finite.
+- **Result:** g and h have no units.
+- **Errors:** `AeroBasicError` names an invalid input or a nonfinite result.
+- **Method:** NACA 6-series defining equations for g and h.
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.naca6MeanLineGH(0.5)));
+  ```
+
+  ```text
+  {"g":-0.20171320486001365,"h":-0.5}
+  ```
+
+## Measured inputs
+
+Plain calls do not change. A call with plain numbers has the same arguments, the same result and the same errors as before.
+
+You can also give a measured number: a record `{ value, stdDev }`. You can mix records and plain numbers in the same call. A plain number is exact. The call below gives the plain result first, then the measured result for the same function:
+
+```js
+const plain = m.f64.thwaitesLCb(0.03); // a number
+const measured = m.f64.thwaitesLCb({ value: 0.03, stdDev: 0.004 });
+// measured.value equals plain. Also: measured.stdDev, measured.gradient (one entry for each input).
+```
+
+A function with one result gives `{ value, stdDev, gradient, warnings, unavailable }`. A function with named results gives one such record for each name, for example `r.yc.value`, `r.yc.stdDev` and `r.yc.gradient`, and the lists `warnings` and `unavailable` of the call. Only functions with real-number inputs accept records. Exact arguments (`te`, `n`, `designation`) must be plain numbers.
+
+The call treats the inputs as independent. It uses the full gradient, so one input can change several results. A deviation of 0 gives an exact input. If an input is within two deviations of its limit or of a formula change, the call still gives the result. It adds a `near_limit` entry that names the input to `warnings` and writes a line with `console.warn`. If a result has a jump at a formula change, that result is `null` and `unavailable` gives the reason. If no result is left, the call throws an `AeroBasicError`.
+
+A deviation that is negative, infinite or not a number throws an error with `input` equal to `stdDev`. A RiceMath `Uncertain` object throws an error, because its correlations would be lost. Give `{ value, stdDev }` records instead.
+
+For inputs that are not independent, use the gradient. The variance is the sum over all pairs of inputs of `gradient[i] * gradient[j] * correlation[i][j] * stdDev[i] * stdDev[j]`:
+
+```js
+const r = m.f64.naca4Camber({ value: 0.02, stdDev: 0.002 }, { value: 0.4, stdDev: 0.02 }, 0.3);
+const sd = [0.002, 0.02, 0];
+const corr = [[1, 0.5, 0], [0.5, 1, 0], [0, 0, 1]];
+let variance = 0;
+for (let i = 0; i < 3; i += 1) {
+  for (let j = 0; j < 3; j += 1) variance += r.yc.gradient[i] * r.yc.gradient[j] * corr[i][j] * sd[i] * sd[j];
+}
+console.log(Math.sqrt(variance)); // the deviation of yc for this correlation
+```
+
+Independent inputs (the default) are the same as `corr` equal to the identity matrix.
+
 ## Errors
 
 A failed call throws an `AeroBasicError`, which extends `Error`. It has these properties:
@@ -727,6 +1069,9 @@ For an error of the library, the low byte of `status` is the kind: use `status &
 | `NULL_POINTER` | 5 | `null_pointer` |
 | `PANIC` | 6 | `panic` |
 | `UNKNOWN_ERROR` | 7 | `unknown` |
+| `BAD_STD_DEV` | 8 | `bad_std_dev` |
+| `BAD_CORRELATION` | 9 | `bad_correlation` |
+| `UNAVAILABLE` | 10 | `unavailable` |
 | `BAD_CALL` | 100 | `bad_call` |
 
 `bad_call` means a wrong argument count, an unknown function name, a wrong argument type or a list that is too long. An argument list holds at most 16777216 values. A panic in the module is a `WebAssembly.RuntimeError`, not an `AeroBasicError`. After a panic, call `load` again.

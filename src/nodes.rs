@@ -39,6 +39,10 @@ use crate::float::Float;
 use crate::naca4::check_mp;
 use crate::{TrailingEdge, naca4_surface};
 
+/// Makes the list of corner points of a NACA 4-digit airfoil for a panel method. You need it before
+/// you call `hess_smith`. The points are close together near the front and the back edge, where the
+/// shape changes fast.
+///
 /// Writes cosine-spaced NACA 4-digit panel nodes into the caller's buffer.
 ///
 /// # Usage
@@ -76,6 +80,12 @@ use crate::{TrailingEdge, naca4_surface};
 /// assert_eq!(out[12], [0.0, 0.0]);
 /// assert_eq!(out[24][0], 1.0);
 /// ```
+///
+/// # How it fits
+///
+/// Pass the result to [`hess_smith`](crate::hess_smith) as `nodes`. The points use the same rule as
+/// [`naca4_surface`]. Method: see [boundary element
+/// method](https://en.wikipedia.org/wiki/Boundary_element_method).
 ///
 /// # See also
 ///

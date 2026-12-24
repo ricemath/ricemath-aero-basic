@@ -74,7 +74,7 @@ func Naca5Camber[T Float](designCl, p, x T) ([2]T, error) {
 // normal to the mean line: x ∓ yt*slope/h, yc ± yt/h, h=hypot(1,slope).
 // InvalidInputError checks design_cl, p, thickness t in (0,1], then x in [0,1].
 // Root failure returns NotConvergedError; nonfinite output returns NotFiniteError.
-func Naca5Surface[T Float](designCl T, p T, t, x T, te TrailingEdge) ([4]T, error) {
+func Naca5Surface[T Float](designCl, p, t, x T, te TrailingEdge) ([4]T, error) {
 	if err := checkNaca5(designCl, p); err != nil {
 		return [4]T{}, err
 	}

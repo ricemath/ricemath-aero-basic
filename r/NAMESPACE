@@ -3,3 +3,15 @@ export(aerobasic_version, solve_dense, naca4_thickness, naca4_camber, naca4_surf
        naca4_thickness_max, joukowski_point, joukowski_lift, joukowski_cp, lifting_line,
        elliptic_wing, naca5_constants, naca5_camber, naca5_surface, naca4_nodes,
        hess_smith, thin_naca4, thin_naca4_fourier, vlm)
+export(thwaites_theta)
+export(thwaites_lambda)
+export(thwaites_l_cb)
+export(thwaites_h_cb)
+export(kp_delta_star_ratio)
+export(kp_theta_ratio)
+export(kp_wall_shear_parameter)
+export(head_h1_cb)
+export(head_entrainment_f_cb)
+export(ludwieg_tillmann_cf)
+export(naca5_reflex_constants, naca5_reflex_camber, naca5_reflex_surface, naca6_mean_line,
+       naca6_mean_line_g_h, vlm_general, lifting_line_general, lifting_line_nonlinear)

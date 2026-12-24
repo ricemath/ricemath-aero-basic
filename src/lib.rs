@@ -47,17 +47,24 @@ pub use batch::{
     BatchError, batch_kernel, elliptic_wing_batch, naca4_camber_batch, naca4_thickness_batch,
 };
 
+mod dual;
 pub mod linalg;
 pub mod naca4;
+pub mod uncertain;
+mod uncertain_multi;
 
 pub mod joukowski;
 pub mod lifting_line;
+pub mod lifting_line_general;
 pub mod naca5;
+pub mod naca5_reflexed;
+pub mod naca6;
 pub mod nodes;
 pub mod panel;
 pub mod thin_airfoil;
 pub mod thwaites;
 pub mod vlm;
+pub mod vlm_general;
 
 pub use error::Error;
 pub use float::Float;

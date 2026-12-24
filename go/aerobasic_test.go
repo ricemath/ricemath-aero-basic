@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-aero-basic/go/internal/fixture"
+	"ricemath.com/aero-basic/internal/fixture"
 )
 
 func TestVersionMatchesCargo(t *testing.T) {

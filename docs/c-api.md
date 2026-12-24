@@ -1,6 +1,6 @@
 # C library of ricemath-aero-basic, for C
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-aero-basic/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-aero-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-aero-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-aero-basic/blob/main/r/README.md) | [Perl (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#perl) | [Java (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-aero-basic/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-aero-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-aero-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-aero-basic/blob/main/r/README.md) | [Perl (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#perl) | [Java](https://github.com/ricemath/ricemath-aero-basic/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET](https://github.com/ricemath/ricemath-aero-basic/blob/main/csharp/README.md) | [Excel (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#vb)
 
 This library does basic math for the shape and the lift of wings. A wing, or an airfoil (the shape of a wing seen from the side), makes lift when air flows past it. Lift is the force that holds an aircraft up. A person who designs a model glider, a drone wing or a wind turbine blade needs to know the outline of the wing and how much lift it gives. This library gives you the outline and the lift from a few numbers. For example, you give the thickness and the curve of a standard wing shape, and the library gives you the points of its top and bottom surface. Then you give the angle of the wing to the air, and the library tells you the lift. All the functions run without a network and without extra packages.
 
@@ -950,3 +950,72 @@ Not in this language: batch_kernel, elliptic_wing_batch, naca4_camber_batch, nac
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-aero-basic/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-aero-basic/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Uncertainty propagation (optional header)
+
+Include `ricemath_aero_basic_uncertain.h` (it includes the plain header). Each `_propagate` export takes `values`, `std_devs`, an optional row-major `corr` (null: identity), the exact choices, `out` (one `rm_measured_out` for each output) and an optional row-major `out_grad` (one row for each output). New error numbers: 8 bad standard deviation, 9 bad correlation, 10 no standard deviation available. `rm_aero_basic_note_text` gives static text for a note. A partial jump needs a null `corr`; the affected outputs and every gradient row are NaN.
+
+The same header declares `rm_aero_basic_<name>_u` and `rm_aero_basic_<name>_f32_u` for each in-scope function. Each real input is an `rm_measured` (`rm_measured_f32`) in the plain argument order; exact choices stay integers. One result is an `rm_measured_out`; several results are a struct `rm_aero_basic_<name>_result` with one `rm_measured_out` field per result in the plain order. The error detail is the last argument. A call that returns 0 can still carry a note, so the caller must inspect `note` of every output: 0 is normal, kind 1 is a near-limit warning (bits 8 to 15 hold the one-based input), kind 2 means the output has no standard deviation (value and `std_dev` are NaN). A negative, infinite or NaN `std_dev` fails with code 8 and the detail field `std_dev`; no output byte changes on an error. The values equal the plain results bit for bit and the deviations equal the `_propagate` deviations.
+
+
+## Numbers with an uncertainty
+
+Some inputs come from a measurement. A measured number has a value and a standard deviation (the usual size of its error, in the unit of the value). The C archive has a second header for this, `include/ricemath_aero_basic_uncertain.h`. It includes the plain header. A program that does not include it sees none of these declarations.
+
+### Plain and measured calls side by side
+
+| Plain call | Measured call |
+|---|---|
+| `rm_aerobasic_naca4_camber(m, p, x, out, &detail)` | `rm_aero_basic_naca4_camber_u(m, p, x, &result, &detail)` |
+| `m`, `p`, `x` are `double` | `m`, `p`, `x` are `rm_measured` (`value`, `std_dev`) |
+| `out` is `double[2]` | `result` has `yc` and `slope`, each an `rm_measured_out` |
+| `_f32` for single precision | `_f32_u` with `rm_measured_f32` and `rm_measured_out_f32` |
+
+The value of each measured result equals the plain result bit for bit. Exact choices (trailing edge, designation, Fourier order) stay integers. For an exact real input, give `std_dev` 0.
+
+### Standard deviations
+
+Each `std_dev` is 0 or more and finite. A negative, infinite or NaN `std_dev` is an error: the code is 8 in its low byte (the example returns 264; test the low byte with `code & 0xff`) and the detail field is `std_dev`. A nominal value outside the range of the function is an error too, as in the plain call. When a call fails, the output memory is unchanged.
+
+### Status and note
+
+A status of 0 means that the call worked. It does not mean that every output is complete, so inspect `note` of each output, also when the status is 0. The low byte of `note` is the kind:
+
+| Kind | Name | Meaning |
+|---|---|---|
+| 0 | `RM_AERO_BASIC_NOTE_NONE` | Normal. |
+| 1 | `RM_AERO_BASIC_NOTE_NEAR_LIMIT` (`near_limit`) | A corner or an input limit is within 2 standard deviations. The result is valid. Bits 8 to 15 give the one-based input. |
+| 2 | `RM_AERO_BASIC_NOTE_UNAVAILABLE` (`unavailable`) | This output has no standard deviation, because of a jump. Its `value` and `std_dev` are NaN. Other outputs of the same call keep theirs. |
+
+A jump of the only output is an error (code 10). `rm_aero_basic_note_text(note)` gives static text for a note; do not free it. A near-limit note is a warning, not a failure.
+
+### Checking the note
+
+[`capi/examples/uncertain_note.c`](https://github.com/ricemath/ricemath-aero-basic/blob/main/capi/examples/uncertain_note.c) makes a plain call and a measured call, checks the status, reads the kind of each note, and shows a failed call with a bad `std_dev`:
+
+```c
+code = rm_aero_basic_naca4_camber_u(m, p, x, &res, &detail);
+if (code != 0) {
+  printf("failed: code %d field %s\n", (int)code, detail.field);
+  return 1;
+}
+/* A status of 0 can still carry a note. */
+if ((res.slope.note & 0xffu) == RM_AERO_BASIC_NOTE_UNAVAILABLE) {
+  printf("no standard deviation: %s\n", rm_aero_basic_note_text(res.slope.note));
+} else if ((res.slope.note & 0xffu) == RM_AERO_BASIC_NOTE_NEAR_LIMIT) {
+  printf("warning: %s\n", rm_aero_basic_note_text(res.slope.note));
+}
+```
+
+### The propagation form
+
+Each function also has a lower-level export `rm_aerobasic_<name>_propagate` (and `_propagate_f32`). It takes arrays:
+
+- `values`: the real inputs, in the order of the plain call.
+- `std_devs`: one standard deviation for each input, in the unit of that input. Use 0 for an exact input.
+- `corr`: optional correlation matrix, `n` by `n`, row-major. Null means no correlation (identity).
+- the exact choices, as integers.
+- `out`: one `rm_measured_out` for each output, in the order of the plain function.
+- `out_grad`: optional, row-major, one row for each output and one column for each input. It holds the full derivatives of each output with respect to each input. Null means that you do not want them.
+
+Errors are the same as for the measured calls, plus code 9 for a bad correlation matrix. A partial jump needs a null `corr`; the affected outputs and every gradient row are then NaN.

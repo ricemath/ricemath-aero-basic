@@ -8,6 +8,7 @@ import sys
 from collections.abc import Callable, Iterable
 from operator import index
 from pathlib import Path
+from typing import Self
 
 from . import _types
 
@@ -49,11 +50,29 @@ _CODES = {
     "naca5_constants": "rrp",
     "naca5_camber": "rrrp",
     "naca5_surface": "rrrrip",
+    "naca5_reflex_constants": "ip",
+    "naca5_reflex_camber": "irrp",
+    "naca5_reflex_surface": "irrrip",
+    "naca6_mean_line": "rrrp",
+    "naca6_mean_line_g_h": "rp",
     "naca4_nodes": "rrripz",
     "hess_smith": "pzrpzpzp",
     "thin_naca4": "rrrp",
     "thin_naca4_fourier": "rrup",
     "vlm": "rrrrzpzp",
+    "vlm_general": "rrrrzzirpzppzp",
+    "lifting_line_general": "rrpzrpzp",
+    "lifting_line_nonlinear": "rrpzc vrrupzp".replace(" ", ""),
+    "thwaites_theta": "ppzrp",
+    "thwaites_lambda": "rrrp",
+    "thwaites_l_cb": "rp",
+    "thwaites_h_cb": "rp",
+    "kp_delta_star_ratio": "rp",
+    "kp_theta_ratio": "rp",
+    "kp_wall_shear_parameter": "rp",
+    "head_h1_cb": "rp",
+    "head_entrainment_f_cb": "rp",
+    "ludwieg_tillmann_cf": "rrp",
 }
 
 # The functions with scalar arguments only: Python parameters and result type. The core needs a
@@ -70,10 +89,24 @@ _SCALAR = {
     "naca5_constants": ("design_cl p", _types.Naca5Constants),
     "naca5_camber": ("design_cl p x", _types.Camber),
     "naca5_surface": ("design_cl p t x te", _types.Surface),
+    "naca5_reflex_constants": ("designation", _types.Naca5ReflexConstants),
+    "naca5_reflex_camber": ("designation design_cl x", _types.Camber),
+    "naca5_reflex_surface": ("designation design_cl t x te", _types.Surface),
+    "naca6_mean_line": ("a design_cl x", _types.Camber),
+    "naca6_mean_line_g_h": ("a", _types.Naca6MeanLineGH),
     "thin_naca4": ("m p alpha", _types.ThinAirfoil),
     "thin_naca4_fourier": ("m p n", float),
     "lifting_line": ("aspect_ratio taper alpha_root washout a0 n", _types.LiftingLine),
     "vlm": ("aspect_ratio taper sweep alpha n", _types.WingLift),
+    "thwaites_lambda": ("theta nu dudx", float),
+    "thwaites_l_cb": ("lam", float),
+    "thwaites_h_cb": ("lam", float),
+    "kp_delta_star_ratio": ("lam", float),
+    "kp_theta_ratio": ("lam", float),
+    "kp_wall_shear_parameter": ("lam", float),
+    "head_h1_cb": ("h", float),
+    "head_entrainment_f_cb": ("h1", float),
+    "ludwieg_tillmann_cf": ("h re_theta", float),
 }
 
 
@@ -98,7 +131,12 @@ def _load() -> ct.CDLL:
     """Load the C library and declare the type of each function."""
     lib = ct.CDLL(str(_find_library()))
     for suffix, real in (("", ct.c_double), ("_f32", ct.c_float)):
-        types = {"r": real, "p": ct.POINTER(real)}
+        types = {
+            "r": real,
+            "p": ct.POINTER(real),
+            "c": ct.CFUNCTYPE(real, ct.c_size_t, real, ct.c_void_p),
+            "v": ct.c_void_p,
+        }
         types |= {"i": ct.c_int32, "u": ct.c_uint32, "z": ct.c_size_t}
         for name, codes in _CODES.items():
             function = getattr(lib, PREFIX + name + suffix)
@@ -164,7 +202,7 @@ def _flat(values: Iterable, width: int) -> list[float]:
     return out
 
 
-def _scalar(name: str, suffix: str, real: type) -> Callable:
+def _scalar(name: str, suffix: str, real: type[ct.c_double] | type[ct.c_float]) -> Callable:
     """Make a function that has scalar arguments only."""
     text, result = _SCALAR[name]
     names = text.split()
@@ -176,7 +214,10 @@ def _scalar(name: str, suffix: str, real: type) -> Callable:
 
     def function(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs).args
-        values = [convert[c](v) for c, v in zip(codes, bound, strict=False)]
+        values = [
+            _whole(v, 32, signed=True) if n == "designation" else convert[c](v)
+            for n, c, v in zip(names, codes, bound, strict=False)
+        ]
         if "z" in codes:  # a work buffer of n * (n + 1) values; none when the core refuses n
             n = values[-1]
             size = n * (n + 1) if n <= MAX_STATIONS else 0
@@ -189,7 +230,7 @@ def _scalar(name: str, suffix: str, real: type) -> Callable:
     return function
 
 
-def _arrays(suffix: str, real: type) -> dict[str, Callable]:
+def _arrays(suffix: str, real: type[ct.c_double] | type[ct.c_float]) -> dict[str, Callable]:
     """Make the functions that have an array argument or an array result."""
 
     def solve_dense(a: Iterable, n: int) -> tuple[float, ...]:
@@ -217,14 +258,170 @@ def _arrays(suffix: str, real: type) -> dict[str, Callable]:
         size = count * (count + 1)
         points = (real * max(1, len(values)))(*values)
         work, cp, out = (real * max(1, size))(), (real * max(1, panels))(), (real * 3)()
-        _call("hess_smith" + suffix, points, count, _real(alpha), work, size, cp, panels, out)
+        _call(
+            "hess_smith" + suffix,
+            points,
+            count,
+            _real(alpha),
+            work,
+            size,
+            cp,
+            panels,
+            out,
+        )
         return _types.Panel(*out, tuple(cp))
 
-    return {f.__name__: f for f in (solve_dense, naca4_nodes, hess_smith)}
+    def thwaites_theta(x: Iterable, u: Iterable, nu: float) -> float:
+        xs, us = _flat(x, 1), _flat(u, 1)
+        out = (real * 1)()
+        if len(xs) != len(us):  # the C call has one length: give the error of the core
+            raise _types.error_of(257, "x", "x and u need the same length, at least 2", None)
+        _call(
+            "thwaites_theta" + suffix,
+            (real * max(1, len(xs)))(*xs),
+            (real * max(1, len(us)))(*us),
+            len(xs),
+            _real(nu),
+            out,
+        )
+        return out[0]
+
+    return {f.__name__: f for f in (solve_dense, naca4_nodes, hess_smith, thwaites_theta)}
+
+
+class _CallbackErrors(list[BaseException]):
+    """Retain every callback exception until the C call has returned."""
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(self, _kind: object, error: BaseException | None, _trace: object) -> bool:
+        if error is not None:
+            self.append(error)
+        return True
+
+
+def _wing_signature(call: Callable, names: str) -> Callable:
+    """Give an array-based wrapper its public parameter signature."""
+    kind = inspect.Parameter.POSITIONAL_OR_KEYWORD
+    signature = inspect.Signature([inspect.Parameter(n, kind) for n in names.split()])
+
+    def function(*args: object, **kwargs: object) -> object:
+        return call(signature.bind(*args, **kwargs).args)
+
+    function.__signature__ = signature
+    return function
+
+
+def _wings(suffix: str, real: type[ct.c_double] | type[ct.c_float]) -> dict[str, Callable]:
+    """Build both precisions of the expanded wing bindings."""
+
+    def vlm_general(values: tuple) -> _types.WingMoment:
+        aspect_ratio, taper, sweep, alpha, strips, rows, options = values
+        spacing = options.get("spacing", 0)
+        dihedral = options.get("dihedral", 0.0)
+        camber_slope = options.get("camber_slope", ())
+        moment_ref = options.get("moment_ref", (0.0, 0.0))
+        n, m = _size(strips), _size(rows)
+        slopes, ref = list(camber_slope), list(moment_ref)
+        if len(ref) != 2:
+            message = "moment_ref must contain two values"
+            raise ValueError(message)
+        count = n * m if n <= 100 and m <= 8 else 0
+        out = (real * 3)()
+        work = (real * (count * (count + 1)))()
+        _call(
+            "vlm_general" + suffix,
+            _real(aspect_ratio),
+            _real(taper),
+            _real(sweep),
+            _real(alpha),
+            n,
+            m,
+            _edge(spacing),
+            _real(dihedral),
+            (real * len(slopes))(*slopes),
+            len(slopes),
+            (real * 2)(*ref),
+            work,
+            len(work),
+            out,
+        )
+        return _types.WingMoment(*out)
+
+    def lifting_line_general(values: tuple) -> _types.WingMoment:
+        aspect_ratio, taper, alpha, a0 = values
+        angles = list(alpha)
+        work = (real * (len(angles) * (len(angles) + 1) if len(angles) <= 500 else 0))()
+        out = (real * 3)()
+        _call(
+            "lifting_line_general" + suffix,
+            _real(aspect_ratio),
+            _real(taper),
+            (real * len(angles))(*angles),
+            len(angles),
+            _real(a0),
+            work,
+            len(work),
+            out,
+        )
+        return _types.WingMoment(*out)
+
+    def lifting_line_nonlinear(values: tuple) -> _types.WingMoment:
+        aspect_ratio, taper, alpha, section, damping, tolerance, max_steps = values
+        angles = list(alpha)
+        work = (real * (2 * len(angles)))()
+        out = (real * 3)()
+        errors = _CallbackErrors()
+        callback_type = ct.CFUNCTYPE(real, ct.c_size_t, real, ct.c_void_p)
+
+        def curve(station: int, angle: float, _context: object) -> float:
+            with errors:
+                return float(section(station, angle))
+            return float("nan")
+
+        callback = callback_type(curve)
+        try:
+            _call(
+                "lifting_line_nonlinear" + suffix,
+                _real(aspect_ratio),
+                _real(taper),
+                (real * len(angles))(*angles),
+                len(angles),
+                callback,
+                None,
+                _real(damping),
+                _real(tolerance),
+                _whole(max_steps, 32),
+                work,
+                len(work),
+                out,
+            )
+        except _types.AeroBasicError:
+            if errors:
+                raise errors[0] from None
+            raise
+        return _types.WingMoment(*out)
+
+    params = (
+        "aspect_ratio taper sweep alpha strips rows options",
+        "aspect_ratio taper alpha a0",
+        "aspect_ratio taper alpha section damping tolerance max_steps",
+    )
+    return {
+        f.__name__: _wing_signature(f, names)
+        for f, names in zip(
+            (vlm_general, lifting_line_general, lifting_line_nonlinear), params, strict=True
+        )
+    }
 
 
 for _suffix, _type in (("", ct.c_double), ("_f32", ct.c_float)):
-    _made = _arrays(_suffix, _type) | {n: _scalar(n, _suffix, _type) for n in _SCALAR}
+    _made = (
+        _arrays(_suffix, _type)
+        | _wings(_suffix, _type)
+        | {n: _scalar(n, _suffix, _type) for n in _SCALAR}
+    )
     for _name, _function in _made.items():
         _function.__name__ = _function.__qualname__ = _name + _suffix
         _function.__doc__ = f"Call `{PREFIX}{_name}{_suffix}` of the C library."

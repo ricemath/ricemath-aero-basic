@@ -41,29 +41,89 @@ export type WingLift = Readonly<{ CL: number; CDi: number }>;
 export type Naca5Constants = Readonly<{ m: number; k1: number }>;
 export type ThinAirfoil = Readonly<{ alpha_l0: number; cl: number; cm_le: number; cm_c4: number }>;
 export type Panel = Readonly<{ cl_circulation: number; cl_pressure: number; cm_origin: number; cp: readonly number[] }>;
+/** A number or a measured record: `{ value, stdDev }`; a plain number is exact. */
+export type Measurable = number | Readonly<{ value: number; stdDev?: number }>;
+/** One measured output: nominal value, standard deviation and gradient (null when unavailable). */
+export type Quantity = Readonly<{ value: number | null; stdDev: number | null; gradient: readonly number[] | null }>;
+/** A near_limit warning that names the input. */
+export type MeasuredWarning = Readonly<{ kind: 'near_limit'; input: string; output: string }>;
+/** Warnings and unavailable outputs (with the reason) of a measured call. */
+export type MeasuredNotes = Readonly<{ warnings: readonly MeasuredWarning[]; unavailable: Readonly<Record<string, string>> }>;
+/** The result of a measured call with one output. */
+export type MeasuredValue = Quantity & MeasuredNotes;
+/** The result of a measured call with named outputs. */
+export type MeasuredFields<K extends string> = Readonly<Record<K, Quantity>> & MeasuredNotes;
 export type Node = readonly [number, number];
 
 /** The functions of one precision (`f64` or `f32`): the members of `load(...).f64`. */
+export type FullSpanLift = Readonly<{ CL: number; CDi: number; Cl: number }>;
+export type LatticeLift = Readonly<{ CL: number; CDi: number; CM: number }>;
+
+export type ReflexConstants = Readonly<{ m: number; k1: number; k2k1: number }>;
+export type MeanLineGH = Readonly<{ g: number; h: number }>;
 export interface Functions {
+  naca5ReflexConstants(designation: number): ReflexConstants;
+  naca5ReflexCamber(designation: number, design_cl: number, x: number): Camber;
+  naca5ReflexCamber(designation: number, design_cl: Measurable, x: Measurable): MeasuredFields<'yc' | 'slope'>;
+  naca5ReflexSurface(designation: number, design_cl: number, t: number, x: number, te: TrailingEdge): Surface;
+  naca5ReflexSurface(designation: number, design_cl: Measurable, t: Measurable, x: Measurable, te: TrailingEdge): MeasuredFields<'xu' | 'yu' | 'xl' | 'yl'>;
+  naca6MeanLine(a: number, design_cl: number, x: number): Camber;
+  naca6MeanLine(a: Measurable, design_cl: Measurable, x: Measurable): MeasuredFields<'yc' | 'slope'>;
+  naca6MeanLineGH(a: number): MeanLineGH;
+  naca6MeanLineGH(a: Measurable): MeasuredFields<'g' | 'h'>;
+  liftingLineGeneral(aspect_ratio: number, taper: number, a0: number, alpha: ArrayLike<number>): FullSpanLift;
+  vlmGeneral(aspect_ratio: number, taper: number, sweep: number, alpha: number, strips: number, rows: number, spacing?: number, dihedral?: number, xref?: number, zref?: number, camber_slope?: ArrayLike<number>): LatticeLift;
   call(name: string, args: ArrayLike<Arg>): readonly number[];
   solveDense(a: ArrayLike<number>): readonly number[];
   naca4Thickness(t: number, x: number, te: TrailingEdge): number;
+  naca4Thickness(t: Measurable, x: Measurable, te: TrailingEdge): MeasuredValue;
   naca4Camber(m: number, p: number, x: number): Camber;
+  naca4Camber(m: Measurable, p: Measurable, x: Measurable): MeasuredFields<'yc' | 'slope'>;
   naca4Surface(m: number, p: number, t: number, x: number, te: TrailingEdge): Surface;
+  naca4Surface(m: Measurable, p: Measurable, t: Measurable, x: Measurable, te: TrailingEdge): MeasuredFields<'xu' | 'yu' | 'xl' | 'yl'>;
   naca4ThicknessMax(t: number, te: TrailingEdge): ThicknessMax;
+  naca4ThicknessMax(t: Measurable, te: TrailingEdge): MeasuredFields<'x' | 'value'>;
   joukowskiPoint(mux: number, muy: number, theta: number): Point;
+  joukowskiPoint(mux: Measurable, muy: Measurable, theta: Measurable): MeasuredFields<'x' | 'y'>;
   joukowskiLift(mux: number, muy: number, alpha: number): JoukowskiLift;
+  joukowskiLift(mux: Measurable, muy: Measurable, alpha: Measurable): MeasuredFields<'cl' | 'chord' | 'gamma'>;
   joukowskiCp(mux: number, muy: number, alpha: number, theta: number): number;
+  joukowskiCp(mux: Measurable, muy: Measurable, alpha: Measurable, theta: Measurable): MeasuredValue;
   liftingLine(aspect_ratio: number, taper: number, alpha_root: number, washout: number, a0: number, n: number): LiftingLine;
   ellipticWing(aspect_ratio: number, a0: number, alpha: number): WingLift;
+  ellipticWing(aspect_ratio: Measurable, a0: Measurable, alpha: Measurable): MeasuredFields<'CL' | 'CDi'>;
   naca5Constants(design_cl: number, p: number): Naca5Constants;
+  naca5Constants(design_cl: Measurable, p: Measurable): MeasuredFields<'m' | 'k1'>;
   naca5Camber(design_cl: number, p: number, x: number): Camber;
+  naca5Camber(design_cl: Measurable, p: Measurable, x: Measurable): MeasuredFields<'yc' | 'slope'>;
   naca5Surface(design_cl: number, p: number, t: number, x: number, te: TrailingEdge): Surface;
+  naca5Surface(design_cl: Measurable, p: Measurable, t: Measurable, x: Measurable, te: TrailingEdge): MeasuredFields<'xu' | 'yu' | 'xl' | 'yl'>;
   naca4Nodes(m: number, p: number, t: number, te: TrailingEdge, n: number): readonly Node[];
   hessSmith(alpha: number, nodes: ArrayLike<Arg>): Panel;
   thinNaca4(m: number, p: number, alpha: number): ThinAirfoil;
+  thinNaca4(m: Measurable, p: Measurable, alpha: Measurable): MeasuredFields<'alpha_l0' | 'cl' | 'cm_le' | 'cm_c4'>;
   thinNaca4Fourier(m: number, p: number, n: number): number;
+  thinNaca4Fourier(m: Measurable, p: Measurable, n: number): MeasuredValue;
   vlm(aspect_ratio: number, taper: number, sweep: number, alpha: number, n: number): WingLift;
+  thwaitesTheta(nu: number, x: ArrayLike<number>, u: ArrayLike<number>): number;
+  thwaitesLambda(theta: number, nu: number, dudx: number): number;
+  thwaitesLambda(theta: Measurable, nu: Measurable, dudx: Measurable): MeasuredValue;
+  thwaitesLCb(lambda: number): number;
+  thwaitesLCb(lambda: Measurable): MeasuredValue;
+  thwaitesHCb(lambda: number): number;
+  thwaitesHCb(lambda: Measurable): MeasuredValue;
+  kpDeltaStarRatio(lambda: number): number;
+  kpDeltaStarRatio(lambda: Measurable): MeasuredValue;
+  kpThetaRatio(lambda: number): number;
+  kpThetaRatio(lambda: Measurable): MeasuredValue;
+  kpWallShearParameter(lambda: number): number;
+  kpWallShearParameter(lambda: Measurable): MeasuredValue;
+  headH1Cb(h: number): number;
+  headH1Cb(h: Measurable): MeasuredValue;
+  headEntrainmentFCb(h1: number): number;
+  headEntrainmentFCb(h1: Measurable): MeasuredValue;
+  ludwiegTillmannCf(h: number, re_theta: number): number;
+  ludwiegTillmannCf(h: Measurable, re_theta: Measurable): MeasuredValue;
 }
 
 /** The loaded module. */

@@ -4,7 +4,8 @@
 
 The XLL supports **64-bit Excel for Windows only**. It is not signed and is
 not published. It calls the double precision C library locally. The models cover
-incompressible, inviscid flow; they do not predict viscosity, stall or compressibility.
+incompressible potential flow and integral boundary-layer estimates; they do not predict
+stall or compressibility.
 
 ## Which route
 
@@ -16,7 +17,7 @@ Both routes use the same names, `AEROBASIC.<ID>`, so **load only one**.
 
 ## Functions
 
-All 18 registered UDFs are listed below. Enter a formula with a leading `=`.
+All 28 registered UDFs are listed below. Enter a formula with a leading `=`.
 Arguments are in call order. `1` means dimensionless, `rad` means radians,
 `rad⁻¹` means per radian, and counts have no physical unit.
 Airfoil coordinates use a chord of 1. Joukowski coordinates and offsets use the
@@ -43,6 +44,24 @@ The C column links to the double precision export described in [the C API](c-api
 | `AEROBASIC.THIN_NACA4` | `m` (1), `p` (chord), `alpha` (rad) | `rm_aerobasic_thin_naca4` |
 | `AEROBASIC.THIN_NACA4_FOURIER` | `m` (1), `p` (chord), `n` Fourier order | `rm_aerobasic_thin_naca4_fourier` |
 | `AEROBASIC.VLM` | `aspect_ratio`, `taper` (1), `sweep`, `alpha` (rad), `n`, `work` counts | `rm_aerobasic_vlm` |
+| `AEROBASIC.NACA5_REFLEX_CONSTANTS` | `designation` whole number (for example 221) | `rm_aerobasic_naca5_reflex_constants` |
+| `AEROBASIC.NACA5_REFLEX_CAMBER` | `designation`, `design_cl` (1), `x` (chord) | `rm_aerobasic_naca5_reflex_camber` |
+| `AEROBASIC.NACA5_REFLEX_SURFACE` | `designation`, `design_cl` (1), `t` (1), `x` (chord), `te` enum | `rm_aerobasic_naca5_reflex_surface` |
+| `AEROBASIC.NACA6_MEAN_LINE` | `a` (chord), `design_cl` (1), `x` (chord) | `rm_aerobasic_naca6_mean_line` |
+| `AEROBASIC.NACA6_MEAN_LINE_G_H` | `a` (chord) | `rm_aerobasic_naca6_mean_line_g_h` |
+| `AEROBASIC.LIFTING_LINE_GENERAL` | `aspect_ratio`, `taper` (1), `alpha` range (rad), `a0` (rad⁻¹), `work` count | `rm_aerobasic_lifting_line_general` |
+| `AEROBASIC.LIFTING_LINE_NONLINEAR` | `aspect_ratio`, `taper` (1), `alpha` range (rad), `slope` (rad⁻¹), `beta` (rad⁻²), `damping`, `tolerance`, `max_steps`, `work` count | `rm_aerobasic_lifting_line_nonlinear` |
+| `AEROBASIC.VLM_GENERAL` | `aspect_ratio`, `taper` (1), `sweep`, `alpha`, `dihedral` (rad), `strips` (even), `rows`, `spacing` enum, `camber_slope` range or empty, `moment_ref` x,z (chord) or empty, `work` count | `rm_aerobasic_vlm_general` |
+| `AEROBASIC.THWAITES_THETA` | `x, u, nu` (length, speed, viscosity) | `rm_aerobasic_thwaites_theta` |
+| `AEROBASIC.THWAITES_LAMBDA` | `theta, nu, dudx` (boundary-layer units) | `rm_aerobasic_thwaites_lambda` |
+| `AEROBASIC.THWAITES_L_CB` | `lambda` (boundary-layer units) | `rm_aerobasic_thwaites_l_cb` |
+| `AEROBASIC.THWAITES_H_CB` | `lambda` (boundary-layer units) | `rm_aerobasic_thwaites_h_cb` |
+| `AEROBASIC.KP_DELTA_STAR_RATIO` | `lambda` (boundary-layer units) | `rm_aerobasic_kp_delta_star_ratio` |
+| `AEROBASIC.KP_THETA_RATIO` | `lambda` (boundary-layer units) | `rm_aerobasic_kp_theta_ratio` |
+| `AEROBASIC.KP_WALL_SHEAR_PARAMETER` | `lambda` (boundary-layer units) | `rm_aerobasic_kp_wall_shear_parameter` |
+| `AEROBASIC.HEAD_H1_CB` | `h` (boundary-layer units) | `rm_aerobasic_head_h1_cb` |
+| `AEROBASIC.HEAD_ENTRAINMENT_F_CB` | `h1` (boundary-layer units) | `rm_aerobasic_head_entrainment_f_cb` |
+| `AEROBASIC.LUDWIEG_TILLMANN_CF` | `h, re_theta` (boundary-layer units) | `rm_aerobasic_ludwieg_tillmann_cf` |
 
 The trailing-edge enum is numeric: `te = 0` is open, `te = 1` is closed.
 There are no other input enums. Scalar arguments are Excel numbers.

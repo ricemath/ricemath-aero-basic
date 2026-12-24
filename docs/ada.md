@@ -1,6 +1,6 @@
 # ricemath_aero_basic for Ada
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-aero-basic/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-aero-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-aero-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-aero-basic/blob/main/r/README.md) | [Perl (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#perl) | [Java (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-aero-basic/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-aero-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-aero-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-aero-basic/blob/main/r/README.md) | [Perl (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#perl) | [Java](https://github.com/ricemath/ricemath-aero-basic/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET](https://github.com/ricemath/ricemath-aero-basic/blob/main/csharp/README.md) | [Excel (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#vb)
 
 This library does basic math for the shape and the lift of wings. A wing, or an airfoil (the shape of a wing seen from the side), makes lift when air flows past it. Lift is the force that holds an aircraft up. You give a few numbers, and the library gives you the outline of the wing and how much lift it gives. This Ada package is a native Ada 2022 port. It has no C library and no other package. It gives the same results as the Rust crate, to the last few bits.
 
@@ -121,6 +121,10 @@ Naca4.Surface (0.02, 0.4, 0.12, 0.3, Open, Q, Ok, E);
 
 **Method:** The thickness polynomial of the NACA 4-digit family, set at a right angle to the mean line.
 
+### Thickness
+
+The helper `Naca4.Thickness (T, X, Edge)` gives the half thickness at chord fraction X. It makes no input check; `Naca4_Surface` and the reflexed 5-digit surface check the inputs first.
+
 ### Naca4_Check_Mp
 
 **In plain words:** Checks the camber and the camber place of a NACA 4-digit airfoil. You need it when you want the input check without a result.
@@ -210,6 +214,40 @@ Naca5.Naca5_Camber (0.3, 0.15, 0.3, R, Ok, E);
 
 **Method:** The cubic mean line of the 5-digit family.
 
+### Naca5_Reflexed and Naca6
+
+**In plain words:** The package `Naca5_Reflexed` gives the centre line of a reflexed NACA 5-digit airfoil (221, 231, 241, 251). The package `Naca6` gives the centre line of a 6-series airfoil. Both are written but not yet run on a machine with the Ada tools; the example outputs are not recorded here yet.
+
+**Calls:** `Naca5_Reflexed.Naca5_Reflex_Constants (Designation, Result, Ok, E)`, `Naca5_Reflexed.Naca5_Reflex_Camber (Designation, Design_Cl, X, Result, Ok, E)`, `Naca5_Reflexed.Naca5_Reflex_Surface (Designation, Design_Cl, T, X, Edge, Result, Ok, E)`, `Naca6.Naca6_Mean_Line (A, Design_Cl, X, Result, Ok, E)`, `Naca6.Naca6_Mean_Line_G_H (A, Result, Ok, E)`.
+
+**Inputs:** `Designation` is 221, 231, 241 or 251. `Design_Cl` is more than 0 and at most 2. `X` is a chord fraction, 0 to 1 (more than 0 for `Naca6`). `A` is 0 to less than 1. `T` is more than 0 and at most 1.
+
+**Result:** Chord fractions; the slope has no unit.
+
+**Errors:** `Invalid_Input` with the name of the input (`designation`, `design_cl`, `x`, `t`, `a`); `Not_Finite` for a result that is not finite.
+
+**Method:** NACA Report 537 (reflexed) and NASA TM 4741 (6-series). The 6-series thickness is not offered: it needs stored tables.
+
+### Naca5_Reflex_Constants
+
+See "Naca5_Reflexed and Naca6" above for the inputs, the result, the errors and the method.
+
+### Naca5_Reflex_Camber
+
+See "Naca5_Reflexed and Naca6" above for the inputs, the result, the errors and the method.
+
+### Naca5_Reflex_Surface
+
+See "Naca5_Reflexed and Naca6" above for the inputs, the result, the errors and the method.
+
+### Naca6_Mean_Line
+
+See "Naca5_Reflexed and Naca6" above for the inputs, the result, the errors and the method.
+
+### Naca6_Mean_Line_G_H
+
+See "Naca5_Reflexed and Naca6" above for the inputs, the result, the errors and the method.
+
 ### Thin_Naca4
 
 **In plain words:** Gives you a fast estimate of the lift and the moment of a thin NACA 4-digit airfoil. You need it for a first design check, before you use a slower method.
@@ -224,21 +262,21 @@ Naca5.Naca5_Camber (0.3, 0.15, 0.3, R, Ok, E);
 | P | Real | chord fraction | place of maximum camber | 0 to less than 1 |
 | Alpha | Real | radian | angle of attack | finite |
 
-**Result:** `Result` is `Quad`: zero-lift angle (radian), lift coefficient, moment about the front, moment about the quarter chord. The three coefficients have no unit.
+**Result:** `Result` is four `Real` values, no unit except the first: the angle of zero lift (radian), the lift coefficient, the moment coefficient about the leading edge and the moment coefficient about the quarter chord.
 
 **Errors:** `Invalid_Input` with name `m`, `p` or `alpha`; `Not_Finite`.
 
 **Example:**
 
 ```ada
-Thin_Airfoil.Thin_Naca4 (0.02, 0.4, 0.0698, Q, Ok, E);
+Thin_Airfoil.Thin_Naca4 (0.02, 0.4, 0.05, Q, Ok, E);
 ```
 
 ```text
--0.036255 0.666361 -0.219710 -0.053120
+-0.036255  0.541954  -0.188608  -0.053120
 ```
 
-**Method:** Thin-airfoil theory with Fourier terms of the mean line.
+**Method:** It uses closed-form integrals of the slope of the mean line from thin airfoil theory.
 
 ### Thin_Naca4_Fourier
 
@@ -640,6 +678,211 @@ invalid input x: must be at most 1
 ```
 
 **Method:** Copies the two strings into the record.
+
+
+## Expanded wing methods
+
+Instantiate `package G is new Ricemath_Aero_Basic.General (Long_Float);`. All three calls are native Ada. Angles are radians and coefficients have no unit.
+
+### lifting_line_general
+
+**In plain words:** Finds lift, induced drag and roll for a straight wing with a different angle at each span station.
+
+**Call:** `G.Lifting_Line_General (8.0, 0.4, Alpha, 6.0, Work, Result, Ok, E);`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| ar, taper, a0 | Real | none, none, per radian | aspect ratio, tip/root chord ratio, section slope | ar and a0 > 0; taper in [0,10] |
+| alpha | G.Real_Array | radians | full-span station angles | 1..500 finite values |
+| work | G.Real_Array | none | overwritten scratch space | at least n*(n+1) values; tail preserved |
+
+**Result:** `G.Triple` gives [CL, CDi, Cl]. `Ok` is true on success.
+
+**Errors:** When `Ok` is false, `E` names invalid input, nonfinite arithmetic, or a singular solve.
+
+**Example:** The call above uses Alpha=[0.06,0.1,0.12] and the buffers in the program below. Its output is:
+
+```text
+0.466521 0.009426 0.020240
+```
+
+**Method:** Full-span Fourier collocation with every integer sine order.
+
+### lifting_line_nonlinear
+
+**In plain words:** Finds lift, induced drag and roll using a section lift curve supplied by the caller.
+
+**Call:** `G.Lifting_Line_Nonlinear (8.0, 0.4, Alpha, Curve'Access, [0.1, 1.0E-10], 2000, Work, Result, Ok, E);`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| ar, taper, alpha | T, T, G.Real_Array | none, none, radians | wing and full-span angles | same as the linear call |
+| section | func(int,T) Real | none | zero-based station and effective angle to section lift | consistent finite curve |
+| iteration, maxSteps | G.Pair, uint32 | none | damping, residual tolerance, evaluations | 0<damping<=1; tolerance>0; steps>0 |
+| work | G.Real_Array | none | overwritten scratch space | at least 2*n values; tail preserved |
+
+**Result:** `G.Triple` gives [CL, CDi, Cl]. `Ok` is true on success.
+
+**Errors:** When `Ok` is false, `E` names invalid input, nonfinite arithmetic, or nonconvergence. Callback exceptions become `Not_Finite` inside Ada.
+
+**Example:** The call above uses Alpha=[0.06,0.1,0.12] and the buffers in the program below. Its output is:
+
+```text
+0.464112 0.009325 0.019985
+```
+
+**Method:** Damped fixed-point iteration from zero, checking the undamped station residual before each update.
+
+### vlm_general
+
+**In plain words:** Finds lift, induced drag and pitch for a wing with several chord rows, camber slopes and dihedral.
+
+**Call:** `G.Vlm_General (6.0, 1.0, 0.0, 0.1, 10, 1, Work, Result, Ok, E);`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| ar, taper, sweep, alpha | Real | none, none, radians, radians | wing geometry and incidence | ar>0; taper in [0,10]; absolute sweep<=1.4; finite alpha |
+| strips, rows | int | none | span strips and chord rows | even strips in 2..100; rows in 1..8; product<=200 |
+| options | G.Vlm_Options | radians and half-span units | spacing, dihedral, slopes, moment reference | see options below |
+| work | G.Real_Array | none | overwritten scratch space | at least N*(N+1); tail preserved |
+
+**Result:** `G.Triple` gives [CL, CDi, CM]. `Ok` is true on success.
+
+**Errors:** When `Ok` is false, `E` names invalid input, nonfinite arithmetic, or a singular solve.
+
+**Example:** The call above uses Alpha=[0.06,0.1,0.12] and the buffers in the program below. Its output is:
+
+```text
+0.443139 0.009611 -0.110231
+```
+
+**Method:** Three-dimensional horseshoe influences, a dense solve and Trefftz-plane induced drag.
+
+For VLM, omit `Options` for a plain wing. Otherwise give `G.Vlm_Options` with `Strip_Spacing` (`Equal` or `Cosine`), `Dihedral` in [-1.2,1.2] radians, `Moment_Ref` as finite [x,z] in half-span units, and zero or N `Camber_Slope` values in [-1,1]. Panel order is strip then chord row. Station positions for lifting line are theta=pi*(j+1)/(n+1), y/b=-cos(theta)/2. Positive roll means more lift at positive y.
+
+The complete example is [general_example.adb](https://github.com/ricemath/ricemath-aero-basic/blob/main/ada/examples/general_example.adb):
+
+```ada
+with Ada.Text_IO;
+with Ricemath_Aero_Basic; use Ricemath_Aero_Basic;
+with Ricemath_Aero_Basic.General;
+procedure General_Example is
+   package G is new Ricemath_Aero_Basic.General (Long_Float);
+   package IO is new Ada.Text_IO.Float_IO (Long_Float);
+   Work : G.Real_Array (0 .. 109) := [others => 0.0];
+   Alpha : constant G.Real_Array := [0.06, 0.1, 0.12];
+   Result : G.Triple;
+   Ok : Boolean;
+   E : Error;
+   function Curve (Station : Natural; Angle : Long_Float) return Long_Float is
+      pragma Unreferenced (Station);
+   begin return 6.0 * Angle / (1.0 + Angle * Angle); end Curve;
+   procedure Print is
+   begin
+      if not Ok then raise Program_Error with Message (E); end if;
+      for I in Result'Range loop
+         if I > 0 then Ada.Text_IO.Put (" "); end if;
+         IO.Put (Result (I), Fore => 1, Aft => 6, Exp => 0);
+      end loop;
+      Ada.Text_IO.New_Line;
+   end Print;
+begin
+   G.Lifting_Line_General (8.0, 0.4, Alpha, 6.0, Work, Result, Ok, E);
+   Print;
+   G.Lifting_Line_Nonlinear (8.0, 0.4, Alpha, Curve'Access,
+     [0.1, 1.0E-10], 2000, Work, Result, Ok, E);
+   Print;
+   G.Vlm_General (6.0, 1.0, 0.0, 0.1, 10, 1, Work, Result, Ok, E);
+   Print;
+end General_Example;
+```
+
+<!-- expanded wing example output -->
+
+```text
+0.466521 0.009426 0.020240
+0.464112 0.009325 0.019985
+0.443139 0.009611 -0.110231
+```
+
+## Measured inputs and uncertainty
+
+The plain calls above do not change. This section is for a caller that has a standard deviation for an input. Every plain procedure that has a measured form keeps its name; a second procedure with the same name takes `Measured` inputs in the same order. Today the measured forms cover the boundary-layer correlations of `Ricemath_Aero_Basic.Thwaites` except `Thwaites_Theta`: `Thwaites_Lambda`, `Thwaites_L_Cb`, `Thwaites_H_Cb`, `Kp_Delta_Star_Ratio`, `Kp_Theta_Ratio`, `Kp_Wall_Shear_Parameter`, `Head_H1_Cb`, `Head_Entrainment_F_Cb` and `Ludwieg_Tillmann_Cf`. The other modules stay plain for now.
+
+Paired calls:
+
+```ada
+package T is new Ricemath_Aero_Basic.Thwaites (Long_Float);
+Plain  : Long_Float;
+R      : T.Measured_Result;
+Ok     : Boolean;
+E      : Error;
+...
+T.Thwaites_L_Cb (0.02, Plain, Ok, E);                           --  plain
+T.Thwaites_L_Cb ((Value => 0.02, Std_Dev => 0.001), R, Ok, E);  --  measured
+```
+
+`Measured` has `Value` and `Std_Dev`; a deviation of zero means the input is exact. A deviation that is negative, infinite or not a number gives an `Invalid_Input` error named `std_dev`. A nominal value outside its range gives the same error as the plain call. `R.Value` is the plain result, bit for bit. `R.Std_Dev` is the propagated standard deviation and `R.Gradient` holds the partial derivatives in input order. With several inputs, the call without a matrix uses independent inputs; the overload with a `Correlation_Matrix` after the inputs uses the full covariance.
+
+### Note
+
+Each result has a `Note`. `T.Unc.Image (R.Note)` gives its text: `none`, `near_limit: <input>` when the two-standard-deviation interval of that input leaves its range (the value is still valid), or `unavailable: <reason>`. Near a seam where the formula changes, a small step gives a larger deviation and a `near_limit` note; a large step (a jump) leaves no output, and the call raises `Unavailable_Output` with the reason. `T.Unc.Get_Value (R)` raises the same exception for an unavailable output.
+
+Plain calls do not change: their signatures, results and errors are the same, and they need no new package.
+
+### Uncertain helpers
+
+The package `Ricemath_Aero_Basic.Uncertain` holds the types and the helper subprograms of the measured forms. Each has a section below. A caller uses `Image`, `Get_Value` and `Get_Std_Dev`. The other subprograms are for the packages of the measured forms.
+
+### Image
+
+`Image (N)` gives the text of a `Note_Record`: `none`, `near_limit: <input>` or `unavailable: <reason>`.
+
+### Get_Value
+
+`Get_Value (R)` gives the value of a `Measured_Result`. It raises `Unavailable_Output` when the note of the output says `unavailable`.
+
+### Get_Std_Dev
+
+`Get_Std_Dev (R)` gives the standard deviation of a `Measured_Result`. It raises `Unavailable_Output` when the output has no value.
+
+### Identity
+
+`Identity (N)` gives the N by N identity matrix. It is the correlation matrix when the caller gives none.
+
+### Check_Std_Devs
+
+`Check_Std_Devs (S, Ok, E)` sets `Ok` to False and gives an `Invalid_Input` error named `std_dev` when a deviation is negative, infinite or not a number.
+
+### Check_Corr
+
+`Check_Corr (C, N, Ok, E)` checks that the correlation matrix is square, has a unit diagonal, is symmetric and has entries from -1 to 1.
+
+### Deviation
+
+`Deviation (G, S, C)` gives the square root of the sum over i and j of `G(i) G(j) C(i, j) S(i) S(j)`.
+
+### Near_Limit_Of
+
+`Near_Limit_Of (X, S, Lo, Hi)` is True when `X - 2 S` or `X + 2 S` is outside `Lo .. Hi`. A deviation of zero gives False.
+
+### Near
+
+`Near (Name)` gives a note of the kind `near_limit` for the input `Name`.
+
+### Gone
+
+`Gone (Reason)` gives a note of the kind `unavailable` with the reason.
+
+### Seam_One
+
+`Seam_One` handles a seam of one input: it gives the total deviation and the gradient of the winning side. A step of at most 0.01 times the deviation is a corner; a larger step is a jump.
 
 ## Errors
 

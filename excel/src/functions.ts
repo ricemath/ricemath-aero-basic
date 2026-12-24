@@ -279,3 +279,272 @@ export function vlm(
     row(engine().f64.vlm(aspect_ratio, taper, sweep, alpha, integer("n", n)), "CL", "CDi"),
   );
 }
+
+/**
+ * Returns the thwaites theta boundary-layer result.
+ * @customfunction THWAITES_THETA
+ * @param x Increasing stations from zero, in length units.
+ * @param u Positive edge speeds in length per time.
+ * @param nu Positive kinematic viscosity, length squared per time.
+ * @returns Momentum thickness, in length units.
+ */
+export function thwaites_theta(x: number[][], u: number[][], nu: number): number {
+  return call(() => {
+    const stations = x.flat();
+    const speeds = u.flat();
+    if (stations.length < 2 || stations.length !== speeds.length) {
+      invalid("x", "x and u need the same length, at least 2");
+    }
+    return engine().f64.thwaitesTheta(nu, stations, speeds);
+  });
+}
+
+/**
+ * Returns the thwaites lambda boundary-layer result.
+ * @customfunction THWAITES_LAMBDA
+ * @param theta Nonnegative momentum thickness, in length units.
+ * @param nu Positive kinematic viscosity, length squared per time.
+ * @param dudx Finite speed gradient per time.
+ * @returns Dimensionless boundary-layer result.
+ */
+export function thwaites_lambda(theta: number, nu: number, dudx: number): number {
+  return call(() => engine().f64.thwaitesLambda(theta, nu, dudx));
+}
+
+/**
+ * Returns the thwaites l cb boundary-layer result.
+ * @customfunction THWAITES_L_CB
+ * @param lambda Dimensionless pressure-gradient parameter in the model range.
+ * @returns Dimensionless boundary-layer result.
+ */
+export function thwaites_l_cb(lambda: number): number {
+  return call(() => engine().f64.thwaitesLCb(lambda));
+}
+
+/**
+ * Returns the thwaites h cb boundary-layer result.
+ * @customfunction THWAITES_H_CB
+ * @param lambda Dimensionless pressure-gradient parameter in the model range.
+ * @returns Dimensionless boundary-layer result.
+ */
+export function thwaites_h_cb(lambda: number): number {
+  return call(() => engine().f64.thwaitesHCb(lambda));
+}
+
+/**
+ * Returns the kp delta star ratio boundary-layer result.
+ * @customfunction KP_DELTA_STAR_RATIO
+ * @param lambda Dimensionless pressure-gradient parameter in the model range.
+ * @returns Dimensionless boundary-layer result.
+ */
+export function kp_delta_star_ratio(lambda: number): number {
+  return call(() => engine().f64.kpDeltaStarRatio(lambda));
+}
+
+/**
+ * Returns the kp theta ratio boundary-layer result.
+ * @customfunction KP_THETA_RATIO
+ * @param lambda Dimensionless pressure-gradient parameter in the model range.
+ * @returns Dimensionless boundary-layer result.
+ */
+export function kp_theta_ratio(lambda: number): number {
+  return call(() => engine().f64.kpThetaRatio(lambda));
+}
+
+/**
+ * Returns the kp wall shear parameter boundary-layer result.
+ * @customfunction KP_WALL_SHEAR_PARAMETER
+ * @param lambda Dimensionless pressure-gradient parameter in the model range.
+ * @returns Dimensionless boundary-layer result.
+ */
+export function kp_wall_shear_parameter(lambda: number): number {
+  return call(() => engine().f64.kpWallShearParameter(lambda));
+}
+
+/**
+ * Returns the head h1 cb boundary-layer result.
+ * @customfunction HEAD_H1_CB
+ * @param h Dimensionless shape factor in the model range.
+ * @returns Dimensionless boundary-layer result.
+ */
+export function head_h1_cb(h: number): number {
+  return call(() => engine().f64.headH1Cb(h));
+}
+
+/**
+ * Returns the head entrainment f cb boundary-layer result.
+ * @customfunction HEAD_ENTRAINMENT_F_CB
+ * @param h1 Dimensionless entrainment shape parameter, above 3.
+ * @returns Dimensionless boundary-layer result.
+ */
+export function head_entrainment_f_cb(h1: number): number {
+  return call(() => engine().f64.headEntrainmentFCb(h1));
+}
+
+/**
+ * Returns the ludwieg tillmann cf boundary-layer result.
+ * @customfunction LUDWIEG_TILLMANN_CF
+ * @param h Dimensionless shape factor in the model range.
+ * @param re_theta Positive momentum-thickness Reynolds number.
+ * @returns Dimensionless boundary-layer result.
+ */
+export function ludwieg_tillmann_cf(h: number, re_theta: number): number {
+  return call(() => engine().f64.ludwiegTillmannCf(h, re_theta));
+}
+
+/**
+ * Returns full-span lift, induced drag and rolling moment.
+ * @customfunction LIFTING_LINE_GENERAL
+ * @param aspect_ratio Positive finite span squared over area.
+ * @param taper Finite tip/root chord ratio in [0,10].
+ * @param a0 Positive finite section slope per radian.
+ * @param alpha Station angles in radians, 1 to 500 values, read by row.
+ * @returns One row of dimensionless CL, CDi, Cl.
+ */
+export function lifting_line_general(
+  aspect_ratio: number,
+  taper: number,
+  a0: number,
+  alpha: number[][],
+): number[][] {
+  return call(() =>
+    row(engine().f64.liftingLineGeneral(aspect_ratio, taper, a0, alpha.flat()), "CL", "CDi", "Cl"),
+  );
+}
+
+/**
+ * Returns lattice lift, induced drag and pitching moment.
+ * @customfunction VLM_GENERAL
+ * @param aspect_ratio Positive finite span squared over area.
+ * @param taper Finite tip/root chord ratio in [0,10].
+ * @param sweep Leading-edge sweep in radians, absolute value at most 1.4.
+ * @param alpha Finite angle of attack in radians.
+ * @param strips Even integer in [2,100].
+ * @param rows Chordwise rows in [1,8], strips times rows at most 200.
+ * @param spacing Optional spacing: 0 equal, 1 cosine; default 0.
+ * @param dihedral Optional dihedral in radians, absolute value at most 1.2; default 0.
+ * @param xref Optional moment reference x in half-span units; default 0.
+ * @param zref Optional moment reference z in half-span units; default 0.
+ * @param camber_slope Optional panel slopes in [-1,1], read by row; default empty.
+ * @returns One row of dimensionless CL, CDi, CM.
+ */
+export function vlm_general(
+  aspect_ratio: number,
+  taper: number,
+  sweep: number,
+  alpha: number,
+  strips: number,
+  rows: number,
+  spacing?: number,
+  dihedral?: number,
+  xref?: number,
+  zref?: number,
+  camber_slope?: number[][],
+): number[][] {
+  return call(() =>
+    row(
+      engine().f64.vlmGeneral(
+        aspect_ratio,
+        taper,
+        sweep,
+        alpha,
+        strips,
+        rows,
+        spacing ?? 0,
+        dihedral ?? 0,
+        xref ?? 0,
+        zref ?? 0,
+        camber_slope?.flat() ?? [],
+      ),
+      "CL",
+      "CDi",
+      "CM",
+    ),
+  );
+}
+
+/**
+ * Returns the dimensionless constants of a reflexed 5-digit mean line.
+ * @customfunction NACA5_REFLEX_CONSTANTS
+ * @param designation Dimensionless designation: 221, 231, 241 or 251.
+ * @returns One row: m, k1, k2k1.
+ */
+export function naca5_reflex_constants(designation: number): number[][] {
+  return call(() =>
+    row(engine().f64.naca5ReflexConstants(integer("designation", designation)), "m", "k1", "k2k1"),
+  );
+}
+
+/**
+ * Returns height in chord units and dimensionless slope of a reflexed mean line.
+ * @customfunction NACA5_REFLEX_CAMBER
+ * @param designation Dimensionless designation: 221, 231, 241 or 251.
+ * @param design_cl Dimensionless design lift, finite in (0, 2].
+ * @param x Position in chord units, finite in [0, 1].
+ * @returns One row: yc, slope.
+ */
+export function naca5_reflex_camber(designation: number, design_cl: number, x: number): number[][] {
+  return call(() =>
+    row(
+      engine().f64.naca5ReflexCamber(integer("designation", designation), design_cl, x),
+      "yc",
+      "slope",
+    ),
+  );
+}
+
+/**
+ * Returns upper and lower reflexed surface points in chord units.
+ * @customfunction NACA5_REFLEX_SURFACE
+ * @param designation Dimensionless designation: 221, 231, 241 or 251.
+ * @param design_cl Dimensionless design lift, finite in (0, 2].
+ * @param t Thickness/chord, finite in (0, 1].
+ * @param x Position in chord units, finite in [0, 1].
+ * @param te Dimensionless edge: 0 open or 1 closed.
+ * @returns One row: xu, yu, xl, yl.
+ */
+export function naca5_reflex_surface(
+  designation: number,
+  design_cl: number,
+  t: number,
+  x: number,
+  te: number,
+): number[][] {
+  return call(() =>
+    row(
+      engine().f64.naca5ReflexSurface(
+        integer("designation", designation),
+        design_cl,
+        t,
+        x,
+        trailingEdge(te),
+      ),
+      "xu",
+      "yu",
+      "xl",
+      "yl",
+    ),
+  );
+}
+
+/**
+ * Returns height in chord units and dimensionless slope of a 6-series mean line.
+ * @customfunction NACA6_MEAN_LINE
+ * @param a Dimensionless loaded chord fraction, finite in [0, 1).
+ * @param design_cl Dimensionless design lift, finite in (0, 2].
+ * @param x Position in chord units, finite in (0, 1].
+ * @returns One row: yc, slope.
+ */
+export function naca6_mean_line(a: number, design_cl: number, x: number): number[][] {
+  return call(() => row(engine().f64.naca6MeanLine(a, design_cl, x), "yc", "slope"));
+}
+
+/**
+ * Returns the dimensionless g and h of a 6-series mean line.
+ * @customfunction NACA6_MEAN_LINE_G_H
+ * @param a Dimensionless loaded chord fraction, finite in [0, 1).
+ * @returns One row: g, h.
+ */
+export function naca6_mean_line_g_h(a: number): number[][] {
+  return call(() => row(engine().f64.naca6MeanLineGH(a), "g", "h"));
+}

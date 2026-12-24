@@ -113,7 +113,7 @@ fn readme_examples_print_documented_results() -> Result<(), Box<dyn core::error:
     use std::process::Command;
 
     let (source, expected) = readme_programs(include_str!("../README.md"))?;
-    assert_eq!(expected.len(), 20, "two quick starts and 18 functions");
+    assert_eq!(expected.len(), 21, "two quick starts and 19 functions");
     let executable = std::env::current_exe()?;
     let profile = executable
         .ancestors()

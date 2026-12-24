@@ -1,0 +1,31 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: lifting_line_general
+module: lifting_line_general
+status: implemented
+row: LIFTING-LINE-GENERAL-RS
+items: [lifting_line_general, lifting_line_nonlinear]
+signatures: |
+  pub fn lifting_line_general<T: Float>(aspect_ratio: T, taper: T, alpha: &[T], a0: T, work: &mut [T]) -> Result<[T; 3], Error>
+  pub fn lifting_line_nonlinear<T: Float, F: FnMut(usize, T) -> T>(aspect_ratio: T, taper: T, alpha: &[T], section: F, iteration: [T; 2], max_steps: u32, work: &mut [T]) -> Result<[T; 3], Error>
+summary: "Unswept trapezoidal wing with arbitrary station angles, all Fourier orders, linear or caller-supplied nonlinear section lift; returns CL, CDi, rolling Cl"
+fixture: ../data/lifting_line_general.tsv lifting_line_general n:1
+formula: "theta_j=pi*(j+1)/(n+1); Gamma/(2*b*U)=sum A_k sin(k theta); induced=sum k A_k sin(k theta)/sin(theta); g_target=(c/b)*cl(alpha-induced)/4; CL=pi*AR*A_1; CDi=pi*AR*sum k*A_k^2; Cl=-pi*AR*A_2/4; nonlinear A+=damping*(DST(g_target)-A)"
+range_note: "aspect_ratio finite >0; taper finite in [0,10]; alpha finite, length n in 1..=500; a0 finite >0; linear work >=n*(n+1); nonlinear work >=2*n, finite damping in (0,1], finite absolute circulation tolerance >0, max_steps >0; nonfinite callback/intermediate gives NotFinite; exhausted residual checks give NotConverged"
+citations:
+  - source: "Fourier lifting-line collocation and damped fixed point, derived in module doc without source text"
+    locator: missing
+    read: none
+  - source: "mpmath (BSD-3-Clause), numpy and scipy (BSD-3-Clause); reference values only"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Independent 60-digit mpmath LU for linear loading and multidimensional Newton for rational section curves; generated TSV, both Rust float types within row k*eps*max(0.01,abs(o))"
+    test: tests/lifting_line_general.rs
+  - route: X
+    what: "Independent numpy linear solve and scipy.optimize.root; each generated reference checked against O within 1e-10*max(1,abs(o)); Rust replays both routes"
+    test: tests/lifting_line_general.rs
+  - route: P
+    what: "Existing symmetric fixtures via common::replay; full-span/odd-term equivalence; reflection reverses roll; nonlinear linear-curve equivalence; zero loading; station-dependent callback; undamped residual; argument limits, nonfinite callback and nonconvergence; workspace tails"
+    test: tests/lifting_line_general.rs
+types: [f32, f64]

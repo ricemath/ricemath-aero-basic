@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>RiceMath.AeroBasic</AssemblyName>
+    <RootNamespace>RiceMath.AeroBasic</RootNamespace>
+    <PackageId>RiceMath.AeroBasic</PackageId>
+    <Version>0.1.2</Version>
+    <Description>Airfoil shapes, wing lift and induced drag. A binding of the ricemath-aero-basic C library.</Description>
+    <Authors>Kevin J. Rice</Authors>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-aero-basic</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>aerodynamics;airfoil;naca;lifting-line;wing</PackageTags>
+    <IncludeBuildOutput>true</IncludeBuildOutput>
+    <!-- The folder with <rid>/native/<file> for each platform. Set it on the pack command line. -->
+    <NativeRuntimeDir Condition="'$(NativeRuntimeDir)' == ''"></NativeRuntimeDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(NativeRuntimeDir)' != ''">
+    <None Include="$(NativeRuntimeDir)/**/*" Pack="true" PackagePath="runtimes/" Visible="false" />
+  </ItemGroup>
+</Project>

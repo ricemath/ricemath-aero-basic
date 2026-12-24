@@ -1,14 +1,37 @@
 # Changelog
 
+- Add expanded VLM and full-span lifting line to Go and Ada; expose the linear and lattice calls in WebAssembly and Excel.
+
 All notable changes for users of ricemath-aero-basic. Each release has its own header with its date.
 
-## 0.1.2 (2026-12-14, Rust and Python)
+## Unreleased
 
-- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example: `docs/pages/functions.md`.
-- Rust: new batch functions `naca4_thickness_batch`, `naca4_camber_batch` and `elliptic_wing_batch`. Each one computes its function for many inputs in one call. Each result has the same bits as the function for one input, or its error.
-- Rust: if a slice has the wrong length, a batch call gives `BatchError` and writes nothing. `batch_kernel` gives the name of the code that the batch functions use.
-- Rust: the opt-in feature `simd` lets the batch functions use AVX2 or NEON processor steps. The default build does not use it and has no unsafe code.
-- Python: no change to the functions or their results.
+- Add Fortran measured procedures (module `ricemath_aerobasic_uncertain`, types `measured` and `measured_result`, `aerobasic_note_text`) as same-name generics of the plain procedures, with an optional correlation matrix; plain calls do not change.
+- Python: the scalar functions accept uncertain numbers (objects with `nominal` and `std_dev`) after the plain call refuses an argument; add `NearLimitWarning`, the `unavailable` field of results and plain-first stub overloads; plain calls do not change.
+- Add Ada measured overloads (`Measured`, `Measured_Result`, `Image` of a note) for the Thwaites, Kays-Pantankar, Head and Ludwieg-Tillmann correlations; plain calls do not change.
+- Document the Go calls with uncertainty in docs/go.md, after the plain calls; plain calls do not change.
+- Add the optional C header ricemath_aero_basic_uncertain.h with the guarded measured types, the note text function and a `_propagate` export (and `_f32` twin) for each in-scope function.
+- Add the measured C calls `rm_aero_basic_<name>_u` and `_f32_u` for each in-scope function to the optional C header: measured inputs in plain order, measured outputs, and a note that the caller must inspect.
+- Add the NuGet package RiceMath.AeroBasic with the C library for each platform, and the workflow nuget.yml that builds, replays and publishes it.
+
+- Add `lifting_line_nonlinear` to MATLAB and Octave: the section curve is a function handle, and an error in it is reported as `ricemath:aerobasic:callback`.
+- Add the reflexed NACA 5-digit, NACA 6-series mean line, `vlm_general`, `lifting_line_general` and `lifting_line_nonlinear` calls to Perl and R, with reference tests.
+- Add reflexed NACA 5-digit and NACA 6-series mean-line functions to Go and Ada, with reference tests.
+
+- Pin plain Rust/C signatures and f32/f64 scalar result bits; add scalar timing and an uncertainty scope/seam inventory.
+
+- Add expanded wing bindings in C, Java and both Python backends, with callback error handling and checked examples.
+- Add the Excel XLL functions NACA5_REFLEX_CONSTANTS, NACA5_REFLEX_CAMBER, NACA5_REFLEX_SURFACE, NACA6_MEAN_LINE, NACA6_MEAN_LINE_G_H, LIFTING_LINE_GENERAL, LIFTING_LINE_NONLINEAR and VLM_GENERAL to the user page, with reference tests.
+- Add reflexed NACA 5-digit and NACA 6-series mean-line calls to Python (ctypes and pyo3), MATLAB/Octave, WebAssembly, JavaScript and Excel Office.js, with reference tests and examples.
+
+- Add Rust reflexed NACA 5-digit mean lines (`naca5_reflexed`: 221, 231, 241, 251) and the NACA 6-series mean line (`naca6`); 6-series thickness forms are left out.
+
+- Add Rust `vlm_general` and `VlmOptions`: vortex lattice with cosine strips, chordwise rows, camber slopes, dihedral and the pitching moment (`CL`, `CDi`, `CM`).
+- Add Rust full-span asymmetric lifting line with rolling moment and a nonlinear section-curve callback.
+
+- Add Rust batch thickness, camber and elliptic-wing functions with scalar results.
+- Add typed batch length errors and scalar kernel identification.
+- Plain-words pages for the library and for every function: `docs/pages/functions.md`.
 - A page `docs/pages/under-construction.md` for the languages that have no package yet.
 
 ## 0.1.1 (2026-12-08 on crates.io, Rust)

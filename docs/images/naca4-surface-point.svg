@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" width="640" height="300" role="img" font-family="sans-serif" font-size="14">
+<title>How naca4_surface builds the top and bottom points</title>
+<desc>A curved mean line with one point on it. A short line at a right angle to the mean line (the normal) runs up and down from that point. The top surface point lies one half thickness up the normal. The bottom surface point lies one half thickness down the normal. Because the normal leans, the top point sits a little to the left of the mean-line point and the bottom point a little to the right. Illustration, not to scale.</desc>
+<path d="M60,210 Q300,110 540,190" fill="none" stroke="#e08a2e" stroke-width="2.5"/>
+<line x1="152" y1="99" x2="208" y2="244" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="100" y1="200" x2="270" y2="140" stroke="currentColor" stroke-width="1" stroke-dasharray="2 4"/>
+<circle cx="180" cy="171" r="5" fill="#e08a2e"/>
+<circle cx="167" cy="113" r="6" fill="#4a90d9"/>
+<circle cx="193" cy="230" r="6" fill="#4a90d9"/>
+<text x="215" y="176" fill="currentColor">mean-line point (x, yc)</text>
+<text x="215" y="108" fill="currentColor">top point (xu, yu)</text>
+<text x="215" y="236" fill="currentColor">bottom point (xl, yl)</text>
+<text x="290" y="132" fill="currentColor">tangent of the mean line</text>
+<text x="20" y="150" fill="currentColor">normal</text>
+<text x="20" y="168" fill="currentColor">(right angle)</text>
+<text x="300" y="250" fill="currentColor">Each side is one half thickness</text>
+<text x="300" y="268" fill="currentColor">yt from the mean line.</text>
+<text x="300" y="290" fill="currentColor" font-size="12">Illustration, not to scale.</text>
+</svg>

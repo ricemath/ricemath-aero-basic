@@ -6,7 +6,7 @@ use warnings;
 our $VERSION = 'v0.1.2';
 
 use Carp           qw(croak);
-use File::Basename qw(dirname);
+use File::Basename qw(basename dirname);
 use File::Spec;
 use Exporter 'import';
 use Math::RiceMath::AeroBasic::FFI;
@@ -32,10 +32,15 @@ sub library_in_dirs {
 
 sub _alien_library {
     my ($names) = @_;
-    my @paths = eval { require Alien::RiceMath; Alien::RiceMath->dynamic_libs() };
+    my @paths = eval {
+        require Alien::RiceMath;
+        Alien::RiceMath->can('library_for')
+            ? Alien::RiceMath->library_for('ricemath_aero_basic_capi')
+            : Alien::RiceMath->dynamic_libs();
+    };
     for my $path (@paths) {
         next         if !defined $path || ref $path;
-        return $path if -f $path;
+        return $path if -f $path && grep { $_ eq basename($path) } @{$names};
         my $found = library_in_dirs( $names, $path );
         return $found if defined $found;
     }
@@ -104,7 +109,32 @@ my @table = (
     [ 'hess_smith',          'nodes alpha work cp', [qw(cl_circulation cl_pressure cm_origin)] ],
     [ 'thin_naca4',          'm p alpha',           [qw(alpha_l0 cl cm_le cm_c4)] ],
     [ 'thin_naca4_fourier',  'm p n',               [] ],
-    [ 'vlm',                 'aspect_ratio taper sweep alpha n work', [qw(cl cdi)] ],
+    [ 'vlm',                     'aspect_ratio taper sweep alpha n work', [qw(cl cdi)] ],
+    [ 'thwaites_theta',          'xs us nu',                              [] ],
+    [ 'thwaites_lambda',         'theta nu dudx',                         [] ],
+    [ 'thwaites_l_cb',           'lambda',                                [] ],
+    [ 'thwaites_h_cb',           'lambda',                                [] ],
+    [ 'kp_delta_star_ratio',     'lambda',                                [] ],
+    [ 'kp_theta_ratio',          'lambda',                                [] ],
+    [ 'kp_wall_shear_parameter', 'lambda',                                [] ],
+    [ 'head_h1_cb',              'h',                                     [] ],
+    [ 'head_entrainment_f_cb',   'h1',                                    [] ],
+    [ 'ludwieg_tillmann_cf',     'h re_theta',                            [] ],
+    [ 'naca5_reflex_constants',  'designation',                           [qw(m k1 k2_k1)] ],
+    [ 'naca5_reflex_camber',     'designation design_cl x',               [qw(yc slope)] ],
+    [ 'naca5_reflex_surface',    'designation design_cl t x te',          [qw(xu yu xl yl)] ],
+    [ 'naca6_mean_line',         'loading design_cl x',                   [qw(yc slope)] ],
+    [ 'naca6_mean_line_g_h',     'loading',                               [qw(g h)] ],
+    [   'vlm_general',
+        'aspect_ratio taper sweep alpha strips rows spacing dihedral camber_slope moment_ref work',
+        [qw(cl cdi cm)]
+    ],
+    [ 'lifting_line_general', 'aspect_ratio taper alphas a0 work', [qw(cl cdi roll)] ],
+    [   'lifting_line_nonlinear',
+        'aspect_ratio taper alphas section context damping tolerance max_steps work',
+        [qw(cl cdi roll)]
+    ],
+
 );
 my $stash = \%Math::RiceMath::AeroBasic::;
 
@@ -127,7 +157,7 @@ Math::RiceMath::AeroBasic - Airfoil shapes, wing lift and potential flow calcula
 
 =head1 VERSION
 
-Version v0.1.1.
+Version v0.1.2.
 
 =head1 SYNOPSIS
 
@@ -152,8 +182,9 @@ This prints:
 Calculate airfoil shapes, lift, moment, pressure and induced drag.
 Methods include NACA 4-digit and standard 5-digit sections, thin-airfoil theory,
 Joukowski flow, Hess-Smith panels, lifting-line theory and a vortex lattice.
-The library also solves dense linear systems. Flow is incompressible and inviscid.
-The models do not calculate stall or viscous drag.
+The library also solves dense linear systems and estimates boundary layers with
+Thwaites, Karman-Pohlhausen and Head integral methods and Ludwieg-Tillmann skin friction.
+Flow is incompressible. The models do not calculate stall or a coupled viscous drag polar.
 The module calls the verified Rust core through the C<ricemath-aero-basic-capi>
 C shared library via L<FFI::Platypus>.
 
@@ -167,13 +198,15 @@ Mutable arrays are copied back only after success.
 =head1 INSTALLATION
 
 Use Perl 5.20 or later and C<FFI::Platypus> 2.00 or later.
-Install the prebuilt C<ricemath-aero-basic-capi> shared library from
-L<https://github.com/ricemath/ricemath-aero-basic/releases>.
-Set C<RICEMATH_AERO_BASIC_LIB> to its full path. Then install the module:
+Install the module with C<cpanm>; it installs the C library through the
+C<Alien::RiceMath> runtime prerequisite:
 
     cpanm Math::RiceMath::AeroBasic
 
-An explicit path overrides discovery. Without it, discovery checks optional
+You can also install a prebuilt shared library from
+L<https://github.com/ricemath/ricemath-aero-basic/releases> and set
+C<RICEMATH_AERO_BASIC_LIB> to its full path. An explicit path overrides
+discovery and works without C<Alien::RiceMath>. Without it, discovery checks
 C<Alien::RiceMath>, installed share directories, optional C<FFI::CheckLib>,
 system library paths and C<target/release>, in that order.
 Linux uses C<.so>, macOS C<.dylib> and Windows C<.dll>.
@@ -182,7 +215,7 @@ Prebuilt libraries need no C compiler or XS code. Tests need C<Test2::V0>.
 =head1 EXPORTS
 
 Nothing is exported by default. C<@Math::RiceMath::AeroBasic::EXPORT_OK>
-lists all 36 calculation functions. Import the names used in each example:
+lists all 72 calculation functions. Import the names used in each example:
 
     use Math::RiceMath::AeroBasic qw(naca4_thickness naca4_thickness_f32);
 
@@ -440,6 +473,254 @@ L</ERRORS> for loader and argument errors.
 =head2 solve_dense_f32(a, n)
 
 Single precision form of L</solve_dense(a, n)>. Example: C<my $x = solve_dense_f32( [ 2, 1, 5, 1, 3, 10 ], 2 );>.
+
+=head2 thwaites_theta(x, u, nu)
+
+Gives the momentum thickness at the last flow station. Inputs follow the ranges in the boundary-layer model.
+The result is momentum thickness in length units.
+Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
+
+=head2 thwaites_theta_f32(x, u, nu)
+
+Gives the momentum thickness at the last flow station. Inputs follow the ranges in the boundary-layer model.
+The result is momentum thickness in length units.
+Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
+
+Single precision form, with the same arguments and ranges.
+
+=head2 thwaites_lambda(theta, nu, dudx)
+
+Gives the pressure-gradient parameter from momentum thickness. Inputs follow the ranges in the boundary-layer model.
+The result is dimensionless.
+Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
+
+=head2 thwaites_lambda_f32(theta, nu, dudx)
+
+Gives the pressure-gradient parameter from momentum thickness. Inputs follow the ranges in the boundary-layer model.
+The result is dimensionless.
+Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
+
+Single precision form, with the same arguments and ranges.
+
+=head2 thwaites_l_cb(lambda)
+
+Gives the laminar shear correlation. Inputs follow the ranges in the boundary-layer model.
+The result is dimensionless.
+Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
+
+=head2 thwaites_l_cb_f32(lambda)
+
+Gives the laminar shear correlation. Inputs follow the ranges in the boundary-layer model.
+The result is dimensionless.
+Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
+
+Single precision form, with the same arguments and ranges.
+
+=head2 thwaites_h_cb(lambda)
+
+Gives the laminar shape factor. Inputs follow the ranges in the boundary-layer model.
+The result is dimensionless.
+Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
+
+=head2 thwaites_h_cb_f32(lambda)
+
+Gives the laminar shape factor. Inputs follow the ranges in the boundary-layer model.
+The result is dimensionless.
+Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
+
+Single precision form, with the same arguments and ranges.
+
+=head2 kp_delta_star_ratio(lambda)
+
+Gives the displacement thickness divided by layer thickness. Inputs follow the ranges in the boundary-layer model.
+The result is dimensionless.
+Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
+
+=head2 kp_delta_star_ratio_f32(lambda)
+
+Gives the displacement thickness divided by layer thickness. Inputs follow the ranges in the boundary-layer model.
+The result is dimensionless.
+Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
+
+Single precision form, with the same arguments and ranges.
+
+=head2 kp_theta_ratio(lambda)
+
+Gives the momentum thickness divided by layer thickness. Inputs follow the ranges in the boundary-layer model.
+The result is dimensionless.
+Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
+
+=head2 kp_theta_ratio_f32(lambda)
+
+Gives the momentum thickness divided by layer thickness. Inputs follow the ranges in the boundary-layer model.
+The result is dimensionless.
+Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
+
+Single precision form, with the same arguments and ranges.
+
+=head2 kp_wall_shear_parameter(lambda)
+
+Gives the wall shear parameter of the quartic profile. Inputs follow the ranges in the boundary-layer model.
+The result is dimensionless.
+Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
+
+=head2 kp_wall_shear_parameter_f32(lambda)
+
+Gives the wall shear parameter of the quartic profile. Inputs follow the ranges in the boundary-layer model.
+The result is dimensionless.
+Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
+
+Single precision form, with the same arguments and ranges.
+
+=head2 head_h1_cb(h)
+
+Gives the turbulent entrainment shape parameter. Inputs follow the ranges in the boundary-layer model.
+The result is dimensionless.
+Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
+
+=head2 head_h1_cb_f32(h)
+
+Gives the turbulent entrainment shape parameter. Inputs follow the ranges in the boundary-layer model.
+The result is dimensionless.
+Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
+
+Single precision form, with the same arguments and ranges.
+
+=head2 head_entrainment_f_cb(h1)
+
+Gives the turbulent entrainment function. Inputs follow the ranges in the boundary-layer model.
+The result is dimensionless.
+Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
+
+=head2 head_entrainment_f_cb_f32(h1)
+
+Gives the turbulent entrainment function. Inputs follow the ranges in the boundary-layer model.
+The result is dimensionless.
+Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
+
+Single precision form, with the same arguments and ranges.
+
+=head2 ludwieg_tillmann_cf(h, re_theta)
+
+Gives the turbulent skin-friction coefficient. Inputs follow the ranges in the boundary-layer model.
+The result is dimensionless.
+Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
+
+=head2 ludwieg_tillmann_cf_f32(h, re_theta)
+
+Gives the turbulent skin-friction coefficient. Inputs follow the ranges in the boundary-layer model.
+The result is dimensionless.
+Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
+
+Single precision form, with the same arguments and ranges.
+
+=head2 naca5_reflex_constants(designation)
+
+Gives the constants of a reflexed NACA 5-digit mean line. B<Inputs:> C<designation> is the three-digit code 221, 231, 241
+or 251. Other codes are refused. B<Result:> A hash reference with C<m>,
+C<k1> and C<k2_k1>, all without unit. B<Errors:> C<InvalidInput> for an unknown designation.
+
+    my $r = naca5_reflex_constants(221);
+
+=head2 naca5_reflex_constants_f32(designation)
+
+Single precision form of L</naca5_reflex_constants(designation)>. Example: C<my $r = naca5_reflex_constants_f32(221);>.
+
+=head2 naca5_reflex_camber(designation, design_cl, x)
+
+Gives the mean-line height and slope of a reflexed NACA 5-digit airfoil. B<Inputs:> C<designation> follows
+L</naca5_reflex_constants(designation)>. C<design_cl> is the design lift coefficient, above 0 and at most 2. C<x> is a
+chord position in [0, 1]. B<Result:> A hash reference with C<yc> (height in chord units) and C<slope> (no unit).
+
+    my $r = naca5_reflex_camber( 221, 0.3, 0.3 );
+
+=head2 naca5_reflex_camber_f32(designation, design_cl, x)
+
+Single precision form of L</naca5_reflex_camber(designation, design_cl, x)>. Example:
+C<my $r = naca5_reflex_camber_f32( 221, 0.3, 0.3 );>.
+
+=head2 naca5_reflex_surface(designation, design_cl, t, x, te)
+
+Gives upper and lower surface points of a reflexed NACA 5-digit airfoil. B<Inputs:> C<designation> and C<design_cl>
+follow L</naca5_reflex_camber(designation, design_cl, x)>. C<t> is full thickness divided by chord in (0, 1]. C<x> is a
+chord position in [0, 1]. C<te> is 0 (open) or 1 (closed). B<Result:> A hash reference with C<xu>, C<yu>, C<xl> and
+C<yl> in chord units.
+
+    my $r = naca5_reflex_surface( 221, 0.3, 0.12, 0.3, 1 );
+
+=head2 naca5_reflex_surface_f32(designation, design_cl, t, x, te)
+
+Single precision form of L</naca5_reflex_surface(designation, design_cl, t, x, te)>. Example:
+C<my $r = naca5_reflex_surface_f32( 221, 0.3, 0.12, 0.3, 1 );>.
+
+=head2 naca6_mean_line(loading, design_cl, x)
+
+Gives the mean-line height and slope of a NACA 6-series line. B<Inputs:> C<loading> is the chordwise extent of the
+design loading, from 0 up to but not 1. C<design_cl> is the design lift coefficient, above 0 and at most 2. C<x> is a
+chord position above 0 and at most 1.
+B<Result:> A hash reference with C<yc> (height in chord units) and C<slope> (no unit).
+
+    my $r = naca6_mean_line( 0.5, 0.3, 0.3 );
+
+=head2 naca6_mean_line_f32(loading, design_cl, x)
+
+Single precision form of L</naca6_mean_line(loading, design_cl, x)>. Example:
+C<my $r = naca6_mean_line_f32( 0.5, 0.3, 0.3 );>.
+
+=head2 naca6_mean_line_g_h(loading)
+
+Gives the two constants of a NACA 6-series mean line. B<Inputs:> C<loading> is the chordwise extent of the design
+loading, from 0 up to but not 1. B<Result:> A hash reference with C<g> and C<h>, both without unit.
+
+    my $r = naca6_mean_line_g_h(0.5);
+
+=head2 naca6_mean_line_g_h_f32(loading)
+
+Single precision form of L</naca6_mean_line_g_h(loading)>. Example: C<my $r = naca6_mean_line_g_h_f32(0.5);>.
+
+=head2 vlm_general(aspect_ratio, taper, sweep, alpha, strips, rows, spacing, dihedral, camber_slope, moment_ref, work)
+
+Vortex lattice method with options. B<Inputs:> C<aspect_ratio>, C<taper>, C<sweep> and C<alpha> follow C<vlm>.
+C<strips> is an even number from 2 to 100 and C<rows> from 1 to 8. C<spacing> is 0 (equal) or 1 (cosine). C<dihedral>
+is in radians, from -1.2 to 1.2. C<camber_slope> is an array reference: empty, or C<strips * rows> slopes from -1 to 1.
+C<moment_ref> is an array reference C<[x, z]>. C<work> is an array reference with at least C<N * (N + 1)> numbers,
+C<N = strips * rows>. B<Result:> A hash reference with C<cl>, C<cdi> and C<cm>, all without unit.
+
+    my $r = vlm_general( 8, 0.5, 0.1, 0.05, 4, 1, 0, 0, [], [ 0.25, 0 ], [ (0) x 20 ] );
+
+=head2 vlm_general_f32(aspect_ratio, taper, sweep, alpha, strips, rows, spacing, dihedral, camber_slope, moment_ref, work)
+
+Single precision form of L</vlm_general(aspect_ratio, taper, sweep, alpha, strips, rows, spacing, dihedral, camber_slope, moment_ref, work)>.
+
+=head2 lifting_line_general(aspect_ratio, taper, alphas, a0, work)
+
+Lifting line for a wing with unequal angles on the two sides. B<Inputs:> C<aspect_ratio> is above 0. C<taper> is from 0
+to 10. C<alphas> is an array reference of 1 to 500 angles in radians. C<a0> is the section lift slope per radian, above
+0. C<work> is an array reference with at least C<n * (n + 1)> numbers. B<Result:> A hash reference with C<cl>, C<cdi>
+and C<roll>, all without unit.
+
+    my $r = lifting_line_general( 8, 0.5, [ 0.05, 0.05 ], 6.2832, [ (0) x 6 ] );
+
+=head2 lifting_line_general_f32(aspect_ratio, taper, alphas, a0, work)
+
+Single precision form of L</lifting_line_general(aspect_ratio, taper, alphas, a0, work)>.
+
+=head2 lifting_line_nonlinear(aspect_ratio, taper, alphas, section, context, damping, tolerance, max_steps, work)
+
+Lifting line with a section lift curve that is not a straight line. B<Inputs:> C<aspect_ratio>, C<taper>, C<alphas> and
+C<work> follow L</lifting_line_general(aspect_ratio, taper, alphas, a0, work)>. C<section> is a code reference called as
+C<section($j, $alpha_effective)>. It returns the section lift coefficient. C<context> is C<undef> or a user value.
+C<damping> is in (0, 1]. C<tolerance> is above 0. C<max_steps> is a positive whole number. B<Result:> A hash
+reference with C<cl>, C<cdi> and C<roll>. B<Errors:> An exception in C<section> is turned into an error. It does not
+cross the C call.
+
+    my $r = lifting_line_nonlinear( 8, 0.5, [ 0.05, 0.05 ],
+        sub { my ( $j, $x ) = @_; return 6.2832 * $x / ( 1 + 2 * $x * $x ) },
+        undef, 0.025, 1e-12, 1000, [ (0) x 6 ] );
+
+=head2 lifting_line_nonlinear_f32(aspect_ratio, taper, alphas, section, context, damping, tolerance, max_steps, work)
+
+Single precision form of L</lifting_line_nonlinear(aspect_ratio, taper, alphas, section, context, damping, tolerance, max_steps, work)>.
 
 =head1 ERRORS
 

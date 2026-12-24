@@ -1,12 +1,12 @@
 # Use ricemath-aero-basic in Excel
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-aero-basic/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-aero-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-aero-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-aero-basic/blob/main/r/README.md) | [Perl (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#perl) | [Java (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-aero-basic/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-aero-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-aero-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-aero-basic/blob/main/r/README.md) | [Perl (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#perl) | [Java](https://github.com/ricemath/ricemath-aero-basic/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET](https://github.com/ricemath/ricemath-aero-basic/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#vb)
 
 This library does basic math for the shape and the lift of wings. A wing, or an airfoil (the shape of a wing seen from the side), makes lift when air flows past it. Lift is the force that holds an aircraft up. This page shows how to call the library from Excel. You type a formula in a cell. Excel shows the result in the cell, or in the cells next to it. For the words used in the library (chord, camber, angle of attack and more), see [the function guide](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/functions.md).
 
 ## Install
 
-There are two ways to load the functions into Excel. Both ways give the same 18 functions in the namespace `AEROBASIC`.
+There are two ways to load the functions into Excel. Both ways give the same 28 functions in the namespace `AEROBASIC`.
 
 - **Office.js add-in.** The add-in is a web page and a manifest file. Excel loads it from a web address. It works in Excel for the web, Excel for Windows and Excel for Mac that support custom functions. This page describes this add-in.
 - **XLL.** An XLL is a file that desktop Excel for Windows loads as a native add-in. See [the XLL page](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/excel-xll.md).
@@ -731,6 +731,419 @@ The result, row by row:
 **Method:** It puts one horseshoe vortex on each strip and solves the linear equations for the strength of each vortex.
 
 Not in this language: naca4_thickness_batch, naca4_camber_batch, elliptic_wing_batch, batch_kernel
+
+### `THWAITES_THETA`
+
+**In plain words:** Gives the momentum thickness at the last flow station.
+
+**Call:** `=AEROBASIC.THWAITES_THETA(x, u, nu)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x` | numeric vector | length | Station positions | Starts at zero, strictly increasing, at least two stations |
+| `u` | numeric vector | length/time | Edge speeds | Positive, finite; same length as x |
+| `nu` | number | length²/time | Kinematic viscosity | Positive, finite |
+
+**Result:** Momentum thickness in length units.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`=AEROBASIC.THWAITES_THETA(A1:A3,B1:B3,0.000015)`.
+
+**Method:** Thwaites integral method. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `THWAITES_LAMBDA`
+
+**In plain words:** Gives the pressure-gradient parameter from momentum thickness.
+
+**Call:** `=AEROBASIC.THWAITES_LAMBDA(theta, nu, dudx)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `theta` | number | length | Momentum thickness | Nonnegative, finite |
+| `nu` | number | length²/time | Kinematic viscosity | Positive, finite |
+| `dudx` | number | 1/time | Edge speed gradient | Finite |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`=AEROBASIC.THWAITES_LAMBDA(0.001, 1.5e-5, 10)`.
+
+**Method:** Thwaites integral method. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `THWAITES_L_CB`
+
+**In plain words:** Gives the laminar shear correlation.
+
+**Call:** `=AEROBASIC.THWAITES_L_CB(lambda)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `lambda` | number | 1 | Pressure-gradient parameter | [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`=AEROBASIC.THWAITES_L_CB(0.05)`.
+
+**Method:** Thwaites integral method. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `THWAITES_H_CB`
+
+**In plain words:** Gives the laminar shape factor.
+
+**Call:** `=AEROBASIC.THWAITES_H_CB(lambda)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `lambda` | number | 1 | Pressure-gradient parameter | [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`=AEROBASIC.THWAITES_H_CB(0)`.
+
+**Method:** Thwaites integral method. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `KP_DELTA_STAR_RATIO`
+
+**In plain words:** Gives the displacement thickness divided by layer thickness.
+
+**Call:** `=AEROBASIC.KP_DELTA_STAR_RATIO(lambda)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `lambda` | number | 1 | Pressure-gradient parameter | [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`=AEROBASIC.KP_DELTA_STAR_RATIO(0)`.
+
+**Method:** Karman-Pohlhausen quartic profile. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `KP_THETA_RATIO`
+
+**In plain words:** Gives the momentum thickness divided by layer thickness.
+
+**Call:** `=AEROBASIC.KP_THETA_RATIO(lambda)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `lambda` | number | 1 | Pressure-gradient parameter | [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`=AEROBASIC.KP_THETA_RATIO(0)`.
+
+**Method:** Karman-Pohlhausen quartic profile. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `KP_WALL_SHEAR_PARAMETER`
+
+**In plain words:** Gives the wall shear parameter of the quartic profile.
+
+**Call:** `=AEROBASIC.KP_WALL_SHEAR_PARAMETER(lambda)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `lambda` | number | 1 | Pressure-gradient parameter | [-0.09, 0.1] for Thwaites; [-12, 12] for the quartic profile |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`=AEROBASIC.KP_WALL_SHEAR_PARAMETER(-12)`.
+
+**Method:** Karman-Pohlhausen quartic profile. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `HEAD_H1_CB`
+
+**In plain words:** Gives the turbulent entrainment shape parameter.
+
+**Call:** `=AEROBASIC.HEAD_H1_CB(h)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `h` | number | 1 | Shape factor | Above 1.1 for Head; above 1 for skin friction, finite |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`=AEROBASIC.HEAD_H1_CB(1.4)`.
+
+**Method:** Head entrainment fit of Cebeci and Bradshaw. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `HEAD_ENTRAINMENT_F_CB`
+
+**In plain words:** Gives the turbulent entrainment function.
+
+**Call:** `=AEROBASIC.HEAD_ENTRAINMENT_F_CB(h1)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `h1` | number | 1 | Entrainment shape parameter | Above 3, finite |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`=AEROBASIC.HEAD_ENTRAINMENT_F_CB(4)`.
+
+**Method:** Head entrainment fit of Cebeci and Bradshaw. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+### `LUDWIEG_TILLMANN_CF`
+
+**In plain words:** Gives the turbulent skin-friction coefficient.
+
+**Call:** `=AEROBASIC.LUDWIEG_TILLMANN_CF(h, re_theta)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `h` | number | 1 | Shape factor | Above 1.1 for Head; above 1 for skin friction, finite |
+| `re_theta` | number | 1 | Momentum-thickness Reynolds number | Positive, finite |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid input outside the model ranges; nonfinite result on overflow.
+
+**Example:**
+
+`=AEROBASIC.LUDWIEG_TILLMANN_CF(1.4, 1000)`.
+
+**Method:** Ludwieg-Tillmann skin-friction law. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
+
+
+### `LIFTING_LINE_GENERAL`
+
+**In plain words:** Finds lift, induced drag and roll for a straight wing with a different angle at each span station.
+
+**Call:** `=AEROBASIC.LIFTING_LINE_GENERAL(8,0.4,6,{0.06,0.1,0.12})`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| ar, taper, a0 | number | none, none, per radian | aspect ratio, tip/root chord ratio, section slope | ar and a0 > 0; taper in [0,10] |
+| alpha | range | radians | full-span station angles | 1..500 finite values |
+| work | range | none | overwritten scratch space | at least n*(n+1) values; tail preserved |
+
+**Result:** One row of [CL, CDi, Cl] with no units.
+
+**Errors:** Invalid inputs and nonfinite arithmetic give #NUM!; singular systems give #VALUE!. The message names the bad argument.
+
+**Example:** `=AEROBASIC.LIFTING_LINE_GENERAL(8,0.4,6,{0.06,0.1,0.12})` gives, rounded to six decimal places:
+
+```text
+0.466521 0.009426 0.020240
+```
+
+**Method:** Full-span Fourier collocation with every integer sine order.
+
+### `VLM_GENERAL`
+
+**In plain words:** Finds lift, induced drag and pitch for a wing with several chord rows, camber slopes and dihedral.
+
+**Call:** `=AEROBASIC.VLM_GENERAL(6,1,0,0.1,10,1)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| ar, taper, sweep, alpha | number | none, none, radians, radians | wing geometry and incidence | ar>0; taper in [0,10]; absolute sweep<=1.4; finite alpha |
+| strips, rows | int | none | span strips and chord rows | even strips in 2..100; rows in 1..8; product<=200 |
+| options | VlmOptions[T] | radians and half-span units | spacing, dihedral, slopes, moment reference | see options below |
+| work | range | none | overwritten scratch space | at least N*(N+1); tail preserved |
+
+**Result:** One row of [CL, CDi, CM] with no units.
+
+**Errors:** Invalid inputs and nonfinite arithmetic give #NUM!; singular systems give #VALUE!. The message names the bad argument.
+
+**Example:** `=AEROBASIC.VLM_GENERAL(6,1,0,0.1,10,1)` gives, rounded to six decimal places:
+
+```text
+0.443139 0.009611 -0.110231
+```
+
+**Method:** Three-dimensional horseshoe influences, a dense solve and Trefftz-plane induced drag.
+
+Station angles are read across rows at theta=pi*(j+1)/(n+1), y/b=-cos(theta)/2, relative to section zero lift. Positive Cl means more lift at positive y. The plain VLM call uses equal spacing and a flat wing. Optional arguments follow rows: spacing (0 equal or 1 cosine), dihedral in [-1.2,1.2] radians, xref, zref in half-span units, and a range with N slopes in [-1,1], ordered by strip then chord row. All default to zero or no slopes.
+
+Not in this language: lifting_line_nonlinear
+
+`lifting_line_nonlinear` requires an arbitrary section callback. Worksheet custom functions and the import-free WebAssembly module have no callback channel. Use native Go, Ada or Rust for caller curves.
+
+### `NACA5_REFLEX_CONSTANTS`
+
+**In plain words:** Gives the reflexed mean-line constants.
+
+**Call:** `=AEROBASIC.NACA5_REFLEX_CONSTANTS(221)`.
+
+**Inputs:** All numeric inputs must be finite.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `designation` | number | none | Reflexed designation | 221, 231, 241 or 251 |
+
+**Result:** One row of values. Coordinates use chord units; slopes and constants have no units.
+
+**Errors:** Invalid inputs give `#NUM!`; other failures give `#VALUE!`.
+
+**Example:** `=AEROBASIC.NACA5_REFLEX_CONSTANTS(221)` gives:
+
+```text
+0.130000000000 51.990000000000 0.000763853771
+```
+
+**Method:** The Rust NACA section equations through WebAssembly.
+
+### `NACA5_REFLEX_CAMBER`
+
+**In plain words:** Gives the mean-line height and slope.
+
+**Call:** `=AEROBASIC.NACA5_REFLEX_CAMBER(221, 0.3, 0.5)`.
+
+**Inputs:** All numeric inputs must be finite.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `designation` | number | none | Reflexed designation | 221, 231, 241 or 251 |
+| `design_cl` | number | none | Design lift | (0,2] |
+| `x` | number | chord | Position | [0,1] for reflexed; (0,1] for 6-series |
+
+**Result:** One row of values. Coordinates use chord units; slopes and constants have no units.
+
+**Errors:** Invalid inputs give `#NUM!`; other failures give `#VALUE!`.
+
+**Example:** `=AEROBASIC.NACA5_REFLEX_CAMBER(221, 0.3, 0.5)` gives:
+
+```text
+0.007674516718 -0.020677161744
+```
+
+**Method:** The Rust NACA section equations through WebAssembly.
+
+### `NACA5_REFLEX_SURFACE`
+
+**In plain words:** Gives the reflexed surface points.
+
+**Call:** `=AEROBASIC.NACA5_REFLEX_SURFACE(221, 0.3, 0.12, 0.5, 0)`.
+
+**Inputs:** All numeric inputs must be finite.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `designation` | number | none | Reflexed designation | 221, 231, 241 or 251 |
+| `design_cl` | number | none | Design lift | (0,2] |
+| `t` | number | chord | Thickness ratio | (0,1] |
+| `x` | number | chord | Position | [0,1] for reflexed; (0,1] for 6-series |
+| `te` | number | none | Trailing edge | 0 open or 1 closed |
+
+**Result:** One row of values. Coordinates use chord units; slopes and constants have no units.
+
+**Errors:** Invalid inputs give `#NUM!`; other failures give `#VALUE!`.
+
+**Example:** `=AEROBASIC.NACA5_REFLEX_SURFACE(221, 0.3, 0.12, 0.5, 0)` gives:
+
+```text
+0.501094420221 0.060603455176 0.498905579779 -0.045254421740
+```
+
+**Method:** The Rust NACA section equations through WebAssembly.
+
+### `NACA6_MEAN_LINE`
+
+**In plain words:** Gives the mean-line height and slope.
+
+**Call:** `=AEROBASIC.NACA6_MEAN_LINE(0.5, 0.3, 0.5)`.
+
+**Inputs:** All numeric inputs must be finite.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | number | none | Loaded chord fraction | [0,1) |
+| `design_cl` | number | none | Design lift | (0,2] |
+| `x` | number | chord | Position | [0,1] for reflexed; (0,1] for 6-series |
+
+**Result:** One row of values. Coordinates use chord units; slopes and constants have no units.
+
+**Errors:** Invalid inputs give `#NUM!`; other failures give `#VALUE!`.
+
+**Example:** `=AEROBASIC.NACA6_MEAN_LINE(0.5, 0.3, 0.5)` gives:
+
+```text
+0.022063560015 -0.015915494309
+```
+
+**Method:** The Rust NACA section equations through WebAssembly.
+
+### `NACA6_MEAN_LINE_G_H`
+
+**In plain words:** Gives the 6-series constants.
+
+**Call:** `=AEROBASIC.NACA6_MEAN_LINE_G_H(0.5)`.
+
+**Inputs:** All numeric inputs must be finite.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | number | none | Loaded chord fraction | [0,1) |
+
+**Result:** One row of values. Coordinates use chord units; slopes and constants have no units.
+
+**Errors:** Invalid inputs give `#NUM!`; other failures give `#VALUE!`.
+
+**Example:** `=AEROBASIC.NACA6_MEAN_LINE_G_H(0.5)` gives:
+
+```text
+-0.201713204860 -0.500000000000
+```
+
+**Method:** The Rust NACA section equations through WebAssembly.
 
 ## Errors
 
