@@ -23,7 +23,13 @@ public final class AeroBasicException extends RuntimeException {
         /** panic. */
         PANIC,
         /** unknown error. */
-        UNKNOWN_ERROR
+        UNKNOWN_ERROR,
+        /** a standard deviation is negative, infinite or NaN. */
+        BAD_STD_DEV,
+        /** the correlation matrix is not valid. */
+        BAD_CORRELATION,
+        /** the output has no correct standard deviation. */
+        UNAVAILABLE
     }
     /** Copied C detail code field. */
     private final int code;
@@ -54,6 +60,21 @@ public final class AeroBasicException extends RuntimeException {
         foundValue = d.get(JAVA_DOUBLE, 40);
         field = d.getString(48);
         reason = d.getString(80);
+    }
+    private AeroBasicException(Kind kind, String field, String reason) {
+        super(kind + ": " + field + ": " + reason);
+        this.code = kind.ordinal();
+        set = 0;
+        expected = 0;
+        found = 0;
+        index = 0;
+        expectedValue = 0.0;
+        foundValue = 0.0;
+        this.field = field;
+        this.reason = reason;
+    }
+    static AeroBasicException of(Kind kind, String field, String reason) {
+        return new AeroBasicException(kind, field, reason);
     }
     static AeroBasicException from(int code, MemorySegment detail) {
         return new AeroBasicException(code, detail);
