@@ -9,6 +9,7 @@
        01 WS-EDGE PIC S9(9) COMP-5 VALUE 0.
        01 WS-RC PIC S9(9) COMP-5.
        01 WS-SHOW PIC 9.99999999.
+       01 WS-TEXT PIC X(80).
        LINKAGE SECTION.
        01 RM-NOTE-TEXT-U PIC X(80).
        PROCEDURE DIVISION.
@@ -39,4 +40,8 @@
                USING BY VALUE RM-OUT-NOTE-U(1)
                RETURNING RM-NOTE-PTR-U
            SET ADDRESS OF RM-NOTE-TEXT-U TO RM-NOTE-PTR-U
-           DISPLAY "note " FUNCTION TRIM(RM-NOTE-TEXT-U).
+      *> the text ends at the first NUL byte
+           MOVE SPACES TO WS-TEXT
+           UNSTRING RM-NOTE-TEXT-U DELIMITED BY X"00" INTO WS-TEXT
+           END-UNSTRING
+           DISPLAY "note " FUNCTION TRIM(WS-TEXT).

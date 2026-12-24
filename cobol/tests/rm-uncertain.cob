@@ -243,6 +243,87 @@
                      BY VALUE RM-NO-CORR-U WS-FOURIER
                      BY REFERENCE RM-OUT-TABLE-U RM-GRAD-TABLE-U RM-ERROR
                RETURNING WS-RC
+           PERFORM EXPECT-OK
+           MOVE "thwaites_l_cb" TO WS-NAME
+           MOVE "0.03" TO WS-IN-TXT
+           PERFORM LOAD-INPUTS
+           CALL STATIC "rm_aerobasic_thwaites_l_cb_propagate"
+               USING BY REFERENCE RM-VALUES-TABLE-U RM-STD-DEVS-TABLE-U
+                     BY VALUE RM-NO-CORR-U
+                     BY REFERENCE RM-OUT-TABLE-U RM-GRAD-TABLE-U RM-ERROR
+               RETURNING WS-RC
+           PERFORM EXPECT-OK
+           MOVE "thwaites_h_cb" TO WS-NAME
+           MOVE "0.03" TO WS-IN-TXT
+           PERFORM LOAD-INPUTS
+           CALL STATIC "rm_aerobasic_thwaites_h_cb_propagate"
+               USING BY REFERENCE RM-VALUES-TABLE-U RM-STD-DEVS-TABLE-U
+                     BY VALUE RM-NO-CORR-U
+                     BY REFERENCE RM-OUT-TABLE-U RM-GRAD-TABLE-U RM-ERROR
+               RETURNING WS-RC
+           PERFORM EXPECT-OK
+           MOVE "kp_delta_star_ratio" TO WS-NAME
+           MOVE "0.5" TO WS-IN-TXT
+           PERFORM LOAD-INPUTS
+           CALL STATIC "rm_aerobasic_kp_delta_star_ratio_propagate"
+               USING BY REFERENCE RM-VALUES-TABLE-U RM-STD-DEVS-TABLE-U
+                     BY VALUE RM-NO-CORR-U
+                     BY REFERENCE RM-OUT-TABLE-U RM-GRAD-TABLE-U RM-ERROR
+               RETURNING WS-RC
+           PERFORM EXPECT-OK
+           MOVE "kp_theta_ratio" TO WS-NAME
+           MOVE "0.5" TO WS-IN-TXT
+           PERFORM LOAD-INPUTS
+           CALL STATIC "rm_aerobasic_kp_theta_ratio_propagate"
+               USING BY REFERENCE RM-VALUES-TABLE-U RM-STD-DEVS-TABLE-U
+                     BY VALUE RM-NO-CORR-U
+                     BY REFERENCE RM-OUT-TABLE-U RM-GRAD-TABLE-U RM-ERROR
+               RETURNING WS-RC
+           PERFORM EXPECT-OK
+           MOVE "kp_wall_shear_parameter" TO WS-NAME
+           MOVE "0.5" TO WS-IN-TXT
+           PERFORM LOAD-INPUTS
+           CALL STATIC "rm_aerobasic_kp_wall_shear_parameter_propagate"
+               USING BY REFERENCE RM-VALUES-TABLE-U RM-STD-DEVS-TABLE-U
+                     BY VALUE RM-NO-CORR-U
+                     BY REFERENCE RM-OUT-TABLE-U RM-GRAD-TABLE-U RM-ERROR
+               RETURNING WS-RC
+           PERFORM EXPECT-OK
+           MOVE "head_h1_cb" TO WS-NAME
+           MOVE "1.9" TO WS-IN-TXT
+           PERFORM LOAD-INPUTS
+           CALL STATIC "rm_aerobasic_head_h1_cb_propagate"
+               USING BY REFERENCE RM-VALUES-TABLE-U RM-STD-DEVS-TABLE-U
+                     BY VALUE RM-NO-CORR-U
+                     BY REFERENCE RM-OUT-TABLE-U RM-GRAD-TABLE-U RM-ERROR
+               RETURNING WS-RC
+           PERFORM EXPECT-OK
+           MOVE "head_entrainment_f_cb" TO WS-NAME
+           MOVE "3.5" TO WS-IN-TXT
+           PERFORM LOAD-INPUTS
+           CALL STATIC "rm_aerobasic_head_entrainment_f_cb_propagate"
+               USING BY REFERENCE RM-VALUES-TABLE-U RM-STD-DEVS-TABLE-U
+                     BY VALUE RM-NO-CORR-U
+                     BY REFERENCE RM-OUT-TABLE-U RM-GRAD-TABLE-U RM-ERROR
+               RETURNING WS-RC
+           PERFORM EXPECT-OK
+           MOVE "ludwieg_tillmann_cf" TO WS-NAME
+           MOVE "1.4,3000" TO WS-IN-TXT
+           PERFORM LOAD-INPUTS
+           CALL STATIC "rm_aerobasic_ludwieg_tillmann_cf_propagate"
+               USING BY REFERENCE RM-VALUES-TABLE-U RM-STD-DEVS-TABLE-U
+                     BY VALUE RM-NO-CORR-U
+                     BY REFERENCE RM-OUT-TABLE-U RM-GRAD-TABLE-U RM-ERROR
+               RETURNING WS-RC
+           PERFORM EXPECT-OK
+           MOVE "thwaites_lambda" TO WS-NAME
+           MOVE "0.001,0.00001,2.5" TO WS-IN-TXT
+           PERFORM LOAD-INPUTS
+           CALL STATIC "rm_aerobasic_thwaites_lambda_propagate"
+               USING BY REFERENCE RM-VALUES-TABLE-U RM-STD-DEVS-TABLE-U
+                     BY VALUE RM-NO-CORR-U
+                     BY REFERENCE RM-OUT-TABLE-U RM-GRAD-TABLE-U RM-ERROR
+               RETURNING WS-RC
            PERFORM EXPECT-OK.
 
        CHECK-PLAIN-BITS.
@@ -368,9 +449,9 @@
                ADD 1 TO WS-CHECKS
                MOVE 0 TO WS-HITS
                INSPECT RM-FIELD TALLYING WS-HITS FOR ALL "std_dev"
-               IF WS-RC NOT = RM-BAD-STD-DEV-U OR WS-HITS = 0
+               IF FUNCTION MOD(WS-RC 256) NOT = RM-BAD-STD-DEV-U OR WS-HITS = 0
                    ADD 1 TO WS-FAILS
-                   DISPLAY "FAIL bad std_dev " WS-J " status " WS-RC
+                   DISPLAY "FAIL bad std_dev " WS-J " status " WS-RC " " RM-FIELD
                END-IF
            END-PERFORM
       *> a nominal error keeps its reason
@@ -378,7 +459,7 @@
            PERFORM LOAD-INPUTS
            PERFORM RUN-THICKNESS
            ADD 1 TO WS-CHECKS
-           IF WS-RC NOT = RM-INVALID-INPUT
+           IF FUNCTION MOD(WS-RC 256) NOT = RM-INVALID-INPUT
                OR FUNCTION TRIM(RM-REASON) = SPACES
                ADD 1 TO WS-FAILS
                DISPLAY "FAIL nominal error status " WS-RC
@@ -396,7 +477,7 @@
            CALL STATIC "rm_cobol_note_text"
                USING BY VALUE RM-OUT-NOTE-U(1) BY REFERENCE WS-TXT
            MOVE 0 TO WS-HITS
-           INSPECT WS-TXT TALLYING WS-HITS FOR ALL "near_limit"
+           INSPECT WS-TXT TALLYING WS-HITS FOR ALL "standard deviations"
            IF WS-RC NOT = RM-OK OR WS-NOTE-KIND NOT = RM-NOTE-NEAR-LIMIT-U
                OR WS-NOTE-ARG NOT = 1 OR WS-HITS = 0
                ADD 1 TO WS-FAILS
@@ -479,6 +560,78 @@
                        RETURNING WS-RC
                WHEN WS-NAME = "thin_naca4"
                    CALL STATIC "rm_aerobasic_thin_naca4_propagate"
+                       USING BY REFERENCE RM-VALUES-TABLE-U
+                                          RM-STD-DEVS-TABLE-U
+                             BY VALUE RM-NO-CORR-U
+                             BY REFERENCE RM-OUT-TABLE-U RM-GRAD-TABLE-U
+                                          RM-ERROR
+                       RETURNING WS-RC
+               WHEN WS-NAME = "thwaites_l_cb"
+                   CALL STATIC "rm_aerobasic_thwaites_l_cb_propagate"
+                       USING BY REFERENCE RM-VALUES-TABLE-U
+                                          RM-STD-DEVS-TABLE-U
+                             BY VALUE RM-NO-CORR-U
+                             BY REFERENCE RM-OUT-TABLE-U RM-GRAD-TABLE-U
+                                          RM-ERROR
+                       RETURNING WS-RC
+               WHEN WS-NAME = "thwaites_h_cb"
+                   CALL STATIC "rm_aerobasic_thwaites_h_cb_propagate"
+                       USING BY REFERENCE RM-VALUES-TABLE-U
+                                          RM-STD-DEVS-TABLE-U
+                             BY VALUE RM-NO-CORR-U
+                             BY REFERENCE RM-OUT-TABLE-U RM-GRAD-TABLE-U
+                                          RM-ERROR
+                       RETURNING WS-RC
+               WHEN WS-NAME = "kp_delta_star_ratio"
+                   CALL STATIC "rm_aerobasic_kp_delta_star_ratio_propagate"
+                       USING BY REFERENCE RM-VALUES-TABLE-U
+                                          RM-STD-DEVS-TABLE-U
+                             BY VALUE RM-NO-CORR-U
+                             BY REFERENCE RM-OUT-TABLE-U RM-GRAD-TABLE-U
+                                          RM-ERROR
+                       RETURNING WS-RC
+               WHEN WS-NAME = "kp_theta_ratio"
+                   CALL STATIC "rm_aerobasic_kp_theta_ratio_propagate"
+                       USING BY REFERENCE RM-VALUES-TABLE-U
+                                          RM-STD-DEVS-TABLE-U
+                             BY VALUE RM-NO-CORR-U
+                             BY REFERENCE RM-OUT-TABLE-U RM-GRAD-TABLE-U
+                                          RM-ERROR
+                       RETURNING WS-RC
+               WHEN WS-NAME = "kp_wall_shear_parameter"
+                   CALL STATIC "rm_aerobasic_kp_wall_shear_parameter_propagate"
+                       USING BY REFERENCE RM-VALUES-TABLE-U
+                                          RM-STD-DEVS-TABLE-U
+                             BY VALUE RM-NO-CORR-U
+                             BY REFERENCE RM-OUT-TABLE-U RM-GRAD-TABLE-U
+                                          RM-ERROR
+                       RETURNING WS-RC
+               WHEN WS-NAME = "head_h1_cb"
+                   CALL STATIC "rm_aerobasic_head_h1_cb_propagate"
+                       USING BY REFERENCE RM-VALUES-TABLE-U
+                                          RM-STD-DEVS-TABLE-U
+                             BY VALUE RM-NO-CORR-U
+                             BY REFERENCE RM-OUT-TABLE-U RM-GRAD-TABLE-U
+                                          RM-ERROR
+                       RETURNING WS-RC
+               WHEN WS-NAME = "head_entrainment_f_cb"
+                   CALL STATIC "rm_aerobasic_head_entrainment_f_cb_propagate"
+                       USING BY REFERENCE RM-VALUES-TABLE-U
+                                          RM-STD-DEVS-TABLE-U
+                             BY VALUE RM-NO-CORR-U
+                             BY REFERENCE RM-OUT-TABLE-U RM-GRAD-TABLE-U
+                                          RM-ERROR
+                       RETURNING WS-RC
+               WHEN WS-NAME = "ludwieg_tillmann_cf"
+                   CALL STATIC "rm_aerobasic_ludwieg_tillmann_cf_propagate"
+                       USING BY REFERENCE RM-VALUES-TABLE-U
+                                          RM-STD-DEVS-TABLE-U
+                             BY VALUE RM-NO-CORR-U
+                             BY REFERENCE RM-OUT-TABLE-U RM-GRAD-TABLE-U
+                                          RM-ERROR
+                       RETURNING WS-RC
+               WHEN WS-NAME = "thwaites_lambda"
+                   CALL STATIC "rm_aerobasic_thwaites_lambda_propagate"
                        USING BY REFERENCE RM-VALUES-TABLE-U
                                           RM-STD-DEVS-TABLE-U
                              BY VALUE RM-NO-CORR-U

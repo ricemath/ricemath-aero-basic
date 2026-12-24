@@ -74,7 +74,7 @@ fn the_cobol_measured_calls_pass_their_program() {
         &lib,
     );
     assert!(text.contains("COBOL UNCERTAIN PASSED"), "{text}");
-    assert!(text.contains("reference rows 3"), "{text}");
+    assert!(text.contains("reference rows 00043"), "{text}");
 }
 
 /// Given the new -U example, when it is compiled and run, then it calls the C function by
@@ -87,7 +87,7 @@ fn the_cobol_uncertain_example_shows_the_note_text() {
     };
     let text = build_and_run("cobol/examples/uncertain.cob", "uncertain", &[], &lib);
     assert!(text.contains("half thickness 0.06001"), "{text}");
-    assert!(text.contains("near_limit"), "{text}");
+    assert!(text.contains("within 2 standard deviations"), "{text}");
 }
 
 /// Given the COBOL user page, when its text is read, then plain usage comes first and a later
@@ -121,7 +121,7 @@ fn every_in_scope_cobol_function_has_a_u_entry() {
     for line in scope.lines().filter(|l| l.contains("| In scope |")) {
         let name = line.split('`').nth(1).unwrap().rsplit("::").next().unwrap();
         if !plain.contains(&format!("rm_aerobasic_{name}(")) {
-            continue; // not in the COBOL binding (the Thwaites functions)
+            continue; // not in the COBOL binding (none today)
         }
         seen += 1;
         let entry = name.to_uppercase().replace('_', "-");
@@ -132,5 +132,5 @@ fn every_in_scope_cobol_function_has_a_u_entry() {
             "{name} call"
         );
     }
-    assert_eq!(seen, 17);
+    assert_eq!(seen, 26);
 }
