@@ -198,4 +198,273 @@ package body Ricemath_Aero_Basic.Thwaites is
          Ok := False;
          E := (Kind => Not_Finite);
    end Ludwieg_Tillmann_Cf;
+
+   --  Measured overloads. The derivatives are written here in Ada.
+   function Lcb_Lo_Grad (X : Real) return Real
+   is (1.57 - 3.6 * X);
+   function Lcb_Hi_Grad (X : Real) return Real
+   is (1.402 + 0.018 * 0.107 / ((X + 0.107) * (X + 0.107)));
+   function Lcb_Grad (X : Real) return Real
+   is (if X >= 0.0 then Lcb_Hi_Grad (X) else Lcb_Lo_Grad (X));
+   function Shape_Grad (X : Real) return Real is
+      Z    : constant Real := 0.25 - X;
+      V, D : Real := 0.0;
+   begin
+      for C of Real_Array'[4576.0, -3337.0, 854.0, -83.5, 4.14, 2.0] loop
+         D := D * Z + V;
+         V := V * Z + C;
+      end loop;
+      return -D;
+   end Shape_Grad;
+   function Displacement_Grad (X : Real) return Real
+   is (-1.0 / 120.0 + 0.0 * X);
+   function Momentum_Grad (X : Real) return Real
+   is (-1.0 / 945.0 - 2.0 * X / 9072.0);
+   function Wall_Shear_Grad (X : Real) return Real
+   is (1.0 / 6.0 + 0.0 * X);
+   function H1_Lo_Grad (X : Real) return Real
+   is (-1.287 * 0.8234 * Power (X - 1.1, -2.287));
+   function H1_Hi_Grad (X : Real) return Real
+   is (-3.064 * 1.5501 * Power (X - 0.6778, -4.064));
+   function H1_Grad (X : Real) return Real
+   is (if X <= 1.6 then H1_Lo_Grad (X) else H1_Hi_Grad (X));
+   function H1_Step return Real
+   is (abs
+         ((3.3 + 1.5501 * Power (1.6 - 0.6778, -3.064))
+          - (3.3 + 0.8234 * Power (1.6 - 1.1, -1.287))));
+   function Entrainment_Grad (X : Real) return Real
+   is (0.0306 * (-0.6169) * Power (X - 3.0, -1.6169));
+
+   generic
+      with
+        procedure Plain
+          (X : Real; R : out Real; Ok : out Boolean; E : out Error);
+      with function Grad (X : Real) return Real;
+      Name : String;
+      Lo, Hi : Real;
+      Has_Seam : Boolean := False;
+      At_X, Step : Real := 0.0;
+      with function G_Lo (X : Real) return Real is Grad;
+      with function G_Hi (X : Real) return Real is Grad;
+      Reason : String := "";
+   procedure Measured_One
+     (X   : Measured;
+      Res : out Measured_Result;
+      Ok  : out Boolean;
+      E   : out Error);
+
+   procedure Measured_One
+     (X   : Measured;
+      Res : out Measured_Result;
+      Ok  : out Boolean;
+      E   : out Error)
+   is
+      V, G, Total, Seam_Grad : Real;
+      Hit, Jump              : Boolean;
+   begin
+      Res := (Inputs => 1, others => <>);
+      Unc.Check_Std_Devs ([1 => X.Std_Dev], Ok, E);
+      if not Ok then
+         return;
+      end if;
+      Plain (X.Value, V, Ok, E);
+      if not Ok then
+         return;
+      end if;
+      G := Grad (X.Value);
+      Ops.Finite (G, Ok, E);
+      if not Ok then
+         return;
+      end if;
+      Res.Value := V;
+      if Has_Seam then
+         Unc.Seam_One
+           (X.Value, X.Std_Dev, At_X, Step, G_Lo (X.Value), G_Hi (X.Value),
+            Hit, Jump, Total, Seam_Grad);
+         if Jump then
+            Res.Value := 0.0;
+            Res.Note := Unc.Gone (Reason);
+            raise Unc.Unavailable_Output with Reason;
+         elsif Hit then
+            Res.Std_Dev := Total;
+            Res.Gradient := [Seam_Grad];
+            Res.Note := Unc.Near (Name);
+            return;
+         end if;
+      end if;
+      Res.Gradient := [G];
+      Res.Std_Dev := abs G * X.Std_Dev;
+      if Unc.Near_Limit_Of (X.Value, X.Std_Dev, Lo, Hi) then
+         Res.Note := Unc.Near (Name);
+      end if;
+   exception
+      when Constraint_Error =>
+         Ok := False;
+         E := (Kind => Not_Finite);
+   end Measured_One;
+
+   procedure ML is new
+     Measured_One (L, Lcb_Grad, "lambda", -0.09, 0.1, True, 0.0, 0.0,
+                   Lcb_Lo_Grad, Lcb_Hi_Grad, "jump in the output near lambda = 0");
+   procedure MH is new Measured_One (H, Shape_Grad, "lambda", -0.09, 0.1);
+   procedure MD is new
+     Measured_One (D, Displacement_Grad, "lambda", -12.0, 12.0);
+   procedure MM is new Measured_One (M, Momentum_Grad, "lambda", -12.0, 12.0);
+   procedure MW is new
+     Measured_One (W, Wall_Shear_Grad, "lambda", -12.0, 12.0);
+   procedure MH1 is new
+     Measured_One (H1, H1_Grad, "h", 1.1, Real'Last, True, 1.6, H1_Step,
+                   H1_Lo_Grad, H1_Hi_Grad, "jump in the output near h = 1.6");
+   procedure MF is new
+     Measured_One (F, Entrainment_Grad, "h1", 3.0, Real'Last);
+
+   procedure Thwaites_L_Cb
+     (Lambda : Measured;
+      Result : out Measured_Result;
+      Ok     : out Boolean;
+      E      : out Error)
+   renames ML;
+   procedure Thwaites_H_Cb
+     (Lambda : Measured;
+      Result : out Measured_Result;
+      Ok     : out Boolean;
+      E      : out Error)
+   renames MH;
+   procedure Kp_Delta_Star_Ratio
+     (Lambda : Measured;
+      Result : out Measured_Result;
+      Ok     : out Boolean;
+      E      : out Error)
+   renames MD;
+   procedure Kp_Theta_Ratio
+     (Lambda : Measured;
+      Result : out Measured_Result;
+      Ok     : out Boolean;
+      E      : out Error)
+   renames MM;
+   procedure Kp_Wall_Shear_Parameter
+     (Lambda : Measured;
+      Result : out Measured_Result;
+      Ok     : out Boolean;
+      E      : out Error)
+   renames MW;
+   procedure Head_H1_Cb
+     (H      : Measured;
+      Result : out Measured_Result;
+      Ok     : out Boolean;
+      E      : out Error)
+   renames MH1;
+   procedure Head_Entrainment_F_Cb
+     (H1     : Measured;
+      Result : out Measured_Result;
+      Ok     : out Boolean;
+      E      : out Error)
+   renames MF;
+
+   procedure Thwaites_Lambda
+     (Theta, Nu, Dudx : Measured;
+      Corr            : Correlation;
+      Result          : out Measured_Result;
+      Ok              : out Boolean;
+      E               : out Error)
+   is
+      V, T2   : Real;
+      S       : constant Unc.Real_Array :=
+        [Theta.Std_Dev, Nu.Std_Dev, Dudx.Std_Dev];
+      G       : Unc.Real_Array (1 .. 3);
+   begin
+      Result := (Inputs => 3, others => <>);
+      Unc.Check_Std_Devs (S, Ok, E);
+      if not Ok then
+         return;
+      end if;
+      Unc.Check_Corr (Corr, 3, Ok, E);
+      if not Ok then
+         return;
+      end if;
+      Thwaites_Lambda (Theta.Value, Nu.Value, Dudx.Value, V, Ok, E);
+      if not Ok then
+         return;
+      end if;
+      T2 := Theta.Value * Theta.Value;
+      G :=
+        [2.0 * Theta.Value * Dudx.Value / Nu.Value,
+         -T2 * Dudx.Value / (Nu.Value * Nu.Value),
+         T2 / Nu.Value];
+      Result.Value := V;
+      Result.Gradient := G;
+      Result.Std_Dev := Unc.Deviation (G, S, Corr);
+      if Unc.Near_Limit_Of (Theta.Value, Theta.Std_Dev, 0.0, Real'Last) then
+         Result.Note := Unc.Near ("theta");
+      elsif Unc.Near_Limit_Of (Nu.Value, Nu.Std_Dev, 0.0, Real'Last) then
+         Result.Note := Unc.Near ("nu");
+      end if;
+      Ops.Finite (Result.Std_Dev, Ok, E);
+   exception
+      when Constraint_Error =>
+         Ok := False;
+         E := (Kind => Not_Finite);
+   end Thwaites_Lambda;
+
+   procedure Thwaites_Lambda
+     (Theta, Nu, Dudx : Measured;
+      Result          : out Measured_Result;
+      Ok              : out Boolean;
+      E               : out Error) is
+   begin
+      Thwaites_Lambda
+        (Theta, Nu, Dudx, Unc.Identity (3), Result, Ok, E);
+   end Thwaites_Lambda;
+
+   procedure Ludwieg_Tillmann_Cf
+     (H, Re_Theta : Measured;
+      Corr        : Correlation;
+      Result      : out Measured_Result;
+      Ok          : out Boolean;
+      E           : out Error)
+   is
+      V : Real;
+      S : constant Unc.Real_Array := [H.Std_Dev, Re_Theta.Std_Dev];
+      G : Unc.Real_Array (1 .. 2);
+   begin
+      Result := (Inputs => 2, others => <>);
+      Unc.Check_Std_Devs (S, Ok, E);
+      if not Ok then
+         return;
+      end if;
+      Unc.Check_Corr (Corr, 2, Ok, E);
+      if not Ok then
+         return;
+      end if;
+      Ludwieg_Tillmann_Cf (H.Value, Re_Theta.Value, V, Ok, E);
+      if not Ok then
+         return;
+      end if;
+      G :=
+        [-0.678 * Real (Wide.Log (10.0)) * V, -0.268 * V / Re_Theta.Value];
+      Result.Value := V;
+      Result.Gradient := G;
+      Result.Std_Dev := Unc.Deviation (G, S, Corr);
+      if Unc.Near_Limit_Of (H.Value, H.Std_Dev, 1.0, Real'Last) then
+         Result.Note := Unc.Near ("h");
+      elsif Unc.Near_Limit_Of
+          (Re_Theta.Value, Re_Theta.Std_Dev, 0.0, Real'Last)
+      then
+         Result.Note := Unc.Near ("re_theta");
+      end if;
+      Ops.Finite (Result.Std_Dev, Ok, E);
+   exception
+      when Constraint_Error =>
+         Ok := False;
+         E := (Kind => Not_Finite);
+   end Ludwieg_Tillmann_Cf;
+
+   procedure Ludwieg_Tillmann_Cf
+     (H, Re_Theta : Measured;
+      Result      : out Measured_Result;
+      Ok          : out Boolean;
+      E           : out Error) is
+   begin
+      Ludwieg_Tillmann_Cf (H, Re_Theta, Unc.Identity (2), Result, Ok, E);
+   end Ludwieg_Tillmann_Cf;
 end Ricemath_Aero_Basic.Thwaites;
