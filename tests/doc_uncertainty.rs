@@ -34,10 +34,14 @@ fn guide_example_prints_documented_output() {
 #[test]
 fn guide_rust_block_is_the_tested_code() {
     let tests: String = include_str!("doc_uncertainty.rs")
+        .lines()
+        .filter(|line| !line.trim_start().starts_with("use "))
+        .collect::<String>()
         .split_whitespace()
         .collect();
     let page: String = block(PAGE, "```rust\n")
         .lines()
+        .filter(|line| !line.starts_with("use "))
         .map(|line| match line.strip_prefix("println!(") {
             Some(rest) => format!("writeln!(out, {}.unwrap();", rest.trim_end_matches(';')),
             None => line.to_string(),
