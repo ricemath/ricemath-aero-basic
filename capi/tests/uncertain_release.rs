@@ -52,7 +52,11 @@ fn packaged_consumers_compile() {
                 .arg(&src)
                 .output()
                 .unwrap();
-            assert!(out.status.success(), "{cc} {name}: {}", String::from_utf8_lossy(&out.stderr));
+            assert!(
+                out.status.success(),
+                "{cc} {name}: {}",
+                String::from_utf8_lossy(&out.stderr)
+            );
         }
     }
 }
@@ -80,15 +84,27 @@ fn example_checks_status_and_note() {
         .arg(&bin)
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     let run = Command::new(&bin).output().unwrap();
     let text = String::from_utf8_lossy(&run.stdout).to_string();
     assert!(run.status.success(), "{text}");
     assert!(text.contains("plain: yc"), "{text}");
     assert!(text.contains("yc: "), "{text}");
-    assert!(text.contains("bad std_dev: code 264 field std_dev"), "{text}");
+    assert!(
+        text.contains("bad std_dev: code 264 field std_dev"),
+        "{text}"
+    );
     let src = read("capi/examples/uncertain_note.c");
-    for word in ["note", "NEAR_LIMIT", "UNAVAILABLE", "rm_aero_basic_note_text"] {
+    for word in [
+        "note",
+        "NEAR_LIMIT",
+        "UNAVAILABLE",
+        "rm_aero_basic_note_text",
+    ] {
         assert!(src.contains(word), "{word}");
     }
 }
@@ -103,7 +119,10 @@ fn page_section_order_and_content() {
     assert!(page.find("## Quick start").unwrap() < at);
     assert!(page.find("## Errors").unwrap() < at);
     let sec = &page[at..];
-    assert!(!sec[title.len()..].contains("\n## "), "the section is the last one");
+    assert!(
+        !sec[title.len()..].contains("\n## "),
+        "the section is the last one"
+    );
     for word in [
         "rm_aerobasic_naca4_camber(",
         "rm_aero_basic_naca4_camber_u(",
@@ -121,7 +140,9 @@ fn page_section_order_and_content() {
     ] {
         assert!(sec.contains(word), "missing {word}");
     }
-    let last = sec.rfind("### The propagation form").expect("propagation heading");
+    let last = sec
+        .rfind("### The propagation form")
+        .expect("propagation heading");
     assert!(sec.find("### Checking the note").unwrap() < last);
     assert!(sec[last..].contains("_propagate"));
     assert!(!sec[last + 5..].contains("\n### "));
