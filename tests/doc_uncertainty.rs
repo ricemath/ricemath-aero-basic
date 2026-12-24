@@ -24,6 +24,9 @@ fn guide_example_prints_documented_output() {
     writeln!(out, "plain: {plain}").unwrap();
     writeln!(out, "uncertain: {r}").unwrap();
     writeln!(out, "same bits: {}", r.value.to_bits() == plain.to_bits()).unwrap();
+    let edge = Measured::new(0.995, 0.004).unwrap();
+    let near = naca4_thickness_u(t, edge, TrailingEdge::Open).unwrap();
+    writeln!(out, "near the end: {near}").unwrap();
     assert_eq!(out, block(PAGE, "```text\n"));
 }
 
@@ -33,10 +36,13 @@ fn guide_rust_block_is_the_tested_code() {
     let tests: String = include_str!("doc_uncertainty.rs")
         .split_whitespace()
         .collect();
-    let page = block(PAGE, "```rust\n")
-        .replace("println!(", "writeln!(out,")
-        .replace("));\n", ")).unwrap();\n")
-        .replace("\");\n", "\").unwrap();\n");
+    let page: String = block(PAGE, "```rust\n")
+        .lines()
+        .map(|line| match line.strip_prefix("println!(") {
+            Some(rest) => format!("writeln!(out, {}.unwrap();", rest.trim_end_matches(';')),
+            None => line.to_string(),
+        })
+        .collect();
     let body: String = page.split_whitespace().collect();
     assert!(!body.is_empty());
     assert!(tests.contains(&body));

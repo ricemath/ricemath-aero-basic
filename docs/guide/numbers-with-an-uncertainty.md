@@ -11,5 +11,7 @@ println!("uncertain: {r}");
 println!("same bits: {}", r.value.to_bits() == plain.to_bits());
 ```
 ```text
-x
+plain: 0.06001726639397028
+uncertain: 0.06001726639397028 +/- 0.005001438866164189
+same bits: true
 ```
