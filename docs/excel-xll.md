@@ -177,7 +177,7 @@ The Wine harness checks all 18 registrations, bit equality with C exports,
 input errors, coercion and fixture replay. It skips f32 rows (Excel uses double)
 and exactly those fixture rows whose integer count exceeds 2^53, with a separate
 boundary/error test for that rule. It reads generated reference results, not logs.
-`excel-xll/tests/docs.c` calls exported UDFs for the example, compares the text
+`excel-xll/tests/docs.inc` calls exported UDFs for the example, compares the text
 block below exactly, checks every registered Excel id has a table row, and prints
 the first differing example line. A negative test supplies a changed line in a
 memory and verifies rejection.
