@@ -3,7 +3,6 @@ package aerobasic
 import (
 	"errors"
 	"math"
-	"os"
 	"reflect"
 	"sort"
 	"strings"

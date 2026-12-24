@@ -3,7 +3,6 @@ package aerobasic
 import (
 	"fmt"
 	"math"
-	"os"
 	"regexp"
 	"strings"
 	"testing"
