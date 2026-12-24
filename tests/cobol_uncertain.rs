@@ -126,7 +126,10 @@ fn every_in_scope_cobol_function_has_a_u_entry() {
         seen += 1;
         let entry = name.to_uppercase().replace('_', "-");
         assert!(copy.contains(&format!("RM-{entry}-IN-U ")), "{name} inputs");
-        assert!(copy.contains(&format!("RM-{entry}-OUT-U ")), "{name} outputs");
+        assert!(
+            copy.contains(&format!("RM-{entry}-OUT-U ")),
+            "{name} outputs"
+        );
         assert!(
             test.contains(&format!("rm_aerobasic_{name}_propagate")),
             "{name} call"
