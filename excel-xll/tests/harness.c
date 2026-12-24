@@ -638,6 +638,7 @@ static void boundary_layer_replay(const char *dir) {
   }
 }
 #include "newfns.inc"
+#include "uncertain.inc"
 int main(int argc, char **argv) {
   if (argc < 5) { return 2; }
   wchar_t path[PATH_CAP];
@@ -661,6 +662,8 @@ int main(int argc, char **argv) {
   replay_results(argv[2]);
   boundary_layer_replay(argv[3]);
   new_function_replay(argv[4]);
+  uncertain_replay(argv[4]);
+  uncertain_edges();
   (void)printf("harness: %d registered, %d failures\n", (int)g_reg_count, g_failures);
   return g_failures == 0 ? 0 : 1;
 }
