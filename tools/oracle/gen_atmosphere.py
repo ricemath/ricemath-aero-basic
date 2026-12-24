@@ -126,13 +126,13 @@ def rows() -> list[tuple[str, str, list[str], Num]]:
     return out
 
 
-def render() -> str:
+def fixture_text() -> str:
     """Return the fixture text (deterministic: no date, no clock)."""
     head = f"{HEADER_PREFIX}is not the writer; written by {GENERATOR} {VERSION}"
     head += f"; mpmath {mp.__version__}; 50 digits"
     cols = "function\tcase\targs\tvalue"
     with mp.workdps(50):
-        body = ["\t".join((f, c, ",".join(a), mp.nstr(v, 40))) for f, c, a, v in rows()]
+        body = ["\t".join((f, c, ",".join(a), str(mp.nstr(v, 40)))) for f, c, a, v in rows()]
     note = "# file: independent atmosphere reference values; inputs are exact decimals"
     return "\n".join([head, note, cols, *body]) + "\n"
 
@@ -166,7 +166,7 @@ def main() -> None:
     ap.add_argument("--no-manifest", action="store_true")
     opts = ap.parse_args()
     target = pathlib.Path(opts.out)
-    target.write_text(render(), encoding="utf-8")
+    target.write_text(fixture_text(), encoding="utf-8")
     if opts.no_manifest is False:
         update_manifest(target)
     sys.stderr.write("atmosphere: wrote " + str(target) + "\n")
