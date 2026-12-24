@@ -34,11 +34,15 @@ await test("the _U functions agree with the reference table in value and std_dev
     const s = sds.split(",").map(Number);
     const tail = exact === undefined ? [] : [Number(exact)];
     const rows = fn(...v, ...tail, ...s) as number[][];
-    const plainResult = plainFns[base]!(...v, ...tail);
-    const nominal = typeof plainResult === "number" ? [plainResult] : (plainResult as number[][])[0];
-    const row = rows[Number(out)]!;
-    assert.equal(row[0], (nominal as number[])[Number(out)], `${name} value bits`);
-    assert.ok(near(row[1] as number, Number(sd), 1e-9), `${name} ${out} std_dev`);
+    const plainFn = plainFns[base];
+    assert.ok(plainFn, `${name} has a plain function`);
+    const plainResult = plainFn(...v, ...tail);
+    const nominal =
+      typeof plainResult === "number" ? [plainResult] : (plainResult as number[][])[0];
+    const row = rows[Number(out)];
+    assert.ok(row && nominal, `${name} has row ${out}`);
+    assert.equal(row[0], nominal[Number(out)], `${name} value bits`);
+    assert.ok(near(Number(row[1]), Number(sd), 1e-9), `${name} ${out} std_dev`);
     checked += 1;
   }
   assert.ok(checked > 30, `checked ${String(checked)}`);
