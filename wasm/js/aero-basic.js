@@ -18,6 +18,9 @@ export const STATUS = Object.freeze({
   NULL_POINTER: 5,
   PANIC: 6,
   UNKNOWN_ERROR: 7,
+  BAD_STD_DEV: 8,
+  BAD_CORRELATION: 9,
+  UNAVAILABLE: 10,
   BAD_CALL: 100,
 });
 
@@ -50,6 +53,10 @@ export class AeroBasicError extends Error {
  *   rm_aerobasic_wasm_args: (count: number) => number,
  *   rm_aerobasic_wasm_call: (fn: number) => number,
  *   rm_aerobasic_wasm_call_f32: (fn: number) => number,
+ *   rm_aerobasic_wasm_measured: (fn: number) => number,
+ *   rm_aerobasic_wasm_measured_f32: (fn: number) => number,
+ *   rm_aerobasic_wasm_measured_info: (fn: number) => number,
+ *   rm_aerobasic_wasm_note_text: (note: number) => number,
  *   rm_aerobasic_wasm_result_ptr: () => number,
  *   rm_aerobasic_wasm_result_len: () => number,
  *   rm_aerobasic_wasm_error_ptr: () => number,
@@ -161,14 +168,128 @@ function shaped(values, shape) {
   return Object.freeze(Object.fromEntries(shape.map((field, i) => [field, values[i]])));
 }
 
+/** The exact (never measured) arguments of the measured forms. */
+const EXACT = new Set(['te', 'n', 'designation']);
+
+/**
+ * True for a measured record: a non-null object that is not a list.
+ * @param {unknown} v
+ * @returns {v is Record<string, unknown>}
+ */
+function isRecord(v) {
+  return v !== null && typeof v === 'object' && typeof (/** @type {{ length?: unknown }} */ (v).length) !== 'number';
+}
+
+/**
+ * True for a RiceMath `Uncertain` object (by its class name or tag): its correlations would be lost.
+ * @param {Record<string, unknown>} v
+ */
+function isRiceMath(v) {
+  const tag = Reflect.get(v, Symbol.toStringTag);
+  return tag === 'Uncertain' || v.constructor?.name === 'Uncertain';
+}
+
+/**
+ * The measured call of a member, or `undefined` when the call is plain (the plain path then
+ * runs and reports its own errors). Called only after a nonnumeric argument was found.
+ * @param {Raw} raw
+ * @param {number} fn
+ * @param {string} member
+ * @param {readonly string[]} params
+ * @param {Shape} shape
+ * @param {(fn: number) => number} runMeasured
+ * @param {Arg[]} args
+ * @returns {unknown}
+ */
+function measuredCall(raw, fn, member, params, shape, runMeasured, args) {
+  const info = raw.rm_aerobasic_wasm_measured_info(fn);
+  if (info === 0 || args.length !== params.length || !args.some(isRecord)) return undefined;
+  const [lead, n, tail, outputs] = [info & 255, (info >>> 8) & 255, (info >>> 16) & 255, info >>> 24];
+  /** @type {number[]} */
+  const exact = [];
+  /** @type {number[]} */
+  const values = [];
+  /** @type {number[]} */
+  const sds = [];
+  /** @type {string[]} */
+  const names = [];
+  params.forEach((param, i) => {
+    const arg = /** @type {unknown} */ (args[i]);
+    if (EXACT.has(param)) {
+      if (typeof arg !== 'number') throw new AeroBasicError(STATUS.INVALID_INPUT, 'invalid_input', param, 'an exact argument must be a plain number');
+      exact.push(arg);
+      return;
+    }
+    names.push(param);
+    if (typeof arg === 'number') {
+      values.push(arg);
+      sds.push(0);
+    } else if (isRecord(arg) && isRiceMath(arg)) {
+      throw new AeroBasicError(STATUS.BAD_CORRELATION, 'bad_correlation', param, 'a RiceMath Uncertain object loses its correlations: pass { value, stdDev } records');
+    } else if (isRecord(arg) && typeof arg.value === 'number') {
+      const sd = arg.stdDev === undefined ? 0 : arg.stdDev;
+      if (typeof sd !== 'number' || !Number.isFinite(sd) || sd < 0) {
+        throw new AeroBasicError(STATUS.BAD_STD_DEV, 'bad_std_dev', 'stdDev', 'the standard deviation is negative or not finite');
+      }
+      values.push(arg.value);
+      sds.push(sd);
+    } else throw new AeroBasicError(STATUS.INVALID_INPUT, 'invalid_input', param, 'an argument is a number or a { value, stdDev } record');
+  });
+  const flat = [...exact.slice(0, lead), ...values, ...sds, ...exact.slice(lead, lead + tail)];
+  const at = raw.rm_aerobasic_wasm_args(flat.length);
+  new Float64Array(raw.memory.buffer, at, flat.length).set(flat);
+  const status = runMeasured(fn);
+  if (status !== STATUS.OK) throw failure(raw, status);
+  const result = new Float64Array(raw.memory.buffer, raw.rm_aerobasic_wasm_result_ptr(), raw.rm_aerobasic_wasm_result_len());
+  const fields = Array.isArray(shape) ? shape : ['value'];
+  /** @type {Array<{ name: string, warn: string, gone: string }>} */
+  const warnings = [];
+  /** @type {Record<string, string>} */
+  const unavailable = {};
+  /** @type {Record<string, unknown>} */
+  const out = {};
+  for (let k = 0; k < outputs; k += 1) {
+    const base = k * (3 + n);
+    const note = /** @type {number} */ (result[base + 2]);
+    const field = fields[k] ?? `output${k}`;
+    const kind = note & 255;
+    const gone = kind === 2;
+    if (gone) unavailable[field] = text(raw, raw.rm_aerobasic_wasm_note_text(note));
+    if (kind === 1) {
+      const input = names[((note >>> 8) & 255) - 1] ?? '';
+      warnings.push(/** @type {never} */ ({ kind: 'near_limit', input, output: field }));
+    }
+    out[field] = Object.freeze({
+      value: gone ? null : result[base],
+      stdDev: gone ? null : result[base + 1],
+      gradient: Object.freeze(gone ? null : Array.from(result.subarray(base + 3, base + 3 + n))),
+    });
+  }
+  if (Object.keys(unavailable).length === outputs) {
+    throw new AeroBasicError(STATUS.UNAVAILABLE, 'unavailable', '', Object.values(unavailable)[0] ?? 'no standard deviation is available');
+  }
+  const seen = new Set();
+  for (const w of warnings) {
+    const key = /** @type {{ input: string }} */ (/** @type {unknown} */ (w)).input;
+    if (!seen.has(key)) {
+      seen.add(key);
+      console.warn(`near_limit: ${key} is within 2 standard deviations of a limit or a seam (${member})`);
+    }
+  }
+  const frozen = Object.freeze(warnings.map((w) => Object.freeze({ ...w })));
+  if (!Array.isArray(shape)) return Object.freeze({ ...(/** @type {object} */ (out.value)), warnings: frozen, unavailable: Object.freeze(unavailable) });
+  return Object.freeze({ ...out, warnings: frozen, unavailable: Object.freeze(unavailable) });
+}
+
 /**
  * The functions of one precision: `call(name, args)` and one member per row of the member table.
  * @param {Raw} raw
  * @param {readonly string[]} names
  * @param {(fn: number) => number} run
+ * @param {(fn: number) => number} runMeasured
  * @returns {Readonly<Record<string, (...args: Arg[]) => unknown>>}
  */
-function precision(raw, names, run) {
+function precision(raw, names, run, runMeasured) {
   /**
    * Calls the function `name` on the flattened `args`; gives the frozen result list.
    * @param {string} name
@@ -193,6 +314,10 @@ function precision(raw, names, run) {
   const members = { call: (...args) => call(String(args[0]), /** @type {ArrayLike<Arg>} */ (args[1] ?? [])) };
   for (const [member, name, params, shape] of MEMBERS) {
     members[member] = (...args) => {
+      if (!args.every((a) => typeof a === 'number')) {
+        const measured = measuredCall(raw, names.indexOf(name), member, params, shape, runMeasured, args);
+        if (measured !== undefined) return measured;
+      }
       if (name === 'vlm_general' && args.length >= 6 && args.length <= 11) {
         while (args.length < 10) args.push(0);
         if (args.length === 10) args.push([]);
@@ -258,7 +383,7 @@ export async function load(source) {
     version: text(raw, raw.rm_aerobasic_wasm_version()),
     exports: instance.exports,
     functionNames,
-    f64: precision(raw, functionNames, raw.rm_aerobasic_wasm_call),
-    f32: precision(raw, functionNames, raw.rm_aerobasic_wasm_call_f32),
+    f64: precision(raw, functionNames, raw.rm_aerobasic_wasm_call, raw.rm_aerobasic_wasm_measured),
+    f32: precision(raw, functionNames, raw.rm_aerobasic_wasm_call_f32, raw.rm_aerobasic_wasm_measured_f32),
   });
 }
