@@ -299,7 +299,7 @@ test('CI setup installs the gate prerequisites and fetches locked manifests', ()
   const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
   for (const line of [
     'set -euo pipefail',
-    'sudo apt-get install -y build-essential clang-tidy cppcheck gnat gprbuild libaunit-dev gnucobol openjdk-22-jdk-headless dotnet-sdk-10.0',
+    'sudo apt-get install -y build-essential clang-tidy cppcheck gnat gprbuild libaunit-dev gnucobol gfortran fortran-fpm openjdk-22-jdk-headless dotnet-sdk-10.0',
     'rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown',
     'sudo npm install --global typescript@5.9.3',
     'python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0',
