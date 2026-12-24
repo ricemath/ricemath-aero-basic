@@ -2,10 +2,10 @@ import { AeroBasicError, STATUS } from "../../wasm/js/aero-basic.js";
 import type { TrailingEdge } from "../../wasm/js/aero-basic.js";
 import { call, engine } from "./engine.ts";
 
-function invalid(name: string, reason: string): never {
+export function invalid(name: string, reason: string): never {
   throw new AeroBasicError(STATUS.INVALID_INPUT, "invalid_input", name, reason);
 }
-function trailingEdge(te: number): TrailingEdge {
+export function trailingEdge(te: number): TrailingEdge {
   if (te !== 0 && te !== 1) invalid("te", "must be 0 (open) or 1 (closed)");
   return te;
 }

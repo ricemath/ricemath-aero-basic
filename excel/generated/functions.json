@@ -1029,6 +1029,1036 @@
         "type": "number",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "NACA4_THICKNESS_U",
+      "name": "NACA4_THICKNESS_U",
+      "description": "Returns the NACA 4-digit half thickness, with its standard deviation from the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Thickness/chord, finite in (0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Position in chord units, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "te",
+          "description": "Dimensionless trailing edge: 0 (open), 1 (closed).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t",
+          "description": "Standard deviation of t, in the unit of t; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_x",
+          "description": "Standard deviation of x, in the unit of x; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NACA4_CAMBER_U",
+      "name": "NACA4_CAMBER_U",
+      "description": "Returns the NACA 4-digit mean line and slope, with its standard deviation from the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Camber/chord, finite in [0, 0.5].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Camber position in chord units, finite in [0, 1); positive when m > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Position in chord units, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_m",
+          "description": "Standard deviation of m, in the unit of m; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_p",
+          "description": "Standard deviation of p, in the unit of p; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_x",
+          "description": "Standard deviation of x, in the unit of x; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NACA4_SURFACE_U",
+      "name": "NACA4_SURFACE_U",
+      "description": "Returns the upper and lower NACA 4-digit surface points, with its standard deviation from the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Camber/chord, finite in [0, 0.5].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Camber position in chord units, finite in [0, 1); positive when m > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Thickness/chord, finite in (0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Mean-line position in chord units, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "te",
+          "description": "Dimensionless trailing edge: 0 (open), 1 (closed).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_m",
+          "description": "Standard deviation of m, in the unit of m; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_p",
+          "description": "Standard deviation of p, in the unit of p; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t",
+          "description": "Standard deviation of t, in the unit of t; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_x",
+          "description": "Standard deviation of x, in the unit of x; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NACA4_THICKNESS_MAX_U",
+      "name": "NACA4_THICKNESS_MAX_U",
+      "description": "Returns the maximum half thickness of a NACA 4-digit section, with its standard deviation from the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Thickness/chord, finite in (0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "te",
+          "description": "Dimensionless trailing edge: 0 (open), 1 (closed).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t",
+          "description": "Standard deviation of t, in the unit of t; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "JOUKOWSKI_POINT_U",
+      "name": "JOUKOWSKI_POINT_U",
+      "description": "Returns a point of the Joukowski airfoil, with its standard deviation from the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "mux",
+          "description": "Circle offset in mapping units, finite in [0, 0.5].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "muy",
+          "description": "Circle offset in mapping units, finite in [0, 0.5].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "theta",
+          "description": "Circle angle in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_mux",
+          "description": "Standard deviation of mux, in the unit of mux; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_muy",
+          "description": "Standard deviation of muy, in the unit of muy; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_theta",
+          "description": "Standard deviation of theta, in the unit of theta; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "JOUKOWSKI_LIFT_U",
+      "name": "JOUKOWSKI_LIFT_U",
+      "description": "Returns the lift of the Joukowski airfoil, with its standard deviation from the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "mux",
+          "description": "Circle offset in mapping units, finite in [0, 0.5].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "muy",
+          "description": "Circle offset in mapping units, finite in [0, 0.5].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Angle of attack in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_mux",
+          "description": "Standard deviation of mux, in the unit of mux; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_muy",
+          "description": "Standard deviation of muy, in the unit of muy; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_alpha",
+          "description": "Standard deviation of alpha, in the unit of alpha; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "JOUKOWSKI_CP_U",
+      "name": "JOUKOWSKI_CP_U",
+      "description": "Returns the pressure coefficient on the Joukowski airfoil, with its standard deviation from the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "mux",
+          "description": "Circle offset in mapping units, finite in [0, 0.5].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "muy",
+          "description": "Circle offset in mapping units, finite in [0, 0.5].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Angle of attack in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "theta",
+          "description": "Circle angle in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_mux",
+          "description": "Standard deviation of mux, in the unit of mux; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_muy",
+          "description": "Standard deviation of muy, in the unit of muy; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_alpha",
+          "description": "Standard deviation of alpha, in the unit of alpha; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_theta",
+          "description": "Standard deviation of theta, in the unit of theta; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ELLIPTIC_WING_U",
+      "name": "ELLIPTIC_WING_U",
+      "description": "Returns the lift of an elliptic wing, with its standard deviation from the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "aspect_ratio",
+          "description": "Dimensionless, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a0",
+          "description": "Section lift slope per radian, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Angle of attack in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_aspect_ratio",
+          "description": "Standard deviation of aspect_ratio, in the unit of aspect_ratio; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_a0",
+          "description": "Standard deviation of a0, in the unit of a0; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_alpha",
+          "description": "Standard deviation of alpha, in the unit of alpha; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NACA5_CONSTANTS_U",
+      "name": "NACA5_CONSTANTS_U",
+      "description": "Returns the constants of a NACA 5-digit mean line, with its standard deviation from the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "design_cl",
+          "description": "Design lift coefficient, dimensionless, finite in (0, 2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Camber position in chord units, finite in [0.05, 0.4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_design_cl",
+          "description": "Standard deviation of design_cl, in the unit of design_cl; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_p",
+          "description": "Standard deviation of p, in the unit of p; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NACA5_CAMBER_U",
+      "name": "NACA5_CAMBER_U",
+      "description": "Returns the NACA 5-digit mean line and slope, with its standard deviation from the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "design_cl",
+          "description": "Design lift coefficient, dimensionless, finite in (0, 2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Camber position in chord units, finite in [0.05, 0.4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Position in chord units, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_design_cl",
+          "description": "Standard deviation of design_cl, in the unit of design_cl; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_p",
+          "description": "Standard deviation of p, in the unit of p; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_x",
+          "description": "Standard deviation of x, in the unit of x; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NACA5_SURFACE_U",
+      "name": "NACA5_SURFACE_U",
+      "description": "Returns the upper and lower NACA 5-digit surface points, with its standard deviation from the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "design_cl",
+          "description": "Design lift coefficient, dimensionless, finite in (0, 2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Camber position in chord units, finite in [0.05, 0.4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Thickness/chord, finite in (0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Mean-line position in chord units, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "te",
+          "description": "Dimensionless trailing edge: 0 (open), 1 (closed).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_design_cl",
+          "description": "Standard deviation of design_cl, in the unit of design_cl; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_p",
+          "description": "Standard deviation of p, in the unit of p; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t",
+          "description": "Standard deviation of t, in the unit of t; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_x",
+          "description": "Standard deviation of x, in the unit of x; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THIN_NACA4_U",
+      "name": "THIN_NACA4_U",
+      "description": "Returns the thin-airfoil results of a NACA 4-digit mean line, with its standard deviation from the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Camber/chord, finite in [0, 0.5].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Camber position in chord units, finite in [0, 1); positive when m > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Angle of attack in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_m",
+          "description": "Standard deviation of m, in the unit of m; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_p",
+          "description": "Standard deviation of p, in the unit of p; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_alpha",
+          "description": "Standard deviation of alpha, in the unit of alpha; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THIN_NACA4_FOURIER_U",
+      "name": "THIN_NACA4_FOURIER_U",
+      "description": "Returns a Fourier coefficient of a NACA 4-digit mean line, with its standard deviation from the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Camber/chord, finite in [0, 0.5].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Camber position in chord units, finite in [0, 1); positive when m > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Dimensionless integer in [1, 100000].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_m",
+          "description": "Standard deviation of m, in the unit of m; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_p",
+          "description": "Standard deviation of p, in the unit of p; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THWAITES_LAMBDA_U",
+      "name": "THWAITES_LAMBDA_U",
+      "description": "Returns the thwaites lambda boundary-layer result, with its standard deviation from the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "theta",
+          "description": "Nonnegative momentum thickness, in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Positive kinematic viscosity, length squared per time.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dudx",
+          "description": "Finite speed gradient per time.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_theta",
+          "description": "Standard deviation of theta, in the unit of theta; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_nu",
+          "description": "Standard deviation of nu, in the unit of nu; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_dudx",
+          "description": "Standard deviation of dudx, in the unit of dudx; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THWAITES_L_CB_U",
+      "name": "THWAITES_L_CB_U",
+      "description": "Returns the thwaites l cb boundary-layer result, with its standard deviation from the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "lambda",
+          "description": "Dimensionless pressure-gradient parameter in the model range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_lambda",
+          "description": "Standard deviation of lambda, in the unit of lambda; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THWAITES_H_CB_U",
+      "name": "THWAITES_H_CB_U",
+      "description": "Returns the thwaites h cb boundary-layer result, with its standard deviation from the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "lambda",
+          "description": "Dimensionless pressure-gradient parameter in the model range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_lambda",
+          "description": "Standard deviation of lambda, in the unit of lambda; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "KP_DELTA_STAR_RATIO_U",
+      "name": "KP_DELTA_STAR_RATIO_U",
+      "description": "Returns the kp delta star ratio boundary-layer result, with its standard deviation from the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "lambda",
+          "description": "Dimensionless pressure-gradient parameter in the model range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_lambda",
+          "description": "Standard deviation of lambda, in the unit of lambda; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "KP_THETA_RATIO_U",
+      "name": "KP_THETA_RATIO_U",
+      "description": "Returns the kp theta ratio boundary-layer result, with its standard deviation from the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "lambda",
+          "description": "Dimensionless pressure-gradient parameter in the model range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_lambda",
+          "description": "Standard deviation of lambda, in the unit of lambda; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "KP_WALL_SHEAR_PARAMETER_U",
+      "name": "KP_WALL_SHEAR_PARAMETER_U",
+      "description": "Returns the kp wall shear parameter boundary-layer result, with its standard deviation from the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "lambda",
+          "description": "Dimensionless pressure-gradient parameter in the model range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_lambda",
+          "description": "Standard deviation of lambda, in the unit of lambda; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HEAD_H1_CB_U",
+      "name": "HEAD_H1_CB_U",
+      "description": "Returns the head h1 cb boundary-layer result, with its standard deviation from the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "h",
+          "description": "Dimensionless shape factor in the model range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_h",
+          "description": "Standard deviation of h, in the unit of h; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HEAD_ENTRAINMENT_F_CB_U",
+      "name": "HEAD_ENTRAINMENT_F_CB_U",
+      "description": "Returns the head entrainment f cb boundary-layer result, with its standard deviation from the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "h1",
+          "description": "Dimensionless entrainment shape parameter, above 3.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_h1",
+          "description": "Standard deviation of h1, in the unit of h1; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LUDWIEG_TILLMANN_CF_U",
+      "name": "LUDWIEG_TILLMANN_CF_U",
+      "description": "Returns the ludwieg tillmann cf boundary-layer result, with its standard deviation from the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "h",
+          "description": "Dimensionless shape factor in the model range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_theta",
+          "description": "Positive momentum-thickness Reynolds number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_h",
+          "description": "Standard deviation of h, in the unit of h; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_re_theta",
+          "description": "Standard deviation of re_theta, in the unit of re_theta; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NACA5_REFLEX_CAMBER_U",
+      "name": "NACA5_REFLEX_CAMBER_U",
+      "description": "Returns height in chord units and dimensionless slope of a reflexed mean line, with its standard deviation from the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "designation",
+          "description": "Dimensionless designation: 221, 231, 241 or 251.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "design_cl",
+          "description": "Dimensionless design lift, finite in (0, 2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Position in chord units, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_design_cl",
+          "description": "Standard deviation of design_cl, in the unit of design_cl; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_x",
+          "description": "Standard deviation of x, in the unit of x; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NACA5_REFLEX_SURFACE_U",
+      "name": "NACA5_REFLEX_SURFACE_U",
+      "description": "Returns upper and lower reflexed surface points in chord units, with its standard deviation from the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "designation",
+          "description": "Dimensionless designation: 221, 231, 241 or 251.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "design_cl",
+          "description": "Dimensionless design lift, finite in (0, 2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Thickness/chord, finite in (0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Position in chord units, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "te",
+          "description": "Dimensionless edge: 0 open or 1 closed.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_design_cl",
+          "description": "Standard deviation of design_cl, in the unit of design_cl; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t",
+          "description": "Standard deviation of t, in the unit of t; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_x",
+          "description": "Standard deviation of x, in the unit of x; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NACA6_MEAN_LINE_U",
+      "name": "NACA6_MEAN_LINE_U",
+      "description": "Returns height in chord units and dimensionless slope of a 6-series mean line, with its standard deviation from the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless loaded chord fraction, finite in [0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "design_cl",
+          "description": "Dimensionless design lift, finite in (0, 2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Position in chord units, finite in (0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_a",
+          "description": "Standard deviation of a, in the unit of a; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_design_cl",
+          "description": "Standard deviation of design_cl, in the unit of design_cl; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_x",
+          "description": "Standard deviation of x, in the unit of x; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NACA6_MEAN_LINE_G_H_U",
+      "name": "NACA6_MEAN_LINE_G_H_U",
+      "description": "Returns the dimensionless g and h of a 6-series mean line, with its standard deviation from the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless loaded chord fraction, finite in [0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_a",
+          "description": "Standard deviation of a, in the unit of a; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }

@@ -2,6 +2,7 @@ import { load } from "../../wasm/js/aero-basic.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import type { ExcelErrorCode } from "./engine.ts";
 import * as fns from "./functions.ts";
+import * as ufns from "./functions_u.ts";
 
 // The few Office.js declarations this page needs (no typings package).
 declare const Office: { onReady: (callback?: () => void) => Promise<unknown> };
@@ -52,6 +53,32 @@ export const FUNCTION_MAP: Readonly<Record<string, (...args: never[]) => unknown
   HEAD_H1_CB: fns.head_h1_cb,
   HEAD_ENTRAINMENT_F_CB: fns.head_entrainment_f_cb,
   LUDWIEG_TILLMANN_CF: fns.ludwieg_tillmann_cf,
+  NACA4_THICKNESS_U: ufns.naca4_thickness_u,
+  NACA4_CAMBER_U: ufns.naca4_camber_u,
+  NACA4_SURFACE_U: ufns.naca4_surface_u,
+  NACA4_THICKNESS_MAX_U: ufns.naca4_thickness_max_u,
+  JOUKOWSKI_POINT_U: ufns.joukowski_point_u,
+  JOUKOWSKI_LIFT_U: ufns.joukowski_lift_u,
+  JOUKOWSKI_CP_U: ufns.joukowski_cp_u,
+  ELLIPTIC_WING_U: ufns.elliptic_wing_u,
+  NACA5_CONSTANTS_U: ufns.naca5_constants_u,
+  NACA5_CAMBER_U: ufns.naca5_camber_u,
+  NACA5_SURFACE_U: ufns.naca5_surface_u,
+  THIN_NACA4_U: ufns.thin_naca4_u,
+  THIN_NACA4_FOURIER_U: ufns.thin_naca4_fourier_u,
+  THWAITES_LAMBDA_U: ufns.thwaites_lambda_u,
+  THWAITES_L_CB_U: ufns.thwaites_l_cb_u,
+  THWAITES_H_CB_U: ufns.thwaites_h_cb_u,
+  KP_DELTA_STAR_RATIO_U: ufns.kp_delta_star_ratio_u,
+  KP_THETA_RATIO_U: ufns.kp_theta_ratio_u,
+  KP_WALL_SHEAR_PARAMETER_U: ufns.kp_wall_shear_parameter_u,
+  HEAD_H1_CB_U: ufns.head_h1_cb_u,
+  HEAD_ENTRAINMENT_F_CB_U: ufns.head_entrainment_f_cb_u,
+  LUDWIEG_TILLMANN_CF_U: ufns.ludwieg_tillmann_cf_u,
+  NACA5_REFLEX_CAMBER_U: ufns.naca5_reflex_camber_u,
+  NACA5_REFLEX_SURFACE_U: ufns.naca5_reflex_surface_u,
+  NACA6_MEAN_LINE_U: ufns.naca6_mean_line_u,
+  NACA6_MEAN_LINE_G_H_U: ufns.naca6_mean_line_g_h_u,
 };
 
 const CODES: Readonly<Record<ExcelErrorCode, string>> = {

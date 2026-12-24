@@ -20,6 +20,9 @@ static const char *const k_expect[][6] = {
 #define UDF(fn, name, shape, type, argtext, help) {"xll_" #fn, type, "AEROBASIC." name, argtext, "ricemath aerobasic", help},
 #include "udf_list.h"
 #undef UDF
+#define UDF_U(fn, name, type, argtext, names, help, nout, params, result_type, call) {"xll_" #fn "_u", type, "AEROBASIC." name, argtext, "ricemath aerobasic", help},
+#include "udf_list_u.h"
+#undef UDF_U
 };
 #define ROWS (sizeof k_expect / sizeof k_expect[0])
 static size_t g_reg_count = 0;
@@ -635,6 +638,7 @@ static void boundary_layer_replay(const char *dir) {
   }
 }
 #include "newfns.inc"
+#include "uncertain.inc"
 int main(int argc, char **argv) {
   if (argc < 5) { return 2; }
   wchar_t path[PATH_CAP];
@@ -658,6 +662,8 @@ int main(int argc, char **argv) {
   replay_results(argv[2]);
   boundary_layer_replay(argv[3]);
   new_function_replay(argv[4]);
+  uncertain_replay(argv[4]);
+  uncertain_edges();
   (void)printf("harness: %d registered, %d failures\n", (int)g_reg_count, g_failures);
   return g_failures == 0 ? 0 : 1;
 }

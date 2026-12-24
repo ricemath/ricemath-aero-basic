@@ -6,6 +6,7 @@
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include "ricemath_aerobasic.h"
+#include "ricemath_aero_basic_uncertain.h"
 #include "xll_abi.h"
 #define XLL_EXPORT __declspec(dllexport)
 #define MAX_N ((size_t)128)
@@ -26,7 +27,7 @@ static int excel12v(int fn, XLOPER12 *res, int count, XLOPER12 **opers) {
 static XLOPER12 *error_result(int32_t err) { t_result = (XLOPER12){.val.err = err, .xltype = xltypeErr}; return &t_result; }
 static XLOPER12 *status_result(int32_t code) {
   const int32_t kind = rm_aerobasic_error_kind(code);
-  return error_result(kind >= RM_AEROBASIC_INVALID_INPUT && kind <= RM_AEROBASIC_SINGULAR ? xlerrNum : xlerrValue);
+  return error_result((kind >= RM_AEROBASIC_INVALID_INPUT && kind <= RM_AEROBASIC_SINGULAR) || kind == RM_AERO_BASIC_BAD_STD_DEV ? xlerrNum : xlerrValue);
 }
 /* Publish scalar, row or solution column from the thread-local C output buffer. */
 static XLOPER12 *publish(int32_t code, size_t rows, size_t cols) {
@@ -334,6 +335,9 @@ static const char *const k_rows[][6] = {
 #define UDF(fn, name, shape, type, argtext, help) {"xll_" #fn, type, "AEROBASIC." name, argtext, "ricemath aerobasic", help},
 #include "udf_list.h"
 #undef UDF
+#define UDF_U(fn, name, type, argtext, names, help, nout, params, result_type, call) {"xll_" #fn "_u", type, "AEROBASIC." name, argtext, "ricemath aerobasic", help},
+#include "udf_list_u.h"
+#undef UDF_U
 };
 typedef struct { XCHAR s[MAX_TEXT + 1u]; } CountedText;
 /* Excel strings use a UTF-16 length prefix; metadata is ASCII, at most 255 characters. */
@@ -344,6 +348,66 @@ static void set_str(XLOPER12 *op, CountedText *dst, const char *text) {
   dst->s[0] = (XCHAR)count;
   *op = (XLOPER12){.val.str = dst->s, .xltype = xltypeStr};
 }
+/* A _U function: one row for each output with value, std_dev and note (empty, near_limit or the reason). */
+#define MAX_U_ROWS 4u
+#define U_COLS 3u
+#define M(v, s) ((rm_measured){.value = (v), .std_dev = (s)})
+static _Thread_local CountedText t_notes[MAX_U_ROWS];
+static _Thread_local XLOPER12 t_ucells[MAX_U_ROWS * U_COLS];
+/* An exact choice outside the integer range goes to the library as a value it refuses. */
+static int32_t exact_i32(double d) {
+  int32_t v = 0;
+  return checked_int32(d, &v) ? v : INT32_MIN;
+}
+static uint32_t exact_u32(double d) {
+  size_t v = 0;
+  return checked_size(d, &v) && v <= UINT32_MAX ? (uint32_t)v : UINT32_MAX;
+}
+/* Writes "near_limit: <name>" where the name is the 1-based item of the comma list. */
+static void near_text(XLOPER12 *cell, CountedText *dst, uint32_t index, const char *names) {
+  static const char lead[] = "near_limit: ";
+  char text[MAX_TEXT + 1u] = {0};
+  size_t at = 0;
+  for (size_t i = 0; lead[i] != '\0'; i++) { text[at++] = lead[i]; }
+  uint32_t item = 1u;
+  for (const char *c = names; *c != '\0' && at < MAX_TEXT; c++) {
+    if (*c == ',') { item++; }
+    else if (item == index) { text[at++] = *c; }
+  }
+  set_str(cell, dst, text);
+}
+static XLOPER12 *publish_u(int32_t code, const rm_measured_out *o, size_t rows, const char *names) {
+  if (code != RM_AEROBASIC_OK) { return status_result(code); }
+  for (size_t r = 0; r < rows; r++) {
+    XLOPER12 *c = &t_ucells[r * U_COLS];
+    const uint32_t kind = o[r].note & 255u;
+    if (kind == RM_AERO_BASIC_NOTE_UNAVAILABLE) {
+      c[0] = (XLOPER12){.val.err = xlerrNA, .xltype = xltypeErr};
+      c[1] = c[0];
+      set_str(&c[2], &t_notes[r], rm_aero_basic_note_text(o[r].note));
+      continue;
+    }
+    c[0] = (XLOPER12){.val.num = o[r].value, .xltype = xltypeNum};
+    c[1] = (XLOPER12){.val.num = o[r].std_dev, .xltype = xltypeNum};
+    if (kind == RM_AERO_BASIC_NOTE_NEAR_LIMIT) { near_text(&c[2], &t_notes[r], (o[r].note >> 8) & 255u, names); }
+    else { set_str(&c[2], &t_notes[r], ""); }
+  }
+  t_result = (XLOPER12){.val.array = {t_ucells, (int32_t)rows, (int32_t)U_COLS}, .xltype = xltypeMulti};
+  return &t_result;
+}
+#define UDF_U(fn, name, type, argtext, names, help, nout, params, result_type, call) \
+  XLL_EXPORT XLOPER12 *xll_##fn##_u params; \
+  XLOPER12 *xll_##fn##_u params { \
+    _Static_assert(sizeof(result_type) == (nout) * sizeof(rm_measured_out), "result layout"); \
+    result_type res; \
+    rm_measured_out o[nout]; \
+    (void)memset(&res, 0, sizeof res); \
+    const int32_t code = rm_aero_basic_##fn##_u call; \
+    (void)memcpy(o, &res, sizeof o); \
+    return publish_u(code, o, (nout), names); \
+  }
+#include "udf_list_u.h"
+#undef UDF_U
 static void register_row(const XLOPER12 *module, const char *const *row) {
   CountedText text[6];
   XLOPER12 ops[10] = {0};
