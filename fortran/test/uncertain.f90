@@ -153,7 +153,39 @@ contains
     call check(aerobasic_available(r(1)) .and. aerobasic_available(r(2)), 'seam outputs available')
     call check(r(2)%std_dev > 0, 'seam slope deviation')
     call check(abs(r(2)%gradient(3)) > 0, 'seam gradient')
+    call thin_seam()
   end subroutine seams
+
+  ! Given a thin-airfoil fore-gap seam (break angle 1 radian) inside the interval of p, then the
+  ! tiny step is a corner: the call succeeds, every output stays usable, the seam input is named
+  ! in a near-limit note and the deviations are finite. With an exact p the seam is not reported.
+  subroutine thin_seam()
+    type(measured_result) :: r(4), e(4)
+    integer(c_int32_t) :: status
+    real(c_double) :: p_seam
+    integer :: i
+    logical :: named
+    p_seam = (1.0_c_double - cos(1.0_c_double)) / 2.0_c_double
+    call aerobasic_thin_naca4(measured(0.02_c_double, 0.001_c_double), measured(p_seam, 0.01_c_double), &
+                              measured(0.05_c_double, 0.01_c_double), r, status)
+    call check(status == RM_AEROBASIC_OK, 'thin seam status')
+    named = .false.
+    do i = 1, 4
+      call check(aerobasic_available(r(i)), 'thin seam output available')
+      call check(r(i)%std_dev > 0 .and. r(i)%std_dev < huge(1.0_c_double), 'thin seam std_dev finite')
+      if (r(i)%note_kind == AEROBASIC_NOTE_NEAR_LIMIT) then
+        named = named .or. index(aerobasic_note_text(r(i)), 'near_limit: p') == 1
+      end if
+    end do
+    if (.not. named) print *, (aerobasic_note_text(r(i)), r(i)%note, i=1,4)
+    call check(named, 'thin seam note names p')
+    call aerobasic_thin_naca4(measured(0.02_c_double, 0.001_c_double), measured(p_seam, 0.0_c_double), &
+                              measured(0.05_c_double, 0.01_c_double), e, status)
+    call check(status == RM_AEROBASIC_OK, 'exact seam status')
+    do i = 1, 4
+      call check(e(i)%note_kind == AEROBASIC_NOTE_NONE, 'exact seam input gives no note')
+    end do
+  end subroutine thin_seam
 
   ! Given the reference file of the C ABI, then every in-scope row agrees (relative 1e-9).
   subroutine reference_file()
