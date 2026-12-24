@@ -1,0 +1,1 @@
+- Plan: add guide page numbers-with-an-uncertainty.md, link from index/README/functions.md, add page to check_pages, gate checks examples. Start: read check_pages + tests for guide examples.
