@@ -1384,6 +1384,35 @@ Output: `cl=0.231626 cdi=0.002135 roll=-0.000000`
 
 **Method:** A fixed-point iteration with damping. See [the lifting line note](expansion/x37-lifting-line-asymmetric-load.md).
 
+## Measured inputs
+
+The plain calls above do not change. Each function in this list also accepts a measured value in place of a number: `naca4_thickness`, `naca4_camber`, `naca4_surface`, `naca4_thickness_max`, `naca5_constants`, `naca5_camber`, `naca5_surface`, `naca5_reflex_camber`, `naca5_reflex_surface`, `naca6_mean_line`, `naca6_mean_line_g_h`, `thin_naca4`, `thin_naca4_fourier`, `joukowski_point`, `joukowski_lift`, `joukowski_cp`, `elliptic_wing`, `thwaites_lambda`, `thwaites_l_cb`, `thwaites_h_cb`, `kp_delta_star_ratio`, `kp_theta_ratio`, `kp_wall_shear_parameter`, `head_h1_cb`, `head_entrainment_f_cb` and `ludwieg_tillmann_cf`, each with its `_f32` twin. A measured value is a hash `{ value => 0.12, std_dev => 0.004 }`. Use plain numbers and hashes in the same call, in the same argument order. The choices `te`, `designation` and `n` stay plain numbers. A plain number, or a hash with `std_dev => 0`, is exact.
+
+The two calls side by side:
+
+```perl
+my $plain    = naca4_thickness( 0.12, 0.3, 1 );
+my $measured = naca4_thickness( { value => 0.12, std_dev => 0.004 }, 0.3, 1 );
+printf "%.6f %.6f\n", $plain, $measured->{value};
+printf "std_dev %.6f gradient %.6f %.6f\n", $measured->{std_dev}, @{ $measured->{gradient} };
+```
+
+The `value` is the same number as the plain call. The `std_dev` is the standard deviation of the result. The `gradient` lists the slope of the result for each measured input, in the argument order. A function with several results gives one such hash for each name, for example `$r->{yc}{value}`.
+
+The inputs are independent. Each `std_dev` is in the unit of its input; a temperature `std_dev` is a difference. Do not pass a `Math::RiceMath::Uncertain` object: the call throws `Math::RiceMath::AeroBasic::Error::BadCorrelation`, because the correlations would be lost.
+
+When the inputs are correlated, use the gradient. With the correlation `r` of the two inputs, the standard deviation of the result is `sqrt( g1*g1*u1*u1 + g2*g2*u2*u2 + 2*r*g1*g2*u1*u2 )`, with the gradient `g1`, `g2` and the deviations `u1`, `u2`:
+
+```perl
+my $m = ludwieg_tillmann_cf( { value => 1.4, std_dev => 0.05 }, { value => 2000, std_dev => 100 } );
+my ( $g1, $g2 ) = @{ $m->{gradient} };
+my ( $u1, $u2, $r ) = ( 0.05, 100, 0.5 );
+my $correlated = sqrt( $g1**2 * $u1**2 + $g2**2 * $u2**2 + 2 * $r * $g1 * $g2 * $u1 * $u2 );
+printf "independent %.6g correlated %.6g\n", $m->{std_dev}, $correlated;
+```
+
+The result also has `warnings` and `unavailable`. When an input is within two standard deviations of a limit or of a switch in the formula, the call still gives the full result, adds an entry with `kind` `near_limit` and the input name to `warnings`, and calls `carp`. A result that has no standard deviation near a jump has `undef` in `value`, `std_dev` and `gradient`, and its reason is in `unavailable`. When no result is available, the call throws `Math::RiceMath::AeroBasic::Error::Unavailable`. A negative or nonfinite `std_dev` throws `BadStdDev`. Other bad inputs throw the same errors as the plain call. Tests: `perl/t/05-measured.t`.
+
 ## Errors
 
 A call that fails throws an object. Its class is a subclass of `Math::RiceMath::AeroBasic::Error`. Catch it with `eval` and test it with `->isa`.
@@ -1397,6 +1426,9 @@ A call that fails throws an object. Its class is a subclass of `Math::RiceMath::
 | `Math::RiceMath::AeroBasic::Error::NullPointer` | The C library got a null pointer. |
 | `Math::RiceMath::AeroBasic::Error::Panic` | The Rust core stopped with an internal error. |
 | `Math::RiceMath::AeroBasic::Error::UnknownError` | The status code is not known. |
+| `Math::RiceMath::AeroBasic::Error::BadStdDev` | A `std_dev` of a measured value is negative or not finite. |
+| `Math::RiceMath::AeroBasic::Error::BadCorrelation` | A `Math::RiceMath::Uncertain` object was passed. |
+| `Math::RiceMath::AeroBasic::Error::Unavailable` | A measured call has no result with a standard deviation. |
 | `Math::RiceMath::AeroBasic::Error::LibraryNotFound` | The shared library is missing. The message names `RICEMATH_AERO_BASIC_LIB` and the repository path that the module tried. |
 
 Each error object has these accessors: `status`, `kind`, `kind_name`, `position`, `field`, `reason`, `expected`, `found`, `index`, `expected_value` and `found_value`. The accessors `expected`, `found`, `index`, `expected_value` and `found_value` return `undef` when the library gives no such detail. An error object turns into its message when you print it.
