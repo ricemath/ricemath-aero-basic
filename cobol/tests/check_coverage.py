@@ -2,7 +2,8 @@
 
 Standard library only. A function has a call when its name is in a .cob file under cobol/.
 It has a reason when cobol/README.md has a line `- rm_aerobasic_<name>: <reason>` under the
-heading `## Functions the test program does not call`. Run with `--self-test` for the built-in cases.
+heading `## Functions the test program does not call`.
+Run with `--self-test` for the built-in cases.
 """
 
 import re
@@ -47,7 +48,8 @@ def self_test() -> list[str]:
     readme = f"{HEADING}\n\n- `rm_aerobasic_b`: no fixture replays it.\n"
     if faults(names, 'CALL STATIC "rm_aerobasic_a"', readme):
         failures.append("call and reason must pass")
-    if faults(names, "", readme) != [f"rm_aerobasic_a: no CALL in cobol/ and no reason in {README}"]:
+    none = [f"rm_aerobasic_a: no CALL in cobol/ and no reason in {README}"]
+    if faults(names, "", readme) != none:
         failures.append("a function with neither must fail")
     if not faults(names, 'CALL STATIC "rm_aerobasic_a"', f"{HEADING}\n- rm_aerobasic_b: no.\n"):
         failures.append("a reason of fewer than three words must fail")
