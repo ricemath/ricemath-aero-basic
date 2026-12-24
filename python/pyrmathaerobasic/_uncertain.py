@@ -56,8 +56,7 @@ _BAD_STD_DEV, _BAD_CORRELATION, _UNAVAILABLE_STATUS = 8, 9, 10
 _FUNCTIONS: dict[tuple[str, str], Callable] = {}
 
 
-class NearLimitWarning(UserWarning):
-    """The two-standard-deviation interval of an input leaves its range, or C reports a corner."""
+NearLimitWarning = _types.NearLimitWarning
 
 
 def _measured(value: object) -> bool:
