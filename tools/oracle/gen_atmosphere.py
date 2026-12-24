@@ -128,9 +128,7 @@ def rows() -> list[tuple[str, str, list[str], Num]]:
 
 def render() -> str:
     """Return the fixture text (deterministic: no date, no clock)."""
-    head = "".join(
-        [HEADER_PREFIX, "is not the writer; written by ", GENERATOR, " ", VERSION, "; mpmath ", mp.__version__, "; 50 digits"]
-    )
+    head = f"{HEADER_PREFIX}is not the writer; written by {GENERATOR} {VERSION}; mpmath {mp.__version__}; 50 digits"
     cols = "function\tcase\targs\tvalue"
     with mp.workdps(50):
         body = ["\t".join((fn, case, ",".join(args), mp.nstr(v, 40))) for fn, case, args, v in rows()]
