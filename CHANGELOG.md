@@ -7,6 +7,7 @@ All notable changes for users of ricemath-aero-basic. Each release has its own h
 
 ## Unreleased
 
+- Perl: measured values need a C library newer than 0.1.2; a missing `_propagate` export throws `LibraryNotFound` saying the C library is too old, and the measured tests skip with that reason unless `RICEMATH_AERO_BASIC_REQUIRE` is set.
 - Go: the tests read copies of the fixtures in `go/testdata/`, so `go test ./...` passes in the module alone; the gate has the step "Go: the module alone".
 - MATLAB and Octave: the scalar functions accept measured inputs (scalar structs with `value` and `std_dev`) after the plain path finds a nonnumeric argument; results hold `value`, `std_dev` and `gradient`, near-limit cases call `warning` with `ricemath:aerobasic:near_limit`; plain calls do not change.
 - Add Fortran measured procedures (module `ricemath_aerobasic_uncertain`, types `measured` and `measured_result`, `aerobasic_note_text`) as same-name generics of the plain procedures, with an optional correlation matrix; plain calls do not change.

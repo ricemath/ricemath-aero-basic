@@ -17,6 +17,15 @@ if ( !$native_lib ) {
     plan( skip_all => 'no C library: set RICEMATH_AERO_BASIC_LIB' );
 }
 
+# The measured exports are newer than the C library 0.1.2. Where the library lacks them, the
+# measured parts are skipped with the reason; in the repository checkout (RICEMATH_AERO_BASIC_REQUIRE
+# set) nothing is skipped and a missing export is a failure.
+my $measured_ok  = eval { naca4_thickness( { value => 0.12, std_dev => 0.004 }, 0.3, 1 ); 1 };
+my $measured_why = $measured_ok ? q{} : "the C library is too old for measured values: $@";
+ok( $measured_ok, 'the C library has the measured exports' )
+    if $ENV{RICEMATH_AERO_BASIC_REQUIRE};
+my $skip_measured = !$measured_ok && !$ENV{RICEMATH_AERO_BASIC_REQUIRE};
+
 sub warnings_of {
     my ($code) = @_;
     my @seen;
@@ -76,120 +85,137 @@ my %fields = (
 );
 my $tsv = "$Bin/../../tests/data/uncertain_reference.tsv";
 
-sub read_lines {
-    my ($path) = @_;
-    open my $fh, '<', $path or croak "$path: $!";
-    my @lines = <$fh>;
-    close $fh or croak "close: $!";
-    return @lines;
-}
 SKIP: {
-    skip 'no reference file', 1 if !-f $tsv;
-    my $rows = 0;
-    for my $line ( read_lines($tsv) ) {
-        chomp $line;
-        my ( $name, $out, $v, $s, $g, $sd ) = split /\t/msx, $line;
-        my @v    = split /,/msx, $v;
-        my @s    = split /,/msx, $s;
-        my @want = split /,/msx, $g;
-        my $n    = 0;
-        ( $name, $n ) = split /:/msx, $name if $name =~ /:/msx;
-        my @records = map { { value => $v[$_], std_dev => $s[$_] } } 0 .. $#v;
-        my ( $got, $call, $field );
+    skip( $measured_why, 1 ) if $skip_measured;
 
-        if ( $name eq 'thin_naca4_fourier' ) {
-            ( $got, ) = warnings_of( sub { thin_naca4_fourier( @records, $n ) } );
-            $call = thin_naca4_fourier( @v, $n );
-        }
-        else {
-            ( $got, ) = warnings_of( sub { $plain{$name}->(@records) } );
-            $call = $plain{$name}->(@v);
-        }
-        if ( ref $call eq 'HASH' ) {
-            $field = $fields{$name}[$out];
-            $got   = $got->{$field};
-            $call  = $call->{$field};
-        }
-        ok( same_bits( $got->{value}, $call ),
-            "$name row $rows: nominal bits equal the plain call" );
-        ok( near( $got->{std_dev}, $sd ), "$name row $rows: std_dev agrees" );
-        my $all = 1;
-        for my $i ( 0 .. $#want ) { $all &&= near( $got->{gradient}[$i], $want[$i] ); }
-        ok( $all, "$name row $rows: gradient agrees" );
-        $rows++;
+    sub read_lines {
+        my ($path) = @_;
+        open my $fh, '<', $path or croak "$path: $!";
+        my @lines = <$fh>;
+        close $fh or croak "close: $!";
+        return @lines;
     }
-    ok( $rows > 20, 'the reference rows were replayed' );
-}
+SKIP: {
+        skip 'no reference file', 1 if !-f $tsv;
+        my $rows = 0;
+        for my $line ( read_lines($tsv) ) {
+            chomp $line;
+            my ( $name, $out, $v, $s, $g, $sd ) = split /\t/msx, $line;
+            my @v    = split /,/msx, $v;
+            my @s    = split /,/msx, $s;
+            my @want = split /,/msx, $g;
+            my $n    = 0;
+            ( $name, $n ) = split /:/msx, $name if $name =~ /:/msx;
+            my @records = map { { value => $v[$_], std_dev => $s[$_] } } 0 .. $#v;
+            my ( $got, $call, $field );
 
-# Given mixed numbers and zero deviations, when called, then exact inputs give zero deviation.
-{
-    my $r = naca4_thickness( 0.12, 0.3, 1 );
-    my ($m) = warnings_of( sub { naca4_thickness( { value => 0.12, std_dev => 0 }, 0.3, 1 ) } );
-    ok( same_bits( $m->{value}, $r ), 'zero deviation keeps the nominal bits' );
-    is( $m->{std_dev},              0, 'an exact input gives zero deviation' );
-    is( scalar @{ $m->{gradient} }, 2, 'the gradient has one entry for each measured input' );
-    my ($k) = warnings_of( sub { naca4_thickness( { value => 0.12 }, 0.3, 1 ) } );
-    is( $k->{std_dev}, 0, 'a missing std_dev is exact' );
-    my ($f)
-        = warnings_of( sub { naca4_thickness_f32( { value => 0.12, std_dev => 0.004 }, 0.3, 1 ) } );
-    ok( $f->{std_dev} > 0, 'the f32 form gives a deviation' );
-}
-
-# Given invalid measured inputs, when called, then the errors name the reason.
-{
-    my $e = error_of( sub { naca4_thickness( bless( {}, 'Math::RiceMath::Uncertain' ), 0.3, 1 ) } );
-    isa_ok(
-        $e,
-        ['Math::RiceMath::AeroBasic::Error::BadCorrelation'],
-        'an Uncertain object is rejected'
-    );
-    like( $e->reason, qr/correlations/msx, 'the reason names the lost correlations' );
-    for my $bad ( -1, 'nan', 'inf', '-inf' ) {
-        my $d = error_of( sub { naca4_thickness( { value => 0.12, std_dev => $bad }, 0.3, 1 ) } );
-        isa_ok( $d, ['Math::RiceMath::AeroBasic::Error::BadStdDev'], "std_dev $bad is rejected" );
-        is( $d->field, 'std_dev', 'the field is std_dev' );
+            if ( $name eq 'thin_naca4_fourier' ) {
+                ( $got, ) = warnings_of( sub { thin_naca4_fourier( @records, $n ) } );
+                $call = thin_naca4_fourier( @v, $n );
+            }
+            else {
+                ( $got, ) = warnings_of( sub { $plain{$name}->(@records) } );
+                $call = $plain{$name}->(@v);
+            }
+            if ( ref $call eq 'HASH' ) {
+                $field = $fields{$name}[$out];
+                $got   = $got->{$field};
+                $call  = $call->{$field};
+            }
+            ok( same_bits( $got->{value}, $call ),
+                "$name row $rows: nominal bits equal the plain call" );
+            ok( near( $got->{std_dev}, $sd ), "$name row $rows: std_dev agrees" );
+            my $all = 1;
+            for my $i ( 0 .. $#want ) { $all &&= near( $got->{gradient}[$i], $want[$i] ); }
+            ok( $all, "$name row $rows: gradient agrees" );
+            $rows++;
+        }
+        ok( $rows > 20, 'the reference rows were replayed' );
     }
-    my $p = error_of( sub { naca4_thickness( { value => -1, std_dev => 0.01 }, 0.3, 1 ) } );
-    isa_ok(
-        $p,
-        ['Math::RiceMath::AeroBasic::Error::InvalidInput'],
-        'an invalid nominal point keeps the core error'
-    );
-    isa_ok(
-        error_of( sub { naca4_thickness( 0.12, 0.3, { value => 1 } ) } ),
-        ['Math::RiceMath::AeroBasic::Error::InvalidInput'],
-        'an exact argument must be a plain number'
-    );
-    isa_ok(
-        error_of( sub { naca4_thickness( [1], 0.3, 1 ) } ),
-        ['Math::RiceMath::AeroBasic::Error::InvalidInput'],
-        'a list is not a measured value'
-    );
-}
 
-# Given an input near a limit, when called, then the full result comes with a near_limit warning.
-{
-    my ( $r, @w )
-        = warnings_of( sub { naca4_thickness( 0.12, { value => 0.99, std_dev => 0.01 }, 1 ) } );
-    ok( defined $r->{value},                           'the full result is returned' );
-    ok( ( grep { /near_limit/msx && /\bx\b/msx } @w ), 'carp names near_limit and the input' );
-    is( $r->{warnings}[0]{input}, 'x', 'the warning record names the input' );
-}
+    # Given mixed numbers and zero deviations, when called, then exact inputs give zero deviation.
+    {
+        my $r = naca4_thickness( 0.12, 0.3, 1 );
+        my ($m) = warnings_of( sub { naca4_thickness( { value => 0.12, std_dev => 0 }, 0.3, 1 ) } );
+        ok( same_bits( $m->{value}, $r ), 'zero deviation keeps the nominal bits' );
+        is( $m->{std_dev},              0, 'an exact input gives zero deviation' );
+        is( scalar @{ $m->{gradient} }, 2, 'the gradient has one entry for each measured input' );
+        my ($k) = warnings_of( sub { naca4_thickness( { value => 0.12 }, 0.3, 1 ) } );
+        is( $k->{std_dev}, 0, 'a missing std_dev is exact' );
+        my ($f)
+            = warnings_of(
+            sub { naca4_thickness_f32( { value => 0.12, std_dev => 0.004 }, 0.3, 1 ) } );
+        ok( $f->{std_dev} > 0, 'the f32 form gives a deviation' );
+    }
 
-# Given a corner, when called, then a warning is given and the deviation is finite.
-{
-    my ( $r, @w ) = warnings_of( sub { thwaites_l_cb( { value => 0, std_dev => 0.004 } ) } );
-    ok( ( grep {/near_limit/msx} @w ),                        'a corner warns near_limit' );
-    ok( $r->{std_dev} >= 0 && $r->{std_dev} == $r->{std_dev}, 'the corner deviation is finite' );
-    my ( $z, ) = warnings_of( sub { thwaites_l_cb( { value => 0, std_dev => 0 } ) } );
-    is( $z->{std_dev}, 0, 'a zero-step zero-deviation corner gives zero' );
-}
+    # Given invalid measured inputs, when called, then the errors name the reason.
+    {
+        my $e = error_of(
+            sub { naca4_thickness( bless( {}, 'Math::RiceMath::Uncertain' ), 0.3, 1 ) } );
+        isa_ok(
+            $e,
+            ['Math::RiceMath::AeroBasic::Error::BadCorrelation'],
+            'an Uncertain object is rejected'
+        );
+        like( $e->reason, qr/correlations/msx, 'the reason names the lost correlations' );
+        for my $bad ( -1, 'nan', 'inf', '-inf' ) {
+            my $d
+                = error_of( sub { naca4_thickness( { value => 0.12, std_dev => $bad }, 0.3, 1 ) } );
+            isa_ok(
+                $d,
+                ['Math::RiceMath::AeroBasic::Error::BadStdDev'],
+                "std_dev $bad is rejected"
+            );
+            is( $d->field, 'std_dev', 'the field is std_dev' );
+        }
+        my $p = error_of( sub { naca4_thickness( { value => -1, std_dev => 0.01 }, 0.3, 1 ) } );
+        isa_ok(
+            $p,
+            ['Math::RiceMath::AeroBasic::Error::InvalidInput'],
+            'an invalid nominal point keeps the core error'
+        );
+        isa_ok(
+            error_of( sub { naca4_thickness( 0.12, 0.3, { value => 1 } ) } ),
+            ['Math::RiceMath::AeroBasic::Error::InvalidInput'],
+            'an exact argument must be a plain number'
+        );
+        isa_ok(
+            error_of( sub { naca4_thickness( [1], 0.3, 1 ) } ),
+            ['Math::RiceMath::AeroBasic::Error::InvalidInput'],
+            'a list is not a measured value'
+        );
+    }
 
-# Given a jump, when every output is lost, then the call throws Unavailable.
-{
-    my $e = error_of( sub { head_h1_cb( { value => 1.6, std_dev => 0.01 } ) } );
-    isa_ok( $e, ['Math::RiceMath::AeroBasic::Error::Unavailable'], 'a jump with no output throws' );
-    ok( length $e->reason, 'the reason is given' );
+   # Given an input near a limit, when called, then the full result comes with a near_limit warning.
+    {
+        my ( $r, @w )
+            = warnings_of( sub { naca4_thickness( 0.12, { value => 0.99, std_dev => 0.01 }, 1 ) } );
+        ok( defined $r->{value},                           'the full result is returned' );
+        ok( ( grep { /near_limit/msx && /\bx\b/msx } @w ), 'carp names near_limit and the input' );
+        is( $r->{warnings}[0]{input}, 'x', 'the warning record names the input' );
+    }
+
+    # Given a corner, when called, then a warning is given and the deviation is finite.
+    {
+        my ( $r, @w ) = warnings_of( sub { thwaites_l_cb( { value => 0, std_dev => 0.004 } ) } );
+        ok( ( grep {/near_limit/msx} @w ), 'a corner warns near_limit' );
+        ok( $r->{std_dev} >= 0 && $r->{std_dev} == $r->{std_dev},
+            'the corner deviation is finite' );
+        my ( $z, ) = warnings_of( sub { thwaites_l_cb( { value => 0, std_dev => 0 } ) } );
+        is( $z->{std_dev}, 0, 'a zero-step zero-deviation corner gives zero' );
+    }
+
+    # Given a jump, when every output is lost, then the call throws Unavailable.
+    {
+        my $e = error_of( sub { head_h1_cb( { value => 1.6, std_dev => 0.01 } ) } );
+        isa_ok(
+            $e,
+            ['Math::RiceMath::AeroBasic::Error::Unavailable'],
+            'a jump with no output throws'
+        );
+        ok( length $e->reason, 'the reason is given' );
+    }
+
 }
 
 # Given a function without a measured form, when a record is passed, then the plain path decides.
