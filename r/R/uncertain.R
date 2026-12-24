@@ -51,7 +51,7 @@
 .has_u <- function(args) {
   for (a in args) {
     if (.is_u(a)) return(TRUE)
-    if (is.list(a) && !is.object(a) && any(vapply(a, .is_u, NA))) return(TRUE)
+    if (is.list(a) && !is.object(a) && .has_u(a)) return(TRUE)
   }
   FALSE
 }

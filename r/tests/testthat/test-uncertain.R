@@ -10,7 +10,7 @@ u_new <- function(nominal, sd) {
 u_lift <- function(x) if (inherits(x, "uncertain")) x else structure(list(nominal = x, terms = c()), class = "uncertain")
 u_coef <- function(x, keys) vapply(keys, function(k) if (k %in% names(x$terms)) x$terms[[k]] else 0, 0)
 nominal <- function(x) x$nominal
-std_dev <- function(x) sqrt(sum(x$terms^2))
+std_dev <- function(x) if (is.null(x$raw_sd)) sqrt(sum(x$terms^2)) else x$raw_sd
 covariance <- function(a, b) sum(u_coef(a, names(a$terms)) * u_coef(b, names(a$terms)))
 Ops.uncertain <- function(e1, e2) {
   if (missing(e2)) return(structure(list(nominal = -e1$nominal, terms = -e1$terms), class = "uncertain"))
@@ -86,7 +86,8 @@ test_that("R preserves correlations across calls", {
 
 test_that("R rejects invalid measured inputs", {
   for (bad in c(-1, Inf, NaN)) {
-    expect_error(thwaites_l_cb(u_new(0.03, bad)), "std_dev", class = "aerobasic_error")
+    bad_u <- structure(list(nominal = 0.03, terms = c(), raw_sd = bad), class = "uncertain")
+    expect_error(thwaites_l_cb(bad_u), "std_dev", class = "aerobasic_error")
   }
   e <- tryCatch(thwaites_l_cb(u_new(5, 0.1)), error = function(e) e)
   expect_s3_class(e, "aerobasic_error")
