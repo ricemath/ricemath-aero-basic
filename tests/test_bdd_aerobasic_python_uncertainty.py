@@ -37,9 +37,9 @@ class Dual:
         """Test double: covariance."""
         return sum(c * other.terms.get(k, 0.0) for k, c in self.terms.items())
 
-    def _lift(self, other: object) -> "Dual":
+    def _lift(self, other: "Dual | float") -> "Dual":
         """Test double: _lift."""
-        return other if isinstance(other, Dual) else Dual(float(other), {})
+        return other if isinstance(other, Dual) else Dual(other, {})
 
     def __add__(self, other: object) -> "Dual":
         """Test double: __add__."""

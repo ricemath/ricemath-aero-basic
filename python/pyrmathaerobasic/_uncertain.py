@@ -13,6 +13,7 @@ import functools
 import math
 import warnings
 from collections.abc import Callable
+from typing import Any
 from importlib import import_module
 from operator import index
 from types import ModuleType
@@ -63,7 +64,7 @@ _PLAIN_ONLY = (
 _EXACT = {"designation": ct.c_int32, "te": ct.c_int32, "n": ct.c_uint32}
 _NEAR_LIMIT, _UNAVAILABLE = 1, 2
 _BAD_STD_DEV, _BAD_CORRELATION, _UNAVAILABLE_STATUS = 8, 9, 10
-_FUNCTIONS: dict[tuple[str, str], Callable] = {}
+_FUNCTIONS: dict[tuple[str, str], tuple[Any, Any, Any]] = {}
 
 
 NearLimitWarning = _types.NearLimitWarning
@@ -83,7 +84,7 @@ def _find_measured(value: object, depth: int = 0) -> bool:
     return False
 
 
-def _whole(name: str, value: object, kind: type) -> int:
+def _whole(name: str, value: Any, kind: type) -> int:
     """Give an exact integer argument, with the range check of its C type."""
     number = index(value)
     bits = 8 * ct.sizeof(kind)
@@ -115,7 +116,7 @@ def _correlation(objects: list) -> list[float] | None:
             if i == j:
                 matrix[i * count + j] = 1.0
             elif left is not None and right is not None and sigma[i] > 0 and sigma[j] > 0:
-                cover = getattr(left, "covariance", None)
+                cover: Any = getattr(left, "covariance", None)
                 if callable(cover):
                     matrix[i * count + j] = float(cover(right)) / (sigma[i] * sigma[j])
     return matrix
@@ -123,10 +124,10 @@ def _correlation(objects: list) -> list[float] | None:
 
 def _lowlevel() -> ModuleType:
     """Load the ctypes layer: only a measured call needs the C library."""
-    return import_module(__package__ + "._ctypes")
+    return import_module(__name__.rpartition(".")[0] + "._ctypes")
 
 
-def _binding(name: str, suffix: str) -> tuple[Callable, type, type]:
+def _binding(name: str, suffix: str) -> tuple[Any, Any, Any]:
     """Give the C function, the real type and the output struct of a function."""
     lowlevel = _lowlevel()
 
@@ -146,17 +147,17 @@ def _binding(name: str, suffix: str) -> tuple[Callable, type, type]:
         },
     )
     if key not in _FUNCTIONS:
-        function = getattr(lowlevel.LIB, f"rm_aerobasic_{name}_propagate{suffix}")
+        raw = getattr(lowlevel.LIB, f"rm_aerobasic_{name}_propagate{suffix}")
         types: list = [ct.c_int32] if names[0] == "designation" else []
         types += [ct.POINTER(real)] * 3
         types += [_EXACT[n] for n in names if n in ("te", "n")]
         types += [ct.POINTER(out_type), ct.POINTER(real), ct.POINTER(lowlevel.ErrorDetail)]
-        function.argtypes, function.restype = types, ct.c_int32
+        function = ct.cast(raw, ct.CFUNCTYPE(ct.c_int32, *types))
         _FUNCTIONS[key] = (function, out_type, lowlevel.ErrorDetail)
     return _FUNCTIONS[key]
 
 
-def _gather(name: str, bound: dict) -> tuple[list, list, list, list, list]:
+def _gather(name: str, bound: dict[str, Any]) -> tuple[list, list, list, list, list]:
     """Split the arguments into names, nominals, deviations, caller objects and exact values."""
     names, nominal, sigma, objects, exact = [], [], [], [], []
     for position, pname in enumerate(_SCALAR[name][0].split()):
@@ -190,12 +191,12 @@ def _note_text(note: int) -> str:
     """Give the static text of the C library for a note."""
     lowlevel = _lowlevel()
 
-    function = lowlevel.LIB.rm_aero_basic_note_text
-    function.argtypes, function.restype = [ct.c_uint32], ct.c_char_p
+    raw = lowlevel.LIB.rm_aero_basic_note_text
+    function = ct.cast(raw, ct.CFUNCTYPE(ct.c_char_p, ct.c_uint32))
     return (function(note) or b"").decode()
 
 
-def _propagate(name: str, suffix: str, bound: dict) -> object:
+def _propagate(name: str, suffix: str, bound: dict[str, Any]) -> object:
     """Run the C propagation of a function and build its result."""
     names, nominal, sigma, objects, exact = _gather(name, bound)
     function, out_type, detail_type = _binding(name, suffix)
