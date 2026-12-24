@@ -7,6 +7,7 @@ function varargout = joukowski_point(mux, muy, theta)
 %   theta: Angle round the circle. Unit: radian.
 %   The call writes 2 value(s) to `out`, in this order: `out[0]` = x, `out[1]` = y. two numbers, x and y. The back edge is at x = 2, so the chord is not 1.
 %   Output fields: x, y.
+%   A scalar struct with fields value and std_dev is a measured input; the result then holds value, std_dev and gradient.
 %   Real arrays of one size or scalars broadcast; input shape is kept.
 %   Single input calls the single precision C export and gives single.
 %   Errors: result = f(...) throws ricemath:aerobasic:<kind>; [result, err] = f(...) gives

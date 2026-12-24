@@ -4,6 +4,7 @@
 #include <string.h>
 #include "mex.h"
 #include "ricemath_aerobasic.h"
+#include "ricemath_aero_basic_uncertain.h"
 #define RM_NAME_MAX 64
 static void rm_fail(const char *kind, const char *name, const char *text)
 {
@@ -147,6 +148,145 @@ static const mxArray *rm_shape(const RmMexEntry *e, const mxArray *prhs[])
   }
   return (ref != NULL) ? ref : prhs[1];
 }
+static const char *rm_kind_name(int32_t code)
+{
+  switch (code & 0xff) {
+    case RM_AERO_BASIC_BAD_STD_DEV:
+      return "bad_std_dev";
+    case RM_AERO_BASIC_BAD_CORRELATION:
+      return "bad_correlation";
+    case RM_AERO_BASIC_UNAVAILABLE:
+      return "unavailable";
+    default:
+      return rm_aerobasic_error_kind_name(code);
+  }
+}
+/* Reads one scalar struct with the fields value and std_dev. */
+static void rm_record(const char *name, const mxArray *a, double *value, double *std_dev)
+{
+  if (mxGetNumberOfElements(a) != 1) {
+    rm_fail("invalid_input", name, "a measured input must be one struct, not a struct array");
+  }
+  const mxArray *v = mxGetField(a, 0, "value");
+  const mxArray *s = mxGetField(a, 0, "std_dev");
+  if (v == NULL || s == NULL) {
+    rm_fail("invalid_input", name, "a measured input needs the fields value and std_dev");
+  }
+  *value = rm_scalar(v, 'd');
+  *std_dev = rm_scalar(s, 'd');
+}
+static void rm_gather(const RmMexEntry *e, const mxArray *prhs[], double *v, double *s, double *x)
+{
+  size_t r = 0;
+  size_t k = 0;
+  for (int i = 0; i < e->nin; i++) {
+    const mxArray *a = prhs[i + 1];
+    if (e->kinds[i] != 'd') {
+      if (mxIsStruct(a)) {
+        rm_fail("invalid_input", e->name, "an exact argument must be a plain number");
+      }
+      x[k] = rm_scalar(a, e->kinds[i]);
+      k++;
+    } else if (mxIsStruct(a)) {
+      rm_record(e->name, a, &v[r], &s[r]);
+      r++;
+    } else {
+      v[r] = rm_scalar(a, 'd');
+      s[r] = 0.0;
+      r++;
+    }
+  }
+}
+static void rm_note_warning(const char *name, const RmMexMeasured *m, uint32_t seen)
+{
+  for (unsigned i = 0; i < 32U; i++) {
+    if ((seen & (1U << i)) != 0U) {
+      const char *input = (i == 0U) ? "an input" : m->names[i - 1U];
+      mexWarnMsgIdAndTxt("ricemath:aerobasic:near_limit",
+                         "%s: near_limit: %s is within 2 standard deviations of a limit or a seam",
+                         name, input);
+    }
+  }
+}
+static mxArray *rm_out_struct(const rm_measured_out *o, const double *grad, size_t n)
+{
+  const char *keys[] = {"value", "std_dev", "gradient"};
+  mxArray *r = mxCreateStructMatrix(1, 1, 3, keys);
+  mxSetFieldByNumber(r, 0, 0, mxCreateDoubleScalar(o->value));
+  mxSetFieldByNumber(r, 0, 1, mxCreateDoubleScalar(o->std_dev));
+  mxArray *g = mxCreateDoubleMatrix(1, (mwSize)n, mxREAL);
+  (void)memcpy(mxGetData(g), grad, n * sizeof(double));
+  mxSetFieldByNumber(r, 0, 2, g);
+  return r;
+}
+/* Measured call: reached only after the plain path found a nonnumeric argument. */
+static void rm_measured_call(const RmMexEntry *e, mxArray *plhs[], const mxArray *prhs[],
+                             RmAerobasicErrorDetail *d)
+{
+  const RmMexMeasured *m = NULL;
+  for (size_t i = 0; i < (size_t)RM_MEX_MEASURED_COUNT; i++) {
+    if (strcmp(rm_mex_measured[i].name, e->name) == 0) {
+      m = &rm_mex_measured[i];
+    }
+  }
+  if (m == NULL) {
+    rm_fail("invalid_input", e->name, "this function takes no measured input");
+    return;
+  }
+  double v[RM_MEX_MAX_IN] = {0};
+  double s[RM_MEX_MAX_IN] = {0};
+  double x[RM_MEX_MAX_IN] = {0};
+  rm_gather(e, prhs, v, s, x);
+  rm_measured_out out[RM_MEX_MAX_OUT];
+  double grad[RM_MEX_MAX_OUT * RM_MEX_MAX_IN] = {0};
+  (void)memset(out, 0, sizeof out);
+  const size_t n = (size_t)m->nreal;
+  plhs[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
+  if (m->call(v, s, x, out, grad, d) != 0) {
+    if ((d->code & 0xff) == RM_AERO_BASIC_BAD_STD_DEV) {
+      (void)snprintf(d->field, sizeof d->field, "std_dev");
+    }
+    return;
+  }
+  mxDestroyArray(plhs[0]);
+  uint32_t seen = 0;
+  mxArray *gone = mxCreateStructMatrix(1, 1, 0, NULL);
+  for (int j = 0; j < e->nout; j++) {
+    const uint32_t kind = out[j].note & 0xffU;
+    if (kind == RM_AERO_BASIC_NOTE_NEAR_LIMIT) {
+      seen |= 1U << ((out[j].note >> 8) & 0x1fU);
+    } else if (kind == RM_AERO_BASIC_NOTE_UNAVAILABLE) {
+      mxAddField(gone, e->fields[j]);
+      mxSetField(gone, 0, e->fields[j], mxCreateString(rm_aero_basic_note_text(out[j].note)));
+    }
+  }
+  rm_note_warning(e->name, m, seen);
+  if (e->nout == 1) {
+    plhs[0] = rm_out_struct(&out[0], grad, n);
+    mxDestroyArray(gone);
+    return;
+  }
+  const char *keys[RM_MEX_MAX_OUT];
+  for (int j = 0; j < e->nout; j++) {
+    keys[j] = e->fields[j];
+  }
+  plhs[0] = mxCreateStructMatrix(1, 1, e->nout, keys);
+  for (int j = 0; j < e->nout; j++) {
+    mxSetFieldByNumber(plhs[0], 0, j, rm_out_struct(&out[j], &grad[(size_t)j * n], n));
+  }
+  const int at = mxAddField(plhs[0], "unavailable");
+  mxSetFieldByNumber(plhs[0], 0, at, gone);
+}
+static int rm_all_numeric(const RmMexEntry *e, const mxArray *prhs[])
+{
+  for (int i = 0; i < e->nin; i++) {
+    const mxArray *a = prhs[i + 1];
+    if (!(mxIsDouble(a) || mxIsSingle(a))) {
+      return 0;
+    }
+  }
+  return 1;
+}
 static int32_t rm_run(const RmMexEntry *e, const mxArray *prhs[], mxArray *outs[], int single,
                    size_t count, RmAerobasicErrorDetail *d)
 {
@@ -178,6 +318,10 @@ static int32_t rm_run(const RmMexEntry *e, const mxArray *prhs[], mxArray *outs[
 }
 static void rm_call(const RmMexEntry *e, mxArray *plhs[], const mxArray *prhs[], RmAerobasicErrorDetail *d)
 {
+  if (!rm_all_numeric(e, prhs)) {
+    rm_measured_call(e, plhs, prhs, d);
+    return;
+  }
   int single = 0;
   for (int i = 0; i < e->nin; i++) {
     single = single || mxIsSingle(prhs[i + 1]);
@@ -233,14 +377,14 @@ static void rm_finish(int nlhs, mxArray *plhs[], const char *name,
     char text[RM_NAME_MAX + 200];
     (void)snprintf(text, sizeof text, "argument %u (%s): %s",
                    (unsigned)((uint32_t)d->code >> 8), d->field, d->reason);
-    rm_fail(rm_aerobasic_error_kind_name(d->code), name, text);
+    rm_fail(rm_kind_name(d->code), name, text);
     return;
   }
   mxDestroyArray(plhs[1]);
   mxArray *r = mxCreateStructMatrix(1, 1, 0, NULL);
   plhs[1] = r;
   rm_detail_field(r, "status", mxCreateDoubleScalar((double)d->code));
-  rm_detail_field(r, "kind_name", mxCreateString(rm_aerobasic_error_kind_name(d->code)));
+  rm_detail_field(r, "kind_name", mxCreateString(rm_kind_name(d->code)));
   const uint32_t argument = (uint32_t)d->code >> 8;
   if (argument != 0) {
     rm_detail_field(r, "argument", mxCreateDoubleScalar((double)argument));

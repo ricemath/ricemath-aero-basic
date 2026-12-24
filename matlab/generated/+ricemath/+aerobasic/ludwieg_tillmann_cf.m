@@ -6,6 +6,7 @@ function varargout = ludwieg_tillmann_cf(h, re_theta)
 %   re_theta: Momentum-thickness Reynolds number. Unit: 1. Positive, finite.
 %   Gives the turbulent skin-friction coefficient.
 %   Output fields: value.
+%   A scalar struct with fields value and std_dev is a measured input; the result then holds value, std_dev and gradient.
 %   Real arrays of one size or scalars broadcast; input shape is kept.
 %   Single input calls the single precision C export and gives single.
 %   Errors: result = f(...) throws ricemath:aerobasic:<kind>; [result, err] = f(...) gives

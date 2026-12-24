@@ -9,6 +9,7 @@ function varargout = naca4_surface(m, p, t, x, te)
 %   te: Trailing edge: 0 is open, 1 is closed (sharp). Unit: none.
 %   The call writes 4 value(s) to `out`, in this order: `out[0]` = xu, `out[1]` = yu, `out[2]` = xl, `out[3]` = yl. four numbers in chord units: top x, top y, bottom x and bottom y.
 %   Output fields: xu, yu, xl, yl.
+%   A scalar struct with fields value and std_dev is a measured input; the result then holds value, std_dev and gradient.
 %   Real arrays of one size or scalars broadcast; input shape is kept.
 %   Single input calls the single precision C export and gives single.
 %   Errors: result = f(...) throws ricemath:aerobasic:<kind>; [result, err] = f(...) gives
