@@ -5,6 +5,7 @@
    the caller parameters, all by reference. */
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 #include "ricemath_aerobasic.h"
 
 typedef int (*rm_cobol_entry)(const void *, const void *, void *, const void *);
@@ -32,7 +33,8 @@ int rm_cobol_lifting_line_nonlinear(double aspect_ratio, double taper, const dou
                                     double damping, double tolerance, uint32_t max_steps,
                                     double *work, size_t work_len, double *out, void *detail) {
     rm_cobol_context context;
-    context.entry = (rm_cobol_entry)entry;
+    /* ISO C has no cast from an object pointer to a function pointer: copy the bits. */
+    memcpy(&context.entry, &entry, sizeof context.entry);
     context.params = params;
     return (int)rm_aerobasic_lifting_line_nonlinear(
         aspect_ratio, taper, alpha, alpha_len, rm_cobol_section, &context, damping, tolerance,
