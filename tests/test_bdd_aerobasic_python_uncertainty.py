@@ -54,7 +54,9 @@ class Dual:
     def __mul__(self, other: object) -> "Dual":
         o = self._lift(other)
         keys = self.terms.keys() | o.terms.keys()
-        terms = {k: self.terms.get(k, 0.0) * o.nominal + o.terms.get(k, 0.0) * self.nominal for k in keys}
+        terms = {
+            k: self.terms.get(k, 0.0) * o.nominal + o.terms.get(k, 0.0) * self.nominal for k in keys
+        }
         return Dual(self.nominal * o.nominal, terms)
 
     __rmul__ = __mul__

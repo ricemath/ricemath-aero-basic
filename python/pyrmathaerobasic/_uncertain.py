@@ -1,11 +1,11 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Uncertain numbers for the scalar functions: a layer over the `_propagate` functions of the C library.
+"""Uncertain numbers for the scalar functions, over the `_propagate` functions of the C library.
 
-A caller's number is any object with numeric `nominal` and `std_dev` attributes. It is looked at only
-after the plain call has refused an argument with `TypeError`, so the plain path is unchanged. If the
-type also has a method `covariance(other)` (the covariance of the two numbers), the correlation matrix
-goes to C. Each available result is `value + sum(g[i] * (x[i] - x[i].nominal))` in the arithmetic of
-the caller, so the caller's type keeps the correlations of the results.
+A caller's number is any object with numeric `nominal` and `std_dev` attributes. It is looked at
+only after the plain call has refused an argument with `TypeError`, so the plain path is unchanged.
+If the type also has a method `covariance(other)` (the covariance of the two numbers), the
+correlation matrix goes to C. Each available result is `value + sum(g[i] * (x[i] - x[i].nominal))`
+in the arithmetic of the caller, so the caller's type keeps the correlations of the results.
 """
 
 import ctypes as ct
@@ -13,7 +13,9 @@ import functools
 import math
 import warnings
 from collections.abc import Callable
+from importlib import import_module
 from operator import index
+from types import ModuleType
 
 from . import _types
 
@@ -47,9 +49,17 @@ _SCALAR = {
 }
 # Functions that keep plain numbers only: a measured argument gets a clear `TypeError`.
 _PLAIN_ONLY = (
-    "solve_dense naca4_nodes hess_smith thwaites_theta lifting_line vlm naca5_reflex_constants "
-    "vlm_general lifting_line_general lifting_line_nonlinear"
-).split()
+    "solve_dense",
+    "naca4_nodes",
+    "hess_smith",
+    "thwaites_theta",
+    "lifting_line",
+    "vlm",
+    "naca5_reflex_constants",
+    "vlm_general",
+    "lifting_line_general",
+    "lifting_line_nonlinear",
+)
 _EXACT = {"designation": ct.c_int32, "te": ct.c_int32, "n": ct.c_uint32}
 _NEAR_LIMIT, _UNAVAILABLE = 1, 2
 _BAD_STD_DEV, _BAD_CORRELATION, _UNAVAILABLE_STATUS = 8, 9, 10
@@ -111,9 +121,14 @@ def _correlation(objects: list) -> list[float] | None:
     return matrix
 
 
+def _lowlevel() -> ModuleType:
+    """Load the ctypes layer: only a measured call needs the C library."""
+    return import_module(__package__ + "._ctypes")
+
+
 def _binding(name: str, suffix: str) -> tuple[Callable, type, type]:
     """Give the C function, the real type and the output struct of a function."""
-    from . import _ctypes as lowlevel  # noqa: PLC0415 -- only a measured call needs the C library
+    lowlevel = _lowlevel()
 
     real = ct.c_float if suffix else ct.c_double
     names = _SCALAR[name][0].split()
@@ -142,7 +157,7 @@ def _binding(name: str, suffix: str) -> tuple[Callable, type, type]:
 
 
 def _gather(name: str, bound: dict) -> tuple[list, list, list, list, list]:
-    """Split the arguments into names, nominal values, deviations, caller objects and exact values."""
+    """Split the arguments into names, nominals, deviations, caller objects and exact values."""
     names, nominal, sigma, objects, exact = [], [], [], [], []
     for position, pname in enumerate(_SCALAR[name][0].split()):
         value = bound[pname]
@@ -173,7 +188,7 @@ def _gather(name: str, bound: dict) -> tuple[list, list, list, list, list]:
 
 def _note_text(note: int) -> str:
     """Give the static text of the C library for a note."""
-    from . import _ctypes as lowlevel  # noqa: PLC0415 -- only a measured call needs the C library
+    lowlevel = _lowlevel()
 
     function = lowlevel.LIB.rm_aero_basic_note_text
     function.argtypes, function.restype = [ct.c_uint32], ct.c_char_p
