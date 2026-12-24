@@ -94,7 +94,7 @@ def _whole(name: str, value: object, kind: type) -> int:
     return number
 
 
-def _status_error(status: int, field: str, reason: str) -> _types.AeroBasicError:
+def status_error(status: int, field: str, reason: str) -> _types.AeroBasicError:
     """Give the binding error of a status of the uncertainty ABI."""
     if status in (_BAD_STD_DEV, _BAD_CORRELATION):
         return _types.InvalidInputError(_types.ErrorKind.INVALID_INPUT, field, reason)
@@ -219,7 +219,7 @@ def _propagate(name: str, suffix: str, bound: dict) -> object:
     ]
     status = function(*arguments)
     if status:
-        raise _status_error(status, detail.field.decode(), detail.reason.decode())
+        raise status_error(status, detail.field.decode(), detail.reason.decode())
     values, unavailable = [], {}
     for k, field in enumerate(fields):
         note = out[k].note
@@ -240,7 +240,7 @@ def _propagate(name: str, suffix: str, bound: dict) -> object:
         values.append(total)
     if unavailable and (rows == 1 or len(unavailable) == rows):
         field = next(iter(unavailable))
-        raise _status_error(_UNAVAILABLE_STATUS, field, unavailable[field])
+        raise status_error(_UNAVAILABLE_STATUS, field, unavailable[field])
     if result_type is float:
         return values[0]
     answer = _result_class(result_type)(*values)

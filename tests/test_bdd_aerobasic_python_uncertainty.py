@@ -1,7 +1,8 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Scenarios of tests/features/aerobasic_python_uncertainty.feature (plain pytest, offline doubles)."""
+"""Scenarios of tests/features/aerobasic_python_uncertainty.feature (pytest, offline doubles)."""
 
 import ast
+import importlib
 import math
 import sys
 import warnings
@@ -11,30 +12,37 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
-import pyrmathaerobasic as aero  # noqa: E402
+aero = importlib.import_module("pyrmathaerobasic")
+uncertain = importlib.import_module("pyrmathaerobasic._uncertain")
 
 
 class Dual:
     """Offline test number: nominal value and the coefficients of independent unit sources."""
 
     def __init__(self, nominal: float, terms: dict) -> None:
+        """Test double: __init__."""
         self.nominal, self.terms = nominal, terms
 
     @classmethod
     def new(cls, nominal: float, std_dev: float) -> "Dual":
+        """Test double: new."""
         return cls(nominal, {object(): std_dev})
 
     @property
     def std_dev(self) -> float:
+        """Test double: std_dev."""
         return math.sqrt(sum(c * c for c in self.terms.values()))
 
     def covariance(self, other: "Dual") -> float:
+        """Test double: covariance."""
         return sum(c * other.terms.get(k, 0.0) for k, c in self.terms.items())
 
     def _lift(self, other: object) -> "Dual":
+        """Test double: _lift."""
         return other if isinstance(other, Dual) else Dual(float(other), {})
 
     def __add__(self, other: object) -> "Dual":
+        """Test double: __add__."""
         o = self._lift(other)
         keys = self.terms.keys() | o.terms.keys()
         terms = {k: self.terms.get(k, 0.0) + o.terms.get(k, 0.0) for k in keys}
@@ -43,15 +51,19 @@ class Dual:
     __radd__ = __add__
 
     def __neg__(self) -> "Dual":
+        """Test double: __neg__."""
         return Dual(-self.nominal, {k: -c for k, c in self.terms.items()})
 
     def __sub__(self, other: object) -> "Dual":
+        """Test double: __sub__."""
         return self + -self._lift(other)
 
     def __rsub__(self, other: object) -> "Dual":
+        """Test double: __rsub__."""
         return self._lift(other) - self
 
     def __mul__(self, other: object) -> "Dual":
+        """Test double: __mul__."""
         o = self._lift(other)
         keys = self.terms.keys() | o.terms.keys()
         terms = {
@@ -66,6 +78,7 @@ class Fixed:
     """Offline test number with a stated deviation that is not checked."""
 
     def __init__(self, nominal: float, std_dev: float) -> None:
+        """Test double: __init__."""
         self.nominal, self.std_dev = nominal, std_dev
 
 
@@ -88,7 +101,7 @@ def test_propagates_and_matches_reference() -> None:
         if line.count("\t") == 5
     ]
     checked = 0
-    for name, output, x, sd, value, out_sd in rows:
+    for name, output, x, sd, _value, out_sd in rows:
         if ":" in name or "," in x or not hasattr(aero, name):
             continue
         result = getattr(aero, name)(Dual.new(float(x), float(sd)))
@@ -147,7 +160,7 @@ def test_reports_unavailable_outputs() -> None:
     """Scenario: Python reports unavailable outputs."""
     with pytest.raises(aero.AeroBasicError):
         aero.thwaites_l_cb(Dual.new(math.nan, 0.1))
-    error = aero._uncertain._status_error(10, "out", "jump")
+    error = uncertain.status_error(10, "out", "jump")
     assert isinstance(error, aero.NotFiniteError)
     assert error.name == "out"
 
