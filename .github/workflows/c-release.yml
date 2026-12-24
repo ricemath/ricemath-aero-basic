@@ -13,6 +13,7 @@ env:
   LIB_CAPI_PACKAGE: ricemath-aero-basic-capi
   LIB_CAPI_FILE: ricemath_aero_basic_capi
   LIB_HEADER: ricemath_aerobasic.h
+  LIB_UNCERTAIN_HEADER: ricemath_aero_basic_uncertain.h
   CARGO_BUILD_JOBS: '2'
   # LF line ends on every runner: git reads these before the checkout step.
   GIT_CONFIG_COUNT: '2'
@@ -79,6 +80,7 @@ jobs:
           echo "PACKAGE=$package" >> "$GITHUB_ENV"
           mkdir -p "$package/include" "$package/lib" dist
           cp capi/include/"$LIB_HEADER" "$package/include/"
+          cp capi/include/"$LIB_UNCERTAIN_HEADER" "$package/include/"
           cp LICENSE-MIT LICENSE-APACHE NOTICE "$package/"
           cp "target/$TARGET/release/$SHARED" "$package/lib/"
           if [[ "$RUNNER_OS" != Windows || -f "target/$TARGET/release/$STATIC" ]]; then

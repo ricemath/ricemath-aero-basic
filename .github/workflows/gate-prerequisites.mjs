@@ -557,8 +557,17 @@ const platformValues = {
 test('platform and C workflows match the template outside library env values', () => {
   for (const name of ['release-ci.yml', 'c-release.yml']) {
     const template = readFileSync(join(root, 'docs/sources/ci-template', name), 'utf8');
-    const expected = template.replace(/^  (LIB_\w+): .+$/gm,
+    let expected = template.replace(/^  (LIB_\w+): .+$/gm,
       (line, key) => key in platformValues ? `  ${key}: ${platformValues[key]}` : line);
+    if (name === 'c-release.yml') {
+      // The only local addition: the optional uncertainty header goes into each C archive.
+      const header = `  LIB_HEADER: ${platformValues.LIB_HEADER}\n`;
+      const copy = '          cp capi/include/"$LIB_HEADER" "$package/include/"\n';
+      assert.ok(expected.includes(header) && expected.includes(copy));
+      expected = expected
+        .replace(header, `${header}  LIB_UNCERTAIN_HEADER: ricemath_aero_basic_uncertain.h\n`)
+        .replace(copy, `${copy}          cp capi/include/"$LIB_UNCERTAIN_HEADER" "$package/include/"\n`);
+    }
     assert.equal(readFileSync(join(root, '.github/workflows', name), 'utf8'), expected);
   }
 });
