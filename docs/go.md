@@ -84,6 +84,9 @@ The Go tests replay the fixture files and port the Rust tests. The Go steps of `
 - `staticcheck`
 - `golangci-lint` with `go/.golangci.yml`
 - `go test -race`
+- "Go: the module alone": a copy of `go/` outside the repository, with `go build`, `go vet` and `go test` at `CGO_ENABLED=0`; the step fails when a replay test is skipped
+
+The tests read copies of the fixture and data files in `go/testdata/`. `TestTestdataCopiesMatchOriginals` compares each copy with its original in the repository and names the file that differs; in the module alone it is skipped. Tests of `Cargo.toml`, `docs/go.md` and `src/lib.rs` are skipped in the module alone.
 - cross builds for linux/arm64, darwin/arm64, windows/amd64, js/wasm and big-endian linux/s390x
 
 `TestDocsGoHoldsTheExample` keeps the example below equal to `go/example_test.go`.
