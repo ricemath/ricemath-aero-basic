@@ -1,3 +1,4 @@
 - Plan: add guide page numbers-with-an-uncertainty.md, link from index/README/functions.md, add page to check_pages, gate checks examples. Start: read check_pages + tests for guide examples.
 - Wrote tests/doc_uncertainty.rs (runs page Rust block, compares ```text output). Next: get output, write guide page, functions.md lines, README sections, check_pages glob, index link.
 - Guide page + doc_uncertainty test + check_pages glob done, tests pass. Next: index link, README section, functions.md lines, other README links, gate.
+- README/guide links/functions.md/CHANGELOG done; running gate next.
