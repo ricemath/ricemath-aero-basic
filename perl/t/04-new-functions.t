@@ -129,5 +129,4 @@ ok( dies {
     'an exception in the section function gives an error, not a crash'
 );
 done_testing;
-
 1;
