@@ -21,8 +21,8 @@ end = java.index("## C coverage and exceptions")
 body = java[start:end]
 parts = re.split(r"(?m)^(?=### )", body)
 out = []
-for part in parts:
-    head = re.match(r"### (\w+)", part)
+for raw_part in parts:
+    head = re.match(r"### (\w+)", raw_part)
     if not head:
         continue
     name = head.group(1)
@@ -30,10 +30,9 @@ for part in parts:
         continue
     pascal = name[0].upper() + name[1:]
     sig = sigs.get(name.lower())
-    part = re.sub(r"(?m)^### \w+", "### " + pascal, part, count=1)
-    if sig:
-        part = re.sub(r"\*\*Call:\*\* `[^\n]*`\.", f"**Call:** `{sig}`.", part)
-    part = part.replace("AeroBasicException", "AeroBasicException").replace("Java", "C#")
+    titled = re.sub(r"(?m)^### \w+", "### " + pascal, raw_part, count=1)
+    called = re.sub(r"\*\*Call:\*\* `[^\n]*`\.", f"**Call:** `{sig}`.", titled) if sig else titled
+    part = called.replace("AeroBasicException", "AeroBasicException").replace("Java", "C#")
     out.append(part.rstrip() + "\n")
 Path("target/csharp").mkdir(parents=True, exist_ok=True)
 Path("target/csharp/functions.md").write_text("\n".join(out), encoding="utf-8")
