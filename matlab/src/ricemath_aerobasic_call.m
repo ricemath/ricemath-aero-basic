@@ -49,6 +49,8 @@ function text = display_text(err)
             end
         case 'not_finite'
             text = 'the result is not finite in the type';
+        case 'bad_std_dev'
+            text = sprintf('invalid %s: %s', field, reason);
         case 'singular'
             text = 'the linear system is singular';
         case 'not_converged'
