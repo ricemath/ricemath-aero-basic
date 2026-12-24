@@ -40,7 +40,7 @@ class Dual:
 
     def _lift(self, other: object) -> "Dual":
         """Test double: _lift."""
-        return other if isinstance(other, Dual) else Dual(float(cast(float, other)), {})
+        return other if isinstance(other, Dual) else Dual(float(cast("float", other)), {})
 
     def __add__(self, other: object) -> "Dual":
         """Test double: __add__."""
