@@ -128,10 +128,11 @@ def rows() -> list[tuple[str, str, list[str], Num]]:
 
 def render() -> str:
     """Return the fixture text (deterministic: no date, no clock)."""
-    head = f"{HEADER_PREFIX}is not the writer; written by {GENERATOR} {VERSION}; mpmath {mp.__version__}; 50 digits"
+    head = f"{HEADER_PREFIX}is not the writer; written by {GENERATOR} {VERSION}"
+    head += f"; mpmath {mp.__version__}; 50 digits"
     cols = "function\tcase\targs\tvalue"
     with mp.workdps(50):
-        body = ["\t".join((fn, case, ",".join(args), mp.nstr(v, 40))) for fn, case, args, v in rows()]
+        body = ["\t".join((f, c, ",".join(a), mp.nstr(v, 40))) for f, c, a, v in rows()]
     note = "# file: independent atmosphere reference values; inputs are exact decimals"
     return "\n".join([head, note, cols, *body]) + "\n"
 
@@ -159,7 +160,7 @@ def update_manifest(fixture: pathlib.Path) -> None:
 
 
 def main() -> None:
-    """Write the fixture (``--out`` path) and, unless ``--no-manifest``, update the MANIFEST lines."""
+    """Write the fixture, and update the MANIFEST lines unless --no-manifest is given."""
     ap = argparse.ArgumentParser(description="atmosphere oracle fixture writer")
     ap.add_argument("--out", default=str(ROOT / FIXTURE))
     ap.add_argument("--no-manifest", action="store_true")
