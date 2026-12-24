@@ -1411,7 +1411,7 @@ my $correlated = sqrt( $g1**2 * $u1**2 + $g2**2 * $u2**2 + 2 * $r * $g1 * $g2 * 
 printf "independent %.6g correlated %.6g\n", $m->{std_dev}, $correlated;
 ```
 
-The result also has `warnings` and `unavailable`. When an input is within two standard deviations of a limit or of a switch in the formula, the call still gives the full result, adds an entry with `kind` `near_limit` and the input name to `warnings`, and calls `carp`. A result that has no standard deviation near a jump has `undef` in `value`, `std_dev` and `gradient`, and its reason is in `unavailable`. When no result is available, the call throws `Math::RiceMath::AeroBasic::Error::Unavailable`. A negative or nonfinite `std_dev` throws `BadStdDev`. Other bad inputs throw the same errors as the plain call. Tests: `perl/t/05-measured.t`.
+The result also has `warnings` and `unavailable`. When an input is within two standard deviations of a limit or of a switch in the formula, the call still gives the full result, adds an entry with `kind` `near_limit` and the input name to `warnings`, and calls `carp`. A result that has no standard deviation near a jump has `undef` in `value`, `std_dev` and `gradient`, and its reason is in `unavailable`. When no result is available, the call throws `Math::RiceMath::AeroBasic::Error::Unavailable`. A negative or nonfinite `std_dev` throws `BadStdDev`. Other bad inputs throw the same errors as the plain call. Tests: `perl/t/05-measured.t`. Measured values need a C library newer than 0.1.2: with an older library, a measured call throws `Math::RiceMath::AeroBasic::Error::LibraryNotFound` and names the missing function.
 
 ## Errors
 
