@@ -1,0 +1,128 @@
+/* Replay of tests/data/uncertain_reference.tsv through the _U UDFs and checks of the _U result row.
+   Included by harness.c, which owns check, g_xll and the call types. */
+#define UC_LINE 4096u
+#define UC_ARGS 8u
+#define UC_REL 1e-9
+typedef XLOPER12 *(*UcA1)(double);
+typedef XLOPER12 *(*UcA2)(double, double);
+typedef XLOPER12 *(*UcA3)(double, double, double);
+typedef XLOPER12 *(*UcA4)(double, double, double, double);
+typedef XLOPER12 *(*UcA5)(double, double, double, double, double);
+typedef XLOPER12 *(*UcA6)(double, double, double, double, double, double);
+/* Calls a registered UDF with n number arguments. */
+static XLOPER12 *uc_call(FARPROC proc, const double *a, size_t n) {
+  UcA1 f1;
+  UcA2 f2;
+  UcA3 f3;
+  UcA4 f4;
+  UcA5 f5;
+  UcA6 f6;
+  switch (n) {
+    case 1: memcpy(&f1, &proc, sizeof f1); return f1(a[0]);
+    case 2: memcpy(&f2, &proc, sizeof f2); return f2(a[0], a[1]);
+    case 3: memcpy(&f3, &proc, sizeof f3); return f3(a[0], a[1], a[2]);
+    case 4: memcpy(&f4, &proc, sizeof f4); return f4(a[0], a[1], a[2], a[3]);
+    case 5: memcpy(&f5, &proc, sizeof f5); return f5(a[0], a[1], a[2], a[3], a[4]);
+    case 6: memcpy(&f6, &proc, sizeof f6); return f6(a[0], a[1], a[2], a[3], a[4], a[5]);
+    default: return NULL;
+  }
+}
+static size_t uc_numbers(const char *text, double *dst, size_t cap) {
+  size_t count = 0;
+  const char *p = text;
+  while (*p != '\0' && count < cap) {
+    char *end = NULL;
+    dst[count++] = strtod(p, &end);
+    if (end == p) { break; }
+    p = (*end == ',') ? end + 1 : end;
+  }
+  return count;
+}
+static bool uc_near(double a, double b) { return fabs(a - b) <= UC_REL * fmax(1.0, fabs(b)); }
+static double uc_cell(const XLOPER12 *op, size_t index) {
+  if ((op->xltype & xlTypeMask) == xltypeNum) { return op->val.num; }
+  return op->val.array.lparray[index].val.num;
+}
+/* Given the reference rows, when the _U UDF runs, then the value has the bits of the plain UDF and std_dev agrees. */
+static void uncertain_replay(const char *dir) {
+  char path[PATH_CAP];
+  (void)snprintf(path, sizeof path, "%s/uncertain_reference.tsv", dir);
+  FILE *file = fopen(path, "r");
+  check(file != NULL, "uncertain_reference.tsv opens");
+  if (file == NULL) { return; }
+  char line[UC_LINE];
+  size_t rows = 0;
+  size_t bad = 0;
+  while (fgets(line, sizeof line, file) != NULL) {
+    char *f[6] = {0};
+    char *p = line;
+    size_t n = 0;
+    while (n < 6u && p != NULL) {
+      f[n++] = p;
+      p = strchr(p, '\t');
+      if (p != NULL) { *p++ = '\0'; }
+    }
+    if (n < 6u) { continue; }
+    char name[96];
+    char *colon = strchr(f[0], ':');
+    double exact = 0.0;
+    if (colon != NULL) {
+      *colon = '\0';
+      exact = strtod(colon + 1, NULL);
+    }
+    double vals[UC_ARGS];
+    double sds[UC_ARGS];
+    double all[UC_ARGS];
+    const size_t k = uc_numbers(f[2], vals, UC_ARGS);
+    const size_t ks = uc_numbers(f[3], sds, UC_ARGS);
+    const size_t out = (size_t)strtoul(f[1], NULL, 10);
+    if (k != ks || k == 0u || k + 1u + ks > UC_ARGS) { bad++; continue; }
+    (void)snprintf(name, sizeof name, "xll_%s_u", f[0]);
+    FARPROC uproc = GetProcAddress(g_xll, name);
+    (void)snprintf(name, sizeof name, "xll_%s", f[0]);
+    FARPROC pproc = GetProcAddress(g_xll, name);
+    if (uproc == NULL || pproc == NULL) { bad++; continue; }
+    size_t total = 0;
+    for (size_t i = 0; i < k; i++) { all[total++] = vals[i]; }
+    if (colon != NULL) { all[total++] = exact; }
+    const size_t plain_n = total;
+    for (size_t i = 0; i < ks; i++) { all[total++] = sds[i]; }
+    const XLOPER12 *got = uc_call(uproc, all, total);
+    bool ok = got != NULL && (got->xltype & xlTypeMask) == xltypeMulti && got->val.array.columns == 3;
+    ok = ok && (int32_t)out < got->val.array.rows;
+    if (ok) {
+      const double std_dev = uc_cell(got, out * 3u + 1u);
+      const double value = uc_cell(got, out * 3u);
+      ok = uc_near(std_dev, strtod(f[5], NULL));
+      const XLOPER12 *plain = uc_call(pproc, all, plain_n);
+      const double nominal = plain == NULL ? 0.0 : uc_cell(plain, out);
+      ok = ok && plain != NULL && memcmp(&value, &nominal, sizeof value) == 0;
+    }
+    if (!ok) { bad++; }
+    rows++;
+  }
+  (void)fclose(file);
+  (void)printf("uncertain replay: %d rows, %d differences\n", (int)rows, (int)bad);
+  check(rows > 30u, "uncertain replay ran rows");
+  check(bad == 0u, "uncertain replay equals the reference");
+}
+/* Given a bad std_dev, when a _U UDF runs, then the cell is #NUM!; std_dev 0 gives std_dev 0 and an empty note. */
+static void uncertain_edges(void) {
+  FARPROC proc = GetProcAddress(g_xll, "xll_thwaites_l_cb_u");
+  check(proc != NULL, "xll_thwaites_l_cb_u is exported");
+  if (proc == NULL) { return; }
+  const double negative[2] = {0.03, -1.0};
+  const XLOPER12 *bad = uc_call(proc, negative, 2u);
+  check(bad != NULL && bad->xltype == xltypeErr && bad->val.err == xlerrNum, "negative std_dev is #NUM!");
+  const double not_a_number[2] = {0.03, (double)NAN};
+  const XLOPER12 *nan_result = uc_call(proc, not_a_number, 2u);
+  check(nan_result != NULL && nan_result->xltype == xltypeErr && nan_result->val.err == xlerrNum, "NaN std_dev is #NUM!");
+  const double exact[2] = {0.03, 0.0};
+  const XLOPER12 *row = uc_call(proc, exact, 2u);
+  const bool shaped = row != NULL && (row->xltype & xlTypeMask) == xltypeMulti && row->val.array.rows == 1 && row->val.array.columns == 3;
+  check(shaped, "one output is one row of three cells");
+  if (shaped) {
+    check(row->val.array.lparray[1].val.num == 0.0, "std_dev 0 gives std_dev 0");
+    check((row->val.array.lparray[2].xltype & xlTypeMask) == xltypeStr && row->val.array.lparray[2].val.str[0] == 0, "the note is empty");
+  }
+}
