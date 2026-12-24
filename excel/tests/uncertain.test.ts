@@ -62,9 +62,11 @@ await test("a bad std_dev is refused with #NUM! and the name std_dev", (): void 
 
 await test("a near limit input gives the result and a named warning in the note", (): void => {
   const [row] = uncertain.naca4_thickness_u(0.12, 0.999, 0, 0, 0.01);
+  assert.ok(row);
   assert.equal(row[0], plain.naca4_thickness(0.12, 0.999, 0));
   assert.equal(row[2], "near_limit: x");
   const exact = uncertain.naca4_thickness_u(0.12, 0.3, 0, 0, 0)[0];
+  assert.ok(exact);
   assert.equal(exact[1], 0);
   assert.equal(exact[2], "");
 });
