@@ -174,3 +174,4 @@ SKIP: {
 ok( error_of( sub { solve_dense( { value => 1 }, 1 ) } ), 'solve_dense has no measured form' );
 
 done_testing;
+1;
