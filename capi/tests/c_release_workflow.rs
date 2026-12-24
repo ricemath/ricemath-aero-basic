@@ -3,12 +3,13 @@
 use std::path::Path;
 
 const RELEASE_IF: &str = "    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/c-v'))";
-const TARGETS: [&str; 5] = [
+const TARGETS: [&str; 6] = [
     "x86_64-unknown-linux-gnu",
     "aarch64-unknown-linux-gnu",
     "x86_64-apple-darwin",
     "aarch64-apple-darwin",
     "x86_64-pc-windows-msvc",
+    "aarch64-pc-windows-msvc",
 ];
 
 fn workflow() -> String {
@@ -42,6 +43,17 @@ fn valid(text: &str) -> bool {
         && text.contains("permissions:\n  contents: read\n")
         && build.contains("      fail-fast: false\n")
         && TARGETS.iter().all(|target| build.contains(target))
+        && build.matches("\n          - target: ").count() == 10
+        && build.matches("            level: baseline\n").count() == 6
+        && ["x86-64-v3", "x86-64-v4"].iter().all(|level| {
+            build.matches(&format!("            level: {level}\n            rustflags: -C target-cpu={level} -C target-feature=-fma\n")).count() == 2
+        })
+        && !build.contains("target-cpu=native")
+        && build.contains("-arch=$arch -host_arch=$arch")
+        && build.contains("Microsoft.VisualStudio.Component.VC.Tools.ARM64")
+        && build.contains("built and not run")
+        && build.contains("test_replay.py")
+        && release.contains("-eq 10")
         && build.contains("cargo build --offline --locked --release --target")
         && text.contains("LIB_CAPI_PACKAGE: ricemath-aero-basic-capi\n")
         && build.contains("-p \"$LIB_CAPI_PACKAGE\"")
@@ -120,4 +132,37 @@ fn page_documents_prebuilt_archives_and_checksums() {
     {
         assert!(page.contains(required), "C page lacks {required}");
     }
+}
+
+/// Given the workflow, when the matrix or the count changes, then the check fails.
+#[test]
+fn check_rejects_missing_level_entry_and_old_count() {
+    let original = workflow();
+    assert!(valid(&original));
+    assert!(!valid(&original.replace("-eq 10", "-eq 5")));
+    assert!(!valid(
+        &original.replace("target-feature=-fma", "target-feature=+fma")
+    ));
+    assert!(!valid(
+        &original.replace("level: x86-64-v4", "level: x86-64-v3")
+    ));
+}
+
+/// Given the C page, when read, then the level archives and the check of a processor are documented.
+#[test]
+fn page_documents_level_archives() {
+    let page = include_str!("../../docs/c-api.md");
+    for required in [
+        "-x86-64-v3",
+        "-x86-64-v4",
+        "/lib64/ld-linux-x86-64.so.2 --help",
+        "aarch64-pc-windows-msvc",
+    ] {
+        assert!(page.contains(required), "C page lacks {required}");
+    }
+    let normal = page
+        .find("| `x86_64-unknown-linux-gnu` | Linux, x86-64, glibc |")
+        .unwrap_or(usize::MAX);
+    let level = page.find("| x86-64-v3 |").unwrap_or(0);
+    assert!(normal < level, "the normal archive must come first");
 }
