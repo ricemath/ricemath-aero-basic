@@ -1,1 +1,2 @@
 Plan: edit c-release.yml (matrix 10 entries, arm64 VsDevCmd, level naming, replay, cpu check, count 10), add tests/c-archives/cpu.rs, update capi/tests/c_release_workflow.rs, docs/c-api.md table, CHANGELOG line.
+- 2026-12-24T21:20:20Z launcher: no commit for 61 s; 248 s elapsed. Files changed so far: .github/workflows/c-release.yml, .github/workflows/gate-prerequisites.mjs, CHANGELOG.md, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-f869fb7040ca445dac4f0b45e4c49c8f.md, tests/c-archives/cpu.rs.
