@@ -723,7 +723,7 @@ Six boundary layer functions are now in the Fortran module (`aerobasic_<name>`, 
 
 **It fails when:** an input is not finite, `theta` is negative or `nu` is not above 0.
 
-**Example:** Fortran `call aerobasic_thwaites_lambda(sqrt(0.075e0_c_double * 1.0e-5_c_double / 2.0_c_double), 1.0e-5_c_double, 2.0_c_double, out, status)` gives `out = 7.50000E-02` and `status = 0`.
+**Example:** Fortran `call aerobasic_thwaites_lambda(sqrt(0.075_c_double * 1.0e-5_c_double / 2.0_c_double), 1.0e-5_c_double, 2.0_c_double, out, status)` gives `out = 7.50000E-02` and `status = 0`.
 
 ### thwaites_theta
 
