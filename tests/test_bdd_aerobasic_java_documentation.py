@@ -37,11 +37,14 @@ def test_documented_calls_run() -> None:
         "public final class DocCheck {\n"
         "  public static void main(String[] a) {\n"
         "    double plain = AeroBasic.naca4Thickness(0.12, 0.5, 0);\n"
-        "    var r = AeroBasic.naca4Thickness(new Measured(0.12, 0.01), new Measured(0.5, 0.0), 0);\n"
-        "    var p = AeroBasic.naca4ThicknessPropagate(new double[] {0.12, 0.5}, new double[] {0.01, 0.0}, null, 0);\n"
-        "    boolean ok = Double.doubleToLongBits(plain) == Double.doubleToLongBits(r.output(0).value())\n"
+        "    var r = AeroBasic.naca4Thickness(\n"
+        "      new Measured(0.12, 0.01), new Measured(0.5, 0.0), 0);\n"
+        "    var p = AeroBasic.naca4ThicknessPropagate(\n"
+        "      new double[] {0.12, 0.5}, new double[] {0.01, 0.0}, null, 0);\n"
+        "    boolean ok = Double.doubleToLongBits(plain)\n"
+        "      == Double.doubleToLongBits(r.output(0).value())\n"
         "      && r.output(0).stdDev() > 0.0 && r.output(0).stdDev() == p.output(0).stdDev();\n"
-        "    System.out.println(ok ? \"OK\" : \"BAD\");\n"
+        '    System.out.println(ok ? "OK" : "BAD");\n'
         "  }\n}\n"
     )
     with tempfile.TemporaryDirectory() as tmp:
@@ -50,7 +53,9 @@ def test_documented_calls_run() -> None:
         src = Path(tmp) / "src" / "DocCheck.java"
         src.parent.mkdir()
         src.write_text(code)
-        files = [str(f) for f in sorted(JAVA.glob("*.java")) if f.name != "package-info.java"]
+        files = [
+            str(f) for f in sorted(JAVA.glob("*.java")) if f.name != "package-info.java"
+        ]
         subprocess.run(["javac", "--release", "22", "-d", str(out), *files, str(src)], check=True)
         run = subprocess.run(
             ["java", "--enable-native-access=ALL-UNNAMED", f"-Dricemath.aero-basic.lib={lib}",
@@ -73,7 +78,8 @@ def test_scope_coverage() -> None:
         c = _camel(name)
         assert re.search(r"public static UncertainResult " + c + r"\(", src), name
         assert re.search(r"public static UncertainResult " + c + r"Propagate\(", src), name
-        assert len(re.findall(r"public static (?!UncertainResult)\w+(?:<[^>]*>)? " + c + r"\(", src)) >= 2, name
+        plain = r"public static (?!UncertainResult)\w+(?:<[^>]*>)? " + c + r"\("
+        assert len(re.findall(plain, src)) >= 2, name
 
 
 def test_pages_check() -> None:
