@@ -97,8 +97,8 @@ func TestThwaitesFamilyDiagnostics(t *testing.T) {
 		t.Fatalf("std_dev: %v", err)
 	}
 	// A jump seam near h = 1.6 is unavailable.
-	if _, err := HeadH1CbU(Measured[float64]{Value: 1.6, StdDev: 0.01}); !errors.Is(err, ErrUnavailable) {
-		t.Fatalf("jump: %v", err)
+	if _, jerr := HeadH1CbU(Measured[float64]{Value: 1.6, StdDev: 0.01}); !errors.Is(jerr, ErrUnavailable) {
+		t.Fatalf("jump: %v", jerr)
 	}
 	// A corner seam near lambda = 0 gives a warning.
 	u, uerr := ThwaitesLCbU(Measured[float64]{Value: 0.001, StdDev: 0.002})
