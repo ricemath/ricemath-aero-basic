@@ -86,6 +86,9 @@ my %fields = (
 );
 my $tsv = "$Bin/../../tests/data/uncertain_reference.tsv";
 
+SKIP: {
+    skip( $measured_why, 1 ) if $skip_measured;
+
 sub read_lines {
     my ($path) = @_;
     open my $fh, '<', $path or croak "$path: $!";
@@ -200,6 +203,8 @@ SKIP: {
     my $e = error_of( sub { head_h1_cb( { value => 1.6, std_dev => 0.01 } ) } );
     isa_ok( $e, ['Math::RiceMath::AeroBasic::Error::Unavailable'], 'a jump with no output throws' );
     ok( length $e->reason, 'the reason is given' );
+}
+
 }
 
 # Given a function without a measured form, when a record is passed, then the plain path decides.

@@ -199,6 +199,7 @@ Math::RiceMath::AeroBasic::Measured - Measured-input calls of the Perl binding
 =head1 DESCRIPTION
 
 Used by the function bindings only after the plain path finds a reference argument.
+Measured values need a C library newer than 0.1.2; an older library throws LibraryNotFound.
 Reads records with C<value> and C<std_dev> keys and plain numbers in the plain
 argument order, calls the C<_propagate> export of the C library with independent inputs,
 and returns C<value>, C<std_dev> and C<gradient> for each output with C<warnings> and
