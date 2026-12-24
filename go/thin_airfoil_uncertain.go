@@ -13,18 +13,18 @@ func thinFactorsD(m, p dual) thinF {
 	return thinF{fore: fore, aft: aft, sinB: sinB, cosB: cosB, theta: sinB.atan2(cosB)}
 }
 
-func thinI0D(s thinF) dual {
+func thinI0D(s *thinF) dual {
 	forePart := s.sinB.sub(s.cosB.mul(s.theta)).k(0.5)
 	aftPart := s.cosB.mul(dc(math.Pi).sub(s.theta)).add(s.sinB).k(0.5).neg()
 	return s.fore.mul(forePart).add(s.aft.mul(aftPart))
 }
 
-func thinI1D(s thinF) dual {
+func thinI1D(s *thinF) dual {
 	forePart := s.theta.sub(s.sinB.mul(s.cosB)).k(0.25)
 	return s.fore.sub(s.aft).mul(forePart).add(s.aft.k(math.Pi / 4))
 }
 
-func thinInD(s thinF, n uint32) dual {
+func thinInD(s *thinF, n uint32) dual {
 	f := float64(n)
 	nt := s.theta.k(f)
 	numer := s.cosB.mul(nt.sin()).k(1.0 / f).sub(s.sinB.mul(nt.cos()))
@@ -48,7 +48,7 @@ func thinForeGapSeries(t dual) dual {
 	return sum.k(0.25)
 }
 
-func thinGapD(s thinF) dual {
+func thinGapD(s *thinF) dual {
 	forePart := s.sinB.sub(s.cosB.mul(s.theta)).k(0.5)
 	shared := s.theta.sub(s.sinB.mul(s.cosB)).k(0.25)
 	aftPart := s.cosB.mul(dc(math.Pi).sub(s.theta)).add(s.sinB).k(0.5).neg()
@@ -85,7 +85,8 @@ func thinNaca4Parts[T Float](values, stdDevs []T, corr [][]float64, strict bool)
 		return nil, nil, err
 	}
 	v := toF64s(values)
-	s := thinFactorsD(dvar(3, 0, v[0]), dvar(3, 1, v[1]))
+	factors := thinFactorsD(dvar(3, 0, v[0]), dvar(3, 1, v[1]))
+	s := &factors
 	pi := math.Pi
 	aL0 := thinGapD(s).k(1.0 / pi)
 	i0, i1, i2 := thinI0D(s), thinI1D(s), thinInD(s, 2)
@@ -142,7 +143,8 @@ func thinNaca4FourierCore[T Float](values, stdDevs []T, corr [][]float64, n uint
 		return Propagated[T]{}, err
 	}
 	v := toF64s(values)
-	s := thinFactorsD(dvar(2, 0, v[0]), dvar(2, 1, v[1]))
+	factors := thinFactorsD(dvar(2, 0, v[0]), dvar(2, 1, v[1]))
+	s := &factors
 	var i dual
 	if n == 1 {
 		i = thinI1D(s)

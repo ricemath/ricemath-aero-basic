@@ -8,10 +8,10 @@ import (
 	"testing"
 )
 
-// licenceFiles are the licence files that the module folder must hold for pkg.go.dev.
+// licenceFiles are the license files that the module folder must hold for pkg.go.dev.
 var licenceFiles = []string{"LICENSE-MIT", "LICENSE-APACHE", "NOTICE"}
 
-// TestLicenceFilesInModuleFolder fails when one of the licence files is missing from go/.
+// TestLicenceFilesInModuleFolder fails when one of the license files is missing from go/.
 // It reads through an fs.FS rooted at the module folder, so the file name is never a raw path.
 func TestLicenceFilesInModuleFolder(t *testing.T) {
 	module := os.DirFS(".")

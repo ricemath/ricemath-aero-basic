@@ -24,7 +24,7 @@ func naca6LnAbs(t float64) float64 {
 }
 
 // naca6GHWithSlopes gives [g, h] and their derivatives in a.
-func naca6GHWithSlopes(a float64) ([2]float64, [2]float64) {
+func naca6GHWithSlopes(a float64) (gh, slopes [2]float64) {
 	oma := 1.0 - a
 	lnA := 0.0
 	if a != 0 {
@@ -85,7 +85,7 @@ func Naca6MeanLineGHU[T Float](a Measured[T]) (Naca6GHFields[T], error) {
 	return Naca6GHFields[T]{Field[T]{Uncertain: p[0].Output}, Field[T]{Uncertain: p[1].Output}}, nil
 }
 
-func naca6Gradients(a, cl, x float64) ([]float64, []float64) {
+func naca6Gradients(a, cl, x float64) (gradY, gradSlope []float64) {
 	gh, dgh := naca6GHWithSlopes(a)
 	g, h, dg, dh := gh[0], gh[1], dgh[0], dgh[1]
 	oma, omx, ax := 1.0-a, 1.0-x, a-x

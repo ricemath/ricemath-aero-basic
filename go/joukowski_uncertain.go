@@ -2,7 +2,8 @@ package aerobasic
 
 import "math"
 
-func circleD(mux, muy, theta dual) ([2]dual, dual) {
+func circleD(mux, muy, theta dual) (point [2]dual, radius dual) {
+	// point is the point of the circle at angle theta and radius is the circle radius.
 	r := dhypot(mux.add(dc(1)), muy)
 	return [2]dual{r.mul(theta.cos()).sub(mux), muy.add(r.mul(theta.sin()))}, r
 }

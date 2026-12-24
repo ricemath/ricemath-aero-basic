@@ -63,7 +63,10 @@ func TestReferenceReplayThwaitesFamily(t *testing.T) {
 	for _, line := range strings.Split(strings.TrimSpace(string(raw)), "\n") {
 		c := strings.Split(line, "\t")
 		v, s, wantG := floatList(t, c[2]), floatList(t, c[3]), floatList(t, c[4])
-		wantSD, _ := strconv.ParseFloat(c[5], 64)
+		wantSD, err := strconv.ParseFloat(c[5], 64)
+		if err != nil {
+			t.Fatal(err)
+		}
 		p, err := propagateByName(c[0], v, s)
 		if err != nil {
 			if err.Error() == "not in this file" {
@@ -94,8 +97,8 @@ func TestThwaitesFamilyDiagnostics(t *testing.T) {
 		t.Fatalf("std_dev: %v", err)
 	}
 	// A jump seam near h = 1.6 is unavailable.
-	if _, err := HeadH1CbU(Measured[float64]{Value: 1.6, StdDev: 0.01}); !errors.Is(err, ErrUnavailable) {
-		t.Fatalf("jump: %v", err)
+	if _, jumpErr := HeadH1CbU(Measured[float64]{Value: 1.6, StdDev: 0.01}); !errors.Is(jumpErr, ErrUnavailable) {
+		t.Fatalf("jump: %v", jumpErr)
 	}
 	// A corner seam near lambda = 0 gives a warning.
 	u, err := ThwaitesLCbU(Measured[float64]{Value: 0.001, StdDev: 0.002})
@@ -119,7 +122,10 @@ func TestThwaitesFamilyUMatchesPropagateAndPlain(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	plain, _ := ThwaitesLambda(0.001, 1.5e-5, 3.0)
+	plain, err := ThwaitesLambda(0.001, 1.5e-5, 3.0)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if u.StdDev != p.Output.StdDev || u.Value != plain || math.Float64bits(p.Output.Value) != math.Float64bits(plain) {
 		t.Fatalf("U %+v propagate %+v plain %v", u, p.Output, plain)
 	}
