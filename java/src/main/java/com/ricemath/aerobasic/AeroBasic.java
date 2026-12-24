@@ -1339,4 +1339,544 @@ public final class AeroBasic {
     public static String version() {
         return ((MemorySegment) invoke("version", ADDRESS)).reinterpret(128).getString(0);
     }
+    private static final System.Logger LOG = System.getLogger("com.ricemath.aerobasic");
+    private static final int NOTE_NEAR_LIMIT = 1;
+    private static final int NOTE_UNAVAILABLE = 2;
+
+    private static UncertainResult measured(String fn, String names, int rows, Integer first, Integer last, Measured... m) {
+        double[] v = new double[m.length];
+        double[] s = new double[m.length];
+        for (int i = 0; i < m.length; i++) {
+            Objects.requireNonNull(m[i], "measured input");
+            v[i] = m[i].value();
+            s[i] = m[i].stdDev();
+        }
+        return propagate(fn, names, rows, first, last, v, s, null);
+    }
+
+    @SuppressWarnings("restricted")
+    private static String noteText(int note) {
+        try {
+            MethodHandle h = LINKER.downcallHandle(
+                LIBRARY.find("rm_aero_basic_note_text").orElseThrow(() -> new UnsatisfiedLinkError("rm_aero_basic_note_text")),
+                FunctionDescriptor.of(ADDRESS, JAVA_INT));
+            MemorySegment text = (MemorySegment) h.invokeWithArguments(note);
+            return text.equals(MemorySegment.NULL) ? "" : text.reinterpret(256).getString(0);
+        } catch (RuntimeException | Error e) { throw e; }
+        catch (Throwable e) { throw new IllegalStateException("Native call failed: note_text", e); }
+    }
+
+    private static UncertainResult propagate(String fn, String names, int rows, Integer first, Integer last,
+                                             double[] values, double[] stdDevs, double[] correlation) {
+        String[] in = names.split(" ");
+        int n = in.length;
+        Objects.requireNonNull(values, "values");
+        Objects.requireNonNull(stdDevs, "stdDevs");
+        if (values.length != n || stdDevs.length != n) throw new IllegalArgumentException(fn + " takes " + n + " inputs");
+        if (correlation != null && correlation.length != n * n) throw new IllegalArgumentException("correlation must hold " + n * n + " numbers");
+        var outputs = new ArrayList<UncertainOutput>();
+        var warnings = new LinkedHashSet<Warning>();
+        String firstReason = null;
+        int missing = 0;
+        try (var c = new Call()) {
+            MemorySegment out = c.arena.allocate(24L * rows, 8);
+            double[] grad = new double[rows * n];
+            var args = new ArrayList<Object>();
+            if (first != null) args.add(first);
+            args.add(c.array(values.clone()));
+            args.add(c.array(stdDevs.clone()));
+            args.add(correlation == null ? MemorySegment.NULL : c.array(correlation.clone()));
+            if (last != null) args.add(last);
+            args.add(out);
+            args.add(c.array(grad));
+            c.run(fn + "_propagate", args.toArray());
+            for (int k = 0; k < rows; k++) {
+                int note = out.get(JAVA_INT, 24L * k + 16);
+                int kind = note & 255;
+                if (kind == NOTE_UNAVAILABLE) {
+                    String reason = noteText(note);
+                    if (firstReason == null) firstReason = reason;
+                    missing++;
+                    outputs.add(UncertainOutput.unavailable(reason));
+                    continue;
+                }
+                if (kind == NOTE_NEAR_LIMIT) {
+                    int at = ((note >> 8) & 255) - 1;
+                    warnings.add(new Warning("near_limit", at >= 0 && at < n ? in[at] : "unknown"));
+                }
+                outputs.add(UncertainOutput.of(out.get(JAVA_DOUBLE, 24L * k), out.get(JAVA_DOUBLE, 24L * k + 8),
+                    Arrays.copyOfRange(grad, k * n, k * n + n)));
+            }
+        }
+        if (missing > 0 && (rows == 1 || missing == rows)) {
+            throw AeroBasicException.of(AeroBasicException.Kind.UNAVAILABLE, "output", firstReason);
+        }
+        if (!warnings.isEmpty()) LOG.log(System.Logger.Level.WARNING, fn + ": " + warnings);
+        return new UncertainResult(outputs, new ArrayList<>(warnings));
+    }
+
+    /** Propagates uncertainty through naca4_thickness: one measured value per real input, in plain order, no correlation.
+     * @param te the exact te
+     * @param t the measured t
+     * @param x the measured x
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult naca4Thickness(Measured t, Measured x, int te) {
+        return measured("naca4_thickness", "t x", 1, null, te, t, x);
+    }
+    /** Propagates uncertainty through naca4_thickness: arrays of values and standard deviations and an optional row-major correlation matrix (null is identity).
+     * @param te the exact te
+     * @param values the nominal values
+     * @param stdDevs the standard deviations
+     * @param correlation the correlation matrix or null
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult naca4ThicknessPropagate(double[] values, double[] stdDevs, double[] correlation, int te) {
+        return propagate("naca4_thickness", "t x", 1, null, te, values, stdDevs, correlation);
+    }
+    /** Propagates uncertainty through naca4_camber: one measured value per real input, in plain order, no correlation.
+     * @param m the measured m
+     * @param p the measured p
+     * @param x the measured x
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult naca4Camber(Measured m, Measured p, Measured x) {
+        return measured("naca4_camber", "m p x", 2, null, null, m, p, x);
+    }
+    /** Propagates uncertainty through naca4_camber: arrays of values and standard deviations and an optional row-major correlation matrix (null is identity).
+     * @param values the nominal values
+     * @param stdDevs the standard deviations
+     * @param correlation the correlation matrix or null
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult naca4CamberPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return propagate("naca4_camber", "m p x", 2, null, null, values, stdDevs, correlation);
+    }
+    /** Propagates uncertainty through naca4_surface: one measured value per real input, in plain order, no correlation.
+     * @param te the exact te
+     * @param m the measured m
+     * @param p the measured p
+     * @param t the measured t
+     * @param x the measured x
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult naca4Surface(Measured m, Measured p, Measured t, Measured x, int te) {
+        return measured("naca4_surface", "m p t x", 4, null, te, m, p, t, x);
+    }
+    /** Propagates uncertainty through naca4_surface: arrays of values and standard deviations and an optional row-major correlation matrix (null is identity).
+     * @param te the exact te
+     * @param values the nominal values
+     * @param stdDevs the standard deviations
+     * @param correlation the correlation matrix or null
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult naca4SurfacePropagate(double[] values, double[] stdDevs, double[] correlation, int te) {
+        return propagate("naca4_surface", "m p t x", 4, null, te, values, stdDevs, correlation);
+    }
+    /** Propagates uncertainty through naca4_thickness_max: one measured value per real input, in plain order, no correlation.
+     * @param te the exact te
+     * @param t the measured t
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult naca4ThicknessMax(Measured t, int te) {
+        return measured("naca4_thickness_max", "t", 2, null, te, t);
+    }
+    /** Propagates uncertainty through naca4_thickness_max: arrays of values and standard deviations and an optional row-major correlation matrix (null is identity).
+     * @param te the exact te
+     * @param values the nominal values
+     * @param stdDevs the standard deviations
+     * @param correlation the correlation matrix or null
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult naca4ThicknessMaxPropagate(double[] values, double[] stdDevs, double[] correlation, int te) {
+        return propagate("naca4_thickness_max", "t", 2, null, te, values, stdDevs, correlation);
+    }
+    /** Propagates uncertainty through joukowski_point: one measured value per real input, in plain order, no correlation.
+     * @param mux the measured mux
+     * @param muy the measured muy
+     * @param theta the measured theta
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult joukowskiPoint(Measured mux, Measured muy, Measured theta) {
+        return measured("joukowski_point", "mux muy theta", 2, null, null, mux, muy, theta);
+    }
+    /** Propagates uncertainty through joukowski_point: arrays of values and standard deviations and an optional row-major correlation matrix (null is identity).
+     * @param values the nominal values
+     * @param stdDevs the standard deviations
+     * @param correlation the correlation matrix or null
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult joukowskiPointPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return propagate("joukowski_point", "mux muy theta", 2, null, null, values, stdDevs, correlation);
+    }
+    /** Propagates uncertainty through joukowski_lift: one measured value per real input, in plain order, no correlation.
+     * @param mux the measured mux
+     * @param muy the measured muy
+     * @param alpha the measured alpha
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult joukowskiLift(Measured mux, Measured muy, Measured alpha) {
+        return measured("joukowski_lift", "mux muy alpha", 3, null, null, mux, muy, alpha);
+    }
+    /** Propagates uncertainty through joukowski_lift: arrays of values and standard deviations and an optional row-major correlation matrix (null is identity).
+     * @param values the nominal values
+     * @param stdDevs the standard deviations
+     * @param correlation the correlation matrix or null
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult joukowskiLiftPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return propagate("joukowski_lift", "mux muy alpha", 3, null, null, values, stdDevs, correlation);
+    }
+    /** Propagates uncertainty through joukowski_cp: one measured value per real input, in plain order, no correlation.
+     * @param mux the measured mux
+     * @param muy the measured muy
+     * @param alpha the measured alpha
+     * @param theta the measured theta
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult joukowskiCp(Measured mux, Measured muy, Measured alpha, Measured theta) {
+        return measured("joukowski_cp", "mux muy alpha theta", 1, null, null, mux, muy, alpha, theta);
+    }
+    /** Propagates uncertainty through joukowski_cp: arrays of values and standard deviations and an optional row-major correlation matrix (null is identity).
+     * @param values the nominal values
+     * @param stdDevs the standard deviations
+     * @param correlation the correlation matrix or null
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult joukowskiCpPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return propagate("joukowski_cp", "mux muy alpha theta", 1, null, null, values, stdDevs, correlation);
+    }
+    /** Propagates uncertainty through elliptic_wing: one measured value per real input, in plain order, no correlation.
+     * @param aspectRatio the measured aspectRatio
+     * @param a0 the measured a0
+     * @param alpha the measured alpha
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult ellipticWing(Measured aspectRatio, Measured a0, Measured alpha) {
+        return measured("elliptic_wing", "aspect_ratio a0 alpha", 2, null, null, aspectRatio, a0, alpha);
+    }
+    /** Propagates uncertainty through elliptic_wing: arrays of values and standard deviations and an optional row-major correlation matrix (null is identity).
+     * @param values the nominal values
+     * @param stdDevs the standard deviations
+     * @param correlation the correlation matrix or null
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult ellipticWingPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return propagate("elliptic_wing", "aspect_ratio a0 alpha", 2, null, null, values, stdDevs, correlation);
+    }
+    /** Propagates uncertainty through naca5_constants: one measured value per real input, in plain order, no correlation.
+     * @param designCl the measured designCl
+     * @param p the measured p
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult naca5Constants(Measured designCl, Measured p) {
+        return measured("naca5_constants", "design_cl p", 2, null, null, designCl, p);
+    }
+    /** Propagates uncertainty through naca5_constants: arrays of values and standard deviations and an optional row-major correlation matrix (null is identity).
+     * @param values the nominal values
+     * @param stdDevs the standard deviations
+     * @param correlation the correlation matrix or null
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult naca5ConstantsPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return propagate("naca5_constants", "design_cl p", 2, null, null, values, stdDevs, correlation);
+    }
+    /** Propagates uncertainty through naca5_camber: one measured value per real input, in plain order, no correlation.
+     * @param designCl the measured designCl
+     * @param p the measured p
+     * @param x the measured x
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult naca5Camber(Measured designCl, Measured p, Measured x) {
+        return measured("naca5_camber", "design_cl p x", 2, null, null, designCl, p, x);
+    }
+    /** Propagates uncertainty through naca5_camber: arrays of values and standard deviations and an optional row-major correlation matrix (null is identity).
+     * @param values the nominal values
+     * @param stdDevs the standard deviations
+     * @param correlation the correlation matrix or null
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult naca5CamberPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return propagate("naca5_camber", "design_cl p x", 2, null, null, values, stdDevs, correlation);
+    }
+    /** Propagates uncertainty through naca5_surface: one measured value per real input, in plain order, no correlation.
+     * @param te the exact te
+     * @param designCl the measured designCl
+     * @param p the measured p
+     * @param t the measured t
+     * @param x the measured x
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult naca5Surface(Measured designCl, Measured p, Measured t, Measured x, int te) {
+        return measured("naca5_surface", "design_cl p t x", 4, null, te, designCl, p, t, x);
+    }
+    /** Propagates uncertainty through naca5_surface: arrays of values and standard deviations and an optional row-major correlation matrix (null is identity).
+     * @param te the exact te
+     * @param values the nominal values
+     * @param stdDevs the standard deviations
+     * @param correlation the correlation matrix or null
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult naca5SurfacePropagate(double[] values, double[] stdDevs, double[] correlation, int te) {
+        return propagate("naca5_surface", "design_cl p t x", 4, null, te, values, stdDevs, correlation);
+    }
+    /** Propagates uncertainty through naca5_reflex_camber: one measured value per real input, in plain order, no correlation.
+     * @param designation the exact designation
+     * @param designCl the measured designCl
+     * @param x the measured x
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult naca5ReflexCamber(int designation, Measured designCl, Measured x) {
+        return measured("naca5_reflex_camber", "design_cl x", 2, designation, null, designCl, x);
+    }
+    /** Propagates uncertainty through naca5_reflex_camber: arrays of values and standard deviations and an optional row-major correlation matrix (null is identity).
+     * @param designation the exact designation
+     * @param values the nominal values
+     * @param stdDevs the standard deviations
+     * @param correlation the correlation matrix or null
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult naca5ReflexCamberPropagate(int designation, double[] values, double[] stdDevs, double[] correlation) {
+        return propagate("naca5_reflex_camber", "design_cl x", 2, designation, null, values, stdDevs, correlation);
+    }
+    /** Propagates uncertainty through naca5_reflex_surface: one measured value per real input, in plain order, no correlation.
+     * @param designation the exact designation
+     * @param te the exact te
+     * @param designCl the measured designCl
+     * @param t the measured t
+     * @param x the measured x
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult naca5ReflexSurface(int designation, Measured designCl, Measured t, Measured x, int te) {
+        return measured("naca5_reflex_surface", "design_cl t x", 4, designation, te, designCl, t, x);
+    }
+    /** Propagates uncertainty through naca5_reflex_surface: arrays of values and standard deviations and an optional row-major correlation matrix (null is identity).
+     * @param designation the exact designation
+     * @param te the exact te
+     * @param values the nominal values
+     * @param stdDevs the standard deviations
+     * @param correlation the correlation matrix or null
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult naca5ReflexSurfacePropagate(int designation, double[] values, double[] stdDevs, double[] correlation, int te) {
+        return propagate("naca5_reflex_surface", "design_cl t x", 4, designation, te, values, stdDevs, correlation);
+    }
+    /** Propagates uncertainty through naca6_mean_line: one measured value per real input, in plain order, no correlation.
+     * @param a the measured a
+     * @param designCl the measured designCl
+     * @param x the measured x
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult naca6MeanLine(Measured a, Measured designCl, Measured x) {
+        return measured("naca6_mean_line", "a design_cl x", 2, null, null, a, designCl, x);
+    }
+    /** Propagates uncertainty through naca6_mean_line: arrays of values and standard deviations and an optional row-major correlation matrix (null is identity).
+     * @param values the nominal values
+     * @param stdDevs the standard deviations
+     * @param correlation the correlation matrix or null
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult naca6MeanLinePropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return propagate("naca6_mean_line", "a design_cl x", 2, null, null, values, stdDevs, correlation);
+    }
+    /** Propagates uncertainty through naca6_mean_line_g_h: one measured value per real input, in plain order, no correlation.
+     * @param a the measured a
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult naca6MeanLineGH(Measured a) {
+        return measured("naca6_mean_line_g_h", "a", 2, null, null, a);
+    }
+    /** Propagates uncertainty through naca6_mean_line_g_h: arrays of values and standard deviations and an optional row-major correlation matrix (null is identity).
+     * @param values the nominal values
+     * @param stdDevs the standard deviations
+     * @param correlation the correlation matrix or null
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult naca6MeanLineGHPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return propagate("naca6_mean_line_g_h", "a", 2, null, null, values, stdDevs, correlation);
+    }
+    /** Propagates uncertainty through thin_naca4: one measured value per real input, in plain order, no correlation.
+     * @param m the measured m
+     * @param p the measured p
+     * @param alpha the measured alpha
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult thinNaca4(Measured m, Measured p, Measured alpha) {
+        return measured("thin_naca4", "m p alpha", 4, null, null, m, p, alpha);
+    }
+    /** Propagates uncertainty through thin_naca4: arrays of values and standard deviations and an optional row-major correlation matrix (null is identity).
+     * @param values the nominal values
+     * @param stdDevs the standard deviations
+     * @param correlation the correlation matrix or null
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult thinNaca4Propagate(double[] values, double[] stdDevs, double[] correlation) {
+        return propagate("thin_naca4", "m p alpha", 4, null, null, values, stdDevs, correlation);
+    }
+    /** Propagates uncertainty through thin_naca4_fourier: one measured value per real input, in plain order, no correlation.
+     * @param n the exact n
+     * @param m the measured m
+     * @param p the measured p
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult thinNaca4Fourier(Measured m, Measured p, int n) {
+        return measured("thin_naca4_fourier", "m p", 1, null, n, m, p);
+    }
+    /** Propagates uncertainty through thin_naca4_fourier: arrays of values and standard deviations and an optional row-major correlation matrix (null is identity).
+     * @param n the exact n
+     * @param values the nominal values
+     * @param stdDevs the standard deviations
+     * @param correlation the correlation matrix or null
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult thinNaca4FourierPropagate(double[] values, double[] stdDevs, double[] correlation, int n) {
+        return propagate("thin_naca4_fourier", "m p", 1, null, n, values, stdDevs, correlation);
+    }
+    /** Propagates uncertainty through thwaites_lambda: one measured value per real input, in plain order, no correlation.
+     * @param theta the measured theta
+     * @param nu the measured nu
+     * @param dudx the measured dudx
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult thwaitesLambda(Measured theta, Measured nu, Measured dudx) {
+        return measured("thwaites_lambda", "theta nu dudx", 1, null, null, theta, nu, dudx);
+    }
+    /** Propagates uncertainty through thwaites_lambda: arrays of values and standard deviations and an optional row-major correlation matrix (null is identity).
+     * @param values the nominal values
+     * @param stdDevs the standard deviations
+     * @param correlation the correlation matrix or null
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult thwaitesLambdaPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return propagate("thwaites_lambda", "theta nu dudx", 1, null, null, values, stdDevs, correlation);
+    }
+    /** Propagates uncertainty through thwaites_l_cb: one measured value per real input, in plain order, no correlation.
+     * @param lambda the measured lambda
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult thwaitesLCb(Measured lambda) {
+        return measured("thwaites_l_cb", "lambda", 1, null, null, lambda);
+    }
+    /** Propagates uncertainty through thwaites_l_cb: arrays of values and standard deviations and an optional row-major correlation matrix (null is identity).
+     * @param values the nominal values
+     * @param stdDevs the standard deviations
+     * @param correlation the correlation matrix or null
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult thwaitesLCbPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return propagate("thwaites_l_cb", "lambda", 1, null, null, values, stdDevs, correlation);
+    }
+    /** Propagates uncertainty through thwaites_h_cb: one measured value per real input, in plain order, no correlation.
+     * @param lambda the measured lambda
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult thwaitesHCb(Measured lambda) {
+        return measured("thwaites_h_cb", "lambda", 1, null, null, lambda);
+    }
+    /** Propagates uncertainty through thwaites_h_cb: arrays of values and standard deviations and an optional row-major correlation matrix (null is identity).
+     * @param values the nominal values
+     * @param stdDevs the standard deviations
+     * @param correlation the correlation matrix or null
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult thwaitesHCbPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return propagate("thwaites_h_cb", "lambda", 1, null, null, values, stdDevs, correlation);
+    }
+    /** Propagates uncertainty through kp_delta_star_ratio: one measured value per real input, in plain order, no correlation.
+     * @param lambda the measured lambda
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult kpDeltaStarRatio(Measured lambda) {
+        return measured("kp_delta_star_ratio", "lambda", 1, null, null, lambda);
+    }
+    /** Propagates uncertainty through kp_delta_star_ratio: arrays of values and standard deviations and an optional row-major correlation matrix (null is identity).
+     * @param values the nominal values
+     * @param stdDevs the standard deviations
+     * @param correlation the correlation matrix or null
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult kpDeltaStarRatioPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return propagate("kp_delta_star_ratio", "lambda", 1, null, null, values, stdDevs, correlation);
+    }
+    /** Propagates uncertainty through kp_theta_ratio: one measured value per real input, in plain order, no correlation.
+     * @param lambda the measured lambda
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult kpThetaRatio(Measured lambda) {
+        return measured("kp_theta_ratio", "lambda", 1, null, null, lambda);
+    }
+    /** Propagates uncertainty through kp_theta_ratio: arrays of values and standard deviations and an optional row-major correlation matrix (null is identity).
+     * @param values the nominal values
+     * @param stdDevs the standard deviations
+     * @param correlation the correlation matrix or null
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult kpThetaRatioPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return propagate("kp_theta_ratio", "lambda", 1, null, null, values, stdDevs, correlation);
+    }
+    /** Propagates uncertainty through kp_wall_shear_parameter: one measured value per real input, in plain order, no correlation.
+     * @param lambda the measured lambda
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult kpWallShearParameter(Measured lambda) {
+        return measured("kp_wall_shear_parameter", "lambda", 1, null, null, lambda);
+    }
+    /** Propagates uncertainty through kp_wall_shear_parameter: arrays of values and standard deviations and an optional row-major correlation matrix (null is identity).
+     * @param values the nominal values
+     * @param stdDevs the standard deviations
+     * @param correlation the correlation matrix or null
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult kpWallShearParameterPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return propagate("kp_wall_shear_parameter", "lambda", 1, null, null, values, stdDevs, correlation);
+    }
+    /** Propagates uncertainty through head_h1_cb: one measured value per real input, in plain order, no correlation.
+     * @param h the measured h
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult headH1Cb(Measured h) {
+        return measured("head_h1_cb", "h", 1, null, null, h);
+    }
+    /** Propagates uncertainty through head_h1_cb: arrays of values and standard deviations and an optional row-major correlation matrix (null is identity).
+     * @param values the nominal values
+     * @param stdDevs the standard deviations
+     * @param correlation the correlation matrix or null
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult headH1CbPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return propagate("head_h1_cb", "h", 1, null, null, values, stdDevs, correlation);
+    }
+    /** Propagates uncertainty through head_entrainment_f_cb: one measured value per real input, in plain order, no correlation.
+     * @param h1 the measured h1
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult headEntrainmentFCb(Measured h1) {
+        return measured("head_entrainment_f_cb", "h1", 1, null, null, h1);
+    }
+    /** Propagates uncertainty through head_entrainment_f_cb: arrays of values and standard deviations and an optional row-major correlation matrix (null is identity).
+     * @param values the nominal values
+     * @param stdDevs the standard deviations
+     * @param correlation the correlation matrix or null
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult headEntrainmentFCbPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return propagate("head_entrainment_f_cb", "h1", 1, null, null, values, stdDevs, correlation);
+    }
+    /** Propagates uncertainty through ludwieg_tillmann_cf: one measured value per real input, in plain order, no correlation.
+     * @param h the measured h
+     * @param reTheta the measured reTheta
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult ludwiegTillmannCf(Measured h, Measured reTheta) {
+        return measured("ludwieg_tillmann_cf", "h re_theta", 1, null, null, h, reTheta);
+    }
+    /** Propagates uncertainty through ludwieg_tillmann_cf: arrays of values and standard deviations and an optional row-major correlation matrix (null is identity).
+     * @param values the nominal values
+     * @param stdDevs the standard deviations
+     * @param correlation the correlation matrix or null
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult ludwiegTillmannCfPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return propagate("ludwieg_tillmann_cf", "h re_theta", 1, null, null, values, stdDevs, correlation);
+    }
 }

@@ -1,0 +1,75 @@
+# ricemath_aero_basic for Fortran
+
+A Fortran module (`ricemath_aerobasic`) over the C library of `ricemath-aero-basic`. Build the C
+library first (`cargo build --release -p ricemath-aero-basic-capi`), then use `fpm` in this folder
+(`fortran/run_tests.sh` builds and tests).
+
+## Plain usage
+
+Every function is a subroutine that returns a status code. `out` holds the results; the optional last
+argument `field` gets the name of the bad input.
+
+```fortran
+use ricemath_aerobasic
+real(c_double) :: out(4)
+integer(c_int32_t) :: status
+character(len=32) :: field
+
+call aerobasic_naca4_surface(0.02_c_double, 0.4_c_double, 0.12_c_double, 0.5_c_double, &
+                             AEROBASIC_TE_OPEN, out, status, field)
+if (status /= RM_AEROBASIC_OK) print *, trim(aerobasic_error_kind_name(status)), ' ', trim(field)
+! out = xu, yu, xl, yl
+```
+
+A status of zero is success. `aerobasic_kind(status)` is the error kind and `field` is the input at
+fault. Functions: `aerobasic_naca4_thickness`, `_camber`, `_surface`, `_thickness_max`,
+`aerobasic_naca5_constants`, `_camber`, `_surface`, `aerobasic_naca5_reflex_camber`, `_surface`,
+`aerobasic_naca6_mean_line`, `_g_h`, `aerobasic_thin_naca4`, `_fourier`, `aerobasic_joukowski_point`,
+`_lift`, `_cp`, `aerobasic_elliptic_wing`, and the wing and panel solvers.
+
+## Measured inputs: paired calls
+
+This section is optional. Use the module `ricemath_aerobasic_uncertain` (it re-exports
+`ricemath_aerobasic`) to give a standard deviation to each real input. The name of the procedure is
+the same: a plain call and a measured call differ only in the type of the real inputs.
+
+| | Plain call | Measured call |
+|---|---|---|
+| inputs | `real(c_double)` | `type(measured)` (`value`, `std_dev`; `std_dev = 0` is exact) |
+| exact choices (trailing edge, designation, Fourier order) | plain integers | the same plain integers |
+| results | `real(c_double) :: out(:)` | `type(measured_result) :: out(:)`, one per output |
+| extra | none | optional `corr(:,:)` as the last argument |
+
+```fortran
+use ricemath_aerobasic_uncertain
+type(measured_result) :: res(4)
+
+call aerobasic_naca4_surface(measured(0.02_c_double, 0.001_c_double), measured(0.4_c_double, 0.02_c_double), &
+                             measured(0.12_c_double, 0.005_c_double), measured(0.5_c_double), &
+                             AEROBASIC_TE_OPEN, res, status, field)
+print *, res(2)%value, res(2)%std_dev, res(2)%gradient(1:res(2)%n_inputs)
+```
+
+`res(i)%value` has the same bits as the plain result. `res(i)%gradient` has one entry per measured
+input in the plain order. Without `corr` the inputs are independent (identity matrix); a full
+symmetric matrix with a unit diagonal gives the full covariance sum. An input with `std_dev = 0` is
+exact; when all are exact every deviation is zero. A negative, infinite or not-a-number `std_dev`
+returns a status of kind `AEROBASIC_BAD_STD_DEV` with the field `std_dev`; a wrong `corr` returns
+`AEROBASIC_BAD_CORRELATION` (or invalid input for a wrong size, field `corr`).
+
+### Note access
+
+A call that returns status zero can still carry a note on each output. Read it from the components
+`note_kind` (`AEROBASIC_NOTE_NONE`, `AEROBASIC_NOTE_NEAR_LIMIT`, `AEROBASIC_NOTE_UNAVAILABLE`),
+`note_input`, `note_input_name` and `note_reason`, or as text with `aerobasic_note_text(res(i))`:
+`none`, `near_limit: <input>` (an input is within two deviations of a limit or seam; the value and
+deviation are valid) or `unavailable: <reason>` (the output has no deviation; value, `std_dev` and
+gradient are NaN; `aerobasic_available(res(i))` is false). At a corner seam the deviation is the
+largest propagated deviation plus the output step and the gradient is the winning one; at a jump the
+affected output is unavailable. The call fails (`AEROBASIC_UNAVAILABLE`) only when no output remains.
+
+## Plain calls do not change
+
+The measured form is an addition. A plain call keeps its arguments, types, errors, return values,
+bits and speed; every plain procedure is a specific procedure of the same-name generic, and the
+library needs no new dependency.

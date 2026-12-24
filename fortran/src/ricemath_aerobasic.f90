@@ -698,6 +698,60 @@ module ricemath_aerobasic
   public :: rm_aerobasic_thin_naca4_fourier, rm_aerobasic_thin_naca4_fourier_f32
   public :: rm_aerobasic_vlm, rm_aerobasic_vlm_f32, rm_aerobasic_error_kind
 
+  !> Each plain procedure is a specific procedure of a same-name generic; the module
+  !> ricemath_aerobasic_uncertain adds the measured form to the same generic names.
+  interface aerobasic_naca4_thickness
+    module procedure plain_naca4_thickness
+  end interface aerobasic_naca4_thickness
+  interface aerobasic_naca4_camber
+    module procedure plain_naca4_camber
+  end interface aerobasic_naca4_camber
+  interface aerobasic_naca4_surface
+    module procedure plain_naca4_surface
+  end interface aerobasic_naca4_surface
+  interface aerobasic_naca4_thickness_max
+    module procedure plain_naca4_thickness_max
+  end interface aerobasic_naca4_thickness_max
+  interface aerobasic_joukowski_point
+    module procedure plain_joukowski_point
+  end interface aerobasic_joukowski_point
+  interface aerobasic_joukowski_lift
+    module procedure plain_joukowski_lift
+  end interface aerobasic_joukowski_lift
+  interface aerobasic_joukowski_cp
+    module procedure plain_joukowski_cp
+  end interface aerobasic_joukowski_cp
+  interface aerobasic_elliptic_wing
+    module procedure plain_elliptic_wing
+  end interface aerobasic_elliptic_wing
+  interface aerobasic_naca5_constants
+    module procedure plain_naca5_constants
+  end interface aerobasic_naca5_constants
+  interface aerobasic_naca5_camber
+    module procedure plain_naca5_camber
+  end interface aerobasic_naca5_camber
+  interface aerobasic_naca5_surface
+    module procedure plain_naca5_surface
+  end interface aerobasic_naca5_surface
+  interface aerobasic_thin_naca4
+    module procedure plain_thin_naca4
+  end interface aerobasic_thin_naca4
+  interface aerobasic_thin_naca4_fourier
+    module procedure plain_thin_naca4_fourier
+  end interface aerobasic_thin_naca4_fourier
+  interface aerobasic_naca5_reflex_camber
+    module procedure plain_naca5_reflex_camber
+  end interface aerobasic_naca5_reflex_camber
+  interface aerobasic_naca5_reflex_surface
+    module procedure plain_naca5_reflex_surface
+  end interface aerobasic_naca5_reflex_surface
+  interface aerobasic_naca6_mean_line
+    module procedure plain_naca6_mean_line
+  end interface aerobasic_naca6_mean_line
+  interface aerobasic_naca6_mean_line_g_h
+    module procedure plain_naca6_mean_line_g_h
+  end interface aerobasic_naca6_mean_line_g_h
+
 contains
 
   !> Copies a zero-terminated C string to a Fortran string.
@@ -843,7 +897,7 @@ contains
     call finish(status, det, field)
   end subroutine aerobasic_hess_smith
 
-  subroutine aerobasic_naca4_thickness(t, x, te, out, status, field)
+  subroutine plain_naca4_thickness(t, x, te, out, status, field)
     real(c_double), intent(in) :: t, x
     integer(c_int32_t), intent(in) :: te
     real(c_double), intent(inout) :: out(:)
@@ -856,9 +910,9 @@ contains
     end if
     status = rm_aerobasic_naca4_thickness(t, x, te, out, det)
     call finish(status, det, field)
-  end subroutine aerobasic_naca4_thickness
+  end subroutine plain_naca4_thickness
 
-  subroutine aerobasic_naca4_camber(m, p, x, out, status, field)
+  subroutine plain_naca4_camber(m, p, x, out, status, field)
     real(c_double), intent(in) :: m, p, x
     real(c_double), intent(inout) :: out(:)
     integer(c_int32_t), intent(out) :: status
@@ -870,9 +924,9 @@ contains
     end if
     status = rm_aerobasic_naca4_camber(m, p, x, out, det)
     call finish(status, det, field)
-  end subroutine aerobasic_naca4_camber
+  end subroutine plain_naca4_camber
 
-  subroutine aerobasic_naca4_surface(m, p, t, x, te, out, status, field)
+  subroutine plain_naca4_surface(m, p, t, x, te, out, status, field)
     real(c_double), intent(in) :: m, p, t, x
     integer(c_int32_t), intent(in) :: te
     real(c_double), intent(inout) :: out(:)
@@ -885,9 +939,9 @@ contains
     end if
     status = rm_aerobasic_naca4_surface(m, p, t, x, te, out, det)
     call finish(status, det, field)
-  end subroutine aerobasic_naca4_surface
+  end subroutine plain_naca4_surface
 
-  subroutine aerobasic_naca4_thickness_max(t, te, out, status, field)
+  subroutine plain_naca4_thickness_max(t, te, out, status, field)
     real(c_double), intent(in) :: t
     integer(c_int32_t), intent(in) :: te
     real(c_double), intent(inout) :: out(:)
@@ -900,9 +954,9 @@ contains
     end if
     status = rm_aerobasic_naca4_thickness_max(t, te, out, det)
     call finish(status, det, field)
-  end subroutine aerobasic_naca4_thickness_max
+  end subroutine plain_naca4_thickness_max
 
-  subroutine aerobasic_joukowski_point(mux, muy, theta, out, status, field)
+  subroutine plain_joukowski_point(mux, muy, theta, out, status, field)
     real(c_double), intent(in) :: mux, muy, theta
     real(c_double), intent(inout) :: out(:)
     integer(c_int32_t), intent(out) :: status
@@ -914,9 +968,9 @@ contains
     end if
     status = rm_aerobasic_joukowski_point(mux, muy, theta, out, det)
     call finish(status, det, field)
-  end subroutine aerobasic_joukowski_point
+  end subroutine plain_joukowski_point
 
-  subroutine aerobasic_joukowski_lift(mux, muy, alpha, out, status, field)
+  subroutine plain_joukowski_lift(mux, muy, alpha, out, status, field)
     real(c_double), intent(in) :: mux, muy, alpha
     real(c_double), intent(inout) :: out(:)
     integer(c_int32_t), intent(out) :: status
@@ -928,9 +982,9 @@ contains
     end if
     status = rm_aerobasic_joukowski_lift(mux, muy, alpha, out, det)
     call finish(status, det, field)
-  end subroutine aerobasic_joukowski_lift
+  end subroutine plain_joukowski_lift
 
-  subroutine aerobasic_joukowski_cp(mux, muy, alpha, theta, out, status, field)
+  subroutine plain_joukowski_cp(mux, muy, alpha, theta, out, status, field)
     real(c_double), intent(in) :: mux, muy, alpha, theta
     real(c_double), intent(inout) :: out(:)
     integer(c_int32_t), intent(out) :: status
@@ -942,9 +996,9 @@ contains
     end if
     status = rm_aerobasic_joukowski_cp(mux, muy, alpha, theta, out, det)
     call finish(status, det, field)
-  end subroutine aerobasic_joukowski_cp
+  end subroutine plain_joukowski_cp
 
-  subroutine aerobasic_elliptic_wing(aspect_ratio, a0, alpha, out, status, field)
+  subroutine plain_elliptic_wing(aspect_ratio, a0, alpha, out, status, field)
     real(c_double), intent(in) :: aspect_ratio, a0, alpha
     real(c_double), intent(inout) :: out(:)
     integer(c_int32_t), intent(out) :: status
@@ -956,9 +1010,9 @@ contains
     end if
     status = rm_aerobasic_elliptic_wing(aspect_ratio, a0, alpha, out, det)
     call finish(status, det, field)
-  end subroutine aerobasic_elliptic_wing
+  end subroutine plain_elliptic_wing
 
-  subroutine aerobasic_naca5_constants(design_cl, p, out, status, field)
+  subroutine plain_naca5_constants(design_cl, p, out, status, field)
     real(c_double), intent(in) :: design_cl, p
     real(c_double), intent(inout) :: out(:)
     integer(c_int32_t), intent(out) :: status
@@ -970,9 +1024,9 @@ contains
     end if
     status = rm_aerobasic_naca5_constants(design_cl, p, out, det)
     call finish(status, det, field)
-  end subroutine aerobasic_naca5_constants
+  end subroutine plain_naca5_constants
 
-  subroutine aerobasic_naca5_camber(design_cl, p, x, out, status, field)
+  subroutine plain_naca5_camber(design_cl, p, x, out, status, field)
     real(c_double), intent(in) :: design_cl, p, x
     real(c_double), intent(inout) :: out(:)
     integer(c_int32_t), intent(out) :: status
@@ -984,9 +1038,9 @@ contains
     end if
     status = rm_aerobasic_naca5_camber(design_cl, p, x, out, det)
     call finish(status, det, field)
-  end subroutine aerobasic_naca5_camber
+  end subroutine plain_naca5_camber
 
-  subroutine aerobasic_naca5_surface(design_cl, p, t, x, te, out, status, field)
+  subroutine plain_naca5_surface(design_cl, p, t, x, te, out, status, field)
     real(c_double), intent(in) :: design_cl, p, t, x
     integer(c_int32_t), intent(in) :: te
     real(c_double), intent(inout) :: out(:)
@@ -999,9 +1053,9 @@ contains
     end if
     status = rm_aerobasic_naca5_surface(design_cl, p, t, x, te, out, det)
     call finish(status, det, field)
-  end subroutine aerobasic_naca5_surface
+  end subroutine plain_naca5_surface
 
-  subroutine aerobasic_thin_naca4(m, p, alpha, out, status, field)
+  subroutine plain_thin_naca4(m, p, alpha, out, status, field)
     real(c_double), intent(in) :: m, p, alpha
     real(c_double), intent(inout) :: out(:)
     integer(c_int32_t), intent(out) :: status
@@ -1013,9 +1067,9 @@ contains
     end if
     status = rm_aerobasic_thin_naca4(m, p, alpha, out, det)
     call finish(status, det, field)
-  end subroutine aerobasic_thin_naca4
+  end subroutine plain_thin_naca4
 
-  subroutine aerobasic_thin_naca4_fourier(m, p, n, out, status, field)
+  subroutine plain_thin_naca4_fourier(m, p, n, out, status, field)
     real(c_double), intent(in) :: m, p
     integer(c_int32_t), intent(in) :: n
     real(c_double), intent(inout) :: out(:)
@@ -1028,7 +1082,7 @@ contains
     end if
     status = rm_aerobasic_thin_naca4_fourier(m, p, n, out, det)
     call finish(status, det, field)
-  end subroutine aerobasic_thin_naca4_fourier
+  end subroutine plain_thin_naca4_fourier
 
   subroutine aerobasic_naca5_reflex_constants(designation, out, status, field)
     integer(c_int32_t), intent(in) :: designation
@@ -1044,7 +1098,7 @@ contains
     call finish(status, det, field)
   end subroutine aerobasic_naca5_reflex_constants
 
-  subroutine aerobasic_naca5_reflex_camber(designation, design_cl, x, out, status, field)
+  subroutine plain_naca5_reflex_camber(designation, design_cl, x, out, status, field)
     integer(c_int32_t), intent(in) :: designation
     real(c_double), intent(in) :: design_cl, x
     real(c_double), intent(inout) :: out(:)
@@ -1057,9 +1111,9 @@ contains
     end if
     status = rm_aerobasic_naca5_reflex_camber(designation, design_cl, x, out, det)
     call finish(status, det, field)
-  end subroutine aerobasic_naca5_reflex_camber
+  end subroutine plain_naca5_reflex_camber
 
-  subroutine aerobasic_naca5_reflex_surface(designation, design_cl, t, x, te, out, status, field)
+  subroutine plain_naca5_reflex_surface(designation, design_cl, t, x, te, out, status, field)
     integer(c_int32_t), intent(in) :: designation, te
     real(c_double), intent(in) :: design_cl, t, x
     real(c_double), intent(inout) :: out(:)
@@ -1072,9 +1126,9 @@ contains
     end if
     status = rm_aerobasic_naca5_reflex_surface(designation, design_cl, t, x, te, out, det)
     call finish(status, det, field)
-  end subroutine aerobasic_naca5_reflex_surface
+  end subroutine plain_naca5_reflex_surface
 
-  subroutine aerobasic_naca6_mean_line(a, design_cl, x, out, status, field)
+  subroutine plain_naca6_mean_line(a, design_cl, x, out, status, field)
     real(c_double), intent(in) :: a, design_cl, x
     real(c_double), intent(inout) :: out(:)
     integer(c_int32_t), intent(out) :: status
@@ -1086,9 +1140,9 @@ contains
     end if
     status = rm_aerobasic_naca6_mean_line(a, design_cl, x, out, det)
     call finish(status, det, field)
-  end subroutine aerobasic_naca6_mean_line
+  end subroutine plain_naca6_mean_line
 
-  subroutine aerobasic_naca6_mean_line_g_h(a, out, status, field)
+  subroutine plain_naca6_mean_line_g_h(a, out, status, field)
     real(c_double), intent(in) :: a
     real(c_double), intent(inout) :: out(:)
     integer(c_int32_t), intent(out) :: status
@@ -1100,7 +1154,7 @@ contains
     end if
     status = rm_aerobasic_naca6_mean_line_g_h(a, out, det)
     call finish(status, det, field)
-  end subroutine aerobasic_naca6_mean_line_g_h
+  end subroutine plain_naca6_mean_line_g_h
 
   !> Vortex lattice with options. spacing is AEROBASIC_SPACING_EQUAL or AEROBASIC_SPACING_COSINE.
   !> camber_slope has 0 or strips*rows values; moment_ref has the x and z of the moment point; out has 3 values.
