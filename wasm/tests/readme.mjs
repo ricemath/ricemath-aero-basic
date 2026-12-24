@@ -17,7 +17,7 @@ const readme = await readFile(join(pkgDir, 'README.md'), 'utf8');
 
 const OLD_NAME = 'ricemath-aero-basic-rust';
 const SECTIONS = [
-  '# @ricemath/aero-basic, for JavaScript and TypeScript', '## Install', '## Quick start', '## Functions',
+  '# @ricemath/aero-basic, for JavaScript and TypeScript', '## Install', '## Quick start', '## Functions', '## Measured inputs',
   '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes',
 ];
 
