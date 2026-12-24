@@ -1,6 +1,7 @@
 //! WebAssembly module of `ricemath-aero-basic`: a plain C ABI, one numbered call export for `f64`
 //! and one for `f32`, no import. Errors use the codes and detail struct of the C library; status
 //! 100 is a bad call. See `docs/wasm.md`.
+mod measured;
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_aero_basic as aero;
@@ -223,6 +224,28 @@ fn run<T: Float>(function: u32) -> i32 {
         detail.code
     })
 }
+/// A whole count of at most `i32::MAX` as `i32`, else -1 (the C export then reports the error).
+#[rustfmt::skip]
+fn count_i32(v: f64) -> i32 { whole(v).and_then(|n| i32::try_from(n).ok()).unwrap_or(-1) }
+/// Runs measured function `function` on the stored list; stores the result list and the detail.
+#[rustfmt::skip]
+fn run_measured<T: Float>(function: u32) -> i32 {
+    STATE.with_borrow_mut(|s| {
+        let State { args, out, detail } = s;
+        let f = usize::try_from(function).unwrap_or(usize::MAX);
+        **detail = match measured::run::<T>(f, args, out) {
+            Some((_, d)) => *d,
+            None => {
+                out.clear();
+                let mut d = RmAerobasicErrorDetail { code: RM_AEROBASIC_WASM_BAD_CALL, ..Default::default() };
+                let text = "no measured form or a wrong argument count";
+                d.reason.iter_mut().zip(text.bytes()).for_each(|(c, b)| *c = c_char::from_ne_bytes([b]));
+                d
+            }
+        };
+        detail.code
+    })
+}
 #[rustfmt::skip]
 fn set_args(count: usize) -> u32 { STATE.with_borrow_mut(|s| { s.args = vec![0.0; count]; addr(s.args.as_ptr()) }) }
 /// Defines each `extern "C"` export with no mangled name.
@@ -238,6 +261,14 @@ exports! {
     fn rm_aerobasic_wasm_call(function: u32) -> i32 { run::<f64>(function) }
     /// Calls function `function` in `f32` (each float argument rounded to `f32`); gives the status.
     fn rm_aerobasic_wasm_call_f32(function: u32) -> i32 { run::<f32>(function) }
+    /// Measured call of function `function` in `f64` on the list: lead exact values, values, deviations, tail exact values. The result list holds, per output, value, deviation, note and the gradient.
+    fn rm_aerobasic_wasm_measured(function: u32) -> i32 { run_measured::<f64>(function) }
+    /// Measured call in `f32`; see `rm_aerobasic_wasm_measured`.
+    fn rm_aerobasic_wasm_measured_f32(function: u32) -> i32 { run_measured::<f32>(function) }
+    /// Gives the packed layout of the measured form of function `function` (lead, measured count << 8, tail << 16, outputs << 24), or 0 when it has none.
+    fn rm_aerobasic_wasm_measured_info(function: u32) -> u32 { measured::info(usize::try_from(function).unwrap_or(usize::MAX)) }
+    /// Gives the address of the zero-terminated text of an encoded note of a measured result.
+    fn rm_aerobasic_wasm_note_text(note: u32) -> u32 { addr(capi::uncertain::rm_aero_basic_note_text(note)) }
     /// Gives the address of the result list of the last call.
     fn rm_aerobasic_wasm_result_ptr() -> u32 { STATE.with_borrow(|s| addr(s.out.as_ptr())) }
     /// Gives the count of values in the result list of the last call.
@@ -251,6 +282,9 @@ exports! {
     /// Gives the address of the zero-terminated name of a status (`bad_call` for 100).
     fn rm_aerobasic_wasm_status_name(status: i32) -> u32 {
         if status == RM_AEROBASIC_WASM_BAD_CALL { addr(c"bad_call".as_ptr()) }
+        else if status & 255 == 8 { addr(c"bad_std_dev".as_ptr()) }
+        else if status & 255 == 9 { addr(c"bad_correlation".as_ptr()) }
+        else if status & 255 == 10 { addr(c"unavailable".as_ptr()) }
         else { addr(capi::rm_aerobasic_error_kind_name(status)) }
     }
     /// Gives the address of the zero-terminated crate version.
