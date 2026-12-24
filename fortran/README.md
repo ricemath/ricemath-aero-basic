@@ -68,6 +68,28 @@ gradient are NaN; `aerobasic_available(res(i))` is false). At a corner seam the 
 largest propagated deviation plus the output step and the gradient is the winning one; at a jump the
 affected output is unavailable. The call fails (`AEROBASIC_UNAVAILABLE`) only when no output remains.
 
+## Boundary layer functions
+
+`aerobasic_kp_delta_star_ratio(lambda, out, status, field)`, `aerobasic_kp_theta_ratio`,
+`aerobasic_kp_wall_shear_parameter`, `aerobasic_ludwieg_tillmann_cf(h, re_theta, out, status, field)`,
+`aerobasic_thwaites_lambda(theta, nu, dudx, out, status, field)` and
+`aerobasic_thwaites_theta(x, u, nu, out, status, field)`. Here `out` is one `real(c_double)`. All have
+the measured form (module `ricemath_aerobasic_uncertain`, `out` is a `measured_result(:)` of size 1)
+except `aerobasic_thwaites_theta`, because its input is a list of stations. The `f32` forms of the
+raw interfaces are `rm_aerobasic_<name>_f32`. Units, errors and one example for each are in
+`docs/pages/functions.md`. A bad input gives status kind invalid input and names the input in `field`.
+
+```fortran
+call aerobasic_kp_theta_ratio(0.0_c_double, out, status)   ! out = 1.17460E-01, status = 0
+call aerobasic_kp_theta_ratio(12.5_c_double, out, status, field)
+! status kind is invalid input, field = 'lambda'
+```
+
+`fortran/run_tests.sh` builds and runs all the tests; `tools/gate.sh` runs it and stops when `fpm` or
+`gfortran` is missing. `test/boundary.f90` compares the six functions with `tests/data/plain_api.txt`
+and `tests/fixtures/x38_boundary_layer.tsv`; `test/uncertain.f90` compares the measured forms with
+`tests/data/uncertain_reference.tsv`.
+
 ## Plain calls do not change
 
 The measured form is an addition. A plain call keeps its arguments, types, errors, return values,

@@ -354,6 +354,14 @@ Each function of the C library has a name that starts with `rm_aerobasic_`. The 
 
 Not in this language: batch_kernel, elliptic_wing_batch, naca4_camber_batch, naca4_thickness_batch
 
+## thwaites_theta
+
+`rm_aerobasic_thwaites_theta(x, u, len, nu, out, detail)` takes two arrays of doubles (`BY REFERENCE`),
+the count `len` and the viscosity `nu` (`BY VALUE`). `cobol/tests/rm-replay.cob` calls it with
+`x = 0, 0.5, 1`, `u = 10, 10, 10` and `nu = 1.5e-5`: the result is 8.21584E-04 (length), equal to
+`sqrt(0.45 * nu * x / u)` at relative 1e-12. With `nu = 0` the status is invalid input and the field is `nu`.
+The units and the errors are in `docs/pages/functions.md`.
+
 ## Callbacks
 
 The function `rm_aerobasic_lifting_line_nonlinear` takes a section lift function. In COBOL, write the function as a COBOL program and pass it as a `PROCEDURE-POINTER` that you set with `SET ... TO ENTRY`. The program `RM-SECTION` in `cobol/tests/rm-replay.cob` is an example. A small C file, `cobol/src/nonlinear.c`, links the COBOL program to the C callback type. Every function of the C library can be called from COBOL this way.
