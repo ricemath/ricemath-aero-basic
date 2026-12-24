@@ -23,7 +23,7 @@ for (const name of runtime) if (!declared.includes(name)) problem(`export ${name
 for (const name of declared) if (!runtime.includes(name)) problem(`declaration ${name} has no export in aero-basic.js`);
 
 const body = /^export\s+interface\s+Functions\s*\{([^}]*)\}/m.exec(dts);
-const members = body ? [...body[1].matchAll(/^\s*([A-Za-z_$][\w$]*)\s*\(/gm)].map((x) => x[1]) : [];
+const members = body ? [...new Set([...body[1].matchAll(/^\s*([A-Za-z_$][\w$]*)\s*\(/gm)].map((x) => x[1]))] : [];
 if (!body) problem('aero-basic.d.ts has no interface Functions');
 const m = await mod.load(await readFile(wasmPath));
 const keys = Object.keys(m.f64);

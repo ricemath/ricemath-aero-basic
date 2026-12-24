@@ -1015,6 +1015,39 @@ Not in this language: lifting_line_nonlinear
   {"g":-0.20171320486001365,"h":-0.5}
   ```
 
+## Measured inputs
+
+Plain calls do not change. A call with plain numbers has the same arguments, the same result and the same errors as before.
+
+You can also give a measured number: a record `{ value, stdDev }`. You can mix records and plain numbers in the same call. A plain number is exact. The call below gives the plain result first, then the measured result for the same function:
+
+```js
+const plain = m.f64.thwaitesLCb(0.03); // a number
+const measured = m.f64.thwaitesLCb({ value: 0.03, stdDev: 0.004 });
+// measured.value equals plain. Also: measured.stdDev, measured.gradient (one entry for each input).
+```
+
+A function with one result gives `{ value, stdDev, gradient, warnings, unavailable }`. A function with named results gives one such record for each name, for example `r.yc.value`, `r.yc.stdDev` and `r.yc.gradient`, and the lists `warnings` and `unavailable` of the call. Only functions with real-number inputs accept records. Exact arguments (`te`, `n`, `designation`) must be plain numbers.
+
+The call treats the inputs as independent. It uses the full gradient, so one input can change several results. A deviation of 0 gives an exact input. If an input is within two deviations of its limit or of a formula change, the call still gives the result. It adds a `near_limit` entry that names the input to `warnings` and writes a line with `console.warn`. If a result has a jump at a formula change, that result is `null` and `unavailable` gives the reason. If no result is left, the call throws an `AeroBasicError`.
+
+A deviation that is negative, infinite or not a number throws an error with `input` equal to `stdDev`. A RiceMath `Uncertain` object throws an error, because its correlations would be lost. Give `{ value, stdDev }` records instead.
+
+For inputs that are not independent, use the gradient. The variance is the sum over all pairs of inputs of `gradient[i] * gradient[j] * correlation[i][j] * stdDev[i] * stdDev[j]`:
+
+```js
+const r = m.f64.naca4Camber({ value: 0.02, stdDev: 0.002 }, { value: 0.4, stdDev: 0.02 }, 0.3);
+const sd = [0.002, 0.02, 0];
+const corr = [[1, 0.5, 0], [0.5, 1, 0], [0, 0, 1]];
+let variance = 0;
+for (let i = 0; i < 3; i += 1) {
+  for (let j = 0; j < 3; j += 1) variance += r.yc.gradient[i] * r.yc.gradient[j] * corr[i][j] * sd[i] * sd[j];
+}
+console.log(Math.sqrt(variance)); // the deviation of yc for this correlation
+```
+
+Independent inputs (the default) are the same as `corr` equal to the identity matrix.
+
 ## Errors
 
 A failed call throws an `AeroBasicError`, which extends `Error`. It has these properties:
@@ -1036,6 +1069,9 @@ For an error of the library, the low byte of `status` is the kind: use `status &
 | `NULL_POINTER` | 5 | `null_pointer` |
 | `PANIC` | 6 | `panic` |
 | `UNKNOWN_ERROR` | 7 | `unknown` |
+| `BAD_STD_DEV` | 8 | `bad_std_dev` |
+| `BAD_CORRELATION` | 9 | `bad_correlation` |
+| `UNAVAILABLE` | 10 | `unavailable` |
 | `BAD_CALL` | 100 | `bad_call` |
 
 `bad_call` means a wrong argument count, an unknown function name, a wrong argument type or a list that is too long. An argument list holds at most 16777216 values. A panic in the module is a `WebAssembly.RuntimeError`, not an `AeroBasicError`. After a panic, call `load` again.
