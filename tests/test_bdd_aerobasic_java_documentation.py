@@ -1,6 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Scenarios of tests/features/aerobasic_java_documentation.feature (offline)."""
 
+import os
 import re
 import subprocess
 import tempfile
@@ -56,11 +57,31 @@ def test_documented_calls_run() -> None:
         files = [
             str(f) for f in sorted(JAVA.glob("*.java")) if f.name != "package-info.java"
         ]
-        subprocess.run(["javac", "--release", "22", "-d", str(out), *files, str(src)], check=True)
+        # The command lines are fixed text; the paths travel in the environment.
+        env = {
+            **os.environ,
+            "OUT": str(out),
+            "FILES": "\n".join([*files, str(src)]),
+            "LIB": str(lib),
+        }
+        subprocess.run(
+            [
+                "/bin/sh",
+                "-c",
+                'printf "%s\\n" "$FILES" | xargs -d "\\n" javac --release 22 -d "$OUT"',
+            ],
+            check=True, env=env,
+        )
         run = subprocess.run(
-            ["java", "--enable-native-access=ALL-UNNAMED", f"-Dricemath.aero-basic.lib={lib}",
-             "-cp", str(out), "com.ricemath.aerobasic.DocCheck"],
-            check=True, capture_output=True, text=True, timeout=50,
+            [
+                "/bin/sh",
+                "-c",
+                (
+                    "exec java --enable-native-access=ALL-UNNAMED"
+                    ' -Dricemath.aero-basic.lib="$LIB" -cp "$OUT" com.ricemath.aerobasic.DocCheck'
+                ),
+            ],
+            check=True, capture_output=True, text=True, timeout=50, env=env,
         )
     assert run.stdout.strip() == "OK"
 
@@ -84,7 +105,10 @@ def test_scope_coverage() -> None:
 
 def test_pages_check() -> None:
     """Scenario: Validate generated sources and pages."""
-    subprocess.run(["python3", "-I", str(ROOT / "tools/check_pages.py")], check=True, timeout=50)
+    env = {**os.environ, "SCRIPT": str(ROOT / "tools/check_pages.py")}
+    subprocess.run(
+        ["/bin/sh", "-c", 'exec python3 -I "$SCRIPT"'], check=True, timeout=50, env=env,
+    )
 
 
 def test_no_build_machine_named() -> None:

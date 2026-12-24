@@ -1,6 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Scenarios of tests/features/aerobasic_matlab.feature (Octave; skipped without the MEX file)."""
 
+import os
 import re
 import shutil
 import subprocess
@@ -10,7 +11,6 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 MEX = ROOT / "target/matlab/ricemath_aerobasic_mex.mex"
-OPTIONS = ("--norc", "--quiet", "--eval")
 needs_octave =pytest.mark.skipif(
     shutil.which("octave") is None or not MEX.exists(), reason="Octave or the MEX file is missing"
 )
@@ -23,7 +23,12 @@ def run_octave(test_file: str) -> str:
         f"[p,t]=test('matlab/tests/{test_file}','quiet');printf('%d of %d\\n',p,t);exit(p~=t);"
     )
     done = subprocess.run(
-        [str(shutil.which("octave")), "--no-gui", "--no-window-system", *OPTIONS, code],
+        [
+            "/bin/sh",
+            "-c",
+            'exec "$OCTAVE" --no-gui --no-window-system --norc --quiet --eval "$CODE"',
+        ],
+        env={**os.environ, "OCTAVE": str(shutil.which("octave")), "CODE": code},
         cwd=ROOT,
         capture_output=True,
         text=True,
