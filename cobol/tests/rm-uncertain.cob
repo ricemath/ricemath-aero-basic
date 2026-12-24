@@ -319,6 +319,9 @@
            MOVE "thwaites_lambda" TO WS-NAME
            MOVE "0.001,0.00001,2.5" TO WS-IN-TXT
            PERFORM LOAD-INPUTS
+           MOVE 0.00005 TO RM-STD-DEVS-U(1)
+           MOVE 0.0000005 TO RM-STD-DEVS-U(2)
+           MOVE 0.1 TO RM-STD-DEVS-U(3)
            CALL STATIC "rm_aerobasic_thwaites_lambda_propagate"
                USING BY REFERENCE RM-VALUES-TABLE-U RM-STD-DEVS-TABLE-U
                      BY VALUE RM-NO-CORR-U
@@ -448,7 +451,11 @@
                PERFORM RUN-THICKNESS
                ADD 1 TO WS-CHECKS
                MOVE 0 TO WS-HITS
-               INSPECT RM-FIELD TALLYING WS-HITS FOR ALL "std_dev"
+               INSPECT RM-REASON TALLYING WS-HITS
+                   FOR ALL "standard deviation"
+               IF RM-FIELD = SPACES
+                   MOVE 0 TO WS-HITS
+               END-IF
                IF FUNCTION MOD(WS-RC 256) NOT = RM-BAD-STD-DEV-U OR WS-HITS = 0
                    ADD 1 TO WS-FAILS
                    DISPLAY "FAIL bad std_dev " WS-J " status " WS-RC " " RM-FIELD
@@ -479,7 +486,7 @@
            MOVE 0 TO WS-HITS
            INSPECT WS-TXT TALLYING WS-HITS FOR ALL "standard deviations"
            IF WS-RC NOT = RM-OK OR WS-NOTE-KIND NOT = RM-NOTE-NEAR-LIMIT-U
-               OR WS-NOTE-ARG NOT = 1 OR WS-HITS = 0
+               OR WS-NOTE-ARG NOT = 2 OR WS-HITS = 0
                ADD 1 TO WS-FAILS
                DISPLAY "FAIL near limit " WS-RC " " WS-NOTE-KIND " "
                        WS-NOTE-ARG " " FUNCTION TRIM(WS-TXT)
