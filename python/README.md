@@ -957,6 +957,10 @@ The [validation report](https://github.com/ricemath/ricemath-aero-basic/blob/mai
 The values agree with the mathematical models. They are not a comparison with measured airfoil data.
 
 
+## Numbers with an uncertainty
+
+This section is optional. The plain calls above do not change. To get a standard deviation of the answer, pass objects that have `nominal` and `std_dev` attributes in place of plain numbers, in the same argument order. A call near a limit warns with `near_limit` and an unavailable output is reported with its reason. See the [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 ## Release notes
 
 Newest first. The [full changelog](https://github.com/ricemath/ricemath-aero-basic/blob/main/CHANGELOG.md) lists all changes.

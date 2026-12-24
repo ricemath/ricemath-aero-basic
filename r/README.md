@@ -398,3 +398,5 @@ tracked <- naca4_thickness(t, 0.3)    # call with an uncertain number
 ```
 
 Plain calls do not change.
+
+For when to use uncertain numbers, how a warning looks and which outputs can be unavailable, see the [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/guide/numbers-with-an-uncertainty.md).

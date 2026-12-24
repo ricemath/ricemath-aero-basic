@@ -1019,6 +1019,8 @@ Not in this language: lifting_line_nonlinear
 
 Plain calls do not change. A call with plain numbers has the same arguments, the same result and the same errors as before.
 
+For when to use uncertain numbers, how a warning looks and which outputs can be unavailable, see the [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 You can also give a measured number: a record `{ value, stdDev }`. You can mix records and plain numbers in the same call. A plain number is exact. The call below gives the plain result first, then the measured result for the same function:
 
 ```js

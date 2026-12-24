@@ -91,6 +91,7 @@ PAGE_GLOBS = (
     "cobol/README.md",
     "docs/*.md",
     "docs/pages/*.md",
+    "docs/guide/numbers-with-an-uncertainty.md",
 )
 FUNCTIONS = "docs/pages/functions.md"
 PLAIN = "**In plain words:**"
@@ -189,7 +190,9 @@ def check_page(name: str, text: str, plain: dict[str, str]) -> list[str]:
         errors.append(f"{name}: the Languages line is missing or differs")
     if FOOTER not in text:
         errors.append(f"{name}: the footer text is missing or differs")
-    own = name.endswith(("functions.md", "under-construction.md"))
+    own = name.endswith(
+        ("functions.md", "under-construction.md", "numbers-with-an-uncertainty.md")
+    )
     if not own and "\n## Release notes" not in "\n" + text:
         errors.append(f"{name}: the '## Release notes' section is missing")
     errors += [f"{name}: banned text '{w}'" for w in banned_hits(text)]

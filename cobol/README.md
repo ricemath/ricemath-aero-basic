@@ -376,6 +376,8 @@ A negative, infinite or NaN standard deviation gives status 8 and `RM-FIELD` nam
 
 ## Plain calls do not change
 
+For when to use uncertain numbers, how a warning looks and which outputs can be unavailable, see the [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 Every plain call keeps its arguments, its errors, its result bits and its speed. The measured calls add a copybook and a library file of calls; no plain program needs a change.
 
 ## Functions the test program does not call

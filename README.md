@@ -1200,6 +1200,18 @@ for a caller-supplied section curve. Both return lift, induced drag and rolling 
 See the [calls, units and examples](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/functions.md#lifting_line_general).
 The functions are available through that Rust module; language bindings follow separately.
 
+## Numbers with an uncertainty
+
+This section is optional. Everything above works without it. If you measured your inputs and want a standard deviation for the answer, give a measured number (value and standard deviation) for each input, in the same order. The plain call is on the first line and the uncertain call is on the second line:
+
+```rust,ignore
+let plain = naca4_thickness(0.12_f64, 0.3, TrailingEdge::Open).unwrap();
+let uncertain = naca4_thickness_u(Measured::new(0.12, 0.01).unwrap(), Measured::new(0.3, 0.0).unwrap(), TrailingEdge::Open).unwrap();
+// uncertain.value has the bits of plain; uncertain.std_dev is the standard deviation; uncertain.warning may be near_limit.
+```
+
+Plain calls do not change. See the [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/guide/numbers-with-an-uncertainty.md) for the warnings, the unavailable outputs and the correlated inputs.
+
 ## Release notes
 
 ### 0.1.1 (2026-12-08)
