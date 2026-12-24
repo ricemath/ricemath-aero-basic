@@ -2,11 +2,11 @@
 //! `tests/fixtures/atmosphere.tsv` (made by `tools/oracle/gen_atmosphere.py`), the check values of
 //! the 1976 standard, the continuity at the layer bases, the inverses and the input errors.
 
-use ricemath_aero_basic::Error;
 use ricemath_aero_basic::atmosphere::{
-    density_altitude, geometric_altitude, geopotential_altitude, pressure_altitude,
-    prandtl_glauert, standard_atmosphere,
+    density_altitude, geometric_altitude, geopotential_altitude, prandtl_glauert,
+    pressure_altitude, standard_atmosphere,
 };
+use ricemath_aero_basic::{Error, Float};
 
 struct Row {
     function: String,
@@ -43,9 +43,18 @@ fn fixture_rows_agree_in_f64() {
         let a = &r.args;
         match r.function.as_str() {
             "standard_atmosphere" => {
-                let k = ["T", "P", "rho", "a"].iter().position(|n| *n == r.case).unwrap();
+                let k = ["T", "P", "rho", "a"]
+                    .iter()
+                    .position(|n| *n == r.case)
+                    .unwrap();
                 let got = standard_atmosphere(a[0]).unwrap()[k];
-                assert!(close(got, r.value, 1e-12), "{} {} {got} {}", r.case, a[0], r.value);
+                assert!(
+                    close(got, r.value, 1e-12),
+                    "{} {} {got} {}",
+                    r.case,
+                    a[0],
+                    r.value
+                );
             }
             "geopotential_altitude" => {
                 let got = geopotential_altitude(a[0], a[1]).unwrap();
@@ -61,7 +70,12 @@ fn fixture_rows_agree_in_f64() {
             }
             "density_altitude" => {
                 let got = density_altitude(a[0]).unwrap();
-                assert!((got - r.value).abs() < 1e-7, "rho {} {got} {}", a[0], r.value);
+                assert!(
+                    (got - r.value).abs() < 1e-7,
+                    "rho {} {got} {}",
+                    a[0],
+                    r.value
+                );
             }
             "prandtl_glauert" => {
                 assert!(close(prandtl_glauert(a[0], a[1]).unwrap(), r.value, 1e-14));
@@ -73,9 +87,15 @@ fn fixture_rows_agree_in_f64() {
 
 #[test]
 fn fixture_rows_agree_in_f32() {
-    for r in rows().iter().filter(|r| r.function == "standard_atmosphere") {
-        let k = ["T", "P", "rho", "a"].iter().position(|n| *n == r.case).unwrap();
-        let got = f64::from(standard_atmosphere(r.args[0] as f32).unwrap()[k]);
+    for r in rows()
+        .iter()
+        .filter(|r| r.function == "standard_atmosphere")
+    {
+        let k = ["T", "P", "rho", "a"]
+            .iter()
+            .position(|n| *n == r.case)
+            .unwrap();
+        let got = f64::from(standard_atmosphere(<f32 as Float>::from_f64(r.args[0])).unwrap()[k]);
         assert!(close(got, r.value, 1e-5), "{} {}", r.case, r.args[0]);
     }
 }
@@ -99,22 +119,44 @@ fn base_pressures_of_the_standard() {
 
 #[test]
 fn p_and_t_are_continuous_at_each_base() {
-    for h in [11_000.0_f64, 20_000.0, 32_000.0, 47_000.0, 51_000.0, 71_000.0] {
+    for h in [
+        11_000.0_f64,
+        20_000.0,
+        32_000.0,
+        47_000.0,
+        51_000.0,
+        71_000.0,
+    ] {
         let below = standard_atmosphere(h - 1e-6).unwrap();
         let at = standard_atmosphere(h).unwrap();
-        assert!(close(below[0], at[0], 1e-9) && close(below[1], at[1], 1e-9), "{h}");
+        assert!(
+            close(below[0], at[0], 1e-9) && close(below[1], at[1], 1e-9),
+            "{h}"
+        );
     }
 }
 
 #[test]
 fn inverses_give_back_the_altitude_in_each_layer() {
-    for h in [-4000.0_f64, 3000.0, 11_000.0, 15_000.0, 25_000.0, 40_000.0, 49_000.0, 60_000.0, 80_000.0]
-    {
+    for h in [
+        -4000.0_f64,
+        3000.0,
+        11_000.0,
+        15_000.0,
+        25_000.0,
+        40_000.0,
+        49_000.0,
+        60_000.0,
+        80_000.0,
+    ] {
         let [_, p, rho, _] = standard_atmosphere(h).unwrap();
         assert!((pressure_altitude(p).unwrap() - h).abs() < 1e-6, "p {h}");
         assert!((density_altitude(rho).unwrap() - h).abs() < 1e-5, "rho {h}");
     }
-    let z = geometric_altitude(geopotential_altitude(12_345.0_f64, 6_356_766.0).unwrap(), 6_356_766.0);
+    let z = geometric_altitude(
+        geopotential_altitude(12_345.0_f64, 6_356_766.0).unwrap(),
+        6_356_766.0,
+    );
     assert!((z.unwrap() - 12_345.0).abs() < 1e-8);
 }
 
@@ -127,7 +169,10 @@ fn one_invalid_input_per_limited_argument() {
     bad(standard_atmosphere(-5000.1_f64).map(|_| ()), "h");
     bad(standard_atmosphere(84_852.1_f64).map(|_| ()), "h");
     bad(standard_atmosphere(f64::NAN).map(|_| ()), "h");
-    bad(geopotential_altitude(-7e6_f64, 6_356_766.0).map(|_| ()), "z");
+    bad(
+        geopotential_altitude(-7e6_f64, 6_356_766.0).map(|_| ()),
+        "z",
+    );
     bad(geopotential_altitude(1.0_f64, 0.0).map(|_| ()), "r0");
     bad(geometric_altitude(7e6_f64, 6_356_766.0).map(|_| ()), "h");
     bad(geometric_altitude(1.0_f64, -1.0).map(|_| ()), "r0");

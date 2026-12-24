@@ -77,7 +77,11 @@ fn base(i: usize) -> (f64, f64, f64, f64) {
 
 /// The state `(T, P)` at altitude `h` (m), `h` in range.
 fn state_at(h: f64) -> (f64, f64) {
-    let idx = LAYERS.iter().take_while(|l| l.0 <= h).count().saturating_sub(1);
+    let idx = LAYERS
+        .iter()
+        .take_while(|l| l.0 <= h)
+        .count()
+        .saturating_sub(1);
     let (hb, l, tb, pb) = base(idx);
     advance(tb, pb, l, h - hb)
 }
