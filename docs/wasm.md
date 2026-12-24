@@ -247,6 +247,10 @@ try {
 }
 ```
 
+## Measured inputs in JavaScript
+
+The measured form of a member takes `{ value, stdDev }` records and plain numbers in the order of the plain arguments. The wrapper checks for a record only after the plain path finds a nonnumeric argument, so plain calls keep their signatures, errors, result bits and speed. The module exports `rm_aerobasic_wasm_measured` and `rm_aerobasic_wasm_measured_f32` (the argument list holds the lead exact values, the values, the deviations and the tail exact values), `rm_aerobasic_wasm_measured_info` and `rm_aerobasic_wasm_note_text`. They call the `_propagate` functions of the C library with independent inputs. The result list holds, for each output, the value, the deviation, the encoded note and the gradient. The member gives `{ value, stdDev, gradient }` for each output, with `warnings` (`near_limit`, also written with `console.warn`) and `unavailable` (the reason for an output with no deviation). Status 8 (`bad_std_dev`), 9 (`bad_correlation`) and 10 (`unavailable`) are the new kinds. Tests: `wasm/tests/measured.mjs`.
+
 ## Tests and proof of equal bits
 
 The gate step "WebAssembly: module builds; types check and fixture replay under Node, same bits as
