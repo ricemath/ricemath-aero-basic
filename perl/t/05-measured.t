@@ -2,6 +2,7 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
+use Carp                      qw(croak);
 use FindBin                   qw($Bin);
 use Math::RiceMath::AeroBasic qw(
     naca4_thickness naca4_camber thin_naca4 thin_naca4_fourier naca6_mean_line
@@ -71,11 +72,17 @@ my %fields = (
     naca6_mean_line_g_h => [qw(g h)],
 );
 my $tsv = "$Bin/../../tests/data/uncertain_reference.tsv";
+sub read_lines {
+    my ($path) = @_;
+    open my $fh, '<', $path or croak "$path: $!";
+    my @lines = <$fh>;
+    close $fh or croak "close: $!";
+    return @lines;
+}
 SKIP: {
     skip 'no reference file', 1 if !-f $tsv;
-    open my $fh, '<', $tsv or die "$tsv: $!";
     my $rows = 0;
-    while ( my $line = <$fh> ) {
+    for my $line ( read_lines($tsv) ) {
         chomp $line;
         my ( $name, $out, $v, $s, $g, $sd ) = split /\t/msx, $line;
         my @v    = split /,/msx, $v;
@@ -105,7 +112,6 @@ SKIP: {
         ok( $all, "$name row $rows: gradient agrees" );
         $rows++;
     }
-    close $fh or die "close: $!";
     ok( $rows > 20, 'the reference rows were replayed' );
 }
 

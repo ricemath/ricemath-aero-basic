@@ -19,7 +19,7 @@ my %exact    = map { $_ => 1 } qw(te designation n);
 my %native   = ();
 my $note_fn  = undef;
 my $infinity = 9**9**9;
-my $record   = 'an argument is a number or a { value => ..., std_dev => ... } record';
+my $shape_text   = 'an argument is a number or a { value => ..., std_dev => ... } record';
 
 sub base_name {
     my ($name) = @_;
@@ -56,13 +56,13 @@ sub is_uncertain {
 sub measured_argument {
     my ( $param, $arg ) = @_;
     if ( !ref $arg ) {
-        fail( 1, $param, $record ) if !defined $arg || !looks_like_number($arg);
+        fail( 1, $param, $shape_text ) if !defined $arg || !looks_like_number($arg);
         return ( $arg, 0 );
     }
     fail( 9, $param,
         'a RiceMath Uncertain object loses its correlations: pass { value => ..., std_dev => ... } records'
     ) if is_uncertain($arg);
-    fail( 1, $param, $record )
+    fail( 1, $param, $shape_text )
         if ref $arg ne 'HASH'
         || !defined $arg->{value}
         || ref $arg->{value}
