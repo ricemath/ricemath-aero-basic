@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "ricemath_aerobasic.h"
+#include "ricemath_aero_basic_uncertain.h"
 
 #define STATUS_BAD_CALL 100
 
@@ -228,9 +229,109 @@ SEXP ab_kind_name(SEXP code) {
 
 SEXP ab_version(void) { return mkString(rm_aerobasic_version()); }
 
+/* Uncertain inputs: one table row per in-scope function. The shape tells where the exact
+   integers go: 0 none, 1 designation first, 2 edge last, 3 both, 4 unsigned order last. */
+typedef int32_t (*prop0_fn)(const double *, const double *, const double *, rm_measured_out *, double *,
+                            RmAerobasicErrorDetail *);
+typedef int32_t (*prop1_fn)(int32_t, const double *, const double *, const double *, rm_measured_out *,
+                            double *, RmAerobasicErrorDetail *);
+typedef int32_t (*prop2_fn)(const double *, const double *, const double *, int32_t, rm_measured_out *,
+                            double *, RmAerobasicErrorDetail *);
+typedef int32_t (*prop2u_fn)(const double *, const double *, const double *, uint32_t, rm_measured_out *,
+                             double *, RmAerobasicErrorDetail *);
+typedef int32_t (*prop3_fn)(int32_t, const double *, const double *, const double *, int32_t,
+                            rm_measured_out *, double *, RmAerobasicErrorDetail *);
+
+typedef struct {
+  const char *name;
+  int shape;
+  int nout;
+  void (*fn)(void);
+} PropRow;
+
+#define ROW(n, shape, nout) {#n, shape, nout, (void (*)(void))&rm_aerobasic_##n##_propagate}
+static const PropRow prop_rows[] = {
+  ROW(naca4_thickness, 2, 1), ROW(naca4_camber, 0, 2), ROW(naca4_surface, 2, 4),
+  ROW(naca4_thickness_max, 2, 2), ROW(joukowski_point, 0, 2), ROW(joukowski_lift, 0, 3),
+  ROW(joukowski_cp, 0, 1), ROW(elliptic_wing, 0, 2), ROW(naca5_constants, 0, 2),
+  ROW(naca5_camber, 0, 2), ROW(naca5_surface, 2, 4), ROW(thin_naca4, 0, 4),
+  ROW(thin_naca4_fourier, 4, 1), ROW(thwaites_lambda, 0, 1), ROW(thwaites_l_cb, 0, 1),
+  ROW(thwaites_h_cb, 0, 1), ROW(kp_delta_star_ratio, 0, 1), ROW(kp_theta_ratio, 0, 1),
+  ROW(kp_wall_shear_parameter, 0, 1), ROW(head_h1_cb, 0, 1), ROW(head_entrainment_f_cb, 0, 1),
+  ROW(ludwieg_tillmann_cf, 0, 1), ROW(naca5_reflex_camber, 1, 2), ROW(naca5_reflex_surface, 3, 4),
+  ROW(naca6_mean_line, 0, 2), ROW(naca6_mean_line_g_h, 0, 2),
+  {NULL, 0, 0, NULL}
+};
+
+/* ab_propagate(name, values, std_devs, corr or NULL, exact) gives list(status, value, std_dev,
+   note, grad, field, reason) with the attribute note_text. Lengths are checked before the C call. */
+SEXP ab_propagate(SEXP name, SEXP values, SEXP sds, SEXP corr, SEXP exact) {
+  if (TYPEOF(name) != STRSXP || XLENGTH(name) != 1 || TYPEOF(values) != REALSXP ||
+      TYPEOF(sds) != REALSXP || XLENGTH(sds) != XLENGTH(values) || TYPEOF(exact) != REALSXP)
+    error("bad call");
+  const PropRow *row = prop_rows;
+  const char *want = CHAR(STRING_ELT(name, 0));
+  while (row->name && strcmp(row->name, want) != 0) row++;
+  if (!row->name) error("bad call");
+  size_t n = (size_t)XLENGTH(values);
+  if (n == 0 || n > 8) error("bad call");
+  const double *c = NULL;
+  if (corr != R_NilValue) {
+    if (TYPEOF(corr) != REALSXP || (size_t)XLENGTH(corr) != n * n) error("bad call");
+    c = REAL(corr);
+  }
+  size_t nex = row->shape == 3 ? 2 : row->shape == 0 ? 0 : 1;
+  if ((size_t)XLENGTH(exact) != nex) error("bad call");
+  int32_t first = 0, last = 0;
+  if (row->shape == 1 || row->shape == 3) first = (int32_t)REAL(exact)[0];
+  if (row->shape == 2 || row->shape == 4) last = (int32_t)REAL(exact)[0];
+  if (row->shape == 3) last = (int32_t)REAL(exact)[1];
+  size_t m = (size_t)row->nout;
+  rm_measured_out outs[4];
+  double grad[4 * 8];
+  memset(outs, 0, sizeof outs);
+  memset(grad, 0, sizeof grad);
+  RmAerobasicErrorDetail d;
+  memset(&d, 0, sizeof d);
+  const double *v = REAL(values), *s = REAL(sds);
+  int32_t st = 0;
+  switch (row->shape) {
+  case 0: st = ((prop0_fn)row->fn)(v, s, c, outs, grad, &d); break;
+  case 1: st = ((prop1_fn)row->fn)(first, v, s, c, outs, grad, &d); break;
+  case 2: st = ((prop2_fn)row->fn)(v, s, c, last, outs, grad, &d); break;
+  case 3: st = ((prop3_fn)row->fn)(first, v, s, c, last, outs, grad, &d); break;
+  default: st = ((prop2u_fn)row->fn)(v, s, c, (uint32_t)last, outs, grad, &d); break;
+  }
+  d.field[sizeof d.field - 1] = 0;
+  d.reason[sizeof d.reason - 1] = 0;
+  SEXP res = PROTECT(allocVector(VECSXP, 7));
+  SET_VECTOR_ELT(res, 0, ScalarInteger(st));
+  size_t k = st == 0 ? m : 0;
+  SEXP val = PROTECT(allocVector(REALSXP, k)), sd = PROTECT(allocVector(REALSXP, k));
+  SEXP note = PROTECT(allocVector(INTSXP, k)), g = PROTECT(allocVector(REALSXP, k * n));
+  SEXP text = PROTECT(allocVector(STRSXP, k));
+  for (size_t i = 0; i < k; i++) {
+    REAL(val)[i] = outs[i].value;
+    REAL(sd)[i] = outs[i].std_dev;
+    INTEGER(note)[i] = (int)outs[i].note;
+    SET_STRING_ELT(text, i, mkChar(rm_aero_basic_note_text(outs[i].note)));
+    for (size_t j = 0; j < n; j++) REAL(g)[i * n + j] = grad[i * n + j];
+  }
+  SET_VECTOR_ELT(res, 1, val);
+  SET_VECTOR_ELT(res, 2, sd);
+  SET_VECTOR_ELT(res, 3, note);
+  SET_VECTOR_ELT(res, 4, g);
+  SET_VECTOR_ELT(res, 5, mkString(d.field));
+  SET_VECTOR_ELT(res, 6, mkString(d.reason));
+  setAttrib(res, install("note_text"), text);
+  UNPROTECT(6);
+  return res;
+}
+
 static const R_CallMethodDef calls[] = {
   {"ab_call", (DL_FUNC)&ab_call, 2},
   {"ab_lifting_line_nonlinear", (DL_FUNC)&ab_lifting_line_nonlinear, 3},
+  {"ab_propagate", (DL_FUNC)&ab_propagate, 5},
   {"ab_kind_name", (DL_FUNC)&ab_kind_name, 1},
   {"ab_version", (DL_FUNC)&ab_version, 0},
   {NULL, NULL, 0}
