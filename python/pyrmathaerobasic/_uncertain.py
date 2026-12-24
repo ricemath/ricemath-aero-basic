@@ -88,9 +88,7 @@ def _whole(name: str, value: SupportsIndex, kind: type) -> int:
     """Give an exact integer argument, with the range check of its C type."""
     number = index(value)
     bits = 8 * ct.sizeof(kind)
-    low, high = (
-        (0, 1 << bits) if kind is ct.c_uint32 else (-(1 << bits - 1), 1 << bits - 1)
-    )
+    low, high = (0, 1 << bits) if kind is ct.c_uint32 else (-(1 << bits - 1), 1 << bits - 1)
     if not low <= number < high:
         message = f"{name}: {number} is not in the range of a {bits}-bit integer"
         raise OverflowError(message)
@@ -108,9 +106,7 @@ def status_error(status: int, field: str, reason: str) -> _types.AeroBasicError:
 
 def _correlation(objects: list) -> list[float] | None:
     """Give the row-major correlation matrix when the numbers expose covariance, else None."""
-    if not any(
-        callable(getattr(x, "covariance", None)) for x in objects if x is not None
-    ):
+    if not any(callable(getattr(x, "covariance", None)) for x in objects if x is not None):
         return None
     count = len(objects)
     sigma = [float(x.std_dev) if x is not None else 0.0 for x in objects]
@@ -119,14 +115,10 @@ def _correlation(objects: list) -> list[float] | None:
         for j, right in enumerate(objects):
             if i == j:
                 matrix[i * count + j] = 1.0
-            elif (
-                left is not None and right is not None and sigma[i] > 0 and sigma[j] > 0
-            ):
+            elif left is not None and right is not None and sigma[i] > 0 and sigma[j] > 0:
                 cover: Any = getattr(left, "covariance", None)
                 if callable(cover):
-                    matrix[i * count + j] = cast("float", cover(right)) / (
-                        sigma[i] * sigma[j]
-                    )
+                    matrix[i * count + j] = cast("float", cover(right)) / (sigma[i] * sigma[j])
     return matrix
 
 
@@ -176,9 +168,7 @@ def _gather(name: str, bound: dict[str, Any]) -> tuple[list, list, list, list, l
         value = bound[pname]
         if pname in _EXACT:
             if _measured(value):
-                message = (
-                    f"{name}: {pname} is an exact choice and takes no uncertain number"
-                )
+                message = f"{name}: {pname} is an exact choice and takes no uncertain number"
                 raise TypeError(message)
             exact.append((pname, _whole(pname, value, _EXACT[pname])))
             continue
