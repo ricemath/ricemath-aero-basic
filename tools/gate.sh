@@ -711,6 +711,24 @@ else
   (cd go && CGO_ENABLED=0 go test -count=1 ./... && CGO_ENABLED=0 go test -run '^$' -bench . -benchtime 1x ./...)
 fi
 fi
+if have_go "Go: the module alone"; then
+step "Go: the module alone"
+GO_ALONE=$(mktemp -d)
+cp -R go "$GO_ALONE/go"
+(cd "$GO_ALONE/go" && CGO_ENABLED=0 go build ./... && CGO_ENABLED=0 go vet ./... \
+  && CGO_ENABLED=0 go test -count=1 -v ./... >"$GO_ALONE/test.log" 2>&1) || { cat "$GO_ALONE/test.log"; echo "FAIL: Go module alone"; exit 1; }
+GO_SKIPS=$(grep -c -e '--- SKIP' "$GO_ALONE/test.log" || true)
+GO_ALLOWED=$(grep -c 'module alone: ../Cargo.toml' "$GO_ALONE/test.log" || true)
+GO_REPO_ONLY=$(grep -c 'module alone: the originals' "$GO_ALONE/test.log" || true)
+if grep -e '--- SKIP' "$GO_ALONE/test.log" | grep -qi 'replay'; then
+  echo "FAIL: a replay test was skipped in the module alone"; exit 1
+fi
+if [ "$GO_SKIPS" -ne $((GO_ALLOWED + GO_REPO_ONLY)) ]; then
+  grep -e '--- SKIP' "$GO_ALONE/test.log"; echo "FAIL: an unexpected test was skipped in the module alone"; exit 1
+fi
+echo "Go module alone: ok, $GO_SKIPS skipped (repository files only)"
+rm -rf "$GO_ALONE"
+fi
 if have_go "Go cross builds"; then
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
 for GO_PAIR in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
