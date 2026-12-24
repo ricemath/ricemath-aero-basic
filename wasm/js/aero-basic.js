@@ -242,7 +242,7 @@ function measuredCall(raw, fn, member, params, shape, runMeasured, args) {
   if (status !== STATUS.OK) throw failure(raw, status);
   const result = new Float64Array(raw.memory.buffer, raw.rm_aerobasic_wasm_result_ptr(), raw.rm_aerobasic_wasm_result_len());
   const fields = Array.isArray(shape) ? shape : ['value'];
-  /** @type {Array<{ name: string, warn: string, gone: string }>} */
+  /** @type {Array<{ kind: string, input: string, output: string }>} */
   const warnings = [];
   /** @type {Record<string, string>} */
   const unavailable = {};
@@ -257,7 +257,7 @@ function measuredCall(raw, fn, member, params, shape, runMeasured, args) {
     if (gone) unavailable[field] = text(raw, raw.rm_aerobasic_wasm_note_text(note));
     if (kind === 1) {
       const input = names[((note >>> 8) & 255) - 1] ?? '';
-      warnings.push(/** @type {never} */ ({ kind: 'near_limit', input, output: field }));
+      warnings.push({ kind: 'near_limit', input, output: field });
     }
     out[field] = Object.freeze({
       value: gone ? null : result[base],
@@ -270,7 +270,7 @@ function measuredCall(raw, fn, member, params, shape, runMeasured, args) {
   }
   const seen = new Set();
   for (const w of warnings) {
-    const key = /** @type {{ input: string }} */ (/** @type {unknown} */ (w)).input;
+    const key = w.input;
     if (!seen.has(key)) {
       seen.add(key);
       console.warn(`near_limit: ${key} is within 2 standard deviations of a limit or a seam (${member})`);
