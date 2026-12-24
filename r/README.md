@@ -389,3 +389,12 @@ negative, infinite or NaN `std_dev` stops with an `aerobasic_error` that names `
 functions (`solve_dense`, `naca4_nodes`, `hess_smith`, `thwaites_theta`, `lifting_line`, `vlm`,
 `vlm_general`, `lifting_line_general`, `lifting_line_nonlinear`, `naca5_reflex_constants`) give an
 `aerobasic_type_error`. The tests are in `r/tests/testthat/test-uncertain.R`.
+
+Side by side, with the same argument order (`t` is an `uncertain` object with a nominal value and a `std_dev`):
+
+```r
+plain <- naca4_thickness(0.12, 0.3)   # plain call
+tracked <- naca4_thickness(t, 0.3)    # call with an uncertain number
+```
+
+Plain calls do not change.
