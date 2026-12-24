@@ -88,7 +88,7 @@ static bool uc_row_ok(char **f) {
   if (got == NULL || (got->xltype & xlTypeMask) != xltypeMulti) { return false; }
   if (got->val.array.columns != 3 || (int32_t)out >= got->val.array.rows) { return false; }
   const double std_dev = uc_cell(got, out * 3u + 1u);
-  return uc_near(std_dev, strtod(f[5], NULL)) && bits(uc_cell(got, out * 3u)) == bits(uc_cell(plain, out));
+  return uc_near(std_dev, strtod(f[5], NULL)) && bits(uc_cell(got, out * 3u)) == bits(plain_value);
 }
 /* Given the reference rows, when the _U UDF runs, then the value has the bits of the plain UDF and std_dev agrees. */
 static void uncertain_replay(const char *dir) {
