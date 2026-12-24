@@ -53,6 +53,7 @@ pub mod naca4;
 pub mod uncertain;
 mod uncertain_multi;
 
+pub mod atmosphere;
 pub mod joukowski;
 pub mod lifting_line;
 pub mod lifting_line_general;
