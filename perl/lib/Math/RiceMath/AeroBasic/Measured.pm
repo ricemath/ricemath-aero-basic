@@ -15,11 +15,11 @@ my %form = map { $_ => 1 } qw(
     kp_wall_shear_parameter head_h1_cb head_entrainment_f_cb ludwieg_tillmann_cf
     naca5_reflex_camber naca5_reflex_surface naca6_mean_line naca6_mean_line_g_h
 );
-my %exact    = map { $_ => 1 } qw(te designation n);
-my %native   = ();
-my $note_fn  = undef;
-my $infinity = 9**9**9;
-my $shape_text   = 'an argument is a number or a { value => ..., std_dev => ... } record';
+my %exact      = map { $_ => 1 } qw(te designation n);
+my %native     = ();
+my $note_fn    = undef;
+my $infinity   = 9**9**9;
+my $shape_text = 'an argument is a number or a { value => ..., std_dev => ... } record';
 
 sub base_name {
     my ($name) = @_;
@@ -94,9 +94,9 @@ sub note_text {
 }
 
 sub decode_output {
-    my ( $real, $out, $grad, $n, $j ) = @_;
+    my ( $real,  $out,    $grad, $n, $j ) = @_;
     my ( $osize, $letter, $width ) = $real eq 'float' ? ( 16, 'f<', 4 ) : ( 24, 'd<', 8 );
-    my ( $value, $sd, $note ) = unpack "$letter $letter L<", substr $out, $osize * $j, $osize;
+    my ( $value, $sd,     $note )  = unpack "$letter $letter L<", substr $out, $osize * $j, $osize;
     my @gradient = unpack "$letter*", substr $grad, $width * $n * $j, $width * $n;
     return ( $value, $sd, $note, \@gradient );
 }
@@ -135,9 +135,11 @@ sub call {
     my ($gptr) = scalar_to_buffer($grad);
     my $detail = Math::RiceMath::AeroBasic::FFI->new;
     my $fn = native_function( $base, $real, scalar @{ $read->{lead} }, scalar @{ $read->{tail} } );
-    my $status
-        = $fn->call( @{ $read->{lead} }, $read->{values}, $read->{sds}, undef, @{ $read->{tail} },
-        $optr, $gptr, $detail );
+    my $status = $fn->call(
+        @{ $read->{lead} },
+        $read->{values}, $read->{sds}, undef, @{ $read->{tail} },
+        $optr, $gptr, $detail
+    );
     Math::RiceMath::AeroBasic::Error->throw( $status, $detail ) if $status;
 
     my ( %result, %unavailable, @warnings, %seen );
@@ -155,7 +157,8 @@ sub call {
             my $input = $inputs[ ( ( $note >> 8 ) & 255 ) - 1 ] // q{};
             push @warnings, { kind => 'near_limit', input => $input, output => $field };
             if ( !$seen{$input}++ ) {
-                carp "near_limit: $input is within 2 standard deviations of a limit or a seam ($base)";
+                carp
+                    "near_limit: $input is within 2 standard deviations of a limit or a seam ($base)";
             }
         }
         $result{$field} = { value => $value, std_dev => $sd, gradient => $gradient };
