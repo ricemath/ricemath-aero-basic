@@ -11,3 +11,4 @@ Removed subprocess test, fixed lint in R bdd test; running gate.
 - 2026-12-24T05:21:17Z launcher: no commit for 60 s; 739 s elapsed. Files changed so far: docs/worker-notes/demand-96fc7f3f1375400cbe23bb74ecc9acd0.md, tests/test_bdd_aerobasic_r_uncertainty.py.
 Fixed R test helper (negative std_dev) and recursive .has_u; R tests pass; rerunning gate.
 - 2026-12-24T05:23:21Z launcher: no commit for 60 s; 864 s elapsed. Files changed so far: docs/worker-notes/demand-96fc7f3f1375400cbe23bb74ecc9acd0.md, r/R/uncertain.R, r/tests/testthat/test-uncertain.R, tests/test_bdd_aerobasic_r_uncertainty.py.
+- 2026-12-24T05:24:23Z launcher: no commit for 60 s; 926 s elapsed. Files changed so far: docs/worker-notes/demand-96fc7f3f1375400cbe23bb74ecc9acd0.md, r/R/uncertain.R, r/tests/testthat/test-uncertain.R, tests/test_bdd_aerobasic_r_uncertainty.py.
