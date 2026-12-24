@@ -149,12 +149,10 @@ and `std_dev` (and, for correlations, a method `covariance(other)`) in place of 
 argument order is the same. The result carries the propagated standard deviation, and its nominal
 value has the same bits as the plain call.
 
-```text
-import pyrmathaerobasic as aero
+    import pyrmathaerobasic as aero
 
-plain = aero.naca4_thickness(0.12, 0.3, aero.TrailingEdge.CLOSED)  # plain call
-tracked = aero.naca4_thickness(t, 0.3, aero.TrailingEdge.CLOSED)  # t has nominal 0.12 and a std_dev
-```
+    plain = aero.naca4_thickness(0.12, 0.3, aero.TrailingEdge.CLOSED)  # plain call
+    tracked = aero.naca4_thickness(t, 0.3, aero.TrailingEdge.CLOSED)  # t has nominal 0.12 and a std_dev
 
 Variance is the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with identity correlation by default.
 Deviations are in the unit of the input; for a temperature difference the deviation is a difference.
