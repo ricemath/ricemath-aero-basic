@@ -12,11 +12,11 @@ fn block<'a>(page: &'a str, open: &str) -> &'a str {
 #[test]
 fn guide_example_prints_documented_output() {
     use core::fmt::Write;
-
-    let mut out = String::new();
     use ricemath_aero_basic::naca4::naca4_thickness_u;
     use ricemath_aero_basic::uncertain::Measured;
     use ricemath_aero_basic::{TrailingEdge, naca4_thickness};
+
+    let mut out = String::new();
     let plain = naca4_thickness(0.12_f64, 0.3, TrailingEdge::Open).unwrap();
     let t = Measured::new(0.12_f64, 0.01).unwrap();
     let x = Measured::new(0.3, 0.0).unwrap();
@@ -44,6 +44,6 @@ fn guide_rust_block_is_the_tested_code() {
         })
         .collect();
     let body: String = page.split_whitespace().collect();
-    assert!(!body.is_empty());
+    assert_ne!(body, "");
     assert!(tests.contains(&body));
 }
