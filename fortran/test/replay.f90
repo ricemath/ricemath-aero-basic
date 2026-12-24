@@ -49,13 +49,13 @@ program replay
 
 contains
 
-  function tab_split(s, n) result(parts)
+  !> Splits s at the tab characters into n fixed-length parts (a deferred-length result stopped
+  !> the compiler gfortran 15, so the parts have the length maxline).
+  subroutine tab_split(s, n, parts)
     character(len=*), intent(in) :: s
     integer, intent(in) :: n
-    character(len=:), allocatable :: parts(:)
-    integer :: i, start, cnt, p, w
-    w = len(s)
-    allocate (character(len=w) :: parts(n))
+    character(len=maxline), intent(out) :: parts(n)
+    integer :: start, cnt, p
     parts = ' '
     start = 1
     cnt = 0
@@ -69,8 +69,7 @@ contains
       parts(cnt) = s(start:start + p - 2)
       start = start + p
     end do
-    i = 0
-  end function tab_split
+  end subroutine tab_split
 
   function hex_count(s) result(n)
     character(len=*), intent(in) :: s
@@ -113,14 +112,14 @@ contains
   subroutine replay_row(row, bad, rows, ncount)
     character(len=*), intent(in) :: row
     integer, intent(inout) :: bad, rows, ncount(0:17)
-    character(len=:), allocatable :: parts(:)
+    character(len=maxline) :: parts(8)
     real(c_double), allocatable :: x(:), want(:), out(:), a(:), cp(:), nodes(:)
     integer(c_int32_t) :: status, want_status
     integer :: number, n, nn, ios
     character(len=64) :: field, want_field
     logical :: same
 
-    parts = tab_split(row, 8)
+    call tab_split(row, 8, parts)
     if (trim(parts(2)) /= 'f64') return
     read (parts(3), *) number
     call read_hex(trim(parts(5)), x)
