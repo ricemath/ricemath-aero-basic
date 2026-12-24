@@ -72,6 +72,21 @@ test('near limit warns in the result and the console', () => {
   }
 });
 
+test('a corner keeps a finite result with the gradient of the chosen side', () => {
+  const r = f.naca4Camber(0.02, { value: 0.4, stdDev: 0.01 }, { value: 0.4, stdDev: 0.001 });
+  assert.ok(r.warnings.some((w) => w.kind === 'near_limit'));
+  assert.ok(Number.isFinite(r.slope.stdDev) && r.slope.gradient.every(Number.isFinite));
+  const zero = f.naca4Camber(0.02, { value: 0.4, stdDev: 0 }, { value: 0.4, stdDev: 0 });
+  assert.equal(zero.slope.stdDev, 0);
+  assert.ok(Number.isFinite(zero.yc.value));
+});
+
+test('losing every output throws unavailable', () => {
+  for (const call of [() => f.headH1Cb({ value: 1.6, stdDev: 0.01 }), () => f.naca4Thickness(0.12, { value: 0, stdDev: 0.001 }, 0)]) {
+    assert.throws(call, (e) => e.code === 'unavailable' && e.reason.length > 0);
+  }
+});
+
 test('a seam gives a corner warning or an unavailable output, never a silent value', () => {
   const r = f.naca4Camber(0.02, { value: 0.4, stdDev: 0.01 }, { value: 0.4, stdDev: 0.001 });
   assert.equal(typeof r.unavailable, 'object');
