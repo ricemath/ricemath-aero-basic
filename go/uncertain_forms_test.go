@@ -40,6 +40,14 @@ func single(p Propagated[float64], err error) ([]Propagated[float64], error) {
 }
 
 func formCases() []formCase {
+	var all []formCase
+	for _, part := range [][]formCase{formCasesA(), formCasesJ(), formCasesB(), formCasesC()} {
+		all = append(all, part...)
+	}
+	return all
+}
+
+func formCasesA() []formCase {
 	te := TrailingEdgeOpen
 	return []formCase{
 		{
@@ -68,6 +76,11 @@ func formCases() []formCase {
 			func(v []float64) ([]float64, error) { return arr(EllipticWing(v[0], v[1], v[2])) },
 			func(v, s []float64) ([]Propagated[float64], error) { return EllipticWingPropagate(v, s, nil) },
 		},
+	}
+}
+
+func formCasesJ() []formCase {
+	return []formCase{
 		{
 			"joukowski_point",
 			[]float64{0.1, 0.05, 1.0},
@@ -86,6 +99,12 @@ func formCases() []formCase {
 			func(v []float64) ([]float64, error) { return one(JoukowskiCp(v[0], v[1], v[2], v[3])) },
 			func(v, s []float64) ([]Propagated[float64], error) { return single(JoukowskiCpPropagate(v, s, nil)) },
 		},
+	}
+}
+
+func formCasesB() []formCase {
+	te := TrailingEdgeOpen
+	return []formCase{
 		{
 			"naca5_constants",
 			[]float64{0.3, 0.15},
@@ -118,6 +137,11 @@ func formCases() []formCase {
 				return Naca5ReflexSurfacePropagate(231, v, s, nil, te)
 			},
 		},
+	}
+}
+
+func formCasesC() []formCase {
+	return []formCase{
 		{
 			"naca6_mean_line",
 			[]float64{0.8, 0.4, 0.3},
@@ -284,9 +308,12 @@ func TestRestReferenceReplay(t *testing.T) {
 			}
 		}
 		if name == "thin_naca4_fourier" {
-			n, _ := strconv.Atoi(order)
+			n, err := strconv.ParseUint(order, 10, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
 			prop = func(v, s []float64) ([]Propagated[float64], error) {
-				return single(ThinNaca4FourierPropagate(v, s, nil, uint32(n)))
+				return single(ThinNaca4FourierPropagate(v, s, nil, uint32(n))) //nolint:gosec // n is parsed with 32 bits
 			}
 		}
 		if prop == nil {
