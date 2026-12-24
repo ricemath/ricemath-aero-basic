@@ -7,11 +7,12 @@ capi/include/ricemath_aero_basic_uncertain.h. Exact choices (te, n, designation)
 
 import re
 import sys
+import string
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 EXACT = {"te": "exact_i32", "designation": "exact_i32", "n": "exact_u32"}
-LETTERS = "abcdefghijklmnopqrstuvwxyz"
+LETTERS = string.ascii_lowercase
 
 
 def main() -> int:
