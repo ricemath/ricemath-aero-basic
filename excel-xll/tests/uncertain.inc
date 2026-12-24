@@ -18,12 +18,12 @@ static XLOPER12 *uc_call(FARPROC proc, const double *a, size_t n) {
   UcA5 f5;
   UcA6 f6;
   switch (n) {
-    case 1: memcpy(&f1, &proc, sizeof f1); return f1(a[0]);
-    case 2: memcpy(&f2, &proc, sizeof f2); return f2(a[0], a[1]);
-    case 3: memcpy(&f3, &proc, sizeof f3); return f3(a[0], a[1], a[2]);
-    case 4: memcpy(&f4, &proc, sizeof f4); return f4(a[0], a[1], a[2], a[3]);
-    case 5: memcpy(&f5, &proc, sizeof f5); return f5(a[0], a[1], a[2], a[3], a[4]);
-    case 6: memcpy(&f6, &proc, sizeof f6); return f6(a[0], a[1], a[2], a[3], a[4], a[5]);
+    case 1: memcpy((void *)&f1, (const void *)&proc, sizeof f1); return f1(a[0]);
+    case 2: memcpy((void *)&f2, (const void *)&proc, sizeof f2); return f2(a[0], a[1]);
+    case 3: memcpy((void *)&f3, (const void *)&proc, sizeof f3); return f3(a[0], a[1], a[2]);
+    case 4: memcpy((void *)&f4, (const void *)&proc, sizeof f4); return f4(a[0], a[1], a[2], a[3]);
+    case 5: memcpy((void *)&f5, (const void *)&proc, sizeof f5); return f5(a[0], a[1], a[2], a[3], a[4]);
+    case 6: memcpy((void *)&f6, (const void *)&proc, sizeof f6); return f6(a[0], a[1], a[2], a[3], a[4], a[5]);
     default: return NULL;
   }
 }
@@ -43,6 +43,50 @@ static double uc_cell(const XLOPER12 *op, size_t index) {
   if ((op->xltype & xlTypeMask) == xltypeNum) { return op->val.num; }
   return op->val.array.lparray[index].val.num;
 }
+/* Splits one tab separated line into six fields; gives the count. */
+static size_t uc_split(char *line, char **f) {
+  size_t n = 0;
+  char *p = line;
+  while (n < 6u && p != NULL) {
+    f[n++] = p;
+    p = strchr(p, '\t');
+    if (p != NULL) { *p++ = '\0'; }
+  }
+  return n;
+}
+/* Checks the _U and plain UDF of one reference row; 1 when they agree, 0 when not. */
+static bool uc_row_ok(char **f) {
+  char name[96];
+  char *colon = strchr(f[0], ':');
+  double exact = 0.0;
+  if (colon != NULL) {
+    *colon = '\0';
+    exact = strtod(colon + 1, NULL);
+  }
+  double vals[UC_ARGS];
+  double sds[UC_ARGS];
+  double all[UC_ARGS];
+  const size_t k = uc_numbers(f[2], vals, UC_ARGS);
+  const size_t ks = uc_numbers(f[3], sds, UC_ARGS);
+  const size_t out = (size_t)strtoul(f[1], NULL, 10);
+  if (k != ks || k == 0u || k + 1u + ks > UC_ARGS) { return false; }
+  (void)snprintf(name, sizeof name, "xll_%s_u", f[0]);
+  FARPROC uproc = GetProcAddress(g_xll, name);
+  (void)snprintf(name, sizeof name, "xll_%s", f[0]);
+  FARPROC pproc = GetProcAddress(g_xll, name);
+  if (uproc == NULL || pproc == NULL) { return false; }
+  size_t total = 0;
+  for (size_t i = 0; i < k; i++) { all[total++] = vals[i]; }
+  if (colon != NULL) { all[total++] = exact; }
+  const size_t plain_n = total;
+  for (size_t i = 0; i < ks; i++) { all[total++] = sds[i]; }
+  const XLOPER12 *got = uc_call(uproc, all, total);
+  const XLOPER12 *plain = uc_call(pproc, all, plain_n);
+  if (got == NULL || plain == NULL || (got->xltype & xlTypeMask) != xltypeMulti) { return false; }
+  if (got->val.array.columns != 3 || (int32_t)out >= got->val.array.rows) { return false; }
+  const double std_dev = uc_cell(got, out * 3u + 1u);
+  return uc_near(std_dev, strtod(f[5], NULL)) && bits(uc_cell(got, out * 3u)) == bits(uc_cell(plain, out));
+}
 /* Given the reference rows, when the _U UDF runs, then the value has the bits of the plain UDF and std_dev agrees. */
 static void uncertain_replay(const char *dir) {
   char path[PATH_CAP];
@@ -55,50 +99,8 @@ static void uncertain_replay(const char *dir) {
   size_t bad = 0;
   while (fgets(line, sizeof line, file) != NULL) {
     char *f[6] = {0};
-    char *p = line;
-    size_t n = 0;
-    while (n < 6u && p != NULL) {
-      f[n++] = p;
-      p = strchr(p, '\t');
-      if (p != NULL) { *p++ = '\0'; }
-    }
-    if (n < 6u) { continue; }
-    char name[96];
-    char *colon = strchr(f[0], ':');
-    double exact = 0.0;
-    if (colon != NULL) {
-      *colon = '\0';
-      exact = strtod(colon + 1, NULL);
-    }
-    double vals[UC_ARGS];
-    double sds[UC_ARGS];
-    double all[UC_ARGS];
-    const size_t k = uc_numbers(f[2], vals, UC_ARGS);
-    const size_t ks = uc_numbers(f[3], sds, UC_ARGS);
-    const size_t out = (size_t)strtoul(f[1], NULL, 10);
-    if (k != ks || k == 0u || k + 1u + ks > UC_ARGS) { bad++; continue; }
-    (void)snprintf(name, sizeof name, "xll_%s_u", f[0]);
-    FARPROC uproc = GetProcAddress(g_xll, name);
-    (void)snprintf(name, sizeof name, "xll_%s", f[0]);
-    FARPROC pproc = GetProcAddress(g_xll, name);
-    if (uproc == NULL || pproc == NULL) { bad++; continue; }
-    size_t total = 0;
-    for (size_t i = 0; i < k; i++) { all[total++] = vals[i]; }
-    if (colon != NULL) { all[total++] = exact; }
-    const size_t plain_n = total;
-    for (size_t i = 0; i < ks; i++) { all[total++] = sds[i]; }
-    const XLOPER12 *got = uc_call(uproc, all, total);
-    bool ok = got != NULL && (got->xltype & xlTypeMask) == xltypeMulti && got->val.array.columns == 3;
-    ok = ok && (int32_t)out < got->val.array.rows;
-    if (ok) {
-      const double std_dev = uc_cell(got, out * 3u + 1u);
-      const double value = uc_cell(got, out * 3u);
-      ok = uc_near(std_dev, strtod(f[5], NULL));
-      const XLOPER12 *plain = uc_call(pproc, all, plain_n);
-      const double nominal = plain == NULL ? 0.0 : uc_cell(plain, out);
-      ok = ok && plain != NULL && memcmp(&value, &nominal, sizeof value) == 0;
-    }
-    if (!ok) { bad++; }
+    if (uc_split(line, f) < 6u) { continue; }
+    if (!uc_row_ok(f)) { bad++; }
     rows++;
   }
   (void)fclose(file);

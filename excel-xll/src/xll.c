@@ -397,7 +397,7 @@ static XLOPER12 *publish_u(int32_t code, const rm_measured_out *o, size_t rows, 
 }
 #define UDF_U(fn, name, type, argtext, names, help, nout, params, result_type, call) \
   XLL_EXPORT XLOPER12 *xll_##fn##_u params; \
-  XLOPER12 *(xll_##fn##_u) params { \
+  XLOPER12 *xll_##fn##_u params { \
     _Static_assert(sizeof(result_type) == (nout) * sizeof(rm_measured_out), "result layout"); \
     result_type res; \
     rm_measured_out o[nout]; \
