@@ -214,8 +214,8 @@ def _propagate(name: str, suffix: str, bound: dict) -> object:
             values.append(None)
             continue
         if kind == _NEAR_LIMIT:
-            at = (note >> 8) & 255
-            target = names[at] if at < count else "an input"
+            at = ((note >> 8) & 255) - 1  # the input of a note is counted from 1
+            target = names[at] if 0 <= at < count else "unknown"
             text = f"{name}: input {target}: {_note_text(note)}"
             warnings.warn(text, NearLimitWarning, stacklevel=4)
         total = out[k].value
