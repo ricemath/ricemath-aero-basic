@@ -836,6 +836,54 @@ Each result has a `Note`. `T.Unc.Image (R.Note)` gives its text: `none`, `near_l
 
 Plain calls do not change: their signatures, results and errors are the same, and they need no new package.
 
+### Uncertain helpers
+
+The package `Ricemath_Aero_Basic.Uncertain` holds the types and the helper subprograms of the measured forms. Each has a section below. A caller uses `Image`, `Get_Value` and `Get_Std_Dev`. The other subprograms are for the packages of the measured forms.
+
+### Image
+
+`Image (N)` gives the text of a `Note_Record`: `none`, `near_limit: <input>` or `unavailable: <reason>`.
+
+### Get_Value
+
+`Get_Value (R)` gives the value of a `Measured_Result`. It raises `Unavailable_Output` when the note of the output says `unavailable`.
+
+### Get_Std_Dev
+
+`Get_Std_Dev (R)` gives the standard deviation of a `Measured_Result`. It raises `Unavailable_Output` when the output has no value.
+
+### Identity
+
+`Identity (N)` gives the N by N identity matrix. It is the correlation matrix when the caller gives none.
+
+### Check_Std_Devs
+
+`Check_Std_Devs (S, Ok, E)` sets `Ok` to False and gives an `Invalid_Input` error named `std_dev` when a deviation is negative, infinite or not a number.
+
+### Check_Corr
+
+`Check_Corr (C, N, Ok, E)` checks that the correlation matrix is square, has a unit diagonal, is symmetric and has entries from -1 to 1.
+
+### Deviation
+
+`Deviation (G, S, C)` gives the square root of the sum over i and j of `G(i) G(j) C(i, j) S(i) S(j)`.
+
+### Near_Limit_Of
+
+`Near_Limit_Of (X, S, Lo, Hi)` is True when `X - 2 S` or `X + 2 S` is outside `Lo .. Hi`. A deviation of zero gives False.
+
+### Near
+
+`Near (Name)` gives a note of the kind `near_limit` for the input `Name`.
+
+### Gone
+
+`Gone (Reason)` gives a note of the kind `unavailable` with the reason.
+
+### Seam_One
+
+`Seam_One` handles a seam of one input: it gives the total deviation and the gradient of the winning side. A step of at most 0.01 times the deviation is a corner; a larger step is a jump.
+
 ## Errors
 
 `Error` is a record with the kind `Invalid_Input`, `Not_Finite`, `Not_Converged` or `Singular`. `Invalid_Input` has a `Name` and a `Reason`. `Not_Converged` has `Steps`. No procedure raises an exception for bad input. Call `Message (E)` for the text.
