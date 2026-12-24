@@ -308,12 +308,12 @@ func TestRestReferenceReplay(t *testing.T) {
 			}
 		}
 		if name == "thin_naca4_fourier" {
-			n, err := strconv.ParseUint(order, 10, 32)
-			if err != nil {
-				t.Fatal(err)
+			n, ok := map[string]uint32{"1": 1, "2": 2, "3": 3, "7": 7}[order]
+			if !ok {
+				t.Fatalf("unknown order %q", order)
 			}
 			prop = func(v, s []float64) ([]Propagated[float64], error) {
-				return single(ThinNaca4FourierPropagate(v, s, nil, uint32(n))) //nolint:gosec // n is parsed with 32 bits
+				return single(ThinNaca4FourierPropagate(v, s, nil, n))
 			}
 		}
 		if prop == nil {
