@@ -431,6 +431,7 @@ cargo run --offline --locked $J --quiet -p ricemath-aero-basic-wasm --example fi
 cargo run --offline --locked $J --quiet -p ricemath-aero-basic-wasm --example fixture_results -- --expanded > target/wasm/expanded_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_aero_basic_wasm.wasm target/wasm/expanded_results.tsv
 node --test wasm/tests/readme.mjs wasm/tests/general.mjs
+node --test wasm/tests/measured.mjs target/wasm/ricemath_aero_basic_wasm.wasm
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 require_tool node
