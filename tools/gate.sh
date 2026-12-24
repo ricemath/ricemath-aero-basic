@@ -75,6 +75,14 @@ node --test .github/workflows/gate-prerequisites.mjs
 step "workflow actions are pinned by full commit hash"
 check_workflow_pins .github/workflows
 
+step "tracked files: no scratch, build or compiled leftovers (standard-library check)"
+python3 -I tools/check_tracked_scratch.py --self-test
+if git rev-parse --git-dir >/dev/null 2>&1; then
+  git ls-files -z | tr '\0' '\n' | python3 -I tools/check_tracked_scratch.py --stdin
+else
+  python3 -I tools/check_tracked_scratch.py
+fi
+
 step "npm workflow: publish only from tag npm-v*, dry run by hand (standard-library check)"
 python3 -I tools/check_npm_workflow.py --self-test
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
