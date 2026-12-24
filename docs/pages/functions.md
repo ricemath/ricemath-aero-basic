@@ -588,6 +588,8 @@ Input and result slices have equal lengths, including zero. Lanes keep scalar bi
 
 **How it fits:** It is the list form of [naca4_thickness](#naca4_thickness). [batch_kernel](#batch_kernel) tells you which method runs. The same pattern is in [naca4_camber_batch](#naca4_camber_batch) and [elliptic_wing_batch](#elliptic_wing_batch).
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 ### naca4_camber_batch
 
 **In plain words:** Finds the mean line height and slope at each point in a list of airfoil inputs.
@@ -596,6 +598,8 @@ Input and result slices have equal lengths, including zero. Lanes keep scalar bi
 
 **How it fits:** It is the list form of [naca4_camber](#naca4_camber). See also [naca4_thickness_batch](#naca4_thickness_batch) and [batch_kernel](#batch_kernel).
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 ### elliptic_wing_batch
 
 **In plain words:** Finds the lift and induced drag for each elliptic wing in a list of wing inputs.
@@ -603,6 +607,8 @@ Input and result slices have equal lengths, including zero. Lanes keep scalar bi
 **More detail:** Lane `i` gives the same answer as a call of [elliptic_wing](#elliptic_wing) with `aspect_ratio[i]`, `a0[i]` and `alpha[i]`. It is useful for a sweep over aspect ratio or angle. An invalid lane gives an error in that lane only. The inputs are checked in argument order before anything is written.
 
 **How it fits:** It is the list form of [elliptic_wing](#elliptic_wing). See also [naca4_thickness_batch](#naca4_thickness_batch) and [batch_kernel](#batch_kernel).
+
+**Uncertain form:** none. This function takes plain numbers only.
 
 ### batch_kernel
 
@@ -618,6 +624,8 @@ Input and result slices have equal lengths, including zero. Lanes keep scalar bi
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-aero-basic/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-aero-basic/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+**Uncertain form:** none. This function takes plain numbers only.
 
 ## Airfoil shapes: reflexed NACA 5-digit and NACA 6-series
 
@@ -635,6 +643,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **It fails when:** an input is out of range or not finite. `naca5_reflex_constants` gives `m`, `k1` and `k2/k1`; `naca5_reflex_surface` gives the upper and lower points.
 
+**Uncertain form:** `naca5_reflex_camber_u` takes a measured number (value and standard deviation) for each real input, in the order of the plain call; `naca5_reflex_camber_propagate` also gives the gradient. A `near_limit` warning names an input that is within two standard deviations of its limit. Limits: exact designation 221/231/241/251; design_cl in (0,2], x in [0,1]. Corners and jumps: R: x=m(designation); designation selects an exact table row. At a jump that output is unavailable, with the reason, and the other outputs are normal. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 ### naca6_mean_line
 
 **In plain words:** Gives the height and slope of a NACA 6-series mean line for a load that is uniform up to the place `a` on the chord.
@@ -649,17 +659,43 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **It fails when:** an input is out of range or not finite.
 
+**Uncertain form:** `naca6_mean_line_u` takes a measured number (value and standard deviation) for each real input, in the order of the plain call; `naca6_mean_line_propagate` also gives the gradient. A `near_limit` warning names an input that is within two standard deviations of its limit. Limits: a in [0,1), design_cl in (0,2], x in (0,1]. Corners and jumps: N6: x=a; E6: a=0 and x=1 logarithm limits; x=0 excluded. At a jump that output is unavailable, with the reason, and the other outputs are normal. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
+## Uncertain forms of functions without a section above
+
+These functions have an uncertain form. Their plain calls do not change. The words are the same as above.
+
+- `naca5_reflex_surface`: `naca5_reflex_surface_u` takes a measured number (value and standard deviation) for each real input, in the order of the plain call; `naca5_reflex_surface_propagate` also gives the gradient. A `near_limit` warning names an input that is within two standard deviations of its limit. Limits: reflex camber limits; t in (0,1], te exact. Corners and jumps: RS: x=m(designation); E: x=0; exact designation and te. At a jump that output is unavailable, with the reason, and the other outputs are normal.
+- `naca6_mean_line_g_h`: `naca6_mean_line_g_h_u` takes a measured number (value and standard deviation) for each real input, in the order of the plain call; `naca6_mean_line_g_h_propagate` also gives the gradient. A `near_limit` warning names an input that is within two standard deviations of its limit. Limits: a in [0,1). Corners and jumps: E6: a=0 uses logarithm limit; a=1 excluded. At a jump that output is unavailable, with the reason, and the other outputs are normal.
+- `head_entrainment_f_cb`: `head_entrainment_f_cb_u` takes a measured number (value and standard deviation) for each real input, in the order of the plain call; `head_entrainment_f_cb_propagate` also gives the gradient. A `near_limit` warning names an input that is within two standard deviations of its limit. Limits: h1>3. Corners and jumps: No interior seam; singular boundary h1=3. At a jump that output is unavailable, with the reason, and the other outputs are normal.
+- `head_h1_cb`: `head_h1_cb_u` takes a measured number (value and standard deviation) for each real input, in the order of the plain call; `head_h1_cb_propagate` also gives the gradient. A `near_limit` warning names an input that is within two standard deviations of its limit. Limits: h>1.1. Corners and jumps: H: h=1.6. At a jump that output is unavailable, with the reason, and the other outputs are normal.
+- `kp_delta_star_ratio`: `kp_delta_star_ratio_u` takes a measured number (value and standard deviation) for each real input, in the order of the plain call; `kp_delta_star_ratio_propagate` also gives the gradient. A `near_limit` warning names an input that is within two standard deviations of its limit. Limits: lambda in [-12,12]. Corners and jumps: No interior seam. At a jump that output is unavailable, with the reason, and the other outputs are normal.
+- `kp_theta_ratio`: `kp_theta_ratio_u` takes a measured number (value and standard deviation) for each real input, in the order of the plain call; `kp_theta_ratio_propagate` also gives the gradient. A `near_limit` warning names an input that is within two standard deviations of its limit. Limits: lambda in [-12,12]. Corners and jumps: No interior seam. At a jump that output is unavailable, with the reason, and the other outputs are normal.
+- `kp_wall_shear_parameter`: `kp_wall_shear_parameter_u` takes a measured number (value and standard deviation) for each real input, in the order of the plain call; `kp_wall_shear_parameter_propagate` also gives the gradient. A `near_limit` warning names an input that is within two standard deviations of its limit. Limits: lambda in [-12,12]. Corners and jumps: No interior seam; zero at -12 is an endpoint, no clamp. At a jump that output is unavailable, with the reason, and the other outputs are normal.
+- `ludwieg_tillmann_cf`: `ludwieg_tillmann_cf_u` takes a measured number (value and standard deviation) for each real input, in the order of the plain call; `ludwieg_tillmann_cf_propagate` also gives the gradient. A `near_limit` warning names an input that is within two standard deviations of its limit. Limits: h>1, re_theta>0; fit intended for h=1.2..2.8, re_theta=250..10000. Corners and jumps: No interior seam; power evaluated through f64. At a jump that output is unavailable, with the reason, and the other outputs are normal.
+- `thwaites_h_cb`: `thwaites_h_cb_u` takes a measured number (value and standard deviation) for each real input, in the order of the plain call; `thwaites_h_cb_propagate` also gives the gradient. A `near_limit` warning names an input that is within two standard deviations of its limit. Limits: lambda in [-0.09,0.1]. Corners and jumps: No interior seam; one polynomial. At a jump that output is unavailable, with the reason, and the other outputs are normal.
+- `thwaites_l_cb`: `thwaites_l_cb_u` takes a measured number (value and standard deviation) for each real input, in the order of the plain call; `thwaites_l_cb_propagate` also gives the gradient. A `near_limit` warning names an input that is within two standard deviations of its limit. Limits: lambda in [-0.09,0.1]. Corners and jumps: L: lambda=0. At a jump that output is unavailable, with the reason, and the other outputs are normal.
+- `thwaites_lambda`: `thwaites_lambda_u` takes a measured number (value and standard deviation) for each real input, in the order of the plain call; `thwaites_lambda_propagate` also gives the gradient. A `near_limit` warning names an input that is within two standard deviations of its limit. Limits: theta>=0, nu>0, dudx finite. Corners and jumps: No interior seam. At a jump that output is unavailable, with the reason, and the other outputs are normal.
+
+For the method, see [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). These functions take plain numbers in the plain call.
+
 ## Expanded wing methods
 
 ### lifting_line_general
 
 **In plain words:** Finds lift, induced drag and roll for a straight wing with a different angle at each span station.
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 ### lifting_line_nonlinear
 
 **In plain words:** Finds lift, induced drag and roll using a section lift curve supplied by the caller.
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 ### vlm_general
 
 **In plain words:** Finds lift, induced drag and pitch for a wing with several chord rows, camber slopes and dihedral.
+
+**Uncertain form:** none. This function takes plain numbers only.
 
