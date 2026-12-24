@@ -152,8 +152,8 @@ value has the same bits as the plain call.
 ```python
 import pyrmathaerobasic as aero
 
-plain = aero.naca4_thickness(0.12, 0.3)     # plain call
-tracked = aero.naca4_thickness(t, 0.3)      # t has nominal 0.12 and a std_dev
+plain = aero.naca4_thickness(0.12, 0.3)  # plain call
+tracked = aero.naca4_thickness(t, 0.3)  # t has nominal 0.12 and a std_dev
 ```
 
 Variance is the sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with identity correlation by default.

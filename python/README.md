@@ -946,8 +946,8 @@ number, in the same argument order:
 ```python
 import pyrmathaerobasic as aero
 
-plain = aero.naca4_thickness(0.12, 0.3)     # plain call
-tracked = aero.naca4_thickness(t, 0.3)      # t has nominal 0.12 and a std_dev
+plain = aero.naca4_thickness(0.12, 0.3)  # plain call
+tracked = aero.naca4_thickness(t, 0.3)  # t has nominal 0.12 and a std_dev
 ```
 
 The nominal bits equal the plain call. The variance is the sum over i and j of
