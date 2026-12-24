@@ -6,8 +6,8 @@ capi/include/ricemath_aero_basic_uncertain.h. Exact choices (te, n, designation)
 """
 
 import re
-import sys
 import string
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
