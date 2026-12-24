@@ -67,7 +67,7 @@ like(
     'the error is the missing-library class'
 );
 like( $output, qr/rm_aerobasic_thwaites_l_cb_propagate/msx, 'the error names the function' );
-like( $output, qr/too old for measured values/msx, 'the error says the C library is too old' );
+like( $output, qr/too\ old\ for\ measured\ values/msx, 'the error says the C library is too old' );
 
 done_testing;
 1;
