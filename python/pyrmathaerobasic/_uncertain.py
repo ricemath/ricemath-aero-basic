@@ -13,10 +13,10 @@ import functools
 import math
 import warnings
 from collections.abc import Callable
-from typing import Any
 from importlib import import_module
 from operator import index
 from types import ModuleType
+from typing import Any, cast
 
 from . import _types
 
@@ -88,7 +88,9 @@ def _whole(name: str, value: Any, kind: type) -> int:
     """Give an exact integer argument, with the range check of its C type."""
     number = index(value)
     bits = 8 * ct.sizeof(kind)
-    low, high = (0, 1 << bits) if kind is ct.c_uint32 else (-(1 << bits - 1), 1 << bits - 1)
+    low, high = (
+        (0, 1 << bits) if kind is ct.c_uint32 else (-(1 << bits - 1), 1 << bits - 1)
+    )
     if not low <= number < high:
         message = f"{name}: {number} is not in the range of a {bits}-bit integer"
         raise OverflowError(message)
@@ -106,7 +108,9 @@ def status_error(status: int, field: str, reason: str) -> _types.AeroBasicError:
 
 def _correlation(objects: list) -> list[float] | None:
     """Give the row-major correlation matrix when the numbers expose covariance, else None."""
-    if not any(callable(getattr(x, "covariance", None)) for x in objects if x is not None):
+    if not any(
+        callable(getattr(x, "covariance", None)) for x in objects if x is not None
+    ):
         return None
     count = len(objects)
     sigma = [float(x.std_dev) if x is not None else 0.0 for x in objects]
@@ -115,10 +119,14 @@ def _correlation(objects: list) -> list[float] | None:
         for j, right in enumerate(objects):
             if i == j:
                 matrix[i * count + j] = 1.0
-            elif left is not None and right is not None and sigma[i] > 0 and sigma[j] > 0:
+            elif (
+                left is not None and right is not None and sigma[i] > 0 and sigma[j] > 0
+            ):
                 cover: Any = getattr(left, "covariance", None)
                 if callable(cover):
-                    matrix[i * count + j] = float(cover(right)) / (sigma[i] * sigma[j])
+                    matrix[i * count + j] = float(cast(float, cover(right))) / (
+                        sigma[i] * sigma[j]
+                    )
     return matrix
 
 
@@ -151,7 +159,11 @@ def _binding(name: str, suffix: str) -> tuple[Any, Any, Any]:
         types: list = [ct.c_int32] if names[0] == "designation" else []
         types += [ct.POINTER(real)] * 3
         types += [_EXACT[n] for n in names if n in ("te", "n")]
-        types += [ct.POINTER(out_type), ct.POINTER(real), ct.POINTER(lowlevel.ErrorDetail)]
+        types += [
+            ct.POINTER(out_type),
+            ct.POINTER(real),
+            ct.POINTER(lowlevel.ErrorDetail),
+        ]
         function = ct.cast(raw, ct.CFUNCTYPE(ct.c_int32, *types))
         _FUNCTIONS[key] = (function, out_type, lowlevel.ErrorDetail)
     return _FUNCTIONS[key]
@@ -164,7 +176,9 @@ def _gather(name: str, bound: dict[str, Any]) -> tuple[list, list, list, list, l
         value = bound[pname]
         if pname in _EXACT:
             if _measured(value):
-                message = f"{name}: {pname} is an exact choice and takes no uncertain number"
+                message = (
+                    f"{name}: {pname} is an exact choice and takes no uncertain number"
+                )
                 raise TypeError(message)
             exact.append((pname, _whole(pname, value, _EXACT[pname])))
             continue
@@ -173,7 +187,9 @@ def _gather(name: str, bound: dict[str, Any]) -> tuple[list, list, list, list, l
             if not (0.0 <= deviation < math.inf):
                 reason = f"std_dev of {pname} must be finite and not negative"
                 raise _types.InvalidInputError(
-                    _types.ErrorKind.INVALID_INPUT | ((position + 1) << 8), "std_dev", reason
+                    _types.ErrorKind.INVALID_INPUT | ((position + 1) << 8),
+                    "std_dev",
+                    reason,
                 )
             names.append(pname)
             nominal.append(float(value.nominal))
