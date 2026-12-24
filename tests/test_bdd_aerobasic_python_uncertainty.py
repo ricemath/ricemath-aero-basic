@@ -68,8 +68,7 @@ class Dual:
         o = self._lift(other)
         keys = self.terms.keys() | o.terms.keys()
         terms = {
-            k: self.terms.get(k, 0.0) * o.nominal + o.terms.get(k, 0.0) * self.nominal
-            for k in keys
+            k: self.terms.get(k, 0.0) * o.nominal + o.terms.get(k, 0.0) * self.nominal for k in keys
         }
         return Dual(self.nominal * o.nominal, terms)
 
@@ -99,9 +98,7 @@ def test_propagates_and_matches_reference() -> None:
     """Scenario: Python propagates measured inputs."""
     rows = [
         line.split("\t")
-        for line in (ROOT / "tests/data/uncertain_reference.tsv")
-        .read_text()
-        .splitlines()
+        for line in (ROOT / "tests/data/uncertain_reference.tsv").read_text().splitlines()
         if line.count("\t") == 5
     ]
     checked = 0
@@ -111,9 +108,7 @@ def test_propagates_and_matches_reference() -> None:
         result = getattr(aero, name)(Dual.new(float(x), float(sd)))
         got = result if isinstance(result, Dual) else result[int(output)]
         plain = getattr(aero, name)(float(x))
-        assert got.nominal == (
-            plain if isinstance(result, Dual) else plain[int(output)]
-        )
+        assert got.nominal == (plain if isinstance(result, Dual) else plain[int(output)])
         assert got.std_dev == pytest.approx(float(out_sd), rel=1e-9, abs=1e-12)
         checked += 1
     assert checked >= 10
@@ -174,11 +169,7 @@ def test_reports_unavailable_outputs() -> None:
 def test_stub_overloads() -> None:
     """Scenario: Python exposes plain and uncertain overloads."""
     tree = ast.parse((ROOT / "python/pyrmathaerobasic/__init__.pyi").read_text())
-    found = [
-        n
-        for n in tree.body
-        if isinstance(n, ast.FunctionDef) and n.name == "naca4_camber"
-    ]
+    found = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "naca4_camber"]
     assert len(found) == 2
     plain, measured = (ast.unparse(n.args) for n in found)
     assert "float" in plain
