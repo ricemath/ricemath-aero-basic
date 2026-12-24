@@ -25,21 +25,41 @@ SCENARIOS = (
     "R reports unavailable outputs",
     "R changes respect execution guardrails",
 )
-IN_SCOPE = (
-    "naca4_thickness naca4_camber naca4_surface naca4_thickness_max joukowski_point "
-    "joukowski_lift joukowski_cp elliptic_wing naca5_constants naca5_camber naca5_surface "
-    "thin_naca4 thin_naca4_fourier thwaites_lambda thwaites_l_cb thwaites_h_cb "
-    "kp_delta_star_ratio kp_theta_ratio kp_wall_shear_parameter head_h1_cb "
-    "head_entrainment_f_cb ludwieg_tillmann_cf naca5_reflex_camber naca5_reflex_surface "
-    "naca6_mean_line naca6_mean_line_g_h"
-).split()
+IN_SCOPE = [
+    "naca4_thickness",
+    "naca4_camber",
+    "naca4_surface",
+    "naca4_thickness_max",
+    "joukowski_point",
+    "joukowski_lift",
+    "joukowski_cp",
+    "elliptic_wing",
+    "naca5_constants",
+    "naca5_camber",
+    "naca5_surface",
+    "thin_naca4",
+    "thin_naca4_fourier",
+    "thwaites_lambda",
+    "thwaites_l_cb",
+    "thwaites_h_cb",
+    "kp_delta_star_ratio",
+    "kp_theta_ratio",
+    "kp_wall_shear_parameter",
+    "head_h1_cb",
+    "head_entrainment_f_cb",
+    "ludwieg_tillmann_cf",
+    "naca5_reflex_camber",
+    "naca5_reflex_surface",
+    "naca6_mean_line",
+    "naca6_mean_line_g_h",
+]
 
 
 def test_feature_has_every_scenario() -> None:
     """Scenario: all scenarios of the feature file are named and tested in R."""
     for name in SCENARIOS:
         assert f"Scenario: {name}" in FEATURE
-    assert len(re.findall(r"^\s*Scenario:", FEATURE, re.M)) == len(SCENARIOS)
+    assert len(re.findall(r"^\s*Scenario:", FEATURE, re.MULTILINE)) == len(SCENARIOS)
     text = R_TEST.read_text()
     for name in SCENARIOS[:-1]:
         assert f'test_that("{name}"' in text
@@ -48,7 +68,7 @@ def test_feature_has_every_scenario() -> None:
 def test_plain_r_calls_remain_unchanged() -> None:
     """Scenario: Plain R calls remain unchanged (no new dependency, plain path first)."""
     description = (ROOT / "r/DESCRIPTION").read_text()
-    assert not re.search(r"^(Imports|Depends):", description, re.M)
+    assert not re.search(r"^(Imports|Depends):", description, re.MULTILINE)
     assert "useDynLib" in (ROOT / "r/NAMESPACE").read_text()
     # The uncertain path starts only when an argument is an object or a list.
     assert "is.object(a) || is.list(a)" in R_PLAIN
@@ -60,14 +80,19 @@ def test_every_in_scope_function_is_covered() -> None:
     for name in IN_SCOPE:
         assert f'list("{name}"' in R_SOURCE
         assert f"ROW({name}," in C_SOURCE
-        assert re.search(rf"^{name} <- function", R_PLAIN, re.M)
+        assert re.search(rf"^{name} <- function", R_PLAIN, re.MULTILINE)
 
 
 def test_invalid_inputs_and_plain_only_functions() -> None:
     """Scenario: R rejects invalid measured inputs (std_dev text, type error for batches)."""
     assert "invalid_input (std_dev)" in R_SOURCE
     assert "aerobasic_type_error" in R_SOURCE
-    for name in ("solve_dense", "hess_smith", "thwaites_theta", "lifting_line_nonlinear"):
+    for name in (
+        "solve_dense",
+        "hess_smith",
+        "thwaites_theta",
+        "lifting_line_nonlinear",
+    ):
         assert f'.reject_u("{name}"' in R_PLAIN
 
 
@@ -83,17 +108,24 @@ def test_r_tests_finish_under_one_minute() -> None:
     rscript = shutil.which("Rscript")
     if rscript is None:
         pytest.skip("Rscript is not installed")
-    check = subprocess.run(  # noqa: S603
-        [rscript, "-e", "quit(status = !requireNamespace('ricemathaerobasic', quietly = TRUE))"],
+    check = subprocess.run(
+        [
+            rscript,
+            "-e",
+            "quit(status = !requireNamespace('ricemathaerobasic', quietly = TRUE))",
+        ],
         check=False,
         capture_output=True,
     )
     if check.returncode != 0:
         pytest.skip("the R package is not installed")
     start = time.monotonic()
-    done = subprocess.run(  # noqa: S603
-        [rscript, "-e", "testthat::test_file('r/tests/testthat/test-uncertain.R', "
-         "package = 'ricemathaerobasic')"],
+    done = subprocess.run(
+        [
+            rscript,
+            "-e",
+            "testthat::test_file('r/tests/testthat/test-uncertain.R', package = 'ricemathaerobasic')",
+        ],
         check=False,
         capture_output=True,
         cwd=ROOT,
