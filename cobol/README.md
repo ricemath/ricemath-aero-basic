@@ -443,7 +443,6 @@ The test program replays the test data of the repository for the functions that 
 - `rm_aerobasic_thwaites_l_cb_f32`: same call as the f64 form with COMP-1, and no test data replays it.
 - `rm_aerobasic_thwaites_lambda`: the call is the same as in the example, and no test data replays it.
 - `rm_aerobasic_thwaites_lambda_f32`: same call as the f64 form with COMP-1, and no test data replays it.
-- `rm_aerobasic_thwaites_theta`: the call is the same as in the example, and no test data replays it.
 - `rm_aerobasic_thwaites_theta_f32`: same call as the f64 form with COMP-1, and no test data replays it.
 - `rm_aerobasic_vlm`: the call is the same as in the example, and no test data replays it.
 - `rm_aerobasic_vlm_f32`: same call as the f64 form with COMP-1, and no test data replays it.

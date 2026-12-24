@@ -84,6 +84,7 @@
            MOVE 3 TO WS-LAYOUT
            PERFORM REPLAY-FILE
            PERFORM CHECK-INVALID
+           PERFORM CHECK-THETA
            PERFORM CHECK-OTHERS
            DISPLAY "rows replayed: " WS-ROWS " failures: " WS-FAILS
            IF WS-FAILS > 0 OR WS-ROWS < 400
@@ -352,6 +353,45 @@
            IF WS-D NOT = RM-INVALID-INPUT OR RM-CODE NOT = WS-RC
               OR RM-FIELD(1:12) NOT = "aspect_ratio"
                DISPLAY "invalid input check failed"
+               ADD 1 TO WS-FAILS
+           END-IF.
+
+       CHECK-THETA.
+      *> thwaites_theta: constant edge speed U = 10 and nu = 1.5e-5 give
+      *> theta = sqrt(0.45 * nu * x / U) at x = 1 (relative bound 1e-12); then nu = 0
+      *> is invalid input with the field name nu, and the program goes on.
+           MOVE 0 TO RM-NUM(1)
+           MOVE 0.5 TO RM-NUM(2)
+           MOVE 1 TO RM-NUM(3)
+           MOVE 10 TO RM-NUM(4) RM-NUM(5) RM-NUM(6)
+           MOVE 3 TO WS-N
+           MOVE 0.000015 TO WS-LIMIT
+           CALL STATIC "rm_aerobasic_thwaites_theta"
+               USING BY REFERENCE RM-NUM(1) RM-NUM(4)
+                     BY VALUE WS-N WS-LIMIT
+                     BY REFERENCE RM-OUT-TABLE RM-ERROR
+               RETURNING WS-RC
+           COMPUTE WS-ORACLE = FUNCTION SQRT(0.45 * WS-LIMIT / 10)
+           COMPUTE WS-DIFF = RM-OUT(1) - WS-ORACLE
+           IF WS-DIFF < 0
+               COMPUTE WS-DIFF = 0 - WS-DIFF
+           END-IF
+           ADD 1 TO WS-ROWS
+           IF WS-RC NOT = 0 OR WS-DIFF > 1.0E-12 * WS-ORACLE
+               DISPLAY "thwaites_theta mismatch: " RM-OUT(1)
+               ADD 1 TO WS-FAILS
+           END-IF
+           CALL STATIC "rm_aerobasic_thwaites_theta"
+               USING BY REFERENCE RM-NUM(1) RM-NUM(4)
+                     BY VALUE WS-N WS-ZERO
+                     BY REFERENCE RM-OUT-TABLE RM-ERROR
+               RETURNING WS-RC
+           CALL STATIC "rm_aerobasic_error_kind" USING BY VALUE WS-RC
+               RETURNING WS-D
+           DISPLAY "thwaites_theta invalid: code " WS-RC " field "
+                   FUNCTION TRIM(RM-FIELD)
+           IF WS-D NOT = RM-INVALID-INPUT OR RM-FIELD(1:2) NOT = "nu"
+               DISPLAY "thwaites_theta invalid input check failed"
                ADD 1 TO WS-FAILS
            END-IF.
 
