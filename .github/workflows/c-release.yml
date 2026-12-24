@@ -130,8 +130,25 @@ jobs:
           if [[ "$RUNNER_OS" == Windows ]]; then
             cp "target/$TARGET/release/${LIB_CAPI_FILE}.dll.lib" "$package/lib/"
           fi
+      - name: Check the processor level
+        id: cpu
+        run: |
+          mkdir -p target/cpu-check dist
+          if [[ "$LEVEL" == baseline ]]; then
+            echo "RUN_LEVEL=yes" >> "$GITHUB_ENV"
+          else
+            rustc --edition 2021 tests/c-archives/cpu.rs -o target/cpu-check/cpu
+            # v4 builds need v3 on the runner too: a runner without v3 is an error.
+            target/cpu-check/cpu x86-64-v3 || { echo "ERROR: the runner lacks x86-64-v3" >&2; exit 1; }
+            if target/cpu-check/cpu "$LEVEL"; then
+              echo "RUN_LEVEL=yes" >> "$GITHUB_ENV"
+            else
+              echo "RUN_LEVEL=no" >> "$GITHUB_ENV"
+              echo "$TARGET $LEVEL: built and not run" > "dist/not-run-${TARGET}-${LEVEL}.txt"
+            fi
+          fi
       - name: Compile and link the staged Unix libraries
-        if: runner.os != 'Windows'
+        if: runner.os != 'Windows' && env.RUN_LEVEL == 'yes'
         run: |
           flags=()
           libs=(-lm)
@@ -144,7 +161,7 @@ jobs:
             LD_LIBRARY_PATH="$PWD/$PACKAGE/lib" DYLD_LIBRARY_PATH="$PWD/$PACKAGE/lib" target/capi-smoke-shared
           fi
       - name: Compile, link and run the staged Windows DLL
-        if: runner.os == 'Windows'
+        if: runner.os == 'Windows' && env.RUN_LEVEL == 'yes'
         shell: pwsh
         run: |
           $arch = if ($env:TARGET -like 'aarch64*') { 'arm64' } else { 'x64' }
@@ -155,26 +172,6 @@ jobs:
           $env:PATH = "$pwd\$env:PACKAGE\lib;$env:PATH"
           & cmd.exe /c "`"$vs\Common7\Tools\VsDevCmd.bat`" -arch=$arch -host_arch=$arch && cl /nologo /W3 /I $env:PACKAGE\include capi\tests\smoke.c $env:PACKAGE\lib\$($env:LIB_CAPI_FILE).dll.lib /Fe:target\capi-smoke.exe && target\capi-smoke.exe"
           if ($LASTEXITCODE -ne 0) { throw 'C DLL smoke check failed' }
-      - name: Check the processor level
-        id: cpu
-        run: |
-          mkdir -p target/cpu-check
-          if [[ "$LEVEL" == baseline ]]; then
-            echo "RUN_LEVEL=yes" >> "$GITHUB_ENV"
-          else
-            rustc --edition 2021 tests/c-archives/cpu.rs -o target/cpu-check/cpu
-            for need in x86-64-v3 x86-64-v4; do
-              if [[ "$need" == "$LEVEL" ]] || [[ "$LEVEL" == x86-64-v4 && "$need" == x86-64-v3 ]]; then
-                target/cpu-check/cpu "$need" || { [[ "$need" == x86-64-v4 ]] && continue; echo "ERROR: the runner lacks $need" >&2; exit 1; }
-              fi
-            done
-            if target/cpu-check/cpu "$LEVEL"; then
-              echo "RUN_LEVEL=yes" >> "$GITHUB_ENV"
-            else
-              echo "RUN_LEVEL=no" >> "$GITHUB_ENV"
-              echo "$TARGET $LEVEL: built and not run" > "target/not-run-${TARGET}-${LEVEL}.txt"
-            fi
-          fi
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
@@ -231,6 +228,7 @@ jobs:
         run: |
           limit=$((2 * 1024 * 1024 * 1024))
           for f in dist/*; do
+            case "$f" in *.txt) continue ;; esac
             size=$(wc -c < "$f")
             [ "$size" -lt "$limit" ] || { echo "ERROR: $f is 2 GiB or more" >&2; exit 1; }
             case "$f" in
@@ -245,9 +243,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: c-archive-${{ matrix.target }}-${{ matrix.level }}
-          path: |
-            dist/*
-            target/not-run-*.txt
+          path: dist/*
           if-no-files-found: error
 
   release:
