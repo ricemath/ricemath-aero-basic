@@ -10,7 +10,6 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 MEX = ROOT / "target/matlab/ricemath_aerobasic_mex.mex"
-OPTIONS = ("--norc", "--quiet", "--eval")
 needs_octave =pytest.mark.skipif(
     shutil.which("octave") is None or not MEX.exists(), reason="Octave or the MEX file is missing"
 )
@@ -23,7 +22,8 @@ def run_octave(test_file: str) -> str:
         f"[p,t]=test('matlab/tests/{test_file}','quiet');printf('%d of %d\\n',p,t);exit(p~=t);"
     )
     done = subprocess.run(
-        [str(shutil.which("octave")), "--no-gui", "--no-window-system", *OPTIONS, code],
+        ["/usr/bin/env", "octave", "--norc", "--quiet", "--no-gui", "--no-window-system"],
+        input=code,
         cwd=ROOT,
         capture_output=True,
         text=True,
