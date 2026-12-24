@@ -3,7 +3,6 @@ package aerobasic
 import (
 	"errors"
 	"math"
-	"os"
 	"reflect"
 	"sort"
 	"strings"
@@ -76,7 +75,7 @@ func TestVlmWorkspaceValidationAtTheExactLimit(t *testing.T) {
 }
 
 func rustPublicFunctions(t *testing.T) []string {
-	src, err := os.ReadFile("../src/lib.rs")
+	src, err := readRepoFile(t, "../src/lib.rs")
 	require(t, err == nil, err)
 	var names []string
 	for _, line := range strings.Split(string(src), "\n") {
