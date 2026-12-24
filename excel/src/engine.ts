@@ -26,8 +26,10 @@ export function call<T>(fn: () => T): T {
   } catch (error: unknown) {
     if (!(error instanceof AeroBasicError)) throw error;
     const kind = error.status & 255;
-    const code = kind === STATUS.INVALID_INPUT || kind === STATUS.NOT_FINITE || kind === STATUS.BAD_STD_DEV
-        ? "#NUM!" : "#VALUE!";
+    const code =
+      kind === STATUS.INVALID_INPUT || kind === STATUS.NOT_FINITE || kind === STATUS.BAD_STD_DEV
+        ? "#NUM!"
+        : "#VALUE!";
     throw errorFactory(code, error.message);
   }
 }

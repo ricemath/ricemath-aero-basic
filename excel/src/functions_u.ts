@@ -83,10 +83,10 @@ export function naca4_camber_u(
   sd_x: number,
 ): Cell[][] {
   return call(() =>
-    many(
-      engine().f64.naca4Camber(rec("m", m, sd_m), rec("p", p, sd_p), rec("x", x, sd_x)),
-      ["yc", "slope"],
-    ),
+    many(engine().f64.naca4Camber(rec("m", m, sd_m), rec("p", p, sd_p), rec("x", x, sd_x)), [
+      "yc",
+      "slope",
+    ]),
   );
 }
 
