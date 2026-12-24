@@ -377,3 +377,15 @@ These calls return a named list. A bad input gives an `aerobasic_error`.
 
 An error in `section` is caught. It gives an `aerobasic_error` of kind `not_finite`.
 The example outputs of these calls are not on this page yet.
+
+## Uncertain numbers
+
+The functions with scalar inputs also take S3 objects of class `uncertain`, mixed with plain numbers,
+in the same argument order. The nominal value and the standard deviation come from the caller's
+`nominal()` and `std_dev()`; a caller's `covariance(a, b)` gives the correlations. Each result is
+`value + sum(g * (x - nominal(x)))` in the caller's operators. A near limit gives a warning of class
+`near_limit`. An unavailable field is `NA`, with the reason in `attr(result, "unavailable")`. A
+negative, infinite or NaN `std_dev` stops with an `aerobasic_error` that names `std_dev`. Batch
+functions (`solve_dense`, `naca4_nodes`, `hess_smith`, `thwaites_theta`, `lifting_line`, `vlm`,
+`vlm_general`, `lifting_line_general`, `lifting_line_nonlinear`, `naca5_reflex_constants`) give an
+`aerobasic_type_error`. The tests are in `r/tests/testthat/test-uncertain.R`.
