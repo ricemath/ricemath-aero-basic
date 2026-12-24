@@ -32,7 +32,6 @@
   r[[2]]
 }
 
-@@UNC@@
 .named <- function(v, names) { names(v) <- names; as.list(v) }
 .edge <- function(te) {
   te <- match.arg(te, c("open", "closed"))
