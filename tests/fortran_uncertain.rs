@@ -12,8 +12,7 @@ fn tool_exists(name: &str) -> bool {
     Command::new(name)
         .arg("--version")
         .output()
-        .map(|o| o.status.success())
-        .unwrap_or(false)
+        .is_ok_and(|o| o.status.success())
 }
 
 fn gfortran(args: &[&str], dir: &Path) {
