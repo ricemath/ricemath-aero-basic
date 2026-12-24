@@ -13,7 +13,7 @@ fn read(path: &str) -> String {
 
 fn temp(name: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("rm_release_{name}_{}", std::process::id()));
-    std::fs::create_dir_all(&dir).unwrap();
+    assert!(std::fs::create_dir_all(&dir).is_ok());
     dir
 }
 
