@@ -52,6 +52,26 @@ Windows archives use `ricemath-aero-basic-capi-<version>-<target>.zip`.
 | `x86_64-apple-darwin` | macOS, Intel | `.tar.gz` |
 | `aarch64-apple-darwin` | macOS, Apple silicon | `.tar.gz` |
 | `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC | `.zip` |
+| `aarch64-pc-windows-msvc` | Windows, ARM64, MSVC | `.zip` |
+
+The archives above are the normal archives. They run on every processor of their target. Use them unless you need a build for a fixed processor level.
+
+For x86-64 Linux and Windows there are four more archives. Their name has the level at the end:
+`ricemath-aero-basic-capi-<version>-<target>-<level>`. The level is `x86-64-v3` or `x86-64-v4`.
+
+| Target | Level | Archive name ends with |
+|---|---|---|
+| `x86_64-unknown-linux-gnu` | x86-64-v3 | `-x86-64-v3.tar.gz` |
+| `x86_64-unknown-linux-gnu` | x86-64-v4 | `-x86-64-v4.tar.gz` |
+| `x86_64-pc-windows-msvc` | x86-64-v3 | `-x86-64-v3.zip` |
+| `x86_64-pc-windows-msvc` | x86-64-v4 | `-x86-64-v4.zip` |
+
+A level archive is built with `-C target-feature=-fma`, so that no fused multiply-add changes a result bit.
+The results have the same bits as the normal archive.
+A program that uses a level archive stops on a processor below that level.
+On Linux, see the level of your processor with `/lib64/ld-linux-x86-64.so.2 --help`:
+the output lists `x86-64-v3 (supported, searched)` for each level that the processor has.
+If the release text says `<target> <level>: built and not run`, the build machine had no processor of that level, so the archive was built and was not run.
 
 Each archive contains one folder with the same name as the archive, without its extension.
 The C99 header is in `include/ricemath_aerobasic.h`.
@@ -62,7 +82,7 @@ Windows has a `.dll` library and its `.dll.lib` import library.
 The Windows archive also includes the static `.lib` library if the build produces it.
 The folder includes `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE`.
 
-Download all five archives and `SHA256SUMS.txt` from the same release.
+Download all ten archives and `SHA256SUMS.txt` from the same release.
 Put them in one folder.
 Run this command in that folder with a SHA-256 tool:
 
