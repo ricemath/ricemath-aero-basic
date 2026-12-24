@@ -80,9 +80,12 @@ static bool uc_row_ok(char **f) {
   if (colon != NULL) { all[total++] = exact; }
   const size_t plain_n = total;
   for (size_t i = 0; i < ks; i++) { all[total++] = sds[i]; }
-  const XLOPER12 *got = uc_call(uproc, all, total);
+  /* Both UDFs return the one thread-local result block: read the plain value before the _U call. */
   const XLOPER12 *plain = uc_call(pproc, all, plain_n);
-  if (got == NULL || plain == NULL || (got->xltype & xlTypeMask) != xltypeMulti) { return false; }
+  if (plain == NULL) { return false; }
+  const double plain_value = uc_cell(plain, out);
+  const XLOPER12 *got = uc_call(uproc, all, total);
+  if (got == NULL || (got->xltype & xlTypeMask) != xltypeMulti) { return false; }
   if (got->val.array.columns != 3 || (int32_t)out >= got->val.array.rows) { return false; }
   const double std_dev = uc_cell(got, out * 3u + 1u);
   return uc_near(std_dev, strtod(f[5], NULL)) && bits(uc_cell(got, out * 3u)) == bits(uc_cell(plain, out));
