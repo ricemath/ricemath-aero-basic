@@ -3,6 +3,7 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use FFI::Platypus 2.00;
+use Math::RiceMath::AeroBasic::Measured;
 use FFI::Platypus::Record;
 record_layout_1(
     qw(sint32 code uint32 set uint64 expected uint64 found uint64 index
@@ -109,6 +110,12 @@ sub binding {
     my $native;
     return sub {
         croak "$name expects $names" if @_ != @names;
+        for my $arg (@_) {
+            next if !ref $arg;
+            return Math::RiceMath::AeroBasic::Measured::call( $name, $real, \@names, $fields, \@_ )
+                if Math::RiceMath::AeroBasic::Measured::has_form($name);
+            last;
+        }
         $native //= instance()->function( "rm_aerobasic_$name", [ @types, @tail ] => 'sint32' );
         check_theta_lengths( $name, \@_ );
         my @values = @_;
