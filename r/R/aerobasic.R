@@ -5,7 +5,14 @@
             "panic", "unknown_error")
 
 .call <- function(fn, ...) {
-  args <- unlist(list(...), use.names = FALSE)
+  args <- list(...)
+  for (a in args) {
+    if (is.object(a) || is.list(a)) {
+      if (.has_u(args)) return(.uncertain_call(fn, args))
+      break
+    }
+  }
+  args <- unlist(args, use.names = FALSE)
   if (!is.numeric(args) && !is.logical(args)) {
     stop(structure(class = c("aerobasic_error", "error", "condition"),
                    list(message = "bad call: the inputs must be numbers", call = NULL,
@@ -25,6 +32,7 @@
   r[[2]]
 }
 
+@@UNC@@
 .named <- function(v, names) { names(v) <- names; as.list(v) }
 .edge <- function(te) {
   te <- match.arg(te, c("open", "closed"))
