@@ -16,7 +16,7 @@ from collections.abc import Callable
 from importlib import import_module
 from operator import index
 from types import ModuleType
-from typing import Any, cast
+from typing import Any, SupportsIndex, cast
 
 from . import _types
 
@@ -84,7 +84,7 @@ def _find_measured(value: object, depth: int = 0) -> bool:
     return False
 
 
-def _whole(name: str, value: Any, kind: type) -> int:
+def _whole(name: str, value: SupportsIndex, kind: type) -> int:
     """Give an exact integer argument, with the range check of its C type."""
     number = index(value)
     bits = 8 * ct.sizeof(kind)
