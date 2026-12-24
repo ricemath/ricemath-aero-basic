@@ -422,6 +422,15 @@ target/capi/example-shared > target/capi/example-shared.out || fail "capi/exampl
 diff -u target/capi/example.expected target/capi/example-static.out
 diff -u target/capi/example.expected target/capi/example-shared.out
 
+step "Fortran: fpm builds and runs all tests of fortran/ (replay, reference, boundary, api, uncertain) and the example"
+export PATH="$PATH:$HOME/.local/rlang/bin"
+require_tool fpm
+require_tool gfortran
+cargo build --offline --locked $J --release -p ricemath-aero-basic-capi
+mkdir -p target/fortran
+cargo run --offline --locked $J --quiet -p ricemath-aero-basic-wasm --example fixture_results > target/fortran/fixture_results.tsv
+bash fortran/run_tests.sh "$PWD/target/fortran/fixture_results.tsv"
+
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 require_tool node
 require_target wasm32-unknown-unknown
