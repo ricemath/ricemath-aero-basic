@@ -65,7 +65,7 @@ def test_scope_coverage() -> None:
     scope = (ROOT / "docs/uncertainty-scope.md").read_text()
     names = [
         m.group(1).split("::")[-1]
-        for m in re.finditer(r"^\| `([^`]+)` \| In scope", scope, re.M)
+        for m in re.finditer(r"^\| `([^`]+)` \| In scope", scope, re.MULTILINE)
     ]
     assert len(names) >= 26
     src = (JAVA / "AeroBasic.java").read_text()
@@ -83,5 +83,5 @@ def test_pages_check() -> None:
 
 def test_no_build_machine_named() -> None:
     """Scenario: Verify combined change limits."""
-    for f in [*JAVA.glob("*.java"), ROOT / "java/README.md"]:
+    for f in (*JAVA.glob("*.java"), ROOT / "java/README.md"):
         assert not re.search(r"/home/|\.local\b|build box", f.read_text()), f.name
