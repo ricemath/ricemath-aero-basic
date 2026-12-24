@@ -41,14 +41,17 @@ fn the_fortran_measured_procedures_pass_their_program() {
     let work = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("fortran_uncertain");
     std::fs::create_dir_all(&work).expect("work folder");
     let src = root().join("fortran/src");
-    let flags = ["-std=f2018", "-Wall", "-Wextra", "-Werror", "-ffp-contract=off"];
+    let flags = [
+        "-std=f2018",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-ffp-contract=off",
+    ];
     let plain_src = src.join("ricemath_aerobasic.f90");
     let measured_src = src.join("ricemath_aerobasic_uncertain.f90");
     let test_src = root().join("fortran/test/uncertain.f90");
-    for (file, object) in [
-        (&plain_src, "plain.o"),
-        (&measured_src, "measured.o"),
-    ] {
+    for (file, object) in [(&plain_src, "plain.o"), (&measured_src, "measured.o")] {
         let mut args = flags.to_vec();
         args.extend(["-c", file.to_str().unwrap(), "-o", object, "-I", "."]);
         gfortran(&args, &work);
@@ -73,7 +76,11 @@ fn the_fortran_measured_procedures_pass_their_program() {
         .output()
         .expect("the test program runs");
     let text = String::from_utf8_lossy(&run.stdout);
-    assert!(run.status.success(), "{text}{}", String::from_utf8_lossy(&run.stderr));
+    assert!(
+        run.status.success(),
+        "{text}{}",
+        String::from_utf8_lossy(&run.stderr)
+    );
     assert!(text.contains("all checks passed"), "{text}");
 }
 
@@ -82,7 +89,10 @@ fn the_fortran_measured_procedures_pass_their_program() {
 #[test]
 fn the_fortran_page_puts_plain_usage_first() {
     let page = std::fs::read_to_string(root().join("fortran/README.md")).expect("page");
-    let at = |needle: &str| page.find(needle).unwrap_or_else(|| panic!("missing: {needle}"));
+    let at = |needle: &str| {
+        page.find(needle)
+            .unwrap_or_else(|| panic!("missing: {needle}"))
+    };
     let plain = at("## Plain usage");
     let paired = at("## Measured inputs: paired calls");
     let notes = at("### Note access");
@@ -98,9 +108,11 @@ fn the_fortran_page_puts_plain_usage_first() {
 /// the scope document marks in scope has a same-name generic with its plain specific procedure.
 #[test]
 fn every_in_scope_fortran_function_has_a_generic() {
-    let module = std::fs::read_to_string(root().join("fortran/src/ricemath_aerobasic.f90")).unwrap();
+    let module =
+        std::fs::read_to_string(root().join("fortran/src/ricemath_aerobasic.f90")).unwrap();
     let measured =
-        std::fs::read_to_string(root().join("fortran/src/ricemath_aerobasic_uncertain.f90")).unwrap();
+        std::fs::read_to_string(root().join("fortran/src/ricemath_aerobasic_uncertain.f90"))
+            .unwrap();
     let scope = std::fs::read_to_string(root().join("docs/uncertainty-scope.md")).unwrap();
     let mut seen = 0;
     for line in scope.lines().filter(|l| l.contains("| In scope |")) {
