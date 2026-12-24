@@ -443,7 +443,7 @@ contains
     type(c_ptr) :: cp
     type(rm_aerobasic_detail) :: det
     logical :: ok
-    character(len=16), parameter :: names(2) = [character(len=16) :: "t               ", "x               "]
+    character(len=16), parameter :: names(2) = [character(len=16) :: "t", "x"]
     if (size(out) < 1) then
       call short_output_u(status, field)
       return
@@ -472,7 +472,7 @@ contains
     type(c_ptr) :: cp
     type(rm_aerobasic_detail) :: det
     logical :: ok
-    character(len=16), parameter :: names(3) = [character(len=16) :: "m               ", "p               ", "x               "]
+    character(len=16), parameter :: names(3) = [character(len=16) :: "m", "p", "x"]
     if (size(out) < 2) then
       call short_output_u(status, field)
       return
@@ -502,7 +502,7 @@ contains
     type(c_ptr) :: cp
     type(rm_aerobasic_detail) :: det
     logical :: ok
-    character(len=16), parameter :: names(4) = [character(len=16) :: "m               ", "p               ", "t               ", "x               "]
+    character(len=16), parameter :: names(4) = [character(len=16) :: "m", "p", "t", "x"]
     if (size(out) < 4) then
       call short_output_u(status, field)
       return
@@ -532,7 +532,7 @@ contains
     type(c_ptr) :: cp
     type(rm_aerobasic_detail) :: det
     logical :: ok
-    character(len=16), parameter :: names(1) = [character(len=16) :: "t               "]
+    character(len=16), parameter :: names(1) = [character(len=16) :: "t"]
     if (size(out) < 2) then
       call short_output_u(status, field)
       return
@@ -561,7 +561,7 @@ contains
     type(c_ptr) :: cp
     type(rm_aerobasic_detail) :: det
     logical :: ok
-    character(len=16), parameter :: names(3) = [character(len=16) :: "mux             ", "muy             ", "theta           "]
+    character(len=16), parameter :: names(3) = [character(len=16) :: "mux", "muy", "theta"]
     if (size(out) < 2) then
       call short_output_u(status, field)
       return
@@ -590,7 +590,7 @@ contains
     type(c_ptr) :: cp
     type(rm_aerobasic_detail) :: det
     logical :: ok
-    character(len=16), parameter :: names(3) = [character(len=16) :: "mux             ", "muy             ", "alpha           "]
+    character(len=16), parameter :: names(3) = [character(len=16) :: "mux", "muy", "alpha"]
     if (size(out) < 3) then
       call short_output_u(status, field)
       return
@@ -619,7 +619,7 @@ contains
     type(c_ptr) :: cp
     type(rm_aerobasic_detail) :: det
     logical :: ok
-    character(len=16), parameter :: names(4) = [character(len=16) :: "mux             ", "muy             ", "alpha           ", "theta           "]
+    character(len=16), parameter :: names(4) = [character(len=16) :: "mux", "muy", "alpha", "theta"]
     if (size(out) < 1) then
       call short_output_u(status, field)
       return
@@ -648,7 +648,7 @@ contains
     type(c_ptr) :: cp
     type(rm_aerobasic_detail) :: det
     logical :: ok
-    character(len=16), parameter :: names(3) = [character(len=16) :: "aspect_ratio    ", "a0              ", "alpha           "]
+    character(len=16), parameter :: names(3) = [character(len=16) :: "aspect_ratio", "a0", "alpha"]
     if (size(out) < 2) then
       call short_output_u(status, field)
       return
@@ -677,7 +677,7 @@ contains
     type(c_ptr) :: cp
     type(rm_aerobasic_detail) :: det
     logical :: ok
-    character(len=16), parameter :: names(2) = [character(len=16) :: "design_cl       ", "p               "]
+    character(len=16), parameter :: names(2) = [character(len=16) :: "design_cl", "p"]
     if (size(out) < 2) then
       call short_output_u(status, field)
       return
@@ -706,7 +706,7 @@ contains
     type(c_ptr) :: cp
     type(rm_aerobasic_detail) :: det
     logical :: ok
-    character(len=16), parameter :: names(3) = [character(len=16) :: "design_cl       ", "p               ", "x               "]
+    character(len=16), parameter :: names(3) = [character(len=16) :: "design_cl", "p", "x"]
     if (size(out) < 2) then
       call short_output_u(status, field)
       return
@@ -736,7 +736,7 @@ contains
     type(c_ptr) :: cp
     type(rm_aerobasic_detail) :: det
     logical :: ok
-    character(len=16), parameter :: names(4) = [character(len=16) :: "design_cl       ", "p               ", "t               ", "x               "]
+    character(len=16), parameter :: names(4) = [character(len=16) :: "design_cl", "p", "t", "x"]
     if (size(out) < 4) then
       call short_output_u(status, field)
       return
@@ -765,7 +765,7 @@ contains
     type(c_ptr) :: cp
     type(rm_aerobasic_detail) :: det
     logical :: ok
-    character(len=16), parameter :: names(3) = [character(len=16) :: "m               ", "p               ", "alpha           "]
+    character(len=16), parameter :: names(3) = [character(len=16) :: "m", "p", "alpha"]
     if (size(out) < 4) then
       call short_output_u(status, field)
       return
@@ -795,7 +795,7 @@ contains
     type(c_ptr) :: cp
     type(rm_aerobasic_detail) :: det
     logical :: ok
-    character(len=16), parameter :: names(2) = [character(len=16) :: "m               ", "p               "]
+    character(len=16), parameter :: names(2) = [character(len=16) :: "m", "p"]
     if (size(out) < 1) then
       call short_output_u(status, field)
       return
@@ -825,7 +825,7 @@ contains
     type(c_ptr) :: cp
     type(rm_aerobasic_detail) :: det
     logical :: ok
-    character(len=16), parameter :: names(2) = [character(len=16) :: "design_cl       ", "x               "]
+    character(len=16), parameter :: names(2) = [character(len=16) :: "design_cl", "x"]
     if (size(out) < 2) then
       call short_output_u(status, field)
       return
@@ -856,7 +856,7 @@ contains
     type(c_ptr) :: cp
     type(rm_aerobasic_detail) :: det
     logical :: ok
-    character(len=16), parameter :: names(3) = [character(len=16) :: "design_cl       ", "t               ", "x               "]
+    character(len=16), parameter :: names(3) = [character(len=16) :: "design_cl", "t", "x"]
     if (size(out) < 4) then
       call short_output_u(status, field)
       return
@@ -885,7 +885,7 @@ contains
     type(c_ptr) :: cp
     type(rm_aerobasic_detail) :: det
     logical :: ok
-    character(len=16), parameter :: names(3) = [character(len=16) :: "a               ", "design_cl       ", "x               "]
+    character(len=16), parameter :: names(3) = [character(len=16) :: "a", "design_cl", "x"]
     if (size(out) < 2) then
       call short_output_u(status, field)
       return
@@ -914,7 +914,7 @@ contains
     type(c_ptr) :: cp
     type(rm_aerobasic_detail) :: det
     logical :: ok
-    character(len=16), parameter :: names(1) = [character(len=16) :: "a               "]
+    character(len=16), parameter :: names(1) = [character(len=16) :: "a"]
     if (size(out) < 2) then
       call short_output_u(status, field)
       return
