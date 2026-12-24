@@ -17,7 +17,7 @@ func thwaitesRel[T Float]() float64 {
 
 func replayThwaitesFixture[T Float](t *testing.T) int {
 	t.Helper()
-	table, err := fixture.Read("../tests/fixtures/x38_boundary_layer.tsv")
+	table, err := fixture.Read("testdata/fixtures/x38_boundary_layer.tsv")
 	require(t, err == nil, err)
 	n := 0
 	for _, r := range table.Rows {

@@ -13,7 +13,7 @@ import (
 )
 
 func TestVersionMatchesCargo(t *testing.T) {
-	b, err := os.ReadFile("../Cargo.toml")
+	b, err := readRepoFile(t, "../Cargo.toml")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -12,7 +12,7 @@ import (
 // uncertainSection returns the text of docs/go.md from the uncertainty heading on.
 func uncertainSection(t *testing.T) (before, after string) {
 	t.Helper()
-	raw, err := os.ReadFile("../docs/go.md")
+	raw, err := readRepoFile(t, "../docs/go.md")
 	if err != nil {
 		t.Fatal(err)
 	}
