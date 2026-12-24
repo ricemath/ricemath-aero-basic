@@ -33,6 +33,13 @@ public record UncertainOutput(boolean available, double value, double stdDev, do
         return new UncertainOutput(false, Double.NaN, Double.NaN, new double[0], reason);
     }
 
+    /** Tells whether the output is available.
+     * @return true when the output has a standard deviation
+     */
+    public boolean isAvailable() {
+        return available;
+    }
+
     private void require() {
         if (!available) {
             throw AeroBasicException.of(AeroBasicException.Kind.UNAVAILABLE, "", reason);
