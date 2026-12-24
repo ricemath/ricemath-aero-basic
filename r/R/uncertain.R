@@ -75,7 +75,7 @@
     f <- get0(name, envir = e, mode = "function", inherits = TRUE)
     if (!is.null(f)) return(f)
   }
-  NULL
+  get0(name, envir = globalenv(), mode = "function", inherits = TRUE)
 }
 
 .u_field <- function(x, name) {

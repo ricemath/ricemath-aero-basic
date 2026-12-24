@@ -34,6 +34,9 @@
 
 .named <- function(v, names) { names(v) <- names; as.list(v) }
 .edge <- function(te) {
+  if (is.object(te) && .has_u(list(te))) {
+    .type_error("te", "te is an exact choice and takes no uncertain number")
+  }
   te <- match.arg(te, c("open", "closed"))
   as.numeric(te == "closed")
 }
