@@ -18,12 +18,13 @@ const SHAPES: [(u32, u32, u32, u32); 35] = [
 /// The status and the detail record of one measured call.
 type Answer = (i32, Box<RmAerobasicErrorDetail>);
 
-
 /// The packed layout of function `f` for the JavaScript wrapper: lead, measured count << 8,
 /// tail << 16, outputs << 24; zero for a function with no measured form.
-
 pub(crate) fn info(f: usize) -> u32 {
-    SHAPES.get(f).filter(|s| s.1 > 0).map_or(0, |s| s.0 | (s.1 << 8) | (s.2 << 16) | (s.3 << 24))
+    SHAPES
+        .get(f)
+        .filter(|s| s.1 > 0)
+        .map_or(0, |s| s.0 | (s.1 << 8) | (s.2 << 16) | (s.3 << 24))
 }
 
 /// Runs measured function `f` on `args` = lead exact values, the values, the deviations, tail
@@ -55,86 +56,100 @@ pub(crate) fn run<T: Float>(f: usize, args: &[f64], out: &mut Vec<f64>) -> Optio
     Some((status, detail))
 }
 
+/// One call of a C export; the pointers are valid for it (see `apply`).
+macro_rules! go {
+    ($call:expr) => {
+        // SAFETY: the caller of `apply64` and `apply32` sized every pointer for the export of the function.
+        unsafe { $call }
+    };
+}
 type Exact = (i32, i32, u32);
-type Ptrs<T> = (*const T, *const T, *mut Out<T>, *mut T, *mut RmAerobasicErrorDetail);
+type Ptrs<T> = (
+    *const T,
+    *const T,
+    *mut Out<T>,
+    *mut T,
+    *mut RmAerobasicErrorDetail,
+);
 
 /// Picks the `f64` or the `f32` export by the size of `T`.
 #[rustfmt::skip]
 fn apply<T: Float>(f: usize, exact: Exact, p: Ptrs<T>) -> i32 {
-    // SAFETY: `T` is `f64` or `f32` (the only `Float` types); the pointers are cast to the type of
-    // the same size, and `run` sized each of them from the layout table.
-    unsafe {
-        if size_of::<T>() == 8 { apply64(f, exact, (p.0.cast(), p.1.cast(), p.2.cast(), p.3.cast(), p.4)) }
-        else { apply32(f, exact, (p.0.cast(), p.1.cast(), p.2.cast(), p.3.cast(), p.4)) }
+    if size_of::<T>() == 8 {
+        // SAFETY: `T` is `f64` here (the only 8-byte `Float`); `run` sized each pointer from the layout table.
+        unsafe { apply64(f, exact, (p.0.cast(), p.1.cast(), p.2.cast(), p.3.cast(), p.4)) }
+    } else {
+        // SAFETY: `T` is `f32` here; `run` sized each pointer from the layout table.
+        unsafe { apply32(f, exact, (p.0.cast(), p.1.cast(), p.2.cast(), p.3.cast(), p.4)) }
     }
 }
 
 #[rustfmt::skip]
 unsafe fn apply64(f: usize, (lead, ti, tu): Exact, (v, s, o, g, d): Ptrs<f64>) -> i32 {
     let c = core::ptr::null();
-    // SAFETY: the caller sized every pointer for the export of function `f`; `c` is null (independent inputs).
-    unsafe { match f {
-        1 => e::rm_aerobasic_naca4_thickness_propagate(v, s, c, ti, o, g, d),
-        2 => e::rm_aerobasic_naca4_camber_propagate(v, s, c, o, g, d),
-        3 => e::rm_aerobasic_naca4_surface_propagate(v, s, c, ti, o, g, d),
-        4 => e::rm_aerobasic_naca4_thickness_max_propagate(v, s, c, ti, o, g, d),
-        5 => e::rm_aerobasic_joukowski_point_propagate(v, s, c, o, g, d),
-        6 => e::rm_aerobasic_joukowski_lift_propagate(v, s, c, o, g, d),
-        7 => e::rm_aerobasic_joukowski_cp_propagate(v, s, c, o, g, d),
-        9 => e::rm_aerobasic_elliptic_wing_propagate(v, s, c, o, g, d),
-        10 => e::rm_aerobasic_naca5_constants_propagate(v, s, c, o, g, d),
-        11 => e::rm_aerobasic_naca5_camber_propagate(v, s, c, o, g, d),
-        12 => e::rm_aerobasic_naca5_surface_propagate(v, s, c, ti, o, g, d),
-        15 => e::rm_aerobasic_thin_naca4_propagate(v, s, c, o, g, d),
-        16 => e::rm_aerobasic_thin_naca4_fourier_propagate(v, s, c, tu, o, g, d),
-        19 => e::rm_aerobasic_thwaites_lambda_propagate(v, s, c, o, g, d),
-        20 => e::rm_aerobasic_thwaites_l_cb_propagate(v, s, c, o, g, d),
-        21 => e::rm_aerobasic_thwaites_h_cb_propagate(v, s, c, o, g, d),
-        22 => e::rm_aerobasic_kp_delta_star_ratio_propagate(v, s, c, o, g, d),
-        23 => e::rm_aerobasic_kp_theta_ratio_propagate(v, s, c, o, g, d),
-        24 => e::rm_aerobasic_kp_wall_shear_parameter_propagate(v, s, c, o, g, d),
-        25 => e::rm_aerobasic_head_h1_cb_propagate(v, s, c, o, g, d),
-        26 => e::rm_aerobasic_head_entrainment_f_cb_propagate(v, s, c, o, g, d),
-        27 => e::rm_aerobasic_ludwieg_tillmann_cf_propagate(v, s, c, o, g, d),
-        31 => e::rm_aerobasic_naca5_reflex_camber_propagate(lead, v, s, c, o, g, d),
-        32 => e::rm_aerobasic_naca5_reflex_surface_propagate(lead, v, s, c, ti, o, g, d),
-        33 => e::rm_aerobasic_naca6_mean_line_propagate(v, s, c, o, g, d),
-        34 => e::rm_aerobasic_naca6_mean_line_g_h_propagate(v, s, c, o, g, d),
+    // `c` is null: the inputs are independent.
+    match f {
+        1 => go!(e::rm_aerobasic_naca4_thickness_propagate(v, s, c, ti, o, g, d)),
+        2 => go!(e::rm_aerobasic_naca4_camber_propagate(v, s, c, o, g, d)),
+        3 => go!(e::rm_aerobasic_naca4_surface_propagate(v, s, c, ti, o, g, d)),
+        4 => go!(e::rm_aerobasic_naca4_thickness_max_propagate(v, s, c, ti, o, g, d)),
+        5 => go!(e::rm_aerobasic_joukowski_point_propagate(v, s, c, o, g, d)),
+        6 => go!(e::rm_aerobasic_joukowski_lift_propagate(v, s, c, o, g, d)),
+        7 => go!(e::rm_aerobasic_joukowski_cp_propagate(v, s, c, o, g, d)),
+        9 => go!(e::rm_aerobasic_elliptic_wing_propagate(v, s, c, o, g, d)),
+        10 => go!(e::rm_aerobasic_naca5_constants_propagate(v, s, c, o, g, d)),
+        11 => go!(e::rm_aerobasic_naca5_camber_propagate(v, s, c, o, g, d)),
+        12 => go!(e::rm_aerobasic_naca5_surface_propagate(v, s, c, ti, o, g, d)),
+        15 => go!(e::rm_aerobasic_thin_naca4_propagate(v, s, c, o, g, d)),
+        16 => go!(e::rm_aerobasic_thin_naca4_fourier_propagate(v, s, c, tu, o, g, d)),
+        19 => go!(e::rm_aerobasic_thwaites_lambda_propagate(v, s, c, o, g, d)),
+        20 => go!(e::rm_aerobasic_thwaites_l_cb_propagate(v, s, c, o, g, d)),
+        21 => go!(e::rm_aerobasic_thwaites_h_cb_propagate(v, s, c, o, g, d)),
+        22 => go!(e::rm_aerobasic_kp_delta_star_ratio_propagate(v, s, c, o, g, d)),
+        23 => go!(e::rm_aerobasic_kp_theta_ratio_propagate(v, s, c, o, g, d)),
+        24 => go!(e::rm_aerobasic_kp_wall_shear_parameter_propagate(v, s, c, o, g, d)),
+        25 => go!(e::rm_aerobasic_head_h1_cb_propagate(v, s, c, o, g, d)),
+        26 => go!(e::rm_aerobasic_head_entrainment_f_cb_propagate(v, s, c, o, g, d)),
+        27 => go!(e::rm_aerobasic_ludwieg_tillmann_cf_propagate(v, s, c, o, g, d)),
+        31 => go!(e::rm_aerobasic_naca5_reflex_camber_propagate(lead, v, s, c, o, g, d)),
+        32 => go!(e::rm_aerobasic_naca5_reflex_surface_propagate(lead, v, s, c, ti, o, g, d)),
+        33 => go!(e::rm_aerobasic_naca6_mean_line_propagate(v, s, c, o, g, d)),
+        34 => go!(e::rm_aerobasic_naca6_mean_line_g_h_propagate(v, s, c, o, g, d)),
         _ => -1,
-    } }
+    }
 }
 
 #[rustfmt::skip]
 unsafe fn apply32(f: usize, (lead, ti, tu): Exact, (v, s, o, g, d): Ptrs<f32>) -> i32 {
     let c = core::ptr::null();
-    // SAFETY: the caller sized every pointer for the export of function `f`; `c` is null (independent inputs).
-    unsafe { match f {
-        1 => e::rm_aerobasic_naca4_thickness_propagate_f32(v, s, c, ti, o, g, d),
-        2 => e::rm_aerobasic_naca4_camber_propagate_f32(v, s, c, o, g, d),
-        3 => e::rm_aerobasic_naca4_surface_propagate_f32(v, s, c, ti, o, g, d),
-        4 => e::rm_aerobasic_naca4_thickness_max_propagate_f32(v, s, c, ti, o, g, d),
-        5 => e::rm_aerobasic_joukowski_point_propagate_f32(v, s, c, o, g, d),
-        6 => e::rm_aerobasic_joukowski_lift_propagate_f32(v, s, c, o, g, d),
-        7 => e::rm_aerobasic_joukowski_cp_propagate_f32(v, s, c, o, g, d),
-        9 => e::rm_aerobasic_elliptic_wing_propagate_f32(v, s, c, o, g, d),
-        10 => e::rm_aerobasic_naca5_constants_propagate_f32(v, s, c, o, g, d),
-        11 => e::rm_aerobasic_naca5_camber_propagate_f32(v, s, c, o, g, d),
-        12 => e::rm_aerobasic_naca5_surface_propagate_f32(v, s, c, ti, o, g, d),
-        15 => e::rm_aerobasic_thin_naca4_propagate_f32(v, s, c, o, g, d),
-        16 => e::rm_aerobasic_thin_naca4_fourier_propagate_f32(v, s, c, tu, o, g, d),
-        19 => e::rm_aerobasic_thwaites_lambda_propagate_f32(v, s, c, o, g, d),
-        20 => e::rm_aerobasic_thwaites_l_cb_propagate_f32(v, s, c, o, g, d),
-        21 => e::rm_aerobasic_thwaites_h_cb_propagate_f32(v, s, c, o, g, d),
-        22 => e::rm_aerobasic_kp_delta_star_ratio_propagate_f32(v, s, c, o, g, d),
-        23 => e::rm_aerobasic_kp_theta_ratio_propagate_f32(v, s, c, o, g, d),
-        24 => e::rm_aerobasic_kp_wall_shear_parameter_propagate_f32(v, s, c, o, g, d),
-        25 => e::rm_aerobasic_head_h1_cb_propagate_f32(v, s, c, o, g, d),
-        26 => e::rm_aerobasic_head_entrainment_f_cb_propagate_f32(v, s, c, o, g, d),
-        27 => e::rm_aerobasic_ludwieg_tillmann_cf_propagate_f32(v, s, c, o, g, d),
-        31 => e::rm_aerobasic_naca5_reflex_camber_propagate_f32(lead, v, s, c, o, g, d),
-        32 => e::rm_aerobasic_naca5_reflex_surface_propagate_f32(lead, v, s, c, ti, o, g, d),
-        33 => e::rm_aerobasic_naca6_mean_line_propagate_f32(v, s, c, o, g, d),
-        34 => e::rm_aerobasic_naca6_mean_line_g_h_propagate_f32(v, s, c, o, g, d),
+    // `c` is null: the inputs are independent.
+    match f {
+        1 => go!(e::rm_aerobasic_naca4_thickness_propagate_f32(v, s, c, ti, o, g, d)),
+        2 => go!(e::rm_aerobasic_naca4_camber_propagate_f32(v, s, c, o, g, d)),
+        3 => go!(e::rm_aerobasic_naca4_surface_propagate_f32(v, s, c, ti, o, g, d)),
+        4 => go!(e::rm_aerobasic_naca4_thickness_max_propagate_f32(v, s, c, ti, o, g, d)),
+        5 => go!(e::rm_aerobasic_joukowski_point_propagate_f32(v, s, c, o, g, d)),
+        6 => go!(e::rm_aerobasic_joukowski_lift_propagate_f32(v, s, c, o, g, d)),
+        7 => go!(e::rm_aerobasic_joukowski_cp_propagate_f32(v, s, c, o, g, d)),
+        9 => go!(e::rm_aerobasic_elliptic_wing_propagate_f32(v, s, c, o, g, d)),
+        10 => go!(e::rm_aerobasic_naca5_constants_propagate_f32(v, s, c, o, g, d)),
+        11 => go!(e::rm_aerobasic_naca5_camber_propagate_f32(v, s, c, o, g, d)),
+        12 => go!(e::rm_aerobasic_naca5_surface_propagate_f32(v, s, c, ti, o, g, d)),
+        15 => go!(e::rm_aerobasic_thin_naca4_propagate_f32(v, s, c, o, g, d)),
+        16 => go!(e::rm_aerobasic_thin_naca4_fourier_propagate_f32(v, s, c, tu, o, g, d)),
+        19 => go!(e::rm_aerobasic_thwaites_lambda_propagate_f32(v, s, c, o, g, d)),
+        20 => go!(e::rm_aerobasic_thwaites_l_cb_propagate_f32(v, s, c, o, g, d)),
+        21 => go!(e::rm_aerobasic_thwaites_h_cb_propagate_f32(v, s, c, o, g, d)),
+        22 => go!(e::rm_aerobasic_kp_delta_star_ratio_propagate_f32(v, s, c, o, g, d)),
+        23 => go!(e::rm_aerobasic_kp_theta_ratio_propagate_f32(v, s, c, o, g, d)),
+        24 => go!(e::rm_aerobasic_kp_wall_shear_parameter_propagate_f32(v, s, c, o, g, d)),
+        25 => go!(e::rm_aerobasic_head_h1_cb_propagate_f32(v, s, c, o, g, d)),
+        26 => go!(e::rm_aerobasic_head_entrainment_f_cb_propagate_f32(v, s, c, o, g, d)),
+        27 => go!(e::rm_aerobasic_ludwieg_tillmann_cf_propagate_f32(v, s, c, o, g, d)),
+        31 => go!(e::rm_aerobasic_naca5_reflex_camber_propagate_f32(lead, v, s, c, o, g, d)),
+        32 => go!(e::rm_aerobasic_naca5_reflex_surface_propagate_f32(lead, v, s, c, ti, o, g, d)),
+        33 => go!(e::rm_aerobasic_naca6_mean_line_propagate_f32(v, s, c, o, g, d)),
+        34 => go!(e::rm_aerobasic_naca6_mean_line_g_h_propagate_f32(v, s, c, o, g, d)),
         _ => -1,
-    } }
+    }
 }

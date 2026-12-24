@@ -233,15 +233,14 @@ fn run_measured<T: Float>(function: u32) -> i32 {
     STATE.with_borrow_mut(|s| {
         let State { args, out, detail } = s;
         let f = usize::try_from(function).unwrap_or(usize::MAX);
-        **detail = match measured::run::<T>(f, args, out) {
-            Some((_, d)) => *d,
-            None => {
-                out.clear();
-                let mut d = RmAerobasicErrorDetail { code: RM_AEROBASIC_WASM_BAD_CALL, ..Default::default() };
-                let text = "no measured form or a wrong argument count";
-                d.reason.iter_mut().zip(text.bytes()).for_each(|(c, b)| *c = c_char::from_ne_bytes([b]));
-                d
-            }
+        **detail = if let Some((_, d)) = measured::run::<T>(f, args, out) {
+            *d
+        } else {
+            out.clear();
+            let mut d = RmAerobasicErrorDetail { code: RM_AEROBASIC_WASM_BAD_CALL, ..Default::default() };
+            let text = "no measured form or a wrong argument count";
+            d.reason.iter_mut().zip(text.bytes()).for_each(|(c, b)| *c = c_char::from_ne_bytes([b]));
+            d
         };
         detail.code
     })
