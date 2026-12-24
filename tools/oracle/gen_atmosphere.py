@@ -128,17 +128,14 @@ def rows() -> list[tuple[str, str, list[str], Num]]:
 
 def render() -> str:
     """Return the fixture text (deterministic: no date, no clock)."""
-    head = HEADER_PREFIX + "is not the writer; written by " + GENERATOR + " " + VERSION
-    head += "; mpmath " + mp.__version__ + "; 50 digits"
-    lines = [
-        head,
-        "# file: independent atmosphere reference values; inputs are exact decimals",
-        "function\tcase\targs\tvalue",
-    ]
+    head = "".join(
+        [HEADER_PREFIX, "is not the writer; written by ", GENERATOR, " ", VERSION, "; mpmath ", mp.__version__, "; 50 digits"]
+    )
+    cols = "function\tcase\targs\tvalue"
     with mp.workdps(50):
-        for fn, case, args, v in rows():
-            lines.append("\t".join([fn, case, ",".join(args), str(mp.nstr(v, 40))]))
-    return "\n".join(lines) + "\n"
+        body = ["\t".join((fn, case, ",".join(args), mp.nstr(v, 40))) for fn, case, args, v in rows()]
+    note = "# file: independent atmosphere reference values; inputs are exact decimals"
+    return "\n".join([head, note, cols, *body]) + "\n"
 
 
 def sha(path: pathlib.Path) -> str:
@@ -164,16 +161,16 @@ def update_manifest(fixture: pathlib.Path) -> None:
 
 
 def main() -> None:
-    """Write the fixture file and update the two MANIFEST lines."""
-    ap = argparse.ArgumentParser()
+    """Write the fixture (``--out`` path) and, unless ``--no-manifest``, update the MANIFEST lines."""
+    ap = argparse.ArgumentParser(description="atmosphere oracle fixture writer")
     ap.add_argument("--out", default=str(ROOT / FIXTURE))
     ap.add_argument("--no-manifest", action="store_true")
-    a = ap.parse_args()
-    out = pathlib.Path(a.out)
-    out.write_text(render(), encoding="utf-8")
-    if not a.no_manifest:
-        update_manifest(out)
-    print("atmosphere: wrote", out, file=sys.stderr)
+    opts = ap.parse_args()
+    target = pathlib.Path(opts.out)
+    target.write_text(render(), encoding="utf-8")
+    if opts.no_manifest is False:
+        update_manifest(target)
+    sys.stderr.write("atmosphere: wrote " + str(target) + "\n")
 
 
 if __name__ == "__main__":
