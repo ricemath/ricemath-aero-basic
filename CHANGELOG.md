@@ -6,6 +6,8 @@ All notable changes for users of ricemath-aero-basic. Each release has its own h
 
 ## Unreleased
 
+- Python: the scalar functions accept uncertain numbers (objects with `nominal` and `std_dev`) after the plain call refuses an argument; add `NearLimitWarning`, the `unavailable` field of results and plain-first stub overloads; plain calls do not change.
+- Add Ada measured overloads (`Measured`, `Measured_Result`, `Image` of a note) for the Thwaites, Kays-Pantankar, Head and Ludwieg-Tillmann correlations; plain calls do not change.
 - Document the Go calls with uncertainty in docs/go.md, after the plain calls; plain calls do not change.
 - Add the optional C header ricemath_aero_basic_uncertain.h with the guarded measured types, the note text function and a `_propagate` export (and `_f32` twin) for each in-scope function.
 - Add the measured C calls `rm_aero_basic_<name>_u` and `_f32_u` for each in-scope function to the optional C header: measured inputs in plain order, measured outputs, and a note that the caller must inspect.

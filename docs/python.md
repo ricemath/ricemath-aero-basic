@@ -79,6 +79,7 @@ Angles are in radians. `te` is a `TrailingEdge` value or its number.
 | `AeroBasicError` | The base class of the calculation errors |
 | `InvalidInputError`, `NotFiniteError`, `NotConvergedError`, `SingularError` | The errors of the Rust core |
 | `NullPointerError`, `PanicError`, `UnknownError` | Internal errors of the C library |
+| `NearLimitWarning` | A `UserWarning`: an uncertain input is within two standard deviations of a limit. An uncertain number is any object with numeric `nominal` and `std_dev` (and, for correlations, a method `covariance(other)`); the scalar functions accept it after the plain call has refused an argument |
 | `LibraryNotFoundError` | The import of the ctypes layer found no C library |
 | `WingMoment` | named tuple | `cl`, `cdi`, `moment` |
 | `vlm_general`, `vlm_general_f32` | aspect_ratio, taper, sweep, alpha, strips, rows, options | WingMoment |
