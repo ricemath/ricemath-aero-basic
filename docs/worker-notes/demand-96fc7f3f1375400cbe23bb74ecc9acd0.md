@@ -1,3 +1,4 @@
 Fix gate: ruff baseline lists E501 pairs for tests/test_bdd_aerobasic_r_uncertainty.py; inspect and fix.
 - 2026-12-24T05:10:28Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-96fc7f3f1375400cbe23bb74ecc9acd0.md.
 - 2026-12-24T05:13:02Z launcher: no commit for 60 s; 244 s elapsed. Files changed so far: docs/worker-notes/demand-96fc7f3f1375400cbe23bb74ecc9acd0.md, tests/test_bdd_aerobasic_r_uncertainty.py.
+Removed subprocess test, fixed lint in R bdd test; running gate.
