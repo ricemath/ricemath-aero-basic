@@ -37,9 +37,12 @@ func replayData[T Float](t *testing.T, file string, call func(fn string, a []flo
 			require(t, err == nil, err)
 			a = append(a, v)
 		}
-		idx, _ := strconv.Atoi(r[2])
-		o, _ := strconv.ParseFloat(r[3], 64)
-		k, _ := strconv.ParseFloat(r[4], 64)
+		idx, errI := strconv.Atoi(r[2])
+		require(t, errI == nil, errI)
+		o, errO := strconv.ParseFloat(r[3], 64)
+		require(t, errO == nil, errO)
+		k, errK := strconv.ParseFloat(r[4], 64)
+		require(t, errK == nil, errK)
 		v, err := call(r[0], a)
 		require(t, err == nil && idx < len(v), r)
 		if math.Abs(float64(v[idx])-o) > k*eps*math.Max(0.01, math.Abs(o)) {
@@ -70,8 +73,10 @@ func TestNaca5ReflexReferenceRows(t *testing.T) {
 }
 
 func TestNaca5ReflexSurfaceUsesMeanLine(t *testing.T) {
-	m, _ := Naca5ReflexCamber(221, 0.3, 0.3)
-	yt, _ := Naca4Thickness(0.12, 0.3, TrailingEdgeOpen)
+	m, errM := Naca5ReflexCamber(221, 0.3, 0.3)
+	require(t, errM == nil, errM)
+	yt, errY := Naca4Thickness(0.12, 0.3, TrailingEdgeOpen)
+	require(t, errY == nil, errY)
 	s, e := Naca5ReflexSurface(221, 0.3, 0.12, 0.3, TrailingEdgeOpen)
 	h := math.Hypot(1, m[1])
 	require(t, e == nil && math.Abs(s[1]-(m[0]+yt/h)) < 1e-15 && math.Abs(s[3]-(m[0]-yt/h)) < 1e-15, s)
