@@ -11,9 +11,9 @@ import (
 
 func generalRows(t *testing.T, file string) [][]string {
 	t.Helper()
-	raw, err := os.ReadFile("../tests/data/lifting_line_general.tsv")
+	raw, err := os.ReadFile("testdata/data/lifting_line_general.tsv")
 	if file == "vlm_general" {
-		raw, err = os.ReadFile("../tests/data/vlm_general.tsv")
+		raw, err = os.ReadFile("testdata/data/vlm_general.tsv")
 	}
 	if err != nil {
 		t.Fatal(err)

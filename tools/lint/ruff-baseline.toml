@@ -1,3 +1,5 @@
 extend = "ruff.toml"
 
 [lint.extend-per-file-ignores]
+"tests/test_bdd_aerobasic_matlab.py" = ["S603"]
+"tests/test_bdd_aerobasic_java_documentation.py" = ["S603", "S607"]

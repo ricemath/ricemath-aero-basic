@@ -29,7 +29,7 @@ type row struct {
 
 func loadRows(tb testing.TB, file string) []row {
 	tb.Helper()
-	table, err := fixture.Read("../../tests/fixtures/" + file)
+	table, err := fixture.Read("../testdata/fixtures/" + file)
 	if err != nil {
 		tb.Fatal(err)
 	}

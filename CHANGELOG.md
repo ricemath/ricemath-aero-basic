@@ -1,14 +1,18 @@
 # Changelog
 
 - Add expanded VLM and full-span lifting line to Go and Ada; expose the linear and lattice calls in WebAssembly and Excel.
+- Add uncertain-number inputs to the R functions over the C `_propagate` interface.
 
 All notable changes for users of ricemath-aero-basic. Each release has its own header with its date.
 
 ## Unreleased
 
+- Go: the tests read copies of the fixtures in `go/testdata/`, so `go test ./...` passes in the module alone; the gate has the step "Go: the module alone".
+- MATLAB and Octave: the scalar functions accept measured inputs (scalar structs with `value` and `std_dev`) after the plain path finds a nonnumeric argument; results hold `value`, `std_dev` and `gradient`, near-limit cases call `warning` with `ricemath:aerobasic:near_limit`; plain calls do not change.
 - Add Fortran measured procedures (module `ricemath_aerobasic_uncertain`, types `measured` and `measured_result`, `aerobasic_note_text`) as same-name generics of the plain procedures, with an optional correlation matrix; plain calls do not change.
 - Python: the scalar functions accept uncertain numbers (objects with `nominal` and `std_dev`) after the plain call refuses an argument; add `NearLimitWarning`, the `unavailable` field of results and plain-first stub overloads; plain calls do not change.
 - Add Ada measured overloads (`Measured`, `Measured_Result`, `Image` of a note) for the Thwaites, Kays-Pantankar, Head and Ludwieg-Tillmann correlations; plain calls do not change.
+- Add the Go `U` and `Propagate` calls for the remaining in-scope functions (elliptic wing, Joukowski, NACA 4-digit, 5-digit, reflexed 5-digit and 6-series, thin airfoil), with a test that fails when a function in scope has none.
 - Document the Go calls with uncertainty in docs/go.md, after the plain calls; plain calls do not change.
 - Add the optional C header ricemath_aero_basic_uncertain.h with the guarded measured types, the note text function and a `_propagate` export (and `_f32` twin) for each in-scope function.
 - Add the measured C calls `rm_aero_basic_<name>_u` and `_f32_u` for each in-scope function to the optional C header: measured inputs in plain order, measured outputs, and a note that the caller must inspect.

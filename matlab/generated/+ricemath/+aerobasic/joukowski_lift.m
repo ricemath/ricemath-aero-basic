@@ -7,6 +7,7 @@ function varargout = joukowski_lift(mux, muy, alpha)
 %   alpha: Angle of attack. Unit: radian.
 %   The call writes 3 value(s) to `out`, in this order: `out[0]` = cl, `out[1]` = chord, `out[2]` = gamma. three numbers: the lift coefficient (no unit), the chord and the circulation. The circulation is the strength of the flow loop that makes the lift. The air speed is 1.
 %   Output fields: cl, chord, gamma.
+%   A scalar struct with fields value and std_dev is a measured input; the result then holds value, std_dev and gradient.
 %   Real arrays of one size or scalars broadcast; input shape is kept.
 %   Single input calls the single precision C export and gives single.
 %   Errors: result = f(...) throws ricemath:aerobasic:<kind>; [result, err] = f(...) gives
