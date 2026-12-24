@@ -7,6 +7,7 @@ function varargout = thin_naca4(m, p, alpha)
 %   alpha: Angle of attack. Unit: radian.
 %   The call writes 4 value(s) to `out`, in this order: `out[0]` = alpha_l0, `out[1]` = cl, `out[2]` = cm_le, `out[3]` = cm_c4. four numbers with no unit: the angle of zero lift (radians), the lift coefficient, the moment coefficient about the leading edge and the moment coefficient about the quarter chord.
 %   Output fields: alpha_l0, cl, cm_le, cm_c4.
+%   A scalar struct with fields value and std_dev is a measured input; the result then holds value, std_dev and gradient.
 %   Real arrays of one size or scalars broadcast; input shape is kept.
 %   Single input calls the single precision C export and gives single.
 %   Errors: result = f(...) throws ricemath:aerobasic:<kind>; [result, err] = f(...) gives

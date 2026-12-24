@@ -7,6 +7,7 @@ All notable changes for users of ricemath-aero-basic. Each release has its own h
 
 ## Unreleased
 
+- MATLAB and Octave: the scalar functions accept measured inputs (scalar structs with `value` and `std_dev`) after the plain path finds a nonnumeric argument; results hold `value`, `std_dev` and `gradient`, near-limit cases call `warning` with `ricemath:aerobasic:near_limit`; plain calls do not change.
 - Add Fortran measured procedures (module `ricemath_aerobasic_uncertain`, types `measured` and `measured_result`, `aerobasic_note_text`) as same-name generics of the plain procedures, with an optional correlation matrix; plain calls do not change.
 - Python: the scalar functions accept uncertain numbers (objects with `nominal` and `std_dev`) after the plain call refuses an argument; add `NearLimitWarning`, the `unavailable` field of results and plain-first stub overloads; plain calls do not change.
 - Add Ada measured overloads (`Measured`, `Measured_Result`, `Image` of a note) for the Thwaites, Kays-Pantankar, Head and Ludwieg-Tillmann correlations; plain calls do not change.

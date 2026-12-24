@@ -1343,6 +1343,45 @@ In the two-output form, a failed C call gives `result = []` and a struct `err`. 
 
 Use real `double` or `single` numbers. A call with any `single` input uses the single-precision C function and gives `single` results. Integers such as `n` and `out_len` are finite whole numbers inside the limits of the function. The flag `te` is 0 (open back edge) or 1 (closed back edge). Complex numbers and sparse arrays give an error. The functions `naca4_nodes`, `hess_smith` and `solve_dense` take real row or column vectors, not matrices.
 
+## Measured inputs
+
+Plain calls do not change. Numbers, arrays, `single` inputs, results and errors are the same as before. A call with a measured input is a second form of the same function name.
+
+A measured input is a scalar struct with the fields `value` and `std_dev` (the standard deviation, in the unit of the input). Plain numbers and measured structs can be mixed, in the plain argument order. A plain number is exact, and so is a deviation of zero. Exact choices such as `te`, `designation` and `n` stay plain numbers. A struct array is an error. A temperature deviation is a difference.
+
+```matlab
+p = ricemath.aerobasic.thwaites_l_cb(0.05);
+m = struct('value', 0.05, 'std_dev', 0.004);
+r = ricemath.aerobasic.thwaites_l_cb(m);
+fprintf('%.6f %.6f %.6f %.6f\n', p, r.value, r.std_dev, r.gradient);
+```
+Printed output:
+```text
+0.295832 0.295832 0.005921 1.480137
+```
+
+The result has `value` (the same bits as the plain call), `std_dev` and `gradient` (one slope for each measured input, in argument order). A function with more than one output gives a struct with one such struct for each output, and the field `unavailable`.
+
+The inputs are independent. Two calls that use the same measured input are not independent, so combine them with the gradient:
+
+```matlab
+m = struct('value', 0.05, 'std_dev', 0.004);
+a = ricemath.aerobasic.thwaites_l_cb(m);
+b = ricemath.aerobasic.thwaites_h_cb(m);
+spread = abs(a.gradient - b.gradient) * m.std_dev;
+fprintf('%.6f\n', spread);
+```
+Printed output:
+```text
+0.018097
+```
+
+The independent sum of the two deviations would give 0.013539, which is too small for this shared input.
+
+Near a limit or a seam (within two deviations) the call returns the result and calls `warning` with the identifier `ricemath:aerobasic:near_limit` and the input name. At a step in an output, that output is `NaN` and its reason is in `unavailable`. If every output is lost, the call raises `ricemath:aerobasic:unavailable`. A bad `std_dev` (negative, infinite or `NaN`) raises `ricemath:aerobasic:bad_std_dev`.
+
+MATLAB cannot tell a RiceMath `Uncertain` handle that is carried in a plain `double` from any other number, so such a value is used as a plain number. Pass a struct for a measured input.
+
 ## Accuracy
 
 The numbers come from the C library and its Rust core. Transcendental functions use the `libm` library. The examples on this page print 12 significant digits. The models have no friction, no compressibility and no stall. So the results for a real wing can differ from a measured result, even when the numbers are exact for the model.
