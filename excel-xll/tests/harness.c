@@ -20,6 +20,9 @@ static const char *const k_expect[][6] = {
 #define UDF(fn, name, shape, type, argtext, help) {"xll_" #fn, type, "AEROBASIC." name, argtext, "ricemath aerobasic", help},
 #include "udf_list.h"
 #undef UDF
+#define UDF_U(fn, name, type, argtext, names, help, nout, params, result_type, call) {"xll_" #fn "_u", type, "AEROBASIC." name, argtext, "ricemath aerobasic", help},
+#include "udf_list_u.h"
+#undef UDF_U
 };
 #define ROWS (sizeof k_expect / sizeof k_expect[0])
 static size_t g_reg_count = 0;
