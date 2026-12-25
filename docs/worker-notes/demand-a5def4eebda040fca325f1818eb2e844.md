@@ -1,0 +1,3 @@
+- Plan: add Ada hess_smith (native port from src/panel.rs), tests against tests/fixtures/cases.tsv, one invalid input, coverage check, docs, CHANGELOG line.
+- Scope limited: ada/, docs/pages, CHANGELOG, tests/ new coverage only.
+- Found hess_smith already in ada/src/...panel.adb on branch (not in base). Next: build AUnit runner and run it.
