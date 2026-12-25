@@ -225,13 +225,15 @@ ok( error_of( sub { solve_dense( { value => 1 }, 1 ) } ), 'solve_dense has no me
 
 # Given the four uncertain airspeed functions, when called with measured records, then values match plain and bad inputs throw.
 {
-    my $m1 = mach_from_impact_pressure(
-        { value => 13861.45, std_dev => 30.0 },
-        { value => 26436.0,  std_dev => 40.0 }
+    my $m1 = mach_from_impact_pressure( { value => 13861.45, std_dev => 30.0 },
+        { value => 26436.0, std_dev => 40.0 } );
+    is( $m1->{value},
+        mach_from_impact_pressure( 13861.45, 26436.0 ),
+        'mach_from_impact_pressure_u value'
     );
-    is( $m1->{value}, mach_from_impact_pressure( 13861.45, 26436.0 ), 'mach_from_impact_pressure_u value' );
     ok( $m1->{std_dev} > 0, 'mach_from_impact_pressure_u std_dev' );
-    my $m2 = cas_from_mach( { value => 0.8, std_dev => 0.01 }, { value => 26436.0, std_dev => 50.0 } );
+    my $m2
+        = cas_from_mach( { value => 0.8, std_dev => 0.01 }, { value => 26436.0, std_dev => 50.0 } );
     is( $m2->{value}, cas_from_mach( 0.8, 26436.0 ), 'cas_from_mach_u value' );
     ok( $m2->{std_dev} > 0, 'cas_from_mach_u std_dev' );
     my $m3 = tas_from_cas(
@@ -248,10 +250,21 @@ ok( error_of( sub { solve_dense( { value => 1 }, 1 ) } ), 'solve_dense has no me
     );
     is( $m4->{value}, total_temperature( 223.15, 0.8, 0.9 ), 'total_temperature_u value' );
     ok( $m4->{std_dev} > 0, 'total_temperature_u std_dev' );
-    ok( error_of( sub { mach_from_impact_pressure( { value => -1.0, std_dev => 1.0 }, { value => 26436.0, std_dev => 1.0 } ) } ),
-        'mach_from_impact_pressure_u rejects invalid input' );
+    ok( error_of(
+            sub {
+                mach_from_impact_pressure( { value => -1.0, std_dev => 1.0 },
+                    { value => 26436.0, std_dev => 1.0 } );
+            }
+        ),
+        'mach_from_impact_pressure_u rejects invalid input'
+    );
     isa_ok(
-        error_of( sub { mach_from_impact_pressure( { value => 0.0, std_dev => 1.0 }, { value => 26436.0, std_dev => 1.0 } ) } ),
+        error_of(
+            sub {
+                mach_from_impact_pressure( { value => 0.0, std_dev => 1.0 },
+                    { value => 26436.0, std_dev => 1.0 } );
+            }
+        ),
         ['Math::RiceMath::AeroBasic::Error::Unavailable'],
         'mach_from_impact_pressure_u Mach 0 throws Unavailable'
     );
