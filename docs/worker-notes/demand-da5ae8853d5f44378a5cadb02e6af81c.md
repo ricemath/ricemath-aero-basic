@@ -7,3 +7,4 @@ wasm rust done+cargo test pass. next: js table, d.ts, mjs test, docs/wasm.md
 wasm built, values got; writing README sections + wasm/tests/airspeed_altitude.mjs + gate line
 wasm: docs, test, gate line done; running node tests
 wasm committed. next excel
+fixture_results.rs expanded += 41..47 (replay.mjs needs a line per function); then excel ts+register+json+docs+test

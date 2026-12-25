@@ -1292,6 +1292,181 @@ Not in this language: lifting_line_nonlinear
 
 **Method:** The Rust atmosphere module through WebAssembly. See [the note](expansion/standard-atmosphere.md).
 
+### `CAS_FROM_MACH_AT_ALTITUDE`
+
+**In plain words:** Gives the calibrated airspeed from a Mach number at a standard altitude.
+
+**Call:** `=AEROBASIC.CAS_FROM_MACH_AT_ALTITUDE(mach, altitude)`.
+
+**Inputs:** All inputs must be finite numbers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mach` | number | 1 | Mach number | 0 or more |
+| `altitude` | number | m | Geopotential altitude | -5000 to 84852 |
+
+**Result:** Calibrated airspeed in m/s.
+
+**Errors:** Invalid inputs give `#NUM!`; other failures give `#VALUE!`.
+
+**Example:** `=AEROBASIC.CAS_FROM_MACH_AT_ALTITUDE(0.8, 5000)` gives:
+
+```text
+205.54594124690843
+```
+
+**Method:** The Rust airspeed module through WebAssembly. The function takes the pressure and temperature of the standard atmosphere at the altitude.
+
+### `MACH_FROM_CAS_AT_ALTITUDE`
+
+**In plain words:** Gives the Mach number from a calibrated airspeed at a standard altitude.
+
+**Call:** `=AEROBASIC.MACH_FROM_CAS_AT_ALTITUDE(cas, altitude)`.
+
+**Inputs:** All inputs must be finite numbers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `cas` | number | m/s | Calibrated airspeed in m/s | 0 or more |
+| `altitude` | number | m | Geopotential altitude | -5000 to 84852 |
+
+**Result:** Mach number, dimensionless.
+
+**Errors:** Invalid inputs give `#NUM!`; other failures give `#VALUE!`.
+
+**Example:** `=AEROBASIC.MACH_FROM_CAS_AT_ALTITUDE(200, 5000)` gives:
+
+```text
+0.7795940175612867
+```
+
+**Method:** The Rust airspeed module through WebAssembly. The function takes the pressure and temperature of the standard atmosphere at the altitude.
+
+### `TAS_FROM_MACH_AT_ALTITUDE`
+
+**In plain words:** Gives the true airspeed from a Mach number at a standard altitude.
+
+**Call:** `=AEROBASIC.TAS_FROM_MACH_AT_ALTITUDE(mach, altitude)`.
+
+**Inputs:** All inputs must be finite numbers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mach` | number | 1 | Mach number | 0 or more |
+| `altitude` | number | m | Geopotential altitude | -5000 to 84852 |
+
+**Result:** True airspeed in m/s.
+
+**Errors:** Invalid inputs give `#NUM!`; other failures give `#VALUE!`.
+
+**Example:** `=AEROBASIC.TAS_FROM_MACH_AT_ALTITUDE(0.8, 5000)` gives:
+
+```text
+256.4236057980496
+```
+
+**Method:** The Rust airspeed module through WebAssembly. The function takes the pressure and temperature of the standard atmosphere at the altitude.
+
+### `TAS_FROM_CAS_AT_ALTITUDE`
+
+**In plain words:** Gives the true airspeed from a calibrated airspeed at a standard altitude.
+
+**Call:** `=AEROBASIC.TAS_FROM_CAS_AT_ALTITUDE(cas, altitude)`.
+
+**Inputs:** All inputs must be finite numbers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `cas` | number | m/s | Calibrated airspeed in m/s | 0 or more |
+| `altitude` | number | m | Geopotential altitude | -5000 to 84852 |
+
+**Result:** True airspeed in m/s.
+
+**Errors:** Invalid inputs give `#NUM!`; other failures give `#VALUE!`.
+
+**Example:** `=AEROBASIC.TAS_FROM_CAS_AT_ALTITUDE(200, 5000)` gives:
+
+```text
+249.8828863020664
+```
+
+**Method:** The Rust airspeed module through WebAssembly. The function takes the pressure and temperature of the standard atmosphere at the altitude.
+
+### `CAS_FROM_TAS_AT_ALTITUDE`
+
+**In plain words:** Gives the calibrated airspeed from a true airspeed at a standard altitude.
+
+**Call:** `=AEROBASIC.CAS_FROM_TAS_AT_ALTITUDE(tas, altitude)`.
+
+**Inputs:** All inputs must be finite numbers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tas` | number | m/s | True airspeed in m/s | 0 or more |
+| `altitude` | number | m | Geopotential altitude | -5000 to 84852 |
+
+**Result:** Calibrated airspeed in m/s.
+
+**Errors:** Invalid inputs give `#NUM!`; other failures give `#VALUE!`.
+
+**Example:** `=AEROBASIC.CAS_FROM_TAS_AT_ALTITUDE(250, 5000)` gives:
+
+```text
+200.09911936946176
+```
+
+**Method:** The Rust airspeed module through WebAssembly. The function takes the pressure and temperature of the standard atmosphere at the altitude.
+
+### `EAS_FROM_CAS_AT_ALTITUDE`
+
+**In plain words:** Gives the equivalent airspeed from a calibrated airspeed at a standard altitude.
+
+**Call:** `=AEROBASIC.EAS_FROM_CAS_AT_ALTITUDE(cas, altitude)`.
+
+**Inputs:** All inputs must be finite numbers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `cas` | number | m/s | Calibrated airspeed in m/s | 0 or more |
+| `altitude` | number | m | Geopotential altitude | -5000 to 84852 |
+
+**Result:** Equivalent airspeed in m/s.
+
+**Errors:** Invalid inputs give `#NUM!`; other failures give `#VALUE!`.
+
+**Example:** `=AEROBASIC.EAS_FROM_CAS_AT_ALTITUDE(200, 5000)` gives:
+
+```text
+193.7053240045051
+```
+
+**Method:** The Rust airspeed module through WebAssembly. The function takes the pressure and temperature of the standard atmosphere at the altitude.
+
+### `DYNAMIC_PRESSURE_AT_ALTITUDE`
+
+**In plain words:** Gives the dynamic pressure from a Mach number at a standard altitude.
+
+**Call:** `=AEROBASIC.DYNAMIC_PRESSURE_AT_ALTITUDE(mach, altitude)`.
+
+**Inputs:** All inputs must be finite numbers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mach` | number | 1 | Mach number | 0 or more |
+| `altitude` | number | m | Geopotential altitude | -5000 to 84852 |
+
+**Result:** Dynamic pressure in Pa.
+
+**Errors:** Invalid inputs give `#NUM!`; other failures give `#VALUE!`.
+
+**Example:** `=AEROBASIC.DYNAMIC_PRESSURE_AT_ALTITUDE(0.8, 5000)` gives:
+
+```text
+24200.920622485402
+```
+
+**Method:** The Rust airspeed module through WebAssembly. The function takes the pressure and temperature of the standard atmosphere at the altitude.
+
 ## Errors
 
 The add-in maps an error of the library to an Excel error:

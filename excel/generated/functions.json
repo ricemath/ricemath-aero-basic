@@ -1151,6 +1151,167 @@
       }
     },
     {
+      "id": "CAS_FROM_MACH_AT_ALTITUDE",
+      "name": "CAS_FROM_MACH_AT_ALTITUDE",
+      "description": "Returns the calibrated airspeed from a Mach number at a standard altitude.",
+      "parameters": [
+        {
+          "name": "mach",
+          "description": "Mach number, dimensionless, 0 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "altitude",
+          "description": "Geopotential altitude in metres, from -5000 to 84852.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MACH_FROM_CAS_AT_ALTITUDE",
+      "name": "MACH_FROM_CAS_AT_ALTITUDE",
+      "description": "Returns the Mach number from a calibrated airspeed at a standard altitude.",
+      "parameters": [
+        {
+          "name": "cas",
+          "description": "Calibrated airspeed in m/s, 0 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "altitude",
+          "description": "Geopotential altitude in metres, from -5000 to 84852.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TAS_FROM_MACH_AT_ALTITUDE",
+      "name": "TAS_FROM_MACH_AT_ALTITUDE",
+      "description": "Returns the true airspeed from a Mach number at a standard altitude.",
+      "parameters": [
+        {
+          "name": "mach",
+          "description": "Mach number, dimensionless, 0 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "altitude",
+          "description": "Geopotential altitude in metres, from -5000 to 84852.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TAS_FROM_CAS_AT_ALTITUDE",
+      "name": "TAS_FROM_CAS_AT_ALTITUDE",
+      "description": "Returns the true airspeed from a calibrated airspeed at a standard altitude.",
+      "parameters": [
+        {
+          "name": "cas",
+          "description": "Calibrated airspeed in m/s, 0 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "altitude",
+          "description": "Geopotential altitude in metres, from -5000 to 84852.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CAS_FROM_TAS_AT_ALTITUDE",
+      "name": "CAS_FROM_TAS_AT_ALTITUDE",
+      "description": "Returns the calibrated airspeed from a true airspeed at a standard altitude.",
+      "parameters": [
+        {
+          "name": "tas",
+          "description": "True airspeed in m/s, 0 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "altitude",
+          "description": "Geopotential altitude in metres, from -5000 to 84852.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EAS_FROM_CAS_AT_ALTITUDE",
+      "name": "EAS_FROM_CAS_AT_ALTITUDE",
+      "description": "Returns the equivalent airspeed from a calibrated airspeed at a standard altitude.",
+      "parameters": [
+        {
+          "name": "cas",
+          "description": "Calibrated airspeed in m/s, 0 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "altitude",
+          "description": "Geopotential altitude in metres, from -5000 to 84852.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DYNAMIC_PRESSURE_AT_ALTITUDE",
+      "name": "DYNAMIC_PRESSURE_AT_ALTITUDE",
+      "description": "Returns the dynamic pressure from a Mach number at a standard altitude.",
+      "parameters": [
+        {
+          "name": "mach",
+          "description": "Mach number, dimensionless, 0 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "altitude",
+          "description": "Geopotential altitude in metres, from -5000 to 84852.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "NACA4_THICKNESS_U",
       "name": "NACA4_THICKNESS_U",
       "description": "Returns the NACA 4-digit half thickness, with its standard deviation from the standard deviations of the inputs.",
