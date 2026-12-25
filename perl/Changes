@@ -1,5 +1,9 @@
 Revision history for Math-RiceMath-AeroBasic
 
+Unreleased
+    Add 34 airspeed, temperature, unit and viscosity functions, with their _f32 forms.
+    Add a test that reads the C header and fails when a function is missing.
+
 v0.1.2  2026-12-17
     Accept { value => ..., std_dev => ... } records through the existing function names.
     Skip tests that need the C library, with a message that names RICEMATH_AERO_BASIC_LIB.

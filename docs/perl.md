@@ -1522,6 +1522,799 @@ Output: `cl=0.231626 cdi=0.002135 roll=-0.000000`
 
 **Method:** A fixed-point iteration with damping. See [the lifting line note](expansion/x37-lifting-line-asymmetric-load.md).
 
+### `impact_pressure`
+
+**In plain words:** Impact pressure (total minus static) at a Mach number and static pressure.
+
+**Call:** `impact_pressure(mach, static_pressure)`. The single precision twin is `impact_pressure_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mach` | number | 1 | Mach number | 0 or more |
+| `static_pressure` | number | Pa | Static pressure | More than 0 |
+
+**Result:** A scalar: impact pressure in Pa.
+
+**Errors:** `InvalidInput` when an input is not finite or is out of its limit.
+
+**Example:**
+
+`impact_pressure(0.8, 26436)`
+
+**Method:** The airspeed and viscosity functions of the Rust core through the C library. There is no uncertain form in Perl: the call takes plain numbers only.
+
+### `impact_pressure_gamma`
+
+**In plain words:** Impact pressure with a given ratio of specific heats.
+
+**Call:** `impact_pressure_gamma(mach, static_pressure, gamma)`. The single precision twin is `impact_pressure_gamma_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mach` | number | 1 | Mach number | 0 or more |
+| `static_pressure` | number | Pa | Static pressure | More than 0 |
+| `gamma` | number | 1 | Ratio of specific heats | More than 1 |
+
+**Result:** A scalar: impact pressure in Pa.
+
+**Errors:** `InvalidInput` when an input is not finite or is out of its limit.
+
+**Example:**
+
+`impact_pressure_gamma(0.8, 26436, 1.4)`
+
+**Method:** The airspeed and viscosity functions of the Rust core through the C library. There is no uncertain form in Perl: the call takes plain numbers only.
+
+### `mach_from_impact_pressure`
+
+**In plain words:** Mach number from an impact pressure and a static pressure.
+
+**Call:** `mach_from_impact_pressure(qc, static_pressure)`. The single precision twin is `mach_from_impact_pressure_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `qc` | number | Pa | Impact pressure | 0 or more |
+| `static_pressure` | number | Pa | Static pressure | More than 0 |
+
+**Result:** A scalar: mach number.
+
+**Errors:** `InvalidInput` when an input is not finite or is out of its limit.
+
+**Example:**
+
+`mach_from_impact_pressure(13861.452492692433, 26436)`
+
+**Method:** The airspeed and viscosity functions of the Rust core through the C library. There is no uncertain form in Perl: the call takes plain numbers only.
+
+### `mach_from_impact_pressure_gamma`
+
+**In plain words:** Mach number from an impact pressure, with a given ratio of specific heats.
+
+**Call:** `mach_from_impact_pressure_gamma(qc, static_pressure, gamma)`. The single precision twin is `mach_from_impact_pressure_gamma_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `qc` | number | Pa | Impact pressure | 0 or more |
+| `static_pressure` | number | Pa | Static pressure | More than 0 |
+| `gamma` | number | 1 | Ratio of specific heats | More than 1 |
+
+**Result:** A scalar: mach number.
+
+**Errors:** `InvalidInput` when an input is not finite or is out of its limit.
+
+**Example:**
+
+`mach_from_impact_pressure_gamma(13861.452492692433, 26436, 1.4)`
+
+**Method:** The airspeed and viscosity functions of the Rust core through the C library. There is no uncertain form in Perl: the call takes plain numbers only.
+
+### `cas_from_mach`
+
+**In plain words:** Calibrated airspeed from a Mach number and a static pressure.
+
+**Call:** `cas_from_mach(mach, static_pressure)`. The single precision twin is `cas_from_mach_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mach` | number | 1 | Mach number | 0 or more |
+| `static_pressure` | number | Pa | Static pressure | More than 0 |
+
+**Result:** A scalar: calibrated airspeed in m/s.
+
+**Errors:** `InvalidInput` when an input is not finite or is out of its limit.
+
+**Example:**
+
+`cas_from_mach(0.8, 26436)`
+
+**Method:** The airspeed and viscosity functions of the Rust core through the C library. There is no uncertain form in Perl: the call takes plain numbers only.
+
+### `mach_from_cas`
+
+**In plain words:** Mach number from a calibrated airspeed and a static pressure.
+
+**Call:** `mach_from_cas(cas, static_pressure)`. The single precision twin is `mach_from_cas_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `cas` | number | m/s | Calibrated airspeed | 0 or more |
+| `static_pressure` | number | Pa | Static pressure | More than 0 |
+
+**Result:** A scalar: mach number.
+
+**Errors:** `InvalidInput` when an input is not finite or is out of its limit.
+
+**Example:**
+
+`mach_from_cas(146.98, 26436)`
+
+**Method:** The airspeed and viscosity functions of the Rust core through the C library. There is no uncertain form in Perl: the call takes plain numbers only.
+
+### `tas_from_mach`
+
+**In plain words:** True airspeed from a Mach number and a static temperature.
+
+**Call:** `tas_from_mach(mach, temperature)`. The single precision twin is `tas_from_mach_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mach` | number | 1 | Mach number | 0 or more |
+| `temperature` | number | K | Static air temperature | More than 0 |
+
+**Result:** A scalar: true airspeed in m/s.
+
+**Errors:** `InvalidInput` when an input is not finite or is out of its limit.
+
+**Example:**
+
+`tas_from_mach(0.8, 288.15)`
+
+**Method:** The airspeed and viscosity functions of the Rust core through the C library. There is no uncertain form in Perl: the call takes plain numbers only.
+
+### `mach_from_tas`
+
+**In plain words:** Mach number from a true airspeed and a static temperature.
+
+**Call:** `mach_from_tas(tas, temperature)`. The single precision twin is `mach_from_tas_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `tas` | number | m/s | True airspeed | 0 or more |
+| `temperature` | number | K | Static air temperature | More than 0 |
+
+**Result:** A scalar: mach number.
+
+**Errors:** `InvalidInput` when an input is not finite or is out of its limit.
+
+**Example:**
+
+`mach_from_tas(272.2, 288.15)`
+
+**Method:** The airspeed and viscosity functions of the Rust core through the C library. There is no uncertain form in Perl: the call takes plain numbers only.
+
+### `cas_from_tas`
+
+**In plain words:** Calibrated airspeed from a true airspeed, a static pressure and a static temperature.
+
+**Call:** `cas_from_tas(tas, static_pressure, temperature)`. The single precision twin is `cas_from_tas_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `tas` | number | m/s | True airspeed | 0 or more |
+| `static_pressure` | number | Pa | Static pressure | More than 0 |
+| `temperature` | number | K | Static air temperature | More than 0 |
+
+**Result:** A scalar: calibrated airspeed in m/s.
+
+**Errors:** `InvalidInput` when an input is not finite or is out of its limit.
+
+**Example:**
+
+`cas_from_tas(200, 101325, 288.15)`
+
+**Method:** The airspeed and viscosity functions of the Rust core through the C library. There is no uncertain form in Perl: the call takes plain numbers only.
+
+### `tas_from_cas`
+
+**In plain words:** True airspeed from a calibrated airspeed, a static pressure and a static temperature.
+
+**Call:** `tas_from_cas(cas, static_pressure, temperature)`. The single precision twin is `tas_from_cas_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `cas` | number | m/s | Calibrated airspeed | 0 or more |
+| `static_pressure` | number | Pa | Static pressure | More than 0 |
+| `temperature` | number | K | Static air temperature | More than 0 |
+
+**Result:** A scalar: true airspeed in m/s.
+
+**Errors:** `InvalidInput` when an input is not finite or is out of its limit.
+
+**Example:**
+
+`tas_from_cas(200, 101325, 288.15)`
+
+**Method:** The airspeed and viscosity functions of the Rust core through the C library. There is no uncertain form in Perl: the call takes plain numbers only.
+
+### `eas_from_mach`
+
+**In plain words:** Equivalent airspeed from a Mach number and a static pressure.
+
+**Call:** `eas_from_mach(mach, static_pressure)`. The single precision twin is `eas_from_mach_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mach` | number | 1 | Mach number | 0 or more |
+| `static_pressure` | number | Pa | Static pressure | More than 0 |
+
+**Result:** A scalar: equivalent airspeed in m/s.
+
+**Errors:** `InvalidInput` when an input is not finite or is out of its limit.
+
+**Example:**
+
+`eas_from_mach(0.8, 26436)`
+
+**Method:** The airspeed and viscosity functions of the Rust core through the C library. There is no uncertain form in Perl: the call takes plain numbers only.
+
+### `eas_from_tas`
+
+**In plain words:** Equivalent airspeed from a true airspeed and an air density.
+
+**Call:** `eas_from_tas(tas, density)`. The single precision twin is `eas_from_tas_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `tas` | number | m/s | True airspeed | 0 or more |
+| `density` | number | kg/m^3 | Air density | More than 0 |
+
+**Result:** A scalar: equivalent airspeed in m/s.
+
+**Errors:** `InvalidInput` when an input is not finite or is out of its limit.
+
+**Example:**
+
+`eas_from_tas(200, 0.9)`
+
+**Method:** The airspeed and viscosity functions of the Rust core through the C library. There is no uncertain form in Perl: the call takes plain numbers only.
+
+### `tas_from_eas`
+
+**In plain words:** True airspeed from an equivalent airspeed and an air density.
+
+**Call:** `tas_from_eas(eas, density)`. The single precision twin is `tas_from_eas_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `eas` | number | m/s | Equivalent airspeed | 0 or more |
+| `density` | number | kg/m^3 | Air density | More than 0 |
+
+**Result:** A scalar: true airspeed in m/s.
+
+**Errors:** `InvalidInput` when an input is not finite or is out of its limit.
+
+**Example:**
+
+`tas_from_eas(200, 0.9)`
+
+**Method:** The airspeed and viscosity functions of the Rust core through the C library. There is no uncertain form in Perl: the call takes plain numbers only.
+
+### `eas_from_cas`
+
+**In plain words:** Equivalent airspeed from a calibrated airspeed and a static pressure.
+
+**Call:** `eas_from_cas(cas, static_pressure)`. The single precision twin is `eas_from_cas_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `cas` | number | m/s | Calibrated airspeed | 0 or more |
+| `static_pressure` | number | Pa | Static pressure | More than 0 |
+
+**Result:** A scalar: equivalent airspeed in m/s.
+
+**Errors:** `InvalidInput` when an input is not finite or is out of its limit.
+
+**Example:**
+
+`eas_from_cas(146.98, 26436)`
+
+**Method:** The airspeed and viscosity functions of the Rust core through the C library. There is no uncertain form in Perl: the call takes plain numbers only.
+
+### `dynamic_pressure`
+
+**In plain words:** Dynamic pressure from a Mach number and a static pressure.
+
+**Call:** `dynamic_pressure(mach, static_pressure)`. The single precision twin is `dynamic_pressure_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mach` | number | 1 | Mach number | 0 or more |
+| `static_pressure` | number | Pa | Static pressure | More than 0 |
+
+**Result:** A scalar: dynamic pressure in Pa.
+
+**Errors:** `InvalidInput` when an input is not finite or is out of its limit.
+
+**Example:**
+
+`dynamic_pressure(0.8, 26436)`
+
+**Method:** The airspeed and viscosity functions of the Rust core through the C library. There is no uncertain form in Perl: the call takes plain numbers only.
+
+### `dynamic_pressure_gamma`
+
+**In plain words:** Dynamic pressure with a given ratio of specific heats.
+
+**Call:** `dynamic_pressure_gamma(mach, static_pressure, gamma)`. The single precision twin is `dynamic_pressure_gamma_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mach` | number | 1 | Mach number | 0 or more |
+| `static_pressure` | number | Pa | Static pressure | More than 0 |
+| `gamma` | number | 1 | Ratio of specific heats | More than 1 |
+
+**Result:** A scalar: dynamic pressure in Pa.
+
+**Errors:** `InvalidInput` when an input is not finite or is out of its limit.
+
+**Example:**
+
+`dynamic_pressure_gamma(0.8, 26436, 1.4)`
+
+**Method:** The airspeed and viscosity functions of the Rust core through the C library. There is no uncertain form in Perl: the call takes plain numbers only.
+
+### `dynamic_pressure_from_tas`
+
+**In plain words:** Dynamic pressure from a true airspeed and an air density.
+
+**Call:** `dynamic_pressure_from_tas(tas, density)`. The single precision twin is `dynamic_pressure_from_tas_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `tas` | number | m/s | True airspeed | 0 or more |
+| `density` | number | kg/m^3 | Air density | More than 0 |
+
+**Result:** A scalar: dynamic pressure in Pa.
+
+**Errors:** `InvalidInput` when an input is not finite or is out of its limit.
+
+**Example:**
+
+`dynamic_pressure_from_tas(200, 0.9)`
+
+**Method:** The airspeed and viscosity functions of the Rust core through the C library. There is no uncertain form in Perl: the call takes plain numbers only.
+
+### `compressibility_ratio`
+
+**In plain words:** Ratio of impact pressure to dynamic pressure at a Mach number.
+
+**Call:** `compressibility_ratio(mach)`. The single precision twin is `compressibility_ratio_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mach` | number | 1 | Mach number | 0 or more |
+
+**Result:** A scalar: the ratio, without unit.
+
+**Errors:** `InvalidInput` when an input is not finite or is out of its limit.
+
+**Example:**
+
+`compressibility_ratio(0.8)`
+
+**Method:** The airspeed and viscosity functions of the Rust core through the C library. There is no uncertain form in Perl: the call takes plain numbers only.
+
+### `total_temperature`
+
+**In plain words:** Total (stagnation) temperature from a static temperature, a Mach number and a recovery factor.
+
+**Call:** `total_temperature(static_temperature, mach, recovery_factor)`. The single precision twin is `total_temperature_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `static_temperature` | number | K | Static air temperature | More than 0 |
+| `mach` | number | 1 | Mach number | 0 or more |
+| `recovery_factor` | number | 1 | Recovery factor of the probe | 0 to 1 |
+
+**Result:** A scalar: total temperature in K.
+
+**Errors:** `InvalidInput` when an input is not finite or is out of its limit.
+
+**Example:**
+
+`total_temperature(223.15, 0.8, 1.0)`
+
+**Method:** The airspeed and viscosity functions of the Rust core through the C library. There is no uncertain form in Perl: the call takes plain numbers only.
+
+### `static_temperature`
+
+**In plain words:** Static temperature from a total temperature, a Mach number and a recovery factor.
+
+**Call:** `static_temperature(total_temperature, mach, recovery_factor)`. The single precision twin is `static_temperature_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `total_temperature` | number | K | Total air temperature | More than 0 |
+| `mach` | number | 1 | Mach number | 0 or more |
+| `recovery_factor` | number | 1 | Recovery factor of the probe | 0 to 1 |
+
+**Result:** A scalar: static temperature in K.
+
+**Errors:** `InvalidInput` when an input is not finite or is out of its limit.
+
+**Example:**
+
+`static_temperature(251.7132, 0.8, 1.0)`
+
+**Method:** The airspeed and viscosity functions of the Rust core through the C library. There is no uncertain form in Perl: the call takes plain numbers only.
+
+### `knots_to_ms`
+
+**In plain words:** Converts a speed from knots to m/s.
+
+**Call:** `knots_to_ms(knots)`. The single precision twin is `knots_to_ms_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `knots` | number | kn | Speed in knots | Finite |
+
+**Result:** A scalar: speed in m/s.
+
+**Errors:** `InvalidInput` when an input is not finite or is out of its limit.
+
+**Example:**
+
+`knots_to_ms(1)`
+
+**Method:** The airspeed and viscosity functions of the Rust core through the C library. There is no uncertain form in Perl: the call takes plain numbers only.
+
+### `feet_to_m`
+
+**In plain words:** Converts a length from feet to metres.
+
+**Call:** `feet_to_m(feet)`. The single precision twin is `feet_to_m_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `feet` | number | ft | Length in feet | Finite |
+
+**Result:** A scalar: length in m.
+
+**Errors:** `InvalidInput` when an input is not finite or is out of its limit.
+
+**Example:**
+
+`feet_to_m(1)`
+
+**Method:** The airspeed and viscosity functions of the Rust core through the C library. There is no uncertain form in Perl: the call takes plain numbers only.
+
+### `impact_pressure_at_altitude`
+
+**In plain words:** Impact pressure at a Mach number and a standard-atmosphere altitude.
+
+**Call:** `impact_pressure_at_altitude(mach, altitude)`. The single precision twin is `impact_pressure_at_altitude_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mach` | number | 1 | Mach number | 0 or more |
+| `altitude` | number | m | Geopotential altitude | -5000 to 84852 |
+
+**Result:** A scalar: impact pressure in Pa.
+
+**Errors:** `InvalidInput` when an input is not finite or is out of its limit.
+
+**Example:**
+
+`impact_pressure_at_altitude(0.8, 5000)`
+
+**Method:** The airspeed and viscosity functions of the Rust core through the C library. There is no uncertain form in Perl: the call takes plain numbers only.
+
+### `cas_from_mach_at_altitude`
+
+**In plain words:** Calibrated airspeed from a Mach number at a standard-atmosphere altitude.
+
+**Call:** `cas_from_mach_at_altitude(mach, altitude)`. The single precision twin is `cas_from_mach_at_altitude_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mach` | number | 1 | Mach number | 0 or more |
+| `altitude` | number | m | Geopotential altitude | -5000 to 84852 |
+
+**Result:** A scalar: calibrated airspeed in m/s.
+
+**Errors:** `InvalidInput` when an input is not finite or is out of its limit.
+
+**Example:**
+
+`cas_from_mach_at_altitude(0.8, 5000)`
+
+**Method:** The airspeed and viscosity functions of the Rust core through the C library. There is no uncertain form in Perl: the call takes plain numbers only.
+
+### `mach_from_cas_at_altitude`
+
+**In plain words:** Mach number from a calibrated airspeed at a standard-atmosphere altitude.
+
+**Call:** `mach_from_cas_at_altitude(cas, altitude)`. The single precision twin is `mach_from_cas_at_altitude_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `cas` | number | m/s | Calibrated airspeed | 0 or more |
+| `altitude` | number | m | Geopotential altitude | -5000 to 84852 |
+
+**Result:** A scalar: mach number.
+
+**Errors:** `InvalidInput` when an input is not finite or is out of its limit.
+
+**Example:**
+
+`mach_from_cas_at_altitude(150, 5000)`
+
+**Method:** The airspeed and viscosity functions of the Rust core through the C library. There is no uncertain form in Perl: the call takes plain numbers only.
+
+### `tas_from_mach_at_altitude`
+
+**In plain words:** True airspeed from a Mach number at a standard-atmosphere altitude.
+
+**Call:** `tas_from_mach_at_altitude(mach, altitude)`. The single precision twin is `tas_from_mach_at_altitude_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mach` | number | 1 | Mach number | 0 or more |
+| `altitude` | number | m | Geopotential altitude | -5000 to 84852 |
+
+**Result:** A scalar: true airspeed in m/s.
+
+**Errors:** `InvalidInput` when an input is not finite or is out of its limit.
+
+**Example:**
+
+`tas_from_mach_at_altitude(0.8, 5000)`
+
+**Method:** The airspeed and viscosity functions of the Rust core through the C library. There is no uncertain form in Perl: the call takes plain numbers only.
+
+### `tas_from_cas_at_altitude`
+
+**In plain words:** True airspeed from a calibrated airspeed at a standard-atmosphere altitude.
+
+**Call:** `tas_from_cas_at_altitude(cas, altitude)`. The single precision twin is `tas_from_cas_at_altitude_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `cas` | number | m/s | Calibrated airspeed | 0 or more |
+| `altitude` | number | m | Geopotential altitude | -5000 to 84852 |
+
+**Result:** A scalar: true airspeed in m/s.
+
+**Errors:** `InvalidInput` when an input is not finite or is out of its limit.
+
+**Example:**
+
+`tas_from_cas_at_altitude(150, 5000)`
+
+**Method:** The airspeed and viscosity functions of the Rust core through the C library. There is no uncertain form in Perl: the call takes plain numbers only.
+
+### `cas_from_tas_at_altitude`
+
+**In plain words:** Calibrated airspeed from a true airspeed at a standard-atmosphere altitude.
+
+**Call:** `cas_from_tas_at_altitude(tas, altitude)`. The single precision twin is `cas_from_tas_at_altitude_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `tas` | number | m/s | True airspeed | 0 or more |
+| `altitude` | number | m | Geopotential altitude | -5000 to 84852 |
+
+**Result:** A scalar: calibrated airspeed in m/s.
+
+**Errors:** `InvalidInput` when an input is not finite or is out of its limit.
+
+**Example:**
+
+`cas_from_tas_at_altitude(200, 5000)`
+
+**Method:** The airspeed and viscosity functions of the Rust core through the C library. There is no uncertain form in Perl: the call takes plain numbers only.
+
+### `eas_from_cas_at_altitude`
+
+**In plain words:** Equivalent airspeed from a calibrated airspeed at a standard-atmosphere altitude.
+
+**Call:** `eas_from_cas_at_altitude(cas, altitude)`. The single precision twin is `eas_from_cas_at_altitude_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `cas` | number | m/s | Calibrated airspeed | 0 or more |
+| `altitude` | number | m | Geopotential altitude | -5000 to 84852 |
+
+**Result:** A scalar: equivalent airspeed in m/s.
+
+**Errors:** `InvalidInput` when an input is not finite or is out of its limit.
+
+**Example:**
+
+`eas_from_cas_at_altitude(150, 5000)`
+
+**Method:** The airspeed and viscosity functions of the Rust core through the C library. There is no uncertain form in Perl: the call takes plain numbers only.
+
+### `dynamic_pressure_at_altitude`
+
+**In plain words:** Dynamic pressure at a Mach number and a standard-atmosphere altitude.
+
+**Call:** `dynamic_pressure_at_altitude(mach, altitude)`. The single precision twin is `dynamic_pressure_at_altitude_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mach` | number | 1 | Mach number | 0 or more |
+| `altitude` | number | m | Geopotential altitude | -5000 to 84852 |
+
+**Result:** A scalar: dynamic pressure in Pa.
+
+**Errors:** `InvalidInput` when an input is not finite or is out of its limit.
+
+**Example:**
+
+`dynamic_pressure_at_altitude(0.8, 5000)`
+
+**Method:** The airspeed and viscosity functions of the Rust core through the C library. There is no uncertain form in Perl: the call takes plain numbers only.
+
+### `sutherland_viscosity`
+
+**In plain words:** Dynamic viscosity of air from the Sutherland law.
+
+**Call:** `sutherland_viscosity(t, mu_ref, t_ref, s)`. The single precision twin is `sutherland_viscosity_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `t` | number | K | Air temperature | More than 0 |
+| `mu_ref` | number | Pa s | Reference viscosity | More than 0 |
+| `t_ref` | number | K | Reference temperature | More than 0 |
+| `s` | number | K | Sutherland constant | More than 0 |
+
+**Result:** A scalar: dynamic viscosity in Pa s.
+
+**Errors:** `InvalidInput` when an input is not finite or is out of its limit.
+
+**Example:**
+
+`sutherland_viscosity(288.15, 1.716e-5, 273.15, 110.4)`
+
+**Method:** The airspeed and viscosity functions of the Rust core through the C library. There is no uncertain form in Perl: the call takes plain numbers only.
+
+### `kinematic_viscosity`
+
+**In plain words:** Kinematic viscosity from a dynamic viscosity and a density.
+
+**Call:** `kinematic_viscosity(mu, density)`. The single precision twin is `kinematic_viscosity_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mu` | number | Pa s | Dynamic viscosity | More than 0 |
+| `density` | number | kg/m^3 | Air density | More than 0 |
+
+**Result:** A scalar: kinematic viscosity in m^2/s.
+
+**Errors:** `InvalidInput` when an input is not finite or is out of its limit.
+
+**Example:**
+
+`kinematic_viscosity(2e-5, 2)`
+
+**Method:** The airspeed and viscosity functions of the Rust core through the C library. There is no uncertain form in Perl: the call takes plain numbers only.
+
+### `reynolds_number`
+
+**In plain words:** Reynolds number from a density, a speed, a length and a dynamic viscosity.
+
+**Call:** `reynolds_number(density, speed, length, mu)`. The single precision twin is `reynolds_number_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `density` | number | kg/m^3 | Air density | More than 0 |
+| `speed` | number | m/s | Speed | 0 or more |
+| `length` | number | m | Reference length | More than 0 |
+| `mu` | number | Pa s | Dynamic viscosity | More than 0 |
+
+**Result:** A scalar: reynolds number, without unit.
+
+**Errors:** `InvalidInput` when an input is not finite or is out of its limit.
+
+**Example:**
+
+`reynolds_number(1.225, 50, 1, 1.8e-5)`
+
+**Method:** The airspeed and viscosity functions of the Rust core through the C library. There is no uncertain form in Perl: the call takes plain numbers only.
+
+### `reynolds_per_length`
+
+**In plain words:** Reynolds number per metre from a Mach number, a pressure, a temperature and a viscosity.
+
+**Call:** `reynolds_per_length(mach, static_pressure, temperature, mu)`. The single precision twin is `reynolds_per_length_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mach` | number | 1 | Mach number | 0 or more |
+| `static_pressure` | number | Pa | Static pressure | More than 0 |
+| `temperature` | number | K | Static air temperature | More than 0 |
+| `mu` | number | Pa s | Dynamic viscosity | More than 0 |
+
+**Result:** A scalar: reynolds number per metre, in 1/m.
+
+**Errors:** `InvalidInput` when an input is not finite or is out of its limit.
+
+**Example:**
+
+`reynolds_per_length(0.8, 101325, 288.15, 1.8e-5)`
+
+**Method:** The airspeed and viscosity functions of the Rust core through the C library. There is no uncertain form in Perl: the call takes plain numbers only.
+
+
 ## Measured inputs
 
 The plain calls above do not change. Each function in this list also accepts a measured value in place of a number: `naca4_thickness`, `naca4_camber`, `naca4_surface`, `naca4_thickness_max`, `naca5_constants`, `naca5_camber`, `naca5_surface`, `naca5_reflex_camber`, `naca5_reflex_surface`, `naca6_mean_line`, `naca6_mean_line_g_h`, `thin_naca4`, `thin_naca4_fourier`, `joukowski_point`, `joukowski_lift`, `joukowski_cp`, `elliptic_wing`, `thwaites_lambda`, `thwaites_l_cb`, `thwaites_h_cb`, `kp_delta_star_ratio`, `kp_theta_ratio`, `kp_wall_shear_parameter`, `head_h1_cb`, `head_entrainment_f_cb` and `ludwieg_tillmann_cf`, each with its `_f32` twin. A measured value is a hash `{ value => 0.12, std_dev => 0.004 }`. Use plain numbers and hashes in the same call, in the same argument order. The choices `te`, `designation` and `n` stay plain numbers. A plain number, or a hash with `std_dev => 0`, is exact.
