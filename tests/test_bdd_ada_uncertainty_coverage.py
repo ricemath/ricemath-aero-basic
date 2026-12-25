@@ -35,9 +35,11 @@ def list_faults(short_list: dict[str, str], header_dir: Path, ada_dir: Path) -> 
             faults.append(f"{name}: has an Ada form, remove it from the short list")
         if name not in in_c:
             faults.append(f"{name}: is not in the C header, remove it from the short list")
-    for name in tool.missing(header_dir, ada_dir):
-        if name not in short_list:
-            faults.append(f"{name}: no Ada uncertainty form and no reason in the short list")
+    faults.extend(
+        f"{name}: no Ada uncertainty form and no reason in the short list"
+        for name in tool.missing(header_dir, ada_dir)
+        if name not in short_list
+    )
     return faults
 
 
@@ -56,7 +58,8 @@ def test_a_removed_form_makes_the_check_fail() -> None:
         text = spec.read_text(encoding="utf-8")
         marker = "   procedure Elliptic_Wing\n     (Aspect_Ratio, A0, Alpha : Measured;"
         assert marker in text
-        spec.write_text(text.replace(marker, "   procedure Elliptic_Wing_Gone\n     (Aspect_Ratio, A0, Alpha : Real;"))
+        gone = "   procedure Elliptic_Wing_Gone\n     (Aspect_Ratio, A0, Alpha : Real;"
+        spec.write_text(text.replace(marker, gone))
         # Fully remove both Measured overloads of Elliptic_Wing so no Measured input is left.
         text = spec.read_text(encoding="utf-8").replace("Alpha : Measured;", "Alpha : Real;")
         spec.write_text(text, encoding="utf-8")
@@ -84,7 +87,8 @@ def test_an_old_entry_is_refused() -> None:
 def test_the_gate_runs_the_coverage_test() -> None:
     """Scenario: The gate runs the coverage test."""
     lines = GATE.read_text(encoding="utf-8").splitlines()
-    assert "set -e" in " ".join(lines[:40]) or any(line.startswith("set -") and "e" in line for line in lines)
+    has_set_e = any(line.startswith("set -") and "e" in line for line in lines)
+    assert has_set_e or "set -e" in " ".join(lines[:40])
     run = [line for line in lines if "tests/test_bdd_ada_uncertainty_coverage.py" in line]
     assert run, "gate.sh does not run the coverage test"
     assert all(not line.rstrip().endswith("|| true") for line in run)
