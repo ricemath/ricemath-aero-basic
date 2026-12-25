@@ -6,3 +6,5 @@ f75b58a3e27bdc04369773a7050fe84e022aadb0162d6d06975f222a0fd43d2b  0  tools/oracl
 8e7bc7edad8844c800e943b6cadb5c3947876029eebb7f62586a44dfaf4ba117  0  tools/oracle/gen_fixtures.py
 1bc502832515daef9f5786aaecce3269a52d3f1c065b9dd1a3f71ef6c71598dd  19  tests/fixtures/x38_boundary_layer.tsv
 e97a1fdd811762ac6fa22b85b426433132d892a70ca5833ff878ea819db118be  0  tools/oracle/x38_boundary_layer.py
+390a89d615e1ebe4581051b7f713277478f87751f1efc275c54dfb9fd7fb959b  110  tests/fixtures/atmosphere.tsv
+2d52056295e92922473ec32de63c8750259addb051b14414dc8e2f087a82841c  0  tools/oracle/gen_atmosphere.py

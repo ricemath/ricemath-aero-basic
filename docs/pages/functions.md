@@ -775,3 +775,166 @@ For the method, see [numbers with an uncertainty](../guide/numbers-with-an-uncer
 
 **Uncertain form:** none. This function takes plain numbers only.
 
+
+## Standard atmosphere
+
+### standard_atmosphere
+
+**In plain words:** Tells you the temperature, pressure, density and speed of sound of standard air at one altitude. You need it to get the air density and the speed of sound for an airfoil example.
+
+**More detail:** It uses the 1976 standard atmosphere in 7 layers from -5000 m to 84852 m. In each layer the temperature changes in a straight line with the altitude, and the pressure follows from the [hydrostatic](https://en.wikipedia.org/wiki/Hydrostatic_equilibrium) balance. The gas constant is 8.31432 J/(mol K), the value of the 1976 standard and not the present CODATA value. The altitude is the geopotential altitude in metres.
+
+**How it fits:** Use [geopotential_altitude](#geopotential_altitude) first when you know the height above the sea. Use [pressure_altitude](#pressure_altitude) and [density_altitude](#density_altitude) to go back from pressure or density to an altitude.
+
+**Inputs:**
+- `h`: geopotential altitude in metres, from -5000 to 84852.
+
+**Result:** four numbers: temperature in K, pressure in Pa, density in kg/m^3, speed of sound in m/s.
+
+**Example:**
+```rust
+use ricemath_aero_basic::atmosphere::standard_atmosphere;
+let [t, p, rho, a] = standard_atmosphere(0.0_f64).unwrap();
+assert!((t - 288.15).abs() < 1e-12 && (p - 101325.0).abs() < 1e-9);
+assert!((rho - 1.225).abs() < 1e-3 && (a - 340.29).abs() < 0.01);
+```
+
+**It fails when:** `h` is not a finite number or is outside -5000 to 84852.
+
+**Uncertain form:** none. This function takes plain numbers only. A first-order form was left out in this task; see docs/expansion/standard-atmosphere.md.
+
+**Method:** It uses the layer equations of the 1976 standard; the base pressures are computed layer by layer.
+
+### geopotential_altitude
+
+**In plain words:** Turns a height above the sea into the geopotential altitude that the standard atmosphere uses.
+
+**More detail:** `H = r0 z / (r0 + z)`. The radius `r0` is an argument; the standard uses 6356766 m.
+
+**How it fits:** Give the result to [standard_atmosphere](#standard_atmosphere). [geometric_altitude](#geometric_altitude) is the inverse.
+
+**Inputs:**
+- `z`: geometric altitude in metres, above `-r0`.
+- `r0`: earth radius in metres, above 0.
+
+**Result:** the geopotential altitude in metres.
+
+**Example:**
+```rust
+use ricemath_aero_basic::atmosphere::geopotential_altitude;
+let h = geopotential_altitude(10_000.0_f64, 6_356_766.0).unwrap();
+assert!((h - 9_984.3).abs() < 0.1);
+```
+
+**It fails when:** an input is not finite, `r0` is not above 0, or `z` is not above `-r0`.
+
+**Uncertain form:** none. This function takes plain numbers only.
+
+**Method:** It uses the closed formula.
+
+### geometric_altitude
+
+**In plain words:** Turns a geopotential altitude back into the height above the sea.
+
+**More detail:** `z = r0 H / (r0 - H)`, the inverse of [geopotential_altitude](#geopotential_altitude).
+
+**How it fits:** Use it on the result of [pressure_altitude](#pressure_altitude) or [density_altitude](#density_altitude).
+
+**Inputs:**
+- `h`: geopotential altitude in metres, below `r0`.
+- `r0`: earth radius in metres, above 0.
+
+**Result:** the geometric altitude in metres.
+
+**Example:**
+```rust
+use ricemath_aero_basic::atmosphere::{geometric_altitude, geopotential_altitude};
+let h = geopotential_altitude(10_000.0_f64, 6_356_766.0).unwrap();
+let z = geometric_altitude(h, 6_356_766.0).unwrap();
+assert!((z - 10_000.0).abs() < 1e-6);
+```
+
+**It fails when:** an input is not finite, `r0` is not above 0, or `h` is not below `r0`.
+
+**Uncertain form:** none. This function takes plain numbers only.
+
+**Method:** It uses the closed formula.
+
+### pressure_altitude
+
+**In plain words:** Tells you at which altitude the standard air has a given pressure. An altimeter works this way.
+
+**More detail:** In each layer the pressure law can be solved for the altitude in closed form, so there is no search over the altitude.
+
+**How it fits:** It is the inverse of the pressure of [standard_atmosphere](#standard_atmosphere). [density_altitude](#density_altitude) does the same for the density.
+
+**Inputs:**
+- `p`: pressure in Pa, from the pressure at 84852 m to the pressure at -5000 m.
+
+**Result:** the geopotential altitude in metres.
+
+**Example:**
+```rust
+use ricemath_aero_basic::atmosphere::{pressure_altitude, standard_atmosphere};
+let [_, p, _, _] = standard_atmosphere(5000.0_f64).unwrap();
+assert!((pressure_altitude(p).unwrap() - 5000.0).abs() < 1e-6);
+```
+
+**It fails when:** `p` is not finite or is outside the range.
+
+**Uncertain form:** none. This function takes plain numbers only. A first-order form was left out in this task; see docs/expansion/standard-atmosphere.md.
+
+**Method:** It uses the inverse of the layer pressure law.
+
+### density_altitude
+
+**In plain words:** Tells you at which altitude the standard air has a given density.
+
+**More detail:** In each layer the density law can be solved for the altitude in closed form.
+
+**How it fits:** It is the inverse of the density of [standard_atmosphere](#standard_atmosphere). [pressure_altitude](#pressure_altitude) does the same for the pressure.
+
+**Inputs:**
+- `rho`: density in kg/m^3, from the density at 84852 m to the density at -5000 m.
+
+**Result:** the geopotential altitude in metres.
+
+**Example:**
+```rust
+use ricemath_aero_basic::atmosphere::{density_altitude, standard_atmosphere};
+let [_, _, rho, _] = standard_atmosphere(30_000.0_f64).unwrap();
+assert!((density_altitude(rho).unwrap() - 30_000.0).abs() < 1e-5);
+```
+
+**It fails when:** `rho` is not finite or is outside the range.
+
+**Uncertain form:** none. This function takes plain numbers only. A first-order form was left out in this task; see docs/expansion/standard-atmosphere.md.
+
+**Method:** It uses the inverse of the layer density law.
+
+### prandtl_glauert
+
+**In plain words:** Corrects a pressure coefficient or a lift slope from slow flow to a faster flow below the speed of sound.
+
+**More detail:** `value / sqrt(1 - M^2)`. It is a linear theory for thin bodies below the critical Mach number. It does not hold near `M = 1`.
+
+**How it fits:** Apply it to a result of the incompressible methods of this crate. The Mach number is the flight speed divided by the speed of sound from [standard_atmosphere](#standard_atmosphere).
+
+**Inputs:**
+- `value`: a pressure coefficient or a lift slope, no unit.
+- `mach`: Mach number, at least 0 and below 1.
+
+**Result:** the corrected value, same unit as `value`.
+
+**Example:**
+```rust
+use ricemath_aero_basic::atmosphere::prandtl_glauert;
+let v = prandtl_glauert(-0.6_f64, 0.6).unwrap();
+assert!((v + 0.75).abs() < 1e-12);
+```
+
+**It fails when:** `value` is not finite, or `mach` is not in 0 to below 1.
+
+**Uncertain form:** none. This function takes plain numbers only. A first-order form was left out in this task; see docs/expansion/standard-atmosphere.md.
+
+**Method:** It uses the Prandtl-Glauert rule.
