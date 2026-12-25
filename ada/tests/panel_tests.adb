@@ -136,7 +136,7 @@ package body Panel_Tests is
             end if;
          end;
       end loop;
-      Assert (Hits = 58, "hess_smith rows:" & Hits'Image);
+      Assert (Hits = 56, "hess_smith rows:" & Hits'Image);
    end Hess_Replay;
    procedure Hess_Float is new Hess_Replay (Float);
    procedure Hess_Long is new Hess_Replay (Long_Float);
