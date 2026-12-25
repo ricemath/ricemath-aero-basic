@@ -204,6 +204,6 @@ fn the_checks_find_a_missing_function_and_a_double_name() {
     let report: BTreeSet<String> = ["a", "c"].iter().map(|s| (*s).to_owned()).collect();
     assert_eq!(missing(&docs, &report, &[]), ["b"]);
     assert_eq!(missing(&docs, &report, &[("b", "")]), ["b"]);
-    assert!(missing(&docs, &report, &[("b", "reason")]).is_empty());
+    assert_eq!(missing(&docs, &report, &[("b", "reason")]).len(), 0);
     assert_eq!(in_both(&report, &[("a", "reason"), ("b", "reason")]), ["a"]);
 }

@@ -345,7 +345,7 @@ fn airspeed_report<T: Float>(function: &str) -> Report {
         score(
             &mut report,
             &what,
-            got.map_or(f64::NAN, |v| v.to_f64()),
+            got.map_or(f64::NAN, Float::to_f64),
             r.o,
             rel * scale,
             scale,
@@ -410,7 +410,7 @@ fn atmosphere_report<T: Float>(function: &str) -> Report {
         score(
             &mut report,
             &what,
-            got.map_or(f64::NAN, |v| v.to_f64()),
+            got.map_or(f64::NAN, Float::to_f64),
             r.o,
             bound,
             scale,
@@ -518,7 +518,7 @@ fn ludwieg_report<T: Float>() -> Report {
         score(
             &mut report,
             &what,
-            got.map_or(f64::NAN, |v| v.to_f64()),
+            got.map_or(f64::NAN, Float::to_f64),
             r.o,
             bound,
             r.o.abs(),
