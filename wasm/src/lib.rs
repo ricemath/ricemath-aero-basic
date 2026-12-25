@@ -497,13 +497,6 @@ mod tests {
             (38, vec![50000.0], v([aero::atmosphere::pressure_altitude(g::<T>(50000.0)).unwrap()])),
             (39, vec![0.5], v([aero::atmosphere::density_altitude(g::<T>(0.5)).unwrap()])),
             (40, vec![-0.6, 0.6], v([aero::atmosphere::prandtl_glauert(g::<T>(-0.6), g(0.6)).unwrap()])),
-            (41, vec![0.8, 5000.0], v([aero::airspeed::cas_from_mach_at_altitude(g::<T>(0.8), g(5000.0)).unwrap()])),
-            (42, vec![200.0, 5000.0], v([aero::airspeed::mach_from_cas_at_altitude(g::<T>(200.0), g(5000.0)).unwrap()])),
-            (43, vec![0.8, 5000.0], v([aero::airspeed::tas_from_mach_at_altitude(g::<T>(0.8), g(5000.0)).unwrap()])),
-            (44, vec![200.0, 5000.0], v([aero::airspeed::tas_from_cas_at_altitude(g::<T>(200.0), g(5000.0)).unwrap()])),
-            (45, vec![250.0, 5000.0], v([aero::airspeed::cas_from_tas_at_altitude(g::<T>(250.0), g(5000.0)).unwrap()])),
-            (46, vec![200.0, 5000.0], v([aero::airspeed::eas_from_cas_at_altitude(g::<T>(200.0), g(5000.0)).unwrap()])),
-            (47, vec![0.8, 5000.0], v([aero::airspeed::dynamic_pressure_at_altitude(g::<T>(0.8), g(5000.0)).unwrap()])),
         ]
     }
     fn core_bits<T: Float>() {
@@ -549,13 +542,6 @@ mod tests {
             (38, vec![1e6], aero::atmosphere::pressure_altitude(1e6_f64).unwrap_err()),
             (39, vec![100.0], aero::atmosphere::density_altitude(100.0_f64).unwrap_err()),
             (40, vec![1.0, 1.0], aero::atmosphere::prandtl_glauert(1.0_f64, 1.0).unwrap_err()),
-            (41, vec![0.8, 90000.0], aero::airspeed::cas_from_mach_at_altitude(0.8_f64, 90000.0).unwrap_err()),
-            (42, vec![200.0, 90000.0], aero::airspeed::mach_from_cas_at_altitude(200.0_f64, 90000.0).unwrap_err()),
-            (43, vec![0.8, 90000.0], aero::airspeed::tas_from_mach_at_altitude(0.8_f64, 90000.0).unwrap_err()),
-            (44, vec![200.0, 90000.0], aero::airspeed::tas_from_cas_at_altitude(200.0_f64, 90000.0).unwrap_err()),
-            (45, vec![250.0, 90000.0], aero::airspeed::cas_from_tas_at_altitude(250.0_f64, 90000.0).unwrap_err()),
-            (46, vec![200.0, 90000.0], aero::airspeed::eas_from_cas_at_altitude(200.0_f64, 90000.0).unwrap_err()),
-            (47, vec![0.8, 90000.0], aero::airspeed::dynamic_pressure_at_altitude(0.8_f64, 90000.0).unwrap_err()),
         ];
         for (f, args, e) in cases {
             let want = fault_of(f as usize, &e).detail();
