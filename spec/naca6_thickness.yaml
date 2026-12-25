@@ -24,3 +24,4 @@ validation:
   - route: X
     what: "printed coordinates of report 824 replayed; largest thickness equals t; slope against a central difference"
     test: tests/naca6_thickness.rs
+types: [f32, f64]
