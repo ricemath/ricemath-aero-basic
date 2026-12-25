@@ -84,6 +84,8 @@ for (const m of src.matchAll(blocks)) {
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean)
+    // An optional unit text is not in the _U form: it works in SI units (m/s, Pa, K).
+    .filter((s) => !s.split(":")[0].includes("?"))
     .map((s) => s.split(":")[0].trim());
   const measured = params.filter((p) => !EXACT.has(p));
   const fields = info.fields;

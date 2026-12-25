@@ -676,26 +676,21 @@ export function mach_from_impact_pressure_u(
  * @customfunction CAS_FROM_MACH_U
  * @param mach Mach number (no unit), at least 0.
  * @param static_pressure Static pressure in Pa, above 0.
- * @param unit? undefined
  * @param sd_mach Standard deviation of mach, in the unit of mach; empty counts as 0.
  * @param sd_static_pressure Standard deviation of static_pressure, in the unit of static_pressure; empty counts as 0.
- * @param sd_unit? Standard deviation of unit?, in the unit of unit?; empty counts as 0.
  * @returns One row for each output (value): value, std_dev, note. The note is empty, or near_limit with the input name; an unavailable output has #N/A and its reason in the note.
  */
 export function cas_from_mach_u(
   mach: number,
   static_pressure: number,
-  unit?: number,
   sd_mach: number,
   sd_static_pressure: number,
-  sd_unit?: number,
 ): Cell[][] {
   return call(() =>
     one(
       engine().f64.casFromMach(
         rec("mach", mach, sd_mach),
         rec("static_pressure", static_pressure, sd_static_pressure),
-        rec("unit?", unit?, sd_unit?),
       ),
     ),
   );
@@ -707,22 +702,18 @@ export function cas_from_mach_u(
  * @param cas Calibrated airspeed in m/s, at least 0.
  * @param static_pressure Static pressure in Pa, above 0.
  * @param temperature Static temperature in K, above 0.
- * @param unit? undefined
  * @param sd_cas Standard deviation of cas, in the unit of cas; empty counts as 0.
  * @param sd_static_pressure Standard deviation of static_pressure, in the unit of static_pressure; empty counts as 0.
  * @param sd_temperature Standard deviation of temperature, in the unit of temperature; empty counts as 0.
- * @param sd_unit? Standard deviation of unit?, in the unit of unit?; empty counts as 0.
  * @returns One row for each output (value): value, std_dev, note. The note is empty, or near_limit with the input name; an unavailable output has #N/A and its reason in the note.
  */
 export function tas_from_cas_u(
   cas: number,
   static_pressure: number,
   temperature: number,
-  unit?: number,
   sd_cas: number,
   sd_static_pressure: number,
   sd_temperature: number,
-  sd_unit?: number,
 ): Cell[][] {
   return call(() =>
     one(
@@ -730,7 +721,6 @@ export function tas_from_cas_u(
         rec("cas", cas, sd_cas),
         rec("static_pressure", static_pressure, sd_static_pressure),
         rec("temperature", temperature, sd_temperature),
-        rec("unit?", unit?, sd_unit?),
       ),
     ),
   );

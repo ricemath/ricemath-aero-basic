@@ -3237,15 +3237,6 @@
           "dimensionality": "scalar"
         },
         {
-          "name": "unit",
-          "description": "? undefined",
-          "type": "number",
-          "dimensionality": "scalar",
-          "options": {
-            "optional": true
-          }
-        },
-        {
           "name": "sd_mach",
           "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
           "type": "number",
@@ -3256,15 +3247,6 @@
           "description": "Standard deviation of static_pressure, in the unit of static_pressure; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
-        },
-        {
-          "name": "sd_unit",
-          "description": "? Standard deviation of unit?, in the unit of unit?; empty counts as 0.",
-          "type": "number",
-          "dimensionality": "scalar",
-          "options": {
-            "optional": true
-          }
         }
       ],
       "result": {
@@ -3296,15 +3278,6 @@
           "dimensionality": "scalar"
         },
         {
-          "name": "unit",
-          "description": "? undefined",
-          "type": "number",
-          "dimensionality": "scalar",
-          "options": {
-            "optional": true
-          }
-        },
-        {
           "name": "sd_cas",
           "description": "Standard deviation of cas, in the unit of cas; empty counts as 0.",
           "type": "number",
@@ -3321,15 +3294,6 @@
           "description": "Standard deviation of temperature, in the unit of temperature; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
-        },
-        {
-          "name": "sd_unit",
-          "description": "? Standard deviation of unit?, in the unit of unit?; empty counts as 0.",
-          "type": "number",
-          "dimensionality": "scalar",
-          "options": {
-            "optional": true
-          }
         }
       ],
       "result": {
