@@ -58,11 +58,11 @@ def check_list(short_list: dict[str, str]) -> list[str]:
     tool = _tool()
     in_c = tool.c_functions(ROOT / "capi" / "include")
     in_ada = tool.ada_functions(ROOT / "ada")
-    bad = []
-    for name, reason in short_list.items():
-        if reason.strip().lower() in NOT_TECHNICAL or name in in_ada or name not in in_c:
-            bad.append(name)
-    return sorted(bad)
+    return sorted(
+        name
+        for name, reason in short_list.items()
+        if reason.strip().lower() in NOT_TECHNICAL or name in in_ada or name not in in_c
+    )
 
 
 def test_a_removed_form_makes_the_check_fail() -> None:
