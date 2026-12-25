@@ -301,6 +301,61 @@ package body Atmosphere_Tests is
       Assert (Length (Miss) = 0, "ada/src has no function for:" & To_String (Miss));
    end Header_Coverage;
 
+   --  The examples of docs/ada.md: each printed value is checked.
+   procedure Doc_Examples (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package A is new Ricemath_Aero_Basic.Airspeed (Long_Float);
+      package M is new Ricemath_Aero_Basic.Atmosphere (Long_Float);
+      Page : constant String := Read_File ("docs/ada.md");
+      S    : M.State;
+      R    : Long_Float := 0.0;
+      Ok   : Boolean;
+      E    : Error;
+      procedure Expect (Name : String; Got : Long_Float) is
+         Head : constant Natural :=
+           Ada.Strings.Fixed.Index (Page, "### " & Name & ASCII.LF);
+         Tail : constant Natural :=
+           Ada.Strings.Fixed.Index (Page, "gives `", Head);
+         Stop : constant Natural :=
+           Ada.Strings.Fixed.Index (Page, "`", Tail + 7);
+         Want : constant Long_Float :=
+           Long_Float'Value (Page (Tail + 7 .. Stop - 1));
+      begin
+         Assert (Head > 0 and then Tail > Head, Name & " has an example");
+         Assert (Ok, Name & ": the example gives a result");
+         Assert (abs (Got - Want) <= 1.0E-9 * abs Want, Name & ": page value");
+      end Expect;
+   begin
+      A.Impact_Pressure_At_Altitude (0.8, 5000.0, R, Ok, E);
+      Expect ("Impact_Pressure_At_Altitude", R);
+      A.Cas_From_Mach_At_Altitude (0.8, 5000.0, R, Ok, E);
+      Expect ("Cas_From_Mach_At_Altitude", R);
+      A.Mach_From_Cas_At_Altitude (200.0, 5000.0, R, Ok, E);
+      Expect ("Mach_From_Cas_At_Altitude", R);
+      A.Tas_From_Mach_At_Altitude (0.8, 5000.0, R, Ok, E);
+      Expect ("Tas_From_Mach_At_Altitude", R);
+      A.Tas_From_Cas_At_Altitude (200.0, 5000.0, R, Ok, E);
+      Expect ("Tas_From_Cas_At_Altitude", R);
+      A.Cas_From_Tas_At_Altitude (250.0, 5000.0, R, Ok, E);
+      Expect ("Cas_From_Tas_At_Altitude", R);
+      A.Eas_From_Cas_At_Altitude (200.0, 5000.0, R, Ok, E);
+      Expect ("Eas_From_Cas_At_Altitude", R);
+      A.Dynamic_Pressure_At_Altitude (0.8, 5000.0, R, Ok, E);
+      Expect ("Dynamic_Pressure_At_Altitude", R);
+      M.Standard_Atmosphere (5000.0, S, Ok, E);
+      Expect ("Standard_Atmosphere", S (1));
+      M.Geopotential_Altitude (10000.0, 6356766.0, R, Ok, E);
+      Expect ("Geopotential_Altitude", R);
+      M.Geometric_Altitude (9984.3, 6356766.0, R, Ok, E);
+      Expect ("Geometric_Altitude", R);
+      M.Pressure_Altitude (54048.0, R, Ok, E);
+      Expect ("Pressure_Altitude", R);
+      M.Density_Altitude (0.7364, R, Ok, E);
+      Expect ("Density_Altitude", R);
+      M.Prandtl_Glauert (-0.6, 0.6, R, Ok, E);
+      Expect ("Prandtl_Glauert", R);
+   end Doc_Examples;
+
    overriding function Name (T : Atmosphere_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
@@ -314,6 +369,7 @@ package body Atmosphere_Tests is
       Register_Routine (T, Replay_Float'Access, "atmosphere replay f32");
       Register_Routine (T, At_Altitude'Access, "at_altitude forms use the atmosphere");
       Register_Routine (T, Errors'Access, "atmosphere and at_altitude errors");
+      Register_Routine (T, Doc_Examples'Access, "atmosphere page examples");
       Register_Routine (T, Header_Coverage'Access, "every header function is in ada");
    end Register_Tests;
 end Atmosphere_Tests;
