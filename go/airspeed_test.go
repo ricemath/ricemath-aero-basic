@@ -9,10 +9,10 @@ import (
 	"testing"
 )
 
-// airspeedRows reads the reference file of the Rust tests in place.
+// airspeedRows reads the copy of the reference file of the Rust tests (a test compares the copy with the original).
 func airspeedRows(t *testing.T) (fn []string, args [][]float64, want []float64) {
 	t.Helper()
-	raw, err := os.ReadFile("../tests/fixtures/airspeed.tsv")
+	raw, err := os.ReadFile("testdata/fixtures/airspeed.tsv")
 	if err != nil {
 		t.Fatal(err)
 	}
