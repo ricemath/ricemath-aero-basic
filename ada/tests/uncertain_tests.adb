@@ -182,6 +182,8 @@ package body Uncertain_Tests is
       In4    : constant array (1 .. 4) of Long_Float :=
         [0.04, 0.4, 0.12, 0.7];
       H      : constant Long_Float := 1.0E-6;
+      Sds    : constant array (1 .. 4) of Long_Float :=
+        [0.001, 0.01, 0.002, 0.01];
       Raised : Boolean := False;
       Full   : constant N.Correlation_Matrix :=
         [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0],
@@ -217,7 +219,7 @@ package body Uncertain_Tests is
       --  The deviation uses the full gradient with no correlation.
       Sum := 0.0;
       for J in 1 .. 4 loop
-         Sum := Sum + (R (1).Gradient (J) * [0.001, 0.01, 0.002, 0.01] (J)) ** 2;
+         Sum := Sum + (R (1).Gradient (J) * Sds (J)) ** 2;
       end loop;
       Assert (abs (R (1).Std_Dev ** 2 - Sum) < 1.0E-12, "surface variance");
       --  Full correlation of t and x adds the cross term.
