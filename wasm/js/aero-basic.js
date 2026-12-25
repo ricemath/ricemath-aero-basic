@@ -110,6 +110,12 @@ const MEMBERS = [
   ['headH1Cb', 'head_h1_cb', ['h'], 'value'],
   ['headEntrainmentFCb', 'head_entrainment_f_cb', ['h1'], 'value'],
   ['ludwiegTillmannCf', 'ludwieg_tillmann_cf', ['h', 're_theta'], 'value'],
+  ['standardAtmosphere', 'standard_atmosphere', ['h'], ['T', 'P', 'rho', 'a']],
+  ['geopotentialAltitude', 'geopotential_altitude', ['z', 'r0'], 'value'],
+  ['geometricAltitude', 'geometric_altitude', ['h', 'r0'], 'value'],
+  ['pressureAltitude', 'pressure_altitude', ['p'], 'value'],
+  ['densityAltitude', 'density_altitude', ['rho'], 'value'],
+  ['prandtlGlauert', 'prandtl_glauert', ['value', 'mach'], 'value'],
 ];
 
 const DECODER = new TextDecoder();

@@ -127,6 +127,12 @@ export interface Functions {
   headEntrainmentFCb(h1: Measurable): MeasuredValue;
   ludwiegTillmannCf(h: number, re_theta: number): number;
   ludwiegTillmannCf(h: Measurable, re_theta: Measurable): MeasuredValue;
+  standardAtmosphere(h: number): { T: number; P: number; rho: number; a: number };
+  geopotentialAltitude(z: number, r0: number): number;
+  geometricAltitude(h: number, r0: number): number;
+  pressureAltitude(p: number): number;
+  densityAltitude(rho: number): number;
+  prandtlGlauert(value: number, mach: number): number;
 }
 
 /** The loaded module. */
