@@ -172,6 +172,12 @@ fn sound(t: f64) -> f64 {
 /// # See also
 ///
 /// - [`impact_pressure`] — the air case.
+///
+/// # References
+///
+/// Method: `docs/methods/airspeed.md#impact_pressure_gamma`.
+///
+/// Not complete: the source was not read with a locator (read: via). Wikipedia contributors (2026), missing; read: via.
 pub fn impact_pressure_gamma<T: Float>(mach: T, static_pressure: T, gamma: T) -> Result<T, Error> {
     check_mach(mach)?;
     check_positive("static_pressure", static_pressure)?;
@@ -205,6 +211,10 @@ pub fn impact_pressure_gamma<T: Float>(mach: T, static_pressure: T, gamma: T) ->
 /// # See also
 ///
 /// - [`mach_from_impact_pressure`] — the inverse.
+///
+/// # References
+///
+/// Same method as `impact_pressure_gamma`. Not complete: `impact_pressure_gamma` is not complete.
 pub fn impact_pressure<T: Float>(mach: T, static_pressure: T) -> Result<T, Error> {
     impact_pressure_gamma(mach, static_pressure, T::from_f64(GAMMA))
 }
@@ -236,6 +246,12 @@ pub fn impact_pressure<T: Float>(mach: T, static_pressure: T) -> Result<T, Error
 /// # See also
 ///
 /// - [`mach_from_impact_pressure`] — the air case.
+///
+/// # References
+///
+/// Method: `docs/methods/airspeed.md#mach_from_impact_pressure_gamma`.
+///
+/// Not complete: the source was not read with a locator (read: via). Wikipedia contributors (2026), missing; read: via.
 pub fn mach_from_impact_pressure_gamma<T: Float>(
     qc: T,
     static_pressure: T,
@@ -273,6 +289,10 @@ pub fn mach_from_impact_pressure_gamma<T: Float>(
 /// # See also
 ///
 /// - [`impact_pressure`] — the forward map.
+///
+/// # References
+///
+/// Same method as `mach_from_impact_pressure_gamma`. Not complete: `mach_from_impact_pressure_gamma` is not complete.
 pub fn mach_from_impact_pressure<T: Float>(qc: T, static_pressure: T) -> Result<T, Error> {
     mach_from_impact_pressure_gamma(qc, static_pressure, T::from_f64(GAMMA))
 }
@@ -304,6 +324,12 @@ pub fn mach_from_impact_pressure<T: Float>(qc: T, static_pressure: T) -> Result<
 /// # See also
 ///
 /// - [`mach_from_cas`] — the inverse.
+///
+/// # References
+///
+/// Method: `docs/methods/airspeed.md#cas_from_mach`.
+///
+/// Not complete: the source was not read with a locator (read: via). Wikipedia contributors (2026), missing; read: via.
 pub fn cas_from_mach<T: Float>(mach: T, static_pressure: T) -> Result<T, Error> {
     check_mach(mach)?;
     check_positive("static_pressure", static_pressure)?;
@@ -336,6 +362,12 @@ pub fn cas_from_mach<T: Float>(mach: T, static_pressure: T) -> Result<T, Error> 
 /// # See also
 ///
 /// - [`cas_from_mach`] — the inverse.
+///
+/// # References
+///
+/// Method: `docs/methods/airspeed.md#mach_from_cas`.
+///
+/// Not complete: the source was not read with a locator (read: via). Wikipedia contributors (2026), missing; read: via.
 pub fn mach_from_cas<T: Float>(cas: T, static_pressure: T) -> Result<T, Error> {
     check_nonneg("cas", cas)?;
     check_positive("static_pressure", static_pressure)?;
@@ -368,6 +400,12 @@ pub fn mach_from_cas<T: Float>(cas: T, static_pressure: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`mach_from_tas`] — the inverse.
+///
+/// # References
+///
+/// Method: `docs/methods/airspeed.md#tas_from_mach`.
+///
+/// Complete: the method page gives the derivation from stated equations.
 pub fn tas_from_mach<T: Float>(mach: T, temperature: T) -> Result<T, Error> {
     check_mach(mach)?;
     check_positive("temperature", temperature)?;
@@ -399,6 +437,12 @@ pub fn tas_from_mach<T: Float>(mach: T, temperature: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`tas_from_mach`] — the inverse.
+///
+/// # References
+///
+/// Method: `docs/methods/airspeed.md#mach_from_tas`.
+///
+/// Complete: the method page gives the derivation from stated equations.
 pub fn mach_from_tas<T: Float>(tas: T, temperature: T) -> Result<T, Error> {
     check_nonneg("tas", tas)?;
     check_positive("temperature", temperature)?;
@@ -430,6 +474,12 @@ pub fn mach_from_tas<T: Float>(tas: T, temperature: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`tas_from_cas`] — the inverse.
+///
+/// # References
+///
+/// Method: `docs/methods/airspeed.md#cas_from_tas`.
+///
+/// Not complete: the source was not read with a locator (read: via). Wikipedia contributors (2026), missing; read: via.
 pub fn cas_from_tas<T: Float>(tas: T, static_pressure: T, temperature: T) -> Result<T, Error> {
     check_nonneg("tas", tas)?;
     check_positive("static_pressure", static_pressure)?;
@@ -463,6 +513,12 @@ pub fn cas_from_tas<T: Float>(tas: T, static_pressure: T, temperature: T) -> Res
 /// # See also
 ///
 /// - [`cas_from_tas`] — the inverse.
+///
+/// # References
+///
+/// Method: `docs/methods/airspeed.md#tas_from_cas`.
+///
+/// Not complete: the source was not read with a locator (read: via). Wikipedia contributors (2026), missing; read: via.
 pub fn tas_from_cas<T: Float>(cas: T, static_pressure: T, temperature: T) -> Result<T, Error> {
     check_nonneg("cas", cas)?;
     check_positive("static_pressure", static_pressure)?;
@@ -496,6 +552,12 @@ pub fn tas_from_cas<T: Float>(cas: T, static_pressure: T, temperature: T) -> Res
 /// # See also
 ///
 /// - [`eas_from_tas`] — from the density.
+///
+/// # References
+///
+/// Method: `docs/methods/airspeed.md#eas_from_mach`.
+///
+/// Complete: the method page gives the derivation from stated equations.
 pub fn eas_from_mach<T: Float>(mach: T, static_pressure: T) -> Result<T, Error> {
     check_mach(mach)?;
     check_positive("static_pressure", static_pressure)?;
@@ -527,6 +589,12 @@ pub fn eas_from_mach<T: Float>(mach: T, static_pressure: T) -> Result<T, Error> 
 /// # See also
 ///
 /// - [`tas_from_eas`] — the inverse.
+///
+/// # References
+///
+/// Method: `docs/methods/airspeed.md#eas_from_tas`.
+///
+/// Complete: the method page gives the derivation from stated equations.
 pub fn eas_from_tas<T: Float>(tas: T, density: T) -> Result<T, Error> {
     check_nonneg("tas", tas)?;
     check_positive("density", density)?;
@@ -559,6 +627,12 @@ pub fn eas_from_tas<T: Float>(tas: T, density: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`eas_from_tas`] — the inverse.
+///
+/// # References
+///
+/// Method: `docs/methods/airspeed.md#tas_from_eas`.
+///
+/// Complete: the method page gives the derivation from stated equations.
 pub fn tas_from_eas<T: Float>(eas: T, density: T) -> Result<T, Error> {
     check_nonneg("eas", eas)?;
     check_positive("density", density)?;
@@ -591,6 +665,12 @@ pub fn tas_from_eas<T: Float>(eas: T, density: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`eas_from_mach`] — from the Mach number.
+///
+/// # References
+///
+/// Method: `docs/methods/airspeed.md#eas_from_cas`.
+///
+/// Not complete: the source was not read with a locator (read: via). Wikipedia contributors (2026), missing; read: via.
 pub fn eas_from_cas<T: Float>(cas: T, static_pressure: T) -> Result<T, Error> {
     check_nonneg("cas", cas)?;
     check_positive("static_pressure", static_pressure)?;
@@ -624,6 +704,12 @@ pub fn eas_from_cas<T: Float>(cas: T, static_pressure: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`dynamic_pressure`] — the air case.
+///
+/// # References
+///
+/// Method: `docs/methods/airspeed.md#dynamic_pressure_gamma`.
+///
+/// Complete: the method page gives the derivation from stated equations.
 pub fn dynamic_pressure_gamma<T: Float>(mach: T, static_pressure: T, gamma: T) -> Result<T, Error> {
     check_mach(mach)?;
     check_positive("static_pressure", static_pressure)?;
@@ -659,6 +745,10 @@ pub fn dynamic_pressure_gamma<T: Float>(mach: T, static_pressure: T, gamma: T) -
 /// # See also
 ///
 /// - [`dynamic_pressure_from_tas`] — from speed and density.
+///
+/// # References
+///
+/// Same method as `dynamic_pressure_gamma`.
 pub fn dynamic_pressure<T: Float>(mach: T, static_pressure: T) -> Result<T, Error> {
     dynamic_pressure_gamma(mach, static_pressure, T::from_f64(GAMMA))
 }
@@ -687,6 +777,12 @@ pub fn dynamic_pressure<T: Float>(mach: T, static_pressure: T) -> Result<T, Erro
 /// # See also
 ///
 /// - [`dynamic_pressure`] — from the Mach number.
+///
+/// # References
+///
+/// Method: `docs/methods/airspeed.md#dynamic_pressure_from_tas`.
+///
+/// Complete: the method page gives the definition.
 pub fn dynamic_pressure_from_tas<T: Float>(tas: T, density: T) -> Result<T, Error> {
     check_nonneg("tas", tas)?;
     check_positive("density", density)?;
@@ -717,6 +813,12 @@ pub fn dynamic_pressure_from_tas<T: Float>(tas: T, density: T) -> Result<T, Erro
 /// # See also
 ///
 /// - [`impact_pressure`] and [`dynamic_pressure`].
+///
+/// # References
+///
+/// Method: `docs/methods/airspeed.md#compressibility_ratio`.
+///
+/// Not complete: the source was not read with a locator (read: via). Wikipedia contributors (2026), missing; read: via.
 pub fn compressibility_ratio<T: Float>(mach: T) -> Result<T, Error> {
     check_mach(mach)?;
     let m = mach.to_f64();
@@ -752,6 +854,12 @@ pub fn compressibility_ratio<T: Float>(mach: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`static_temperature`] — the inverse.
+///
+/// # References
+///
+/// Method: `docs/methods/airspeed.md#total_temperature`.
+///
+/// Complete: the method page gives the derivation from stated equations.
 pub fn total_temperature<T: Float>(
     static_temperature: T,
     mach: T,
@@ -806,6 +914,12 @@ fn heat(t: f64, m: f64, r: f64) -> f64 {
 /// # See also
 ///
 /// - [`total_temperature`] — the forward map.
+///
+/// # References
+///
+/// Method: `docs/methods/airspeed.md#static_temperature`.
+///
+/// Complete: the method page gives the derivation from stated equations.
 pub fn static_temperature<T: Float>(
     total_temperature: T,
     mach: T,
@@ -841,6 +955,12 @@ pub fn static_temperature<T: Float>(
 /// # See also
 ///
 /// - [`feet_to_m`] — the length helper.
+///
+/// # References
+///
+/// Method: `docs/methods/airspeed.md#knots_to_ms`.
+///
+/// Complete: the method page gives the definition.
 pub fn knots_to_ms<T: Float>(knots: T) -> Result<T, Error> {
     check_finite("knots", knots)?;
     finite(T::from_f64(knots.to_f64() * 1852.0 / 3600.0))
@@ -869,6 +989,12 @@ pub fn knots_to_ms<T: Float>(knots: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`knots_to_ms`] — the speed helper.
+///
+/// # References
+///
+/// Method: `docs/methods/airspeed.md#feet_to_m`.
+///
+/// Complete: the method page gives the definition.
 pub fn feet_to_m<T: Float>(feet: T) -> Result<T, Error> {
     check_finite("feet", feet)?;
     finite(T::from_f64(feet.to_f64() * 0.3048))
@@ -903,6 +1029,10 @@ fn tp_at<T: Float>(h: T) -> Result<(f64, f64), Error> {
 /// # See also
 ///
 /// - [`impact_pressure`] — with a measured pressure.
+///
+/// # References
+///
+/// Same method as `impact_pressure`. Not complete: `impact_pressure` is not complete; `standard_atmosphere` is not complete.
 pub fn impact_pressure_at_altitude<T: Float>(mach: T, altitude: T) -> Result<T, Error> {
     check_mach(mach)?;
     let (_, p) = tp_at(altitude)?;
@@ -934,6 +1064,10 @@ pub fn impact_pressure_at_altitude<T: Float>(mach: T, altitude: T) -> Result<T, 
 /// # See also
 ///
 /// - [`cas_from_mach`] — with a measured pressure.
+///
+/// # References
+///
+/// Same method as `cas_from_mach`. Not complete: `cas_from_mach` is not complete; `standard_atmosphere` is not complete.
 pub fn cas_from_mach_at_altitude<T: Float>(mach: T, altitude: T) -> Result<T, Error> {
     check_mach(mach)?;
     let (_, p) = tp_at(altitude)?;
@@ -964,6 +1098,10 @@ pub fn cas_from_mach_at_altitude<T: Float>(mach: T, altitude: T) -> Result<T, Er
 /// # See also
 ///
 /// - [`mach_from_cas`] — with a measured pressure.
+///
+/// # References
+///
+/// Same method as `mach_from_cas`. Not complete: `mach_from_cas` is not complete; `standard_atmosphere` is not complete.
 pub fn mach_from_cas_at_altitude<T: Float>(cas: T, altitude: T) -> Result<T, Error> {
     check_nonneg("cas", cas)?;
     let (_, p) = tp_at(altitude)?;
@@ -995,6 +1133,10 @@ pub fn mach_from_cas_at_altitude<T: Float>(cas: T, altitude: T) -> Result<T, Err
 /// # See also
 ///
 /// - [`tas_from_mach`] — with a measured temperature.
+///
+/// # References
+///
+/// Same method as `tas_from_mach`. Not complete: `standard_atmosphere` is not complete.
 pub fn tas_from_mach_at_altitude<T: Float>(mach: T, altitude: T) -> Result<T, Error> {
     check_mach(mach)?;
     let (t, _) = tp_at(altitude)?;
@@ -1025,6 +1167,10 @@ pub fn tas_from_mach_at_altitude<T: Float>(mach: T, altitude: T) -> Result<T, Er
 /// # See also
 ///
 /// - [`tas_from_cas`] — with measured values.
+///
+/// # References
+///
+/// Same method as `tas_from_cas`. Not complete: `tas_from_cas` is not complete; `standard_atmosphere` is not complete.
 pub fn tas_from_cas_at_altitude<T: Float>(cas: T, altitude: T) -> Result<T, Error> {
     check_nonneg("cas", cas)?;
     let (t, p) = tp_at(altitude)?;
@@ -1056,6 +1202,10 @@ pub fn tas_from_cas_at_altitude<T: Float>(cas: T, altitude: T) -> Result<T, Erro
 /// # See also
 ///
 /// - [`cas_from_tas`] — with measured values.
+///
+/// # References
+///
+/// Same method as `cas_from_tas`. Not complete: `cas_from_tas` is not complete; `standard_atmosphere` is not complete.
 pub fn cas_from_tas_at_altitude<T: Float>(tas: T, altitude: T) -> Result<T, Error> {
     check_nonneg("tas", tas)?;
     let (t, p) = tp_at(altitude)?;
@@ -1086,6 +1236,10 @@ pub fn cas_from_tas_at_altitude<T: Float>(tas: T, altitude: T) -> Result<T, Erro
 /// # See also
 ///
 /// - [`eas_from_cas`] — with a measured pressure.
+///
+/// # References
+///
+/// Same method as `eas_from_cas`. Not complete: `eas_from_cas` is not complete; `standard_atmosphere` is not complete.
 pub fn eas_from_cas_at_altitude<T: Float>(cas: T, altitude: T) -> Result<T, Error> {
     check_nonneg("cas", cas)?;
     let (_, p) = tp_at(altitude)?;
@@ -1117,6 +1271,10 @@ pub fn eas_from_cas_at_altitude<T: Float>(cas: T, altitude: T) -> Result<T, Erro
 /// # See also
 ///
 /// - [`dynamic_pressure`] — with a measured pressure.
+///
+/// # References
+///
+/// Same method as `dynamic_pressure`. Not complete: `standard_atmosphere` is not complete.
 pub fn dynamic_pressure_at_altitude<T: Float>(mach: T, altitude: T) -> Result<T, Error> {
     check_mach(mach)?;
     let (_, p) = tp_at(altitude)?;
@@ -1173,6 +1331,10 @@ const fn from(lo: f64, open: bool) -> Range {
 /// # See also
 ///
 /// - [`mach_from_impact_pressure`] — the plain call.
+///
+/// # References
+///
+/// Same method as `mach_from_impact_pressure`. Not complete: `mach_from_impact_pressure` is not complete.
 pub fn mach_from_impact_pressure_u<T: Float>(
     qc: Measured<T>,
     static_pressure: Measured<T>,
@@ -1226,6 +1388,10 @@ pub fn mach_from_impact_pressure_u<T: Float>(
 /// # See also
 ///
 /// - [`cas_from_mach`] — the plain call.
+///
+/// # References
+///
+/// Same method as `cas_from_mach`. Not complete: `cas_from_mach` is not complete.
 pub fn cas_from_mach_u<T: Float>(
     mach: Measured<T>,
     static_pressure: Measured<T>,
@@ -1279,6 +1445,10 @@ pub fn cas_from_mach_u<T: Float>(
 /// # See also
 ///
 /// - [`tas_from_cas`] — the plain call.
+///
+/// # References
+///
+/// Same method as `tas_from_cas`. Not complete: `tas_from_cas` is not complete.
 pub fn tas_from_cas_u<T: Float>(
     cas: Measured<T>,
     static_pressure: Measured<T>,
@@ -1345,6 +1515,10 @@ pub fn tas_from_cas_u<T: Float>(
 /// # See also
 ///
 /// - [`total_temperature`] — the plain call.
+///
+/// # References
+///
+/// Same method as `total_temperature`.
 pub fn total_temperature_u<T: Float>(
     static_temperature: Measured<T>,
     mach: Measured<T>,

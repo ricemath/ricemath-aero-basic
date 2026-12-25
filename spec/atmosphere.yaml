@@ -17,6 +17,7 @@ formula: "T = T_b + L_b (H - H_b); P = P_b (T_b/T)^(g0 M/(R L_b)) or P_b exp(-g0
 range_note: "h from -5000 to 84852 m; p and rho between their values at the two ends; r0 > 0, z > -r0, h < r0; 0 <= mach < 1"
 citations:
   - source: "U.S. Standard Atmosphere 1976, as given in the Wikipedia article U.S. Standard Atmosphere (layer table and constants)"
+    work: ussa1976
     locator: "missing"
     read: via
     via: "the text that asked for this function, read 2026-12-24; the source was not read"

@@ -15,9 +15,11 @@ formula: "yt = 5 t (0.2969 sqrt(x) - 0.1260 x - 0.3516 x^2 + 0.2843 x^3 + a4 x^4
 range_note: "t in (0, 1]; m in [0, 0.5]; p in [0, 1), p > 0 when m > 0; x in [0, 1]; scale floor t (thickness), m (mean line), 1 (surface)"
 citations:
   - source: "Jacobs, E. N., Ward, K. E. and Pinkerton, R. M., NACA Report 460 (1933), the NACA 4-digit sections (public domain; not on this machine)"
+    work: jacobs1933
     locator: "missing"
     read: none
   - source: "Abbott, I. H. and von Doenhoff, A. E., Theory of Wing Sections (book; not on this machine)"
+    work: abbott1949
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"

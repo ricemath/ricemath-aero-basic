@@ -1,0 +1,388 @@
+# Register of public functions. See docs/bibliography/README.md.
+
+["impact_pressure"]
+kind = "same-as"
+of = "impact_pressure_gamma"
+note = "the same call with air gamma = 1.4"
+
+["mach_from_impact_pressure"]
+kind = "same-as"
+of = "mach_from_impact_pressure_gamma"
+note = "the same call with air gamma = 1.4"
+
+["dynamic_pressure"]
+kind = "same-as"
+of = "dynamic_pressure_gamma"
+note = "the same call with air gamma = 1.4"
+
+["impact_pressure_gamma"]
+kind = "published"
+method = "docs/methods/airspeed.md#impact_pressure_gamma"
+refs = [{ work = "wiki-pitot-2026", locator = "missing", read = "via", via = "task-text-2026-12-24", role = "formula" }]
+note = "Isentropic and Rayleigh pitot relations; the source was read only through the task text and has no locator."
+
+["mach_from_impact_pressure_gamma"]
+kind = "algorithm"
+method = "docs/methods/airspeed.md#mach_from_impact_pressure_gamma"
+refs = [{ work = "wiki-pitot-2026", locator = "missing", read = "via", via = "task-text-2026-12-24", role = "formula" }]
+note = "Inverts the impact pressure relation: closed form up to Mach 1, bisection above; the inversion is this repository's own step."
+
+["cas_from_mach"]
+kind = "algorithm"
+method = "docs/methods/airspeed.md#cas_from_mach"
+refs = [{ work = "wiki-pitot-2026", locator = "missing", read = "via", via = "task-text-2026-12-24", role = "formula" }]
+note = "CAS = a0 M(qc/P0) with a0 and P0 of sea level."
+
+["mach_from_cas"]
+kind = "algorithm"
+method = "docs/methods/airspeed.md#mach_from_cas"
+refs = [{ work = "wiki-pitot-2026", locator = "missing", read = "via", via = "task-text-2026-12-24", role = "formula" }]
+note = "Inverse of cas_from_mach."
+
+["cas_from_tas"]
+kind = "algorithm"
+method = "docs/methods/airspeed.md#cas_from_tas"
+refs = [{ work = "wiki-pitot-2026", locator = "missing", read = "via", via = "task-text-2026-12-24", role = "formula" }]
+note = "TAS to Mach by the speed of sound, then cas_from_mach."
+
+["tas_from_cas"]
+kind = "algorithm"
+method = "docs/methods/airspeed.md#tas_from_cas"
+refs = [{ work = "wiki-pitot-2026", locator = "missing", read = "via", via = "task-text-2026-12-24", role = "formula" }]
+note = "mach_from_cas, then Mach times the speed of sound."
+
+["eas_from_cas"]
+kind = "algorithm"
+method = "docs/methods/airspeed.md#eas_from_cas"
+refs = [{ work = "wiki-pitot-2026", locator = "missing", read = "via", via = "task-text-2026-12-24", role = "formula" }]
+note = "mach_from_cas, then eas_from_mach."
+
+["compressibility_ratio"]
+kind = "algorithm"
+method = "docs/methods/airspeed.md#compressibility_ratio"
+refs = [{ work = "wiki-pitot-2026", locator = "missing", read = "via", via = "task-text-2026-12-24", role = "formula" }]
+note = "Ratio of the impact pressure to the dynamic pressure; 1 at Mach 0."
+
+["tas_from_mach"]
+kind = "derived"
+method = "docs/methods/airspeed.md#tas_from_mach"
+refs = []
+note = "Derived from M = V/a and a = sqrt(gamma R T)."
+
+["mach_from_tas"]
+kind = "derived"
+method = "docs/methods/airspeed.md#mach_from_tas"
+refs = []
+note = "Derived from M = V/a and a = sqrt(gamma R T)."
+
+["eas_from_tas"]
+kind = "derived"
+method = "docs/methods/airspeed.md#eas_from_tas"
+refs = []
+note = "Derived from the equal dynamic pressure that defines EAS."
+
+["tas_from_eas"]
+kind = "derived"
+method = "docs/methods/airspeed.md#tas_from_eas"
+refs = []
+note = "Inverse of eas_from_tas."
+
+["eas_from_mach"]
+kind = "derived"
+method = "docs/methods/airspeed.md#eas_from_mach"
+refs = []
+note = "Derived from the equal dynamic pressure that defines EAS."
+
+["dynamic_pressure_gamma"]
+kind = "derived"
+method = "docs/methods/airspeed.md#dynamic_pressure_gamma"
+refs = []
+note = "Derived from q = rho V^2 / 2 and the speed of sound."
+
+["dynamic_pressure_from_tas"]
+kind = "definition"
+method = "docs/methods/airspeed.md#dynamic_pressure_from_tas"
+refs = []
+note = "q = rho V^2 / 2."
+
+["total_temperature"]
+kind = "derived"
+method = "docs/methods/airspeed.md#total_temperature"
+refs = []
+note = "Derived from the energy equation and the definition of the recovery factor."
+
+["static_temperature"]
+kind = "derived"
+method = "docs/methods/airspeed.md#static_temperature"
+refs = []
+note = "Inverse of total_temperature."
+
+["knots_to_ms"]
+kind = "definition"
+method = "docs/methods/airspeed.md#knots_to_ms"
+refs = []
+note = "1 knot = 1852 m per 3600 s (the nautical mile is defined as 1852 m)."
+
+["feet_to_m"]
+kind = "definition"
+method = "docs/methods/airspeed.md#feet_to_m"
+refs = []
+note = "1 foot = 0.3048 m exactly (international foot)."
+
+["impact_pressure_at_altitude"]
+kind = "same-as"
+of = "impact_pressure"
+uses = ["standard_atmosphere"]
+note = "Takes T and P from standard_atmosphere at the altitude."
+
+["cas_from_mach_at_altitude"]
+kind = "same-as"
+of = "cas_from_mach"
+uses = ["standard_atmosphere"]
+note = "Takes T and P from standard_atmosphere at the altitude."
+
+["mach_from_cas_at_altitude"]
+kind = "same-as"
+of = "mach_from_cas"
+uses = ["standard_atmosphere"]
+note = "Takes T and P from standard_atmosphere at the altitude."
+
+["tas_from_mach_at_altitude"]
+kind = "same-as"
+of = "tas_from_mach"
+uses = ["standard_atmosphere"]
+note = "Takes T and P from standard_atmosphere at the altitude."
+
+["tas_from_cas_at_altitude"]
+kind = "same-as"
+of = "tas_from_cas"
+uses = ["standard_atmosphere"]
+note = "Takes T and P from standard_atmosphere at the altitude."
+
+["cas_from_tas_at_altitude"]
+kind = "same-as"
+of = "cas_from_tas"
+uses = ["standard_atmosphere"]
+note = "Takes T and P from standard_atmosphere at the altitude."
+
+["eas_from_cas_at_altitude"]
+kind = "same-as"
+of = "eas_from_cas"
+uses = ["standard_atmosphere"]
+note = "Takes T and P from standard_atmosphere at the altitude."
+
+["dynamic_pressure_at_altitude"]
+kind = "same-as"
+of = "dynamic_pressure"
+uses = ["standard_atmosphere"]
+note = "Takes T and P from standard_atmosphere at the altitude."
+
+["mach_from_impact_pressure_u"]
+kind = "same-as"
+of = "mach_from_impact_pressure"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["cas_from_mach_u"]
+kind = "same-as"
+of = "cas_from_mach"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["tas_from_cas_u"]
+kind = "same-as"
+of = "tas_from_cas"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["total_temperature_u"]
+kind = "same-as"
+of = "total_temperature"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["standard_atmosphere"]
+kind = "published"
+method = "docs/methods/atmosphere.md#standard_atmosphere"
+refs = [{ work = "ussa1976", locator = "missing", read = "via", via = "task-text-2026-12-24", role = "formula" }]
+note = "Layer table and constants of the 1976 atmosphere; read only through the task text, no locator."
+
+["geopotential_altitude"]
+kind = "derived"
+method = "docs/methods/atmosphere.md#geopotential_altitude"
+refs = []
+note = "Derived from an inverse-square gravity."
+
+["geometric_altitude"]
+kind = "derived"
+method = "docs/methods/atmosphere.md#geometric_altitude"
+refs = []
+note = "Inverse of geopotential_altitude."
+
+["pressure_altitude"]
+kind = "algorithm"
+method = "docs/methods/atmosphere.md#pressure_altitude"
+uses = ["standard_atmosphere"]
+refs = [{ work = "ussa1976", locator = "missing", read = "via", via = "task-text-2026-12-24", role = "formula" }]
+note = "Inverts the pressure of standard_atmosphere layer by layer."
+
+["density_altitude"]
+kind = "algorithm"
+method = "docs/methods/atmosphere.md#density_altitude"
+uses = ["standard_atmosphere"]
+refs = [{ work = "ussa1976", locator = "missing", read = "via", via = "task-text-2026-12-24", role = "formula" }]
+note = "Inverts the density of standard_atmosphere layer by layer."
+
+["prandtl_glauert"]
+kind = "published"
+method = "docs/methods/atmosphere.md#prandtl_glauert"
+refs = []
+note = "No source text was read for the rule value / sqrt(1 - M^2)."
+
+["batch_kernel"]
+kind = "definition"
+method = "docs/methods/batch.md#batch_kernel"
+refs = []
+note = "Returns the name of the kernel in use."
+
+["naca4_thickness_batch"]
+kind = "same-as"
+of = "naca4_thickness"
+note = "One call per element; errors are kept per element."
+
+["naca4_camber_batch"]
+kind = "same-as"
+of = "naca4_camber"
+note = "One call per element; errors are kept per element."
+
+["elliptic_wing_batch"]
+kind = "same-as"
+of = "elliptic_wing"
+note = "One call per element; errors are kept per element."
+
+["joukowski_point"]
+kind = "definition"
+method = "docs/methods/joukowski.md#joukowski_point"
+refs = [{ work = "joukowski1910", locator = "missing", read = "none", role = "see-also" }, { work = "katz-plotkin", locator = "missing", read = "none", role = "see-also" }]
+note = "The Joukowski map of a point of a circle through zeta = 1."
+
+["joukowski_lift"]
+kind = "derived"
+method = "docs/methods/joukowski.md#joukowski_lift"
+refs = [{ work = "joukowski1910", locator = "missing", read = "none", role = "see-also" }, { work = "katz-plotkin", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived from the circle flow, the Kutta condition and the lift theorem."
+
+["joukowski_cp"]
+kind = "derived"
+method = "docs/methods/joukowski.md#joukowski_cp"
+refs = [{ work = "joukowski1910", locator = "missing", read = "none", role = "see-also" }, { work = "katz-plotkin", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived from the circle surface speed and the map derivative."
+
+["lifting_line"]
+kind = "algorithm"
+method = "docs/methods/lifting_line.md#lifting_line"
+refs = [{ work = "prandtl1918", locator = "missing", read = "none", role = "formula" }, { work = "anderson-aero", locator = "missing", read = "none", role = "see-also" }]
+note = "Fourier series of the circulation solved by collocation; the equations are written in the module doc, not taken from a read source."
+
+["elliptic_wing"]
+kind = "published"
+method = "docs/methods/lifting_line.md#elliptic_wing"
+refs = [{ work = "prandtl1918", locator = "missing", read = "none", role = "formula" }, { work = "anderson-aero", locator = "missing", read = "none", role = "see-also" }]
+note = "Closed form for an elliptic wing."
+
+["lifting_line_general"]
+kind = "algorithm"
+method = "docs/methods/lifting_line_general.md#lifting_line_general"
+refs = [{ work = "prandtl1918", locator = "missing", read = "none", role = "formula" }]
+note = "Collocation with a chord shape set by taper; derived in the module doc without a read source."
+
+["lifting_line_nonlinear"]
+kind = "algorithm"
+method = "docs/methods/lifting_line_general.md#lifting_line_nonlinear"
+refs = [{ work = "prandtl1918", locator = "missing", read = "none", role = "formula" }]
+note = "Damped fixed point on the same series; derived in the module doc without a read source."
+
+["solve_dense"]
+kind = "derived"
+method = "docs/methods/linalg.md#solve_dense"
+refs = []
+note = "Gaussian elimination with row swaps."
+
+["naca4_thickness"]
+kind = "published"
+method = "docs/methods/naca4.md#naca4_thickness"
+refs = [{ work = "jacobs1933", locator = "missing", read = "none", role = "formula" }, { work = "abbott1949", locator = "missing", read = "none", role = "see-also" }]
+note = "The polynomial is a fitted formula of the section family."
+
+["naca4_camber"]
+kind = "published"
+method = "docs/methods/naca4.md#naca4_camber"
+refs = [{ work = "jacobs1933", locator = "missing", read = "none", role = "formula" }, { work = "abbott1949", locator = "missing", read = "none", role = "see-also" }]
+note = "Two parabolic arcs."
+
+["naca4_surface"]
+kind = "derived"
+method = "docs/methods/naca4.md#naca4_surface"
+uses = ["naca4_thickness", "naca4_camber"]
+refs = []
+note = "Derived from the offset along the normal of the mean line."
+
+["naca4_thickness_max"]
+kind = "derived"
+method = "docs/methods/naca4.md#naca4_thickness_max"
+uses = ["naca4_thickness"]
+refs = []
+note = "Derived: the root of the slope of the thickness polynomial."
+
+["naca5_constants"]
+kind = "published"
+method = "docs/methods/naca5.md#naca5_constants"
+refs = [{ work = "jacobs1935", locator = "missing", read = "none", role = "formula" }, { work = "abbott1949", locator = "missing", read = "none", role = "see-also" }]
+note = "Solves for m and k1 of the 5-digit mean line."
+
+["naca5_camber"]
+kind = "published"
+method = "docs/methods/naca5.md#naca5_camber"
+refs = [{ work = "jacobs1935", locator = "missing", read = "none", role = "formula" }, { work = "abbott1949", locator = "missing", read = "none", role = "see-also" }]
+note = "The cubic mean line."
+
+["naca5_surface"]
+kind = "derived"
+method = "docs/methods/naca5.md#naca5_surface"
+uses = ["naca4_thickness", "naca5_camber"]
+refs = []
+note = "Derived from the offset along the normal of the mean line."
+
+["naca5_reflex_constants"]
+kind = "published"
+method = "docs/methods/naca5_reflexed.md#naca5_reflex_constants"
+refs = [{ work = "jacobs1935", locator = "p. 522, the reflexed mean line equations, the ratio k2/k1 and Table I (m, k1)", read = "direct", role = "formula" }, { work = "ladson1996", locator = "p. 8, the 3-digit reflex equations and the table of m, r, k1, k2/k1", read = "direct", role = "formula" }]
+note = "Four designations only: 221, 231, 241, 251."
+
+["naca5_reflex_camber"]
+kind = "published"
+method = "docs/methods/naca5_reflexed.md#naca5_reflex_camber"
+refs = [{ work = "jacobs1935", locator = "p. 522, the reflexed mean line equations, the ratio k2/k1 and Table I (m, k1)", read = "direct", role = "formula" }, { work = "ladson1996", locator = "p. 8, the 3-digit reflex equations and the table of m, r, k1, k2/k1", read = "direct", role = "formula" }]
+note = "The design lift is scaled from the table value 0.3."
+
+["naca5_reflex_surface"]
+kind = "derived"
+method = "docs/methods/naca5_reflexed.md#naca5_reflex_surface"
+uses = ["naca4_thickness", "naca5_reflex_camber"]
+refs = []
+note = "Derived from the offset along the normal of the mean line."
+
+["naca6_mean_line_g_h"]
+kind = "published"
+method = "docs/methods/naca6.md#naca6_mean_line_g_h"
+refs = [{ work = "ladson1996", locator = "p. 8, the 6-series equation with g and h", read = "direct", role = "formula" }, { work = "abbott1945", locator = "listed as the origin of the mean lines; equations taken from TM 4741", read = "none", role = "see-also" }]
+note = "The constants g and h of the 6-series mean line."
+
+["naca6_mean_line"]
+kind = "published"
+method = "docs/methods/naca6.md#naca6_mean_line"
+refs = [{ work = "ladson1996", locator = "p. 8, the 6-series equation with g and h", read = "direct", role = "formula" }, { work = "abbott1945", locator = "listed as the origin of the mean lines; equations taken from TM 4741", read = "none", role = "see-also" }]
+note = "The 6-series mean line for a loading that is constant to x = a."
+
+["naca4_nodes"]
+kind = "derived"
+method = "docs/methods/nodes.md#naca4_nodes"
+uses = ["naca4_surface"]
+refs = []
+note = "Derived from cosine spacing of the points."
