@@ -799,8 +799,12 @@ module ricemath_aerobasic
   public :: rm_aerobasic_thin_naca4, rm_aerobasic_thin_naca4_f32
   public :: rm_aerobasic_thin_naca4_fourier, rm_aerobasic_thin_naca4_fourier_f32
   public :: rm_aerobasic_vlm, rm_aerobasic_vlm_f32, rm_aerobasic_error_kind
-  public :: rm_aerobasic_standard_atmosphere, rm_aerobasic_standard_atmosphere_f32, rm_aerobasic_geopotential_altitude, rm_aerobasic_geopotential_altitude_f32, rm_aerobasic_geometric_altitude, rm_aerobasic_geometric_altitude_f32
-  public :: rm_aerobasic_pressure_altitude, rm_aerobasic_pressure_altitude_f32, rm_aerobasic_density_altitude, rm_aerobasic_density_altitude_f32, rm_aerobasic_prandtl_glauert, rm_aerobasic_prandtl_glauert_f32
+  public :: rm_aerobasic_standard_atmosphere, rm_aerobasic_standard_atmosphere_f32
+  public :: rm_aerobasic_geopotential_altitude, rm_aerobasic_geopotential_altitude_f32
+  public :: rm_aerobasic_geometric_altitude, rm_aerobasic_geometric_altitude_f32
+  public :: rm_aerobasic_pressure_altitude, rm_aerobasic_pressure_altitude_f32
+  public :: rm_aerobasic_density_altitude, rm_aerobasic_density_altitude_f32
+  public :: rm_aerobasic_prandtl_glauert, rm_aerobasic_prandtl_glauert_f32
   public :: aerobasic_standard_atmosphere, aerobasic_geopotential_altitude, aerobasic_geometric_altitude
   public :: aerobasic_pressure_altitude, aerobasic_density_altitude, aerobasic_prandtl_glauert
 
