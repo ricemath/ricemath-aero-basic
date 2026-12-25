@@ -1,4 +1,6 @@
 # Changelog
+- Add the measured-input overload of `Naca4.Surface` to Ada (four outputs, seam and near-limit notes), with `Uncertain.Result_List` for functions with more than one output.
+- Add measured-input overloads of `Lifting_Line.Elliptic_Wing` and `Naca4.Thickness` to Ada, and `tools/ada_uncertainty_coverage.py`, which lists the functions that the C header has and ada/ lacks.
 
 - Add the six atmosphere functions to Go (`StandardAtmosphere` and five more) and to the WebAssembly module and JavaScript wrapper, with tests that replay `tests/fixtures/atmosphere.tsv`.
 - Add the six atmosphere functions to the C library, C#, Java, Python, Perl, MATLAB and Octave, R and Fortran.
@@ -13,6 +15,7 @@ All notable changes for users of ricemath-aero-basic. Each release has its own h
 
 ## Unreleased
 
+- Build a Python source package and wheels for free-threaded Python 3.14t in `wheels.yml` (artifacts `extra-*`, not published).
 - Fortran: add the functions kp_delta_star_ratio, kp_theta_ratio, kp_wall_shear_parameter, ludwieg_tillmann_cf, thwaites_lambda and thwaites_theta (measured forms for all but thwaites_theta); COBOL: test call of thwaites_theta; the gate runs the Fortran tests.
 - Docs: the guide page "Numbers with an uncertainty", an uncertainty section in the README, and an uncertain-form line for each function in the functions page. Plain calls do not change.
 - Perl: measured values need a C library newer than 0.1.2; a missing `_propagate` export throws `LibraryNotFound` saying the C library is too old, and the measured tests skip with that reason unless `RICEMATH_AERO_BASIC_REQUIRE` is set.

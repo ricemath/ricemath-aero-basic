@@ -131,4 +131,96 @@ is
          end if;
       end loop;
    end Elliptic_Wing;
+
+   --  Measured overloads. The derivatives are written here in Ada.
+   procedure Elliptic_Wing
+     (Aspect_Ratio, A0, Alpha : Measured;
+      Corr                    : Correlation_Matrix;
+      Cl, Cdi                 : out Measured_Result;
+      Ok                      : out Boolean;
+      E                       : out Error)
+   is
+      S    : constant Unc.Real_Array :=
+        [Aspect_Ratio.Std_Dev, A0.Std_Dev, Alpha.Std_Dev];
+      P    : Pair;
+      Pa   : Real;
+      D    : Real;
+      Val  : Real;
+      G1   : Unc.Real_Array (1 .. 3);
+      G2   : Unc.Real_Array (1 .. 3);
+      Note : Unc.Note_Record;
+   begin
+      Cl := (Inputs => 3, others => <>);
+      Cdi := (Inputs => 3, others => <>);
+      Unc.Check_Std_Devs (S, Ok, E);
+      if not Ok then
+         return;
+      end if;
+      Unc.Check_Corr (Corr, 3, Ok, E);
+      if not Ok then
+         return;
+      end if;
+      Elliptic_Wing (Aspect_Ratio.Value, A0.Value, Alpha.Value, P, Ok, E);
+      if not Ok then
+         return;
+      end if;
+      Pa := Pi_R * Aspect_Ratio.Value;
+      D := 1.0 + A0.Value / Pa;
+      Val := A0.Value * Alpha.Value / D;
+      G1 :=
+        [A0.Value
+         * A0.Value
+         * Alpha.Value
+         / (Pi_R * Aspect_Ratio.Value * Aspect_Ratio.Value * D * D),
+         Alpha.Value / (D * D),
+         A0.Value / D];
+      G2 :=
+        [2.0 * Val * G1 (1) / Pa - Val * Val / (Pa * Aspect_Ratio.Value),
+         2.0 * Val * G1 (2) / Pa,
+         2.0 * Val * G1 (3) / Pa];
+      for K in 1 .. 3 loop
+         if Ok then
+            Ops.Finite (G1 (K), Ok, E);
+         end if;
+         if Ok then
+            Ops.Finite (G2 (K), Ok, E);
+         end if;
+      end loop;
+      if not Ok then
+         return;
+      end if;
+      if Unc.Near_Limit_Of
+           (Aspect_Ratio.Value, Aspect_Ratio.Std_Dev, 0.0, Real'Last)
+      then
+         Note := Unc.Near ("aspect_ratio");
+      elsif Unc.Near_Limit_Of (A0.Value, A0.Std_Dev, 0.0, Real'Last) then
+         Note := Unc.Near ("a0");
+      end if;
+      Cl :=
+        (Inputs   => 3,
+         Value    => P (0),
+         Std_Dev  => Unc.Deviation (G1, S, Corr),
+         Gradient => G1,
+         Note     => Note);
+      Cdi :=
+        (Inputs   => 3,
+         Value    => P (1),
+         Std_Dev  => Unc.Deviation (G2, S, Corr),
+         Gradient => G2,
+         Note     => Note);
+   exception
+      when Constraint_Error =>
+         Ok := False;
+         E := (Kind => Not_Finite);
+   end Elliptic_Wing;
+
+   procedure Elliptic_Wing
+     (Aspect_Ratio, A0, Alpha : Measured;
+      Cl, Cdi                 : out Measured_Result;
+      Ok                      : out Boolean;
+      E                       : out Error) is
+   begin
+      Elliptic_Wing
+        (Aspect_Ratio, A0, Alpha, Unc.Identity (3), Cl, Cdi, Ok, E);
+   end Elliptic_Wing;
 end Ricemath_Aero_Basic.Lifting_Line;

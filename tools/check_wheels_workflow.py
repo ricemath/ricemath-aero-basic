@@ -29,6 +29,7 @@ PUBLISH = (
     f"uses: {ACTION}",
     "packages-dir: dist",
 )
+EXTRA_JOBS = ["wheels", "sdist", "freethreaded", "publish"]
 PLATFORMS = {
     "ubuntu-24.04",
     "ubuntu-24.04-arm",
@@ -37,6 +38,22 @@ PLATFORMS = {
     "windows-2025",
     "windows-11-arm",
 }
+
+
+def extra_faults(jobs: str) -> list[str]:
+    """Return the faults of the jobs sdist and freethreaded: their artifacts are named extra-*."""
+    faults = []
+    for job in ("sdist", "freethreaded"):
+        body = jobs.partition(f"\n  {job}:\n")[2]
+        body = re.split(r"\n  [\w-]+:\n", body)[0]
+        names = re.findall(r"^\s+name: (extra-.+|wheels-.+)$", body, re.MULTILINE)
+        if not names or any(not name.startswith("extra-") for name in names):
+            faults.append(f"{job}: every artifact name must start with extra-")
+        if "needs:" in body or "id-token" in body:
+            faults.append(f"{job}: must not need another job or ask for id-token")
+    if "name: extra-sdist" not in jobs or '"3.14t"' not in jobs:
+        faults.append("the jobs must upload extra-sdist and build for Python 3.14t")
+    return faults
 
 
 def check(text: str) -> list[str]:
@@ -48,8 +65,9 @@ def check(text: str) -> list[str]:
     if "\npermissions:\n  contents: read\n" not in text:
         faults.append("the workflow permission must be contents: read")
     jobs = text.partition("\njobs:\n")[2]
-    if re.findall(r"^  ([\w-]+):$", jobs, re.MULTILINE) != ["wheels", "publish"]:
-        faults.append("the jobs must be wheels and publish")
+    if re.findall(r"^  ([\w-]+):$", jobs, re.MULTILINE) != EXTRA_JOBS:
+        faults.append("the jobs must be wheels, sdist, freethreaded and publish")
+    faults += extra_faults(jobs)
     publish = jobs.partition("\n  publish:\n")[2]
     start = 0
     for part in PUBLISH:
@@ -79,6 +97,8 @@ def self_test(text: str) -> list[str]:
         "no checkout in publish": (checkout.group(0) if checkout else "", ""),
         "token": ("packages-dir: dist", "packages-dir: dist\n          password: x"),
         "id-token in wheels": ("    strategy:\n", permission + "    strategy:\n"),
+        "sdist artifact takes the wheels name": ("name: extra-sdist", "name: wheels-sdist"),
+        "free-threaded artifact name": ("name: extra-freethreaded-", "name: wheels-ft-"),
         "retired runner": ("os: macos-15,", "os: macos-14,"),
         "no version check": ("${GITHUB_REF_NAME#py-v}", "0"),
     }

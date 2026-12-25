@@ -2,6 +2,7 @@
 """The ctypes layer: every function over the C library of `capi/`."""
 
 import ctypes as ct
+import importlib.util
 import inspect
 import os
 import sys
@@ -122,8 +123,17 @@ _SCALAR = {
 }
 
 
+def _module_file() -> Path | None:
+    """Give the file of the pyo3 module, found without an import, or None."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    return Path(spec.origin) if spec is not None and spec.origin else None
+
+
 def _find_library() -> Path:
-    """Give the path of the C library: the variable, the wheel, then the repository build."""
+    """Give the path of the C library: the variable, the wheel, the repository build, the module."""
     name = {
         "darwin": "libricemath_aero_basic_capi.dylib",
         "win32": "ricemath_aero_basic_capi.dll",
@@ -132,10 +142,15 @@ def _find_library() -> Path:
     configured = os.environ.get(VARIABLE)
     bundled = here / "_lib" / name
     built = here.parents[1] / "target" / "release" / name
-    for path in [Path(configured)] if configured else [bundled, built]:
+    module = _module_file()
+    candidates = [bundled, built] + ([module] if module else [])
+    for path in [Path(configured)] if configured else candidates:
         if path.is_file():
             return path.resolve()
-    message = f"{VARIABLE}={configured!r}; wheel library={bundled}; repository library={built}"
+    message = (
+        f"{VARIABLE}={configured!r}; wheel library={bundled}; repository library={built}; "
+        f"pyo3 module file={module}"
+    )
     raise _types.LibraryNotFoundError(message)
 
 
