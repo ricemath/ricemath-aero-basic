@@ -9,10 +9,10 @@ import (
 	"testing"
 )
 
-// atmosphereRows reads the reference file of the Rust tests in place.
+// atmosphereRows reads the byte copy of the reference file of the Rust tests.
 func atmosphereRows(t *testing.T) [][]string {
 	t.Helper()
-	data, err := os.ReadFile("../tests/fixtures/atmosphere.tsv")
+	data, err := os.ReadFile("testdata/fixtures/atmosphere.tsv")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -19,3 +19,4 @@ Start: fix clippy unreadable_literal in wasm tests (gate fails at clippy).
 - 2026-12-25T11:28:32Z launcher: no commit for 60 s; 1122 s elapsed. Files changed so far: docs/worker-notes/demand-b30ceb78102740b4afdfb998e8da02fe.md.
 - 2026-12-25T11:29:32Z launcher: no commit for 60 s; 1183 s elapsed. Files changed so far: docs/worker-notes/demand-b30ceb78102740b4afdfb998e8da02fe.md.
 - 2026-12-25T11:30:33Z launcher: no commit for 60 s; 1243 s elapsed. Files changed so far: docs/worker-notes/demand-b30ceb78102740b4afdfb998e8da02fe.md.
+Go atmosphere test read ../tests in module-alone copy; now reads testdata copy (cp of original). Next: rerun gate.
