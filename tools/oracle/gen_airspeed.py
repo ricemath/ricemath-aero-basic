@@ -100,23 +100,58 @@ def rows() -> list[tuple[str, list[str], Num]]:
             ("impact_pressure", [ms, ps], qc),
             ("mach_from_impact_pressure", [qcs, ps], mach_of(mp.mpf(qcs) / p)),
             ("cas_from_mach", [ms, ps], cas),
-            ("mach_from_cas", [cass, ps], mach_of(qc_ratio(mp.mpf(cass) / A0) * P0 / p)),
+            (
+                "mach_from_cas",
+                [cass, ps],
+                mach_of(qc_ratio(mp.mpf(cass) / A0) * P0 / p),
+            ),
             ("tas_from_mach", [ms, ts], tas),
             ("mach_from_tas", [tass, ts], mp.mpf(tass) / sound(t)),
-            ("cas_from_tas", [tass, ps, ts], A0 * mach_of(qc_ratio(mp.mpf(tass) / sound(t)) * p / P0)),
-            ("tas_from_cas", [cass, ps, ts],
-             sound(t) * mach_of(qc_ratio(mp.mpf(cass) / A0) * P0 / p)),
+            (
+                "cas_from_tas",
+                [tass, ps, ts],
+                A0 * mach_of(qc_ratio(mp.mpf(tass) / sound(t)) * p / P0),
+            ),
+            (
+                "tas_from_cas",
+                [cass, ps, ts],
+                sound(t) * mach_of(qc_ratio(mp.mpf(cass) / A0) * P0 / p),
+            ),
             ("eas_from_mach", [ms, ps], eas),
-            ("eas_from_tas", [tass, dec(rho)], mp.mpf(tass) * mp.sqrt(mp.mpf(dec(rho)) / RHO0)),
-            ("eas_from_cas", [cass, ps],
-             A0 * mach_of(qc_ratio(mp.mpf(cass) / A0) * P0 / p) * mp.sqrt(p / P0)),
+            (
+                "eas_from_tas",
+                [tass, dec(rho)],
+                mp.mpf(tass) * mp.sqrt(mp.mpf(dec(rho)) / RHO0),
+            ),
+            (
+                "eas_from_cas",
+                [cass, ps],
+                A0 * mach_of(qc_ratio(mp.mpf(cass) / A0) * P0 / p) * mp.sqrt(p / P0),
+            ),
             ("dynamic_pressure", [ms, ps], q),
-            ("dynamic_pressure_from_tas", [tass, dec(rho)], mp.mpf(dec(rho)) * mp.mpf(tass) ** 2 / 2),
-            ("total_temperature", [ts, ms, "0.85"], t * (1 + mp.mpf("0.85") * (G - 1) / 2 * m * m)),
-            ("sutherland_viscosity", [ts, "1.716e-5", "273.15", "110.4"],
-             mp.mpf("1.716e-5") * (t / mp.mpf("273.15")) ** mp.mpf("1.5")
-             * (mp.mpf("273.15") + mp.mpf("110.4")) / (t + mp.mpf("110.4"))),
-            ("reynolds_per_length", [ms, ps, ts, "1.8e-5"], rho * tas / mp.mpf("1.8e-5")),
+            (
+                "dynamic_pressure_from_tas",
+                [tass, dec(rho)],
+                mp.mpf(dec(rho)) * mp.mpf(tass) ** 2 / 2,
+            ),
+            (
+                "total_temperature",
+                [ts, ms, "0.85"],
+                t * (1 + mp.mpf("0.85") * (G - 1) / 2 * m * m),
+            ),
+            (
+                "sutherland_viscosity",
+                [ts, "1.716e-5", "273.15", "110.4"],
+                mp.mpf("1.716e-5")
+                * (t / mp.mpf("273.15")) ** mp.mpf("1.5")
+                * (mp.mpf("273.15") + mp.mpf("110.4"))
+                / (t + mp.mpf("110.4")),
+            ),
+            (
+                "reynolds_per_length",
+                [ms, ps, ts, "1.8e-5"],
+                rho * tas / mp.mpf("1.8e-5"),
+            ),
         ]
         if m > 0:
             out.append(("compressibility_ratio", [ms], qc_ratio(m) / (G / 2 * m * m)))
@@ -141,7 +176,11 @@ def sha(path: pathlib.Path) -> str:
 def update_manifest(fixture: pathlib.Path) -> None:
     """Replace or append only the two airspeed lines; every other line stays as it is."""
     manifest = ROOT / "tests/fixtures/MANIFEST"
-    body = [t for t in fixture.read_text(encoding="utf-8").splitlines() if not t.startswith("#")]
+    body = [
+        t
+        for t in fixture.read_text(encoding="utf-8").splitlines()
+        if not t.startswith("#")
+    ]
     mine = {
         FIXTURE: sha(fixture) + "  " + str(len(body) - 1) + "  " + FIXTURE,
         GENERATOR: sha(ROOT / GENERATOR) + "  0  " + GENERATOR,
