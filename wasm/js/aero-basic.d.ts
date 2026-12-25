@@ -134,6 +134,29 @@ export interface Functions {
   pressureAltitude(p: number): number;
   densityAltitude(rho: number): number;
   prandtlGlauert(value: number, mach: number): number;
+  impactPressureGamma(mach: number, static_pressure: number, gamma: number): number;
+  impactPressure(mach: number, static_pressure: number): number;
+  machFromImpactPressureGamma(qc: number, static_pressure: number, gamma: number): number;
+  machFromImpactPressure(qc: number, static_pressure: number): number;
+  casFromMach(mach: number, static_pressure: number): number;
+  machFromCas(cas: number, static_pressure: number): number;
+  tasFromMach(mach: number, temperature: number): number;
+  machFromTas(tas: number, temperature: number): number;
+  casFromTas(tas: number, static_pressure: number, temperature: number): number;
+  tasFromCas(cas: number, static_pressure: number, temperature: number): number;
+  easFromMach(mach: number, static_pressure: number): number;
+  easFromTas(tas: number, density: number): number;
+  tasFromEas(eas: number, density: number): number;
+  easFromCas(cas: number, static_pressure: number): number;
+  dynamicPressureGamma(mach: number, static_pressure: number, gamma: number): number;
+  dynamicPressure(mach: number, static_pressure: number): number;
+  dynamicPressureFromTas(tas: number, density: number): number;
+  compressibilityRatio(mach: number): number;
+  totalTemperature(static_temperature: number, mach: number, recovery_factor: number): number;
+  staticTemperature(total_temperature: number, mach: number, recovery_factor: number): number;
+  knotsToMs(knots: number): number;
+  feetToM(feet: number): number;
+  impactPressureAtAltitude(mach: number, altitude: number): number;
   casFromMachAtAltitude(mach: number, altitude: number): number;
   machFromCasAtAltitude(cas: number, altitude: number): number;
   tasFromMachAtAltitude(mach: number, altitude: number): number;
@@ -141,6 +164,10 @@ export interface Functions {
   casFromTasAtAltitude(tas: number, altitude: number): number;
   easFromCasAtAltitude(cas: number, altitude: number): number;
   dynamicPressureAtAltitude(mach: number, altitude: number): number;
+  sutherlandViscosity(t: number, mu_ref: number, t_ref: number, s: number): number;
+  kinematicViscosity(mu: number, density: number): number;
+  reynoldsNumber(density: number, speed: number, length: number, mu: number): number;
+  reynoldsPerLength(mach: number, static_pressure: number, temperature: number, mu: number): number;
 }
 
 /** The loaded module. */
