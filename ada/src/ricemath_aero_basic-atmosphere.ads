@@ -19,22 +19,13 @@ is
 
    --  Gives [T, P, rho, a] at the geopotential altitude H in m.
    procedure Standard_Atmosphere
-     (H      : Real;
-      Result : out State;
-      Ok     : out Boolean;
-      E      : out Error);
+     (H : Real; Result : out State; Ok : out Boolean; E : out Error);
    --  Gives H = r0 z / (r0 + z) in m.
    procedure Geopotential_Altitude
-     (Z, R0  : Real;
-      Result : out Real;
-      Ok     : out Boolean;
-      E      : out Error);
+     (Z, R0 : Real; Result : out Real; Ok : out Boolean; E : out Error);
    --  Gives z = r0 H / (r0 - H) in m.
    procedure Geometric_Altitude
-     (H, R0  : Real;
-      Result : out Real;
-      Ok     : out Boolean;
-      E      : out Error);
+     (H, R0 : Real; Result : out Real; Ok : out Boolean; E : out Error);
    --  Gives the geopotential altitude in m of the standard pressure P (Pa).
    procedure Pressure_Altitude
      (P : Real; Result : out Real; Ok : out Boolean; E : out Error);
@@ -43,8 +34,5 @@ is
      (Rho : Real; Result : out Real; Ok : out Boolean; E : out Error);
    --  Gives value / sqrt (1 - M^2); Mach in [0, 1).
    procedure Prandtl_Glauert
-     (Value, Mach : Real;
-      Result      : out Real;
-      Ok          : out Boolean;
-      E           : out Error);
+     (Value, Mach : Real; Result : out Real; Ok : out Boolean; E : out Error);
 end Ricemath_Aero_Basic.Atmosphere;

@@ -7,15 +7,15 @@ is
    package Ops is new Ricemath_Aero_Basic.Float_Ops (Real);
    package W is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
 
-   G0      : constant Long_Float := 9.80665;
-   Molar   : constant Long_Float := 0.0289644;
-   Gas_R   : constant Long_Float := 8.31432;
-   Gamma   : constant Long_Float := 1.4;
-   T0      : constant Long_Float := 288.15;
-   P0      : constant Long_Float := 101325.0;
-   H_Min   : constant Long_Float := -5000.0;
-   H_Max   : constant Long_Float := 84852.0;
-   Layers  : constant := 7;
+   G0     : constant Long_Float := 9.80665;
+   Molar  : constant Long_Float := 0.0289644;
+   Gas_R  : constant Long_Float := 8.31432;
+   Gamma  : constant Long_Float := 1.4;
+   T0     : constant Long_Float := 288.15;
+   P0     : constant Long_Float := 101325.0;
+   H_Min  : constant Long_Float := -5000.0;
+   H_Max  : constant Long_Float := 84852.0;
+   Layers : constant := 7;
 
    type Pair is array (1 .. 2) of Long_Float;
    type Layer_Table is array (1 .. Layers) of Pair;
@@ -53,7 +53,9 @@ is
    begin
       for K in 1 .. Layers - 1 loop
          exit when K >= I;
-         S := Advance (S.T, S.P, Table (K) (2), Table (K + 1) (1) - Table (K) (1));
+         S :=
+           Advance
+             (S.T, S.P, Table (K) (2), Table (K + 1) (1) - Table (K) (1));
          Cur := Table (K + 1);
       end loop;
       return (Cur (1), Cur (2), S.T, S.P);
@@ -129,10 +131,7 @@ is
    end Output;
 
    procedure Standard_Atmosphere
-     (H      : Real;
-      Result : out State;
-      Ok     : out Boolean;
-      E      : out Error)
+     (H : Real; Result : out State; Ok : out Boolean; E : out Error)
    is
       S : TP;
    begin
@@ -160,10 +159,7 @@ is
    end Standard_Atmosphere;
 
    procedure Geopotential_Altitude
-     (Z, R0  : Real;
-      Result : out Real;
-      Ok     : out Boolean;
-      E      : out Error) is
+     (Z, R0 : Real; Result : out Real; Ok : out Boolean; E : out Error) is
    begin
       Result := 0.0;
       Ops.Check_Positive ("r0", R0, Ok, E);
@@ -176,16 +172,17 @@ is
       end if;
       if Ok then
          Output
-           (Long_Float (R0) * Long_Float (Z) / (Long_Float (R0) + Long_Float (Z)),
-            Result, Ok, E);
+           (Long_Float (R0)
+            * Long_Float (Z)
+            / (Long_Float (R0) + Long_Float (Z)),
+            Result,
+            Ok,
+            E);
       end if;
    end Geopotential_Altitude;
 
    procedure Geometric_Altitude
-     (H, R0  : Real;
-      Result : out Real;
-      Ok     : out Boolean;
-      E      : out Error) is
+     (H, R0 : Real; Result : out Real; Ok : out Boolean; E : out Error) is
    begin
       Result := 0.0;
       Ops.Check_Positive ("r0", R0, Ok, E);
@@ -198,8 +195,12 @@ is
       end if;
       if Ok then
          Output
-           (Long_Float (R0) * Long_Float (H) / (Long_Float (R0) - Long_Float (H)),
-            Result, Ok, E);
+           (Long_Float (R0)
+            * Long_Float (H)
+            / (Long_Float (R0) - Long_Float (H)),
+            Result,
+            Ok,
+            E);
       end if;
    end Geometric_Altitude;
 
@@ -241,10 +242,8 @@ is
    end Density_Altitude;
 
    procedure Prandtl_Glauert
-     (Value, Mach : Real;
-      Result      : out Real;
-      Ok          : out Boolean;
-      E           : out Error) is
+     (Value, Mach : Real; Result : out Real; Ok : out Boolean; E : out Error)
+   is
    begin
       Result := 0.0;
       Ops.Check_Finite ("value", Value, Ok, E);
@@ -259,7 +258,9 @@ is
          Output
            (Long_Float (Value)
             / W.Sqrt (1.0 - Long_Float (Mach) * Long_Float (Mach)),
-            Result, Ok, E);
+            Result,
+            Ok,
+            E);
       end if;
    end Prandtl_Glauert;
 end Ricemath_Aero_Basic.Atmosphere;
