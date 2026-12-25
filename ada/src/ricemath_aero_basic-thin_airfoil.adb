@@ -1,6 +1,7 @@
 with Ada.Numerics;
 with Ada.Numerics.Generic_Elementary_Functions;
 with Ricemath_Aero_Basic.Float_Ops;
+with Ricemath_Aero_Basic.Multi;
 with Ricemath_Aero_Basic.Naca4;
 
 package body Ricemath_Aero_Basic.Thin_Airfoil
@@ -124,6 +125,8 @@ is
    package Mp is new Ricemath_Aero_Basic.Naca4 (Real);
    package CR is new Calc (Real);
    package CL is new Calc (Long_Float);
+   package Mu is new Ricemath_Aero_Basic.Multi (Unc);
+   use type Mu.Dual;
    package FL is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
    Pi_R       : constant Real := Real (Pi_L);
    Half_Pi_R  : constant Real := Real (Pi_L / 2.0);
@@ -199,5 +202,246 @@ is
          Result := Real ((I_N + I_N) / Pi_L);
       end;
       Ops.Finite (Result, Ok, E);
+   end Thin_Naca4_Fourier;
+
+   --  The measured forms: the formulas of Calc with forward-mode numbers
+   --  (src/thin_airfoil/uncertain_forms.rs).
+   subtype Dual is Mu.Dual;
+
+   type Dual_Factors is record
+      Fore, Aft, Sin_B, Cos_B, Theta : Dual;
+   end record;
+
+   function Factors_D (M, P : Dual) return Dual_Factors is
+      One : constant Dual := Mu.Cn (1.0);
+      Sb  : constant Dual := Mu.Root (P * (One - P)) * 2.0;
+      Cb  : constant Dual := One - P * 2.0;
+   begin
+      return
+        (Fore  => (M * 2.0) / (P * P),
+         Aft   => (M * 2.0) / ((One - P) * (One - P)),
+         Sin_B => Sb,
+         Cos_B => Cb,
+         Theta => Mu.Atan2 (Sb, Cb));
+   end Factors_D;
+
+   function Int_0 (S : Dual_Factors) return Dual is
+      Fp : constant Dual := (S.Sin_B - S.Cos_B * S.Theta) * 0.5;
+      Ap : constant Dual :=
+        -((S.Cos_B * (Mu.Cn (Pi_L) - S.Theta) + S.Sin_B) * 0.5);
+   begin
+      return S.Fore * Fp + S.Aft * Ap;
+   end Int_0;
+
+   function Int_1 (S : Dual_Factors) return Dual is
+      Fp : constant Dual := (S.Theta - S.Sin_B * S.Cos_B) * 0.25;
+   begin
+      return (S.Fore - S.Aft) * Fp + S.Aft * (Pi_L / 4.0);
+   end Int_1;
+
+   function Int_N (S : Dual_Factors; N : Positive) return Dual is
+      F     : constant Long_Float := Long_Float (N);
+      Nt    : constant Dual := S.Theta * F;
+      Numer : constant Dual :=
+        S.Cos_B * Mu.Sin (Nt) * (1.0 / F) - S.Sin_B * Mu.Cos (Nt);
+   begin
+      return (S.Fore - S.Aft) * (Numer * (1.0 / (2.0 * (F * F - 1.0))));
+   end Int_N;
+
+   function Gap_Series_D (X : Dual) return Dual is
+      T2    : constant Dual := X * X;
+      Power : Dual := X * T2 * T2;
+      Even  : Long_Float := 24.0;
+      Four  : Long_Float := 16.0;
+      Sign  : Long_Float := 1.0;
+      Sum   : Dual := Mu.Cn (0.0);
+   begin
+      for K in 2 .. 15 loop
+         declare
+            Odd  : constant Long_Float := Even * Long_Float (2 * K + 1);
+            Coef : constant Long_Float := (2.0 + Four) / Odd - 2.0 / Even;
+         begin
+            Sum := Sum + Power * (Sign * Coef);
+            Power := Power * T2;
+            Even := Odd * Long_Float (2 * K + 2);
+            Four := Four * 4.0;
+            Sign := -Sign;
+         end;
+      end loop;
+      return Sum * 0.25;
+   end Gap_Series_D;
+
+   function Gap_D (S : Dual_Factors) return Dual is
+      Fp     : constant Dual := (S.Sin_B - S.Cos_B * S.Theta) * 0.5;
+      Shared : constant Dual := (S.Theta - S.Sin_B * S.Cos_B) * 0.25;
+      Ap     : constant Dual :=
+        -((S.Cos_B * (Mu.Cn (Pi_L) - S.Theta) + S.Sin_B) * 0.5);
+      Fg     : constant Dual :=
+        (if S.Theta.V < 1.0 then Gap_Series_D (S.Theta) else Fp - Shared);
+   begin
+      return S.Fore * Fg + S.Aft * ((Ap + Shared) - Mu.Cn (Pi_L / 4.0));
+   end Gap_D;
+
+   procedure Thin_Naca4
+     (M, P, Alpha : Measured;
+      Corr        : Correlation_Matrix;
+      Result      : out Unc.Result_List;
+      Ok          : out Boolean;
+      E           : out Error)
+   is
+      Inp : constant Mu.Inputs :=
+        (Count   => 3,
+         Names   =>
+           [Mu.Pad ("m"), Mu.Pad ("p"), Mu.Pad ("alpha"), Mu.Pad ("")],
+         Values  =>
+           [Long_Float (M.Value),
+            Long_Float (P.Value),
+            Long_Float (Alpha.Value),
+            0.0],
+         Sds     =>
+           [Long_Float (M.Std_Dev),
+            Long_Float (P.Std_Dev),
+            Long_Float (Alpha.Std_Dev),
+            0.0],
+         Lo      => [0.0, 0.0, -Long_Float'Last, 0.0],
+         Hi      => [0.5, 1.0, Long_Float'Last, 0.0],
+         Lo_Open => [False, True, False, False]);
+      Pl  : Quad;
+      Any : Boolean := False;
+   begin
+      if Result'Length /= 4 then
+         raise Constraint_Error with "Result must have four outputs";
+      end if;
+      Mu.Check (Inp, Corr, Ok, E);
+      if not Ok then
+         return;
+      end if;
+      Thin_Naca4 (M.Value, P.Value, Alpha.Value, Pl, Ok, E);
+      if not Ok then
+         return;
+      end if;
+      declare
+         S       : constant Dual_Factors :=
+           Factors_D (Mu.Var (Inp.Values (1), 1), Mu.Var (Inp.Values (2), 2));
+         A_L0    : constant Dual := Gap_D (S) * (1.0 / Pi_L);
+         Alpha_D : constant Dual := Mu.Var (Inp.Values (3), 3);
+         Mode_0  : constant Dual := Alpha_D - Int_0 (S) * (1.0 / Pi_L);
+         Mode_1  : constant Dual := Int_1 (S) * (2.0 / Pi_L);
+         Mode_2  : constant Dual := Int_N (S, 2) * (2.0 / Pi_L);
+         Outs    : constant Mu.Dual_Row (1 .. 4) :=
+           [A_L0,
+            (Alpha_D - A_L0) * (2.0 * Pi_L),
+            -((Mode_0 + Mode_1 - Mode_2 * 0.5) * (Pi_L / 2.0)),
+            (Mode_2 - Mode_1) * (Pi_L / 4.0)];
+         Av      : Boolean;
+      begin
+         for K in 0 .. 3 loop
+            declare
+               G : constant Mu.Slopes := Mu.Clean (Outs (K + 1).G);
+            begin
+               Mu.Output
+                 (Pl (K),
+                  G,
+                  G,
+                  0.0,
+                  0.0,
+                  False,
+                  0.0,
+                  [others => 0.0],
+                  "",
+                  "",
+                  Inp,
+                  Corr,
+                  Result (Result'First + K),
+                  Av);
+               Any := Any or else Av;
+            end;
+         end loop;
+      end;
+      if not Any then
+         raise Unc.Unavailable_Output with "no output is available";
+      end if;
+   exception
+      when Constraint_Error =>
+         Ok := False;
+         E := (Kind => Not_Finite);
+   end Thin_Naca4;
+
+   procedure Thin_Naca4
+     (M, P, Alpha : Measured;
+      Result      : out Unc.Result_List;
+      Ok          : out Boolean;
+      E           : out Error) is
+   begin
+      Thin_Naca4 (M, P, Alpha, Unc.Identity (3), Result, Ok, E);
+   end Thin_Naca4;
+
+   procedure Thin_Naca4_Fourier
+     (M, P   : Measured;
+      N      : Natural;
+      Corr   : Correlation_Matrix;
+      Result : out Measured_Result;
+      Ok     : out Boolean;
+      E      : out Error)
+   is
+      Inp : constant Mu.Inputs :=
+        (Count   => 2,
+         Names   => [Mu.Pad ("m"), Mu.Pad ("p"), Mu.Pad (""), Mu.Pad ("")],
+         Values  => [Long_Float (M.Value), Long_Float (P.Value), 0.0, 0.0],
+         Sds     => [Long_Float (M.Std_Dev), Long_Float (P.Std_Dev), 0.0, 0.0],
+         Lo      => [0.0, 0.0, 0.0, 0.0],
+         Hi      => [0.5, 1.0, 0.0, 0.0],
+         Lo_Open => [False, True, False, False]);
+      Pl  : Real;
+      Av  : Boolean;
+   begin
+      Mu.Check (Inp, Corr, Ok, E);
+      if not Ok then
+         return;
+      end if;
+      Thin_Naca4_Fourier (M.Value, P.Value, N, Pl, Ok, E);
+      if not Ok then
+         return;
+      end if;
+      declare
+         S   : constant Dual_Factors :=
+           Factors_D (Mu.Var (Inp.Values (1), 1), Mu.Var (Inp.Values (2), 2));
+         I   : constant Dual := (if N = 1 then Int_1 (S) else Int_N (S, N));
+         A_N : constant Dual := (I + I) * (1.0 / Pi_L);
+         G   : constant Mu.Slopes := Mu.Clean (A_N.G);
+      begin
+         Mu.Output
+           (Pl,
+            G,
+            G,
+            0.0,
+            0.0,
+            False,
+            0.0,
+            [others => 0.0],
+            "",
+            "",
+            Inp,
+            Corr,
+            Result,
+            Av);
+         if not Av then
+            raise Unc.Unavailable_Output with "no output is available";
+         end if;
+      end;
+   exception
+      when Constraint_Error =>
+         Ok := False;
+         E := (Kind => Not_Finite);
+   end Thin_Naca4_Fourier;
+
+   procedure Thin_Naca4_Fourier
+     (M, P   : Measured;
+      N      : Natural;
+      Result : out Measured_Result;
+      Ok     : out Boolean;
+      E      : out Error) is
+   begin
+      Thin_Naca4_Fourier (M, P, N, Unc.Identity (2), Result, Ok, E);
    end Thin_Naca4_Fourier;
 end Ricemath_Aero_Basic.Thin_Airfoil;

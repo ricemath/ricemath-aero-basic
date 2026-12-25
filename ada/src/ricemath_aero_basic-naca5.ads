@@ -1,7 +1,5 @@
 --  NACA 5-digit standard mean line (src/naca5.rs defines it; go/naca5.go
 --  guides). Every procedure sets Ok; when Ok is False, E holds the error.
---  Naca5_Surface is not here: it needs the NACA4 thickness, which a later
---  row ports.
 
 with Ricemath_Aero_Basic.Uncertain;
 
@@ -18,6 +16,7 @@ is
    subtype Correlation_Matrix is Unc.Matrix;
 
    type Pair is array (0 .. 1) of Real;
+   type Quad is array (0 .. 3) of Real;
 
    --  Naca5_Constants: [m, k1] of the mean line.
    --  Formula: m (1 - sqrt (m / 3)) = p solved by bisection in [p, 4/3];
@@ -36,6 +35,18 @@ is
       Result          : out Pair;
       Ok              : out Boolean;
       E               : out Error);
+
+   --  Naca5_Surface: [xu, yu, xl, yl] at X.
+   --  Formula: the NACA4 thickness yt, the Naca5_Camber mean line, then
+   --  (x -+ yt s / h, yc +- yt / h) with h = hypot (1, s). Units: chord
+   --  fractions. Errors, in this order: Invalid_Input "design_cl", "p", "t"
+   --  (not in (0, 1]), "x" (not in [0, 1]); Not_Converged; Not_Finite.
+   procedure Naca5_Surface
+     (Design_Cl, P, T, X : Real;
+      Edge               : Trailing_Edge;
+      Result             : out Quad;
+      Ok                 : out Boolean;
+      E                  : out Error);
 
    --  Same-name overloads for measured inputs. Result (1 .. 2) is m and k1
    --  (Naca5_Constants) or yc and slope (Naca5_Camber), each with value,
@@ -67,4 +78,21 @@ is
       Result          : out Unc.Result_List;
       Ok              : out Boolean;
       E               : out Error);
+
+   --  Naca5_Surface for measured inputs. Result (1 .. 4) is xu, yu, xl and
+   --  yl. The seam x = m is a jump of the slope: a near_limit note on x or
+   --  an unavailable output.
+   procedure Naca5_Surface
+     (Design_Cl, P, T, X : Measured;
+      Edge               : Trailing_Edge;
+      Corr               : Correlation_Matrix;
+      Result             : out Unc.Result_List;
+      Ok                 : out Boolean;
+      E                  : out Error);
+   procedure Naca5_Surface
+     (Design_Cl, P, T, X : Measured;
+      Edge               : Trailing_Edge;
+      Result             : out Unc.Result_List;
+      Ok                 : out Boolean;
+      E                  : out Error);
 end Ricemath_Aero_Basic.Naca5;
