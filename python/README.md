@@ -90,6 +90,8 @@ Click a name to go to its section.
 | Panel method | [`naca4_nodes`](#naca4_nodes), [`hess_smith`](#hess_smith) |
 | Finite wings | [`lifting_line`](#lifting_line), [`elliptic_wing`](#elliptic_wing), [`vlm`](#vlm) |
 | Linear equations | [`solve_dense`](#solve_dense) |
+| Atmosphere | [`standard_atmosphere`](#standard_atmosphere), [`geopotential_altitude`](#geopotential_altitude), [`geometric_altitude`](#geometric_altitude), [`pressure_altitude`](#pressure_altitude), [`density_altitude`](#density_altitude), [`prandtl_glauert`](#prandtl_glauert) |
+| Boundary layer | [`thwaites_theta`](#thwaites_theta), [`thwaites_lambda`](#thwaites_lambda), [`kp_delta_star_ratio`](#kp_delta_star_ratio), [`kp_theta_ratio`](#kp_theta_ratio), [`kp_wall_shear_parameter`](#kp_wall_shear_parameter), [`ludwieg_tillmann_cf`](#ludwieg_tillmann_cf) |
 
 Words to know:
 
@@ -918,11 +920,11 @@ print(f"{aero.prandtl_glauert(-0.6, 0.6):.2f}")
 
 **Call:** `aero.kp_delta_star_ratio(lam: float) -> float`
 
-**Inputs:** `lambda`, the pressure-gradient number, from -12 to 12 (no unit).
+**Inputs:** `lam`, the pressure-gradient number, from -12 to 12 (no unit).
 
 **Result:** one number, the ratio of the displacement thickness to the layer thickness (no unit).
 
-**Errors:** `lambda` is outside [-12, 12] or not finite.
+**Errors:** `lam` is outside [-12, 12] or not finite.
 
 **Example:** see the example of the boundary layer group above.
 
@@ -934,11 +936,11 @@ print(f"{aero.prandtl_glauert(-0.6, 0.6):.2f}")
 
 **Call:** `aero.kp_theta_ratio(lam: float) -> float`
 
-**Inputs:** `lambda`, from -12 to 12 (no unit).
+**Inputs:** `lam`, from -12 to 12 (no unit).
 
 **Result:** one number (no unit).
 
-**Errors:** `lambda` is outside [-12, 12] or not finite.
+**Errors:** `lam` is outside [-12, 12] or not finite.
 
 **Example:** see the example of the boundary layer group above.
 
@@ -950,11 +952,11 @@ print(f"{aero.prandtl_glauert(-0.6, 0.6):.2f}")
 
 **Call:** `aero.kp_wall_shear_parameter(lam: float) -> float`
 
-**Inputs:** `lambda`, from -12 to 12 (no unit).
+**Inputs:** `lam`, from -12 to 12 (no unit).
 
 **Result:** one number (no unit).
 
-**Errors:** `lambda` is outside [-12, 12] or not finite.
+**Errors:** `lam` is outside [-12, 12] or not finite.
 
 **Example:** see the example of the boundary layer group above.
 
@@ -1104,7 +1106,7 @@ print(f"{aero.prandtl_glauert(-0.6, 0.6):.2f}")
 
 **Method:** It uses the Prandtl-Glauert rule.
 
-Not in this language: `impact_pressure_gamma`, `impact_pressure`, `mach_from_impact_pressure_gamma`, `mach_from_impact_pressure`, `cas_from_mach`, `mach_from_cas`, `tas_from_mach`, `mach_from_tas`, `cas_from_tas`, `tas_from_cas`, `eas_from_mach`, `eas_from_tas`, `tas_from_eas`, `eas_from_cas`, `dynamic_pressure_gamma`, `dynamic_pressure`, `dynamic_pressure_from_tas`, `compressibility_ratio`, `total_temperature`, `static_temperature`, `knots_to_ms`, `feet_to_m`, `impact_pressure_at_altitude`, `cas_from_mach_at_altitude`, `mach_from_cas_at_altitude`, `tas_from_mach_at_altitude`, `tas_from_cas_at_altitude`, `cas_from_tas_at_altitude`, `eas_from_cas_at_altitude`, `dynamic_pressure_at_altitude`, `mach_from_impact_pressure_u`, `cas_from_mach_u`, `tas_from_cas_u`, `total_temperature_u`, `sutherland_viscosity`, `kinematic_viscosity`, `reynolds_number`, `reynolds_per_length`.
+Not in this language: `impact_pressure_gamma`, `impact_pressure`, `mach_from_impact_pressure_gamma`, `mach_from_impact_pressure`, `cas_from_mach`, `mach_from_cas`, `tas_from_mach`, `mach_from_tas`, `cas_from_tas`, `tas_from_cas`, `eas_from_mach`, `eas_from_tas`, `tas_from_eas`, `eas_from_cas`, `dynamic_pressure_gamma`, `dynamic_pressure`, `dynamic_pressure_from_tas`, `compressibility_ratio`, `total_temperature`, `static_temperature`, `knots_to_ms`, `feet_to_m`, `impact_pressure_at_altitude`, `cas_from_mach_at_altitude`, `mach_from_cas_at_altitude`, `tas_from_mach_at_altitude`, `tas_from_cas_at_altitude`, `cas_from_tas_at_altitude`, `eas_from_cas_at_altitude`, `dynamic_pressure_at_altitude`, `sutherland_viscosity`, `kinematic_viscosity`, `reynolds_number`, `reynolds_per_length`.
 
 
 ### Numbers with a standard deviation

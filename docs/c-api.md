@@ -2420,8 +2420,6 @@ The sections below describe the functions that this package has and that the sec
 
 **Method:** It uses the Prandtl-Glauert rule.
 
-Not in this language: `mach_from_impact_pressure_u`, `cas_from_mach_u`, `tas_from_cas_u`, `total_temperature_u`.
-
 
 ## Errors
 

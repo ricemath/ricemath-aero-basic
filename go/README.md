@@ -980,6 +980,777 @@ It prints:
 
 The zero options value gives equal spacing and a flat wing. Set `Spacing: aero.Cosine`, `Dihedral` in [-1.2,1.2], `CamberSlope` to N slopes in [-1,1] in strip-major order, and `MomentRef` to finite [x,z] in half-span units. Slopes may be empty. The default moment reference is the root leading edge.
 
+The sections below describe the functions that this package has and that the sections above do not cover. The words after "In plain words" are the same as in [docs/pages/functions.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/functions.md).
+
+### `Naca5ReflexCamber`
+
+**In plain words:** Gives the height and slope of the mean line of a reflexed NACA 5-digit airfoil (221, 231, 241 or 251) at one place on the chord.
+
+**Call:** `func Naca5ReflexCamber[T Float](designation int, designCl, x T) ([2]T, error)`
+
+**Inputs:** `designation` (221, 231, 241 or 251), `design_cl` (no unit, above 0, at most 2), `x` (fraction of the chord, 0 to 1).
+
+**Result:** two numbers: the height in chord units and the slope.
+
+**Errors:** an input is out of range or not finite. `naca5_reflex_constants` gives `m`, `k1` and `k2/k1`; `naca5_reflex_surface` gives the upper and lower points.
+
+**Example:** the call has the form above.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `Naca6MeanLine`
+
+**In plain words:** Gives the height and slope of a NACA 6-series mean line for a load that is uniform up to the place `a` on the chord.
+
+**Call:** `func Naca6MeanLine[T Float](a, designCl, x T) ([2]T, error)`
+
+**Inputs:** `a` (0 up to but not 1), `design_cl` (above 0, at most 2), `x` (above 0, at most 1, fraction of the chord).
+
+**Result:** two numbers: the height in chord units and the slope. `naca6_mean_line_g_h` gives the constants `g` and `h`. The 6-series thickness forms are not available.
+
+**Errors:** an input is out of range or not finite.
+
+**Example:** the call has the form above.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `KpDeltaStarRatio`
+
+**In plain words:** Gives the displacement thickness of the boundary layer as a fraction of the layer thickness, for the Karman-Pohlhausen profile.
+
+**Call:** `func KpDeltaStarRatio[T Float](lambda T) (T, error)`
+
+**Inputs:** `lambda`, the pressure-gradient number, from -12 to 12 (no unit).
+
+**Result:** one number, the ratio of the displacement thickness to the layer thickness (no unit).
+
+**Errors:** `lambda` is outside [-12, 12] or not finite.
+
+**Example:** see the example of the boundary layer group above.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `KpThetaRatio`
+
+**In plain words:** Gives the momentum thickness of the boundary layer as a fraction of the layer thickness, for the Karman-Pohlhausen profile.
+
+**Call:** `func KpThetaRatio[T Float](lambda T) (T, error)`
+
+**Inputs:** `lambda`, from -12 to 12 (no unit).
+
+**Result:** one number (no unit).
+
+**Errors:** `lambda` is outside [-12, 12] or not finite.
+
+**Example:** see the example of the boundary layer group above.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `KpWallShearParameter`
+
+**In plain words:** Gives the wall shear of the Karman-Pohlhausen profile as a number without unit.
+
+**Call:** `func KpWallShearParameter[T Float](lambda T) (T, error)`
+
+**Inputs:** `lambda`, from -12 to 12 (no unit).
+
+**Result:** one number (no unit).
+
+**Errors:** `lambda` is outside [-12, 12] or not finite.
+
+**Example:** see the example of the boundary layer group above.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `LudwiegTillmannCf`
+
+**In plain words:** Gives the skin-friction coefficient of a turbulent boundary layer from its shape factor and its momentum-thickness Reynolds number.
+
+**Call:** `func LudwiegTillmannCf[T Float](h, reTheta T) (T, error)`
+
+**Inputs:** `h`, the shape factor, from 1.2 to 2.8 (no unit); `re_theta`, the Reynolds number from 250 to 10000 (no unit).
+
+**Result:** one number, the skin-friction coefficient (no unit).
+
+**Errors:** an input is out of range or not finite. The field names the bad input.
+
+**Example:** see the example of the boundary layer group above.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `ThwaitesLambda`
+
+**In plain words:** Gives the Thwaites pressure-gradient number from the momentum thickness, the viscosity and the change of the edge speed along the wall.
+
+**Call:** `func ThwaitesLambda[T Float](theta, nu, dudx T) (T, error)`
+
+**Inputs:** `theta` in length (not negative), `nu` in length squared per time (above 0), `dudx` in 1 per time.
+
+**Result:** one number (no unit).
+
+**Errors:** an input is not finite, `theta` is negative or `nu` is not above 0.
+
+**Example:** see the example of the boundary layer group above.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `ThwaitesTheta`
+
+**In plain words:** Gives the momentum thickness at the last station of a surface from the edge speed at each station.
+
+**Call:** `func ThwaitesTheta[T Float](x, u []T, nu T) (T, error)`
+
+**Inputs:** `x` in length (first value 0, strictly increasing), `u` in length per time (above 0, same count as `x`, at least 2), `nu` in length squared per time (above 0).
+
+**Result:** one number, the thickness at the last station, in length. This function has no measured form because its input is a list.
+
+**Errors:** the lists differ in length or have fewer than 2 stations, `x` does not start at 0 or does not increase, `u` or `nu` is not above 0, or a value is not finite.
+
+**Example:** see the example of the boundary layer group above.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `StandardAtmosphere`
+
+**In plain words:** Tells you the temperature, pressure, density and speed of sound of standard air at one altitude. You need it to get the air density and the speed of sound for an airfoil example.
+
+**Call:** `func StandardAtmosphere[T Float](h T) (Atmosphere[T], error)`
+
+**Inputs:** - `h`: geopotential altitude in metres, from -5000 to 84852.
+
+**Result:** four numbers: temperature in K, pressure in Pa, density in kg/m^3, speed of sound in m/s.
+
+**Errors:** `h` is not a finite number or is outside -5000 to 84852.
+
+**Example:** see the example of the atmosphere group above.
+
+**Method:** It uses the layer equations of the 1976 standard; the base pressures are computed layer by layer.
+
+### `GeopotentialAltitude`
+
+**In plain words:** Turns a height above the sea into the geopotential altitude that the standard atmosphere uses.
+
+**Call:** `func GeopotentialAltitude[T Float](z, r0 T) (T, error)`
+
+**Inputs:** - `z`: geometric altitude in metres, above `-r0`. - `r0`: earth radius in metres, above 0.
+
+**Result:** the geopotential altitude in metres.
+
+**Errors:** an input is not finite, `r0` is not above 0, or `z` is not above `-r0`.
+
+**Example:** see the example of the atmosphere group above.
+
+**Method:** It uses the closed formula.
+
+### `GeometricAltitude`
+
+**In plain words:** Turns a geopotential altitude back into the height above the sea.
+
+**Call:** `func GeometricAltitude[T Float](h, r0 T) (T, error)`
+
+**Inputs:** - `h`: geopotential altitude in metres, below `r0`. - `r0`: earth radius in metres, above 0.
+
+**Result:** the geometric altitude in metres.
+
+**Errors:** an input is not finite, `r0` is not above 0, or `h` is not below `r0`.
+
+**Example:** see the example of the atmosphere group above.
+
+**Method:** It uses the closed formula.
+
+### `PressureAltitude`
+
+**In plain words:** Tells you at which altitude the standard air has a given pressure. An altimeter works this way.
+
+**Call:** `func PressureAltitude[T Float](p T) (T, error)`
+
+**Inputs:** - `p`: pressure in Pa, from the pressure at 84852 m to the pressure at -5000 m.
+
+**Result:** the geopotential altitude in metres.
+
+**Errors:** `p` is not finite or is outside the range.
+
+**Example:** see the example of the atmosphere group above.
+
+**Method:** It uses the inverse of the layer pressure law.
+
+### `DensityAltitude`
+
+**In plain words:** Tells you at which altitude the standard air has a given density.
+
+**Call:** `func DensityAltitude[T Float](rho T) (T, error)`
+
+**Inputs:** - `rho`: density in kg/m^3, from the density at 84852 m to the density at -5000 m.
+
+**Result:** the geopotential altitude in metres.
+
+**Errors:** `rho` is not finite or is outside the range.
+
+**Example:** see the example of the atmosphere group above.
+
+**Method:** It uses the inverse of the layer density law.
+
+### `PrandtlGlauert`
+
+**In plain words:** Corrects a pressure coefficient or a lift slope from slow flow to a faster flow below the speed of sound.
+
+**Call:** `func PrandtlGlauert[T Float](value, mach T) (T, error)`
+
+**Inputs:** - `value`: a pressure coefficient or a lift slope, no unit. - `mach`: Mach number, at least 0 and below 1.
+
+**Result:** the corrected value, same unit as `value`.
+
+**Errors:** `value` is not finite, or `mach` is not in 0 to below 1.
+
+**Example:** see the example of the atmosphere group above.
+
+**Method:** It uses the Prandtl-Glauert rule.
+
+### `ImpactPressureGamma`
+
+**In plain words:** Gives the impact pressure `qc = Pt - P` for a ratio of specific heats `gamma`.
+
+**Call:** `func ImpactPressureGamma[T Float](mach, staticPressure, gamma T) (T, error)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument; [`Error::NotFinite`] for an overflow.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `ImpactPressure`
+
+**In plain words:** Gives the impact pressure `qc = Pt - P` of air.
+
+**Call:** `func ImpactPressure[T Float](mach, staticPressure T) (T, error)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `MachFromImpactPressureGamma`
+
+**In plain words:** Gives the Mach number from the impact pressure, for a ratio of specific heats `gamma`.
+
+**Call:** `func MachFromImpactPressureGamma[T Float](qc, staticPressure, gamma T) (T, error)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument or a Mach number above 10.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `MachFromImpactPressure`
+
+**In plain words:** Gives the Mach number from the impact pressure of air.
+
+**Call:** `func MachFromImpactPressure[T Float](qc, staticPressure T) (T, error)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument or a Mach number above 10.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `CasFromMach`
+
+**In plain words:** Gives the calibrated airspeed from the Mach number and the static pressure.
+
+**Call:** `func CasFromMach[T Float](mach, staticPressure T) (T, error)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument or a result above `10 a0`.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `MachFromCas`
+
+**In plain words:** Gives the Mach number from the calibrated airspeed and the static pressure.
+
+**Call:** `func MachFromCas[T Float](cas, staticPressure T) (T, error)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument or a Mach number above 10.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `TasFromMach`
+
+**In plain words:** Gives the true airspeed `TAS = M sqrt(g R T)`.
+
+**Call:** `func TasFromMach[T Float](mach, temperature T) (T, error)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `MachFromTas`
+
+**In plain words:** Gives the Mach number from the true airspeed.
+
+**Call:** `func MachFromTas[T Float](tas, temperature T) (T, error)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `CasFromTas`
+
+**In plain words:** Gives the calibrated airspeed from the true airspeed.
+
+**Call:** `func CasFromTas[T Float](tas, staticPressure, temperature T) (T, error)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument or a result above `10 a0`.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `TasFromCas`
+
+**In plain words:** Gives the true airspeed from the calibrated airspeed.
+
+**Call:** `func TasFromCas[T Float](cas, staticPressure, temperature T) (T, error)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument or a Mach number above 10.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `EasFromMach`
+
+**In plain words:** Gives the equivalent airspeed `EAS = a0 M sqrt(P/P0)`.
+
+**Call:** `func EasFromMach[T Float](mach, staticPressure T) (T, error)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `EasFromTas`
+
+**In plain words:** Gives the equivalent airspeed `EAS = TAS sqrt(rho/rho0)`.
+
+**Call:** `func EasFromTas[T Float](tas, density T) (T, error)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `TasFromEas`
+
+**In plain words:** Gives the true airspeed from the equivalent airspeed, `TAS = EAS sqrt(rho0/rho)`.
+
+**Call:** `func TasFromEas[T Float](eas, density T) (T, error)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `EasFromCas`
+
+**In plain words:** Gives the equivalent airspeed from the calibrated airspeed and the static pressure.
+
+**Call:** `func EasFromCas[T Float](cas, staticPressure T) (T, error)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument or a Mach number above 10.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `DynamicPressureGamma`
+
+**In plain words:** Gives the dynamic pressure `q = (g/2) P M^2` for a ratio of specific heats `gamma`.
+
+**Call:** `func DynamicPressureGamma[T Float](mach, staticPressure, gamma T) (T, error)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `DynamicPressure`
+
+**In plain words:** Gives the dynamic pressure `q = (g/2) P M^2` of air.
+
+**Call:** `func DynamicPressure[T Float](mach, staticPressure T) (T, error)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `DynamicPressureFromTas`
+
+**In plain words:** Gives the dynamic pressure `q = rho V^2 / 2`.
+
+**Call:** `func DynamicPressureFromTas[T Float](tas, density T) (T, error)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `CompressibilityRatio`
+
+**In plain words:** Gives the compressibility ratio `qc / q` of air (1 at Mach 0).
+
+**Call:** `func CompressibilityRatio[T Float](mach T) (T, error)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `mach`.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `TotalTemperature`
+
+**In plain words:** Gives the total temperature `T (1 + r (g-1)/2 M^2)` of air.
+
+**Call:** `func TotalTemperature[T Float](staticTemperature, mach, recoveryFactor T) (T, error)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `StaticTemperature`
+
+**In plain words:** Gives the static temperature from the total temperature, `T = Tt / (1 + r (g-1)/2 M^2)`.
+
+**Call:** `func StaticTemperature[T Float](totalTemperature, mach, recoveryFactor T) (T, error)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `KnotsToMs`
+
+**In plain words:** Gives metres per second from knots (1852/3600, exact).
+
+**Call:** `func KnotsToMs[T Float](knots T) (T, error)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] when `knots` is not finite.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `FeetToM`
+
+**In plain words:** Gives metres from feet (0.3048, exact).
+
+**Call:** `func FeetToM[T Float](feet T) (T, error)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] when `feet` is not finite.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `ImpactPressureAtAltitude`
+
+**In plain words:** Gives the impact pressure of air at a standard altitude. See [`impact_pressure`].
+
+**Call:** `func ImpactPressureAtAltitude[T Float](mach, altitude T) (T, error)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `mach` or an altitude out of range.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `CasFromMachAtAltitude`
+
+**In plain words:** Gives the calibrated airspeed of air at a standard altitude. See [`cas_from_mach`].
+
+**Call:** `func CasFromMachAtAltitude[T Float](mach, altitude T) (T, error)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `mach` or an altitude out of range, or a result above `10 a0`.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `MachFromCasAtAltitude`
+
+**In plain words:** Gives the Mach number from the calibrated airspeed at a standard altitude.
+
+**Call:** `func MachFromCasAtAltitude[T Float](cas, altitude T) (T, error)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `cas`, an altitude out of range or a Mach number above 10.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `TasFromMachAtAltitude`
+
+**In plain words:** Gives the true airspeed from the Mach number at a standard altitude.
+
+**Call:** `func TasFromMachAtAltitude[T Float](mach, altitude T) (T, error)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `mach` or an altitude out of range.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `TasFromCasAtAltitude`
+
+**In plain words:** Gives the true airspeed from the calibrated airspeed at a standard altitude.
+
+**Call:** `func TasFromCasAtAltitude[T Float](cas, altitude T) (T, error)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `cas`, an altitude out of range or a Mach number above 10.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `CasFromTasAtAltitude`
+
+**In plain words:** Gives the calibrated airspeed from the true airspeed at a standard altitude.
+
+**Call:** `func CasFromTasAtAltitude[T Float](tas, altitude T) (T, error)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `tas`, an altitude out of range or a result above `10 a0`.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `EasFromCasAtAltitude`
+
+**In plain words:** Gives the equivalent airspeed from the calibrated airspeed at a standard altitude.
+
+**Call:** `func EasFromCasAtAltitude[T Float](cas, altitude T) (T, error)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `cas`, an altitude out of range or a Mach number above 10.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `DynamicPressureAtAltitude`
+
+**In plain words:** Gives the dynamic pressure of air at a standard altitude. See [`dynamic_pressure`].
+
+**Call:** `func DynamicPressureAtAltitude[T Float](mach, altitude T) (T, error)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `mach` or an altitude out of range.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `SutherlandViscosity`
+
+**In plain words:** Gives the dynamic viscosity from Sutherland's law.
+
+**Call:** `func SutherlandViscosity[T Float](t, muRef, tRef, s T) (T, error)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `viscosity` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `KinematicViscosity`
+
+**In plain words:** Gives the kinematic viscosity `nu = mu / rho`.
+
+**Call:** `func KinematicViscosity[T Float](mu, density T) (T, error)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `viscosity` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `ReynoldsNumber`
+
+**In plain words:** Gives the Reynolds number `rho V L / mu`.
+
+**Call:** `func ReynoldsNumber[T Float](density, speed, length, mu T) (T, error)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `viscosity` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `ReynoldsPerLength`
+
+**In plain words:** Gives the Reynolds number per metre of air, `rho V / mu`, from the Mach number.
+
+**Call:** `func ReynoldsPerLength[T Float](mach, staticPressure, temperature, mu T) (T, error)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `viscosity` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+
 ## Errors
 
 Every function returns an `error`. It is `nil` when the call works. The package has four kinds of error. Each kind has a sentinel value for `errors.Is` and a type for `errors.As`.
