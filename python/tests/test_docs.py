@@ -36,7 +36,8 @@ def test_guide_examples_run() -> None:
     """Each Python block of the guides runs."""
     codes = [code for path in GUIDES for code in blocks(path.read_text(encoding="utf-8"), "python")]
     assert len(codes) > 4
-    assert run(codes[1]).endswith("\n0.060017\n")
+    assert run(codes[2]).endswith("\n0.060017\n")
+    assert run(codes[1]) == "101325\n-0.75\n"
     for code in codes:
         run(code)
 

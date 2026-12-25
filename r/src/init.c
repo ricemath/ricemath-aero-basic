@@ -139,6 +139,18 @@ static int run(int fn, const double *a, size_t na, double *out, size_t *nout, Rm
     rc = rm_aerobasic_lifting_line_general(a[0], a[1], a + 3, n, a[2], work, w, out, d);
     free(work); return rc;
   }
+  case 35: if (na != 1) return STATUS_BAD_CALL;
+    *nout = 4; return rm_aerobasic_standard_atmosphere(a[0], out, d);
+  case 36: if (na != 2) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_geopotential_altitude(a[0], a[1], out, d);
+  case 37: if (na != 2) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_geometric_altitude(a[0], a[1], out, d);
+  case 38: if (na != 1) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_pressure_altitude(a[0], out, d);
+  case 39: if (na != 1) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_density_altitude(a[0], out, d);
+  case 40: if (na != 2) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_prandtl_glauert(a[0], a[1], out, d);
   default: return STATUS_BAD_CALL;
   }
 }

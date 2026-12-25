@@ -352,7 +352,9 @@ Each function of the C library has a name that starts with `rm_aerobasic_`. The 
 **It fails when:** an input is not a finite number or is out of range, `n` is odd, `work` is too short, the equations have no single answer, or a result is not finite.
 
 
-Not in this language: batch_kernel, elliptic_wing_batch, naca4_camber_batch, naca4_thickness_batch
+Not in this language: batch_kernel, elliptic_wing_batch, naca4_camber_batch, naca4_thickness_batch, standard_atmosphere, geopotential_altitude, geometric_altitude, pressure_altitude, density_altitude, prandtl_glauert
+
+Reason: the COBOL binding does not have the six atmosphere functions yet. Call their C exports with `CALL STATIC` in the way of the other functions until a COBOL example is added.
 
 ## thwaites_theta
 
@@ -455,6 +457,18 @@ The test program replays the test data of the repository for the functions that 
 - `rm_aerobasic_vlm`: the call is the same as in the example, and no test data replays it.
 - `rm_aerobasic_vlm_f32`: same call as the f64 form with COMP-1, and no test data replays it.
 - `rm_aerobasic_vlm_general_f32`: same call as the f64 form with COMP-1, and no test data replays it.
+- `rm_aerobasic_standard_atmosphere`: the COBOL test program has no example for it yet; call the C export with `CALL STATIC`.
+- `rm_aerobasic_standard_atmosphere_f32`: same call as the f64 form with COMP-1, and no COBOL example exists yet.
+- `rm_aerobasic_geopotential_altitude`: the COBOL test program has no example for it yet; call the C export with `CALL STATIC`.
+- `rm_aerobasic_geopotential_altitude_f32`: same call as the f64 form with COMP-1, and no COBOL example exists yet.
+- `rm_aerobasic_geometric_altitude`: the COBOL test program has no example for it yet; call the C export with `CALL STATIC`.
+- `rm_aerobasic_geometric_altitude_f32`: same call as the f64 form with COMP-1, and no COBOL example exists yet.
+- `rm_aerobasic_pressure_altitude`: the COBOL test program has no example for it yet; call the C export with `CALL STATIC`.
+- `rm_aerobasic_pressure_altitude_f32`: same call as the f64 form with COMP-1, and no COBOL example exists yet.
+- `rm_aerobasic_density_altitude`: the COBOL test program has no example for it yet; call the C export with `CALL STATIC`.
+- `rm_aerobasic_density_altitude_f32`: same call as the f64 form with COMP-1, and no COBOL example exists yet.
+- `rm_aerobasic_prandtl_glauert`: the COBOL test program has no example for it yet; call the C export with `CALL STATIC`.
+- `rm_aerobasic_prandtl_glauert_f32`: same call as the f64 form with COMP-1, and no COBOL example exists yet.
 - `rm_aerobasic_cas_from_mach`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
 - `rm_aerobasic_cas_from_mach_at_altitude`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
 - `rm_aerobasic_cas_from_mach_at_altitude_f32`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.

@@ -528,6 +528,108 @@ module ricemath_aerobasic
       type(rm_aerobasic_detail), intent(inout) :: detail
       integer(c_int32_t) :: rc
     end function rm_aerobasic_naca6_mean_line_g_h_f32
+    function rm_aerobasic_standard_atmosphere(h, out, detail) &
+        bind(C, name="rm_aerobasic_standard_atmosphere") result(rc)
+      import
+      real(c_double), value :: h
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_standard_atmosphere
+    function rm_aerobasic_standard_atmosphere_f32(h, out, detail) &
+        bind(C, name="rm_aerobasic_standard_atmosphere_f32") result(rc)
+      import
+      real(c_float), value :: h
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_standard_atmosphere_f32
+    function rm_aerobasic_geopotential_altitude(z, r0, out, detail) &
+        bind(C, name="rm_aerobasic_geopotential_altitude") result(rc)
+      import
+      real(c_double), value :: z
+      real(c_double), value :: r0
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_geopotential_altitude
+    function rm_aerobasic_geopotential_altitude_f32(z, r0, out, detail) &
+        bind(C, name="rm_aerobasic_geopotential_altitude_f32") result(rc)
+      import
+      real(c_float), value :: z
+      real(c_float), value :: r0
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_geopotential_altitude_f32
+    function rm_aerobasic_geometric_altitude(h, r0, out, detail) &
+        bind(C, name="rm_aerobasic_geometric_altitude") result(rc)
+      import
+      real(c_double), value :: h
+      real(c_double), value :: r0
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_geometric_altitude
+    function rm_aerobasic_geometric_altitude_f32(h, r0, out, detail) &
+        bind(C, name="rm_aerobasic_geometric_altitude_f32") result(rc)
+      import
+      real(c_float), value :: h
+      real(c_float), value :: r0
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_geometric_altitude_f32
+    function rm_aerobasic_pressure_altitude(p, out, detail) &
+        bind(C, name="rm_aerobasic_pressure_altitude") result(rc)
+      import
+      real(c_double), value :: p
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_pressure_altitude
+    function rm_aerobasic_pressure_altitude_f32(p, out, detail) &
+        bind(C, name="rm_aerobasic_pressure_altitude_f32") result(rc)
+      import
+      real(c_float), value :: p
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_pressure_altitude_f32
+    function rm_aerobasic_density_altitude(rho, out, detail) &
+        bind(C, name="rm_aerobasic_density_altitude") result(rc)
+      import
+      real(c_double), value :: rho
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_density_altitude
+    function rm_aerobasic_density_altitude_f32(rho, out, detail) &
+        bind(C, name="rm_aerobasic_density_altitude_f32") result(rc)
+      import
+      real(c_float), value :: rho
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_density_altitude_f32
+    function rm_aerobasic_prandtl_glauert(value, mach, out, detail) &
+        bind(C, name="rm_aerobasic_prandtl_glauert") result(rc)
+      import
+      real(c_double), value :: value
+      real(c_double), value :: mach
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_prandtl_glauert
+    function rm_aerobasic_prandtl_glauert_f32(value, mach, out, detail) &
+        bind(C, name="rm_aerobasic_prandtl_glauert_f32") result(rc)
+      import
+      real(c_float), value :: value
+      real(c_float), value :: mach
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_prandtl_glauert_f32
     function rm_aerobasic_kp_delta_star_ratio(lambda, out, detail) &
         bind(C, name="rm_aerobasic_kp_delta_star_ratio") result(rc)
       import
@@ -805,6 +907,14 @@ module ricemath_aerobasic
   public :: rm_aerobasic_thin_naca4, rm_aerobasic_thin_naca4_f32
   public :: rm_aerobasic_thin_naca4_fourier, rm_aerobasic_thin_naca4_fourier_f32
   public :: rm_aerobasic_vlm, rm_aerobasic_vlm_f32, rm_aerobasic_error_kind
+  public :: rm_aerobasic_standard_atmosphere, rm_aerobasic_standard_atmosphere_f32
+  public :: rm_aerobasic_geopotential_altitude, rm_aerobasic_geopotential_altitude_f32
+  public :: rm_aerobasic_geometric_altitude, rm_aerobasic_geometric_altitude_f32
+  public :: rm_aerobasic_pressure_altitude, rm_aerobasic_pressure_altitude_f32
+  public :: rm_aerobasic_density_altitude, rm_aerobasic_density_altitude_f32
+  public :: rm_aerobasic_prandtl_glauert, rm_aerobasic_prandtl_glauert_f32
+  public :: aerobasic_standard_atmosphere, aerobasic_geopotential_altitude, aerobasic_geometric_altitude
+  public :: aerobasic_pressure_altitude, aerobasic_density_altitude, aerobasic_prandtl_glauert
 
   !> Each plain procedure is a specific procedure of a same-name generic; the module
   !> ricemath_aerobasic_uncertain adds the measured form to the same generic names.
@@ -859,6 +969,24 @@ module ricemath_aerobasic
   interface aerobasic_naca6_mean_line_g_h
     module procedure plain_naca6_mean_line_g_h
   end interface aerobasic_naca6_mean_line_g_h
+  interface aerobasic_standard_atmosphere
+    module procedure plain_standard_atmosphere
+  end interface aerobasic_standard_atmosphere
+  interface aerobasic_geopotential_altitude
+    module procedure plain_geopotential_altitude
+  end interface aerobasic_geopotential_altitude
+  interface aerobasic_geometric_altitude
+    module procedure plain_geometric_altitude
+  end interface aerobasic_geometric_altitude
+  interface aerobasic_pressure_altitude
+    module procedure plain_pressure_altitude
+  end interface aerobasic_pressure_altitude
+  interface aerobasic_density_altitude
+    module procedure plain_density_altitude
+  end interface aerobasic_density_altitude
+  interface aerobasic_prandtl_glauert
+    module procedure plain_prandtl_glauert
+  end interface aerobasic_prandtl_glauert
   interface aerobasic_kp_delta_star_ratio
     module procedure plain_kp_delta_star_ratio
   end interface aerobasic_kp_delta_star_ratio
@@ -1281,6 +1409,93 @@ contains
     status = rm_aerobasic_naca6_mean_line_g_h(a, out, det)
     call finish(status, det, field)
   end subroutine plain_naca6_mean_line_g_h
+
+  subroutine plain_standard_atmosphere(h, out, status, field)
+    real(c_double), intent(in) :: h
+    real(c_double), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    type(rm_aerobasic_detail) :: det
+    if (size(out) < 4) then
+      call short_output(status, field)
+      return
+    end if
+    status = rm_aerobasic_standard_atmosphere(h, out, det)
+    call finish(status, det, field)
+  end subroutine plain_standard_atmosphere
+
+  subroutine plain_geopotential_altitude(z, r0, out, status, field)
+    real(c_double), intent(in) :: z
+    real(c_double), intent(in) :: r0
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    type(rm_aerobasic_detail) :: det
+    real(c_double) :: o(1)
+    o(1) = 0.0_c_double
+    out = 0.0_c_double
+    status = rm_aerobasic_geopotential_altitude(z, r0, o, det)
+    if (status == 0) out = o(1)
+    call finish(status, det, field)
+  end subroutine plain_geopotential_altitude
+
+  subroutine plain_geometric_altitude(h, r0, out, status, field)
+    real(c_double), intent(in) :: h
+    real(c_double), intent(in) :: r0
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    type(rm_aerobasic_detail) :: det
+    real(c_double) :: o(1)
+    o(1) = 0.0_c_double
+    out = 0.0_c_double
+    status = rm_aerobasic_geometric_altitude(h, r0, o, det)
+    if (status == 0) out = o(1)
+    call finish(status, det, field)
+  end subroutine plain_geometric_altitude
+
+  subroutine plain_pressure_altitude(p, out, status, field)
+    real(c_double), intent(in) :: p
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    type(rm_aerobasic_detail) :: det
+    real(c_double) :: o(1)
+    o(1) = 0.0_c_double
+    out = 0.0_c_double
+    status = rm_aerobasic_pressure_altitude(p, o, det)
+    if (status == 0) out = o(1)
+    call finish(status, det, field)
+  end subroutine plain_pressure_altitude
+
+  subroutine plain_density_altitude(rho, out, status, field)
+    real(c_double), intent(in) :: rho
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    type(rm_aerobasic_detail) :: det
+    real(c_double) :: o(1)
+    o(1) = 0.0_c_double
+    out = 0.0_c_double
+    status = rm_aerobasic_density_altitude(rho, o, det)
+    if (status == 0) out = o(1)
+    call finish(status, det, field)
+  end subroutine plain_density_altitude
+
+  subroutine plain_prandtl_glauert(value, mach, out, status, field)
+    real(c_double), intent(in) :: value
+    real(c_double), intent(in) :: mach
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    type(rm_aerobasic_detail) :: det
+    real(c_double) :: o(1)
+    o(1) = 0.0_c_double
+    out = 0.0_c_double
+    status = rm_aerobasic_prandtl_glauert(value, mach, o, det)
+    if (status == 0) out = o(1)
+    call finish(status, det, field)
+  end subroutine plain_prandtl_glauert
 
   !> Vortex lattice with options. spacing is AEROBASIC_SPACING_EQUAL or AEROBASIC_SPACING_COSINE.
   !> camber_slope has 0 or strips*rows values; moment_ref has the x and z of the moment point; out has 3 values.

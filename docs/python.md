@@ -38,6 +38,12 @@ Angles are in radians. `te` is a `TrailingEdge` value or its number.
 | `joukowski_point`, `joukowski_point_f32` | `mux, muy, theta` | `Point` | Point of the mapped airfoil at the circle angle `theta` |
 | `joukowski_lift`, `joukowski_lift_f32` | `mux, muy, alpha` | `JoukowskiLift` | Lift coefficient, chord and circulation |
 | `joukowski_cp`, `joukowski_cp_f32` | `mux, muy, alpha, theta` | `float` | Surface pressure coefficient at the circle angle `theta` |
+| `standard_atmosphere`, `standard_atmosphere_f32` | `h` | `Atmosphere` | Temperature (K), pressure (Pa), density (kg/m^3) and speed of sound (m/s) at the geopotential altitude `h` (m), -5000 to 84852 |
+| `geopotential_altitude`, `geopotential_altitude_f32` | `z, r0` | `float` | Geopotential altitude (m) of the geometric altitude `z` (m) for the earth radius `r0` (m) |
+| `geometric_altitude`, `geometric_altitude_f32` | `h, r0` | `float` | Geometric altitude (m) of the geopotential altitude `h` (m); the inverse of the line above |
+| `pressure_altitude`, `pressure_altitude_f32` | `p` | `float` | Geopotential altitude (m) where the standard pressure is `p` (Pa) |
+| `density_altitude`, `density_altitude_f32` | `rho` | `float` | Geopotential altitude (m) where the standard density is `rho` (kg/m^3) |
+| `prandtl_glauert`, `prandtl_glauert_f32` | `value, mach` | `float` | Prandtl-Glauert corrected value of an incompressible `value`; `mach` must be below 1 |
 | `lifting_line`, `lifting_line_f32` | `aspect_ratio, taper, alpha_root, washout, a0, n` | `LiftingLine` | Lift, induced drag and span efficiency of an unswept wing with `n` terms |
 | `elliptic_wing`, `elliptic_wing_f32` | `aspect_ratio, a0, alpha` | `WingLift` | Lift and induced drag of an elliptic wing |
 | `naca5_constants`, `naca5_constants_f32` | `design_cl, p` | `Naca5Constants` | Constants of the standard mean line |
@@ -61,6 +67,7 @@ Angles are in radians. `te` is a `TrailingEdge` value or its number.
 
 | Result type | Fields |
 |---|---|
+| `Atmosphere` | `temperature`, `pressure`, `density`, `speed_of_sound` |
 | `Camber` | `yc`, `slope` |
 | `Surface` | `xu`, `yu`, `xl`, `yl` |
 | `ThicknessMax` | `x`, `value` |
@@ -122,6 +129,21 @@ detail field "t" reason "must be finite and greater than 0"
 ```
 
 The [expanded wing examples](../python/README.md#vlm_general) show the plain calls first, followed by options, units, results and errors. Both Python backends provide all three expanded wing functions in both precisions.
+
+## Standard atmosphere and Prandtl-Glauert
+
+The plain call comes first. `standard_atmosphere(h)` takes the geopotential altitude in m and gives
+temperature (K), pressure (Pa), density (kg/m^3) and speed of sound (m/s). An altitude outside
+-5000 to 84852 m, or a Mach number of 1 or more in `prandtl_glauert`, raises `InvalidInputError`.
+The uncertain-number forms of these six functions do not exist: they take plain numbers only.
+
+```python
+import pyrmathaerobasic as aero
+
+air = aero.standard_atmosphere(0.0)
+print(round(air.pressure))
+print(round(aero.prandtl_glauert(-0.6, 0.6), 6))
+```
 
 ## Reflexed and 6-series mean lines
 

@@ -1,5 +1,6 @@
 # Changelog
 
+- Add the six atmosphere functions to the C library, C#, Java, Python, Perl, MATLAB and Octave, R and Fortran.
 - Add the airspeed, impact pressure and viscosity functions to the C library, C# and MATLAB and Octave, with tests and pages.
 - Add the modules `airspeed` and `viscosity`: impact and dynamic pressure, calibrated, true and equivalent airspeed, Mach number, total temperature, Sutherland viscosity and Reynolds number, with standard-altitude and first-order uncertain forms.
 - Add the module `atmosphere`: the 1976 standard atmosphere to 84852 m, the altitude maps, pressure and density altitude, and the Prandtl-Glauert correction.

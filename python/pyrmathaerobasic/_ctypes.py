@@ -74,6 +74,12 @@ _CODES = {
     "head_h1_cb": "rp",
     "head_entrainment_f_cb": "rp",
     "ludwieg_tillmann_cf": "rrp",
+    "standard_atmosphere": "rp",
+    "geopotential_altitude": "rrp",
+    "geometric_altitude": "rrp",
+    "pressure_altitude": "rp",
+    "density_altitude": "rp",
+    "prandtl_glauert": "rrp",
 }
 
 # The functions with scalar arguments only: Python parameters and result type. The core needs a
@@ -108,6 +114,12 @@ _SCALAR = {
     "head_h1_cb": ("h", float),
     "head_entrainment_f_cb": ("h1", float),
     "ludwieg_tillmann_cf": ("h re_theta", float),
+    "standard_atmosphere": ("h", _types.Atmosphere),
+    "geopotential_altitude": ("z r0", float),
+    "geometric_altitude": ("h r0", float),
+    "pressure_altitude": ("p", float),
+    "density_altitude": ("rho", float),
+    "prandtl_glauert": ("value mach", float),
 }
 
 

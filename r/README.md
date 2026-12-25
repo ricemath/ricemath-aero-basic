@@ -371,6 +371,12 @@ These calls return a named list. A bad input gives an `aerobasic_error`.
 | `naca5_reflex_surface(designation, design_cl, t, x, te = "open")` | as above, thickness | `xu`, `yu`, `xl`, `yl` |
 | `naca6_mean_line(a, design_cl, x)` | loading fraction `a`, lift coefficient, chord fraction | `yc`, `slope` |
 | `naca6_mean_line_g_h(a)` | loading fraction `a` | `g`, `h` |
+| `standard_atmosphere(h)` | geopotential altitude in m, -5000 to 84852 | `temperature` K, `pressure` Pa, `density` kg/m^3, `speed_of_sound` m/s |
+| `geopotential_altitude(z, r0 = 6356766)` | geometric altitude m, earth radius m | altitude in m |
+| `geometric_altitude(h, r0 = 6356766)` | geopotential altitude m, earth radius m | altitude in m |
+| `pressure_altitude(p)` | standard pressure in Pa | altitude in m |
+| `density_altitude(rho)` | standard density in kg/m^3 | altitude in m |
+| `prandtl_glauert(value, mach)` | incompressible value, Mach number below 1 | corrected value |
 | `vlm_general(aspect_ratio, taper, sweep, alpha, strips, rows = 1, spacing = "equal", dihedral = 0, camber_slope = numeric(0), moment_ref = c(0, 0))` | angles in radians | `cl`, `cdi`, `cm` |
 | `lifting_line_general(aspect_ratio, taper, alpha, a0)` | `alpha` is a vector of station angles in radians | `cl`, `cdi`, `roll` |
 | `lifting_line_nonlinear(aspect_ratio, taper, alpha, section, damping = 0.5, tolerance = 1e-10, max_steps = 2000)` | `section(station, angle)` gives the section lift | `cl`, `cdi`, `roll` |

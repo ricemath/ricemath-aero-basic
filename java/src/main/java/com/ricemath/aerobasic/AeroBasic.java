@@ -122,6 +122,20 @@ public final class AeroBasic {
         public void close() { arena.close(); }
     }
     /** Result values in the order of the C output.
+     * @param temperature the temperature in K
+     * @param pressure the pressure in Pa
+     * @param density the density in kg/m^3
+     * @param speedOfSound the speed of sound in m/s
+     */
+    public record Atmosphere(double temperature, double pressure, double density, double speedOfSound) {}
+    /** Result values in the order of the C output.
+     * @param temperature the temperature in K
+     * @param pressure the pressure in Pa
+     * @param density the density in kg/m^3
+     * @param speedOfSound the speed of sound in m/s
+     */
+    public record AtmosphereF(float temperature, float pressure, float density, float speedOfSound) {}
+    /** Result values in the order of the C output.
      * @param yc the yc component
      * @param slope the slope component
      */
@@ -466,6 +480,156 @@ public final class AeroBasic {
         try (var c = new Call()) {
             float[] out = new float[1];
             c.run("joukowski_cp_f32", mux, muy, alpha, theta, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C standard_atmosphere function: temperature, pressure, density and speed of sound at a geopotential altitude.
+     * @param h the geopotential altitude in m, -5000 to 84852
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static Atmosphere standardAtmosphere(double h) {
+        try (var c = new Call()) {
+            double[] out = new double[4];
+            c.run("standard_atmosphere", h, c.array(out));
+            return new Atmosphere(out[0], out[1], out[2], out[3]);
+        }
+    }
+    /** Calls the C standard_atmosphere function: temperature, pressure, density and speed of sound at a geopotential altitude.
+     * @param h the geopotential altitude in m, -5000 to 84852
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static AtmosphereF standardAtmosphere(float h) {
+        try (var c = new Call()) {
+            float[] out = new float[4];
+            c.run("standard_atmosphere_f32", h, c.array(out));
+            return new AtmosphereF(out[0], out[1], out[2], out[3]);
+        }
+    }
+    /** Calls the C geopotential_altitude function.
+     * @param z the geometric altitude in m
+     * @param r0 the earth radius in m
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static double geopotentialAltitude(double z, double r0) {
+        try (var c = new Call()) {
+            double[] out = new double[1];
+            c.run("geopotential_altitude", z, r0, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C geopotential_altitude function.
+     * @param z the geometric altitude in m
+     * @param r0 the earth radius in m
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static float geopotentialAltitude(float z, float r0) {
+        try (var c = new Call()) {
+            float[] out = new float[1];
+            c.run("geopotential_altitude_f32", z, r0, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C geometric_altitude function.
+     * @param h the geopotential altitude in m
+     * @param r0 the earth radius in m
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static double geometricAltitude(double h, double r0) {
+        try (var c = new Call()) {
+            double[] out = new double[1];
+            c.run("geometric_altitude", h, r0, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C geometric_altitude function.
+     * @param h the geopotential altitude in m
+     * @param r0 the earth radius in m
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static float geometricAltitude(float h, float r0) {
+        try (var c = new Call()) {
+            float[] out = new float[1];
+            c.run("geometric_altitude_f32", h, r0, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C pressure_altitude function.
+     * @param p the standard pressure in Pa
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static double pressureAltitude(double p) {
+        try (var c = new Call()) {
+            double[] out = new double[1];
+            c.run("pressure_altitude", p, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C pressure_altitude function.
+     * @param p the standard pressure in Pa
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static float pressureAltitude(float p) {
+        try (var c = new Call()) {
+            float[] out = new float[1];
+            c.run("pressure_altitude_f32", p, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C density_altitude function.
+     * @param rho the standard density in kg/m^3
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static double densityAltitude(double rho) {
+        try (var c = new Call()) {
+            double[] out = new double[1];
+            c.run("density_altitude", rho, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C density_altitude function.
+     * @param rho the standard density in kg/m^3
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static float densityAltitude(float rho) {
+        try (var c = new Call()) {
+            float[] out = new float[1];
+            c.run("density_altitude_f32", rho, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C prandtl_glauert function.
+     * @param value the incompressible value
+     * @param mach the Mach number, below 1
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static double prandtlGlauert(double value, double mach) {
+        try (var c = new Call()) {
+            double[] out = new double[1];
+            c.run("prandtl_glauert", value, mach, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C prandtl_glauert function.
+     * @param value the incompressible value
+     * @param mach the Mach number, below 1
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static float prandtlGlauert(float value, float mach) {
+        try (var c = new Call()) {
+            float[] out = new float[1];
+            c.run("prandtl_glauert_f32", value, mach, c.array(out));
             return out[0];
         }
     }
