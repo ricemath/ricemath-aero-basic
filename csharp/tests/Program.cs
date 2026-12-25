@@ -36,6 +36,8 @@ Run("errors", Errors);
 Run("callback", Callback);
 Run("loader", Loader);
 Run("threads", Threads);
+Run("uncertain replay", () => UncertainChecks.Replay(repo, Check));
+Run("uncertain rules", () => UncertainChecks.Rules(Check));
 Run("example", ExampleMatchesPage);
 
 foreach (string failure in failures.Take(40))

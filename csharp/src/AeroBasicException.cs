@@ -25,6 +25,15 @@ public enum ErrorKind
 
     /// <summary>The library gave a kind that this binding does not know.</summary>
     UnknownError = 7,
+
+    /// <summary>A standard deviation is negative, infinite or not a number.</summary>
+    BadStdDev = 8,
+
+    /// <summary>A correlation matrix is not valid.</summary>
+    BadCorrelation = 9,
+
+    /// <summary>An output of an uncertain call has no standard deviation.</summary>
+    Unavailable = 10,
 }
 
 /// <summary>The fields of the error detail of the C library. A field that the library did not set is null.</summary>
@@ -62,6 +71,9 @@ public sealed class AeroBasicException : Exception
     /// <summary>Gets the fields of the C error detail.</summary>
     public ErrorDetail Detail { get; }
 
+    internal static AeroBasicException Make(ErrorKind kind, string kindName, ErrorDetail detail) =>
+        new(kind, kindName, detail);
+
     internal static unsafe void ThrowIfError(int code, in NativeDetail detail)
     {
         if (code == 0)
@@ -70,7 +82,7 @@ public sealed class AeroBasicException : Exception
         }
 
         int raw = Aero.KindOf(code);
-        var kind = raw is >= 1 and <= 7 ? (ErrorKind)raw : ErrorKind.UnknownError;
+        var kind = raw is >= 1 and <= 10 ? (ErrorKind)raw : ErrorKind.UnknownError;
         fixed (NativeDetail* d = &detail)
         {
             var info = new ErrorDetail(
@@ -82,7 +94,13 @@ public sealed class AeroBasicException : Exception
                 (d->Set & 4u) != 0 ? d->Index : null,
                 (d->Set & 8u) != 0 ? d->ExpectedValue : null,
                 (d->Set & 16u) != 0 ? d->FoundValue : null);
-            throw new AeroBasicException(kind, Aero.KindName(code), info);
+            throw new AeroBasicException(kind, raw switch
+            {
+                8 => "bad_std_dev",
+                9 => "bad_correlation",
+                10 => "unavailable",
+                _ => Aero.KindName(code),
+            }, info);
         }
     }
 
