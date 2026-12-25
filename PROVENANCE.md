@@ -142,3 +142,7 @@ The three PDFs are not in the published package (`Cargo.toml` `include` has no `
 ## Standard atmosphere (module `atmosphere`)
 
 Layer table and constants: the Wikipedia article "U.S. Standard Atmosphere" (read 2026-12-24), as given in the text of the task AERO-STANDARD-ATMOSPHERE-RS (`read: via`). The report itself (NOAA, 1976) was not read. The oracle `tools/oracle/gen_atmosphere.py` uses mpmath only and shares no code with the crate. No code of another library was read.
+
+## Airspeed and viscosity (modules `airspeed` and `viscosity`)
+
+Impact pressure, calibrated airspeed and the Rayleigh pitot formula: the Wikipedia articles "Impact pressure" and "Calibrated airspeed", and the law of Sutherland: the article "Temperature dependence of viscosity" (all read 2026-12-24), as given in the text of the task AERO-AIRSPEED-CONVERSIONS-AND-VISCOSITY-RS (`read: via`). The NASA and NACA primary reports were not read. Equivalent airspeed, dynamic pressure and total temperature are derived in the task text (`read: none`). The oracle `tools/oracle/gen_airspeed.py` uses mpmath only (values computed, source not read). No code of another library was read.

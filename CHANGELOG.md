@@ -1,6 +1,7 @@
 # Changelog
 
 - Add the six atmosphere functions to the C library, C#, Java, Python, Perl, MATLAB and Octave, R and Fortran.
+- Add the modules `airspeed` and `viscosity`: impact and dynamic pressure, calibrated, true and equivalent airspeed, Mach number, total temperature, Sutherland viscosity and Reynolds number, with standard-altitude and first-order uncertain forms.
 - Add the module `atmosphere`: the 1976 standard atmosphere to 84852 m, the altitude maps, pressure and density altitude, and the Prandtl-Glauert correction.
 - Add C archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 (Linux and Windows); the level builds are replayed against the baseline results.
 - Add expanded VLM and full-span lifting line to Go and Ada; expose the linear and lattice calls in WebAssembly and Excel.

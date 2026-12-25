@@ -27,6 +27,40 @@ Names include their defining module; crate-root re-exports denote the same funct
 | `Float::sqrt` | Out: numeric trait helper | See the linked source contract | Not applicable; [source](../src/float.rs) |
 | `Float::tan` | Out: numeric trait helper | See the linked source contract | Not applicable; [source](../src/float.rs) |
 | `Float::to_f64` | Out: numeric trait helper | See the linked source contract | Not applicable; [source](../src/float.rs) |
+| `airspeed::cas_from_mach` | Out: first-order form is cas_from_mach_u in the same module | See the linked source contract | Not applicable; [source](../src/airspeed.rs) |
+| `airspeed::cas_from_mach_at_altitude` | Out: first-order form not written in task AERO-AIRSPEED-CONVERSIONS-AND-VISCOSITY-RS | See the linked source contract | Not applicable; [source](../src/airspeed.rs) |
+| `airspeed::cas_from_mach_u` | Out: this is the uncertain form of the plain function of the same name | See the linked source contract | Not applicable; [source](../src/airspeed.rs) |
+| `airspeed::cas_from_tas` | Out: first-order form not written in task AERO-AIRSPEED-CONVERSIONS-AND-VISCOSITY-RS | See the linked source contract | Not applicable; [source](../src/airspeed.rs) |
+| `airspeed::cas_from_tas_at_altitude` | Out: first-order form not written in task AERO-AIRSPEED-CONVERSIONS-AND-VISCOSITY-RS | See the linked source contract | Not applicable; [source](../src/airspeed.rs) |
+| `airspeed::compressibility_ratio` | Out: first-order form not written in task AERO-AIRSPEED-CONVERSIONS-AND-VISCOSITY-RS | See the linked source contract | Not applicable; [source](../src/airspeed.rs) |
+| `airspeed::dynamic_pressure` | Out: first-order form not written in task AERO-AIRSPEED-CONVERSIONS-AND-VISCOSITY-RS | See the linked source contract | Not applicable; [source](../src/airspeed.rs) |
+| `airspeed::dynamic_pressure_at_altitude` | Out: first-order form not written in task AERO-AIRSPEED-CONVERSIONS-AND-VISCOSITY-RS | See the linked source contract | Not applicable; [source](../src/airspeed.rs) |
+| `airspeed::dynamic_pressure_from_tas` | Out: first-order form not written in task AERO-AIRSPEED-CONVERSIONS-AND-VISCOSITY-RS | See the linked source contract | Not applicable; [source](../src/airspeed.rs) |
+| `airspeed::dynamic_pressure_gamma` | Out: first-order form not written in task AERO-AIRSPEED-CONVERSIONS-AND-VISCOSITY-RS | See the linked source contract | Not applicable; [source](../src/airspeed.rs) |
+| `airspeed::eas_from_cas` | Out: first-order form not written in task AERO-AIRSPEED-CONVERSIONS-AND-VISCOSITY-RS | See the linked source contract | Not applicable; [source](../src/airspeed.rs) |
+| `airspeed::eas_from_cas_at_altitude` | Out: first-order form not written in task AERO-AIRSPEED-CONVERSIONS-AND-VISCOSITY-RS | See the linked source contract | Not applicable; [source](../src/airspeed.rs) |
+| `airspeed::eas_from_mach` | Out: first-order form not written in task AERO-AIRSPEED-CONVERSIONS-AND-VISCOSITY-RS | See the linked source contract | Not applicable; [source](../src/airspeed.rs) |
+| `airspeed::eas_from_tas` | Out: first-order form not written in task AERO-AIRSPEED-CONVERSIONS-AND-VISCOSITY-RS | See the linked source contract | Not applicable; [source](../src/airspeed.rs) |
+| `airspeed::feet_to_m` | Out: first-order form not written in task AERO-AIRSPEED-CONVERSIONS-AND-VISCOSITY-RS | See the linked source contract | Not applicable; [source](../src/airspeed.rs) |
+| `airspeed::impact_pressure` | Out: first-order form not written in task AERO-AIRSPEED-CONVERSIONS-AND-VISCOSITY-RS | See the linked source contract | Not applicable; [source](../src/airspeed.rs) |
+| `airspeed::impact_pressure_at_altitude` | Out: first-order form not written in task AERO-AIRSPEED-CONVERSIONS-AND-VISCOSITY-RS | See the linked source contract | Not applicable; [source](../src/airspeed.rs) |
+| `airspeed::impact_pressure_gamma` | Out: first-order form not written in task AERO-AIRSPEED-CONVERSIONS-AND-VISCOSITY-RS | See the linked source contract | Not applicable; [source](../src/airspeed.rs) |
+| `airspeed::knots_to_ms` | Out: first-order form not written in task AERO-AIRSPEED-CONVERSIONS-AND-VISCOSITY-RS | See the linked source contract | Not applicable; [source](../src/airspeed.rs) |
+| `airspeed::mach_from_cas` | Out: first-order form not written in task AERO-AIRSPEED-CONVERSIONS-AND-VISCOSITY-RS | See the linked source contract | Not applicable; [source](../src/airspeed.rs) |
+| `airspeed::mach_from_cas_at_altitude` | Out: first-order form not written in task AERO-AIRSPEED-CONVERSIONS-AND-VISCOSITY-RS | See the linked source contract | Not applicable; [source](../src/airspeed.rs) |
+| `airspeed::mach_from_impact_pressure` | Out: first-order form is mach_from_impact_pressure_u in the same module | See the linked source contract | Not applicable; [source](../src/airspeed.rs) |
+| `airspeed::mach_from_impact_pressure_gamma` | Out: first-order form not written in task AERO-AIRSPEED-CONVERSIONS-AND-VISCOSITY-RS | See the linked source contract | Not applicable; [source](../src/airspeed.rs) |
+| `airspeed::mach_from_impact_pressure_u` | Out: this is the uncertain form of the plain function of the same name | See the linked source contract | Not applicable; [source](../src/airspeed.rs) |
+| `airspeed::mach_from_tas` | Out: first-order form not written in task AERO-AIRSPEED-CONVERSIONS-AND-VISCOSITY-RS | See the linked source contract | Not applicable; [source](../src/airspeed.rs) |
+| `airspeed::static_temperature` | Out: first-order form not written in task AERO-AIRSPEED-CONVERSIONS-AND-VISCOSITY-RS | See the linked source contract | Not applicable; [source](../src/airspeed.rs) |
+| `airspeed::tas_from_cas` | Out: first-order form is tas_from_cas_u in the same module | See the linked source contract | Not applicable; [source](../src/airspeed.rs) |
+| `airspeed::tas_from_cas_at_altitude` | Out: first-order form not written in task AERO-AIRSPEED-CONVERSIONS-AND-VISCOSITY-RS | See the linked source contract | Not applicable; [source](../src/airspeed.rs) |
+| `airspeed::tas_from_cas_u` | Out: this is the uncertain form of the plain function of the same name | See the linked source contract | Not applicable; [source](../src/airspeed.rs) |
+| `airspeed::tas_from_eas` | Out: first-order form not written in task AERO-AIRSPEED-CONVERSIONS-AND-VISCOSITY-RS | See the linked source contract | Not applicable; [source](../src/airspeed.rs) |
+| `airspeed::tas_from_mach` | Out: first-order form not written in task AERO-AIRSPEED-CONVERSIONS-AND-VISCOSITY-RS | See the linked source contract | Not applicable; [source](../src/airspeed.rs) |
+| `airspeed::tas_from_mach_at_altitude` | Out: first-order form not written in task AERO-AIRSPEED-CONVERSIONS-AND-VISCOSITY-RS | See the linked source contract | Not applicable; [source](../src/airspeed.rs) |
+| `airspeed::total_temperature` | Out: first-order form is total_temperature_u in the same module | See the linked source contract | Not applicable; [source](../src/airspeed.rs) |
+| `airspeed::total_temperature_u` | Out: this is the uncertain form of the plain function of the same name | See the linked source contract | Not applicable; [source](../src/airspeed.rs) |
 | `atmosphere::density_altitude` | Out: first-order form not written in task AERO-STANDARD-ATMOSPHERE-RS | See the linked source contract | Not applicable; [source](../src/atmosphere.rs) |
 | `atmosphere::geometric_altitude` | Out: first-order form not written in task AERO-STANDARD-ATMOSPHERE-RS | See the linked source contract | Not applicable; [source](../src/atmosphere.rs) |
 | `atmosphere::geopotential_altitude` | Out: first-order form not written in task AERO-STANDARD-ATMOSPHERE-RS | See the linked source contract | Not applicable; [source](../src/atmosphere.rs) |
@@ -72,6 +106,10 @@ Names include their defining module; crate-root re-exports denote the same funct
 | `thwaites::thwaites_l_cb` | In scope | lambda in [-0.09,0.1] | L: lambda=0; [source](../src/thwaites.rs) |
 | `thwaites::thwaites_lambda` | In scope | theta>=0, nu>0, dudx finite | No interior seam; [source](../src/thwaites.rs) |
 | `thwaites::thwaites_theta` | Out: arrays, caller work buffers or callbacks | See the linked source contract | Not applicable; [source](../src/thwaites.rs) |
+| `viscosity::kinematic_viscosity` | Out: first-order form not written in task AERO-AIRSPEED-CONVERSIONS-AND-VISCOSITY-RS | See the linked source contract | Not applicable; [source](../src/viscosity.rs) |
+| `viscosity::reynolds_number` | Out: first-order form not written in task AERO-AIRSPEED-CONVERSIONS-AND-VISCOSITY-RS | See the linked source contract | Not applicable; [source](../src/viscosity.rs) |
+| `viscosity::reynolds_per_length` | Out: first-order form not written in task AERO-AIRSPEED-CONVERSIONS-AND-VISCOSITY-RS | See the linked source contract | Not applicable; [source](../src/viscosity.rs) |
+| `viscosity::sutherland_viscosity` | Out: first-order form not written in task AERO-AIRSPEED-CONVERSIONS-AND-VISCOSITY-RS | See the linked source contract | Not applicable; [source](../src/viscosity.rs) |
 | `vlm::vlm` | Out: arrays, caller work buffers or callbacks | See the linked source contract | Not applicable; [source](../src/vlm.rs) |
 | `vlm_general::vlm_general` | Out: arrays, caller work buffers or callbacks | See the linked source contract | Not applicable; [source](../src/vlm_general.rs) |
 
