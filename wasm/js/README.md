@@ -946,16 +946,10 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `impact_pressure_gamma`
-
 **In plain words:** Gives you the impact pressure for a gas with your own ratio of specific heats.
-
-- **Call:** `m.f64.impactPressureGamma(mach, static_pressure, gamma)` gives `number`. TypeScript: `impactPressureGamma(mach: number, static_pressure: number, gamma: number): number`. Use `m.f32` for single precision.
-- **Inputs:** mach, static_pressure, gamma, all finite numbers in SI units (Pa, K, m/s, kg/m^3, m, Pa s). Mach and ratios have no unit.
-- **Result:** `number` in Pa.
-- **Errors:** `AeroBasicError`, code `invalid_input`, when an input is outside its range: pressure, temperature, density, length or viscosity not above 0; Mach, impact pressure or speed below 0; gamma not above 1; recovery factor outside 0 to 1; a Mach number above 10 in an inverse.
-- **Method:** The same closed form or bisection as the Rust function `impact_pressure_gamma`.
+- **Call:** `m.f64.impactPressureGamma(mach, static_pressure, gamma)` gives `number`. TypeScript: `impactPressureGamma(mach: number, static_pressure: number, gamma: number): number`. **Inputs:** mach, static_pressure, gamma, finite, in SI units. **Result:** `number` in Pa.
+- **Errors:** `AeroBasicError`, code `invalid_input`: a pressure, temperature, density, length or viscosity not above 0, a Mach number, impact pressure or speed below 0, gamma not above 1, a recovery factor outside 0 to 1, or a Mach number above 10 in an inverse. **Method:** The Rust function `impact_pressure_gamma`.
 - **Example:**
-
   ```js
   console.log(m.f64.impactPressureGamma(0.8, 26436, 1.4));
   ```
@@ -965,16 +959,10 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `impact_pressure`
-
 **In plain words:** Gives you the impact pressure (total minus static pressure) of air at a Mach number.
-
-- **Call:** `m.f64.impactPressure(mach, static_pressure)` gives `number`. TypeScript: `impactPressure(mach: number, static_pressure: number): number`. Use `m.f32` for single precision.
-- **Inputs:** mach, static_pressure, all finite numbers in SI units (Pa, K, m/s, kg/m^3, m, Pa s). Mach and ratios have no unit.
-- **Result:** `number` in Pa.
-- **Errors:** `AeroBasicError`, code `invalid_input`, when an input is outside its range: pressure, temperature, density, length or viscosity not above 0; Mach, impact pressure or speed below 0; gamma not above 1; recovery factor outside 0 to 1; a Mach number above 10 in an inverse.
-- **Method:** The same closed form or bisection as the Rust function `impact_pressure`.
+- **Call:** `m.f64.impactPressure(mach, static_pressure)` gives `number`. TypeScript: `impactPressure(mach: number, static_pressure: number): number`. **Inputs:** mach, static_pressure, finite, in SI units. **Result:** `number` in Pa.
+- **Errors:** `AeroBasicError`, code `invalid_input`: a pressure, temperature, density, length or viscosity not above 0, a Mach number, impact pressure or speed below 0, gamma not above 1, a recovery factor outside 0 to 1, or a Mach number above 10 in an inverse. **Method:** The Rust function `impact_pressure`.
 - **Example:**
-
   ```js
   console.log(m.f64.impactPressure(0.8, 26436));
   ```
@@ -984,16 +972,10 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `mach_from_impact_pressure_gamma`
-
 **In plain words:** Gives you the Mach number from the impact pressure for a gas with your own gamma.
-
-- **Call:** `m.f64.machFromImpactPressureGamma(qc, static_pressure, gamma)` gives `number`. TypeScript: `machFromImpactPressureGamma(qc: number, static_pressure: number, gamma: number): number`. Use `m.f32` for single precision.
-- **Inputs:** qc, static_pressure, gamma, all finite numbers in SI units (Pa, K, m/s, kg/m^3, m, Pa s). Mach and ratios have no unit.
-- **Result:** `number` in no unit.
-- **Errors:** `AeroBasicError`, code `invalid_input`, when an input is outside its range: pressure, temperature, density, length or viscosity not above 0; Mach, impact pressure or speed below 0; gamma not above 1; recovery factor outside 0 to 1; a Mach number above 10 in an inverse.
-- **Method:** The same closed form or bisection as the Rust function `mach_from_impact_pressure_gamma`.
+- **Call:** `m.f64.machFromImpactPressureGamma(qc, static_pressure, gamma)` gives `number`. TypeScript: `machFromImpactPressureGamma(qc: number, static_pressure: number, gamma: number): number`. **Inputs:** qc, static_pressure, gamma, finite, in SI units. **Result:** `number` in no unit.
+- **Errors:** `AeroBasicError`, code `invalid_input`: a pressure, temperature, density, length or viscosity not above 0, a Mach number, impact pressure or speed below 0, gamma not above 1, a recovery factor outside 0 to 1, or a Mach number above 10 in an inverse. **Method:** The Rust function `mach_from_impact_pressure_gamma`.
 - **Example:**
-
   ```js
   console.log(m.f64.machFromImpactPressureGamma(13861.452492692433, 26436, 1.4));
   ```
@@ -1003,16 +985,10 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `mach_from_impact_pressure`
-
 **In plain words:** Gives you the Mach number from the impact pressure and the static pressure.
-
-- **Call:** `m.f64.machFromImpactPressure(qc, static_pressure)` gives `number`. TypeScript: `machFromImpactPressure(qc: number, static_pressure: number): number`. Use `m.f32` for single precision.
-- **Inputs:** qc, static_pressure, all finite numbers in SI units (Pa, K, m/s, kg/m^3, m, Pa s). Mach and ratios have no unit.
-- **Result:** `number` in no unit.
-- **Errors:** `AeroBasicError`, code `invalid_input`, when an input is outside its range: pressure, temperature, density, length or viscosity not above 0; Mach, impact pressure or speed below 0; gamma not above 1; recovery factor outside 0 to 1; a Mach number above 10 in an inverse.
-- **Method:** The same closed form or bisection as the Rust function `mach_from_impact_pressure`.
+- **Call:** `m.f64.machFromImpactPressure(qc, static_pressure)` gives `number`. TypeScript: `machFromImpactPressure(qc: number, static_pressure: number): number`. **Inputs:** qc, static_pressure, finite, in SI units. **Result:** `number` in no unit.
+- **Errors:** `AeroBasicError`, code `invalid_input`: a pressure, temperature, density, length or viscosity not above 0, a Mach number, impact pressure or speed below 0, gamma not above 1, a recovery factor outside 0 to 1, or a Mach number above 10 in an inverse. **Method:** The Rust function `mach_from_impact_pressure`.
 - **Example:**
-
   ```js
   console.log(m.f64.machFromImpactPressure(13861.452492692433, 26436));
   ```
@@ -1022,16 +998,10 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `cas_from_mach`
-
 **In plain words:** Gives you the calibrated airspeed from the Mach number and the static pressure.
-
-- **Call:** `m.f64.casFromMach(mach, static_pressure)` gives `number`. TypeScript: `casFromMach(mach: number, static_pressure: number): number`. Use `m.f32` for single precision.
-- **Inputs:** mach, static_pressure, all finite numbers in SI units (Pa, K, m/s, kg/m^3, m, Pa s). Mach and ratios have no unit.
-- **Result:** `number` in m/s.
-- **Errors:** `AeroBasicError`, code `invalid_input`, when an input is outside its range: pressure, temperature, density, length or viscosity not above 0; Mach, impact pressure or speed below 0; gamma not above 1; recovery factor outside 0 to 1; a Mach number above 10 in an inverse.
-- **Method:** The same closed form or bisection as the Rust function `cas_from_mach`.
+- **Call:** `m.f64.casFromMach(mach, static_pressure)` gives `number`. TypeScript: `casFromMach(mach: number, static_pressure: number): number`. **Inputs:** mach, static_pressure, finite, in SI units. **Result:** `number` in m/s.
+- **Errors:** `AeroBasicError`, code `invalid_input`: a pressure, temperature, density, length or viscosity not above 0, a Mach number, impact pressure or speed below 0, gamma not above 1, a recovery factor outside 0 to 1, or a Mach number above 10 in an inverse. **Method:** The Rust function `cas_from_mach`.
 - **Example:**
-
   ```js
   console.log(m.f64.casFromMach(0.8, 26436));
   ```
@@ -1041,16 +1011,10 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `mach_from_cas`
-
 **In plain words:** Gives you the Mach number from the calibrated airspeed and the static pressure.
-
-- **Call:** `m.f64.machFromCas(cas, static_pressure)` gives `number`. TypeScript: `machFromCas(cas: number, static_pressure: number): number`. Use `m.f32` for single precision.
-- **Inputs:** cas, static_pressure, all finite numbers in SI units (Pa, K, m/s, kg/m^3, m, Pa s). Mach and ratios have no unit.
-- **Result:** `number` in no unit.
-- **Errors:** `AeroBasicError`, code `invalid_input`, when an input is outside its range: pressure, temperature, density, length or viscosity not above 0; Mach, impact pressure or speed below 0; gamma not above 1; recovery factor outside 0 to 1; a Mach number above 10 in an inverse.
-- **Method:** The same closed form or bisection as the Rust function `mach_from_cas`.
+- **Call:** `m.f64.machFromCas(cas, static_pressure)` gives `number`. TypeScript: `machFromCas(cas: number, static_pressure: number): number`. **Inputs:** cas, static_pressure, finite, in SI units. **Result:** `number` in no unit.
+- **Errors:** `AeroBasicError`, code `invalid_input`: a pressure, temperature, density, length or viscosity not above 0, a Mach number, impact pressure or speed below 0, gamma not above 1, a recovery factor outside 0 to 1, or a Mach number above 10 in an inverse. **Method:** The Rust function `mach_from_cas`.
 - **Example:**
-
   ```js
   console.log(m.f64.machFromCas(146.98, 26436));
   ```
@@ -1060,16 +1024,10 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `tas_from_mach`
-
 **In plain words:** Gives you the true airspeed from the Mach number and the static temperature.
-
-- **Call:** `m.f64.tasFromMach(mach, temperature)` gives `number`. TypeScript: `tasFromMach(mach: number, temperature: number): number`. Use `m.f32` for single precision.
-- **Inputs:** mach, temperature, all finite numbers in SI units (Pa, K, m/s, kg/m^3, m, Pa s). Mach and ratios have no unit.
-- **Result:** `number` in m/s.
-- **Errors:** `AeroBasicError`, code `invalid_input`, when an input is outside its range: pressure, temperature, density, length or viscosity not above 0; Mach, impact pressure or speed below 0; gamma not above 1; recovery factor outside 0 to 1; a Mach number above 10 in an inverse.
-- **Method:** The same closed form or bisection as the Rust function `tas_from_mach`.
+- **Call:** `m.f64.tasFromMach(mach, temperature)` gives `number`. TypeScript: `tasFromMach(mach: number, temperature: number): number`. **Inputs:** mach, temperature, finite, in SI units. **Result:** `number` in m/s.
+- **Errors:** `AeroBasicError`, code `invalid_input`: a pressure, temperature, density, length or viscosity not above 0, a Mach number, impact pressure or speed below 0, gamma not above 1, a recovery factor outside 0 to 1, or a Mach number above 10 in an inverse. **Method:** The Rust function `tas_from_mach`.
 - **Example:**
-
   ```js
   console.log(m.f64.tasFromMach(0.8, 288.15));
   ```
@@ -1079,16 +1037,10 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `mach_from_tas`
-
 **In plain words:** Gives you the Mach number from the true airspeed and the static temperature.
-
-- **Call:** `m.f64.machFromTas(tas, temperature)` gives `number`. TypeScript: `machFromTas(tas: number, temperature: number): number`. Use `m.f32` for single precision.
-- **Inputs:** tas, temperature, all finite numbers in SI units (Pa, K, m/s, kg/m^3, m, Pa s). Mach and ratios have no unit.
-- **Result:** `number` in no unit.
-- **Errors:** `AeroBasicError`, code `invalid_input`, when an input is outside its range: pressure, temperature, density, length or viscosity not above 0; Mach, impact pressure or speed below 0; gamma not above 1; recovery factor outside 0 to 1; a Mach number above 10 in an inverse.
-- **Method:** The same closed form or bisection as the Rust function `mach_from_tas`.
+- **Call:** `m.f64.machFromTas(tas, temperature)` gives `number`. TypeScript: `machFromTas(tas: number, temperature: number): number`. **Inputs:** tas, temperature, finite, in SI units. **Result:** `number` in no unit.
+- **Errors:** `AeroBasicError`, code `invalid_input`: a pressure, temperature, density, length or viscosity not above 0, a Mach number, impact pressure or speed below 0, gamma not above 1, a recovery factor outside 0 to 1, or a Mach number above 10 in an inverse. **Method:** The Rust function `mach_from_tas`.
 - **Example:**
-
   ```js
   console.log(m.f64.machFromTas(272.2, 288.15));
   ```
@@ -1098,16 +1050,10 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `cas_from_tas`
-
 **In plain words:** Gives you the calibrated airspeed from the true airspeed, static pressure and static temperature.
-
-- **Call:** `m.f64.casFromTas(tas, static_pressure, temperature)` gives `number`. TypeScript: `casFromTas(tas: number, static_pressure: number, temperature: number): number`. Use `m.f32` for single precision.
-- **Inputs:** tas, static_pressure, temperature, all finite numbers in SI units (Pa, K, m/s, kg/m^3, m, Pa s). Mach and ratios have no unit.
-- **Result:** `number` in m/s.
-- **Errors:** `AeroBasicError`, code `invalid_input`, when an input is outside its range: pressure, temperature, density, length or viscosity not above 0; Mach, impact pressure or speed below 0; gamma not above 1; recovery factor outside 0 to 1; a Mach number above 10 in an inverse.
-- **Method:** The same closed form or bisection as the Rust function `cas_from_tas`.
+- **Call:** `m.f64.casFromTas(tas, static_pressure, temperature)` gives `number`. TypeScript: `casFromTas(tas: number, static_pressure: number, temperature: number): number`. **Inputs:** tas, static_pressure, temperature, finite, in SI units. **Result:** `number` in m/s.
+- **Errors:** `AeroBasicError`, code `invalid_input`: a pressure, temperature, density, length or viscosity not above 0, a Mach number, impact pressure or speed below 0, gamma not above 1, a recovery factor outside 0 to 1, or a Mach number above 10 in an inverse. **Method:** The Rust function `cas_from_tas`.
 - **Example:**
-
   ```js
   console.log(m.f64.casFromTas(200, 26436, 223.15));
   ```
@@ -1117,16 +1063,10 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `tas_from_cas`
-
 **In plain words:** Gives you the true airspeed from the calibrated airspeed, static pressure and static temperature.
-
-- **Call:** `m.f64.tasFromCas(cas, static_pressure, temperature)` gives `number`. TypeScript: `tasFromCas(cas: number, static_pressure: number, temperature: number): number`. Use `m.f32` for single precision.
-- **Inputs:** cas, static_pressure, temperature, all finite numbers in SI units (Pa, K, m/s, kg/m^3, m, Pa s). Mach and ratios have no unit.
-- **Result:** `number` in m/s.
-- **Errors:** `AeroBasicError`, code `invalid_input`, when an input is outside its range: pressure, temperature, density, length or viscosity not above 0; Mach, impact pressure or speed below 0; gamma not above 1; recovery factor outside 0 to 1; a Mach number above 10 in an inverse.
-- **Method:** The same closed form or bisection as the Rust function `tas_from_cas`.
+- **Call:** `m.f64.tasFromCas(cas, static_pressure, temperature)` gives `number`. TypeScript: `tasFromCas(cas: number, static_pressure: number, temperature: number): number`. **Inputs:** cas, static_pressure, temperature, finite, in SI units. **Result:** `number` in m/s.
+- **Errors:** `AeroBasicError`, code `invalid_input`: a pressure, temperature, density, length or viscosity not above 0, a Mach number, impact pressure or speed below 0, gamma not above 1, a recovery factor outside 0 to 1, or a Mach number above 10 in an inverse. **Method:** The Rust function `tas_from_cas`.
 - **Example:**
-
   ```js
   console.log(m.f64.tasFromCas(150, 26436, 223.15));
   ```
@@ -1136,16 +1076,10 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `eas_from_mach`
-
 **In plain words:** Gives you the equivalent airspeed from the Mach number and the static pressure.
-
-- **Call:** `m.f64.easFromMach(mach, static_pressure)` gives `number`. TypeScript: `easFromMach(mach: number, static_pressure: number): number`. Use `m.f32` for single precision.
-- **Inputs:** mach, static_pressure, all finite numbers in SI units (Pa, K, m/s, kg/m^3, m, Pa s). Mach and ratios have no unit.
-- **Result:** `number` in m/s.
-- **Errors:** `AeroBasicError`, code `invalid_input`, when an input is outside its range: pressure, temperature, density, length or viscosity not above 0; Mach, impact pressure or speed below 0; gamma not above 1; recovery factor outside 0 to 1; a Mach number above 10 in an inverse.
-- **Method:** The same closed form or bisection as the Rust function `eas_from_mach`.
+- **Call:** `m.f64.easFromMach(mach, static_pressure)` gives `number`. TypeScript: `easFromMach(mach: number, static_pressure: number): number`. **Inputs:** mach, static_pressure, finite, in SI units. **Result:** `number` in m/s.
+- **Errors:** `AeroBasicError`, code `invalid_input`: a pressure, temperature, density, length or viscosity not above 0, a Mach number, impact pressure or speed below 0, gamma not above 1, a recovery factor outside 0 to 1, or a Mach number above 10 in an inverse. **Method:** The Rust function `eas_from_mach`.
 - **Example:**
-
   ```js
   console.log(m.f64.easFromMach(0.8, 26436));
   ```
@@ -1155,16 +1089,10 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `eas_from_tas`
-
 **In plain words:** Gives you the equivalent airspeed from the true airspeed and the air density.
-
-- **Call:** `m.f64.easFromTas(tas, density)` gives `number`. TypeScript: `easFromTas(tas: number, density: number): number`. Use `m.f32` for single precision.
-- **Inputs:** tas, density, all finite numbers in SI units (Pa, K, m/s, kg/m^3, m, Pa s). Mach and ratios have no unit.
-- **Result:** `number` in m/s.
-- **Errors:** `AeroBasicError`, code `invalid_input`, when an input is outside its range: pressure, temperature, density, length or viscosity not above 0; Mach, impact pressure or speed below 0; gamma not above 1; recovery factor outside 0 to 1; a Mach number above 10 in an inverse.
-- **Method:** The same closed form or bisection as the Rust function `eas_from_tas`.
+- **Call:** `m.f64.easFromTas(tas, density)` gives `number`. TypeScript: `easFromTas(tas: number, density: number): number`. **Inputs:** tas, density, finite, in SI units. **Result:** `number` in m/s.
+- **Errors:** `AeroBasicError`, code `invalid_input`: a pressure, temperature, density, length or viscosity not above 0, a Mach number, impact pressure or speed below 0, gamma not above 1, a recovery factor outside 0 to 1, or a Mach number above 10 in an inverse. **Method:** The Rust function `eas_from_tas`.
 - **Example:**
-
   ```js
   console.log(m.f64.easFromTas(200, 0.4135));
   ```
@@ -1174,16 +1102,10 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `tas_from_eas`
-
 **In plain words:** Gives you the true airspeed from the equivalent airspeed and the air density.
-
-- **Call:** `m.f64.tasFromEas(eas, density)` gives `number`. TypeScript: `tasFromEas(eas: number, density: number): number`. Use `m.f32` for single precision.
-- **Inputs:** eas, density, all finite numbers in SI units (Pa, K, m/s, kg/m^3, m, Pa s). Mach and ratios have no unit.
-- **Result:** `number` in m/s.
-- **Errors:** `AeroBasicError`, code `invalid_input`, when an input is outside its range: pressure, temperature, density, length or viscosity not above 0; Mach, impact pressure or speed below 0; gamma not above 1; recovery factor outside 0 to 1; a Mach number above 10 in an inverse.
-- **Method:** The same closed form or bisection as the Rust function `tas_from_eas`.
+- **Call:** `m.f64.tasFromEas(eas, density)` gives `number`. TypeScript: `tasFromEas(eas: number, density: number): number`. **Inputs:** eas, density, finite, in SI units. **Result:** `number` in m/s.
+- **Errors:** `AeroBasicError`, code `invalid_input`: a pressure, temperature, density, length or viscosity not above 0, a Mach number, impact pressure or speed below 0, gamma not above 1, a recovery factor outside 0 to 1, or a Mach number above 10 in an inverse. **Method:** The Rust function `tas_from_eas`.
 - **Example:**
-
   ```js
   console.log(m.f64.tasFromEas(130, 0.4135));
   ```
@@ -1193,16 +1115,10 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `eas_from_cas`
-
 **In plain words:** Gives you the equivalent airspeed from the calibrated airspeed and the static pressure.
-
-- **Call:** `m.f64.easFromCas(cas, static_pressure)` gives `number`. TypeScript: `easFromCas(cas: number, static_pressure: number): number`. Use `m.f32` for single precision.
-- **Inputs:** cas, static_pressure, all finite numbers in SI units (Pa, K, m/s, kg/m^3, m, Pa s). Mach and ratios have no unit.
-- **Result:** `number` in m/s.
-- **Errors:** `AeroBasicError`, code `invalid_input`, when an input is outside its range: pressure, temperature, density, length or viscosity not above 0; Mach, impact pressure or speed below 0; gamma not above 1; recovery factor outside 0 to 1; a Mach number above 10 in an inverse.
-- **Method:** The same closed form or bisection as the Rust function `eas_from_cas`.
+- **Call:** `m.f64.easFromCas(cas, static_pressure)` gives `number`. TypeScript: `easFromCas(cas: number, static_pressure: number): number`. **Inputs:** cas, static_pressure, finite, in SI units. **Result:** `number` in m/s.
+- **Errors:** `AeroBasicError`, code `invalid_input`: a pressure, temperature, density, length or viscosity not above 0, a Mach number, impact pressure or speed below 0, gamma not above 1, a recovery factor outside 0 to 1, or a Mach number above 10 in an inverse. **Method:** The Rust function `eas_from_cas`.
 - **Example:**
-
   ```js
   console.log(m.f64.easFromCas(150, 26436));
   ```
@@ -1212,16 +1128,10 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `dynamic_pressure_gamma`
-
 **In plain words:** Gives you the dynamic pressure for a gas with your own gamma.
-
-- **Call:** `m.f64.dynamicPressureGamma(mach, static_pressure, gamma)` gives `number`. TypeScript: `dynamicPressureGamma(mach: number, static_pressure: number, gamma: number): number`. Use `m.f32` for single precision.
-- **Inputs:** mach, static_pressure, gamma, all finite numbers in SI units (Pa, K, m/s, kg/m^3, m, Pa s). Mach and ratios have no unit.
-- **Result:** `number` in Pa.
-- **Errors:** `AeroBasicError`, code `invalid_input`, when an input is outside its range: pressure, temperature, density, length or viscosity not above 0; Mach, impact pressure or speed below 0; gamma not above 1; recovery factor outside 0 to 1; a Mach number above 10 in an inverse.
-- **Method:** The same closed form or bisection as the Rust function `dynamic_pressure_gamma`.
+- **Call:** `m.f64.dynamicPressureGamma(mach, static_pressure, gamma)` gives `number`. TypeScript: `dynamicPressureGamma(mach: number, static_pressure: number, gamma: number): number`. **Inputs:** mach, static_pressure, gamma, finite, in SI units. **Result:** `number` in Pa.
+- **Errors:** `AeroBasicError`, code `invalid_input`: a pressure, temperature, density, length or viscosity not above 0, a Mach number, impact pressure or speed below 0, gamma not above 1, a recovery factor outside 0 to 1, or a Mach number above 10 in an inverse. **Method:** The Rust function `dynamic_pressure_gamma`.
 - **Example:**
-
   ```js
   console.log(m.f64.dynamicPressureGamma(0.8, 26436, 1.4));
   ```
@@ -1231,16 +1141,10 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `dynamic_pressure`
-
 **In plain words:** Gives you the dynamic pressure, (gamma/2) P M^2, from the Mach number and the static pressure.
-
-- **Call:** `m.f64.dynamicPressure(mach, static_pressure)` gives `number`. TypeScript: `dynamicPressure(mach: number, static_pressure: number): number`. Use `m.f32` for single precision.
-- **Inputs:** mach, static_pressure, all finite numbers in SI units (Pa, K, m/s, kg/m^3, m, Pa s). Mach and ratios have no unit.
-- **Result:** `number` in Pa.
-- **Errors:** `AeroBasicError`, code `invalid_input`, when an input is outside its range: pressure, temperature, density, length or viscosity not above 0; Mach, impact pressure or speed below 0; gamma not above 1; recovery factor outside 0 to 1; a Mach number above 10 in an inverse.
-- **Method:** The same closed form or bisection as the Rust function `dynamic_pressure`.
+- **Call:** `m.f64.dynamicPressure(mach, static_pressure)` gives `number`. TypeScript: `dynamicPressure(mach: number, static_pressure: number): number`. **Inputs:** mach, static_pressure, finite, in SI units. **Result:** `number` in Pa.
+- **Errors:** `AeroBasicError`, code `invalid_input`: a pressure, temperature, density, length or viscosity not above 0, a Mach number, impact pressure or speed below 0, gamma not above 1, a recovery factor outside 0 to 1, or a Mach number above 10 in an inverse. **Method:** The Rust function `dynamic_pressure`.
 - **Example:**
-
   ```js
   console.log(m.f64.dynamicPressure(0.8, 26436));
   ```
@@ -1250,16 +1154,10 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `dynamic_pressure_from_tas`
-
 **In plain words:** Gives you the dynamic pressure, rho V^2 / 2, from the density and the true airspeed.
-
-- **Call:** `m.f64.dynamicPressureFromTas(tas, density)` gives `number`. TypeScript: `dynamicPressureFromTas(tas: number, density: number): number`. Use `m.f32` for single precision.
-- **Inputs:** tas, density, all finite numbers in SI units (Pa, K, m/s, kg/m^3, m, Pa s). Mach and ratios have no unit.
-- **Result:** `number` in Pa.
-- **Errors:** `AeroBasicError`, code `invalid_input`, when an input is outside its range: pressure, temperature, density, length or viscosity not above 0; Mach, impact pressure or speed below 0; gamma not above 1; recovery factor outside 0 to 1; a Mach number above 10 in an inverse.
-- **Method:** The same closed form or bisection as the Rust function `dynamic_pressure_from_tas`.
+- **Call:** `m.f64.dynamicPressureFromTas(tas, density)` gives `number`. TypeScript: `dynamicPressureFromTas(tas: number, density: number): number`. **Inputs:** tas, density, finite, in SI units. **Result:** `number` in Pa.
+- **Errors:** `AeroBasicError`, code `invalid_input`: a pressure, temperature, density, length or viscosity not above 0, a Mach number, impact pressure or speed below 0, gamma not above 1, a recovery factor outside 0 to 1, or a Mach number above 10 in an inverse. **Method:** The Rust function `dynamic_pressure_from_tas`.
 - **Example:**
-
   ```js
   console.log(m.f64.dynamicPressureFromTas(200, 0.4135));
   ```
@@ -1269,16 +1167,10 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `compressibility_ratio`
-
 **In plain words:** Gives you the ratio of the impact pressure to the dynamic pressure at a Mach number.
-
-- **Call:** `m.f64.compressibilityRatio(mach)` gives `number`. TypeScript: `compressibilityRatio(mach: number): number`. Use `m.f32` for single precision.
-- **Inputs:** mach, all finite numbers in SI units (Pa, K, m/s, kg/m^3, m, Pa s). Mach and ratios have no unit.
-- **Result:** `number` in no unit.
-- **Errors:** `AeroBasicError`, code `invalid_input`, when an input is outside its range: pressure, temperature, density, length or viscosity not above 0; Mach, impact pressure or speed below 0; gamma not above 1; recovery factor outside 0 to 1; a Mach number above 10 in an inverse.
-- **Method:** The same closed form or bisection as the Rust function `compressibility_ratio`.
+- **Call:** `m.f64.compressibilityRatio(mach)` gives `number`. TypeScript: `compressibilityRatio(mach: number): number`. **Inputs:** mach, finite, in SI units. **Result:** `number` in no unit.
+- **Errors:** `AeroBasicError`, code `invalid_input`: a pressure, temperature, density, length or viscosity not above 0, a Mach number, impact pressure or speed below 0, gamma not above 1, a recovery factor outside 0 to 1, or a Mach number above 10 in an inverse. **Method:** The Rust function `compressibility_ratio`.
 - **Example:**
-
   ```js
   console.log(m.f64.compressibilityRatio(0.8));
   ```
@@ -1288,16 +1180,10 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `total_temperature`
-
 **In plain words:** Gives you the total temperature from the static temperature, the Mach number and the recovery factor.
-
-- **Call:** `m.f64.totalTemperature(static_temperature, mach, recovery_factor)` gives `number`. TypeScript: `totalTemperature(static_temperature: number, mach: number, recovery_factor: number): number`. Use `m.f32` for single precision.
-- **Inputs:** static_temperature, mach, recovery_factor, all finite numbers in SI units (Pa, K, m/s, kg/m^3, m, Pa s). Mach and ratios have no unit.
-- **Result:** `number` in K.
-- **Errors:** `AeroBasicError`, code `invalid_input`, when an input is outside its range: pressure, temperature, density, length or viscosity not above 0; Mach, impact pressure or speed below 0; gamma not above 1; recovery factor outside 0 to 1; a Mach number above 10 in an inverse.
-- **Method:** The same closed form or bisection as the Rust function `total_temperature`.
+- **Call:** `m.f64.totalTemperature(static_temperature, mach, recovery_factor)` gives `number`. TypeScript: `totalTemperature(static_temperature: number, mach: number, recovery_factor: number): number`. **Inputs:** static_temperature, mach, recovery_factor, finite, in SI units. **Result:** `number` in K.
+- **Errors:** `AeroBasicError`, code `invalid_input`: a pressure, temperature, density, length or viscosity not above 0, a Mach number, impact pressure or speed below 0, gamma not above 1, a recovery factor outside 0 to 1, or a Mach number above 10 in an inverse. **Method:** The Rust function `total_temperature`.
 - **Example:**
-
   ```js
   console.log(m.f64.totalTemperature(223.15, 0.8, 1));
   ```
@@ -1307,16 +1193,10 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `static_temperature`
-
 **In plain words:** Gives you the static temperature from the total temperature, the Mach number and the recovery factor.
-
-- **Call:** `m.f64.staticTemperature(total_temperature, mach, recovery_factor)` gives `number`. TypeScript: `staticTemperature(total_temperature: number, mach: number, recovery_factor: number): number`. Use `m.f32` for single precision.
-- **Inputs:** total_temperature, mach, recovery_factor, all finite numbers in SI units (Pa, K, m/s, kg/m^3, m, Pa s). Mach and ratios have no unit.
-- **Result:** `number` in K.
-- **Errors:** `AeroBasicError`, code `invalid_input`, when an input is outside its range: pressure, temperature, density, length or viscosity not above 0; Mach, impact pressure or speed below 0; gamma not above 1; recovery factor outside 0 to 1; a Mach number above 10 in an inverse.
-- **Method:** The same closed form or bisection as the Rust function `static_temperature`.
+- **Call:** `m.f64.staticTemperature(total_temperature, mach, recovery_factor)` gives `number`. TypeScript: `staticTemperature(total_temperature: number, mach: number, recovery_factor: number): number`. **Inputs:** total_temperature, mach, recovery_factor, finite, in SI units. **Result:** `number` in K.
+- **Errors:** `AeroBasicError`, code `invalid_input`: a pressure, temperature, density, length or viscosity not above 0, a Mach number, impact pressure or speed below 0, gamma not above 1, a recovery factor outside 0 to 1, or a Mach number above 10 in an inverse. **Method:** The Rust function `static_temperature`.
 - **Example:**
-
   ```js
   console.log(m.f64.staticTemperature(255.2, 0.8, 1));
   ```
@@ -1326,16 +1206,10 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `knots_to_ms`
-
 **In plain words:** Turns a speed in knots into metres per second (1852/3600).
-
-- **Call:** `m.f64.knotsToMs(knots)` gives `number`. TypeScript: `knotsToMs(knots: number): number`. Use `m.f32` for single precision.
-- **Inputs:** knots, all finite numbers in SI units (Pa, K, m/s, kg/m^3, m, Pa s). Mach and ratios have no unit.
-- **Result:** `number` in m/s.
-- **Errors:** `AeroBasicError`, code `invalid_input`, when an input is outside its range: pressure, temperature, density, length or viscosity not above 0; Mach, impact pressure or speed below 0; gamma not above 1; recovery factor outside 0 to 1; a Mach number above 10 in an inverse.
-- **Method:** The same closed form or bisection as the Rust function `knots_to_ms`.
+- **Call:** `m.f64.knotsToMs(knots)` gives `number`. TypeScript: `knotsToMs(knots: number): number`. **Inputs:** knots, finite, in SI units. **Result:** `number` in m/s.
+- **Errors:** `AeroBasicError`, code `invalid_input`: a pressure, temperature, density, length or viscosity not above 0, a Mach number, impact pressure or speed below 0, gamma not above 1, a recovery factor outside 0 to 1, or a Mach number above 10 in an inverse. **Method:** The Rust function `knots_to_ms`.
 - **Example:**
-
   ```js
   console.log(m.f64.knotsToMs(100));
   ```
@@ -1345,16 +1219,10 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `feet_to_m`
-
 **In plain words:** Turns a length in feet into metres (0.3048).
-
-- **Call:** `m.f64.feetToM(feet)` gives `number`. TypeScript: `feetToM(feet: number): number`. Use `m.f32` for single precision.
-- **Inputs:** feet, all finite numbers in SI units (Pa, K, m/s, kg/m^3, m, Pa s). Mach and ratios have no unit.
-- **Result:** `number` in m.
-- **Errors:** `AeroBasicError`, code `invalid_input`, when an input is outside its range: pressure, temperature, density, length or viscosity not above 0; Mach, impact pressure or speed below 0; gamma not above 1; recovery factor outside 0 to 1; a Mach number above 10 in an inverse.
-- **Method:** The same closed form or bisection as the Rust function `feet_to_m`.
+- **Call:** `m.f64.feetToM(feet)` gives `number`. TypeScript: `feetToM(feet: number): number`. **Inputs:** feet, finite, in SI units. **Result:** `number` in m.
+- **Errors:** `AeroBasicError`, code `invalid_input`: a pressure, temperature, density, length or viscosity not above 0, a Mach number, impact pressure or speed below 0, gamma not above 1, a recovery factor outside 0 to 1, or a Mach number above 10 in an inverse. **Method:** The Rust function `feet_to_m`.
 - **Example:**
-
   ```js
   console.log(m.f64.feetToM(10000));
   ```
@@ -1364,16 +1232,10 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `impact_pressure_at_altitude`
-
 **In plain words:** Gives you the impact pressure at a Mach number and a geopotential altitude of the standard air.
-
-- **Call:** `m.f64.impactPressureAtAltitude(mach, altitude)` gives `number`. TypeScript: `impactPressureAtAltitude(mach: number, altitude: number): number`. Use `m.f32` for single precision.
-- **Inputs:** mach, altitude, all finite numbers in SI units (Pa, K, m/s, kg/m^3, m, Pa s). Mach and ratios have no unit.
-- **Result:** `number` in Pa.
-- **Errors:** `AeroBasicError`, code `invalid_input`, when an input is outside its range: pressure, temperature, density, length or viscosity not above 0; Mach, impact pressure or speed below 0; gamma not above 1; recovery factor outside 0 to 1; a Mach number above 10 in an inverse.
-- **Method:** The same closed form or bisection as the Rust function `impact_pressure_at_altitude`.
+- **Call:** `m.f64.impactPressureAtAltitude(mach, altitude)` gives `number`. TypeScript: `impactPressureAtAltitude(mach: number, altitude: number): number`. **Inputs:** mach, altitude, finite, in SI units. **Result:** `number` in Pa.
+- **Errors:** `AeroBasicError`, code `invalid_input`: a pressure, temperature, density, length or viscosity not above 0, a Mach number, impact pressure or speed below 0, gamma not above 1, a recovery factor outside 0 to 1, or a Mach number above 10 in an inverse. **Method:** The Rust function `impact_pressure_at_altitude`.
 - **Example:**
-
   ```js
   console.log(m.f64.impactPressureAtAltitude(0.8, 10000));
   ```
@@ -1383,16 +1245,10 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `cas_from_mach_at_altitude`
-
 **In plain words:** Gives you the calibrated airspeed at a Mach number and an altitude of the standard air.
-
-- **Call:** `m.f64.casFromMachAtAltitude(mach, altitude)` gives `number`. TypeScript: `casFromMachAtAltitude(mach: number, altitude: number): number`. Use `m.f32` for single precision.
-- **Inputs:** mach, altitude, all finite numbers in SI units (Pa, K, m/s, kg/m^3, m, Pa s). Mach and ratios have no unit.
-- **Result:** `number` in m/s.
-- **Errors:** `AeroBasicError`, code `invalid_input`, when an input is outside its range: pressure, temperature, density, length or viscosity not above 0; Mach, impact pressure or speed below 0; gamma not above 1; recovery factor outside 0 to 1; a Mach number above 10 in an inverse.
-- **Method:** The same closed form or bisection as the Rust function `cas_from_mach_at_altitude`.
+- **Call:** `m.f64.casFromMachAtAltitude(mach, altitude)` gives `number`. TypeScript: `casFromMachAtAltitude(mach: number, altitude: number): number`. **Inputs:** mach, altitude, finite, in SI units. **Result:** `number` in m/s.
+- **Errors:** `AeroBasicError`, code `invalid_input`: a pressure, temperature, density, length or viscosity not above 0, a Mach number, impact pressure or speed below 0, gamma not above 1, a recovery factor outside 0 to 1, or a Mach number above 10 in an inverse. **Method:** The Rust function `cas_from_mach_at_altitude`.
 - **Example:**
-
   ```js
   console.log(m.f64.casFromMachAtAltitude(0.8, 10000));
   ```
@@ -1402,16 +1258,10 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `mach_from_cas_at_altitude`
-
 **In plain words:** Gives you the Mach number from the calibrated airspeed at an altitude of the standard air.
-
-- **Call:** `m.f64.machFromCasAtAltitude(cas, altitude)` gives `number`. TypeScript: `machFromCasAtAltitude(cas: number, altitude: number): number`. Use `m.f32` for single precision.
-- **Inputs:** cas, altitude, all finite numbers in SI units (Pa, K, m/s, kg/m^3, m, Pa s). Mach and ratios have no unit.
-- **Result:** `number` in no unit.
-- **Errors:** `AeroBasicError`, code `invalid_input`, when an input is outside its range: pressure, temperature, density, length or viscosity not above 0; Mach, impact pressure or speed below 0; gamma not above 1; recovery factor outside 0 to 1; a Mach number above 10 in an inverse.
-- **Method:** The same closed form or bisection as the Rust function `mach_from_cas_at_altitude`.
+- **Call:** `m.f64.machFromCasAtAltitude(cas, altitude)` gives `number`. TypeScript: `machFromCasAtAltitude(cas: number, altitude: number): number`. **Inputs:** cas, altitude, finite, in SI units. **Result:** `number` in no unit.
+- **Errors:** `AeroBasicError`, code `invalid_input`: a pressure, temperature, density, length or viscosity not above 0, a Mach number, impact pressure or speed below 0, gamma not above 1, a recovery factor outside 0 to 1, or a Mach number above 10 in an inverse. **Method:** The Rust function `mach_from_cas_at_altitude`.
 - **Example:**
-
   ```js
   console.log(m.f64.machFromCasAtAltitude(150, 10000));
   ```
@@ -1421,16 +1271,10 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `tas_from_mach_at_altitude`
-
 **In plain words:** Gives you the true airspeed at a Mach number and an altitude of the standard air.
-
-- **Call:** `m.f64.tasFromMachAtAltitude(mach, altitude)` gives `number`. TypeScript: `tasFromMachAtAltitude(mach: number, altitude: number): number`. Use `m.f32` for single precision.
-- **Inputs:** mach, altitude, all finite numbers in SI units (Pa, K, m/s, kg/m^3, m, Pa s). Mach and ratios have no unit.
-- **Result:** `number` in m/s.
-- **Errors:** `AeroBasicError`, code `invalid_input`, when an input is outside its range: pressure, temperature, density, length or viscosity not above 0; Mach, impact pressure or speed below 0; gamma not above 1; recovery factor outside 0 to 1; a Mach number above 10 in an inverse.
-- **Method:** The same closed form or bisection as the Rust function `tas_from_mach_at_altitude`.
+- **Call:** `m.f64.tasFromMachAtAltitude(mach, altitude)` gives `number`. TypeScript: `tasFromMachAtAltitude(mach: number, altitude: number): number`. **Inputs:** mach, altitude, finite, in SI units. **Result:** `number` in m/s.
+- **Errors:** `AeroBasicError`, code `invalid_input`: a pressure, temperature, density, length or viscosity not above 0, a Mach number, impact pressure or speed below 0, gamma not above 1, a recovery factor outside 0 to 1, or a Mach number above 10 in an inverse. **Method:** The Rust function `tas_from_mach_at_altitude`.
 - **Example:**
-
   ```js
   console.log(m.f64.tasFromMachAtAltitude(0.8, 10000));
   ```
@@ -1440,16 +1284,10 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `tas_from_cas_at_altitude`
-
 **In plain words:** Gives you the true airspeed from the calibrated airspeed at an altitude of the standard air.
-
-- **Call:** `m.f64.tasFromCasAtAltitude(cas, altitude)` gives `number`. TypeScript: `tasFromCasAtAltitude(cas: number, altitude: number): number`. Use `m.f32` for single precision.
-- **Inputs:** cas, altitude, all finite numbers in SI units (Pa, K, m/s, kg/m^3, m, Pa s). Mach and ratios have no unit.
-- **Result:** `number` in m/s.
-- **Errors:** `AeroBasicError`, code `invalid_input`, when an input is outside its range: pressure, temperature, density, length or viscosity not above 0; Mach, impact pressure or speed below 0; gamma not above 1; recovery factor outside 0 to 1; a Mach number above 10 in an inverse.
-- **Method:** The same closed form or bisection as the Rust function `tas_from_cas_at_altitude`.
+- **Call:** `m.f64.tasFromCasAtAltitude(cas, altitude)` gives `number`. TypeScript: `tasFromCasAtAltitude(cas: number, altitude: number): number`. **Inputs:** cas, altitude, finite, in SI units. **Result:** `number` in m/s.
+- **Errors:** `AeroBasicError`, code `invalid_input`: a pressure, temperature, density, length or viscosity not above 0, a Mach number, impact pressure or speed below 0, gamma not above 1, a recovery factor outside 0 to 1, or a Mach number above 10 in an inverse. **Method:** The Rust function `tas_from_cas_at_altitude`.
 - **Example:**
-
   ```js
   console.log(m.f64.tasFromCasAtAltitude(150, 10000));
   ```
@@ -1459,16 +1297,10 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `cas_from_tas_at_altitude`
-
 **In plain words:** Gives you the calibrated airspeed from the true airspeed at an altitude of the standard air.
-
-- **Call:** `m.f64.casFromTasAtAltitude(tas, altitude)` gives `number`. TypeScript: `casFromTasAtAltitude(tas: number, altitude: number): number`. Use `m.f32` for single precision.
-- **Inputs:** tas, altitude, all finite numbers in SI units (Pa, K, m/s, kg/m^3, m, Pa s). Mach and ratios have no unit.
-- **Result:** `number` in m/s.
-- **Errors:** `AeroBasicError`, code `invalid_input`, when an input is outside its range: pressure, temperature, density, length or viscosity not above 0; Mach, impact pressure or speed below 0; gamma not above 1; recovery factor outside 0 to 1; a Mach number above 10 in an inverse.
-- **Method:** The same closed form or bisection as the Rust function `cas_from_tas_at_altitude`.
+- **Call:** `m.f64.casFromTasAtAltitude(tas, altitude)` gives `number`. TypeScript: `casFromTasAtAltitude(tas: number, altitude: number): number`. **Inputs:** tas, altitude, finite, in SI units. **Result:** `number` in m/s.
+- **Errors:** `AeroBasicError`, code `invalid_input`: a pressure, temperature, density, length or viscosity not above 0, a Mach number, impact pressure or speed below 0, gamma not above 1, a recovery factor outside 0 to 1, or a Mach number above 10 in an inverse. **Method:** The Rust function `cas_from_tas_at_altitude`.
 - **Example:**
-
   ```js
   console.log(m.f64.casFromTasAtAltitude(200, 10000));
   ```
@@ -1478,16 +1310,10 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `eas_from_cas_at_altitude`
-
 **In plain words:** Gives you the equivalent airspeed from the calibrated airspeed at an altitude of the standard air.
-
-- **Call:** `m.f64.easFromCasAtAltitude(cas, altitude)` gives `number`. TypeScript: `easFromCasAtAltitude(cas: number, altitude: number): number`. Use `m.f32` for single precision.
-- **Inputs:** cas, altitude, all finite numbers in SI units (Pa, K, m/s, kg/m^3, m, Pa s). Mach and ratios have no unit.
-- **Result:** `number` in m/s.
-- **Errors:** `AeroBasicError`, code `invalid_input`, when an input is outside its range: pressure, temperature, density, length or viscosity not above 0; Mach, impact pressure or speed below 0; gamma not above 1; recovery factor outside 0 to 1; a Mach number above 10 in an inverse.
-- **Method:** The same closed form or bisection as the Rust function `eas_from_cas_at_altitude`.
+- **Call:** `m.f64.easFromCasAtAltitude(cas, altitude)` gives `number`. TypeScript: `easFromCasAtAltitude(cas: number, altitude: number): number`. **Inputs:** cas, altitude, finite, in SI units. **Result:** `number` in m/s.
+- **Errors:** `AeroBasicError`, code `invalid_input`: a pressure, temperature, density, length or viscosity not above 0, a Mach number, impact pressure or speed below 0, gamma not above 1, a recovery factor outside 0 to 1, or a Mach number above 10 in an inverse. **Method:** The Rust function `eas_from_cas_at_altitude`.
 - **Example:**
-
   ```js
   console.log(m.f64.easFromCasAtAltitude(150, 10000));
   ```
@@ -1497,16 +1323,10 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `dynamic_pressure_at_altitude`
-
 **In plain words:** Gives you the dynamic pressure at a Mach number and an altitude of the standard air.
-
-- **Call:** `m.f64.dynamicPressureAtAltitude(mach, altitude)` gives `number`. TypeScript: `dynamicPressureAtAltitude(mach: number, altitude: number): number`. Use `m.f32` for single precision.
-- **Inputs:** mach, altitude, all finite numbers in SI units (Pa, K, m/s, kg/m^3, m, Pa s). Mach and ratios have no unit.
-- **Result:** `number` in Pa.
-- **Errors:** `AeroBasicError`, code `invalid_input`, when an input is outside its range: pressure, temperature, density, length or viscosity not above 0; Mach, impact pressure or speed below 0; gamma not above 1; recovery factor outside 0 to 1; a Mach number above 10 in an inverse.
-- **Method:** The same closed form or bisection as the Rust function `dynamic_pressure_at_altitude`.
+- **Call:** `m.f64.dynamicPressureAtAltitude(mach, altitude)` gives `number`. TypeScript: `dynamicPressureAtAltitude(mach: number, altitude: number): number`. **Inputs:** mach, altitude, finite, in SI units. **Result:** `number` in Pa.
+- **Errors:** `AeroBasicError`, code `invalid_input`: a pressure, temperature, density, length or viscosity not above 0, a Mach number, impact pressure or speed below 0, gamma not above 1, a recovery factor outside 0 to 1, or a Mach number above 10 in an inverse. **Method:** The Rust function `dynamic_pressure_at_altitude`.
 - **Example:**
-
   ```js
   console.log(m.f64.dynamicPressureAtAltitude(0.8, 10000));
   ```
@@ -1516,54 +1336,36 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `sutherland_viscosity`
-
 **In plain words:** Gives you the dynamic viscosity of a gas at a temperature with the law of Sutherland.
-
-- **Call:** `m.f64.sutherlandViscosity(t, mu_ref, t_ref, s)` gives `number`. TypeScript: `sutherlandViscosity(t: number, mu_ref: number, t_ref: number, s: number): number`. Use `m.f32` for single precision.
-- **Inputs:** t, mu_ref, t_ref, s, all finite numbers in SI units (Pa, K, m/s, kg/m^3, m, Pa s). Mach and ratios have no unit.
-- **Result:** `number` in Pa s.
-- **Errors:** `AeroBasicError`, code `invalid_input`, when an input is outside its range: pressure, temperature, density, length or viscosity not above 0; Mach, impact pressure or speed below 0; gamma not above 1; recovery factor outside 0 to 1; a Mach number above 10 in an inverse.
-- **Method:** The same closed form or bisection as the Rust function `sutherland_viscosity`.
+- **Call:** `m.f64.sutherlandViscosity(t, mu_ref, t_ref, s)` gives `number`. TypeScript: `sutherlandViscosity(t: number, mu_ref: number, t_ref: number, s: number): number`. **Inputs:** t, mu_ref, t_ref, s, finite, in SI units. **Result:** `number` in Pa s.
+- **Errors:** `AeroBasicError`, code `invalid_input`: a pressure, temperature, density, length or viscosity not above 0, a Mach number, impact pressure or speed below 0, gamma not above 1, a recovery factor outside 0 to 1, or a Mach number above 10 in an inverse. **Method:** The Rust function `sutherland_viscosity`.
 - **Example:**
-
   ```js
   console.log(m.f64.sutherlandViscosity(300, 1.716e-5, 273.15, 110.4));
   ```
 
   ```text
-  1.84591625119758e-05
+  0.0000184591625119758
   ```
 
 ### `kinematic_viscosity`
-
 **In plain words:** Gives you the kinematic viscosity, the dynamic viscosity divided by the density.
-
-- **Call:** `m.f64.kinematicViscosity(mu, density)` gives `number`. TypeScript: `kinematicViscosity(mu: number, density: number): number`. Use `m.f32` for single precision.
-- **Inputs:** mu, density, all finite numbers in SI units (Pa, K, m/s, kg/m^3, m, Pa s). Mach and ratios have no unit.
-- **Result:** `number` in m^2/s.
-- **Errors:** `AeroBasicError`, code `invalid_input`, when an input is outside its range: pressure, temperature, density, length or viscosity not above 0; Mach, impact pressure or speed below 0; gamma not above 1; recovery factor outside 0 to 1; a Mach number above 10 in an inverse.
-- **Method:** The same closed form or bisection as the Rust function `kinematic_viscosity`.
+- **Call:** `m.f64.kinematicViscosity(mu, density)` gives `number`. TypeScript: `kinematicViscosity(mu: number, density: number): number`. **Inputs:** mu, density, finite, in SI units. **Result:** `number` in m^2/s.
+- **Errors:** `AeroBasicError`, code `invalid_input`: a pressure, temperature, density, length or viscosity not above 0, a Mach number, impact pressure or speed below 0, gamma not above 1, a recovery factor outside 0 to 1, or a Mach number above 10 in an inverse. **Method:** The Rust function `kinematic_viscosity`.
 - **Example:**
-
   ```js
   console.log(m.f64.kinematicViscosity(1.8e-5, 1.2));
   ```
 
   ```text
-  1.5e-05
+  0.000015
   ```
 
 ### `reynolds_number`
-
 **In plain words:** Gives you the Reynolds number from the density, speed, length and dynamic viscosity.
-
-- **Call:** `m.f64.reynoldsNumber(density, speed, length, mu)` gives `number`. TypeScript: `reynoldsNumber(density: number, speed: number, length: number, mu: number): number`. Use `m.f32` for single precision.
-- **Inputs:** density, speed, length, mu, all finite numbers in SI units (Pa, K, m/s, kg/m^3, m, Pa s). Mach and ratios have no unit.
-- **Result:** `number` in no unit.
-- **Errors:** `AeroBasicError`, code `invalid_input`, when an input is outside its range: pressure, temperature, density, length or viscosity not above 0; Mach, impact pressure or speed below 0; gamma not above 1; recovery factor outside 0 to 1; a Mach number above 10 in an inverse.
-- **Method:** The same closed form or bisection as the Rust function `reynolds_number`.
+- **Call:** `m.f64.reynoldsNumber(density, speed, length, mu)` gives `number`. TypeScript: `reynoldsNumber(density: number, speed: number, length: number, mu: number): number`. **Inputs:** density, speed, length, mu, finite, in SI units. **Result:** `number` in no unit.
+- **Errors:** `AeroBasicError`, code `invalid_input`: a pressure, temperature, density, length or viscosity not above 0, a Mach number, impact pressure or speed below 0, gamma not above 1, a recovery factor outside 0 to 1, or a Mach number above 10 in an inverse. **Method:** The Rust function `reynolds_number`.
 - **Example:**
-
   ```js
   console.log(m.f64.reynoldsNumber(1.2, 50, 1.5, 1.8e-5));
   ```
@@ -1573,16 +1375,10 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `reynolds_per_length`
-
 **In plain words:** Gives you the Reynolds number per metre at a Mach number, static pressure, temperature and dynamic viscosity.
-
-- **Call:** `m.f64.reynoldsPerLength(mach, static_pressure, temperature, mu)` gives `number`. TypeScript: `reynoldsPerLength(mach: number, static_pressure: number, temperature: number, mu: number): number`. Use `m.f32` for single precision.
-- **Inputs:** mach, static_pressure, temperature, mu, all finite numbers in SI units (Pa, K, m/s, kg/m^3, m, Pa s). Mach and ratios have no unit.
-- **Result:** `number` in 1/m.
-- **Errors:** `AeroBasicError`, code `invalid_input`, when an input is outside its range: pressure, temperature, density, length or viscosity not above 0; Mach, impact pressure or speed below 0; gamma not above 1; recovery factor outside 0 to 1; a Mach number above 10 in an inverse.
-- **Method:** The same closed form or bisection as the Rust function `reynolds_per_length`.
+- **Call:** `m.f64.reynoldsPerLength(mach, static_pressure, temperature, mu)` gives `number`. TypeScript: `reynoldsPerLength(mach: number, static_pressure: number, temperature: number, mu: number): number`. **Inputs:** mach, static_pressure, temperature, mu, finite, in SI units. **Result:** `number` in 1/m.
+- **Errors:** `AeroBasicError`, code `invalid_input`: a pressure, temperature, density, length or viscosity not above 0, a Mach number, impact pressure or speed below 0, gamma not above 1, a recovery factor outside 0 to 1, or a Mach number above 10 in an inverse. **Method:** The Rust function `reynolds_per_length`.
 - **Example:**
-
   ```js
   console.log(m.f64.reynoldsPerLength(0.8, 26436, 223.15, 1.45e-5));
   ```
