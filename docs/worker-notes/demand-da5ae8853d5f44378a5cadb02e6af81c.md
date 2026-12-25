@@ -2,3 +2,5 @@ start: read AGENTS.md, check go/ first for 7 airspeed fns, then others.
 go: add 7 AtAltitude fns in go/airspeed.go over StandardAtmosphere; test in go/airspeed_test.go
 go code+tests done (committed by snapshot). next: go coverage test + docs/go.md, then ada, wasm, excel
 go done (code, test, coverage test, docs/go.md, CHANGELOG). next: wasm
+wasm: adding fn 41-47 in wasm/src/lib.rs, js table, d.ts, tests, docs
+wasm rust done+cargo test pass. next: js table, d.ts, mjs test, docs/wasm.md
