@@ -1,4 +1,5 @@
 # Changelog
+- Add measured-input overloads of `Lifting_Line.Elliptic_Wing` and `Naca4.Thickness` to Ada, and `tools/ada_uncertainty_coverage.py`, which lists the functions that the C header has and ada/ lacks.
 
 - Add the six atmosphere functions to the C library, C#, Java, Python, Perl, MATLAB and Octave, R and Fortran.
 - Add the airspeed, impact pressure and viscosity functions to the C library, C# and MATLAB and Octave, with tests and pages.
