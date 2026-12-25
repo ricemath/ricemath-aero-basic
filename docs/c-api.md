@@ -2146,6 +2146,283 @@ The examples in the sections below go inside `main` of a program that starts wit
   code 0, value 6179455.65864609
   ```
 
+The sections below describe the functions that this package has and that the sections above do not cover. The words after "In plain words" are the same as in [docs/pages/functions.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/functions.md).
+
+### `vlm_general`
+
+**In plain words:** Like `vlm`, but with options: strips that are narrower near the tips, several rows along the chord, a bent (cambered) wing section, dihedral, and the pitching moment. Call it with `VlmOptions::plain()` first; add options after.
+
+**Call:** `int32_t rm_aerobasic_vlm_general(double aspect_ratio, double taper, double sweep, double alpha, size_t strips, size_t rows, int32_t spacing, double dihedral, const double *camber_slope, size_t camber_slope_len, const double *moment_ref, double *work, size_t work_len, double *out, RmAerobasicErrorDetail *detail);`
+
+**Inputs:** - `aspect_ratio`, `taper`, `sweep`, `alpha`: as in `vlm`. - `strips`: an even number from 2 to 100. `rows`: from 1 to 8 (`strips * rows` at most 200). - `options`: `spacing` (`Equal` or `Cosine`), `dihedral` in radians (from -1.2 to 1.2), `camber_slope` (empty, or the slope of the camber line at each control point, `strips * rows` numbers from -1 to 1) and `moment_ref` (the point `[x, z]` of the moment, span is 2). - `work`: a work buffer of at least `N * (N + 1)` numbers, `N = strips * rows`.
+
+**Result:** three numbers with no unit: lift coefficient, induced drag coefficient and pitching moment coefficient (nose up is positive, reference chord is area divided by span).
+
+**Errors:** an input is out of range (the error names it), the equations have no single answer, or a result is not finite.
+
+**Example:** the call has the form above.
+
+**Method:** One horseshoe vortex on each panel; the Biot-Savart law gives the influence; the flow must not pass through the surface at each control point. The derivation is in the module doc.
+
+### `lifting_line_general`
+
+**In plain words:** Give the wing angle at points across its span, including unequal left and right angles. This function gives lift, drag from lift, and the turning effect about the length of the aircraft. A positive turning value means more upward lift on the positive side of the span.
+
+**Call:** `int32_t rm_aerobasic_lifting_line_general(double aspect_ratio, double taper, const double *alpha, size_t alpha_len, double a0, double *work, size_t work_len, double *out, RmAerobasicErrorDetail *detail);`
+
+**Inputs:** Finite aspect ratio greater than zero; tip/root chord ratio from 0 to 10; 1 to 500 finite angles in radians; finite section lift slope greater than zero per radian. For angle index `j`, the span position is `y/b = -cos(pi*(j+1)/(n+1))/2`. Give a work buffer of at least `n*(n+1)` numbers.
+
+**Result:** `[CL, CDi, Cl]`, three numbers with no units: lift, induced drag and rolling moment divided by dynamic pressure, wing area and span. Zero loading gives three zeros.
+
+**Errors:** An input that is not finite or is out of range gives the error of the language.
+
+**Example:** the call has the form above.
+
+**Method:** All sine terms of the unswept lifting-line equation. The section lift changes linearly with effective angle. Angles are relative to each section's zero-lift angle.
+
+### `lifting_line_nonlinear`
+
+**In plain words:** Supply your own rule for how a wing section makes lift at each angle. This function repeats the wing calculation until the section lift and the wing circulation agree. You can give different rules at different span points.
+
+**Call:** `int32_t rm_aerobasic_lifting_line_nonlinear(double aspect_ratio, double taper, const double *alpha, size_t alpha_len, double (*section)(size_t, double, void *), void *context, double damping, double tolerance, uint32_t max_steps, double *work, size_t work_len, double *out, RmAerobasicErrorDetail *detail);`
+
+**Inputs:** The wing and angle inputs follow `lifting_line_general`. The section function takes a point index and effective angle in radians and returns section lift with no units. Give `[damping, tolerance]`: damping greater than zero and at most 1, and a positive tolerance, both finite. The tolerance is the largest allowed difference in circulation divided by `2*b*U`. Give a positive step limit and a work buffer of at least `2*n` numbers.
+
+**Result:** `[CL, CDi, Cl]`, with the same units and signs as `lifting_line_general`.
+
+**Errors:** An input that is not finite or is out of range gives the error of the language.
+
+**Example:** the call has the form above.
+
+**Method:** Starts from zero circulation and uses damped updates of the full sine series. It checks the difference before damping. Sweep and section data tables are outside this function.
+
+### `naca5_reflex_camber`
+
+**In plain words:** Gives the height and slope of the mean line of a reflexed NACA 5-digit airfoil (221, 231, 241 or 251) at one place on the chord.
+
+**Call:** `int32_t rm_aerobasic_naca5_reflex_camber(int32_t designation, double design_cl, double x, double *out, RmAerobasicErrorDetail *detail);`
+
+**Inputs:** `designation` (221, 231, 241 or 251), `design_cl` (no unit, above 0, at most 2), `x` (fraction of the chord, 0 to 1).
+
+**Result:** two numbers: the height in chord units and the slope.
+
+**Errors:** an input is out of range or not finite. `naca5_reflex_constants` gives `m`, `k1` and `k2/k1`; `naca5_reflex_surface` gives the upper and lower points.
+
+**Example:** the call has the form above.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `naca6_mean_line`
+
+**In plain words:** Gives the height and slope of a NACA 6-series mean line for a load that is uniform up to the place `a` on the chord.
+
+**Call:** `int32_t rm_aerobasic_naca6_mean_line(double a, double design_cl, double x, double *out, RmAerobasicErrorDetail *detail);`
+
+**Inputs:** `a` (0 up to but not 1), `design_cl` (above 0, at most 2), `x` (above 0, at most 1, fraction of the chord).
+
+**Result:** two numbers: the height in chord units and the slope. `naca6_mean_line_g_h` gives the constants `g` and `h`. The 6-series thickness forms are not available.
+
+**Errors:** an input is out of range or not finite.
+
+**Example:** the call has the form above.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `kp_delta_star_ratio`
+
+**In plain words:** Gives the displacement thickness of the boundary layer as a fraction of the layer thickness, for the Karman-Pohlhausen profile.
+
+**Call:** `int32_t rm_aerobasic_kp_delta_star_ratio(double lambda, double *out, RmAerobasicErrorDetail *detail);`
+
+**Inputs:** `lambda`, the pressure-gradient number, from -12 to 12 (no unit).
+
+**Result:** one number, the ratio of the displacement thickness to the layer thickness (no unit).
+
+**Errors:** `lambda` is outside [-12, 12] or not finite.
+
+**Example:** see the example of the boundary layer group above.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `kp_theta_ratio`
+
+**In plain words:** Gives the momentum thickness of the boundary layer as a fraction of the layer thickness, for the Karman-Pohlhausen profile.
+
+**Call:** `int32_t rm_aerobasic_kp_theta_ratio(double lambda, double *out, RmAerobasicErrorDetail *detail);`
+
+**Inputs:** `lambda`, from -12 to 12 (no unit).
+
+**Result:** one number (no unit).
+
+**Errors:** `lambda` is outside [-12, 12] or not finite.
+
+**Example:** see the example of the boundary layer group above.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `kp_wall_shear_parameter`
+
+**In plain words:** Gives the wall shear of the Karman-Pohlhausen profile as a number without unit.
+
+**Call:** `int32_t rm_aerobasic_kp_wall_shear_parameter(double lambda, double *out, RmAerobasicErrorDetail *detail);`
+
+**Inputs:** `lambda`, from -12 to 12 (no unit).
+
+**Result:** one number (no unit).
+
+**Errors:** `lambda` is outside [-12, 12] or not finite.
+
+**Example:** see the example of the boundary layer group above.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `ludwieg_tillmann_cf`
+
+**In plain words:** Gives the skin-friction coefficient of a turbulent boundary layer from its shape factor and its momentum-thickness Reynolds number.
+
+**Call:** `int32_t rm_aerobasic_ludwieg_tillmann_cf(double h, double re_theta, double *out, RmAerobasicErrorDetail *detail);`
+
+**Inputs:** `h`, the shape factor, from 1.2 to 2.8 (no unit); `re_theta`, the Reynolds number from 250 to 10000 (no unit).
+
+**Result:** one number, the skin-friction coefficient (no unit).
+
+**Errors:** an input is out of range or not finite. The field names the bad input.
+
+**Example:** see the example of the boundary layer group above.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `thwaites_lambda`
+
+**In plain words:** Gives the Thwaites pressure-gradient number from the momentum thickness, the viscosity and the change of the edge speed along the wall.
+
+**Call:** `int32_t rm_aerobasic_thwaites_lambda(double theta, double nu, double dudx, double *out, RmAerobasicErrorDetail *detail);`
+
+**Inputs:** `theta` in length (not negative), `nu` in length squared per time (above 0), `dudx` in 1 per time.
+
+**Result:** one number (no unit).
+
+**Errors:** an input is not finite, `theta` is negative or `nu` is not above 0.
+
+**Example:** see the example of the boundary layer group above.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `thwaites_theta`
+
+**In plain words:** Gives the momentum thickness at the last station of a surface from the edge speed at each station.
+
+**Call:** `int32_t rm_aerobasic_thwaites_theta(const double *x, const double *u, size_t len, double nu, double *out, RmAerobasicErrorDetail *detail);`
+
+**Inputs:** `x` in length (first value 0, strictly increasing), `u` in length per time (above 0, same count as `x`, at least 2), `nu` in length squared per time (above 0).
+
+**Result:** one number, the thickness at the last station, in length. This function has no measured form because its input is a list.
+
+**Errors:** the lists differ in length or have fewer than 2 stations, `x` does not start at 0 or does not increase, `u` or `nu` is not above 0, or a value is not finite.
+
+**Example:** see the example of the boundary layer group above.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `standard_atmosphere`
+
+**In plain words:** Tells you the temperature, pressure, density and speed of sound of standard air at one altitude. You need it to get the air density and the speed of sound for an airfoil example.
+
+**Call:** `int32_t rm_aerobasic_standard_atmosphere(double h, double *out, RmAerobasicErrorDetail *detail);`
+
+**Inputs:** - `h`: geopotential altitude in metres, from -5000 to 84852.
+
+**Result:** four numbers: temperature in K, pressure in Pa, density in kg/m^3, speed of sound in m/s.
+
+**Errors:** `h` is not a finite number or is outside -5000 to 84852.
+
+**Example:** see the example of the atmosphere group above.
+
+**Method:** It uses the layer equations of the 1976 standard; the base pressures are computed layer by layer.
+
+### `geopotential_altitude`
+
+**In plain words:** Turns a height above the sea into the geopotential altitude that the standard atmosphere uses.
+
+**Call:** `int32_t rm_aerobasic_geopotential_altitude(double z, double r0, double *out, RmAerobasicErrorDetail *detail);`
+
+**Inputs:** - `z`: geometric altitude in metres, above `-r0`. - `r0`: earth radius in metres, above 0.
+
+**Result:** the geopotential altitude in metres.
+
+**Errors:** an input is not finite, `r0` is not above 0, or `z` is not above `-r0`.
+
+**Example:** see the example of the atmosphere group above.
+
+**Method:** It uses the closed formula.
+
+### `geometric_altitude`
+
+**In plain words:** Turns a geopotential altitude back into the height above the sea.
+
+**Call:** `int32_t rm_aerobasic_geometric_altitude(double h, double r0, double *out, RmAerobasicErrorDetail *detail);`
+
+**Inputs:** - `h`: geopotential altitude in metres, below `r0`. - `r0`: earth radius in metres, above 0.
+
+**Result:** the geometric altitude in metres.
+
+**Errors:** an input is not finite, `r0` is not above 0, or `h` is not below `r0`.
+
+**Example:** see the example of the atmosphere group above.
+
+**Method:** It uses the closed formula.
+
+### `pressure_altitude`
+
+**In plain words:** Tells you at which altitude the standard air has a given pressure. An altimeter works this way.
+
+**Call:** `int32_t rm_aerobasic_pressure_altitude(double p, double *out, RmAerobasicErrorDetail *detail);`
+
+**Inputs:** - `p`: pressure in Pa, from the pressure at 84852 m to the pressure at -5000 m.
+
+**Result:** the geopotential altitude in metres.
+
+**Errors:** `p` is not finite or is outside the range.
+
+**Example:** see the example of the atmosphere group above.
+
+**Method:** It uses the inverse of the layer pressure law.
+
+### `density_altitude`
+
+**In plain words:** Tells you at which altitude the standard air has a given density.
+
+**Call:** `int32_t rm_aerobasic_density_altitude(double rho, double *out, RmAerobasicErrorDetail *detail);`
+
+**Inputs:** - `rho`: density in kg/m^3, from the density at 84852 m to the density at -5000 m.
+
+**Result:** the geopotential altitude in metres.
+
+**Errors:** `rho` is not finite or is outside the range.
+
+**Example:** see the example of the atmosphere group above.
+
+**Method:** It uses the inverse of the layer density law.
+
+### `prandtl_glauert`
+
+**In plain words:** Corrects a pressure coefficient or a lift slope from slow flow to a faster flow below the speed of sound.
+
+**Call:** `int32_t rm_aerobasic_prandtl_glauert(double value, double mach, double *out, RmAerobasicErrorDetail *detail);`
+
+**Inputs:** - `value`: a pressure coefficient or a lift slope, no unit. - `mach`: Mach number, at least 0 and below 1.
+
+**Result:** the corrected value, same unit as `value`.
+
+**Errors:** `value` is not finite, or `mach` is not in 0 to below 1.
+
+**Example:** see the example of the atmosphere group above.
+
+**Method:** It uses the Prandtl-Glauert rule.
+
+Not in this language: `mach_from_impact_pressure_u`, `cas_from_mach_u`, `tas_from_cas_u`, `total_temperature_u`.
+
+
 ## Errors
 
 Every calculation function returns an `int32_t` code. Zero is success.

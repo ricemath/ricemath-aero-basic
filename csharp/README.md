@@ -102,6 +102,555 @@ Module Program
 End Module
 ```
 
+The sections below describe the functions that this package has and that the sections above do not cover. The words after "In plain words" are the same as in [docs/pages/functions.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/functions.md).
+
+### `ImpactPressureGamma`
+
+**In plain words:** Gives the impact pressure `qc = Pt - P` for a ratio of specific heats `gamma`.
+
+**Call:** `double Aero.ImpactPressureGamma(double mach, double staticPressure, double gamma)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument; [`Error::NotFinite`] for an overflow.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `ImpactPressure`
+
+**In plain words:** Gives the impact pressure `qc = Pt - P` of air.
+
+**Call:** `double Aero.ImpactPressure(double mach, double staticPressure)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `MachFromImpactPressureGamma`
+
+**In plain words:** Gives the Mach number from the impact pressure, for a ratio of specific heats `gamma`.
+
+**Call:** `double Aero.MachFromImpactPressureGamma(double qc, double staticPressure, double gamma)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument or a Mach number above 10.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `MachFromImpactPressure`
+
+**In plain words:** Gives the Mach number from the impact pressure of air.
+
+**Call:** `double Aero.MachFromImpactPressure(double qc, double staticPressure)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument or a Mach number above 10.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `CasFromMach`
+
+**In plain words:** Gives the calibrated airspeed from the Mach number and the static pressure.
+
+**Call:** `double Aero.CasFromMach(double mach, double staticPressure)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument or a result above `10 a0`.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `MachFromCas`
+
+**In plain words:** Gives the Mach number from the calibrated airspeed and the static pressure.
+
+**Call:** `double Aero.MachFromCas(double cas, double staticPressure)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument or a Mach number above 10.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `TasFromMach`
+
+**In plain words:** Gives the true airspeed `TAS = M sqrt(g R T)`.
+
+**Call:** `double Aero.TasFromMach(double mach, double temperature)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `MachFromTas`
+
+**In plain words:** Gives the Mach number from the true airspeed.
+
+**Call:** `double Aero.MachFromTas(double tas, double temperature)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `CasFromTas`
+
+**In plain words:** Gives the calibrated airspeed from the true airspeed.
+
+**Call:** `double Aero.CasFromTas(double tas, double staticPressure, double temperature)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument or a result above `10 a0`.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `TasFromCas`
+
+**In plain words:** Gives the true airspeed from the calibrated airspeed.
+
+**Call:** `double Aero.TasFromCas(double cas, double staticPressure, double temperature)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument or a Mach number above 10.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `EasFromMach`
+
+**In plain words:** Gives the equivalent airspeed `EAS = a0 M sqrt(P/P0)`.
+
+**Call:** `double Aero.EasFromMach(double mach, double staticPressure)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `EasFromTas`
+
+**In plain words:** Gives the equivalent airspeed `EAS = TAS sqrt(rho/rho0)`.
+
+**Call:** `double Aero.EasFromTas(double tas, double density)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `TasFromEas`
+
+**In plain words:** Gives the true airspeed from the equivalent airspeed, `TAS = EAS sqrt(rho0/rho)`.
+
+**Call:** `double Aero.TasFromEas(double eas, double density)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `EasFromCas`
+
+**In plain words:** Gives the equivalent airspeed from the calibrated airspeed and the static pressure.
+
+**Call:** `double Aero.EasFromCas(double cas, double staticPressure)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument or a Mach number above 10.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `DynamicPressureGamma`
+
+**In plain words:** Gives the dynamic pressure `q = (g/2) P M^2` for a ratio of specific heats `gamma`.
+
+**Call:** `double Aero.DynamicPressureGamma(double mach, double staticPressure, double gamma)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `DynamicPressure`
+
+**In plain words:** Gives the dynamic pressure `q = (g/2) P M^2` of air.
+
+**Call:** `double Aero.DynamicPressure(double mach, double staticPressure)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `DynamicPressureFromTas`
+
+**In plain words:** Gives the dynamic pressure `q = rho V^2 / 2`.
+
+**Call:** `double Aero.DynamicPressureFromTas(double tas, double density)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `CompressibilityRatio`
+
+**In plain words:** Gives the compressibility ratio `qc / q` of air (1 at Mach 0).
+
+**Call:** `double Aero.CompressibilityRatio(double mach)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `mach`.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `TotalTemperature`
+
+**In plain words:** Gives the total temperature `T (1 + r (g-1)/2 M^2)` of air.
+
+**Call:** `double Aero.TotalTemperature(double staticTemperature, double mach, double recoveryFactor)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `StaticTemperature`
+
+**In plain words:** Gives the static temperature from the total temperature, `T = Tt / (1 + r (g-1)/2 M^2)`.
+
+**Call:** `double Aero.StaticTemperature(double totalTemperature, double mach, double recoveryFactor)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `KnotsToMs`
+
+**In plain words:** Gives metres per second from knots (1852/3600, exact).
+
+**Call:** `double Aero.KnotsToMs(double knots)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] when `knots` is not finite.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `FeetToM`
+
+**In plain words:** Gives metres from feet (0.3048, exact).
+
+**Call:** `double Aero.FeetToM(double feet)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] when `feet` is not finite.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `ImpactPressureAtAltitude`
+
+**In plain words:** Gives the impact pressure of air at a standard altitude. See [`impact_pressure`].
+
+**Call:** `double Aero.ImpactPressureAtAltitude(double mach, double altitude)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `mach` or an altitude out of range.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `CasFromMachAtAltitude`
+
+**In plain words:** Gives the calibrated airspeed of air at a standard altitude. See [`cas_from_mach`].
+
+**Call:** `double Aero.CasFromMachAtAltitude(double mach, double altitude)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `mach` or an altitude out of range, or a result above `10 a0`.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `MachFromCasAtAltitude`
+
+**In plain words:** Gives the Mach number from the calibrated airspeed at a standard altitude.
+
+**Call:** `double Aero.MachFromCasAtAltitude(double cas, double altitude)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `cas`, an altitude out of range or a Mach number above 10.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `TasFromMachAtAltitude`
+
+**In plain words:** Gives the true airspeed from the Mach number at a standard altitude.
+
+**Call:** `double Aero.TasFromMachAtAltitude(double mach, double altitude)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `mach` or an altitude out of range.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `TasFromCasAtAltitude`
+
+**In plain words:** Gives the true airspeed from the calibrated airspeed at a standard altitude.
+
+**Call:** `double Aero.TasFromCasAtAltitude(double cas, double altitude)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `cas`, an altitude out of range or a Mach number above 10.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `CasFromTasAtAltitude`
+
+**In plain words:** Gives the calibrated airspeed from the true airspeed at a standard altitude.
+
+**Call:** `double Aero.CasFromTasAtAltitude(double tas, double altitude)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `tas`, an altitude out of range or a result above `10 a0`.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `EasFromCasAtAltitude`
+
+**In plain words:** Gives the equivalent airspeed from the calibrated airspeed at a standard altitude.
+
+**Call:** `double Aero.EasFromCasAtAltitude(double cas, double altitude)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `cas`, an altitude out of range or a Mach number above 10.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `DynamicPressureAtAltitude`
+
+**In plain words:** Gives the dynamic pressure of air at a standard altitude. See [`dynamic_pressure`].
+
+**Call:** `double Aero.DynamicPressureAtAltitude(double mach, double altitude)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `mach` or an altitude out of range.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `SutherlandViscosity`
+
+**In plain words:** Gives the dynamic viscosity from Sutherland's law.
+
+**Call:** `double Aero.SutherlandViscosity(double t, double muRef, double tRef, double s)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `viscosity` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `KinematicViscosity`
+
+**In plain words:** Gives the kinematic viscosity `nu = mu / rho`.
+
+**Call:** `double Aero.KinematicViscosity(double mu, double density)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `viscosity` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `ReynoldsNumber`
+
+**In plain words:** Gives the Reynolds number `rho V L / mu`.
+
+**Call:** `double Aero.ReynoldsNumber(double density, double speed, double length, double mu)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `viscosity` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### `ReynoldsPerLength`
+
+**In plain words:** Gives the Reynolds number per metre of air, `rho V / mu`, from the Mach number.
+
+**Call:** `double Aero.ReynoldsPerLength(double mach, double staticPressure, double temperature, double mu)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+**Example:** the call has the form above.
+
+**Method:** see the module doc of `viscosity` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+Not in this language: `mach_from_impact_pressure_u`, `cas_from_mach_u`, `tas_from_cas_u`, `total_temperature_u`.
+
+
 ## Errors
 
 Every error of the C library is one exception: `AeroBasicException`. Its property `Kind` is the enum `ErrorKind`: `InvalidInput`, `NotFinite`, `NotConverged`, `Singular`, `NullPointer`, `Panic` or `UnknownError`. The exception also holds the fields of the C error detail in `Detail`, such as `Field` (the name of the argument), `ArgumentPosition` and the expected and found values. A status code of the C library never reaches your code as a number. The process goes on after the exception. The example above shows a bad input and the text it prints.
