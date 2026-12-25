@@ -41,15 +41,15 @@ def test_public_names() -> None:
 
 
 _LATER = (
-    "cas_from_mach cas_from_mach_at_altitude cas_from_tas cas_from_tas_at_altitude"
-    "compressibility_ratio dynamic_pressure dynamic_pressure_at_altitude"
-    "dynamic_pressure_from_tas dynamic_pressure_gamma eas_from_cas eas_from_cas_at_altitude"
-    "eas_from_mach eas_from_tas feet_to_m impact_pressure impact_pressure_at_altitude"
-    "impact_pressure_gamma kinematic_viscosity knots_to_ms mach_from_cas"
-    "mach_from_cas_at_altitude mach_from_impact_pressure mach_from_impact_pressure_gamma"
-    "mach_from_tas reynolds_number reynolds_per_length static_temperature sutherland_viscosity"
-    "tas_from_cas tas_from_cas_at_altitude tas_from_eas tas_from_mach tas_from_mach_at_altitude"
-    "total_temperature"
+    "cas_from_mach cas_from_mach_at_altitude cas_from_tas cas_from_tas_at_altitude "
+    "compressibility_ratio dynamic_pressure dynamic_pressure_at_altitude "
+    "dynamic_pressure_from_tas dynamic_pressure_gamma eas_from_cas eas_from_cas_at_altitude "
+    "eas_from_mach eas_from_tas feet_to_m impact_pressure impact_pressure_at_altitude "
+    "impact_pressure_gamma kinematic_viscosity knots_to_ms mach_from_cas "
+    "mach_from_cas_at_altitude mach_from_impact_pressure mach_from_impact_pressure_gamma "
+    "mach_from_tas reynolds_number reynolds_per_length static_temperature sutherland_viscosity "
+    "tas_from_cas tas_from_cas_at_altitude tas_from_eas tas_from_mach tas_from_mach_at_altitude "
+    "total_temperature "
 )
 
 
