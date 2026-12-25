@@ -175,7 +175,8 @@ is
    is
       Inp : constant Mu.Inputs :=
         (Count   => 2,
-         Names   => [Mu.Pad ("design_cl"), Mu.Pad ("p"), others => Mu.Pad ("")],
+         Names   =>
+           [Mu.Pad ("design_cl"), Mu.Pad ("p"), others => Mu.Pad ("")],
          Values  =>
            [Long_Float (Design_Cl.Value), Long_Float (P.Value), 0.0, 0.0],
          Sds     =>

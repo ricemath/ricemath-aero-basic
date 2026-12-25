@@ -6,6 +6,7 @@ with Ricemath_Aero_Basic.Thwaites;
 with Ricemath_Aero_Basic.Lifting_Line;
 with Ricemath_Aero_Basic.Naca4;
 with Ricemath_Aero_Basic.Joukowski;
+with Ricemath_Aero_Basic.Naca5;
 package body Uncertain_Tests is
    --  Given measured inputs, the overloads keep the plain bits and add the
    --  deviation, the gradient and the note.
@@ -512,6 +513,102 @@ package body Uncertain_Tests is
       end;
    end Check_Naca4_Camber;
 
+   --  Given measured inputs of Naca5 Naca5_Constants and Naca5_Camber, the
+   --  values keep the plain bits, the gradient matches a central
+   --  difference of the plain call, the correlation changes the deviation,
+   --  and the seam and the limits warn.
+   procedure Check_Naca5 (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package N is new Ricemath_Aero_Basic.Naca5 (Long_Float);
+      H          : constant Long_Float := 1.0E-6;
+      Ok         : Boolean;
+      E          : Error;
+      Pl, Pa, Pb : N.Pair;
+      R, R2      : N.Unc.Result_List (1 .. 2);
+      Cor2       : constant N.Correlation_Matrix :=
+        [[1.0, 1.0], [1.0, 1.0]];
+      Cor3       : constant N.Correlation_Matrix :=
+        [[1.0, 1.0, 0.0], [1.0, 1.0, 0.0], [0.0, 0.0, 1.0]];
+   begin
+      N.Naca5_Constants (0.3, 0.15, Pl, Ok, E);
+      N.Naca5_Constants ((0.3, 0.01), (0.15, 0.005), R, Ok, E);
+      Assert (Ok, "naca5 constants ok");
+      for K in 0 .. 1 loop
+         Assert (R (K + 1).Value = Pl (K), "constants bits");
+      end loop;
+      for J in 1 .. 2 loop
+         declare
+            A : array (1 .. 2) of Long_Float := [0.3, 0.15];
+            B : array (1 .. 2) of Long_Float := [0.3, 0.15];
+         begin
+            A (J) := A (J) - H;
+            B (J) := B (J) + H;
+            N.Naca5_Constants (A (1), A (2), Pa, Ok, E);
+            N.Naca5_Constants (B (1), B (2), Pb, Ok, E);
+            for K in 0 .. 1 loop
+               Assert
+                 (abs (R (K + 1).Gradient (J) - (Pb (K) - Pa (K)) / (2.0 * H))
+                  < 1.0E-5,
+                  "constants gradient");
+            end loop;
+         end;
+      end loop;
+      N.Naca5_Constants ((0.3, 0.01), (0.15, 0.005), Cor2, R2, Ok, E);
+      Assert
+        (Ok
+         and then abs (R2 (2).Std_Dev
+           - abs (R (2).Gradient (1) * 0.01 + R (2).Gradient (2) * 0.005))
+           < 1.0E-9,
+         "constants correlated");
+      N.Naca5_Constants ((0.3, 0.0), (0.39, 0.02), R, Ok, E);
+      Assert (N.Unc.Image (R (1).Note) = "near_limit: p", "constants near");
+      N.Naca5_Constants ((3.0, 0.0), (0.15, 0.0), R, Ok, E);
+      Assert
+        (not Ok and then E.Name (1 .. E.Name_Length) = "design_cl",
+         "constants error");
+      --  Camber.
+      N.Naca5_Camber (0.3, 0.15, 0.5, Pl, Ok, E);
+      N.Naca5_Camber ((0.3, 0.01), (0.15, 0.005), (0.5, 0.01), R, Ok, E);
+      Assert (Ok, "naca5 camber ok");
+      for K in 0 .. 1 loop
+         Assert (R (K + 1).Value = Pl (K), "camber bits");
+      end loop;
+      for J in 1 .. 3 loop
+         declare
+            A : array (1 .. 3) of Long_Float := [0.3, 0.15, 0.5];
+            B : array (1 .. 3) of Long_Float := [0.3, 0.15, 0.5];
+         begin
+            A (J) := A (J) - H;
+            B (J) := B (J) + H;
+            N.Naca5_Camber (A (1), A (2), A (3), Pa, Ok, E);
+            N.Naca5_Camber (B (1), B (2), B (3), Pb, Ok, E);
+            for K in 0 .. 1 loop
+               Assert
+                 (abs (R (K + 1).Gradient (J) - (Pb (K) - Pa (K)) / (2.0 * H))
+                  < 1.0E-4,
+                  "naca5 camber gradient");
+            end loop;
+         end;
+      end loop;
+      N.Naca5_Camber
+        ((0.3, 0.01), (0.15, 0.005), (0.5, 0.01), Cor3, R2, Ok, E);
+      Assert
+        (Ok
+         and then abs (R2 (1).Std_Dev ** 2 - R (1).Std_Dev ** 2
+           - 2.0 * R (1).Gradient (1) * R (1).Gradient (2) * 0.01 * 0.005)
+           < 1.0E-12,
+         "naca5 camber correlated");
+      --  The seam x = m is a corner.
+      N.Naca5_Constants (0.3, 0.15, Pl, Ok, E);
+      N.Naca5_Camber ((0.3, 0.0), (0.15, 0.0), (Pl (0), 0.001), R, Ok, E);
+      Assert
+        (Ok and then N.Unc.Image (R (1).Note) = "near_limit: x",
+         "naca5 camber seam");
+      N.Naca5_Camber ((0.3, 0.0), (0.15, 0.0), (1.2, 0.0), R, Ok, E);
+      Assert
+        (not Ok and then E.Name (1 .. E.Name_Length) = "x", "naca5 error");
+   end Check_Naca5;
+
    procedure Check_More_Float is new Check_More (Float);
    procedure Check_More_Long is new Check_More (Long_Float);
    procedure Check_Float is new Check (Float);
@@ -533,6 +630,7 @@ package body Uncertain_Tests is
       Register_Routine (T, Check_Surface'Access, "measured naca4 surface");
       Register_Routine
         (T, Check_Naca4_Camber'Access, "measured naca4 camber and max");
+      Register_Routine (T, Check_Naca5'Access, "measured naca5");
       Register_Routine (T, Check_Joukowski'Access, "measured joukowski f64");
       Register_Routine
         (T, Check_Joukowski_Float'Access, "measured joukowski f32");
