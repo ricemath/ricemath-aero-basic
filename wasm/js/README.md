@@ -125,6 +125,13 @@ The package exports `load`, `STATUS` and `AeroBasicError`. `load(source?)` gives
 | [`pressureAltitude`](#pressure_altitude) | Gives you the altitude of the standard air at a pressure. |
 | [`densityAltitude`](#density_altitude) | Gives you the altitude of the standard air at a density. |
 | [`prandtlGlauert`](#prandtl_glauert) | Corrects a pressure coefficient or a lift slope for compressibility. |
+| [`casFromMachAtAltitude`](#cas_from_mach_at_altitude) | Gives you the calibrated airspeed from a Mach number and a standard altitude. |
+| [`machFromCasAtAltitude`](#mach_from_cas_at_altitude) | Gives you the Mach number from a calibrated airspeed and a standard altitude. |
+| [`tasFromMachAtAltitude`](#tas_from_mach_at_altitude) | Gives you the true airspeed from a Mach number and a standard altitude. |
+| [`tasFromCasAtAltitude`](#tas_from_cas_at_altitude) | Gives you the true airspeed from a calibrated airspeed and a standard altitude. |
+| [`casFromTasAtAltitude`](#cas_from_tas_at_altitude) | Gives you the calibrated airspeed from a true airspeed and a standard altitude. |
+| [`easFromCasAtAltitude`](#eas_from_cas_at_altitude) | Gives you the equivalent airspeed from a calibrated airspeed and a standard altitude. |
+| [`dynamicPressureAtAltitude`](#dynamic_pressure_at_altitude) | Gives you the dynamic pressure from a Mach number and a standard altitude. |
 | [`solveDense`](#solve_dense) | Solves a set of linear equations. |
 | `call(name, args)` | Calls a function by its name in `functionNames` and gives a list. |
 
@@ -909,6 +916,97 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
 
   ```text
   -0.7499999999999999
+  ```
+
+### `cas_from_mach_at_altitude`
+**In plain words:** Gives you the calibrated airspeed from a Mach number and a standard altitude. You need it for a flight plan at a pressure altitude.
+- **Call:** `m.f64.casFromMachAtAltitude(mach, altitude)` gives `number`. TypeScript: `casFromMachAtAltitude(mach: number, altitude: number): number`. - **Inputs:** the Mach number, with no unit, 0 or more; altitude, the geopotential altitude in m, from -5000 to 84852.
+- **Result:** `number`: the calibrated airspeed in m/s. **Errors:** `AeroBasicError`, code `invalid_input`. An input is not valid or the altitude is outside the range. **Method:** It takes the pressure and temperature of the standard air at the altitude and calls the same Rust function as the C library.
+- **Example:**
+  ```js
+  console.log(m.f64.casFromMachAtAltitude(0.8, 5000));
+  ```
+
+  ```text
+  205.54594124690843
+  ```
+
+### `mach_from_cas_at_altitude`
+**In plain words:** Gives you the Mach number from a calibrated airspeed and a standard altitude. You need it for a flight plan at a pressure altitude.
+- **Call:** `m.f64.machFromCasAtAltitude(cas, altitude)` gives `number`. TypeScript: `machFromCasAtAltitude(cas: number, altitude: number): number`. - **Inputs:** cas, the calibrated airspeed in m/s, 0 or more; altitude, the geopotential altitude in m, from -5000 to 84852.
+- **Result:** `number`: the Mach number, with no unit. **Errors:** `AeroBasicError`, code `invalid_input`. An input is not valid or the altitude is outside the range. **Method:** It takes the pressure and temperature of the standard air at the altitude and calls the same Rust function as the C library.
+- **Example:**
+  ```js
+  console.log(m.f64.machFromCasAtAltitude(200, 5000));
+  ```
+
+  ```text
+  0.7795940175612867
+  ```
+
+### `tas_from_mach_at_altitude`
+**In plain words:** Gives you the true airspeed from a Mach number and a standard altitude. You need it for a flight plan at a pressure altitude.
+- **Call:** `m.f64.tasFromMachAtAltitude(mach, altitude)` gives `number`. TypeScript: `tasFromMachAtAltitude(mach: number, altitude: number): number`. - **Inputs:** the Mach number, with no unit, 0 or more; altitude, the geopotential altitude in m, from -5000 to 84852.
+- **Result:** `number`: the true airspeed in m/s. **Errors:** `AeroBasicError`, code `invalid_input`. An input is not valid or the altitude is outside the range. **Method:** It takes the pressure and temperature of the standard air at the altitude and calls the same Rust function as the C library.
+- **Example:**
+  ```js
+  console.log(m.f64.tasFromMachAtAltitude(0.8, 5000));
+  ```
+
+  ```text
+  256.4236057980496
+  ```
+
+### `tas_from_cas_at_altitude`
+**In plain words:** Gives you the true airspeed from a calibrated airspeed and a standard altitude. You need it for a flight plan at a pressure altitude.
+- **Call:** `m.f64.tasFromCasAtAltitude(cas, altitude)` gives `number`. TypeScript: `tasFromCasAtAltitude(cas: number, altitude: number): number`. - **Inputs:** cas, the calibrated airspeed in m/s, 0 or more; altitude, the geopotential altitude in m, from -5000 to 84852.
+- **Result:** `number`: the true airspeed in m/s. **Errors:** `AeroBasicError`, code `invalid_input`. An input is not valid or the altitude is outside the range. **Method:** It takes the pressure and temperature of the standard air at the altitude and calls the same Rust function as the C library.
+- **Example:**
+  ```js
+  console.log(m.f64.tasFromCasAtAltitude(200, 5000));
+  ```
+
+  ```text
+  249.8828863020664
+  ```
+
+### `cas_from_tas_at_altitude`
+**In plain words:** Gives you the calibrated airspeed from a true airspeed and a standard altitude. You need it for a flight plan at a pressure altitude.
+- **Call:** `m.f64.casFromTasAtAltitude(tas, altitude)` gives `number`. TypeScript: `casFromTasAtAltitude(tas: number, altitude: number): number`. - **Inputs:** tas, the true airspeed in m/s, 0 or more; altitude, the geopotential altitude in m, from -5000 to 84852.
+- **Result:** `number`: the calibrated airspeed in m/s. **Errors:** `AeroBasicError`, code `invalid_input`. An input is not valid or the altitude is outside the range. **Method:** It takes the pressure and temperature of the standard air at the altitude and calls the same Rust function as the C library.
+- **Example:**
+  ```js
+  console.log(m.f64.casFromTasAtAltitude(250, 5000));
+  ```
+
+  ```text
+  200.09911936946176
+  ```
+
+### `eas_from_cas_at_altitude`
+**In plain words:** Gives you the equivalent airspeed from a calibrated airspeed and a standard altitude. You need it for a flight plan at a pressure altitude.
+- **Call:** `m.f64.easFromCasAtAltitude(cas, altitude)` gives `number`. TypeScript: `easFromCasAtAltitude(cas: number, altitude: number): number`. - **Inputs:** cas, the calibrated airspeed in m/s, 0 or more; altitude, the geopotential altitude in m, from -5000 to 84852.
+- **Result:** `number`: the equivalent airspeed in m/s. **Errors:** `AeroBasicError`, code `invalid_input`. An input is not valid or the altitude is outside the range. **Method:** It takes the pressure and temperature of the standard air at the altitude and calls the same Rust function as the C library.
+- **Example:**
+  ```js
+  console.log(m.f64.easFromCasAtAltitude(200, 5000));
+  ```
+
+  ```text
+  193.7053240045051
+  ```
+
+### `dynamic_pressure_at_altitude`
+**In plain words:** Gives you the dynamic pressure from a Mach number and a standard altitude. You need it for a flight plan at a pressure altitude.
+- **Call:** `m.f64.dynamicPressureAtAltitude(mach, altitude)` gives `number`. TypeScript: `dynamicPressureAtAltitude(mach: number, altitude: number): number`. - **Inputs:** the Mach number, with no unit, 0 or more; altitude, the geopotential altitude in m, from -5000 to 84852.
+- **Result:** `number`: the dynamic pressure in Pa. **Errors:** `AeroBasicError`, code `invalid_input`. An input is not valid or the altitude is outside the range. **Method:** It takes the pressure and temperature of the standard air at the altitude and calls the same Rust function as the C library.
+- **Example:**
+  ```js
+  console.log(m.f64.dynamicPressureAtAltitude(0.8, 5000));
+  ```
+
+  ```text
+  24200.920622485402
   ```
 
 ### `solve_dense`

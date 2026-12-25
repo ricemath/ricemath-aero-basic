@@ -369,3 +369,5 @@ Not in this language: lifting_line_nonlinear
 The packed `call` ABI appends function 28 `lifting_line_general` with arguments `[AR,taper,a0,...alpha]`, and function 29 `vlm_general` with `[AR,taper,sweep,alpha,strips,rows,spacing,dihedral,xref,zref,...slopes]`. Counts and spacing remain f64 numbers even for f32 calls. The earlier function numbers and results are unchanged.
 
 The WebAssembly module has the six standard atmosphere functions as function numbers 35 to 40: `standard_atmosphere` (result `T`, `P`, `rho`, `a`), `geopotential_altitude`, `geometric_altitude`, `pressure_altitude`, `density_altitude` and `prandtl_glauert`. They have no measured form.
+
+The module also has seven airspeed functions at a standard altitude as function numbers 41 to 47: `cas_from_mach_at_altitude`, `mach_from_cas_at_altitude`, `tas_from_mach_at_altitude`, `tas_from_cas_at_altitude`, `cas_from_tas_at_altitude`, `eas_from_cas_at_altitude` and `dynamic_pressure_at_altitude`. Each takes one speed value and a geopotential altitude in m (-5000 to 84852) and gives one number. They have no measured form. `wasm/tests/airspeed_altitude.mjs` checks them against the airspeed fixture.
