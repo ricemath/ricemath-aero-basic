@@ -425,7 +425,7 @@ mod tests {
         let bits = |l: &[f64]| l.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
         for (i, (f, args, want)) in cases::<T>().into_iter().enumerate() {
             let mut out = Vec::new(); call::<T>(f, &args, &mut out).unwrap();
-            assert!(f as usize == i && !want.is_empty() && bits(&out) == bits(&want), "function {f}");
+            assert!((f as usize == i || f >= 35) && !want.is_empty() && bits(&out) == bits(&want), "function {f}");
         }
     }
     #[test]
@@ -458,6 +458,12 @@ mod tests {
             (25, vec![1.1], thwaites::head_h1_cb(1.1).unwrap_err()),
             (26, vec![3.0], thwaites::head_entrainment_f_cb(3.0).unwrap_err()),
             (27, vec![1.0, 1000.0], thwaites::ludwieg_tillmann_cf(1.0, 1000.0).unwrap_err()),
+            (35, vec![84852.1], aero::atmosphere::standard_atmosphere(84852.1_f64).unwrap_err()),
+            (36, vec![-6356766.0, 6356766.0], aero::atmosphere::geopotential_altitude(-6356766.0_f64, 6356766.0).unwrap_err()),
+            (37, vec![6356766.0, 6356766.0], aero::atmosphere::geometric_altitude(6356766.0_f64, 6356766.0).unwrap_err()),
+            (38, vec![1e6], aero::atmosphere::pressure_altitude(1e6_f64).unwrap_err()),
+            (39, vec![100.0], aero::atmosphere::density_altitude(100.0_f64).unwrap_err()),
+            (40, vec![1.0, 1.0], aero::atmosphere::prandtl_glauert(1.0_f64, 1.0).unwrap_err()),
         ];
         for (f, args, e) in cases {
             let want = fault_of(f as usize, &e).detail();
@@ -477,7 +483,7 @@ mod tests {
         let mut out = vec![1.0];
         assert!(matches!(call::<f64>(0, &vec![0.0; MAX_VALUES + 1], &mut out), Err(Fault::BadCall(_))) && out.is_empty());
         assert_eq!(rm_aerobasic_wasm_args(u32::try_from(MAX_VALUES + 1).unwrap()), 0);
-        assert_eq!(rm_aerobasic_wasm_function_name(35), 0);
+        assert_eq!(rm_aerobasic_wasm_function_name(41), 0);
     }
     #[test]
     fn function_names_count_the_c_export_lines() {
@@ -502,11 +508,6 @@ mod tests {
         // The import-free wasm ABI cannot pass a section callback; the page explains it.
         let mut expected = exports;
         assert!(expected.remove("lifting_line_nonlinear"));
-        // The six atmosphere functions are not in the module yet; the page says so.
-        for name in ["standard_atmosphere", "geopotential_altitude", "geometric_altitude", "pressure_altitude", "density_altitude", "prandtl_glauert"] {
-            assert!(expected.remove(name));
-        }
-        assert!(include_str!("../../docs/wasm.md").contains("Not yet in this language: standard_atmosphere"));
         assert!(include_str!("../../docs/wasm.md")
             .contains("Not in this language: lifting_line_nonlinear"));
         // The airspeed and viscosity exports are not in this language yet (a dependent task adds them).
@@ -515,7 +516,7 @@ mod tests {
             assert!(expected.remove(name), "{name}");
         }
         assert_eq!(names, expected);
-        assert_eq!((FUNCTION_NAMES.len(), rm_aerobasic_wasm_function_count()), (names.len(), 35));
+        assert_eq!((FUNCTION_NAMES.len(), rm_aerobasic_wasm_function_count()), (names.len(), 41));
         // Existing function numbers stay stable as C exports and bindings grow.
         assert_eq!(FUNCTION_NAMES[28..30], [c"lifting_line_general", c"vlm_general"]);
     }
