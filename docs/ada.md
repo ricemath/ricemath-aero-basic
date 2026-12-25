@@ -87,7 +87,7 @@ invalid input t: must be at most 1
 
 Each package is generic over a float type `Real`. The examples use `Long_Float` and write `Naca4`, `Naca5`, `Joukowski`, `Thin_Airfoil`, `Nodes`, `Linalg`, `Lifting_Line` and `Vlm` for the instances, for example `package Naca4 is new Ricemath_Aero_Basic.Naca4 (Long_Float);`. Each procedure sets `Ok`. When `Ok` is `False`, `E` holds the error and the result is not valid. Angles are in radians. Lengths are chord fractions. A result of more than one value is an array.
 
-Not in this language: batch_kernel, elliptic_wing_batch, hess_smith, naca4_camber_batch, naca4_thickness, naca4_thickness_batch, naca5_surface
+Not in this language: batch_kernel, elliptic_wing_batch, hess_smith, naca4_camber_batch, naca4_thickness, naca4_thickness_batch
 
 ### Naca4_Surface
 
@@ -267,7 +267,7 @@ Naca5.Naca5_Camber (0.3, 0.15, 0.3, R, Ok, E);
 
 ### Naca5_Surface
 
-**In plain words:** Tells you the upper and lower surface points of a standard NACA 5-digit airfoil at one place along the chord. You need it when you want the outline of the section.
+**In plain words:** Gives you one point on the top surface and one point on the bottom surface of a standard NACA 5-digit airfoil. You need it when you draw the outline of such a wing section.
 
 **Call:** `Naca5.Naca5_Surface (Design_Cl, P, T, X, Edge, Result, Ok, E)`
 
