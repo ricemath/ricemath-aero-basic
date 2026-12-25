@@ -54,5 +54,4 @@ for my $line (@lines) {
 ok( $rows > 100, 'the rows were read' );
 near( standard_atmosphere_f32(0)->{pressure}, 101325, 1e-5, 0, 'single precision sea level' );
 ok( dies { standard_atmosphere(90000) }, 'an altitude out of range throws' );
-my $error = $@;
 done_testing;
