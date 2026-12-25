@@ -96,7 +96,7 @@ use crate::{TrailingEdge, naca4_surface};
 ///
 /// Method: `docs/methods/nodes.md#naca4_nodes`.
 ///
-/// Not complete: depends on naca4_surface, which is not complete.
+/// Not complete: depends on `naca4_surface`, which is not complete.
 pub fn naca4_nodes<T: Float>(
     m: T,
     p: T,

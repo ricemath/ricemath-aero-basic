@@ -303,7 +303,7 @@ pub fn naca4_camber<T: Float>(m: T, p: T, x: T) -> Result<[T; 2], Error> {
 ///
 /// Method: `docs/methods/naca4.md#naca4_surface`.
 ///
-/// Not complete: depends on naca4_thickness, naca4_camber, which is not complete.
+/// Not complete: depends on `naca4_thickness`, `naca4_camber`, which is not complete.
 pub fn naca4_surface<T: Float>(m: T, p: T, t: T, x: T, te: TrailingEdge) -> Result<[T; 4], Error> {
     check_mp(m, p)?;
     check_t(t)?;
@@ -370,7 +370,7 @@ pub fn naca4_surface<T: Float>(m: T, p: T, t: T, x: T, te: TrailingEdge) -> Resu
 ///
 /// Method: `docs/methods/naca4.md#naca4_thickness_max`.
 ///
-/// Not complete: depends on naca4_thickness, which is not complete.
+/// Not complete: depends on `naca4_thickness`, which is not complete.
 pub fn naca4_thickness_max<T: Float>(t: T, te: TrailingEdge) -> Result<[T; 2], Error> {
     check_t(t)?;
     let d4 = te.d4::<T>();

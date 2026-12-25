@@ -8,6 +8,7 @@ from pathlib import Path
 SPEC = importlib.util.spec_from_file_location(
     "bibliography", Path(__file__).resolve().parents[2] / "tools" / "bibliography.py"
 )
+assert SPEC is not None and SPEC.loader is not None
 bib = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(bib)
 
@@ -125,4 +126,4 @@ class Sample(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    unittest.main()
+    unittest.main(defaultTest="Sample")

@@ -301,7 +301,7 @@ pub fn naca5_camber<T: Float>(design_cl: T, p: T, x: T) -> Result<[T; 2], Error>
 ///
 /// Method: `docs/methods/naca5.md#naca5_surface`.
 ///
-/// Not complete: depends on naca4_thickness, naca5_camber, which is not complete.
+/// Not complete: depends on `naca4_thickness`, `naca5_camber`, which is not complete.
 pub fn naca5_surface<T: Float>(
     design_cl: T,
     p: T,

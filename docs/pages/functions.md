@@ -158,7 +158,7 @@ let [_, cl, _, _] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
 
 **Method:** It adds the half thickness to the mean line along the normal of the mean line.
 
-**Sources:** Not complete: depends on naca4_thickness, naca4_camber, which is not complete. Method: [docs/methods/naca4.md#naca4_surface](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/naca4.md).
+**Sources:** Not complete: depends on `naca4_thickness`, `naca4_camber`, which is not complete. Method: [docs/methods/naca4.md#naca4_surface](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/naca4.md).
 
 ### naca4_thickness_max
 
@@ -180,7 +180,7 @@ let [_, cl, _, _] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
 
 **Method:** It finds the place where the slope of the thickness is zero, with a bisection search.
 
-**Sources:** Not complete: depends on naca4_thickness, which is not complete. Method: [docs/methods/naca4.md#naca4_thickness_max](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/naca4.md).
+**Sources:** Not complete: depends on `naca4_thickness`, which is not complete. Method: [docs/methods/naca4.md#naca4_thickness_max](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/naca4.md).
 
 ## Airfoil shapes: NACA 5-digit
 
@@ -252,7 +252,7 @@ let [_, cl, _, _] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
 
 **Method:** It adds the NACA 4-digit half thickness to the 5-digit mean line along the normal of the mean line.
 
-**Sources:** Not complete: depends on naca4_thickness, naca5_camber, which is not complete. Method: [docs/methods/naca5.md#naca5_surface](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/naca5.md).
+**Sources:** Not complete: depends on `naca4_thickness`, `naca5_camber`, which is not complete. Method: [docs/methods/naca5.md#naca5_surface](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/naca5.md).
 
 ## Thin airfoil theory
 
@@ -395,7 +395,7 @@ let [_, cl, _, _] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
 
 **Method:** It puts the points at cosine spacing and finds each point with the same rule as `naca4_surface`.
 
-**Sources:** Not complete: depends on naca4_surface, which is not complete. Method: [docs/methods/nodes.md#naca4_nodes](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/nodes.md).
+**Sources:** Not complete: depends on `naca4_surface`, which is not complete. Method: [docs/methods/nodes.md#naca4_nodes](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/nodes.md).
 
 ### hess_smith
 
@@ -926,7 +926,7 @@ assert!((pressure_altitude(p).unwrap() - 5000.0).abs() < 1e-6);
 
 **Method:** It uses the inverse of the layer pressure law.
 
-**Sources:** Not complete: depends on standard_atmosphere, which is not complete. NOAA and others (1976), missing; read: via. Method: [docs/methods/atmosphere.md#pressure_altitude](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/atmosphere.md).
+**Sources:** Not complete: depends on `standard_atmosphere`, which is not complete. NOAA and others (1976), missing; read: via. Method: [docs/methods/atmosphere.md#pressure_altitude](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/atmosphere.md).
 
 ### density_altitude
 
@@ -954,7 +954,7 @@ assert!((density_altitude(rho).unwrap() - 30_000.0).abs() < 1e-5);
 
 **Method:** It uses the inverse of the layer density law.
 
-**Sources:** Not complete: depends on standard_atmosphere, which is not complete. NOAA and others (1976), missing; read: via. Method: [docs/methods/atmosphere.md#density_altitude](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/atmosphere.md).
+**Sources:** Not complete: depends on `standard_atmosphere`, which is not complete. NOAA and others (1976), missing; read: via. Method: [docs/methods/atmosphere.md#density_altitude](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/atmosphere.md).
 
 ### prandtl_glauert
 
@@ -1038,7 +1038,7 @@ assert!((qc - 13861.452492692433).abs() < 1e-8);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
-**Sources:** Same method as impact_pressure_gamma. Not complete: impact_pressure_gamma is not complete.
+**Sources:** Same method as impact_pressure_gamma. Not complete: `impact_pressure_gamma` is not complete.
 
 ### mach_from_impact_pressure_gamma
 
@@ -1088,7 +1088,7 @@ assert!((m - 0.8).abs() < 1e-12);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
-**Sources:** Same method as mach_from_impact_pressure_gamma. Not complete: mach_from_impact_pressure_gamma is not complete.
+**Sources:** Same method as mach_from_impact_pressure_gamma. Not complete: `mach_from_impact_pressure_gamma` is not complete.
 
 ### cas_from_mach
 
@@ -1558,7 +1558,7 @@ assert_eq!(impact_pressure_at_altitude(0.0_f64, 0.0).unwrap(), 0.0);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
-**Sources:** Same method as impact_pressure. Not complete: impact_pressure is not complete; standard_atmosphere is not complete.
+**Sources:** Same method as impact_pressure. Not complete: `impact_pressure` is not complete; `standard_atmosphere` is not complete.
 
 ### cas_from_mach_at_altitude
 
@@ -1583,7 +1583,7 @@ assert_eq!(v, 0.0);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
-**Sources:** Same method as cas_from_mach. Not complete: cas_from_mach is not complete; standard_atmosphere is not complete.
+**Sources:** Same method as cas_from_mach. Not complete: `cas_from_mach` is not complete; `standard_atmosphere` is not complete.
 
 ### mach_from_cas_at_altitude
 
@@ -1608,7 +1608,7 @@ assert!((m - 0.2938).abs() < 1e-3);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
-**Sources:** Same method as mach_from_cas. Not complete: mach_from_cas is not complete; standard_atmosphere is not complete.
+**Sources:** Same method as mach_from_cas. Not complete: `mach_from_cas` is not complete; `standard_atmosphere` is not complete.
 
 ### tas_from_mach_at_altitude
 
@@ -1633,7 +1633,7 @@ assert!((v - 340.294).abs() < 1e-3);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
-**Sources:** Same method as tas_from_mach. Not complete: standard_atmosphere is not complete.
+**Sources:** Same method as tas_from_mach. Not complete: `standard_atmosphere` is not complete.
 
 ### tas_from_cas_at_altitude
 
@@ -1658,7 +1658,7 @@ assert!((v - 100.0).abs() < 1e-9);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
-**Sources:** Same method as tas_from_cas. Not complete: tas_from_cas is not complete; standard_atmosphere is not complete.
+**Sources:** Same method as tas_from_cas. Not complete: `tas_from_cas` is not complete; `standard_atmosphere` is not complete.
 
 ### cas_from_tas_at_altitude
 
@@ -1683,7 +1683,7 @@ assert!((v - 100.0).abs() < 1e-9);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
-**Sources:** Same method as cas_from_tas. Not complete: cas_from_tas is not complete; standard_atmosphere is not complete.
+**Sources:** Same method as cas_from_tas. Not complete: `cas_from_tas` is not complete; `standard_atmosphere` is not complete.
 
 ### eas_from_cas_at_altitude
 
@@ -1708,7 +1708,7 @@ assert!((v - 100.0).abs() < 1e-9);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
-**Sources:** Same method as eas_from_cas. Not complete: eas_from_cas is not complete; standard_atmosphere is not complete.
+**Sources:** Same method as eas_from_cas. Not complete: `eas_from_cas` is not complete; `standard_atmosphere` is not complete.
 
 ### dynamic_pressure_at_altitude
 
@@ -1733,7 +1733,7 @@ assert!((q - 70927.5).abs() < 1e-6);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
-**Sources:** Same method as dynamic_pressure. Not complete: standard_atmosphere is not complete.
+**Sources:** Same method as dynamic_pressure. Not complete: `standard_atmosphere` is not complete.
 
 ### mach_from_impact_pressure_u
 
@@ -1760,7 +1760,7 @@ assert!((r.value - 0.8).abs() < 1e-6 && r.std_dev > 0.0);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
-**Sources:** Same method as mach_from_impact_pressure. Not complete: mach_from_impact_pressure is not complete.
+**Sources:** Same method as mach_from_impact_pressure. Not complete: `mach_from_impact_pressure` is not complete.
 
 ### cas_from_mach_u
 
@@ -1787,7 +1787,7 @@ assert!((r.value - 146.984325607764).abs() < 1e-3 && r.std_dev > 0.0);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
-**Sources:** Same method as cas_from_mach. Not complete: cas_from_mach is not complete.
+**Sources:** Same method as cas_from_mach. Not complete: `cas_from_mach` is not complete.
 
 ### tas_from_cas_u
 
@@ -1814,7 +1814,7 @@ assert!(r.value > 150.0 && r.std_dev > 0.0);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
-**Sources:** Same method as tas_from_cas. Not complete: tas_from_cas is not complete.
+**Sources:** Same method as tas_from_cas. Not complete: `tas_from_cas` is not complete.
 
 ### total_temperature_u
 

@@ -293,7 +293,7 @@ def check_register(reg: Register) -> list[str]:
 
 def short(authors: list[str], year: object) -> str:
     """Return `Surname and others (year)` for a work."""
-    name = str(authors[0]).split(",")[0] if authors else "unknown"
+    name = authors[0].split(",")[0] if authors else "unknown"
     return f"{name}{' and others' if len(authors) > 1 else ''} ({year})"
 
 
@@ -348,7 +348,9 @@ def status_text(reg: Register, name: str) -> str:
 
 def gap_reason(reg: Register, name: str) -> str:
     """Return the sentence of an incomplete function."""
-    return "Not complete: " + (reg.gaps.get(name) or "a source with a locator is missing") + "."
+    reason = reg.gaps.get(name) or "a source with a locator is missing"
+    reason = re.sub(r"(?<![`\w])([a-z0-9]+(?:_[a-z0-9]+)+)(?![`\w])", r"`\1`", reason)
+    return "Not complete: " + reason + "."
 
 
 def render_rustdoc(reg: Register) -> dict[str, str]:
@@ -420,7 +422,7 @@ def bib_entry(key: str, work: dict) -> str:
         ("note", f"checked: {work.get('checked')}"),
     ]
     body = ",\n".join(f"  {k} = {{{v}}}" for k, v in fields if v not in (None, ""))
-    return f"@{BIB_TYPE.get(work.get('kind'), 'misc')}{{{key},\n{body}\n}}\n"
+    return f"@{BIB_TYPE.get(str(work.get('kind')), 'misc')}{{{key},\n{body}\n}}\n"
 
 
 def users_of(reg: Register, key: str) -> list[str]:
@@ -496,8 +498,9 @@ def render_functions_page(reg: Register) -> str | None:
             skip_blank = True
             continue
         out.append(line)
-        if line.startswith("**Method:**") and reg.entry(current) is not None:
-            method = reg.entry(current).get("method")
+        entry = reg.entry(current) if current else None
+        if line.startswith("**Method:**") and entry is not None:
+            method = entry.get("method")
             link = f" Method: [{method}]({BASE}{str(method).split('#')[0]})." if method else ""
             out += ["", f"**Sources:** {status_text(reg, current)}{link}"]
     return "\n".join(out)

@@ -298,7 +298,7 @@ pub fn geometric_altitude<T: Float>(h: T, r0: T) -> Result<T, Error> {
 ///
 /// Method: `docs/methods/atmosphere.md#pressure_altitude`.
 ///
-/// Not complete: depends on standard_atmosphere, which is not complete. NOAA and others (1976), missing; read: via.
+/// Not complete: depends on `standard_atmosphere`, which is not complete. NOAA and others (1976), missing; read: via.
 pub fn pressure_altitude<T: Float>(p: T) -> Result<T, Error> {
     check_positive("p", p)?;
     let pv = p.to_f64();
@@ -344,7 +344,7 @@ pub fn pressure_altitude<T: Float>(p: T) -> Result<T, Error> {
 ///
 /// Method: `docs/methods/atmosphere.md#density_altitude`.
 ///
-/// Not complete: depends on standard_atmosphere, which is not complete. NOAA and others (1976), missing; read: via.
+/// Not complete: depends on `standard_atmosphere`, which is not complete. NOAA and others (1976), missing; read: via.
 pub fn density_altitude<T: Float>(rho: T) -> Result<T, Error> {
     check_positive("rho", rho)?;
     let rv = rho.to_f64();

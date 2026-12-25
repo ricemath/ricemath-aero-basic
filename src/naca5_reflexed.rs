@@ -180,7 +180,7 @@ pub fn naca5_reflex_camber<T: Float>(
 ///
 /// Method: `docs/methods/naca5_reflexed.md#naca5_reflex_surface`.
 ///
-/// Not complete: depends on naca4_thickness, which is not complete.
+/// Not complete: depends on `naca4_thickness`, which is not complete.
 pub fn naca5_reflex_surface<T: Float>(
     designation: u16,
     design_cl: T,
