@@ -320,4 +320,13 @@ is
          Ok := False;
          E := (Kind => Not_Finite);
    end Naca6_Mean_Line;
+
+   procedure Naca6_Mean_Line
+     (A, Design_Cl, X : Measured;
+      Result          : out Unc.Result_List;
+      Ok              : out Boolean;
+      E               : out Error) is
+   begin
+      Naca6_Mean_Line (A, Design_Cl, X, Unc.Identity (3), Result, Ok, E);
+   end Naca6_Mean_Line;
 end Ricemath_Aero_Basic.Naca6;
