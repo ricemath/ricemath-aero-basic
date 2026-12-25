@@ -390,7 +390,7 @@ note = "Derived from cosine spacing of the points."
 ["elliptic_wing_propagate"]
 kind = "same-as"
 of = "elliptic_wing"
-note = "Value of the plain function plus a first-order propagation of the standard deviations."
+note = "The value of the plain function with the partial derivative for each input (the gradient used for the first-order propagation)."
 
 ["elliptic_wing_u"]
 kind = "same-as"
@@ -400,7 +400,7 @@ note = "Value of the plain function plus a first-order propagation of the standa
 ["joukowski_cp_propagate"]
 kind = "same-as"
 of = "joukowski_cp"
-note = "Value of the plain function plus a first-order propagation of the standard deviations."
+note = "The value of the plain function with the partial derivative for each input (the gradient used for the first-order propagation)."
 
 ["joukowski_cp_u"]
 kind = "same-as"
@@ -410,7 +410,7 @@ note = "Value of the plain function plus a first-order propagation of the standa
 ["joukowski_lift_propagate"]
 kind = "same-as"
 of = "joukowski_lift"
-note = "Value of the plain function plus a first-order propagation of the standard deviations."
+note = "The value of the plain function with the partial derivative for each input (the gradient used for the first-order propagation)."
 
 ["joukowski_lift_u"]
 kind = "same-as"
@@ -420,7 +420,7 @@ note = "Value of the plain function plus a first-order propagation of the standa
 ["joukowski_point_propagate"]
 kind = "same-as"
 of = "joukowski_point"
-note = "Value of the plain function plus a first-order propagation of the standard deviations."
+note = "The value of the plain function with the partial derivative for each input (the gradient used for the first-order propagation)."
 
 ["joukowski_point_u"]
 kind = "same-as"
@@ -430,7 +430,7 @@ note = "Value of the plain function plus a first-order propagation of the standa
 ["ludwieg_tillmann_cf_propagate"]
 kind = "same-as"
 of = "ludwieg_tillmann_cf"
-note = "Value of the plain function plus a first-order propagation of the standard deviations."
+note = "The value of the plain function with the partial derivative for each input (the gradient used for the first-order propagation)."
 
 ["ludwieg_tillmann_cf_u"]
 kind = "same-as"
@@ -440,7 +440,7 @@ note = "Value of the plain function plus a first-order propagation of the standa
 ["naca4_camber_propagate"]
 kind = "same-as"
 of = "naca4_camber"
-note = "Value of the plain function plus a first-order propagation of the standard deviations."
+note = "The value of the plain function with the partial derivative for each input (the gradient used for the first-order propagation)."
 
 ["naca4_camber_u"]
 kind = "same-as"
@@ -450,7 +450,7 @@ note = "Value of the plain function plus a first-order propagation of the standa
 ["naca4_surface_propagate"]
 kind = "same-as"
 of = "naca4_surface"
-note = "Value of the plain function plus a first-order propagation of the standard deviations."
+note = "The value of the plain function with the partial derivative for each input (the gradient used for the first-order propagation)."
 
 ["naca4_surface_u"]
 kind = "same-as"
@@ -460,7 +460,7 @@ note = "Value of the plain function plus a first-order propagation of the standa
 ["naca4_thickness_max_propagate"]
 kind = "same-as"
 of = "naca4_thickness_max"
-note = "Value of the plain function plus a first-order propagation of the standard deviations."
+note = "The value of the plain function with the partial derivative for each input (the gradient used for the first-order propagation)."
 
 ["naca4_thickness_max_u"]
 kind = "same-as"
@@ -470,7 +470,7 @@ note = "Value of the plain function plus a first-order propagation of the standa
 ["naca4_thickness_propagate"]
 kind = "same-as"
 of = "naca4_thickness"
-note = "Value of the plain function plus a first-order propagation of the standard deviations."
+note = "The value of the plain function with the partial derivative for each input (the gradient used for the first-order propagation)."
 
 ["naca4_thickness_u"]
 kind = "same-as"
@@ -480,7 +480,7 @@ note = "Value of the plain function plus a first-order propagation of the standa
 ["naca5_camber_propagate"]
 kind = "same-as"
 of = "naca5_camber"
-note = "Value of the plain function plus a first-order propagation of the standard deviations."
+note = "The value of the plain function with the partial derivative for each input (the gradient used for the first-order propagation)."
 
 ["naca5_camber_u"]
 kind = "same-as"
@@ -490,7 +490,7 @@ note = "Value of the plain function plus a first-order propagation of the standa
 ["naca5_constants_propagate"]
 kind = "same-as"
 of = "naca5_constants"
-note = "Value of the plain function plus a first-order propagation of the standard deviations."
+note = "The value of the plain function with the partial derivative for each input (the gradient used for the first-order propagation)."
 
 ["naca5_constants_u"]
 kind = "same-as"
@@ -500,7 +500,7 @@ note = "Value of the plain function plus a first-order propagation of the standa
 ["naca5_reflex_camber_propagate"]
 kind = "same-as"
 of = "naca5_reflex_camber"
-note = "Value of the plain function plus a first-order propagation of the standard deviations."
+note = "The value of the plain function with the partial derivative for each input (the gradient used for the first-order propagation)."
 
 ["naca5_reflex_camber_u"]
 kind = "same-as"
@@ -510,7 +510,7 @@ note = "Value of the plain function plus a first-order propagation of the standa
 ["naca5_reflex_surface_propagate"]
 kind = "same-as"
 of = "naca5_reflex_surface"
-note = "Value of the plain function plus a first-order propagation of the standard deviations."
+note = "The value of the plain function with the partial derivative for each input (the gradient used for the first-order propagation)."
 
 ["naca5_reflex_surface_u"]
 kind = "same-as"
@@ -520,7 +520,7 @@ note = "Value of the plain function plus a first-order propagation of the standa
 ["naca5_surface_propagate"]
 kind = "same-as"
 of = "naca5_surface"
-note = "Value of the plain function plus a first-order propagation of the standard deviations."
+note = "The value of the plain function with the partial derivative for each input (the gradient used for the first-order propagation)."
 
 ["naca5_surface_u"]
 kind = "same-as"
@@ -530,7 +530,7 @@ note = "Value of the plain function plus a first-order propagation of the standa
 ["naca6_mean_line_g_h_propagate"]
 kind = "same-as"
 of = "naca6_mean_line_g_h"
-note = "Value of the plain function plus a first-order propagation of the standard deviations."
+note = "The value of the plain function with the partial derivative for each input (the gradient used for the first-order propagation)."
 
 ["naca6_mean_line_g_h_u"]
 kind = "same-as"
@@ -540,7 +540,7 @@ note = "Value of the plain function plus a first-order propagation of the standa
 ["naca6_mean_line_propagate"]
 kind = "same-as"
 of = "naca6_mean_line"
-note = "Value of the plain function plus a first-order propagation of the standard deviations."
+note = "The value of the plain function with the partial derivative for each input (the gradient used for the first-order propagation)."
 
 ["naca6_mean_line_u"]
 kind = "same-as"
@@ -550,7 +550,7 @@ note = "Value of the plain function plus a first-order propagation of the standa
 ["thin_naca4_fourier_propagate"]
 kind = "same-as"
 of = "thin_naca4_fourier"
-note = "Value of the plain function plus a first-order propagation of the standard deviations."
+note = "The value of the plain function with the partial derivative for each input (the gradient used for the first-order propagation)."
 
 ["thin_naca4_fourier_u"]
 kind = "same-as"
@@ -560,7 +560,7 @@ note = "Value of the plain function plus a first-order propagation of the standa
 ["thin_naca4_propagate"]
 kind = "same-as"
 of = "thin_naca4"
-note = "Value of the plain function plus a first-order propagation of the standard deviations."
+note = "The value of the plain function with the partial derivative for each input (the gradient used for the first-order propagation)."
 
 ["thin_naca4_u"]
 kind = "same-as"
@@ -570,9 +570,160 @@ note = "Value of the plain function plus a first-order propagation of the standa
 ["thwaites_lambda_propagate"]
 kind = "same-as"
 of = "thwaites_lambda"
-note = "Value of the plain function plus a first-order propagation of the standard deviations."
+note = "The value of the plain function with the partial derivative for each input (the gradient used for the first-order propagation)."
 
 ["thwaites_lambda_u"]
 kind = "same-as"
 of = "thwaites_lambda"
 note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["Measured::new"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measurednew"
+refs = []
+note = "Stores a value and a standard deviation; refuses a negative, infinite or NaN standard deviation."
+
+["Measured::exact"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredexact"
+refs = []
+note = "A value with standard deviation 0."
+
+["Measured::value"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredvalue"
+refs = []
+note = "Accessor of the stored value."
+
+["Measured::std_dev"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredstd_dev"
+refs = []
+note = "Accessor of the stored standard deviation."
+
+["force_scalar_kernel"]
+kind = "definition"
+method = "docs/methods/batch.md#force_scalar_kernel"
+refs = []
+note = "Sets a process-wide flag that makes the batch functions use the scalar code."
+
+["VlmOptions::plain"]
+kind = "definition"
+method = "docs/methods/vlm.md#vlmoptionsplain"
+refs = []
+note = "Constructor of the default options of vlm_general."
+
+["kinematic_viscosity"]
+kind = "definition"
+method = "docs/methods/viscosity.md#kinematic_viscosity"
+refs = []
+note = "nu = mu / rho."
+
+["reynolds_number"]
+kind = "definition"
+method = "docs/methods/viscosity.md#reynolds_number"
+refs = []
+note = "Re = rho V L / mu."
+
+["reynolds_per_length"]
+kind = "derived"
+method = "docs/methods/viscosity.md#reynolds_per_length"
+uses = ["standard_atmosphere"]
+refs = []
+note = "Ideal gas density and speed of sound with the gas constants of the atmosphere module; those constants are not traced to a source that was read."
+
+["sutherland_viscosity"]
+kind = "published"
+method = "docs/methods/viscosity.md#sutherland_viscosity"
+refs = [{ work = "wiki-sutherland-2026", locator = "missing", read = "via", via = "task-text-2026-12-24", role = "formula" }]
+note = "Sutherland's law with the three constants given by the caller; the source was read only through the task text and has no locator."
+
+["kp_delta_star_ratio"]
+kind = "derived"
+method = "docs/methods/thwaites.md#kp_delta_star_ratio"
+refs = [{ work = "pohlhausen1921", locator = "missing", read = "none", role = "see-also" }]
+note = "Integral of 1 - u/U over the quartic profile."
+
+["kp_theta_ratio"]
+kind = "derived"
+method = "docs/methods/thwaites.md#kp_theta_ratio"
+refs = [{ work = "pohlhausen1921", locator = "missing", read = "none", role = "see-also" }]
+note = "Integral of (u/U)(1 - u/U) over the quartic profile."
+
+["kp_wall_shear_parameter"]
+kind = "derived"
+method = "docs/methods/thwaites.md#kp_wall_shear_parameter"
+refs = [{ work = "pohlhausen1921", locator = "missing", read = "none", role = "see-also" }]
+note = "Slope of the quartic profile at the wall."
+
+["thwaites_theta"]
+kind = "algorithm"
+method = "docs/methods/thwaites.md#thwaites_theta"
+refs = [{ work = "thwaites1949", locator = "missing", read = "none", role = "formula" }]
+note = "theta^2 = 0.45 nu U^-6 integral of U^5 dx by the trapezoid rule; the source was not read."
+
+["thwaites_lambda"]
+kind = "definition"
+method = "docs/methods/thwaites.md#thwaites_lambda"
+refs = [{ work = "thwaites1949", locator = "missing", read = "none", role = "see-also" }]
+note = "lambda = theta^2 U' / nu, the definition of the parameter."
+
+["thwaites_l_cb"]
+kind = "published"
+method = "docs/methods/thwaites.md#thwaites_l_cb"
+refs = [{ work = "cebeci1977", locator = "missing", read = "none", role = "formula" }, { work = "thwaites1949", locator = "missing", read = "none", role = "see-also" }]
+note = "Fitted coefficients; fitted coefficients cannot be derived."
+
+["thwaites_h_cb"]
+kind = "published"
+method = "docs/methods/thwaites.md#thwaites_h_cb"
+refs = [{ work = "cebeci1977", locator = "missing", read = "none", role = "formula" }, { work = "thwaites1949", locator = "missing", read = "none", role = "see-also" }]
+note = "Fitted polynomial; fitted coefficients cannot be derived."
+
+["head_h1_cb"]
+kind = "published"
+method = "docs/methods/thwaites.md#head_h1_cb"
+refs = [{ work = "head1958", locator = "missing", read = "none", role = "formula" }, { work = "cebeci1977", locator = "missing", read = "none", role = "constants" }]
+note = "Curve fit of the entrainment shape factor; the sources were not read."
+
+["head_entrainment_f_cb"]
+kind = "published"
+method = "docs/methods/thwaites.md#head_entrainment_f_cb"
+refs = [{ work = "head1958", locator = "missing", read = "none", role = "formula" }, { work = "cebeci1977", locator = "missing", read = "none", role = "constants" }]
+note = "Curve fit of the entrainment function; the sources were not read."
+
+["ludwieg_tillmann_cf"]
+kind = "published"
+method = "docs/methods/thwaites.md#ludwieg_tillmann_cf"
+refs = [{ work = "ludwieg1949", locator = "missing", read = "none", role = "formula" }]
+note = "cf = 0.246 10^(-0.678 H) Re_theta^(-0.268); the source was not read."
+
+["thin_naca4"]
+kind = "published"
+method = "docs/methods/thin_airfoil.md#thin_naca4"
+refs = [{ work = "abbott1949", locator = "missing", read = "none", role = "formula" }, { work = "anderson-aero", locator = "missing", read = "none", role = "see-also" }]
+note = "Thin-airfoil theory for the NACA 4-digit mean line, in closed form; the books were not read."
+
+["thin_naca4_fourier"]
+kind = "published"
+method = "docs/methods/thin_airfoil.md#thin_naca4_fourier"
+refs = [{ work = "abbott1949", locator = "missing", read = "none", role = "formula" }, { work = "anderson-aero", locator = "missing", read = "none", role = "see-also" }]
+note = "One Fourier coefficient of the thin-airfoil loading; the books were not read."
+
+["hess_smith"]
+kind = "algorithm"
+method = "docs/methods/panel.md#hess_smith"
+refs = [{ work = "hess-smith-1960s", locator = "missing", read = "none", role = "algorithm" }, { work = "katz-plotkin", locator = "missing", read = "none", role = "see-also" }]
+note = "Constant-strength source panels with one vortex strength and the Kutta condition; neither source was read."
+
+["vlm"]
+kind = "algorithm"
+method = "docs/methods/vlm.md#vlm"
+refs = [{ work = "falkner-1940s", locator = "missing", read = "none", role = "algorithm" }, { work = "katz-plotkin", locator = "missing", read = "none", role = "see-also" }]
+note = "One chordwise row of horseshoe vortices; neither source was read."
+
+["vlm_general"]
+kind = "algorithm"
+method = "docs/methods/vlm.md#vlm_general"
+refs = [{ work = "katz-plotkin", locator = "missing", read = "none", role = "see-also" }]
+note = "Horseshoe lattice with several rows, camber, dihedral and moment; the induced velocity is derived from the Biot-Savart law in the module doc, but the placement of the bound vortex and the control point is not traced to a source that was read."
