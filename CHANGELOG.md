@@ -1,4 +1,5 @@
 # Changelog
+- Add the Ada uncertainty coverage test (`tests/test_bdd_ada_uncertainty_coverage.py`, run by `tools/gate.sh`): it fails when a function with a `_u` or `_propagate` form in the C header has no Ada form and no technical reason. Add the measured forms and one plain and one uncertain example to `docs/ada.md`.
 - Add the measured-input overload of `Naca4.Surface` to Ada (four outputs, seam and near-limit notes), with `Uncertain.Result_List` for functions with more than one output.
 - Add measured-input overloads of `Lifting_Line.Elliptic_Wing` and `Naca4.Thickness` to Ada, and `tools/ada_uncertainty_coverage.py`, which lists the functions that the C header has and ada/ lacks.
 

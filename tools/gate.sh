@@ -819,6 +819,9 @@ assert Path("target/ada/general-example.out").read_text() == expected
 PYEXAMPLE
 echo "Ada step seconds: $((SECONDS - ADA_T0))"
 
+step "Ada: every uncertainty form of the C header has an Ada form or a technical reason"
+python3 -m pytest -q -p no:cacheprovider tests/test_bdd_ada_uncertainty_coverage.py tests/test_bdd_ada_uncertainty_docs.py
+
 step "COBOL: every function of the C header has a call or a named reason (standard-library check)"
 python3 -I cobol/tests/check_coverage.py --self-test
 python3 -I cobol/tests/check_coverage.py
