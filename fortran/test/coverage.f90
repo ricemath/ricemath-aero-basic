@@ -6,9 +6,8 @@ program coverage
   implicit none
 
   ! Functions of the header that the Fortran package does not offer. Each has a reason.
-  ! (none today: every function of the header is in the package)
-  integer, parameter :: n_exceptions = 0
-  character(len=64) :: exceptions(1) = ' '
+  ! error_kind: the C helper that maps a code to a kind; the package gives it as aerobasic_kind.
+  character(len=64) :: exceptions(1) = 'error_kind'
 
   character(len=4096) :: header_line
   character(len=256) :: source_path
@@ -36,8 +35,8 @@ program coverage
       if (name(len_trim(name) - 3:len_trim(name)) == '_f32') cycle
     end if
     skip = .false.
-    do k = 1, n_exceptions
-      if (trim(exceptions(k)) == trim(name)) skip = .true.
+    do k = 1, size(exceptions)
+      if (len_trim(exceptions(k)) > 0 .and. trim(exceptions(k)) == trim(name)) skip = .true.
     end do
     if (skip) cycle
     seen = seen + 1
@@ -46,10 +45,7 @@ program coverage
       missing = missing + 1
       write (*, '(2a)') 'MISSING in Fortran (raw interface): ', trim(name)
     else if (index(source, 'interface aerobasic_' // trim(name) // new_line('a')) == 0 .and. &
-             index(source, 'public :: aerobasic_' // trim(name)) == 0 .and. &
-             index(source, ', aerobasic_' // trim(name) // new_line('a')) == 0 .and. &
-             index(source, ', aerobasic_' // trim(name) // ',') == 0 .and. &
-             .not. is_wrapped_by_other(trim(name))) then
+             index(source, 'subroutine aerobasic_' // trim(name) // '(') == 0) then
       missing = missing + 1
       write (*, '(2a)') 'MISSING in Fortran (wrapper): ', trim(name)
     end if
@@ -59,13 +55,6 @@ program coverage
   if (missing /= 0) error stop 'coverage check failed'
 
 contains
-
-  !> A wrapper declared in a list `public :: a, b, c` is found by its name with the prefix.
-  function is_wrapped_by_other(n) result(found)
-    character(len=*), intent(in) :: n
-    logical :: found
-    found = index(source, 'aerobasic_' // n // ' ') > 0 .or. index(source, 'aerobasic_' // n // ',') > 0
-  end function is_wrapped_by_other
 
   subroutine read_all(path, text)
     character(len=*), intent(in) :: path

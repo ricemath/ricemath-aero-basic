@@ -4,6 +4,7 @@
 ! forms against their parts, and one invalid input each. Run from the folder fortran/.
 program airspeed
   use, intrinsic :: iso_c_binding
+  use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan
   use ricemath_aerobasic
   implicit none
 
@@ -29,6 +30,15 @@ contains
       write (*, '(2a)') 'FAIL: ', text
     end if
   end subroutine check
+
+  function count_commas(s) result(n)
+    character(len=*), intent(in) :: s
+    integer :: n, i
+    n = 0
+    do i = 1, len(s)
+      if (s(i:i) == ',') n = n + 1
+    end do
+  end function count_commas
 
   function close_to(got, want, rel) result(ok)
     real(c_double), intent(in) :: got, want, rel
@@ -85,6 +95,8 @@ contains
       call aerobasic_impact_pressure_at_altitude(v(1), v(2), out, status, field)
     case ('impact_pressure_gamma')
       call aerobasic_impact_pressure_gamma(v(1), v(2), v(3), out, status, field)
+    case ('kinematic_viscosity')
+      call aerobasic_kinematic_viscosity(v(1), v(2), out, status, field)
     case ('knots_to_ms')
       call aerobasic_knots_to_ms(v(1), out, status, field)
     case ('mach_from_cas')
@@ -143,7 +155,7 @@ contains
       t2 = t1 + index(line(t1 + 1:), achar(9))
       t3 = t2 + index(line(t2 + 1:), achar(9))
       name = line(1:t1 - 1)
-      nf = count([(line(t2 + 1:t3 - 1)(ios:ios) == ',', ios=1, t3 - t2 - 1)]) + 1
+      nf = count_commas(line(t2 + 1:t3 - 1)) + 1
       read (line(t2 + 1:t3 - 1), *) v(1:nf)
       read (line(t3 + 1:), *) want
       ! ludwieg_tillmann_cf has its own replay in boundary.f90.
@@ -261,11 +273,12 @@ contains
     call expect_bad('compressibility_ratio', [-1.0_c_double], 'mach')
     call expect_bad('total_temperature', [-1.0_c_double, 0.5_c_double, 0.9_c_double], 'static_temperature')
     call expect_bad('static_temperature', [-1.0_c_double, 0.5_c_double, 0.9_c_double], 'total_temperature')
-    call expect_bad('knots_to_ms', [huge(1.0_c_double) * 2.0_c_double], 'knots')
-    call expect_bad('feet_to_m', [huge(1.0_c_double) * 2.0_c_double], 'feet')
+    call expect_bad('knots_to_ms', [ieee_value(1.0_c_double, ieee_quiet_nan)], 'knots')
+    call expect_bad('feet_to_m', [ieee_value(1.0_c_double, ieee_quiet_nan)], 'feet')
     call expect_bad('sutherland_viscosity', [-1.0_c_double, 1.7e-5_c_double, 288.15_c_double, 110.4_c_double], 't')
     call expect_bad('reynolds_number', [1.2_c_double, 50.0_c_double, 2.0_c_double, 0.0_c_double], 'mu')
-    call expect_bad('reynolds_per_length', [0.5_c_double, -1.0_c_double, 1.2_c_double, 1.8e-5_c_double], 'temperature')
+    call expect_bad('reynolds_per_length', [0.5_c_double, 101325.0_c_double, -1.0_c_double, 1.8e-5_c_double], 'temperature')
+    call expect_bad('kinematic_viscosity', [1.8e-5_c_double, 0.0_c_double], 'density')
     call expect_bad('thwaites_l_cb', [1.0_c_double], 'lambda')
     call expect_bad('thwaites_h_cb', [1.0_c_double], 'lambda')
     call expect_bad('head_h1_cb', [0.5_c_double], 'h')

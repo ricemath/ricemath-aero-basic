@@ -1457,6 +1457,25 @@ module ricemath_aerobasic
     end function rm_aerobasic_total_temperature_f32
   end interface
 
+  interface
+    function rm_aerobasic_kinematic_viscosity(mu, density, out, detail) &
+        bind(C, name="rm_aerobasic_kinematic_viscosity") result(rc)
+      import
+      real(c_double), value :: mu, density
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_kinematic_viscosity
+    function rm_aerobasic_kinematic_viscosity_f32(mu, density, out, detail) &
+        bind(C, name="rm_aerobasic_kinematic_viscosity_f32") result(rc)
+      import
+      real(c_float), value :: mu, density
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_kinematic_viscosity_f32
+  end interface
+
   public :: aerobasic_version, aerobasic_error_kind_name, aerobasic_kind
   public :: aerobasic_solve_dense, aerobasic_lifting_line, aerobasic_vlm
   public :: aerobasic_naca4_nodes, aerobasic_hess_smith
@@ -1585,6 +1604,9 @@ module ricemath_aerobasic
   public :: aerobasic_thwaites_h_cb
   public :: aerobasic_thwaites_l_cb
   public :: aerobasic_total_temperature
+
+  public :: rm_aerobasic_kinematic_viscosity, rm_aerobasic_kinematic_viscosity_f32
+  public :: aerobasic_kinematic_viscosity
 
   !> Each plain procedure is a specific procedure of a same-name generic; the module
   !> ricemath_aerobasic_uncertain adds the measured form to the same generic names.
@@ -1786,6 +1808,9 @@ module ricemath_aerobasic
   interface aerobasic_total_temperature
     module procedure plain_total_temperature
   end interface aerobasic_total_temperature
+  interface aerobasic_kinematic_viscosity
+    module procedure plain_kinematic_viscosity
+  end interface aerobasic_kinematic_viscosity
 
 contains
 
@@ -2970,5 +2995,19 @@ contains
     call finish(status, det, field)
     out = res(1)
   end subroutine plain_total_temperature
+
+  !> kinematic_viscosity: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_kinematic_viscosity(mu, density, out, status, field)
+    real(c_double), intent(in) :: mu, density
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_kinematic_viscosity(mu, density, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_kinematic_viscosity
 
 end module ricemath_aerobasic
