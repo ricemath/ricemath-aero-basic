@@ -1,13 +1,11 @@
 with Ada.Numerics;
 with Ada.Numerics.Generic_Elementary_Functions;
 with Ricemath_Aero_Basic.Float_Ops;
-with Ricemath_Aero_Basic.Linalg;
 
 package body Ricemath_Aero_Basic.Panel
   with SPARK_Mode => Off
 is
    package Ops is new Ricemath_Aero_Basic.Float_Ops (Real);
-   package Lin is new Ricemath_Aero_Basic.Linalg (Real);
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
 
    Pi : constant Real := Real (Ada.Numerics.Pi);
@@ -106,7 +104,6 @@ is
       Q      : Real;
       Px, Py : Real;
       Pc     : Panel_Data;
-      Finite_Ok : Boolean := True;
    begin
       Ok := False;
       Result := [others => 0.0];
@@ -224,7 +221,6 @@ is
             return;
          end if;
       end loop;
-      Finite_Ok := True;
-      Ok := Finite_Ok;
+      Ok := True;
    end Hess_Smith;
 end Ricemath_Aero_Basic.Panel;

@@ -1,12 +1,15 @@
 --  Hess-Smith panel method (src/panel.rs defines it; the Ada code is
 --  written from that Rust function, not from any other program).
 
+with Ricemath_Aero_Basic.Linalg;
+
 generic
    type Real is digits <>;
 package Ricemath_Aero_Basic.Panel with
     SPARK_Mode => Off  --  Float arithmetic and math functions.
 is
-   type Real_Array is array (Natural range <>) of Real;
+   package Lin is new Ricemath_Aero_Basic.Linalg (Real);
+   subtype Real_Array is Lin.Real_Array;
 
    --  Result (0 .. 2) = [cl_circulation, cl_pressure, cm_origin].
    type Result_Array is array (0 .. 2) of Real;
