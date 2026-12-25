@@ -433,7 +433,7 @@ target/capi/example-shared > target/capi/example-shared.out || fail "capi/exampl
 diff -u target/capi/example.expected target/capi/example-static.out
 diff -u target/capi/example.expected target/capi/example-shared.out
 
-step "Fortran: fpm builds and runs all tests of fortran/ (replay, reference, boundary, api, uncertain) and the example"
+step "Fortran: fpm builds and runs all tests of fortran/ (replay, reference, boundary, airspeed, coverage, api, uncertain) and the example"
 export PATH="$PATH:$HOME/.local/rlang/bin"
 require_tool fpm
 require_tool gfortran
