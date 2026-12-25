@@ -14,7 +14,7 @@ pub const RM_AEROBASIC_WASM_BAD_CALL: i32 = 100;
 pub const MAX_VALUES: usize = 16_777_216;
 /// Function names; the index is the function number (the order of the C export lines).
 #[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 35] = [
+pub const FUNCTION_NAMES: [&CStr; 41] = [
     c"solve_dense", c"naca4_thickness", c"naca4_camber", c"naca4_surface", c"naca4_thickness_max",
     c"joukowski_point", c"joukowski_lift", c"joukowski_cp", c"lifting_line", c"elliptic_wing",
     c"naca5_constants", c"naca5_camber", c"naca5_surface", c"naca4_nodes", c"hess_smith",
@@ -24,10 +24,12 @@ pub const FUNCTION_NAMES: [&CStr; 35] = [
     c"ludwieg_tillmann_cf", c"lifting_line_general", c"vlm_general",
     c"naca5_reflex_constants", c"naca5_reflex_camber", c"naca5_reflex_surface",
     c"naca6_mean_line", c"naca6_mean_line_g_h",
+    c"standard_atmosphere", c"geopotential_altitude", c"geometric_altitude", c"pressure_altitude",
+    c"density_altitude", c"prandtl_glauert",
 ];
 /// C parameter names per function number; a core error gets the C code of its parameter.
 #[rustfmt::skip]
-const PARAMS: [&[&str]; 35] = [
+const PARAMS: [&[&str]; 41] = [
     &["a", "a_len", "n", "out"], &["t", "x", "te", "out"], &["m", "p", "x", "out"],
     &["m", "p", "t", "x", "te", "out"], &["t", "te", "out"], &["mux", "muy", "theta", "out"],
     &["mux", "muy", "alpha", "out"], &["mux", "muy", "alpha", "theta", "out"],
@@ -46,6 +48,8 @@ const PARAMS: [&[&str]; 35] = [
     &["designation", "out"], &["designation", "design_cl", "x", "out"],
     &["designation", "design_cl", "t", "x", "te", "out"],
     &["a", "design_cl", "x", "out"], &["a", "out"],
+    &["h", "out"], &["z", "r0", "out"], &["h", "r0", "out"], &["p", "out"], &["rho", "out"],
+    &["value", "mach", "out"],
 ];
 /// Failure of [`call`].
 #[derive(Debug)]
@@ -163,6 +167,12 @@ fn body<T: Float>(f: usize, args: &[f64], out: &mut Vec<f64>) -> Result<(), Inne
         32 => scalar!(args, out, [d, cl, t, x, te] => aero::naca5_reflexed::naca5_reflex_surface::<T>(designation(d)?, g(cl), g(t), g(x), edge(te)?)?),
         33 => scalar!(args, out, [a, cl, x] => aero::naca6::naca6_mean_line::<T>(g(a), g(cl), g(x))?),
         34 => scalar!(args, out, [a] => aero::naca6::naca6_mean_line_g_h::<T>(g(a))?),
+        35 => scalar!(args, out, [h] => aero::atmosphere::standard_atmosphere::<T>(g(h))?),
+        36 => scalar!(args, out, [z, r0] => [aero::atmosphere::geopotential_altitude::<T>(g(z), g(r0))?]),
+        37 => scalar!(args, out, [h, r0] => [aero::atmosphere::geometric_altitude::<T>(g(h), g(r0))?]),
+        38 => scalar!(args, out, [p] => [aero::atmosphere::pressure_altitude::<T>(g(p))?]),
+        39 => scalar!(args, out, [rho] => [aero::atmosphere::density_altitude::<T>(g(rho))?]),
+        40 => scalar!(args, out, [v, mach] => [aero::atmosphere::prandtl_glauert::<T>(g(v), g(mach))?]),
         _ => return Err(Inner::Bad("unknown function number")),
     }
     Ok(())
@@ -403,13 +413,19 @@ mod tests {
             (27, vec![1.4, 1000.0], v([thwaites::ludwieg_tillmann_cf(g::<T>(1.4), g(1000.0)).unwrap()])),
             (28, vec![8.0, 0.4, 6.0, 0.06, 0.1, 0.12], v(aero::lifting_line_general::lifting_line_general(g(8.0),g(0.4),&[g::<T>(0.06),g(0.1),g(0.12)],g(6.0),w).unwrap())),
             (29, vec![6.0, 1.0, 0.0, 0.1, 6.0, 1.0, 0.0, 0.0, 0.0, 0.0], v(aero::vlm_general::vlm_general(g(6.0),g(1.0),g(0.0),g(0.1),6,1,&aero::vlm_general::VlmOptions::plain(),w).unwrap())),
+            (35, vec![5000.0], v(aero::atmosphere::standard_atmosphere(g::<T>(5000.0)).unwrap())),
+            (36, vec![10000.0, 6_356_766.0], v([aero::atmosphere::geopotential_altitude(g::<T>(10000.0), g(6_356_766.0)).unwrap()])),
+            (37, vec![9984.0, 6_356_766.0], v([aero::atmosphere::geometric_altitude(g::<T>(9984.0), g(6_356_766.0)).unwrap()])),
+            (38, vec![50000.0], v([aero::atmosphere::pressure_altitude(g::<T>(50000.0)).unwrap()])),
+            (39, vec![0.5], v([aero::atmosphere::density_altitude(g::<T>(0.5)).unwrap()])),
+            (40, vec![-0.6, 0.6], v([aero::atmosphere::prandtl_glauert(g::<T>(-0.6), g(0.6)).unwrap()])),
         ]
     }
     fn core_bits<T: Float>() {
         let bits = |l: &[f64]| l.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
         for (i, (f, args, want)) in cases::<T>().into_iter().enumerate() {
             let mut out = Vec::new(); call::<T>(f, &args, &mut out).unwrap();
-            assert!(f as usize == i && !want.is_empty() && bits(&out) == bits(&want), "function {f}");
+            assert!((f as usize == i || f >= 35) && !want.is_empty() && bits(&out) == bits(&want), "function {f}");
         }
     }
     #[test]
@@ -442,6 +458,12 @@ mod tests {
             (25, vec![1.1], thwaites::head_h1_cb(1.1).unwrap_err()),
             (26, vec![3.0], thwaites::head_entrainment_f_cb(3.0).unwrap_err()),
             (27, vec![1.0, 1000.0], thwaites::ludwieg_tillmann_cf(1.0, 1000.0).unwrap_err()),
+            (35, vec![84852.1], aero::atmosphere::standard_atmosphere(84852.1_f64).unwrap_err()),
+            (36, vec![-6_356_766.0, 6_356_766.0], aero::atmosphere::geopotential_altitude(-6_356_766.0_f64, 6_356_766.0).unwrap_err()),
+            (37, vec![6_356_766.0, 6_356_766.0], aero::atmosphere::geometric_altitude(6_356_766.0_f64, 6_356_766.0).unwrap_err()),
+            (38, vec![1e6], aero::atmosphere::pressure_altitude(1e6_f64).unwrap_err()),
+            (39, vec![100.0], aero::atmosphere::density_altitude(100.0_f64).unwrap_err()),
+            (40, vec![1.0, 1.0], aero::atmosphere::prandtl_glauert(1.0_f64, 1.0).unwrap_err()),
         ];
         for (f, args, e) in cases {
             let want = fault_of(f as usize, &e).detail();
@@ -461,7 +483,7 @@ mod tests {
         let mut out = vec![1.0];
         assert!(matches!(call::<f64>(0, &vec![0.0; MAX_VALUES + 1], &mut out), Err(Fault::BadCall(_))) && out.is_empty());
         assert_eq!(rm_aerobasic_wasm_args(u32::try_from(MAX_VALUES + 1).unwrap()), 0);
-        assert_eq!(rm_aerobasic_wasm_function_name(35), 0);
+        assert_eq!(rm_aerobasic_wasm_function_name(41), 0);
     }
     #[test]
     fn function_names_count_the_c_export_lines() {
@@ -486,11 +508,6 @@ mod tests {
         // The import-free wasm ABI cannot pass a section callback; the page explains it.
         let mut expected = exports;
         assert!(expected.remove("lifting_line_nonlinear"));
-        // The six atmosphere functions are not in the module yet; the page says so.
-        for name in ["standard_atmosphere", "geopotential_altitude", "geometric_altitude", "pressure_altitude", "density_altitude", "prandtl_glauert"] {
-            assert!(expected.remove(name));
-        }
-        assert!(include_str!("../../docs/wasm.md").contains("Not yet in this language: standard_atmosphere"));
         assert!(include_str!("../../docs/wasm.md")
             .contains("Not in this language: lifting_line_nonlinear"));
         // The airspeed and viscosity exports are not in this language yet (a dependent task adds them).
@@ -499,7 +516,7 @@ mod tests {
             assert!(expected.remove(name), "{name}");
         }
         assert_eq!(names, expected);
-        assert_eq!((FUNCTION_NAMES.len(), rm_aerobasic_wasm_function_count()), (names.len(), 35));
+        assert_eq!((FUNCTION_NAMES.len(), rm_aerobasic_wasm_function_count()), (names.len(), 41));
         // Existing function numbers stay stable as C exports and bindings grow.
         assert_eq!(FUNCTION_NAMES[28..30], [c"lifting_line_general", c"vlm_general"]);
     }

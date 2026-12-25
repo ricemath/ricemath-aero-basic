@@ -119,6 +119,12 @@ The package exports `load`, `STATUS` and `AeroBasicError`. `load(source?)` gives
 | [`headH1Cb`](#head_h1_cb) | Gives you the entrainment shape parameter of a turbulent boundary layer from its shape factor. |
 | [`headEntrainmentFCb`](#head_entrainment_f_cb) | Gives you the entrainment rate of a turbulent boundary layer from its shape parameter H1. |
 | [`ludwiegTillmannCf`](#ludwieg_tillmann_cf) | Gives you the skin-friction coefficient of a turbulent boundary layer. |
+| [`standardAtmosphere`](#standard_atmosphere) | Gives you the temperature, pressure, density and speed of sound of the standard air at an altitude. |
+| [`geopotentialAltitude`](#geopotential_altitude) | Turns a geometric altitude into the geopotential altitude. |
+| [`geometricAltitude`](#geometric_altitude) | Turns a geopotential altitude into the geometric altitude. |
+| [`pressureAltitude`](#pressure_altitude) | Gives you the altitude of the standard air at a pressure. |
+| [`densityAltitude`](#density_altitude) | Gives you the altitude of the standard air at a density. |
+| [`prandtlGlauert`](#prandtl_glauert) | Corrects a pressure coefficient or a lift slope for compressibility. |
 | [`solveDense`](#solve_dense) | Solves a set of linear equations. |
 | `call(name, args)` | Calls a function by its name in `functionNames` and gives a list. |
 
@@ -820,6 +826,89 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
 
   ```text
   0.00434245280493329
+  ```
+
+### `standard_atmosphere`
+**In plain words:** Gives you the temperature, pressure, density and speed of sound of the 1976 standard air at an altitude. You need it for the air state of a flight case.
+- **Call:** `m.f64.standardAtmosphere(h)` gives `{ T, P, rho, a: number }`. TypeScript: `standardAtmosphere(h: number): StandardAir`. - **Inputs:** h, the geopotential altitude in m, from -5000 to 84852.
+- **Result:** `{ T, P, rho, a }`: the temperature in K, the pressure in Pa, the density in kg/m^3 and the speed of sound in m/s. **Errors:** `AeroBasicError`, code `invalid_input`. `h` is not finite or is outside the range. **Method:** It uses the layers of the 1976 standard atmosphere.
+- **Example:**
+  ```js
+  console.log(m.f64.standardAtmosphere(5000));
+  ```
+
+  ```text
+  {
+    T: 255.64999999999998,
+    P: 54019.91210376206,
+    rho: 0.7361153551639282,
+    a: 320.529507247562
+  }
+  ```
+
+### `geopotential_altitude`
+**In plain words:** Turns a geometric altitude into the geopotential altitude. You need it before you call `standardAtmosphere` when you know the height above the sea.
+- **Call:** `m.f64.geopotentialAltitude(z, r0)` gives `number`. TypeScript: `geopotentialAltitude(z: number, r0: number): number`. - **Inputs:** z, the geometric altitude in m (above -r0); r0, the earth radius in m (above 0; the standard uses 6356766).
+- **Result:** `number`: the geopotential altitude in m. **Errors:** `AeroBasicError`, code `invalid_input` or `not_finite`. `r0` is not above 0, or `z` is not above -r0. **Method:** It uses H = r0 z / (r0 + z).
+- **Example:**
+  ```js
+  console.log(m.f64.geopotentialAltitude(10000, 6356766));
+  ```
+
+  ```text
+  9984.293438772525
+  ```
+
+### `geometric_altitude`
+**In plain words:** Turns a geopotential altitude into the geometric altitude. You need it to get a height above the sea from a result of `pressureAltitude`.
+- **Call:** `m.f64.geometricAltitude(h, r0)` gives `number`. TypeScript: `geometricAltitude(h: number, r0: number): number`. - **Inputs:** h, the geopotential altitude in m (below r0); r0, the earth radius in m (above 0).
+- **Result:** `number`: the geometric altitude in m. **Errors:** `AeroBasicError`, code `invalid_input` or `not_finite`. `r0` is not above 0, or `h` is not below r0. **Method:** It uses z = r0 h / (r0 - h).
+- **Example:**
+  ```js
+  console.log(m.f64.geometricAltitude(9984.3, 6356766));
+  ```
+
+  ```text
+  10000.006581887004
+  ```
+
+### `pressure_altitude`
+**In plain words:** Gives you the geopotential altitude at which the standard pressure is a given value. You need it to turn an altimeter pressure into an altitude.
+- **Call:** `m.f64.pressureAltitude(p)` gives `number`. TypeScript: `pressureAltitude(p: number): number`. - **Inputs:** p, the pressure in Pa, from the pressure at 84852 m to the pressure at -5000 m.
+- **Result:** `number`: the geopotential altitude in m. **Errors:** `AeroBasicError`, code `invalid_input`. `p` is not above 0 or is outside the range. **Method:** It inverts the pressure law of each layer.
+- **Example:**
+  ```js
+  console.log(m.f64.pressureAltitude(54019.9));
+  ```
+
+  ```text
+  5000.001676694209
+  ```
+
+### `density_altitude`
+**In plain words:** Gives you the geopotential altitude at which the standard density is a given value. You need it to find the altitude of the standard air from a measured density.
+- **Call:** `m.f64.densityAltitude(rho)` gives `number`. TypeScript: `densityAltitude(rho: number): number`. - **Inputs:** rho, the density in kg/m^3, from the density at 84852 m to the density at -5000 m.
+- **Result:** `number`: the geopotential altitude in m. **Errors:** `AeroBasicError`, code `invalid_input`. `rho` is not above 0 or is outside the range. **Method:** It inverts the density law of each layer.
+- **Example:**
+  ```js
+  console.log(m.f64.densityAltitude(0.5));
+  ```
+
+  ```text
+  8416.810744153723
+  ```
+
+### `prandtl_glauert`
+**In plain words:** Corrects a pressure coefficient or a lift slope for compressibility. You need it to scale an incompressible result to a subsonic Mach number below the critical Mach number.
+- **Call:** `m.f64.prandtlGlauert(value, mach)` gives `number`. TypeScript: `prandtlGlauert(value: number, mach: number): number`. - **Inputs:** value (finite); mach (0 up to but not 1).
+- **Result:** `number`: value / sqrt(1 - mach^2), with no unit. It does not hold near Mach 1. **Errors:** `AeroBasicError`, code `invalid_input` or `not_finite`. `mach` is outside 0 to below 1, or `value` is not finite. **Method:** It uses the Prandtl-Glauert rule.
+- **Example:**
+  ```js
+  console.log(m.f64.prandtlGlauert(-0.6, 0.6));
+  ```
+
+  ```text
+  -0.7499999999999999
   ```
 
 ### `solve_dense`

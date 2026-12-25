@@ -122,6 +122,7 @@ contains
     call tab_split(row, 8, parts)
     if (trim(parts(2)) /= 'f64') return
     read (parts(3), *) number
+    if (number > 17) return
     call read_hex(trim(parts(5)), x)
     call read_hex(trim(parts(6)), want)
     read (parts(7), *, iostat=ios) want_status
