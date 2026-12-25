@@ -707,7 +707,7 @@ Not offered: the 6-series thickness and the 16-series, because Rust does not hav
 
 ### Airspeed, temperature, unit and viscosity functions
 
-These 34 functions take plain numbers in SI units (m/s, Pa, K, kg/m^3, m) and return one number. Each has a `double` form and a `float` form. They have no form with an uncertainty in the C library, so Java has none. An input that is not finite or is out of range throws `AeroBasicException` with kind `INVALID_INPUT`. The calls are checked against `tests/fixtures/airspeed.tsv` by `AirspeedTest`. The `_at_altitude` forms take a geopotential altitude in m and read the standard atmosphere.
+These 34 functions take plain numbers in SI units (m/s, Pa, K, kg/m^3, m) and return one number. Each has a `double` form and a `float` form. They have no form with an uncertainty in the C library, so Java has none. An input that is not finite or is out of range throws `AeroBasicException` with kind `INVALID_INPUT`. The calls are checked against the reference values of `airspeed.tsv` by `AirspeedTest`. The `_at_altitude` forms take a geopotential altitude in m and read the standard atmosphere.
 
 #### casFromMach
 
