@@ -1,5 +1,7 @@
 with Ada.Numerics.Generic_Elementary_Functions;
+with Ada.Numerics.Long_Elementary_Functions;
 with Ricemath_Aero_Basic.Float_Ops;
+with Ricemath_Aero_Basic.Multi;
 with Ricemath_Aero_Basic.Solve;
 
 package body Ricemath_Aero_Basic.Naca5
@@ -8,6 +10,8 @@ is
    package Ops is new Ricemath_Aero_Basic.Float_Ops (Real);
    package Slv is new Ricemath_Aero_Basic.Solve (Real);
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
+   package Mu is new Ricemath_Aero_Basic.Multi (Unc);
+   use type Mu.Dual;
 
    procedure Check_Inputs
      (Design_Cl, P : Real; Ok : out Boolean; E : out Error) is
@@ -117,5 +121,224 @@ is
          end if;
       end;
       Finish (Result, Ok, E);
+   end Naca5_Camber;
+
+   subtype Dual is Mu.Dual;
+   type Dual_Pair is array (0 .. 1) of Dual;
+
+   --  [m, k1] with slopes; the slope of m is the implicit derivative of
+   --  its equation (never a derivative of the bisection).
+   function Consts_D (Cl, P : Dual; M_V : Long_Float) return Dual_Pair is
+      Slope : constant Long_Float :=
+        1.0
+        / (1.0
+           - 1.5 * Ada.Numerics.Long_Elementary_Functions.Sqrt (M_V / 3.0));
+      M     : constant Dual := (M_V, [for K in Mu.Slot => P.G (K) * Slope]);
+      One   : constant Dual := Mu.Cn (1.0);
+      S1    : constant Dual := Mu.Root (M * (One - M)) * 2.0;
+      Cm    : constant Dual := One - (M + M);
+      Tm    : constant Dual := Mu.Atan2 (S1, Cm);
+      S2    : constant Dual := Tm * 0.5 + S1 * Cm * 0.5;
+      S3    : constant Dual := S1 - S1 * S1 * S1 * (1.0 / 3.0);
+      I1    : constant Dual :=
+        (((Mu.Cn (0.75) - M * 3.0) + M * M * (Mu.Cn (3.0) - M))
+         * S1
+         + (M * 3.0 - Mu.Cn (1.5)) * S2
+         + S3 * 0.75)
+        * (1.0 / 6.0)
+        + M * M * M * S1 * (1.0 / 6.0);
+   begin
+      return [M, Cl / (I1 + I1)];
+   end Consts_D;
+
+   function Line_Side (Below : Boolean; M, K1, X : Dual) return Dual_Pair is
+   begin
+      if Below then
+         declare
+            Cc : constant Dual := K1 * (1.0 / 6.0);
+            D  : constant Dual := M * M * (Mu.Cn (3.0) - M);
+         begin
+            return
+              [Cc * (X * (X * (X - M * 3.0) + D)),
+               Cc * ((X * 3.0) * (X - (M + M)) + D)];
+         end;
+      end if;
+      declare
+         Ee : constant Dual := K1 * M * M * M * (1.0 / 6.0);
+      begin
+         return [Ee * (Mu.Cn (1.0) - X), -Ee];
+      end;
+   end Line_Side;
+
+   procedure Naca5_Constants
+     (Design_Cl, P : Measured;
+      Corr         : Correlation_Matrix;
+      Result       : out Unc.Result_List;
+      Ok           : out Boolean;
+      E            : out Error)
+   is
+      Inp : constant Mu.Inputs :=
+        (Count   => 2,
+         Names   =>
+           [Mu.Pad ("design_cl"), Mu.Pad ("p"), others => Mu.Pad ("")],
+         Values  =>
+           [Long_Float (Design_Cl.Value), Long_Float (P.Value), 0.0, 0.0],
+         Sds     =>
+           [Long_Float (Design_Cl.Std_Dev), Long_Float (P.Std_Dev), 0.0, 0.0],
+         Lo      => [0.0, 0.05, 0.0, 0.0],
+         Hi      => [2.0, 0.4, 0.0, 0.0],
+         Lo_Open => [True, others => False]);
+      Pl  : Pair;
+      Any : Boolean := False;
+   begin
+      if Result'Length /= 2 then
+         raise Constraint_Error with "Result must have two outputs";
+      end if;
+      Mu.Check (Inp, Corr, Ok, E);
+      if not Ok then
+         return;
+      end if;
+      Naca5_Constants (Design_Cl.Value, P.Value, Pl, Ok, E);
+      if not Ok then
+         return;
+      end if;
+      declare
+         D  : constant Dual_Pair :=
+           Consts_D
+             (Mu.Var (Inp.Values (1), 1),
+              Mu.Var (Inp.Values (2), 2),
+              Long_Float (Pl (0)));
+         Av : Boolean;
+      begin
+         for K in 0 .. 1 loop
+            Mu.Output
+              (Pl (K),
+               Mu.Clean (D (K).G),
+               Mu.Clean (D (K).G),
+               0.0,
+               0.0,
+               False,
+               0.0,
+               [others => 0.0],
+               "",
+               "",
+               Inp,
+               Corr,
+               Result (Result'First + K),
+               Av);
+            Any := Any or else Av;
+         end loop;
+      end;
+      if not Any then
+         raise Unc.Unavailable_Output with "no output is available";
+      end if;
+   exception
+      when Constraint_Error =>
+         Ok := False;
+         E := (Kind => Not_Finite);
+   end Naca5_Constants;
+
+   procedure Naca5_Constants
+     (Design_Cl, P : Measured;
+      Result       : out Unc.Result_List;
+      Ok           : out Boolean;
+      E            : out Error) is
+   begin
+      Naca5_Constants (Design_Cl, P, Unc.Identity (2), Result, Ok, E);
+   end Naca5_Constants;
+
+   procedure Naca5_Camber
+     (Design_Cl, P, X : Measured;
+      Corr            : Correlation_Matrix;
+      Result          : out Unc.Result_List;
+      Ok              : out Boolean;
+      E               : out Error)
+   is
+      Inp : constant Mu.Inputs :=
+        (Count   => 3,
+         Names   =>
+           [Mu.Pad ("design_cl"), Mu.Pad ("p"), Mu.Pad ("x"), Mu.Pad ("")],
+         Values  =>
+           [Long_Float (Design_Cl.Value),
+            Long_Float (P.Value),
+            Long_Float (X.Value),
+            0.0],
+         Sds     =>
+           [Long_Float (Design_Cl.Std_Dev),
+            Long_Float (P.Std_Dev),
+            Long_Float (X.Std_Dev),
+            0.0],
+         Lo      => [0.0, 0.05, 0.0, 0.0],
+         Hi      => [2.0, 0.4, 1.0, 0.0],
+         Lo_Open => [True, others => False]);
+      Pl  : Pair;
+      Cn  : Pair;
+      Any : Boolean := False;
+   begin
+      if Result'Length /= 2 then
+         raise Constraint_Error with "Result must have two outputs";
+      end if;
+      Mu.Check (Inp, Corr, Ok, E);
+      if not Ok then
+         return;
+      end if;
+      Naca5_Camber (Design_Cl.Value, P.Value, X.Value, Pl, Ok, E);
+      if not Ok then
+         return;
+      end if;
+      Naca5_Constants (Design_Cl.Value, P.Value, Cn, Ok, E);
+      if not Ok then
+         return;
+      end if;
+      declare
+         M_V   : constant Long_Float := Long_Float (Cn (0));
+         Mk    : constant Dual_Pair :=
+           Consts_D
+             (Mu.Var (Inp.Values (1), 1), Mu.Var (Inp.Values (2), 2), M_V);
+         M     : constant Dual := Mk (0);
+         K1    : constant Dual := Mk (1);
+         Dx    : constant Dual := Mu.Var (Inp.Values (3), 3);
+         Below : constant Boolean := Inp.Values (3) < M_V;
+         Nom   : constant Dual_Pair := Line_Side (Below, M, K1, Dx);
+         Oth   : constant Dual_Pair := Line_Side (not Below, M, K1, Dx);
+         S_N   : constant Dual_Pair := Line_Side (Below, M, K1, M);
+         S_O   : constant Dual_Pair := Line_Side (not Below, M, K1, M);
+         Av    : Boolean;
+      begin
+         for K in 0 .. 1 loop
+            Mu.Output
+              (Pl (K),
+               Mu.Clean (Nom (K).G),
+               Mu.Clean (Oth (K).G),
+               S_N (K).V,
+               S_O (K).V,
+               True,
+               Inp.Values (3) - M_V,
+               [-M.G (1), -M.G (2), 1.0, 0.0],
+               "x",
+               "jump at the seam x = m",
+               Inp,
+               Corr,
+               Result (Result'First + K),
+               Av);
+            Any := Any or else Av;
+         end loop;
+      end;
+      if not Any then
+         raise Unc.Unavailable_Output with "no output is available";
+      end if;
+   exception
+      when Constraint_Error =>
+         Ok := False;
+         E := (Kind => Not_Finite);
+   end Naca5_Camber;
+
+   procedure Naca5_Camber
+     (Design_Cl, P, X : Measured;
+      Result          : out Unc.Result_List;
+      Ok              : out Boolean;
+      E               : out Error) is
+   begin
+      Naca5_Camber (Design_Cl, P, X, Unc.Identity (3), Result, Ok, E);
    end Naca5_Camber;
 end Ricemath_Aero_Basic.Naca5;

@@ -16,6 +16,7 @@ is
    subtype Correlation_Matrix is Unc.Matrix;
 
    type Quad is array (0 .. 3) of Real;
+   type Pair is array (0 .. 1) of Real;
 
    --  Check_Mp: the input rules of m and p.
    --  Errors, in this order: Invalid_Input "m" (not in [0, 0.5]), "p" (not in
@@ -75,6 +76,49 @@ is
       Edge   : Trailing_Edge;
       Corr   : Correlation_Matrix;
       Result : out Measured_Result;
+      Ok     : out Boolean;
+      E      : out Error);
+
+   --  Camber: [yc, slope] of the mean line at X.
+   --  Errors, in this order: Invalid_Input "m", "p", "x" (not in [0, 1]);
+   --  Not_Finite.
+   procedure Camber
+     (M, P, X : Real; Result : out Pair; Ok : out Boolean; E : out Error);
+
+   --  Same-name overload of Camber for measured M, P and X. Result (1 .. 2)
+   --  is yc and slope, each with value, deviation, gradient (m, p, x) and
+   --  Note. The seam x = p is a corner (near_limit note on x) or a jump
+   --  (unavailable output). Unavailable_Output is raised when no output is
+   --  left.
+   procedure Camber
+     (M, P, X : Measured;
+      Corr    : Correlation_Matrix;
+      Result  : out Unc.Result_List;
+      Ok      : out Boolean;
+      E       : out Error);
+   procedure Camber
+     (M, P, X : Measured;
+      Result  : out Unc.Result_List;
+      Ok      : out Boolean;
+      E       : out Error);
+
+   --  Thickness_Max: [x, y], the place and the value of the largest half
+   --  thickness (x by bisection of the slope in [0.1, 0.5]).
+   --  Errors: Invalid_Input "t" (not in (0, 1]); Not_Converged.
+   procedure Thickness_Max
+     (T      : Real;
+      Edge   : Trailing_Edge;
+      Result : out Pair;
+      Ok     : out Boolean;
+      E      : out Error);
+
+   --  Same-name overload of Thickness_Max for a measured T (Edge stays
+   --  exact). Result (1 .. 2) is x and y. The place has no slope in T: its
+   --  deviation is 0.
+   procedure Thickness_Max
+     (T      : Measured;
+      Edge   : Trailing_Edge;
+      Result : out Unc.Result_List;
       Ok     : out Boolean;
       E      : out Error);
 end Ricemath_Aero_Basic.Naca4;

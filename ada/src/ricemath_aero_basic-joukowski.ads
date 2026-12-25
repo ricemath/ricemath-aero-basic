@@ -4,11 +4,20 @@
 --  Errors, in this order: Invalid_Input "mux", "muy" (not in [0, 0.5]),
 --  then "alpha", then "theta" (not finite); Not_Finite for a result.
 
+with Ricemath_Aero_Basic.Uncertain;
+
 generic
    type Real is digits <>;
 package Ricemath_Aero_Basic.Joukowski with
     SPARK_Mode => Off  --  Float arithmetic and math functions.
 is
+   --  Measured inputs and results (see the uncertainty section of
+   --  docs/ada.md). The plain calls do not use them.
+   package Unc is new Ricemath_Aero_Basic.Uncertain (Real);
+   subtype Measured is Unc.Measured;
+   subtype Measured_Result is Unc.Measured_Result;
+   subtype Correlation_Matrix is Unc.Matrix;
+
    type Pair is array (0 .. 1) of Real;
    type Lift_Result is array (0 .. 2) of Real;
 
@@ -37,6 +46,51 @@ is
    procedure Cp
      (Mux, Muy, Alpha, Theta : Real;
       Result                 : out Real;
+      Ok                     : out Boolean;
+      E                      : out Error);
+
+   --  Same-name overloads of Point, Lift and Cp for measured inputs. The
+   --  value of each output has the bits of the plain call; the deviation
+   --  uses the full gradient and Corr (the identity when it is left out).
+   --  Result has one entry per output, in the order of the plain result:
+   --  Point (x, y), Lift (cl, chord, gamma). The Note of an output is
+   --  near_limit (mux, muy) or unavailable. The nominal errors of the plain
+   --  call come back unchanged. Unavailable_Output is raised when no output
+   --  is left. Cp has no slope near the trailing edge theta = -beta (within
+   --  2 deviations of theta): Unavailable_Output is raised there.
+   procedure Point
+     (Mux, Muy, Theta : Measured;
+      Corr            : Correlation_Matrix;
+      Result          : out Unc.Result_List;
+      Ok              : out Boolean;
+      E               : out Error);
+   procedure Point
+     (Mux, Muy, Theta : Measured;
+      Result          : out Unc.Result_List;
+      Ok              : out Boolean;
+      E               : out Error);
+
+   procedure Lift
+     (Mux, Muy, Alpha : Measured;
+      Corr            : Correlation_Matrix;
+      Result          : out Unc.Result_List;
+      Ok              : out Boolean;
+      E               : out Error);
+   procedure Lift
+     (Mux, Muy, Alpha : Measured;
+      Result          : out Unc.Result_List;
+      Ok              : out Boolean;
+      E               : out Error);
+
+   procedure Cp
+     (Mux, Muy, Alpha, Theta : Measured;
+      Corr                   : Correlation_Matrix;
+      Result                 : out Measured_Result;
+      Ok                     : out Boolean;
+      E                      : out Error);
+   procedure Cp
+     (Mux, Muy, Alpha, Theta : Measured;
+      Result                 : out Measured_Result;
       Ok                     : out Boolean;
       E                      : out Error);
 end Ricemath_Aero_Basic.Joukowski;

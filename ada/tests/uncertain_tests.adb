@@ -1,9 +1,12 @@
 with AUnit.Assertions; use AUnit.Assertions;
+with Ada.Numerics.Long_Elementary_Functions;
 with Ada.Strings.Fixed;
 with Ricemath_Aero_Basic; use Ricemath_Aero_Basic;
 with Ricemath_Aero_Basic.Thwaites;
 with Ricemath_Aero_Basic.Lifting_Line;
 with Ricemath_Aero_Basic.Naca4;
+with Ricemath_Aero_Basic.Joukowski;
+with Ricemath_Aero_Basic.Naca5;
 package body Uncertain_Tests is
    --  Given measured inputs, the overloads keep the plain bits and add the
    --  deviation, the gradient and the note.
@@ -261,6 +264,351 @@ package body Uncertain_Tests is
       Assert (Raised or else R (1).Note.Kind = N.Unc.Unavailable, "surface x0");
    end Check_Surface;
 
+
+   --  Given measured inputs of Joukowski Point, Lift and Cp, the values keep
+   --  the plain bits, the gradient matches a central difference of the
+   --  plain call, the correlation changes the deviation, and the limit and
+   --  the trailing edge warn.
+   procedure Check_Joukowski (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package J is new Ricemath_Aero_Basic.Joukowski (Long_Float);
+      H      : constant Long_Float := 1.0E-6;
+      Ok     : Boolean;
+      E      : Error;
+      Pt, Pa, Pb : J.Pair;
+      Lf, La, Lb : J.Lift_Result;
+      Cp0, Ca, Cb : Long_Float;
+      Rp, Rp2 : J.Unc.Result_List (1 .. 2);
+      Rl     : J.Unc.Result_List (1 .. 3);
+      Rc, Rc2 : J.Measured_Result;
+      Raised : Boolean := False;
+      Full   : constant J.Correlation_Matrix :=
+        [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]];
+      Four   : constant J.Correlation_Matrix :=
+        [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0],
+         [0.0, 0.0, 1.0, 1.0], [0.0, 0.0, 1.0, 1.0]];
+   begin
+      --  Point.
+      J.Point (0.1, 0.12, 1.0, Pt, Ok, E);
+      J.Point ((0.1, 0.01), (0.12, 0.01), (1.0, 0.02), Rp, Ok, E);
+      Assert (Ok, "joukowski point ok");
+      for K in 0 .. 1 loop
+         Assert (Rp (K + 1).Value = Pt (K), "point bits");
+      end loop;
+      J.Point (0.1 + H, 0.12, 1.0, Pb, Ok, E);
+      J.Point (0.1 - H, 0.12, 1.0, Pa, Ok, E);
+      Assert
+        (abs (Rp (1).Gradient (1) - (Pb (0) - Pa (0)) / (2.0 * H)) < 1.0E-6,
+         "point gradient mux");
+      J.Point (0.1, 0.12, 1.0 + H, Pb, Ok, E);
+      J.Point (0.1, 0.12, 1.0 - H, Pa, Ok, E);
+      Assert
+        (abs (Rp (2).Gradient (3) - (Pb (1) - Pa (1)) / (2.0 * H)) < 1.0E-6,
+         "point gradient theta");
+      J.Point
+        ((0.1, 0.01), (0.12, 0.01), (1.0, 0.02),
+         [[1.0, 1.0, 0.0], [1.0, 1.0, 0.0], [0.0, 0.0, 1.0]], Rp2, Ok, E);
+      Assert
+        (Ok
+         and then abs (Rp2 (1).Std_Dev ** 2 - Rp (1).Std_Dev ** 2
+           - 2.0 * Rp (1).Gradient (1) * Rp (1).Gradient (2) * 1.0E-4)
+           < 1.0E-12,
+         "point correlated");
+      J.Point ((0.1, 0.0), (0.12, 0.0), (1.0, 0.0), Full, Rp, Ok, E);
+      Assert (Ok and then Rp (1).Std_Dev = 0.0, "point exact");
+      J.Point ((0.1, 0.0), (0.12, 0.0), (1.0, 0.0), Rp, Ok, E);
+      J.Point ((0.7, 0.01), (0.12, 0.0), (1.0, 0.0), Rp, Ok, E);
+      Assert
+        (not Ok and then E.Name (1 .. E.Name_Length) = "mux",
+         "point error");
+      J.Point ((0.49, 0.01), (0.12, 0.0), (1.0, 0.0), Rp, Ok, E);
+      Assert
+        (Ok and then J.Unc.Image (Rp (1).Note) = "near_limit: mux",
+         "point near limit");
+      --  Lift.
+      J.Lift (0.1, 0.12, 0.05, Lf, Ok, E);
+      J.Lift ((0.1, 0.01), (0.12, 0.01), (0.05, 0.02), Rl, Ok, E);
+      Assert (Ok, "joukowski lift ok");
+      for K in 0 .. 2 loop
+         Assert (Rl (K + 1).Value = Lf (K), "lift bits");
+      end loop;
+      for J_In in 1 .. 3 loop
+         declare
+            A : array (1 .. 3) of Long_Float := [0.1, 0.12, 0.05];
+            B : array (1 .. 3) of Long_Float := [0.1, 0.12, 0.05];
+         begin
+            A (J_In) := A (J_In) - H;
+            B (J_In) := B (J_In) + H;
+            J.Lift (A (1), A (2), A (3), La, Ok, E);
+            J.Lift (B (1), B (2), B (3), Lb, Ok, E);
+            for K in 0 .. 2 loop
+               Assert
+                 (abs (Rl (K + 1).Gradient (J_In)
+                       - (Lb (K) - La (K)) / (2.0 * H))
+                  < 1.0E-5,
+                  "lift gradient");
+            end loop;
+         end;
+      end loop;
+      J.Lift ((0.1, 0.01), (0.12, 0.01), (0.05, 0.02), Full, Rl, Ok, E);
+      Assert (Ok, "lift with identity");
+      --  Cp.
+      J.Cp (0.1, 0.12, 0.05, 1.0, Cp0, Ok, E);
+      J.Cp ((0.1, 0.01), (0.12, 0.01), (0.05, 0.02), (1.0, 0.02), Rc, Ok, E);
+      Assert (Ok and then Rc.Value = Cp0, "cp bits");
+      for J_In in 1 .. 4 loop
+         declare
+            A : array (1 .. 4) of Long_Float := [0.1, 0.12, 0.05, 1.0];
+            B : array (1 .. 4) of Long_Float := [0.1, 0.12, 0.05, 1.0];
+         begin
+            A (J_In) := A (J_In) - H;
+            B (J_In) := B (J_In) + H;
+            J.Cp (A (1), A (2), A (3), A (4), Ca, Ok, E);
+            J.Cp (B (1), B (2), B (3), B (4), Cb, Ok, E);
+            Assert
+              (abs (Rc.Gradient (J_In) - (Cb - Ca) / (2.0 * H)) < 1.0E-5,
+               "cp gradient");
+         end;
+      end loop;
+      J.Cp
+        ((0.1, 0.01), (0.12, 0.01), (0.05, 0.02), (1.0, 0.02), Four, Rc2,
+         Ok, E);
+      Assert
+        (Ok
+         and then abs (Rc2.Std_Dev ** 2 - Rc.Std_Dev ** 2
+           - 2.0 * Rc.Gradient (3) * Rc.Gradient (4) * 0.02 * 0.02)
+           < 1.0E-12,
+         "cp correlated");
+      J.Cp ((0.49, 0.01), (0.12, 0.0), (0.05, 0.0), (1.0, 0.0), Rc, Ok, E);
+      Assert
+        (Ok and then J.Unc.Image (Rc.Note) = "near_limit: mux", "cp near");
+      --  Trailing edge: theta = -beta has no single slope.
+      begin
+         J.Cp
+           ((0.1, 0.0), (0.12, 0.0), (0.05, 0.0),
+            (0.005 - Ada.Numerics.Long_Elementary_Functions.Arctan (0.12, 1.1),
+             0.01),
+            Rc, Ok, E);
+      exception
+         when J.Unc.Unavailable_Output =>
+            Raised := True;
+      end;
+      Assert (Raised, "cp trailing edge");
+   end Check_Joukowski;
+
+   procedure Check_Joukowski_Float
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      package J is new Ricemath_Aero_Basic.Joukowski (Float);
+      Ok  : Boolean;
+      E   : Error;
+      P   : J.Pair;
+      L   : J.Lift_Result;
+      C   : Float;
+      Rp  : J.Unc.Result_List (1 .. 2);
+      Rl  : J.Unc.Result_List (1 .. 3);
+      Rc  : J.Measured_Result;
+   begin
+      J.Point (0.1, 0.12, 1.0, P, Ok, E);
+      J.Point ((0.1, 0.01), (0.12, 0.01), (1.0, 0.02), Rp, Ok, E);
+      Assert (Ok and then Rp (1).Value = P (0), "f32 point bits");
+      J.Lift (0.1, 0.12, 0.05, L, Ok, E);
+      J.Lift ((0.1, 0.01), (0.12, 0.01), (0.05, 0.02), Rl, Ok, E);
+      Assert (Ok and then Rl (2).Value = L (1), "f32 lift bits");
+      J.Cp (0.1, 0.12, 0.05, 1.0, C, Ok, E);
+      J.Cp ((0.1, 0.01), (0.12, 0.01), (0.05, 0.02), (1.0, 0.02), Rc, Ok, E);
+      Assert (Ok and then Rc.Value = C, "f32 cp bits");
+   end Check_Joukowski_Float;
+
+   --  Given measured inputs of Naca4 Camber and Thickness_Max, the values
+   --  keep the plain bits, the gradient matches a central difference of the
+   --  plain call, the correlation changes the deviation, and the seam and
+   --  the limits warn.
+   procedure Check_Naca4_Camber (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      package N is new Ricemath_Aero_Basic.Naca4 (Long_Float);
+      use type N.Unc.Note_Kind;
+      H       : constant Long_Float := 1.0E-6;
+      Ok      : Boolean;
+      E       : Error;
+      Pl, Pa, Pb : N.Pair;
+      R, R2   : N.Unc.Result_List (1 .. 2);
+      Full    : constant N.Correlation_Matrix :=
+        [[1.0, 1.0, 0.0], [1.0, 1.0, 0.0], [0.0, 0.0, 1.0]];
+   begin
+      N.Camber (0.04, 0.4, 0.7, Pl, Ok, E);
+      N.Camber ((0.04, 0.001), (0.4, 0.01), (0.7, 0.01), R, Ok, E);
+      Assert (Ok, "camber ok");
+      for K in 0 .. 1 loop
+         Assert (R (K + 1).Value = Pl (K), "camber bits");
+         Assert (N.Unc.Image (R (K + 1).Note) = "none", "camber no note");
+      end loop;
+      for J in 1 .. 3 loop
+         declare
+            A : array (1 .. 3) of Long_Float := [0.04, 0.4, 0.7];
+            B : array (1 .. 3) of Long_Float := [0.04, 0.4, 0.7];
+         begin
+            A (J) := A (J) - H;
+            B (J) := B (J) + H;
+            N.Camber (A (1), A (2), A (3), Pa, Ok, E);
+            N.Camber (B (1), B (2), B (3), Pb, Ok, E);
+            for K in 0 .. 1 loop
+               Assert
+                 (abs (R (K + 1).Gradient (J) - (Pb (K) - Pa (K)) / (2.0 * H))
+                  < 1.0E-5,
+                  "camber gradient");
+            end loop;
+         end;
+      end loop;
+      N.Camber ((0.04, 0.001), (0.4, 0.01), (0.7, 0.01), Full, R2, Ok, E);
+      Assert
+        (Ok
+         and then abs (R2 (1).Std_Dev ** 2 - R (1).Std_Dev ** 2
+           - 2.0 * R (1).Gradient (1) * R (1).Gradient (2) * 1.0E-5)
+           < 1.0E-12,
+         "camber correlated");
+      --  The seam x = p: a corner of the slope jumps, so the slope output
+      --  has no value; the height is continuous (a corner).
+      N.Camber ((0.04, 0.0), (0.4, 0.0), (0.4, 0.001), R, Ok, E);
+      Assert
+        (Ok and then R (1).Note.Kind = N.Unc.Near_Limit
+         and then N.Unc.Image (R (1).Note) = "near_limit: x",
+         "camber seam corner");
+      N.Camber ((0.49, 0.01), (0.4, 0.0), (0.7, 0.0), R, Ok, E);
+      Assert (N.Unc.Image (R (1).Note) = "near_limit: m", "camber near");
+      N.Camber ((0.6, 0.0), (0.4, 0.0), (0.7, 0.0), R, Ok, E);
+      Assert
+        (not Ok and then E.Name (1 .. E.Name_Length) = "m", "camber error");
+      N.Camber ((0.04, 0.0), (0.4, 0.0), (0.4, 0.0), R, Ok, E);
+      Assert (Ok and then R (1).Std_Dev = 0.0, "camber exact at the seam");
+      --  Thickness_Max.
+      declare
+         Mx  : N.Pair;
+         Rm  : N.Unc.Result_List (1 .. 2);
+      begin
+         N.Thickness_Max (0.12, Open, Mx, Ok, E);
+         N.Thickness_Max ((0.12, 0.01), Open, Rm, Ok, E);
+         Assert
+           (Ok and then Rm (1).Value = Mx (0) and then Rm (2).Value = Mx (1),
+            "thickness max bits");
+         Assert
+           (Rm (1).Std_Dev = 0.0
+            and then abs (Rm (2).Gradient (1) - Mx (1) / 0.12) < 1.0E-12
+            and then abs (Rm (2).Std_Dev - Mx (1) / 0.12 * 0.01) < 1.0E-9,
+            "thickness max deviation");
+         N.Thickness_Max ((0.12, 0.1), Closed, Rm, Ok, E);
+         Assert
+           (Ok and then N.Unc.Image (Rm (2).Note) = "near_limit: t",
+            "thickness max near");
+         N.Thickness_Max ((1.5, 0.0), Open, Rm, Ok, E);
+         Assert
+           (not Ok and then E.Name (1 .. E.Name_Length) = "t",
+            "thickness max error");
+         N.Thickness_Max ((0.12, -1.0), Open, Rm, Ok, E);
+         Assert
+           (not Ok and then E.Name (1 .. E.Name_Length) = "std_dev",
+            "thickness max std_dev");
+      end;
+   end Check_Naca4_Camber;
+
+   --  Given measured inputs of Naca5 Naca5_Constants and Naca5_Camber, the
+   --  values keep the plain bits, the gradient matches a central
+   --  difference of the plain call, the correlation changes the deviation,
+   --  and the seam and the limits warn.
+   procedure Check_Naca5 (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package N is new Ricemath_Aero_Basic.Naca5 (Long_Float);
+      H          : constant Long_Float := 1.0E-6;
+      Ok         : Boolean;
+      E          : Error;
+      Pl, Pa, Pb : N.Pair;
+      R, R2      : N.Unc.Result_List (1 .. 2);
+      Cor2       : constant N.Correlation_Matrix :=
+        [[1.0, 1.0], [1.0, 1.0]];
+      Cor3       : constant N.Correlation_Matrix :=
+        [[1.0, 1.0, 0.0], [1.0, 1.0, 0.0], [0.0, 0.0, 1.0]];
+   begin
+      N.Naca5_Constants (0.3, 0.15, Pl, Ok, E);
+      N.Naca5_Constants ((0.3, 0.01), (0.15, 0.005), R, Ok, E);
+      Assert (Ok, "naca5 constants ok");
+      for K in 0 .. 1 loop
+         Assert (R (K + 1).Value = Pl (K), "constants bits");
+      end loop;
+      for J in 1 .. 2 loop
+         declare
+            A : array (1 .. 2) of Long_Float := [0.3, 0.15];
+            B : array (1 .. 2) of Long_Float := [0.3, 0.15];
+         begin
+            A (J) := A (J) - H;
+            B (J) := B (J) + H;
+            N.Naca5_Constants (A (1), A (2), Pa, Ok, E);
+            N.Naca5_Constants (B (1), B (2), Pb, Ok, E);
+            for K in 0 .. 1 loop
+               Assert
+                 (abs (R (K + 1).Gradient (J) - (Pb (K) - Pa (K)) / (2.0 * H))
+                  < 1.0E-5,
+                  "constants gradient");
+            end loop;
+         end;
+      end loop;
+      N.Naca5_Constants ((0.3, 0.01), (0.15, 0.005), Cor2, R2, Ok, E);
+      Assert
+        (Ok
+         and then abs (R2 (2).Std_Dev
+           - abs (R (2).Gradient (1) * 0.01 + R (2).Gradient (2) * 0.005))
+           < 1.0E-9,
+         "constants correlated");
+      N.Naca5_Constants ((0.3, 0.0), (0.39, 0.02), R, Ok, E);
+      Assert (N.Unc.Image (R (1).Note) = "near_limit: p", "constants near");
+      N.Naca5_Constants ((3.0, 0.0), (0.15, 0.0), R, Ok, E);
+      Assert
+        (not Ok and then E.Name (1 .. E.Name_Length) = "design_cl",
+         "constants error");
+      --  Camber.
+      N.Naca5_Camber (0.3, 0.15, 0.5, Pl, Ok, E);
+      N.Naca5_Camber ((0.3, 0.01), (0.15, 0.005), (0.5, 0.01), R, Ok, E);
+      Assert (Ok, "naca5 camber ok");
+      for K in 0 .. 1 loop
+         Assert (R (K + 1).Value = Pl (K), "camber bits");
+      end loop;
+      for J in 1 .. 3 loop
+         declare
+            A : array (1 .. 3) of Long_Float := [0.3, 0.15, 0.5];
+            B : array (1 .. 3) of Long_Float := [0.3, 0.15, 0.5];
+         begin
+            A (J) := A (J) - H;
+            B (J) := B (J) + H;
+            N.Naca5_Camber (A (1), A (2), A (3), Pa, Ok, E);
+            N.Naca5_Camber (B (1), B (2), B (3), Pb, Ok, E);
+            for K in 0 .. 1 loop
+               Assert
+                 (abs (R (K + 1).Gradient (J) - (Pb (K) - Pa (K)) / (2.0 * H))
+                  < 1.0E-4,
+                  "naca5 camber gradient");
+            end loop;
+         end;
+      end loop;
+      N.Naca5_Camber
+        ((0.3, 0.01), (0.15, 0.005), (0.5, 0.01), Cor3, R2, Ok, E);
+      Assert
+        (Ok
+         and then abs (R2 (1).Std_Dev ** 2 - R (1).Std_Dev ** 2
+           - 2.0 * R (1).Gradient (1) * R (1).Gradient (2) * 0.01 * 0.005)
+           < 1.0E-12,
+         "naca5 camber correlated");
+      --  The seam x = m is a corner.
+      N.Naca5_Constants (0.3, 0.15, Pl, Ok, E);
+      N.Naca5_Camber ((0.3, 0.0), (0.15, 0.0), (Pl (0), 0.001), R, Ok, E);
+      Assert
+        (Ok and then N.Unc.Image (R (1).Note) = "near_limit: x",
+         "naca5 camber seam");
+      N.Naca5_Camber ((0.3, 0.0), (0.15, 0.0), (1.2, 0.0), R, Ok, E);
+      Assert
+        (not Ok and then E.Name (1 .. E.Name_Length) = "x", "naca5 error");
+   end Check_Naca5;
+
    procedure Check_More_Float is new Check_More (Float);
    procedure Check_More_Long is new Check_More (Long_Float);
    procedure Check_Float is new Check (Float);
@@ -280,5 +628,11 @@ package body Uncertain_Tests is
       Register_Routine (T, Check_More_Float'Access, "measured wing f32");
       Register_Routine (T, Check_More_Long'Access, "measured wing f64");
       Register_Routine (T, Check_Surface'Access, "measured naca4 surface");
+      Register_Routine
+        (T, Check_Naca4_Camber'Access, "measured naca4 camber and max");
+      Register_Routine (T, Check_Naca5'Access, "measured naca5");
+      Register_Routine (T, Check_Joukowski'Access, "measured joukowski f64");
+      Register_Routine
+        (T, Check_Joukowski_Float'Access, "measured joukowski f32");
    end Register_Tests;
 end Uncertain_Tests;
