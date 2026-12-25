@@ -19,6 +19,12 @@ pip install pyrmathaerobasic
 - Linux x86_64 and aarch64 (manylinux), macOS x86_64 and arm64 (macOS 11.0 or newer), and Windows AMD64 have a wheel.
 - The package has no other package to install with it.
 
+| Platform | Package | State |
+|---|---|---|
+| Linux, macOS and Windows (the platforms above) | wheel | on PyPI |
+| Other platforms with Rust (for example FreeBSD, riscv64 or ppc64le) | source package | not on PyPI yet |
+| Free-threaded Python 3.14t (Linux, macOS, Windows) | wheel for 3.14t | built for each release, not on PyPI yet |
+
 Use this line in your program:
 
 ```python

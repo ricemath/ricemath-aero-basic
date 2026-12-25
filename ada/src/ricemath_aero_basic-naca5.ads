@@ -3,11 +3,20 @@
 --  Naca5_Surface is not here: it needs the NACA4 thickness, which a later
 --  row ports.
 
+with Ricemath_Aero_Basic.Uncertain;
+
 generic
    type Real is digits <>;
 package Ricemath_Aero_Basic.Naca5 with
     SPARK_Mode => Off  --  Float arithmetic and math functions.
 is
+   --  Measured inputs and results (see the uncertainty section of
+   --  docs/ada.md). The plain calls do not use them.
+   package Unc is new Ricemath_Aero_Basic.Uncertain (Real);
+   subtype Measured is Unc.Measured;
+   subtype Measured_Result is Unc.Measured_Result;
+   subtype Correlation_Matrix is Unc.Matrix;
+
    type Pair is array (0 .. 1) of Real;
 
    --  Naca5_Constants: [m, k1] of the mean line.
@@ -25,6 +34,37 @@ is
    procedure Naca5_Camber
      (Design_Cl, P, X : Real;
       Result          : out Pair;
+      Ok              : out Boolean;
+      E               : out Error);
+
+   --  Same-name overloads for measured inputs. Result (1 .. 2) is m and k1
+   --  (Naca5_Constants) or yc and slope (Naca5_Camber), each with value,
+   --  deviation, gradient and Note. The place m is a root of an equation:
+   --  its slope is the implicit derivative. The seam x = m of the camber is
+   --  a corner (near_limit note on x) or a jump (unavailable output).
+   --  Unavailable_Output is raised when no output is left. The overloads
+   --  without Corr use the identity.
+   procedure Naca5_Constants
+     (Design_Cl, P : Measured;
+      Corr         : Correlation_Matrix;
+      Result       : out Unc.Result_List;
+      Ok           : out Boolean;
+      E            : out Error);
+   procedure Naca5_Constants
+     (Design_Cl, P : Measured;
+      Result       : out Unc.Result_List;
+      Ok           : out Boolean;
+      E            : out Error);
+
+   procedure Naca5_Camber
+     (Design_Cl, P, X : Measured;
+      Corr            : Correlation_Matrix;
+      Result          : out Unc.Result_List;
+      Ok              : out Boolean;
+      E               : out Error);
+   procedure Naca5_Camber
+     (Design_Cl, P, X : Measured;
+      Result          : out Unc.Result_List;
       Ok              : out Boolean;
       E               : out Error);
 end Ricemath_Aero_Basic.Naca5;

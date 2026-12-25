@@ -120,11 +120,17 @@ my @table = (
     [ 'head_h1_cb',              'h',                                     [] ],
     [ 'head_entrainment_f_cb',   'h1',                                    [] ],
     [ 'ludwieg_tillmann_cf',     'h re_theta',                            [] ],
-    [ 'naca5_reflex_constants',  'designation',                           [qw(m k1 k2_k1)] ],
-    [ 'naca5_reflex_camber',     'designation design_cl x',               [qw(yc slope)] ],
-    [ 'naca5_reflex_surface',    'designation design_cl t x te',          [qw(xu yu xl yl)] ],
-    [ 'naca6_mean_line',         'loading design_cl x',                   [qw(yc slope)] ],
-    [ 'naca6_mean_line_g_h',     'loading',                               [qw(g h)] ],
+    [ 'standard_atmosphere',     'h',           [qw(temperature pressure density speed_of_sound)] ],
+    [ 'geopotential_altitude',   'z r0',        [] ],
+    [ 'geometric_altitude',      'h r0',        [] ],
+    [ 'pressure_altitude',       'p',           [] ],
+    [ 'density_altitude',        'rho',         [] ],
+    [ 'prandtl_glauert',         'value mach',  [] ],
+    [ 'naca5_reflex_constants',  'designation', [qw(m k1 k2_k1)] ],
+    [ 'naca5_reflex_camber',     'designation design_cl x',      [qw(yc slope)] ],
+    [ 'naca5_reflex_surface',    'designation design_cl t x te', [qw(xu yu xl yl)] ],
+    [ 'naca6_mean_line',         'loading design_cl x',          [qw(yc slope)] ],
+    [ 'naca6_mean_line_g_h',     'loading',                      [qw(g h)] ],
     [   'vlm_general',
         'aspect_ratio taper sweep alpha strips rows spacing dihedral camber_slope moment_ref work',
         [qw(cl cdi cm)]
@@ -613,6 +619,54 @@ The result is dimensionless.
 Invalid inputs throw C<InvalidInput>; overflow throws C<NotFinite>.
 
 Single precision form, with the same arguments and ranges.
+
+=head2 standard_atmosphere(h)
+
+Gives temperature, pressure, density and speed of sound of the 1976 standard atmosphere at one altitude. B<Inputs:> C<h> (m). B<Result:> A hash reference with temperature (K), pressure (Pa), density (kg/m^3) and speed_of_sound (m/s). B<Errors:> Invalid input when h is not finite or is out of range.
+
+=head2 standard_atmosphere_f32(h)
+
+Single precision form of L</standard_atmosphere(h)>.
+
+=head2 geopotential_altitude(z, r0)
+
+Turns a geometric altitude into a geopotential altitude. B<Inputs:> C<z> (m), C<r0> (m). B<Result:> A scalar in m. B<Errors:> Invalid input when an argument is not finite or is out of range.
+
+=head2 geopotential_altitude_f32(z, r0)
+
+Single precision form of L</geopotential_altitude(z, r0)>.
+
+=head2 geometric_altitude(h, r0)
+
+Turns a geopotential altitude into a geometric altitude. It is the inverse of `geopotential_altitude`. B<Inputs:> C<h> (m), C<r0> (m). B<Result:> A scalar in m. B<Errors:> Invalid input when an argument is not finite or is out of range.
+
+=head2 geometric_altitude_f32(h, r0)
+
+Single precision form of L</geometric_altitude(h, r0)>.
+
+=head2 pressure_altitude(p)
+
+Gives the altitude at which the standard atmosphere has a given pressure. B<Inputs:> C<p> (Pa). B<Result:> A scalar: the geopotential altitude in m. B<Errors:> Invalid input when p is not finite or is out of range.
+
+=head2 pressure_altitude_f32(p)
+
+Single precision form of L</pressure_altitude(p)>.
+
+=head2 density_altitude(rho)
+
+Gives the altitude at which the standard atmosphere has a given density. B<Inputs:> C<rho> (kg/m^3). B<Result:> A scalar: the geopotential altitude in m. B<Errors:> Invalid input when rho is not finite or is out of range.
+
+=head2 density_altitude_f32(rho)
+
+Single precision form of L</density_altitude(rho)>.
+
+=head2 prandtl_glauert(value, mach)
+
+Corrects a low-speed coefficient for compressibility. It holds for thin bodies below the critical Mach number, not near Mach 1. B<Inputs:> C<value> (1), C<mach> (1). B<Result:> A scalar: the corrected value, same unit as value. B<Errors:> Invalid input when value is not finite or mach is out of range.
+
+=head2 prandtl_glauert_f32(value, mach)
+
+Single precision form of L</prandtl_glauert(value, mach)>.
 
 =head2 naca5_reflex_constants(designation)
 

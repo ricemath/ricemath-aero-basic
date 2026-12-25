@@ -267,6 +267,30 @@ functions! {
     "Boundary layer function `ludwieg_tillmann_cf` of the core."
     ludwieg_tillmann_cf ludwieg_tillmann_cf_f32 (h: real, re_theta: real) ["h", "re_theta", "out"]
     {} => aero::thwaites::ludwieg_tillmann_cf(h, re_theta), convert::float;
+
+    "Temperature (K), pressure (Pa), density (kg/m^3) and speed of sound (m/s) of the 1976 standard atmosphere at the geopotential altitude `h` (m), -5000 to 84852."
+    standard_atmosphere standard_atmosphere_f32 (h: real) ["h", "out"]
+    {} => aero::atmosphere::standard_atmosphere(h), convert::named("Atmosphere");
+
+    "Geopotential altitude (m) for the geometric altitude `z` (m) and the earth radius `r0` (m)."
+    geopotential_altitude geopotential_altitude_f32 (z: real, r0: real) ["z", "r0", "out"]
+    {} => aero::atmosphere::geopotential_altitude(z, r0), convert::float;
+
+    "Geometric altitude (m) for the geopotential altitude `h` (m) and the earth radius `r0` (m)."
+    geometric_altitude geometric_altitude_f32 (h: real, r0: real) ["h", "r0", "out"]
+    {} => aero::atmosphere::geometric_altitude(h, r0), convert::float;
+
+    "Geopotential altitude (m) at which the standard pressure is `p` (Pa)."
+    pressure_altitude pressure_altitude_f32 (p: real) ["p", "out"]
+    {} => aero::atmosphere::pressure_altitude(p), convert::float;
+
+    "Geopotential altitude (m) at which the standard density is `rho` (kg/m^3)."
+    density_altitude density_altitude_f32 (rho: real) ["rho", "out"]
+    {} => aero::atmosphere::density_altitude(rho), convert::float;
+
+    "Prandtl-Glauert correction of an incompressible `value` at the Mach number `mach`; a linear theory for thin bodies below the critical Mach number."
+    prandtl_glauert prandtl_glauert_f32 (value: real, mach: real) ["value", "mach", "out"]
+    {} => aero::atmosphere::prandtl_glauert(value, mach), convert::float;
 }
 
 /// Both precisions of the callback solver; Python exceptions stay inside the interpreter.

@@ -10,6 +10,7 @@ lib/Math/RiceMath/AeroBasic/Measured.pm
 t/02-part2.t
 t/03-part3.t
 t/04-new-functions.t
+t/07-atmosphere.t
 t/05-measured.t
 t/06-older-library.t
 t/10-replay.t

@@ -778,6 +778,8 @@ For the method, see [numbers with an uncertainty](../guide/numbers-with-an-uncer
 
 ## Standard atmosphere
 
+**Languages:** these six functions are in Rust, C, C#, Java, Python, Perl, MATLAB and Octave, R and Fortran. They are not in COBOL and the Excel XLL yet; see docs/expansion/standard-atmosphere.md for the reason.
+
 ### standard_atmosphere
 
 **In plain words:** Tells you the temperature, pressure, density and speed of sound of standard air at one altitude. You need it to get the air density and the speed of sound for an airfoil example.
@@ -941,6 +943,8 @@ assert!((v + 0.75).abs() < 1e-12);
 
 
 ## Airspeed and viscosity
+
+These functions are in Rust, C, C# and MATLAB and Octave now. They are not yet in Java, Python, Perl, R, Fortran, COBOL and the Excel XLL.
 
 ### impact_pressure_gamma
 

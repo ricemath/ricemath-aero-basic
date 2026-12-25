@@ -31,6 +31,7 @@ void Run(string name, Action test)
 
 Run("coverage", Coverage);
 Run("replay", Replay);
+Run("atmosphere", Atmosphere);
 Run("errors", Errors);
 Run("callback", Callback);
 Run("loader", Loader);
@@ -127,6 +128,19 @@ void Replay()
         }
     }
 
+    foreach (string line in Rows("tests/fixtures/airspeed.tsv"))
+    {
+        string[] r = line.Split('\t');
+        double[] a = [.. r[2].Split(',').Select(Dispatch.Number)];
+        double want = Dispatch.Number(r[3]);
+        double y = Dispatch.Call(r[0], a, TrailingEdge.Open, 0, false)[0];
+        Check(Math.Abs(y - want) <= 1e-12 * Math.Abs(want) + 1e-300, "airspeed: " + line + " got " + y);
+    }
+
+    var badMach = Assert<AeroBasicException>(() => Aero.ImpactPressure(-1.0, 101325.0));
+    Check(badMach.Kind == ErrorKind.InvalidInput && badMach.Detail.ArgumentPosition == 1, "a negative Mach number is rejected");
+    Check(Math.Abs(Aero.KnotsToMs(250.0f) - Aero.KnotsToMs(250.0)) < 1e-3, "the float form agrees with the double form");
+
     foreach (string file in new[] { "naca5_reflexed", "naca6" })
     {
         foreach (string line in Rows($"tests/data/{file}.tsv"))
@@ -151,6 +165,54 @@ void Replay()
 
 IEnumerable<string> Rows(string path) =>
     File.ReadAllLines(Path.Combine(repo, path)).Where(l => l.Length > 0 && l[0] != '#' && !l.StartsWith("function\t", StringComparison.Ordinal));
+
+void Atmosphere()
+{
+    // The reference rows of the 1976 atmosphere, with the bounds of the Rust test.
+    static bool Close(double got, double want, double rel, double abs) =>
+        Math.Abs(got - want) <= rel * Math.Abs(want) || Math.Abs(got - want) < abs;
+    int rows = 0;
+    foreach (string line in Rows("tests/fixtures/atmosphere.tsv"))
+    {
+        string[] r = line.Split('\t');
+        double[] a = [.. r[2].Split(',').Select(double.Parse)];
+        double want = double.Parse(r[3]);
+        bool ok;
+        switch (r[0])
+        {
+            case "standard_atmosphere":
+                var air = Aero.StandardAtmosphere(a[0]);
+                double[] v = [air.V0, air.V1, air.V2, air.V3];
+                ok = Close(v[Array.IndexOf(new[] { "T", "P", "rho", "a" }, r[1])], want, 1e-12, 0.0);
+                break;
+            case "geopotential_altitude":
+                ok = Close(Aero.GeopotentialAltitude(a[0], a[1]), want, 1e-14, 1e-9);
+                break;
+            case "geometric_altitude":
+                ok = Close(Aero.GeometricAltitude(a[0], a[1]), want, 1e-14, 1e-9);
+                break;
+            case "pressure_altitude":
+                ok = Close(Aero.PressureAltitude(a[0]), want, 0.0, 1e-7);
+                break;
+            case "density_altitude":
+                ok = Close(Aero.DensityAltitude(a[0]), want, 0.0, 1e-7);
+                break;
+            case "prandtl_glauert":
+                ok = Close(Aero.PrandtlGlauert(a[0], a[1]), want, 1e-14, 0.0);
+                break;
+            default:
+                throw new InvalidOperationException("unknown function " + r[0]);
+        }
+
+        Check(ok, "atmosphere row: " + line);
+        rows++;
+    }
+
+    Check(rows > 100, "atmosphere rows were read");
+    Check(Math.Abs(Aero.StandardAtmosphere(0.0f).V1 - 101325.0f) < 1.0f, "single precision sea level");
+    var bad = Assert<AeroBasicException>(() => Aero.StandardAtmosphere(90000.0));
+    Check(bad.Kind == ErrorKind.InvalidInput, "an altitude out of range gives InvalidInput, got " + bad.Kind);
+}
 
 void Errors()
 {

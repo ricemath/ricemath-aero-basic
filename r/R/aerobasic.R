@@ -136,6 +136,14 @@ naca5_reflex_surface <- function(designation, design_cl, t, x, te = "open") {
 naca6_mean_line <- function(a, design_cl, x) .named(.call(31, a, design_cl, x), c("yc", "slope"))
 naca6_mean_line_g_h <- function(a) .named(.call(32, a), c("g", "h"))
 
+# 1976 standard atmosphere (m, K, Pa, kg/m^3, m/s) and the Prandtl-Glauert correction.
+standard_atmosphere <- function(h) .named(.call(35, h), c("temperature", "pressure", "density", "speed_of_sound"))
+geopotential_altitude <- function(z, r0 = 6356766) .call(36, z, r0)[[1]]
+geometric_altitude <- function(h, r0 = 6356766) .call(37, h, r0)[[1]]
+pressure_altitude <- function(p) .call(38, p)[[1]]
+density_altitude <- function(rho) .call(39, rho)[[1]]
+prandtl_glauert <- function(value, mach) .call(40, value, mach)[[1]]
+
 # General vortex lattice. `spacing` is "equal" or "cosine"; `moment_ref` is c(x, z);
 # `camber_slope` is empty or has strips * rows values. The result has cl, cdi and cm.
 vlm_general <- function(aspect_ratio, taper, sweep, alpha, strips, rows = 1, spacing = "equal",

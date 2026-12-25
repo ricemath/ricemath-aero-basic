@@ -1120,6 +1120,141 @@ x=1.000000 y=3.000000
 
 **Method:** Ludwieg-Tillmann skin-friction law. See [the boundary-layer reference](expansion/x38-boundary-layers-thwaites-int.md) for model definitions and limits.
 
+### `standard_atmosphere`
+
+**In plain words:** Gives temperature, pressure, density and speed of sound of the 1976 standard atmosphere at one altitude.
+
+**Call:** `standard_atmosphere(h)`. The single precision twin is `standard_atmosphere_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `h` | number | m | Geopotential altitude | -5000 to 84852 |
+
+**Result:** A hash reference with `temperature` (K), `pressure` (Pa), `density` (kg/m^3) and `speed_of_sound` (m/s).
+
+**Errors:** Invalid input when `h` is not finite or is out of range.
+
+**Example:**
+
+`standard_atmosphere` and `standard_atmosphere_f32` take the same arguments; `standard_atmosphere(0)` gives a `pressure` of 101325 Pa.
+
+**Method:** The 1976 standard atmosphere and the Prandtl-Glauert rule, as in the Rust core. There is no uncertain form: the call takes plain numbers only.
+
+### `geopotential_altitude`
+
+**In plain words:** Turns a geometric altitude into a geopotential altitude.
+
+**Call:** `geopotential_altitude(z, r0)`. The single precision twin is `geopotential_altitude_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `z` | number | m | Geometric altitude | Finite, within the model range |
+| `r0` | number | m | Earth radius | Positive, finite |
+
+**Result:** A scalar in m.
+
+**Errors:** Invalid input when an argument is not finite or is out of range.
+
+**Example:**
+
+`geopotential_altitude` and `geopotential_altitude_f32` take the same arguments; `geopotential_altitude(0, 6356766)` gives 0.
+
+**Method:** The 1976 standard atmosphere and the Prandtl-Glauert rule, as in the Rust core. There is no uncertain form: the call takes plain numbers only.
+
+### `geometric_altitude`
+
+**In plain words:** Turns a geopotential altitude into a geometric altitude. It is the inverse of `geopotential_altitude`.
+
+**Call:** `geometric_altitude(h, r0)`. The single precision twin is `geometric_altitude_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `h` | number | m | Geopotential altitude | -5000 to 84852 |
+| `r0` | number | m | Earth radius | Positive, finite |
+
+**Result:** A scalar in m.
+
+**Errors:** Invalid input when an argument is not finite or is out of range.
+
+**Example:**
+
+`geometric_altitude` and `geometric_altitude_f32` take the same arguments; `geometric_altitude(0, 6356766)` gives 0.
+
+**Method:** The 1976 standard atmosphere and the Prandtl-Glauert rule, as in the Rust core. There is no uncertain form: the call takes plain numbers only.
+
+### `pressure_altitude`
+
+**In plain words:** Gives the altitude at which the standard atmosphere has a given pressure.
+
+**Call:** `pressure_altitude(p)`. The single precision twin is `pressure_altitude_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | number | Pa | Pressure | Positive, finite, within the model range |
+
+**Result:** A scalar: the geopotential altitude in m.
+
+**Errors:** Invalid input when `p` is not finite or is out of range.
+
+**Example:**
+
+`pressure_altitude` and `pressure_altitude_f32` take the same arguments; `pressure_altitude(101325)` gives 0.
+
+**Method:** The 1976 standard atmosphere and the Prandtl-Glauert rule, as in the Rust core. There is no uncertain form: the call takes plain numbers only.
+
+### `density_altitude`
+
+**In plain words:** Gives the altitude at which the standard atmosphere has a given density.
+
+**Call:** `density_altitude(rho)`. The single precision twin is `density_altitude_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `rho` | number | kg/m^3 | Density | Positive, finite, within the model range |
+
+**Result:** A scalar: the geopotential altitude in m.
+
+**Errors:** Invalid input when `rho` is not finite or is out of range.
+
+**Example:**
+
+`density_altitude` and `density_altitude_f32` take the same arguments; `density_altitude(1.225)` gives about 0.
+
+**Method:** The 1976 standard atmosphere and the Prandtl-Glauert rule, as in the Rust core. There is no uncertain form: the call takes plain numbers only.
+
+### `prandtl_glauert`
+
+**In plain words:** Corrects a low-speed coefficient for compressibility. It holds for thin bodies below the critical Mach number, not near Mach 1.
+
+**Call:** `prandtl_glauert(value, mach)`. The single precision twin is `prandtl_glauert_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `value` | number | 1 | Incompressible value | Finite |
+| `mach` | number | 1 | Mach number | 0 up to but not including 1 |
+
+**Result:** A scalar: the corrected value, same unit as `value`.
+
+**Errors:** Invalid input when `value` is not finite or `mach` is out of range.
+
+**Example:**
+
+`prandtl_glauert` and `prandtl_glauert_f32` take the same arguments; `prandtl_glauert(-0.6, 0.6)` gives -0.75.
+
+**Method:** The 1976 standard atmosphere and the Prandtl-Glauert rule, as in the Rust core. There is no uncertain form: the call takes plain numbers only.
+
 ### `naca5_reflex_constants`
 
 **In plain words:** Gives the constants of a reflexed NACA 5-digit centre line. You need them to build the curve by hand.

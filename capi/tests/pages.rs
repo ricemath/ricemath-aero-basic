@@ -170,7 +170,7 @@ fn function_examples_print_the_page_output() {
     }
     assert_eq!(
         want.iter().filter(|l| l.starts_with("@@")).count(),
-        18,
+        52,
         "one example for each function"
     );
     source.push_str(&main);
