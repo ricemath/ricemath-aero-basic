@@ -7,7 +7,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// Pointers to the exported C functions; the static is never read.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 248] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 260] = [
     AtomicPtr::new(ricemath_aero_basic_capi::rm_aerobasic_solve_dense as *mut ()),
     AtomicPtr::new(ricemath_aero_basic_capi::rm_aerobasic_solve_dense_f32 as *mut ()),
     AtomicPtr::new(ricemath_aero_basic_capi::rm_aerobasic_naca4_thickness as *mut ()),
@@ -80,6 +80,18 @@ pub(crate) static KEEP: [AtomicPtr<()>; 248] = [
     AtomicPtr::new(ricemath_aero_basic_capi::rm_aerobasic_lifting_line_general_f32 as *mut ()),
     AtomicPtr::new(ricemath_aero_basic_capi::rm_aerobasic_lifting_line_nonlinear as *mut ()),
     AtomicPtr::new(ricemath_aero_basic_capi::rm_aerobasic_lifting_line_nonlinear_f32 as *mut ()),
+    AtomicPtr::new(ricemath_aero_basic_capi::rm_aerobasic_standard_atmosphere as *mut ()),
+    AtomicPtr::new(ricemath_aero_basic_capi::rm_aerobasic_standard_atmosphere_f32 as *mut ()),
+    AtomicPtr::new(ricemath_aero_basic_capi::rm_aerobasic_geopotential_altitude as *mut ()),
+    AtomicPtr::new(ricemath_aero_basic_capi::rm_aerobasic_geopotential_altitude_f32 as *mut ()),
+    AtomicPtr::new(ricemath_aero_basic_capi::rm_aerobasic_geometric_altitude as *mut ()),
+    AtomicPtr::new(ricemath_aero_basic_capi::rm_aerobasic_geometric_altitude_f32 as *mut ()),
+    AtomicPtr::new(ricemath_aero_basic_capi::rm_aerobasic_pressure_altitude as *mut ()),
+    AtomicPtr::new(ricemath_aero_basic_capi::rm_aerobasic_pressure_altitude_f32 as *mut ()),
+    AtomicPtr::new(ricemath_aero_basic_capi::rm_aerobasic_density_altitude as *mut ()),
+    AtomicPtr::new(ricemath_aero_basic_capi::rm_aerobasic_density_altitude_f32 as *mut ()),
+    AtomicPtr::new(ricemath_aero_basic_capi::rm_aerobasic_prandtl_glauert as *mut ()),
+    AtomicPtr::new(ricemath_aero_basic_capi::rm_aerobasic_prandtl_glauert_f32 as *mut ()),
     AtomicPtr::new(ricemath_aero_basic_capi::rm_aerobasic_impact_pressure_gamma as *mut ()),
     AtomicPtr::new(ricemath_aero_basic_capi::rm_aerobasic_impact_pressure_gamma_f32 as *mut ()),
     AtomicPtr::new(ricemath_aero_basic_capi::rm_aerobasic_impact_pressure as *mut ()),
