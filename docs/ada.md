@@ -985,7 +985,7 @@ The package `Ricemath_Aero_Basic.Uncertain` holds the types and the helper subpr
 
 These functions have the same results as the Rust functions of the same name. They are in the generic packages `Airspeed` and `Viscosity`, for example `package A is new Ricemath_Aero_Basic.Airspeed (Long_Float);`. Call one with plain numbers first: `A.Impact_Pressure (0.8, 95000.0, R, Ok, E);`. Each call is a procedure. It sets `Result`, and `Ok` is `True` when there is a result. When `Ok` is `False`, `E` names the input that is out of range. Every function gives one number, so no result record is needed. All work is done in `Long_Float`, and the result is rounded once to `Real`.
 
-Not in this language: `impact_pressure_at_altitude`, `cas_from_mach_at_altitude`, `mach_from_cas_at_altitude`, `tas_from_mach_at_altitude`, `tas_from_cas_at_altitude`, `cas_from_tas_at_altitude`, `eas_from_cas_at_altitude` and `dynamic_pressure_at_altitude` (they need the atmosphere module, which the Ada package does not have), and the `_u` forms with measured inputs (they are Rust only, as in the other modules).
+The `_at_altitude` forms take a geopotential altitude in m (-5000 to 84852) and read the temperature and pressure from `Standard_Atmosphere`. An altitude out of range gives the error name `h`. The `_u` forms with measured inputs are Rust only, as in the other modules.
 
 A callback error cannot cross a C call. The functions below take no callback from the caller. The test `airspeed C call callback` shows that an exception in a callback of `Solve.Bisect` stays inside a call with convention C and becomes a status.
 
@@ -1560,6 +1560,318 @@ V.Reynolds_Per_Length (0.8, 95000.0, 260.0, 1.8E-05, R, Ok, E);
 The result `R` gives `18286783.8478`.
 
 **Method:** the Rust function `reynolds_per_length`, translated to Ada.
+
+### Impact_Pressure_At_Altitude
+
+**In plain words:** Gives the impact pressure of air at a standard altitude. See [`impact_pressure`].
+
+**Call:** `A.Impact_Pressure_At_Altitude (0.8, 5000.0, R, Ok, E);`
+
+**Inputs:** Mach number (no unit, 0 or more); Altitude in m (geopotential, -5000 to 84852). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in Pa.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), an altitude out of range is named `h`, or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+A.Impact_Pressure_At_Altitude (0.8, 5000.0, R, Ok, E);
+```
+
+The result `R` gives `28324.8012288`.
+
+**Method:** the Rust function `impact_pressure_at_altitude`, translated to Ada.
+
+### Cas_From_Mach_At_Altitude
+
+**In plain words:** Gives the calibrated airspeed of air at a standard altitude. See [`cas_from_mach`].
+
+**Call:** `A.Cas_From_Mach_At_Altitude (0.8, 5000.0, R, Ok, E);`
+
+**Inputs:** Mach number (no unit, 0 or more); Altitude in m (geopotential, -5000 to 84852). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in m/s.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), an altitude out of range is named `h`, or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+A.Cas_From_Mach_At_Altitude (0.8, 5000.0, R, Ok, E);
+```
+
+The result `R` gives `205.545941247`.
+
+**Method:** the Rust function `cas_from_mach_at_altitude`, translated to Ada.
+
+### Mach_From_Cas_At_Altitude
+
+**In plain words:** Gives the Mach number from the calibrated airspeed at a standard altitude.
+
+**Call:** `A.Mach_From_Cas_At_Altitude (200.0, 5000.0, R, Ok, E);`
+
+**Inputs:** cas in m/s (0 or more); Altitude in m (geopotential, -5000 to 84852). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in no unit.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), an altitude out of range is named `h`, or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+A.Mach_From_Cas_At_Altitude (200.0, 5000.0, R, Ok, E);
+```
+
+The result `R` gives `0.779594017561`.
+
+**Method:** the Rust function `mach_from_cas_at_altitude`, translated to Ada.
+
+### Tas_From_Mach_At_Altitude
+
+**In plain words:** Gives the true airspeed from the Mach number at a standard altitude.
+
+**Call:** `A.Tas_From_Mach_At_Altitude (0.8, 5000.0, R, Ok, E);`
+
+**Inputs:** Mach number (no unit, 0 or more); Altitude in m (geopotential, -5000 to 84852). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in m/s.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), an altitude out of range is named `h`, or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+A.Tas_From_Mach_At_Altitude (0.8, 5000.0, R, Ok, E);
+```
+
+The result `R` gives `256.423605798`.
+
+**Method:** the Rust function `tas_from_mach_at_altitude`, translated to Ada.
+
+### Tas_From_Cas_At_Altitude
+
+**In plain words:** Gives the true airspeed from the calibrated airspeed at a standard altitude.
+
+**Call:** `A.Tas_From_Cas_At_Altitude (200.0, 5000.0, R, Ok, E);`
+
+**Inputs:** cas in m/s (0 or more); Altitude in m (geopotential, -5000 to 84852). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in m/s.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), an altitude out of range is named `h`, or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+A.Tas_From_Cas_At_Altitude (200.0, 5000.0, R, Ok, E);
+```
+
+The result `R` gives `249.882886302`.
+
+**Method:** the Rust function `tas_from_cas_at_altitude`, translated to Ada.
+
+### Cas_From_Tas_At_Altitude
+
+**In plain words:** Gives the calibrated airspeed from the true airspeed at a standard altitude.
+
+**Call:** `A.Cas_From_Tas_At_Altitude (250.0, 5000.0, R, Ok, E);`
+
+**Inputs:** tas in m/s (0 or more); Altitude in m (geopotential, -5000 to 84852). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in m/s.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), an altitude out of range is named `h`, or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+A.Cas_From_Tas_At_Altitude (250.0, 5000.0, R, Ok, E);
+```
+
+The result `R` gives `200.099119369`.
+
+**Method:** the Rust function `cas_from_tas_at_altitude`, translated to Ada.
+
+### Eas_From_Cas_At_Altitude
+
+**In plain words:** Gives the equivalent airspeed from the calibrated airspeed at a standard altitude.
+
+**Call:** `A.Eas_From_Cas_At_Altitude (200.0, 5000.0, R, Ok, E);`
+
+**Inputs:** cas in m/s (0 or more); Altitude in m (geopotential, -5000 to 84852). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in m/s.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), an altitude out of range is named `h`, or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+A.Eas_From_Cas_At_Altitude (200.0, 5000.0, R, Ok, E);
+```
+
+The result `R` gives `193.705324005`.
+
+**Method:** the Rust function `eas_from_cas_at_altitude`, translated to Ada.
+
+### Dynamic_Pressure_At_Altitude
+
+**In plain words:** Gives the dynamic pressure of air at a standard altitude. See [`dynamic_pressure`].
+
+**Call:** `A.Dynamic_Pressure_At_Altitude (0.8, 5000.0, R, Ok, E);`
+
+**Inputs:** Mach number (no unit, 0 or more); Altitude in m (geopotential, -5000 to 84852). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in Pa.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), an altitude out of range is named `h`, or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+A.Dynamic_Pressure_At_Altitude (0.8, 5000.0, R, Ok, E);
+```
+
+The result `R` gives `24200.9206225`.
+
+**Method:** the Rust function `dynamic_pressure_at_altitude`, translated to Ada.
+
+## Atmosphere
+
+The generic package `Atmosphere` has the 1976 standard atmosphere and the altitude maps, for example `package M is new Ricemath_Aero_Basic.Atmosphere (Long_Float);`. Each call is a procedure with `Ok` and `E` as in the airspeed functions. All work is done in `Long_Float`, and the result is rounded once to `Real`. The gas constant is 8.31432 J/(mol K), the value of the 1976 standard.
+
+### Standard_Atmosphere
+
+**In plain words:** Tells you the temperature, pressure, density and speed of sound of standard air at one altitude. You need it to get the air density and the speed of sound for an airfoil example.
+
+**Call:** `M.Standard_Atmosphere (5000.0, S, Ok, E);`
+
+**Inputs:** h, the geopotential altitude in m (-5000 to 84852). All inputs must be finite numbers.
+
+**Result:** `Result`, an array of 4 numbers: temperature in K, pressure in Pa, density in kg/m^3 and speed of sound in m/s.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), `h` when the altitude is out of range, or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+M.Standard_Atmosphere (5000.0, S, Ok, E);
+```
+
+The result `S (1)` gives `54019.9121038`.
+
+**Method:** the Rust function `standard_atmosphere`, translated to Ada.
+
+### Geopotential_Altitude
+
+**In plain words:** Turns a height above the sea into the geopotential altitude that the standard atmosphere uses.
+
+**Call:** `M.Geopotential_Altitude (10000.0, 6356766.0, R, Ok, E);`
+
+**Inputs:** z in m (above -r0); r0 in m (above 0). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in m.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+M.Geopotential_Altitude (10000.0, 6356766.0, R, Ok, E);
+```
+
+The result `R` gives `9984.29343877`.
+
+**Method:** the Rust function `geopotential_altitude`, translated to Ada.
+
+### Geometric_Altitude
+
+**In plain words:** Turns a geopotential altitude back into the height above the sea.
+
+**Call:** `M.Geometric_Altitude (9984.3, 6356766.0, R, Ok, E);`
+
+**Inputs:** h in m (below r0); r0 in m (above 0). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in m.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+M.Geometric_Altitude (9984.3, 6356766.0, R, Ok, E);
+```
+
+The result `R` gives `10000.0065819`.
+
+**Method:** the Rust function `geometric_altitude`, translated to Ada.
+
+### Pressure_Altitude
+
+**In plain words:** Tells you at which altitude the standard air has a given pressure. An altimeter works this way.
+
+**Call:** `M.Pressure_Altitude (54048.0, R, Ok, E);`
+
+**Inputs:** p in Pa (from the pressure at 84852 m to the pressure at -5000 m). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in m.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), `p` when the pressure is out of range, or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+M.Pressure_Altitude (54048.0, R, Ok, E);
+```
+
+The result `R` gives `4996.10989563`.
+
+**Method:** the Rust function `pressure_altitude`, translated to Ada.
+
+### Density_Altitude
+
+**In plain words:** Tells you at which altitude the standard air has a given density.
+
+**Call:** `M.Density_Altitude (0.7364, R, Ok, E);`
+
+**Inputs:** rho in kg/m^3 (from the density at 84852 m to the density at -5000 m). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in m.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), `rho` when the density is out of range, or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+M.Density_Altitude (0.7364, R, Ok, E);
+```
+
+The result `R` gives `4996.42696996`.
+
+**Method:** the Rust function `density_altitude`, translated to Ada.
+
+### Prandtl_Glauert
+
+**In plain words:** Corrects a pressure coefficient or a lift slope from slow flow to a faster flow below the speed of sound.
+
+**Call:** `M.Prandtl_Glauert (-0.6, 0.6, R, Ok, E);`
+
+**Inputs:** value, a pressure coefficient or a lift slope; Mach number (0 or more, less than 1). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in no unit.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), `mach` when it is not below 1, or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+M.Prandtl_Glauert (-0.6, 0.6, R, Ok, E);
+```
+
+The result `R` gives `-0.75`.
+
+**Method:** the Rust function `prandtl_glauert`, translated to Ada.
 
 ## Errors
 
