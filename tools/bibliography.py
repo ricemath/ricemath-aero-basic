@@ -103,7 +103,7 @@ class Register:
         if name in self.functions:
             return self.functions[name]
         if "::" in name:
-            return self.functions.get(name.split("::")[0] + "::*")
+            return self.functions.get(name.partition("::")[0] + "::*")
         return None
 
     def section(self, entry: dict) -> str:
@@ -200,9 +200,11 @@ def check_works(reg: Register) -> list[str]:
     for key, work in reg.works.items():
         if work.get("kind") not in WORK_KINDS:
             errors.append(f"work {key}: kind must be one of {sorted(WORK_KINDS)}")
-        for field in ("authors", "title", "year", "checked"):
-            if field not in work:
-                errors.append(f"work {key}: field {field} is missing")
+        errors += [
+            f"work {key}: field {field} is missing"
+            for field in ("authors", "title", "year", "checked")
+            if field not in work
+        ]
     return errors
 
 
@@ -212,8 +214,8 @@ def spec_faults(reg: Register) -> list[str]:
     for spec in sorted((reg.root / "spec").glob("*.yaml")):
         text = spec.read_text(encoding="utf-8")
         module = re.search(r"^module:\s*(\S+)", text, re.MULTILINE)
-        for block in re.split(r"^  - source:", text, flags=re.MULTILINE)[1:]:
-            block = re.split(r"^\S", block, flags=re.MULTILINE)[0]
+        for raw in re.split(r"^  - source:", text, flags=re.MULTILINE)[1:]:
+            block = re.split(r"^\S", raw, flags=re.MULTILINE)[0]
             work = re.search(r"^\s+work:\s*(\S+)", block, re.MULTILINE)
             read = re.search(r"^\s+read:\s*(\S+)", block, re.MULTILINE)
             if not work or not module:
@@ -241,9 +243,9 @@ def best_read(reg: Register, module: str, key: str) -> int:
     return best
 
 
-def check_register(reg: Register) -> list[str]:
-    """Return the faults of the register against src/ and the gap lists."""
-    errors = check_works(reg)
+def check_coverage(reg: Register) -> list[str]:
+    """Return the faults of entries and gap lines against the public functions."""
+    errors = []
     for name in sorted(reg.public):
         entry = reg.entry(name)
         if entry is None and name not in reg.gaps:
@@ -261,6 +263,12 @@ def check_register(reg: Register) -> list[str]:
                 errors.append(
                     f"{name}: not complete; add `{name}<TAB>reason` to docs/missing-citations.txt"
                 )
+    return errors
+
+
+def check_register(reg: Register) -> list[str]:
+    """Return the faults of the register against src/ and the gap lists."""
+    errors = check_works(reg) + check_coverage(reg)
     for name, entry in reg.functions.items():
         if name.endswith("::*"):
             if not any(p.startswith(name[:-1]) for p in reg.public):
@@ -502,8 +510,9 @@ def render_readme(reg: Register, counts: tuple[int, int, int]) -> str | None:
         return None
     total, done, gaps = counts
     line = (
-        f"Bibliography status: {total} public functions; {done} have a complete source entry; "
-        f"{gaps} are in the gap list. See [the bibliography page]({BASE}docs/pages/bibliography.md)."
+        f"Bibliography status: {total} public functions; {done} have a complete source "
+        f"entry; {gaps} are in the gap list. "
+        f"See [the bibliography page]({BASE}docs/pages/bibliography.md)."
     )
     out = [
         ln
@@ -528,12 +537,11 @@ def outputs(reg: Register) -> dict[str, str]:
         "docs/pages/bibliography.md": render_page(reg, counts),
     }
     made.update(render_rustdoc(reg))
-    for rel, text in (
-        ("docs/pages/functions.md", render_functions_page(reg)),
-        ("README.md", render_readme(reg, counts)),
-    ):
-        if text is not None:
-            made[rel] = text
+    extra = {
+        "docs/pages/functions.md": render_functions_page(reg),
+        "README.md": render_readme(reg, counts),
+    }
+    made.update({rel: text for rel, text in extra.items() if text is not None})
     return made
 
 
@@ -559,6 +567,7 @@ def write(root: Path) -> list[str]:
     errors = check_register(reg)
     if not errors:
         for rel, text in outputs(reg).items():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
             (root / rel).write_text(text, encoding="utf-8")
     return errors
 
