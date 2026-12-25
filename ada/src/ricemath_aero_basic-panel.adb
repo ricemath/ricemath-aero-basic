@@ -90,8 +90,8 @@ is
       N   : constant Natural := Nn - 1;
       W   : constant Natural := N + 2;
       Len : constant Natural := (N + 1) * W;
-      Ux  : constant Real := Fn.Cos (Alpha);
-      Uy  : constant Real := Fn.Sin (Alpha);
+      Ux  : Real := 0.0;
+      Uy  : Real := 0.0;
       B   : constant Natural := Work'First;
       C   : constant Natural := Cp'First;
       F0  : constant Natural := Nodes'First;
@@ -100,6 +100,10 @@ is
       is (Nodes (F0 + 2 * J));
       function Y (J : Natural) return Real
       is (Nodes (F0 + 2 * J + 1));
+      function Pan_Dx (J : Natural) return Real
+      is (X (J + 1) - X (J));
+      function Pan_Dy (J : Natural) return Real
+      is (Y (J + 1) - Y (J));
       function Pan (J : Natural) return Panel_Data
       is (Make (X (J), Y (J), X (J + 1), Y (J + 1)));
 
@@ -130,7 +134,9 @@ is
          end if;
       end loop;
       for J in 0 .. N - 1 loop
-         if not (Pan (J).Len > 0.0) then
+         if not (Fn.Sqrt (Pan_Dx (J) * Pan_Dx (J) + Pan_Dy (J) * Pan_Dy (J))
+                 > 0.0)
+         then
             E := Invalid ("nodes", "every panel length must be positive");
             return;
          end if;
@@ -147,6 +153,8 @@ is
          E := Invalid ("cp", "length must equal the panel count");
          return;
       end if;
+      Ux := Fn.Cos (Alpha);
+      Uy := Fn.Sin (Alpha);
 
       --  Assemble: rows 0 .. N - 1 are no-penetration, row N is Kutta.
       for I in 0 .. N - 1 loop
