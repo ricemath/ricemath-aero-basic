@@ -26,6 +26,13 @@ int main(void)
     failed |= rm_aerobasic_thin_naca4_f32(0.02f, 0.4f, 0.05f, out32, &detail);
     (void)printf("thin_naca4_f32 m=0.02 p=0.4 alpha=0.05: %.6g %.6g %.6g %.6g\n",
                  (double)out32[0], (double)out32[1], (double)out32[2], (double)out32[3]);
+    /* The plain functions take SI units: change knots and feet with the unit helpers first. */
+    double speed = 0.0;
+    failed |= rm_aerobasic_knots_to_ms(250.0, out, &detail);
+    speed = out[0];
+    failed |= rm_aerobasic_feet_to_m(35000.0, out, &detail);
+    failed |= rm_aerobasic_tas_from_cas_at_altitude(speed, out[0], out, &detail);
+    (void)printf("tas_from_cas_at_altitude cas=250 kn altitude=35000 ft: %.15g m/s\n", out[0]);
 
     code = rm_aerobasic_naca4_thickness(0.0, 0.3, 0, out, &detail);
     (void)printf("failed call naca4_thickness t=0: code %d kind %d %s position %d\n",

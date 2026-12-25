@@ -2215,7 +2215,7 @@ Do not edit the header by hand. `python3 -I tools/gen_capi.py` writes it from `c
 
 ### Example program
 
-[`capi/examples/example.c`](https://github.com/ricemath/ricemath-aero-basic/blob/main/capi/examples/example.c) makes typical calls of different modules and one failed call. A step of `tools/gate.sh` builds it against the static and the shared library and compares the output of both programs with the block below, so this block stays current. The examples of the function sections are tested too: `capi/tests/pages.rs` builds each one and compares its output with the block after it.
+[`capi/examples/example.c`](https://github.com/ricemath/ricemath-aero-basic/blob/main/capi/examples/example.c) makes typical calls of different modules, one call that changes knots and feet to SI units with the unit helpers, and one failed call. A step of `tools/gate.sh` builds it against the static and the shared library and compares the output of both programs with the block below, so this block stays current. The examples of the function sections are tested too: `capi/tests/pages.rs` builds each one and compares its output with the block after it.
 
 <!-- expected output of capi/examples/example.c -->
 ```text
@@ -2225,6 +2225,7 @@ naca5_camber cl=0.3 p=0.15 x=0.25: 0.0165687213739599 -0.0220916284986132
 joukowski_lift mu=(0.1,0.1) alpha=0.05: 0.964858691990419 4.03360419291089 1.94592903278954
 lifting_line AR=8 taper=0.5 n=4: 0.249543773468314 0.00251420667175845 0.985490953036822
 thin_naca4_f32 m=0.02 p=0.4 alpha=0.05: -0.0362547 0.541954 -0.188608 -0.0531195
+tas_from_cas_at_altitude cas=250 kn altitude=35000 ft: 219.79122328888 m/s
 failed call naca4_thickness t=0: code 257 kind 1 invalid_input position 0
 detail field "t" reason "must be finite and greater than 0"
 ```

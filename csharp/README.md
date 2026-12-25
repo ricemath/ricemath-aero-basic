@@ -44,6 +44,11 @@ Console.WriteLine($"camber: {camber.V0:F5}, slope: {camber.V1:F5}");
 Values2<double> wing = Aero.EllipticWing(8.0, 2 * Math.PI, 0.05);
 Console.WriteLine($"wing: {wing.V0:F5}, {wing.V1:F5}");
 
+// The plain functions take SI units: change knots and feet with the unit helpers first.
+        double cas = Aero.KnotsToMs(250.0);
+        double altitude = Aero.FeetToM(35000.0);
+        Console.WriteLine($"true airspeed: {Aero.TasFromCasAtAltitude(cas, altitude):F5} m/s");
+
 // A bad input throws one exception type.
 try
 {
@@ -60,6 +65,7 @@ catch (AeroBasicException error)
 half thickness: 0.06002
 camber: 0.01875, slope: 0.02500
 wing: 0.25133, 0.00251
+true airspeed: 219.79122 m/s
 error kind: InvalidInput, argument 1, field m
 ```
 
