@@ -1151,6 +1151,1010 @@
       }
     },
     {
+      "id": "IMPACT_PRESSURE_GAMMA",
+      "name": "IMPACT_PRESSURE_GAMMA",
+      "description": "Metres per second for one unit text: 1 kt = 1852/3600, 1 mph = 0.44704, 1 km/h = 1/3.6 (exact). */ const SPEED_UNITS = new Map<string, number>([ [\"kt\", 1852 / 3600], [\"m/s\", 1], [\"km/h\", 1 / 3.6], [\"mph\", 0.44704], ]); function factor(unit: string | undefined): number { if (unit === undefined || unit === \"\") return 1; const value = SPEED_UNITS.get(unit.trim().toLowerCase()); return value ?? invalid(\"unit\", \"must be kt, m/s, km/h or mph\"); } /** A speed given in the unit text, in m/s. */ function inp(value: number, unit: string | undefined): number { return value * factor(unit); } /** A speed in m/s, in the unit text. */ function out(value: number, unit: string | undefined): number { return value / factor(unit); }  /** Returns the impact pressure for a gas with your own ratio of specific heats.",
+      "parameters": [
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "static_pressure",
+          "description": "Static pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), above 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IMPACT_PRESSURE",
+      "name": "IMPACT_PRESSURE",
+      "description": "Returns the impact pressure (total minus static pressure) of air at a Mach number.",
+      "parameters": [
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "static_pressure",
+          "description": "Static pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MACH_FROM_IMPACT_PRESSURE_GAMMA",
+      "name": "MACH_FROM_IMPACT_PRESSURE_GAMMA",
+      "description": "Returns the Mach number from the impact pressure for a gas with your own gamma.",
+      "parameters": [
+        {
+          "name": "qc",
+          "description": "Impact pressure in Pa, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "static_pressure",
+          "description": "Static pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), above 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MACH_FROM_IMPACT_PRESSURE",
+      "name": "MACH_FROM_IMPACT_PRESSURE",
+      "description": "Returns the Mach number from the impact pressure and the static pressure.",
+      "parameters": [
+        {
+          "name": "qc",
+          "description": "Impact pressure in Pa, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "static_pressure",
+          "description": "Static pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CAS_FROM_MACH",
+      "name": "CAS_FROM_MACH",
+      "description": "Returns the calibrated airspeed from the Mach number and the static pressure.",
+      "parameters": [
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "static_pressure",
+          "description": "Static pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "unit",
+          "description": "Optional speed unit text kt, m/s, km/h or mph; empty means m/s.",
+          "type": "string",
+          "dimensionality": "scalar",
+          "options": {
+            "optional": true
+          }
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MACH_FROM_CAS",
+      "name": "MACH_FROM_CAS",
+      "description": "Returns the Mach number from the calibrated airspeed and the static pressure.",
+      "parameters": [
+        {
+          "name": "cas",
+          "description": "Calibrated airspeed in m/s, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "static_pressure",
+          "description": "Static pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "unit",
+          "description": "Optional speed unit text kt, m/s, km/h or mph; empty means m/s.",
+          "type": "string",
+          "dimensionality": "scalar",
+          "options": {
+            "optional": true
+          }
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TAS_FROM_MACH",
+      "name": "TAS_FROM_MACH",
+      "description": "Returns the true airspeed from the Mach number and the static temperature.",
+      "parameters": [
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temperature",
+          "description": "Static temperature in K, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "unit",
+          "description": "Optional speed unit text kt, m/s, km/h or mph; empty means m/s.",
+          "type": "string",
+          "dimensionality": "scalar",
+          "options": {
+            "optional": true
+          }
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MACH_FROM_TAS",
+      "name": "MACH_FROM_TAS",
+      "description": "Returns the Mach number from the true airspeed and the static temperature.",
+      "parameters": [
+        {
+          "name": "tas",
+          "description": "True airspeed in m/s, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temperature",
+          "description": "Static temperature in K, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "unit",
+          "description": "Optional speed unit text kt, m/s, km/h or mph; empty means m/s.",
+          "type": "string",
+          "dimensionality": "scalar",
+          "options": {
+            "optional": true
+          }
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CAS_FROM_TAS",
+      "name": "CAS_FROM_TAS",
+      "description": "Returns the calibrated airspeed from the true airspeed, static pressure and static temperature.",
+      "parameters": [
+        {
+          "name": "tas",
+          "description": "True airspeed in m/s, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "static_pressure",
+          "description": "Static pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temperature",
+          "description": "Static temperature in K, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "unit",
+          "description": "Optional speed unit text kt, m/s, km/h or mph; empty means m/s.",
+          "type": "string",
+          "dimensionality": "scalar",
+          "options": {
+            "optional": true
+          }
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TAS_FROM_CAS",
+      "name": "TAS_FROM_CAS",
+      "description": "Returns the true airspeed from the calibrated airspeed, static pressure and static temperature.",
+      "parameters": [
+        {
+          "name": "cas",
+          "description": "Calibrated airspeed in m/s, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "static_pressure",
+          "description": "Static pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temperature",
+          "description": "Static temperature in K, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "unit",
+          "description": "Optional speed unit text kt, m/s, km/h or mph; empty means m/s.",
+          "type": "string",
+          "dimensionality": "scalar",
+          "options": {
+            "optional": true
+          }
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EAS_FROM_MACH",
+      "name": "EAS_FROM_MACH",
+      "description": "Returns the equivalent airspeed from the Mach number and the static pressure.",
+      "parameters": [
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "static_pressure",
+          "description": "Static pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "unit",
+          "description": "Optional speed unit text kt, m/s, km/h or mph; empty means m/s.",
+          "type": "string",
+          "dimensionality": "scalar",
+          "options": {
+            "optional": true
+          }
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EAS_FROM_TAS",
+      "name": "EAS_FROM_TAS",
+      "description": "Returns the equivalent airspeed from the true airspeed and the air density.",
+      "parameters": [
+        {
+          "name": "tas",
+          "description": "True airspeed in m/s, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "density",
+          "description": "Air density in kg/m^3, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "unit",
+          "description": "Optional speed unit text kt, m/s, km/h or mph; empty means m/s.",
+          "type": "string",
+          "dimensionality": "scalar",
+          "options": {
+            "optional": true
+          }
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TAS_FROM_EAS",
+      "name": "TAS_FROM_EAS",
+      "description": "Returns the true airspeed from the equivalent airspeed and the air density.",
+      "parameters": [
+        {
+          "name": "eas",
+          "description": "Equivalent airspeed in m/s, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "density",
+          "description": "Air density in kg/m^3, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "unit",
+          "description": "Optional speed unit text kt, m/s, km/h or mph; empty means m/s.",
+          "type": "string",
+          "dimensionality": "scalar",
+          "options": {
+            "optional": true
+          }
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EAS_FROM_CAS",
+      "name": "EAS_FROM_CAS",
+      "description": "Returns the equivalent airspeed from the calibrated airspeed and the static pressure.",
+      "parameters": [
+        {
+          "name": "cas",
+          "description": "Calibrated airspeed in m/s, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "static_pressure",
+          "description": "Static pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "unit",
+          "description": "Optional speed unit text kt, m/s, km/h or mph; empty means m/s.",
+          "type": "string",
+          "dimensionality": "scalar",
+          "options": {
+            "optional": true
+          }
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DYNAMIC_PRESSURE_GAMMA",
+      "name": "DYNAMIC_PRESSURE_GAMMA",
+      "description": "Returns the dynamic pressure for a gas with your own gamma.",
+      "parameters": [
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "static_pressure",
+          "description": "Static pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), above 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DYNAMIC_PRESSURE",
+      "name": "DYNAMIC_PRESSURE",
+      "description": "Returns the dynamic pressure, (gamma/2) P M^2, from the Mach number and the static pressure.",
+      "parameters": [
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "static_pressure",
+          "description": "Static pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DYNAMIC_PRESSURE_FROM_TAS",
+      "name": "DYNAMIC_PRESSURE_FROM_TAS",
+      "description": "Returns the dynamic pressure, rho V^2 / 2, from the density and the true airspeed.",
+      "parameters": [
+        {
+          "name": "tas",
+          "description": "True airspeed in m/s, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "density",
+          "description": "Air density in kg/m^3, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "unit",
+          "description": "Optional speed unit text kt, m/s, km/h or mph; empty means m/s.",
+          "type": "string",
+          "dimensionality": "scalar",
+          "options": {
+            "optional": true
+          }
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COMPRESSIBILITY_RATIO",
+      "name": "COMPRESSIBILITY_RATIO",
+      "description": "Returns the ratio of the impact pressure to the dynamic pressure at a Mach number.",
+      "parameters": [
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TOTAL_TEMPERATURE",
+      "name": "TOTAL_TEMPERATURE",
+      "description": "Returns the total temperature from the static temperature, the Mach number and the recovery factor.",
+      "parameters": [
+        {
+          "name": "static_temperature",
+          "description": "Static temperature in K, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "recovery_factor",
+          "description": "Recovery factor (no unit), 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STATIC_TEMPERATURE",
+      "name": "STATIC_TEMPERATURE",
+      "description": "Returns the static temperature from the total temperature, the Mach number and the recovery factor.",
+      "parameters": [
+        {
+          "name": "total_temperature",
+          "description": "Total temperature in K, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "recovery_factor",
+          "description": "Recovery factor (no unit), 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "KNOTS_TO_MS",
+      "name": "KNOTS_TO_MS",
+      "description": "Turns a speed in knots into metres per second (1852/3600).",
+      "parameters": [
+        {
+          "name": "knots",
+          "description": "Speed in kt, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FEET_TO_M",
+      "name": "FEET_TO_M",
+      "description": "Turns a length in feet into metres (0.3048).",
+      "parameters": [
+        {
+          "name": "feet",
+          "description": "Length in ft, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IMPACT_PRESSURE_AT_ALTITUDE",
+      "name": "IMPACT_PRESSURE_AT_ALTITUDE",
+      "description": "Returns the impact pressure at a Mach number and a geopotential altitude of the standard air.",
+      "parameters": [
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "altitude",
+          "description": "Geopotential altitude in m, inside the standard air.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CAS_FROM_MACH_AT_ALTITUDE",
+      "name": "CAS_FROM_MACH_AT_ALTITUDE",
+      "description": "Returns the calibrated airspeed at a Mach number and an altitude of the standard air.",
+      "parameters": [
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "altitude",
+          "description": "Geopotential altitude in m, inside the standard air.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "unit",
+          "description": "Optional speed unit text kt, m/s, km/h or mph; empty means m/s.",
+          "type": "string",
+          "dimensionality": "scalar",
+          "options": {
+            "optional": true
+          }
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MACH_FROM_CAS_AT_ALTITUDE",
+      "name": "MACH_FROM_CAS_AT_ALTITUDE",
+      "description": "Returns the Mach number from the calibrated airspeed at an altitude of the standard air.",
+      "parameters": [
+        {
+          "name": "cas",
+          "description": "Calibrated airspeed in m/s, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "altitude",
+          "description": "Geopotential altitude in m, inside the standard air.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "unit",
+          "description": "Optional speed unit text kt, m/s, km/h or mph; empty means m/s.",
+          "type": "string",
+          "dimensionality": "scalar",
+          "options": {
+            "optional": true
+          }
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TAS_FROM_MACH_AT_ALTITUDE",
+      "name": "TAS_FROM_MACH_AT_ALTITUDE",
+      "description": "Returns the true airspeed at a Mach number and an altitude of the standard air.",
+      "parameters": [
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "altitude",
+          "description": "Geopotential altitude in m, inside the standard air.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "unit",
+          "description": "Optional speed unit text kt, m/s, km/h or mph; empty means m/s.",
+          "type": "string",
+          "dimensionality": "scalar",
+          "options": {
+            "optional": true
+          }
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TAS_FROM_CAS_AT_ALTITUDE",
+      "name": "TAS_FROM_CAS_AT_ALTITUDE",
+      "description": "Returns the true airspeed from the calibrated airspeed at an altitude of the standard air.",
+      "parameters": [
+        {
+          "name": "cas",
+          "description": "Calibrated airspeed in m/s, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "altitude",
+          "description": "Geopotential altitude in m, inside the standard air.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "unit",
+          "description": "Optional speed unit text kt, m/s, km/h or mph; empty means m/s.",
+          "type": "string",
+          "dimensionality": "scalar",
+          "options": {
+            "optional": true
+          }
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CAS_FROM_TAS_AT_ALTITUDE",
+      "name": "CAS_FROM_TAS_AT_ALTITUDE",
+      "description": "Returns the calibrated airspeed from the true airspeed at an altitude of the standard air.",
+      "parameters": [
+        {
+          "name": "tas",
+          "description": "True airspeed in m/s, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "altitude",
+          "description": "Geopotential altitude in m, inside the standard air.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "unit",
+          "description": "Optional speed unit text kt, m/s, km/h or mph; empty means m/s.",
+          "type": "string",
+          "dimensionality": "scalar",
+          "options": {
+            "optional": true
+          }
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EAS_FROM_CAS_AT_ALTITUDE",
+      "name": "EAS_FROM_CAS_AT_ALTITUDE",
+      "description": "Returns the equivalent airspeed from the calibrated airspeed at an altitude of the standard air.",
+      "parameters": [
+        {
+          "name": "cas",
+          "description": "Calibrated airspeed in m/s, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "altitude",
+          "description": "Geopotential altitude in m, inside the standard air.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "unit",
+          "description": "Optional speed unit text kt, m/s, km/h or mph; empty means m/s.",
+          "type": "string",
+          "dimensionality": "scalar",
+          "options": {
+            "optional": true
+          }
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DYNAMIC_PRESSURE_AT_ALTITUDE",
+      "name": "DYNAMIC_PRESSURE_AT_ALTITUDE",
+      "description": "Returns the dynamic pressure at a Mach number and an altitude of the standard air.",
+      "parameters": [
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "altitude",
+          "description": "Geopotential altitude in m, inside the standard air.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SUTHERLAND_VISCOSITY",
+      "name": "SUTHERLAND_VISCOSITY",
+      "description": "Returns the dynamic viscosity of a gas at a temperature with the law of Sutherland.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Temperature in K, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu_ref",
+          "description": "Reference viscosity in Pa s, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_ref",
+          "description": "Reference temperature in K, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s",
+          "description": "Sutherland temperature in K, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "KINEMATIC_VISCOSITY",
+      "name": "KINEMATIC_VISCOSITY",
+      "description": "Returns the kinematic viscosity, the dynamic viscosity divided by the density.",
+      "parameters": [
+        {
+          "name": "mu",
+          "description": "Dynamic viscosity in Pa s, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "density",
+          "description": "Air density in kg/m^3, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "REYNOLDS_NUMBER",
+      "name": "REYNOLDS_NUMBER",
+      "description": "Returns the Reynolds number from the density, speed, length and dynamic viscosity.",
+      "parameters": [
+        {
+          "name": "density",
+          "description": "Air density in kg/m^3, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "speed",
+          "description": "Airspeed in m/s, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "length",
+          "description": "Length in m, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Dynamic viscosity in Pa s, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "unit",
+          "description": "Optional speed unit text kt, m/s, km/h or mph; empty means m/s.",
+          "type": "string",
+          "dimensionality": "scalar",
+          "options": {
+            "optional": true
+          }
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "REYNOLDS_PER_LENGTH",
+      "name": "REYNOLDS_PER_LENGTH",
+      "description": "Returns the Reynolds number per metre at a Mach number, static pressure, temperature and dynamic viscosity.",
+      "parameters": [
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "static_pressure",
+          "description": "Static pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temperature",
+          "description": "Static temperature in K, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Dynamic viscosity in Pa s, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "NACA4_THICKNESS_U",
       "name": "NACA4_THICKNESS_U",
       "description": "Returns the NACA 4-digit half thickness, with its standard deviation from the standard deviations of the inputs.",
