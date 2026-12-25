@@ -6,9 +6,10 @@ Does not read cobol/, code blocks, PROVENANCE.md, PLAN.md, docs/planning,
 docs/expansion or docs/sources. The key `row:` of a spec file stays.
 Standard library only. Use --self-test to run the self-test.
 """
+
 import re
 import sys
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 # Work notes that no page links to: path -> reason.
@@ -65,7 +66,9 @@ def scan_rust(text: str) -> list[tuple[int, str, str]]:
     return hits
 
 
-def targets(root: Path) -> Iterator[tuple[Path, object]]:
+def targets(
+    root: Path,
+) -> Iterator[tuple[Path, Callable[[str], list[tuple[int, str, str]]]]]:
     """Yield each (file, scanner) pair that the check reads."""
     md = [root / "README.md", root / "CHANGELOG.md"]
     md += sorted(root.glob("*/README.md"))
