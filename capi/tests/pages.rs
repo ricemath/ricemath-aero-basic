@@ -4,6 +4,9 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+mod tool_present;
+use tool_present::tool_present;
+
 const PAGE: &str = include_str!("../../docs/c-api.md");
 
 /// Remove the two-space list indent of a block and join the lines.
@@ -96,6 +99,9 @@ fn run_c(name: &str, source: &str) -> Vec<String> {
 /// Given the Quick start of the page, when each complete program runs, then it prints the block after it.
 #[test]
 fn quick_start_programs_print_the_page_output() {
+    if !tool_present("cc", "--version") {
+        return;
+    }
     let quick = PAGE
         .split("\n## Quick start\n")
         .nth(1)
@@ -123,6 +129,9 @@ fn quick_start_programs_print_the_page_output() {
 /// Given each function section, when its example runs inside `main`, then it prints the block after it.
 #[test]
 fn function_examples_print_the_page_output() {
+    if !tool_present("cc", "--version") {
+        return;
+    }
     let functions = PAGE
         .split("\n## Functions\n")
         .nth(1)
