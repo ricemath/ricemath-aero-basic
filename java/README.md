@@ -340,11 +340,11 @@ Angles are radians. Airfoil lengths are fractions of the chord. Wing coefficient
 
 **Inputs:** `h`, the geopotential altitude in m, from -5000 to 84852.
 
-**Result:** an `Atmosphere` with `temperature` (K), `pressure` (Pa), `density` (kg/m^3) and `speedOfSound` (m/s). The `float` call gives `AtmosphereF`.
+**Result:** four values: temperature (K), pressure (Pa), density (kg/m^3) and speed of sound (m/s). Java names them `temperature`, `pressure`, `density` and `speedOfSound`. The `float` call gives the same fields in single precision.
 
 **Errors:** `h` is not finite or is out of range (kind `INVALID_INPUT`).
 
-**Call:** `Atmosphere AeroBasic.standardAtmosphere(double h)`. Example: `AeroBasic.standardAtmosphere(0.0).pressure()` is 101325 Pa; `AtmosphereTest` checks it.
+**Call:** `Atmosphere AeroBasic.standardAtmosphere(double h)`. Example: at `h` 0 the pressure is 101325 Pa.
 
 ### geopotentialAltitude
 
@@ -374,7 +374,7 @@ Angles are radians. Airfoil lengths are fractions of the chord. Wing coefficient
 
 **In plain words:** Corrects a low-speed coefficient for compressibility. It holds for thin bodies below the critical Mach number, not near Mach 1. **Inputs:** `value` (no unit) and `mach`, from 0 up to but not including 1. **Result:** the corrected value, same unit as `value`. **Errors:** `value` is not finite or `mach` is out of range.
 
-**Call:** `double AeroBasic.prandtlGlauert(double value, double mach)`. Example: `prandtlGlauert(-0.6, 0.6)` is -0.75.
+**Call:** `double AeroBasic.prandtlGlauert(double value, double mach)`. Example: a value of -0.6 at Mach 0.6 gives -0.75.
 
 ### naca4Nodes
 
