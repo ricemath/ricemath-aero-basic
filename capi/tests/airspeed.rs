@@ -334,7 +334,12 @@ fn c_exports_replay_the_fixture_rows() {
         let mut f = l.split('\t');
         let name = f.next().unwrap();
         let _ = f.next();
-        let args: Vec<f64> = f.next().unwrap().split(',').map(|a| a.parse().unwrap()).collect();
+        let args: Vec<f64> = f
+            .next()
+            .unwrap()
+            .split(',')
+            .map(|a| a.parse().unwrap())
+            .collect();
         let want: f64 = f.next().unwrap().parse().unwrap();
         let e = table.iter().find(|e| e.name == name).expect(name);
         let (code, got, d) = (e.c64)(&args);
