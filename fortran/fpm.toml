@@ -31,6 +31,11 @@ name = "reference"
 source-dir = "test"
 main = "reference.f90"
 
+[[test]]
+name = "boundary"
+source-dir = "test"
+main = "boundary.f90"
+
 [[example]]
 name = "quickstart"
 source-dir = "example"

@@ -661,6 +661,82 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Uncertain form:** `naca6_mean_line_u` takes a measured number (value and standard deviation) for each real input, in the order of the plain call; `naca6_mean_line_propagate` also gives the gradient. A `near_limit` warning names an input that is within two standard deviations of its limit. Limits: a in [0,1), design_cl in (0,2], x in (0,1]. Corners and jumps: N6: x=a; E6: a=0 and x=1 logarithm limits; x=0 excluded. At a jump that output is unavailable, with the reason, and the other outputs are normal. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
+## Boundary layer functions: Fortran and COBOL forms
+
+Six boundary layer functions are now in the Fortran module (`aerobasic_<name>`, plain and measured form) and are called in COBOL with `CALL STATIC "rm_aerobasic_<name>"`. In COBOL the five one-step functions have the same call as the C library and are named on the COBOL page; `thwaites_theta` has a test call. Only `thwaites_theta` has no measured form, because its input is a list of stations.
+
+### kp_delta_star_ratio
+
+**In plain words:** Gives the displacement thickness of the boundary layer as a fraction of the layer thickness, for the Karman-Pohlhausen profile.
+
+**Inputs:** `lambda`, the pressure-gradient number, from -12 to 12 (no unit).
+
+**Result:** one number, the ratio of the displacement thickness to the layer thickness (no unit).
+
+**It fails when:** `lambda` is outside [-12, 12] or not finite. Fortran gives status kind invalid input and the field `lambda`.
+
+**Example:** Fortran `call aerobasic_kp_delta_star_ratio(0.0_c_double, out, status)` gives `out = 3.00000E-01` and `status = 0`.
+
+### kp_theta_ratio
+
+**In plain words:** Gives the momentum thickness of the boundary layer as a fraction of the layer thickness, for the Karman-Pohlhausen profile.
+
+**Inputs:** `lambda`, from -12 to 12 (no unit).
+
+**Result:** one number (no unit).
+
+**It fails when:** `lambda` is outside [-12, 12] or not finite.
+
+**Example:** Fortran `call aerobasic_kp_theta_ratio(0.0_c_double, out, status)` gives `out = 1.17460E-01` and `status = 0`. With `lambda = 12.5` the status is invalid input and the field is `lambda`.
+
+### kp_wall_shear_parameter
+
+**In plain words:** Gives the wall shear of the Karman-Pohlhausen profile as a number without unit.
+
+**Inputs:** `lambda`, from -12 to 12 (no unit).
+
+**Result:** one number (no unit).
+
+**It fails when:** `lambda` is outside [-12, 12] or not finite.
+
+**Example:** Fortran `call aerobasic_kp_wall_shear_parameter(0.0_c_double, out, status)` gives `out = 2.00000E+00` and `status = 0`.
+
+### ludwieg_tillmann_cf
+
+**In plain words:** Gives the skin-friction coefficient of a turbulent boundary layer from its shape factor and its momentum-thickness Reynolds number.
+
+**Inputs:** `h`, the shape factor, from 1.2 to 2.8 (no unit); `re_theta`, the Reynolds number from 250 to 10000 (no unit).
+
+**Result:** one number, the skin-friction coefficient (no unit).
+
+**It fails when:** an input is out of range or not finite. The field names the bad input.
+
+**Example:** Fortran `call aerobasic_ludwieg_tillmann_cf(1.4_c_double, 1000.0_c_double, out, status)` gives `out = 4.34245E-03` and `status = 0`.
+
+### thwaites_lambda
+
+**In plain words:** Gives the Thwaites pressure-gradient number from the momentum thickness, the viscosity and the change of the edge speed along the wall.
+
+**Inputs:** `theta` in length (not negative), `nu` in length squared per time (above 0), `dudx` in 1 per time.
+
+**Result:** one number (no unit).
+
+**It fails when:** an input is not finite, `theta` is negative or `nu` is not above 0.
+
+**Example:** Fortran `call aerobasic_thwaites_lambda(sqrt(0.075_c_double * 1.0e-5_c_double / 2.0_c_double), 1.0e-5_c_double, 2.0_c_double, out, status)` gives `out = 7.50000E-02` and `status = 0`.
+
+### thwaites_theta
+
+**In plain words:** Gives the momentum thickness at the last station of a surface from the edge speed at each station.
+
+**Inputs:** `x` in length (first value 0, strictly increasing), `u` in length per time (above 0, same count as `x`, at least 2), `nu` in length squared per time (above 0).
+
+**Result:** one number, the thickness at the last station, in length. This function has no measured form because its input is a list.
+
+**It fails when:** the lists differ in length or have fewer than 2 stations, `x` does not start at 0 or does not increase, `u` or `nu` is not above 0, or a value is not finite. Fortran gives status kind invalid input.
+
+**Example:** Fortran with `x = [0, 0.5, 1]`, `u = [10, 10, 10]` and `nu = 1.5e-5`: `call aerobasic_thwaites_theta(x, u, 1.5e-5_c_double, out, status)` gives `out = 8.21584E-04` and `status = 0`. COBOL gives the same value through `rm_aerobasic_thwaites_theta`.
+
 ## Uncertain forms of functions without a section above
 
 These functions have an uncertain form. Their plain calls do not change. The words are the same as above.
