@@ -47,9 +47,16 @@ All notable changes for users of ricemath-aero-basic. Each release has its own h
 - Add Rust `vlm_general` and `VlmOptions`: vortex lattice with cosine strips, chordwise rows, camber slopes, dihedral and the pitching moment (`CL`, `CDi`, `CM`).
 - Add Rust full-span asymmetric lifting line with rolling moment and a nonlinear section-curve callback.
 
-- Add Rust batch thickness, camber and elliptic-wing functions with scalar results.
-- Add typed batch length errors and scalar kernel identification.
-- Plain-words pages for the library and for every function: `docs/pages/functions.md`.
+## 0.1.2 (2026-12-14, Rust and Python)
+
+- JavaScript and TypeScript (npm) 0.1.2: 2026-12-17
+- Go 0.1.2: 2026-12-24
+- C library archives 0.1.2: 2026-12-17
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example: `docs/pages/functions.md`.
+- Rust: new batch functions `naca4_thickness_batch`, `naca4_camber_batch` and `elliptic_wing_batch`. Each one computes its function for many inputs in one call. Each result has the same bits as the function for one input, or its error.
+- Rust: if a slice has the wrong length, a batch call gives `BatchError` and writes nothing. `batch_kernel` gives the name of the code that the batch functions use.
+- Rust: the opt-in feature `simd` lets the batch functions use AVX2 or NEON processor steps. The default build does not use it and has no unsafe code.
+- Python: no change to the functions or their results.
 - A page `docs/pages/under-construction.md` for the languages that have no package yet.
 
 ## 0.1.1 (2026-12-08 on crates.io, Rust)
