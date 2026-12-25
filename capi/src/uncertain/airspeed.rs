@@ -139,16 +139,16 @@ fn check_corr<T: Float, const N: usize>(
 
 fn assemble_prop<T: Float, const N: usize>(
     value: T,
-    gradient: [f64; N],
-    names: [&'static str; N],
-    values: [f64; N],
+    gradient: &[f64; N],
+    names: &[&'static str; N],
+    values: &[f64; N],
     std_devs: &[T; N],
-    ranges: [Range; N],
+    ranges: &[Range; N],
     corr: Option<&[[T; N]; N]>,
 ) -> Result<Propagated<T, N>, UncertainError> {
-    let sd = check_std_devs(&names, std_devs)?;
+    let sd = check_std_devs(names, std_devs)?;
     let cm = check_corr(corr)?;
-    for g in &gradient {
+    for g in gradient {
         if !g.is_finite() {
             return Err(UncertainError::Unavailable(Unavailable {
                 reason: "no finite slope for an input",
@@ -170,7 +170,7 @@ fn assemble_prop<T: Float, const N: usize>(
         }));
     }
     let mut warning = None;
-    for (((v, u), n), r) in values.iter().zip(&sd).zip(&names).zip(&ranges) {
+    for (((v, u), n), r) in values.iter().zip(&sd).zip(names).zip(ranges) {
         let (lo, hi) = (v - 2.0 * u, v + 2.0 * u);
         if *u > 0.0 && (lo < r.lo || (r.lo_open && lo <= r.lo) || hi > r.hi) {
             warning = Some(Warning {
@@ -181,7 +181,7 @@ fn assemble_prop<T: Float, const N: usize>(
         }
     }
     let mut g_out = [T::ZERO; N];
-    for (dst, src) in g_out.iter_mut().zip(&gradient) {
+    for (dst, src) in g_out.iter_mut().zip(gradient) {
         *dst = T::from_f64(*src);
     }
     Ok(Propagated {
@@ -206,11 +206,11 @@ pub(super) fn mach_from_impact_pressure_propagate<T: Float>(
     let g = [1.0 / (p * slope), -(q / p) / (p * slope)];
     assemble_prop(
         value,
-        g,
-        ["qc", "static_pressure"],
-        [q, p],
+        &g,
+        &["qc", "static_pressure"],
+        &[q, p],
         std_devs,
-        [from(0.0, false), from(0.0, true)],
+        &[from(0.0, false), from(0.0, true)],
         corr,
     )
 }
@@ -231,11 +231,11 @@ pub(super) fn cas_from_mach_propagate<T: Float>(
     ];
     assemble_prop(
         value,
-        g,
-        ["mach", "static_pressure"],
-        [m, p],
+        &g,
+        &["mach", "static_pressure"],
+        &[m, p],
         std_devs,
-        [from(0.0, false), from(0.0, true)],
+        &[from(0.0, false), from(0.0, true)],
         corr,
     )
 }
@@ -258,11 +258,11 @@ pub(super) fn tas_from_cas_propagate<T: Float>(
     let g = [a * dm_dcas, a * dm_dpres, m * a / (2.0 * t)];
     assemble_prop(
         value,
-        g,
-        ["cas", "static_pressure", "temperature"],
-        [c, p, t],
+        &g,
+        &["cas", "static_pressure", "temperature"],
+        &[c, p, t],
         std_devs,
-        [from(0.0, false), from(0.0, true), from(0.0, true)],
+        &[from(0.0, false), from(0.0, true), from(0.0, true)],
         corr,
     )
 }
@@ -287,11 +287,11 @@ pub(super) fn total_temperature_propagate<T: Float>(
     ];
     assemble_prop(
         value,
-        g,
-        ["static_temperature", "mach", "recovery_factor"],
-        [t, m, r],
+        &g,
+        &["static_temperature", "mach", "recovery_factor"],
+        &[t, m, r],
         std_devs,
-        [
+        &[
             from(0.0, true),
             from(0.0, false),
             Range {
