@@ -60,7 +60,7 @@ On another platform, use the compiler and the library format of that platform. M
 
 ## Quick start
 
-This program calls five functions and prints the results. It is a complete program. Run it after you add the folders to the path.
+This program calls nine functions and prints the results. The last calls change knots and feet to SI units with the unit helpers. It is a complete program. Run it after you add the folders to the path.
 
 <!-- example script: matlab/examples/example.m -->
 ```matlab
@@ -79,6 +79,11 @@ fprintf('single thin airfoil lift: %.12g\n', thin.cl);
 [result, err] = ricemath.aerobasic.naca4_thickness(0, 0.3, 0);
 assert(isempty(result));
 fprintf('error %.12g %s: %s\n', err.status, err.kind_name, err.message);
+% The plain functions take SI units: change knots and feet with the unit helpers first.
+cas = ricemath.aerobasic.knots_to_ms(250);
+altitude = ricemath.aerobasic.feet_to_m(35000);
+tas = ricemath.aerobasic.tas_from_cas_at_altitude(cas, altitude);
+fprintf('true airspeed: %.12g m/s\n', tas);
 ```
 
 This is the exact printed output:
@@ -91,6 +96,7 @@ Joukowski lift: 0.96485869199 chord: 4.03360419291
 wing lift: 0.251225472122 induced drag: 0.00251123573304
 single thin airfoil lift: 0.541954159737
 error 257 invalid_input: invalid input t: must be finite and greater than 0
+true airspeed: 219.791223289 m/s
 ```
 
 To catch an error, use `try` and `catch`. The call below gives a thickness of 0, which is out of range. The error identifier tells you the kind of error.
@@ -835,6 +841,1308 @@ CL: 0.243715104791 CDi: 0.00210770467966
 ```
 
 **Method:** It puts one horseshoe vortex on each strip and solves the linear equations for the strength of each vortex.
+
+### `impact_pressure_gamma`
+
+**In plain words:** Tells you the pressure that a pitot probe reads above the static pressure, for a gas with any ratio of specific heats. The result is the impact pressure in Pa.
+
+**Call:** `ricemath.aerobasic.impact_pressure_gamma(mach, static_pressure, gamma)` or `[result, err] = ricemath.aerobasic.impact_pressure_gamma(mach, static_pressure, gamma)`. Octave and MATLAB use the same call.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mach` | double or single scalar or array | none | Mach number. | 0 or more. |
+| `static_pressure` | double or single scalar or array | Pa | Static pressure of the air. | Above 0. |
+| `gamma` | double or single scalar or array | none | Ratio of specific heats of the gas. | Above 1. |
+
+**Result:** A number: the impact pressure in Pa.
+
+**Errors:** The one-output call throws an error with the identifier in the first column. The two-output call puts the same kind in `err.kind_name`.
+
+| Identifier | Cause | How to fix |
+|---|---|---|
+| `ricemath:aerobasic:invalid_input` | An input is out of range, as the Inputs table shows. | Use a value inside the limits of the Inputs table. |
+| `ricemath:aerobasic:not_finite` | An input or a result is not a finite number. | Give finite numbers. Change the inputs so that the result has a value. |
+| `ricemath:aerobasic:usage` | You gave the wrong number of arguments, or an argument that is complex, sparse or of the wrong shape. | Check the call. Use real scalars or real vectors. |
+
+**Example:**
+
+```matlab
+value = ricemath.aerobasic.impact_pressure_gamma(0.8, 26436.0, 1.4);
+fprintf('value: %.12g\n', value);
+```
+
+Printed output:
+
+```text
+value: 13861.4524927
+```
+
+**Method:** Isentropic stagnation in the subsonic case and the normal shock in the supersonic case.
+
+### `impact_pressure`
+
+**In plain words:** Tells you the pressure that a pitot probe reads above the static pressure, for air. The result is the impact pressure in Pa.
+
+**Call:** `ricemath.aerobasic.impact_pressure(mach, static_pressure)` or `[result, err] = ricemath.aerobasic.impact_pressure(mach, static_pressure)`. Octave and MATLAB use the same call.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mach` | double or single scalar or array | none | Mach number. | 0 or more. |
+| `static_pressure` | double or single scalar or array | Pa | Static pressure of the air. | Above 0. |
+
+**Result:** A number: the impact pressure in Pa.
+
+**Errors:** The one-output call throws an error with the identifier in the first column. The two-output call puts the same kind in `err.kind_name`.
+
+| Identifier | Cause | How to fix |
+|---|---|---|
+| `ricemath:aerobasic:invalid_input` | An input is out of range, as the Inputs table shows. | Use a value inside the limits of the Inputs table. |
+| `ricemath:aerobasic:not_finite` | An input or a result is not a finite number. | Give finite numbers. Change the inputs so that the result has a value. |
+| `ricemath:aerobasic:usage` | You gave the wrong number of arguments, or an argument that is complex, sparse or of the wrong shape. | Check the call. Use real scalars or real vectors. |
+
+**Example:**
+
+```matlab
+value = ricemath.aerobasic.impact_pressure(0.8, 26436.0);
+fprintf('value: %.12g\n', value);
+```
+
+Printed output:
+
+```text
+value: 13861.4524927
+```
+
+**Method:** The same as the gamma form with gamma 1.4.
+
+### `mach_from_impact_pressure_gamma`
+
+**In plain words:** Tells you the Mach number from the impact pressure, for a gas with any ratio of specific heats. The result is the Mach number.
+
+**Call:** `ricemath.aerobasic.mach_from_impact_pressure_gamma(qc, static_pressure, gamma)` or `[result, err] = ricemath.aerobasic.mach_from_impact_pressure_gamma(qc, static_pressure, gamma)`. Octave and MATLAB use the same call.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `qc` | double or single scalar or array | Pa | Impact pressure (pitot pressure minus static pressure). | 0 or more. |
+| `static_pressure` | double or single scalar or array | Pa | Static pressure of the air. | Above 0. |
+| `gamma` | double or single scalar or array | none | Ratio of specific heats of the gas. | Above 1. |
+
+**Result:** A number: the Mach number.
+
+**Errors:** The one-output call throws an error with the identifier in the first column. The two-output call puts the same kind in `err.kind_name`.
+
+| Identifier | Cause | How to fix |
+|---|---|---|
+| `ricemath:aerobasic:invalid_input` | An input is out of range, as the Inputs table shows. | Use a value inside the limits of the Inputs table. |
+| `ricemath:aerobasic:not_finite` | An input or a result is not a finite number. | Give finite numbers. Change the inputs so that the result has a value. |
+| `ricemath:aerobasic:usage` | You gave the wrong number of arguments, or an argument that is complex, sparse or of the wrong shape. | Check the call. Use real scalars or real vectors. |
+
+**Example:**
+
+```matlab
+value = ricemath.aerobasic.mach_from_impact_pressure_gamma(9000.0, 26436.0, 1.4);
+fprintf('value: %.12g\n', value);
+```
+
+Printed output:
+
+```text
+value: 0.66075208639
+```
+
+**Method:** A closed form in the subsonic case and a bisection in the supersonic case.
+
+### `mach_from_impact_pressure`
+
+**In plain words:** Tells you the Mach number from the impact pressure, for air. The result is the Mach number.
+
+**Call:** `ricemath.aerobasic.mach_from_impact_pressure(qc, static_pressure)` or `[result, err] = ricemath.aerobasic.mach_from_impact_pressure(qc, static_pressure)`. Octave and MATLAB use the same call.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `qc` | double or single scalar or array | Pa | Impact pressure (pitot pressure minus static pressure). | 0 or more. |
+| `static_pressure` | double or single scalar or array | Pa | Static pressure of the air. | Above 0. |
+
+**Result:** A number: the Mach number.
+
+**Errors:** The one-output call throws an error with the identifier in the first column. The two-output call puts the same kind in `err.kind_name`.
+
+| Identifier | Cause | How to fix |
+|---|---|---|
+| `ricemath:aerobasic:invalid_input` | An input is out of range, as the Inputs table shows. | Use a value inside the limits of the Inputs table. |
+| `ricemath:aerobasic:not_finite` | An input or a result is not a finite number. | Give finite numbers. Change the inputs so that the result has a value. |
+| `ricemath:aerobasic:usage` | You gave the wrong number of arguments, or an argument that is complex, sparse or of the wrong shape. | Check the call. Use real scalars or real vectors. |
+
+**Example:**
+
+```matlab
+value = ricemath.aerobasic.mach_from_impact_pressure(9000.0, 26436.0);
+fprintf('value: %.12g\n', value);
+```
+
+Printed output:
+
+```text
+value: 0.66075208639
+```
+
+**Method:** The same as the gamma form with gamma 1.4.
+
+### `cas_from_mach`
+
+**In plain words:** Tells you the calibrated airspeed for a Mach number and a static pressure. The result is the calibrated airspeed in m/s.
+
+**Call:** `ricemath.aerobasic.cas_from_mach(mach, static_pressure)` or `[result, err] = ricemath.aerobasic.cas_from_mach(mach, static_pressure)`. Octave and MATLAB use the same call.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mach` | double or single scalar or array | none | Mach number. | 0 or more. |
+| `static_pressure` | double or single scalar or array | Pa | Static pressure of the air. | Above 0. |
+
+**Result:** A number: the calibrated airspeed in m/s.
+
+**Errors:** The one-output call throws an error with the identifier in the first column. The two-output call puts the same kind in `err.kind_name`.
+
+| Identifier | Cause | How to fix |
+|---|---|---|
+| `ricemath:aerobasic:invalid_input` | An input is out of range, as the Inputs table shows. | Use a value inside the limits of the Inputs table. |
+| `ricemath:aerobasic:not_finite` | An input or a result is not a finite number. | Give finite numbers. Change the inputs so that the result has a value. |
+| `ricemath:aerobasic:usage` | You gave the wrong number of arguments, or an argument that is complex, sparse or of the wrong shape. | Check the call. Use real scalars or real vectors. |
+
+**Example:**
+
+```matlab
+value = ricemath.aerobasic.cas_from_mach(0.8, 26436.0);
+fprintf('value: %.12g\n', value);
+```
+
+Printed output:
+
+```text
+value: 146.984377336
+```
+
+**Method:** The speed at sea level that gives the same impact pressure.
+
+### `mach_from_cas`
+
+**In plain words:** Tells you the Mach number for a calibrated airspeed and a static pressure. The result is the Mach number.
+
+**Call:** `ricemath.aerobasic.mach_from_cas(cas, static_pressure)` or `[result, err] = ricemath.aerobasic.mach_from_cas(cas, static_pressure)`. Octave and MATLAB use the same call.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `cas` | double or single scalar or array | m/s | Calibrated airspeed. | 0 or more. |
+| `static_pressure` | double or single scalar or array | Pa | Static pressure of the air. | Above 0. |
+
+**Result:** A number: the Mach number.
+
+**Errors:** The one-output call throws an error with the identifier in the first column. The two-output call puts the same kind in `err.kind_name`.
+
+| Identifier | Cause | How to fix |
+|---|---|---|
+| `ricemath:aerobasic:invalid_input` | An input is out of range, as the Inputs table shows. | Use a value inside the limits of the Inputs table. |
+| `ricemath:aerobasic:not_finite` | An input or a result is not a finite number. | Give finite numbers. Change the inputs so that the result has a value. |
+| `ricemath:aerobasic:usage` | You gave the wrong number of arguments, or an argument that is complex, sparse or of the wrong shape. | Check the call. Use real scalars or real vectors. |
+
+**Example:**
+
+```matlab
+value = ricemath.aerobasic.mach_from_cas(200.0, 26436.0);
+fprintf('value: %.12g\n', value);
+```
+
+Printed output:
+
+```text
+value: 1.05055470351
+```
+
+**Method:** The inverse of cas_from_mach.
+
+### `tas_from_mach`
+
+**In plain words:** Tells you the true airspeed for a Mach number and a temperature. The result is the true airspeed in m/s.
+
+**Call:** `ricemath.aerobasic.tas_from_mach(mach, temperature)` or `[result, err] = ricemath.aerobasic.tas_from_mach(mach, temperature)`. Octave and MATLAB use the same call.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mach` | double or single scalar or array | none | Mach number. | 0 or more. |
+| `temperature` | double or single scalar or array | K | Static air temperature. | Above 0. |
+
+**Result:** A number: the true airspeed in m/s.
+
+**Errors:** The one-output call throws an error with the identifier in the first column. The two-output call puts the same kind in `err.kind_name`.
+
+| Identifier | Cause | How to fix |
+|---|---|---|
+| `ricemath:aerobasic:invalid_input` | An input is out of range, as the Inputs table shows. | Use a value inside the limits of the Inputs table. |
+| `ricemath:aerobasic:not_finite` | An input or a result is not a finite number. | Give finite numbers. Change the inputs so that the result has a value. |
+| `ricemath:aerobasic:usage` | You gave the wrong number of arguments, or an argument that is complex, sparse or of the wrong shape. | Check the call. Use real scalars or real vectors. |
+
+**Example:**
+
+```matlab
+value = ricemath.aerobasic.tas_from_mach(0.8, 223.15);
+fprintf('value: %.12g\n', value);
+```
+
+Printed output:
+
+```text
+value: 239.570616213
+```
+
+**Method:** Mach number times the speed of sound.
+
+### `mach_from_tas`
+
+**In plain words:** Tells you the Mach number for a true airspeed and a temperature. The result is the Mach number.
+
+**Call:** `ricemath.aerobasic.mach_from_tas(tas, temperature)` or `[result, err] = ricemath.aerobasic.mach_from_tas(tas, temperature)`. Octave and MATLAB use the same call.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tas` | double or single scalar or array | m/s | True airspeed. | 0 or more. |
+| `temperature` | double or single scalar or array | K | Static air temperature. | Above 0. |
+
+**Result:** A number: the Mach number.
+
+**Errors:** The one-output call throws an error with the identifier in the first column. The two-output call puts the same kind in `err.kind_name`.
+
+| Identifier | Cause | How to fix |
+|---|---|---|
+| `ricemath:aerobasic:invalid_input` | An input is out of range, as the Inputs table shows. | Use a value inside the limits of the Inputs table. |
+| `ricemath:aerobasic:not_finite` | An input or a result is not a finite number. | Give finite numbers. Change the inputs so that the result has a value. |
+| `ricemath:aerobasic:usage` | You gave the wrong number of arguments, or an argument that is complex, sparse or of the wrong shape. | Check the call. Use real scalars or real vectors. |
+
+**Example:**
+
+```matlab
+value = ricemath.aerobasic.mach_from_tas(240.0, 223.15);
+fprintf('value: %.12g\n', value);
+```
+
+Printed output:
+
+```text
+value: 0.801433844582
+```
+
+**Method:** The inverse of tas_from_mach.
+
+### `cas_from_tas`
+
+**In plain words:** Tells you the calibrated airspeed for a true airspeed, a static pressure and a temperature. The result is the calibrated airspeed in m/s.
+
+**Call:** `ricemath.aerobasic.cas_from_tas(tas, static_pressure, temperature)` or `[result, err] = ricemath.aerobasic.cas_from_tas(tas, static_pressure, temperature)`. Octave and MATLAB use the same call.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tas` | double or single scalar or array | m/s | True airspeed. | 0 or more. |
+| `static_pressure` | double or single scalar or array | Pa | Static pressure of the air. | Above 0. |
+| `temperature` | double or single scalar or array | K | Static air temperature. | Above 0. |
+
+**Result:** A number: the calibrated airspeed in m/s.
+
+**Errors:** The one-output call throws an error with the identifier in the first column. The two-output call puts the same kind in `err.kind_name`.
+
+| Identifier | Cause | How to fix |
+|---|---|---|
+| `ricemath:aerobasic:invalid_input` | An input is out of range, as the Inputs table shows. | Use a value inside the limits of the Inputs table. |
+| `ricemath:aerobasic:not_finite` | An input or a result is not a finite number. | Give finite numbers. Change the inputs so that the result has a value. |
+| `ricemath:aerobasic:usage` | You gave the wrong number of arguments, or an argument that is complex, sparse or of the wrong shape. | Check the call. Use real scalars or real vectors. |
+
+**Example:**
+
+```matlab
+value = ricemath.aerobasic.cas_from_tas(240.0, 26436.0, 223.15);
+fprintf('value: %.12g\n', value);
+```
+
+Printed output:
+
+```text
+value: 147.275187808
+```
+
+**Method:** True airspeed to Mach number, then to calibrated airspeed.
+
+### `tas_from_cas`
+
+**In plain words:** Tells you the true airspeed for a calibrated airspeed, a static pressure and a temperature. The result is the true airspeed in m/s.
+
+**Call:** `ricemath.aerobasic.tas_from_cas(cas, static_pressure, temperature)` or `[result, err] = ricemath.aerobasic.tas_from_cas(cas, static_pressure, temperature)`. Octave and MATLAB use the same call.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `cas` | double or single scalar or array | m/s | Calibrated airspeed. | 0 or more. |
+| `static_pressure` | double or single scalar or array | Pa | Static pressure of the air. | Above 0. |
+| `temperature` | double or single scalar or array | K | Static air temperature. | Above 0. |
+
+**Result:** A number: the true airspeed in m/s.
+
+**Errors:** The one-output call throws an error with the identifier in the first column. The two-output call puts the same kind in `err.kind_name`.
+
+| Identifier | Cause | How to fix |
+|---|---|---|
+| `ricemath:aerobasic:invalid_input` | An input is out of range, as the Inputs table shows. | Use a value inside the limits of the Inputs table. |
+| `ricemath:aerobasic:not_finite` | An input or a result is not a finite number. | Give finite numbers. Change the inputs so that the result has a value. |
+| `ricemath:aerobasic:usage` | You gave the wrong number of arguments, or an argument that is complex, sparse or of the wrong shape. | Check the call. Use real scalars or real vectors. |
+
+**Example:**
+
+```matlab
+value = ricemath.aerobasic.tas_from_cas(200.0, 26436.0, 223.15);
+fprintf('value: %.12g\n', value);
+```
+
+Printed output:
+
+```text
+value: 314.602547106
+```
+
+**Method:** Calibrated airspeed to Mach number, then to true airspeed.
+
+### `eas_from_mach`
+
+**In plain words:** Tells you the equivalent airspeed for a Mach number and a static pressure. The result is the equivalent airspeed in m/s.
+
+**Call:** `ricemath.aerobasic.eas_from_mach(mach, static_pressure)` or `[result, err] = ricemath.aerobasic.eas_from_mach(mach, static_pressure)`. Octave and MATLAB use the same call.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mach` | double or single scalar or array | none | Mach number. | 0 or more. |
+| `static_pressure` | double or single scalar or array | Pa | Static pressure of the air. | Above 0. |
+
+**Result:** A number: the equivalent airspeed in m/s.
+
+**Errors:** The one-output call throws an error with the identifier in the first column. The two-output call puts the same kind in `err.kind_name`.
+
+| Identifier | Cause | How to fix |
+|---|---|---|
+| `ricemath:aerobasic:invalid_input` | An input is out of range, as the Inputs table shows. | Use a value inside the limits of the Inputs table. |
+| `ricemath:aerobasic:not_finite` | An input or a result is not a finite number. | Give finite numbers. Change the inputs so that the result has a value. |
+| `ricemath:aerobasic:usage` | You gave the wrong number of arguments, or an argument that is complex, sparse or of the wrong shape. | Check the call. Use real scalars or real vectors. |
+
+**Example:**
+
+```matlab
+value = ricemath.aerobasic.eas_from_mach(0.8, 26436.0);
+fprintf('value: %.12g\n', value);
+```
+
+Printed output:
+
+```text
+value: 139.054158651
+```
+
+**Method:** Sea-level speed of sound times Mach times the square root of the pressure ratio.
+
+### `eas_from_tas`
+
+**In plain words:** Tells you the equivalent airspeed for a true airspeed and a density. The result is the equivalent airspeed in m/s.
+
+**Call:** `ricemath.aerobasic.eas_from_tas(tas, density)` or `[result, err] = ricemath.aerobasic.eas_from_tas(tas, density)`. Octave and MATLAB use the same call.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tas` | double or single scalar or array | m/s | True airspeed. | 0 or more. |
+| `density` | double or single scalar or array | kg/m^3 | Air density. | Above 0. |
+
+**Result:** A number: the equivalent airspeed in m/s.
+
+**Errors:** The one-output call throws an error with the identifier in the first column. The two-output call puts the same kind in `err.kind_name`.
+
+| Identifier | Cause | How to fix |
+|---|---|---|
+| `ricemath:aerobasic:invalid_input` | An input is out of range, as the Inputs table shows. | Use a value inside the limits of the Inputs table. |
+| `ricemath:aerobasic:not_finite` | An input or a result is not a finite number. | Give finite numbers. Change the inputs so that the result has a value. |
+| `ricemath:aerobasic:usage` | You gave the wrong number of arguments, or an argument that is complex, sparse or of the wrong shape. | Check the call. Use real scalars or real vectors. |
+
+**Example:**
+
+```matlab
+value = ricemath.aerobasic.eas_from_tas(240.0, 0.4135);
+fprintf('value: %.12g\n', value);
+```
+
+Printed output:
+
+```text
+value: 139.437986837
+```
+
+**Method:** True airspeed times the square root of the density ratio.
+
+### `tas_from_eas`
+
+**In plain words:** Tells you the true airspeed for an equivalent airspeed and a density. The result is the true airspeed in m/s.
+
+**Call:** `ricemath.aerobasic.tas_from_eas(eas, density)` or `[result, err] = ricemath.aerobasic.tas_from_eas(eas, density)`. Octave and MATLAB use the same call.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `eas` | double or single scalar or array | m/s | Equivalent airspeed. | 0 or more. |
+| `density` | double or single scalar or array | kg/m^3 | Air density. | Above 0. |
+
+**Result:** A number: the true airspeed in m/s.
+
+**Errors:** The one-output call throws an error with the identifier in the first column. The two-output call puts the same kind in `err.kind_name`.
+
+| Identifier | Cause | How to fix |
+|---|---|---|
+| `ricemath:aerobasic:invalid_input` | An input is out of range, as the Inputs table shows. | Use a value inside the limits of the Inputs table. |
+| `ricemath:aerobasic:not_finite` | An input or a result is not a finite number. | Give finite numbers. Change the inputs so that the result has a value. |
+| `ricemath:aerobasic:usage` | You gave the wrong number of arguments, or an argument that is complex, sparse or of the wrong shape. | Check the call. Use real scalars or real vectors. |
+
+**Example:**
+
+```matlab
+value = ricemath.aerobasic.tas_from_eas(150.0, 0.4135);
+fprintf('value: %.12g\n', value);
+```
+
+Printed output:
+
+```text
+value: 258.179286841
+```
+
+**Method:** The inverse of eas_from_tas.
+
+### `eas_from_cas`
+
+**In plain words:** Tells you the equivalent airspeed for a calibrated airspeed and a static pressure. The result is the equivalent airspeed in m/s.
+
+**Call:** `ricemath.aerobasic.eas_from_cas(cas, static_pressure)` or `[result, err] = ricemath.aerobasic.eas_from_cas(cas, static_pressure)`. Octave and MATLAB use the same call.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `cas` | double or single scalar or array | m/s | Calibrated airspeed. | 0 or more. |
+| `static_pressure` | double or single scalar or array | Pa | Static pressure of the air. | Above 0. |
+
+**Result:** A number: the equivalent airspeed in m/s.
+
+**Errors:** The one-output call throws an error with the identifier in the first column. The two-output call puts the same kind in `err.kind_name`.
+
+| Identifier | Cause | How to fix |
+|---|---|---|
+| `ricemath:aerobasic:invalid_input` | An input is out of range, as the Inputs table shows. | Use a value inside the limits of the Inputs table. |
+| `ricemath:aerobasic:not_finite` | An input or a result is not a finite number. | Give finite numbers. Change the inputs so that the result has a value. |
+| `ricemath:aerobasic:usage` | You gave the wrong number of arguments, or an argument that is complex, sparse or of the wrong shape. | Check the call. Use real scalars or real vectors. |
+
+**Example:**
+
+```matlab
+value = ricemath.aerobasic.eas_from_cas(200.0, 26436.0);
+fprintf('value: %.12g\n', value);
+```
+
+Printed output:
+
+```text
+value: 182.605000517
+```
+
+**Method:** Calibrated airspeed to Mach number, then to equivalent airspeed.
+
+### `dynamic_pressure_gamma`
+
+**In plain words:** Tells you the dynamic pressure for a Mach number, a static pressure and a ratio of specific heats. The result is the dynamic pressure in Pa.
+
+**Call:** `ricemath.aerobasic.dynamic_pressure_gamma(mach, static_pressure, gamma)` or `[result, err] = ricemath.aerobasic.dynamic_pressure_gamma(mach, static_pressure, gamma)`. Octave and MATLAB use the same call.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mach` | double or single scalar or array | none | Mach number. | 0 or more. |
+| `static_pressure` | double or single scalar or array | Pa | Static pressure of the air. | Above 0. |
+| `gamma` | double or single scalar or array | none | Ratio of specific heats of the gas. | Above 1. |
+
+**Result:** A number: the dynamic pressure in Pa.
+
+**Errors:** The one-output call throws an error with the identifier in the first column. The two-output call puts the same kind in `err.kind_name`.
+
+| Identifier | Cause | How to fix |
+|---|---|---|
+| `ricemath:aerobasic:invalid_input` | An input is out of range, as the Inputs table shows. | Use a value inside the limits of the Inputs table. |
+| `ricemath:aerobasic:not_finite` | An input or a result is not a finite number. | Give finite numbers. Change the inputs so that the result has a value. |
+| `ricemath:aerobasic:usage` | You gave the wrong number of arguments, or an argument that is complex, sparse or of the wrong shape. | Check the call. Use real scalars or real vectors. |
+
+**Example:**
+
+```matlab
+value = ricemath.aerobasic.dynamic_pressure_gamma(0.8, 26436.0, 1.4);
+fprintf('value: %.12g\n', value);
+```
+
+Printed output:
+
+```text
+value: 11843.328
+```
+
+**Method:** Half of gamma times the static pressure times the Mach number squared.
+
+### `dynamic_pressure`
+
+**In plain words:** Tells you the dynamic pressure for a Mach number and a static pressure, for air. The result is the dynamic pressure in Pa.
+
+**Call:** `ricemath.aerobasic.dynamic_pressure(mach, static_pressure)` or `[result, err] = ricemath.aerobasic.dynamic_pressure(mach, static_pressure)`. Octave and MATLAB use the same call.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mach` | double or single scalar or array | none | Mach number. | 0 or more. |
+| `static_pressure` | double or single scalar or array | Pa | Static pressure of the air. | Above 0. |
+
+**Result:** A number: the dynamic pressure in Pa.
+
+**Errors:** The one-output call throws an error with the identifier in the first column. The two-output call puts the same kind in `err.kind_name`.
+
+| Identifier | Cause | How to fix |
+|---|---|---|
+| `ricemath:aerobasic:invalid_input` | An input is out of range, as the Inputs table shows. | Use a value inside the limits of the Inputs table. |
+| `ricemath:aerobasic:not_finite` | An input or a result is not a finite number. | Give finite numbers. Change the inputs so that the result has a value. |
+| `ricemath:aerobasic:usage` | You gave the wrong number of arguments, or an argument that is complex, sparse or of the wrong shape. | Check the call. Use real scalars or real vectors. |
+
+**Example:**
+
+```matlab
+value = ricemath.aerobasic.dynamic_pressure(0.8, 26436.0);
+fprintf('value: %.12g\n', value);
+```
+
+Printed output:
+
+```text
+value: 11843.328
+```
+
+**Method:** The same as the gamma form with gamma 1.4.
+
+### `dynamic_pressure_from_tas`
+
+**In plain words:** Tells you the dynamic pressure for a true airspeed and a density. The result is the dynamic pressure in Pa.
+
+**Call:** `ricemath.aerobasic.dynamic_pressure_from_tas(tas, density)` or `[result, err] = ricemath.aerobasic.dynamic_pressure_from_tas(tas, density)`. Octave and MATLAB use the same call.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tas` | double or single scalar or array | m/s | True airspeed. | 0 or more. |
+| `density` | double or single scalar or array | kg/m^3 | Air density. | Above 0. |
+
+**Result:** A number: the dynamic pressure in Pa.
+
+**Errors:** The one-output call throws an error with the identifier in the first column. The two-output call puts the same kind in `err.kind_name`.
+
+| Identifier | Cause | How to fix |
+|---|---|---|
+| `ricemath:aerobasic:invalid_input` | An input is out of range, as the Inputs table shows. | Use a value inside the limits of the Inputs table. |
+| `ricemath:aerobasic:not_finite` | An input or a result is not a finite number. | Give finite numbers. Change the inputs so that the result has a value. |
+| `ricemath:aerobasic:usage` | You gave the wrong number of arguments, or an argument that is complex, sparse or of the wrong shape. | Check the call. Use real scalars or real vectors. |
+
+**Example:**
+
+```matlab
+value = ricemath.aerobasic.dynamic_pressure_from_tas(240.0, 0.4135);
+fprintf('value: %.12g\n', value);
+```
+
+Printed output:
+
+```text
+value: 11908.8
+```
+
+**Method:** Half of the density times the speed squared.
+
+### `compressibility_ratio`
+
+**In plain words:** Tells you the ratio of the impact pressure to the dynamic pressure at a Mach number. The result is the ratio, no unit.
+
+**Call:** `ricemath.aerobasic.compressibility_ratio(mach)` or `[result, err] = ricemath.aerobasic.compressibility_ratio(mach)`. Octave and MATLAB use the same call.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mach` | double or single scalar or array | none | Mach number. | 0 or more. |
+
+**Result:** A number: the ratio, no unit.
+
+**Errors:** The one-output call throws an error with the identifier in the first column. The two-output call puts the same kind in `err.kind_name`.
+
+| Identifier | Cause | How to fix |
+|---|---|---|
+| `ricemath:aerobasic:invalid_input` | An input is out of range, as the Inputs table shows. | Use a value inside the limits of the Inputs table. |
+| `ricemath:aerobasic:not_finite` | An input or a result is not a finite number. | Give finite numbers. Change the inputs so that the result has a value. |
+| `ricemath:aerobasic:usage` | You gave the wrong number of arguments, or an argument that is complex, sparse or of the wrong shape. | Check the call. Use real scalars or real vectors. |
+
+**Example:**
+
+```matlab
+value = ricemath.aerobasic.compressibility_ratio(0.8);
+fprintf('value: %.12g\n', value);
+```
+
+Printed output:
+
+```text
+value: 1.17040180705
+```
+
+**Method:** It is 1 at Mach 0 and grows with the Mach number.
+
+### `total_temperature`
+
+**In plain words:** Tells you the total temperature that a probe reads for a static temperature and a Mach number. The result is the total temperature in K.
+
+**Call:** `ricemath.aerobasic.total_temperature(static_temperature, mach, recovery_factor)` or `[result, err] = ricemath.aerobasic.total_temperature(static_temperature, mach, recovery_factor)`. Octave and MATLAB use the same call.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `static_temperature` | double or single scalar or array | K | Static temperature. | Above 0. |
+| `mach` | double or single scalar or array | none | Mach number. | 0 or more. |
+| `recovery_factor` | double or single scalar or array | none | Recovery factor of the probe. | 0 to 1. |
+
+**Result:** A number: the total temperature in K.
+
+**Errors:** The one-output call throws an error with the identifier in the first column. The two-output call puts the same kind in `err.kind_name`.
+
+| Identifier | Cause | How to fix |
+|---|---|---|
+| `ricemath:aerobasic:invalid_input` | An input is out of range, as the Inputs table shows. | Use a value inside the limits of the Inputs table. |
+| `ricemath:aerobasic:not_finite` | An input or a result is not a finite number. | Give finite numbers. Change the inputs so that the result has a value. |
+| `ricemath:aerobasic:usage` | You gave the wrong number of arguments, or an argument that is complex, sparse or of the wrong shape. | Check the call. Use real scalars or real vectors. |
+
+**Example:**
+
+```matlab
+value = ricemath.aerobasic.total_temperature(223.15, 0.8, 1.0);
+fprintf('value: %.12g\n', value);
+```
+
+Printed output:
+
+```text
+value: 251.7132
+```
+
+**Method:** Static temperature times one plus the recovery factor times 0.2 Mach squared.
+
+### `static_temperature`
+
+**In plain words:** Tells you the static temperature for a total temperature and a Mach number. The result is the static temperature in K.
+
+**Call:** `ricemath.aerobasic.static_temperature(total_temperature, mach, recovery_factor)` or `[result, err] = ricemath.aerobasic.static_temperature(total_temperature, mach, recovery_factor)`. Octave and MATLAB use the same call.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `total_temperature` | double or single scalar or array | K | Total temperature. | Above 0. |
+| `mach` | double or single scalar or array | none | Mach number. | 0 or more. |
+| `recovery_factor` | double or single scalar or array | none | Recovery factor of the probe. | 0 to 1. |
+
+**Result:** A number: the static temperature in K.
+
+**Errors:** The one-output call throws an error with the identifier in the first column. The two-output call puts the same kind in `err.kind_name`.
+
+| Identifier | Cause | How to fix |
+|---|---|---|
+| `ricemath:aerobasic:invalid_input` | An input is out of range, as the Inputs table shows. | Use a value inside the limits of the Inputs table. |
+| `ricemath:aerobasic:not_finite` | An input or a result is not a finite number. | Give finite numbers. Change the inputs so that the result has a value. |
+| `ricemath:aerobasic:usage` | You gave the wrong number of arguments, or an argument that is complex, sparse or of the wrong shape. | Check the call. Use real scalars or real vectors. |
+
+**Example:**
+
+```matlab
+value = ricemath.aerobasic.static_temperature(256.0, 0.8, 1.0);
+fprintf('value: %.12g\n', value);
+```
+
+Printed output:
+
+```text
+value: 226.95035461
+```
+
+**Method:** The inverse of total_temperature.
+
+### `knots_to_ms`
+
+**In plain words:** Changes a speed from knots to metres per second. The result is the speed in m/s.
+
+**Call:** `ricemath.aerobasic.knots_to_ms(knots)` or `[result, err] = ricemath.aerobasic.knots_to_ms(knots)`. Octave and MATLAB use the same call.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `knots` | double or single scalar or array | kn | Speed in knots. | Finite. |
+
+**Result:** A number: the speed in m/s.
+
+**Errors:** The one-output call throws an error with the identifier in the first column. The two-output call puts the same kind in `err.kind_name`.
+
+| Identifier | Cause | How to fix |
+|---|---|---|
+| `ricemath:aerobasic:invalid_input` | An input is out of range, as the Inputs table shows. | Use a value inside the limits of the Inputs table. |
+| `ricemath:aerobasic:not_finite` | An input or a result is not a finite number. | Give finite numbers. Change the inputs so that the result has a value. |
+| `ricemath:aerobasic:usage` | You gave the wrong number of arguments, or an argument that is complex, sparse or of the wrong shape. | Check the call. Use real scalars or real vectors. |
+
+**Example:**
+
+```matlab
+value = ricemath.aerobasic.knots_to_ms(100.0);
+fprintf('value: %.12g\n', value);
+```
+
+Printed output:
+
+```text
+value: 51.4444444444
+```
+
+**Method:** Multiplies by 1852 and divides by 3600.
+
+### `feet_to_m`
+
+**In plain words:** Changes a length from feet to metres. The result is the length in m.
+
+**Call:** `ricemath.aerobasic.feet_to_m(feet)` or `[result, err] = ricemath.aerobasic.feet_to_m(feet)`. Octave and MATLAB use the same call.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `feet` | double or single scalar or array | ft | Length in feet. | Finite. |
+
+**Result:** A number: the length in m.
+
+**Errors:** The one-output call throws an error with the identifier in the first column. The two-output call puts the same kind in `err.kind_name`.
+
+| Identifier | Cause | How to fix |
+|---|---|---|
+| `ricemath:aerobasic:invalid_input` | An input is out of range, as the Inputs table shows. | Use a value inside the limits of the Inputs table. |
+| `ricemath:aerobasic:not_finite` | An input or a result is not a finite number. | Give finite numbers. Change the inputs so that the result has a value. |
+| `ricemath:aerobasic:usage` | You gave the wrong number of arguments, or an argument that is complex, sparse or of the wrong shape. | Check the call. Use real scalars or real vectors. |
+
+**Example:**
+
+```matlab
+value = ricemath.aerobasic.feet_to_m(30000.0);
+fprintf('value: %.12g\n', value);
+```
+
+Printed output:
+
+```text
+value: 9144
+```
+
+**Method:** Multiplies by 0.3048.
+
+### `impact_pressure_at_altitude`
+
+**In plain words:** Tells you the impact pressure for a Mach number at an altitude of the standard atmosphere. The result is the impact pressure in Pa.
+
+**Call:** `ricemath.aerobasic.impact_pressure_at_altitude(mach, altitude)` or `[result, err] = ricemath.aerobasic.impact_pressure_at_altitude(mach, altitude)`. Octave and MATLAB use the same call.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mach` | double or single scalar or array | none | Mach number. | 0 or more. |
+| `altitude` | double or single scalar or array | m | Geopotential altitude in the standard atmosphere. | Inside the range of the atmosphere functions. |
+
+**Result:** A number: the impact pressure in Pa.
+
+**Errors:** The one-output call throws an error with the identifier in the first column. The two-output call puts the same kind in `err.kind_name`.
+
+| Identifier | Cause | How to fix |
+|---|---|---|
+| `ricemath:aerobasic:invalid_input` | An input is out of range, as the Inputs table shows. | Use a value inside the limits of the Inputs table. |
+| `ricemath:aerobasic:not_finite` | An input or a result is not a finite number. | Give finite numbers. Change the inputs so that the result has a value. |
+| `ricemath:aerobasic:usage` | You gave the wrong number of arguments, or an argument that is complex, sparse or of the wrong shape. | Check the call. Use real scalars or real vectors. |
+
+**Example:**
+
+```matlab
+value = ricemath.aerobasic.impact_pressure_at_altitude(0.8, 9144.0);
+fprintf('value: %.12g\n', value);
+```
+
+Printed output:
+
+```text
+value: 15777.1749917
+```
+
+**Method:** It reads the static pressure of the standard atmosphere, then calls impact_pressure.
+
+### `cas_from_mach_at_altitude`
+
+**In plain words:** Tells you the calibrated airspeed for a Mach number at an altitude of the standard atmosphere. The result is the calibrated airspeed in m/s.
+
+**Call:** `ricemath.aerobasic.cas_from_mach_at_altitude(mach, altitude)` or `[result, err] = ricemath.aerobasic.cas_from_mach_at_altitude(mach, altitude)`. Octave and MATLAB use the same call.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mach` | double or single scalar or array | none | Mach number. | 0 or more. |
+| `altitude` | double or single scalar or array | m | Geopotential altitude in the standard atmosphere. | Inside the range of the atmosphere functions. |
+
+**Result:** A number: the calibrated airspeed in m/s.
+
+**Errors:** The one-output call throws an error with the identifier in the first column. The two-output call puts the same kind in `err.kind_name`.
+
+| Identifier | Cause | How to fix |
+|---|---|---|
+| `ricemath:aerobasic:invalid_input` | An input is out of range, as the Inputs table shows. | Use a value inside the limits of the Inputs table. |
+| `ricemath:aerobasic:not_finite` | An input or a result is not a finite number. | Give finite numbers. Change the inputs so that the result has a value. |
+| `ricemath:aerobasic:usage` | You gave the wrong number of arguments, or an argument that is complex, sparse or of the wrong shape. | Check the call. Use real scalars or real vectors. |
+
+**Example:**
+
+```matlab
+value = ricemath.aerobasic.cas_from_mach_at_altitude(0.8, 9144.0);
+fprintf('value: %.12g\n', value);
+```
+
+Printed output:
+
+```text
+value: 156.338098684
+```
+
+**Method:** It reads the static pressure of the standard atmosphere, then calls cas_from_mach.
+
+### `mach_from_cas_at_altitude`
+
+**In plain words:** Tells you the Mach number for a calibrated airspeed at an altitude of the standard atmosphere. The result is the Mach number.
+
+**Call:** `ricemath.aerobasic.mach_from_cas_at_altitude(cas, altitude)` or `[result, err] = ricemath.aerobasic.mach_from_cas_at_altitude(cas, altitude)`. Octave and MATLAB use the same call.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `cas` | double or single scalar or array | m/s | Calibrated airspeed. | 0 or more. |
+| `altitude` | double or single scalar or array | m | Geopotential altitude in the standard atmosphere. | Inside the range of the atmosphere functions. |
+
+**Result:** A number: the Mach number.
+
+**Errors:** The one-output call throws an error with the identifier in the first column. The two-output call puts the same kind in `err.kind_name`.
+
+| Identifier | Cause | How to fix |
+|---|---|---|
+| `ricemath:aerobasic:invalid_input` | An input is out of range, as the Inputs table shows. | Use a value inside the limits of the Inputs table. |
+| `ricemath:aerobasic:not_finite` | An input or a result is not a finite number. | Give finite numbers. Change the inputs so that the result has a value. |
+| `ricemath:aerobasic:usage` | You gave the wrong number of arguments, or an argument that is complex, sparse or of the wrong shape. | Check the call. Use real scalars or real vectors. |
+
+**Example:**
+
+```matlab
+value = ricemath.aerobasic.mach_from_cas_at_altitude(200.0, 9144.0);
+fprintf('value: %.12g\n', value);
+```
+
+Printed output:
+
+```text
+value: 0.997307670956
+```
+
+**Method:** It reads the static pressure of the standard atmosphere, then calls mach_from_cas.
+
+### `tas_from_mach_at_altitude`
+
+**In plain words:** Tells you the true airspeed for a Mach number at an altitude of the standard atmosphere. The result is the true airspeed in m/s.
+
+**Call:** `ricemath.aerobasic.tas_from_mach_at_altitude(mach, altitude)` or `[result, err] = ricemath.aerobasic.tas_from_mach_at_altitude(mach, altitude)`. Octave and MATLAB use the same call.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mach` | double or single scalar or array | none | Mach number. | 0 or more. |
+| `altitude` | double or single scalar or array | m | Geopotential altitude in the standard atmosphere. | Inside the range of the atmosphere functions. |
+
+**Result:** A number: the true airspeed in m/s.
+
+**Errors:** The one-output call throws an error with the identifier in the first column. The two-output call puts the same kind in `err.kind_name`.
+
+| Identifier | Cause | How to fix |
+|---|---|---|
+| `ricemath:aerobasic:invalid_input` | An input is out of range, as the Inputs table shows. | Use a value inside the limits of the Inputs table. |
+| `ricemath:aerobasic:not_finite` | An input or a result is not a finite number. | Give finite numbers. Change the inputs so that the result has a value. |
+| `ricemath:aerobasic:usage` | You gave the wrong number of arguments, or an argument that is complex, sparse or of the wrong shape. | Check the call. Use real scalars or real vectors. |
+
+**Example:**
+
+```matlab
+value = ricemath.aerobasic.tas_from_mach_at_altitude(0.8, 9144.0);
+fprintf('value: %.12g\n', value);
+```
+
+Printed output:
+
+```text
+value: 242.538942157
+```
+
+**Method:** It reads the temperature of the standard atmosphere, then calls tas_from_mach.
+
+### `tas_from_cas_at_altitude`
+
+**In plain words:** Tells you the true airspeed for a calibrated airspeed at an altitude of the standard atmosphere. The result is the true airspeed in m/s.
+
+**Call:** `ricemath.aerobasic.tas_from_cas_at_altitude(cas, altitude)` or `[result, err] = ricemath.aerobasic.tas_from_cas_at_altitude(cas, altitude)`. Octave and MATLAB use the same call.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `cas` | double or single scalar or array | m/s | Calibrated airspeed. | 0 or more. |
+| `altitude` | double or single scalar or array | m | Geopotential altitude in the standard atmosphere. | Inside the range of the atmosphere functions. |
+
+**Result:** A number: the true airspeed in m/s.
+
+**Errors:** The one-output call throws an error with the identifier in the first column. The two-output call puts the same kind in `err.kind_name`.
+
+| Identifier | Cause | How to fix |
+|---|---|---|
+| `ricemath:aerobasic:invalid_input` | An input is out of range, as the Inputs table shows. | Use a value inside the limits of the Inputs table. |
+| `ricemath:aerobasic:not_finite` | An input or a result is not a finite number. | Give finite numbers. Change the inputs so that the result has a value. |
+| `ricemath:aerobasic:usage` | You gave the wrong number of arguments, or an argument that is complex, sparse or of the wrong shape. | Check the call. Use real scalars or real vectors. |
+
+**Example:**
+
+```matlab
+value = ricemath.aerobasic.tas_from_cas_at_altitude(200.0, 9144.0);
+fprintf('value: %.12g\n', value);
+```
+
+Printed output:
+
+```text
+value: 302.357434399
+```
+
+**Method:** It reads pressure and temperature of the standard atmosphere, then calls tas_from_cas.
+
+### `cas_from_tas_at_altitude`
+
+**In plain words:** Tells you the calibrated airspeed for a true airspeed at an altitude of the standard atmosphere. The result is the calibrated airspeed in m/s.
+
+**Call:** `ricemath.aerobasic.cas_from_tas_at_altitude(tas, altitude)` or `[result, err] = ricemath.aerobasic.cas_from_tas_at_altitude(tas, altitude)`. Octave and MATLAB use the same call.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tas` | double or single scalar or array | m/s | True airspeed. | 0 or more. |
+| `altitude` | double or single scalar or array | m | Geopotential altitude in the standard atmosphere. | Inside the range of the atmosphere functions. |
+
+**Result:** A number: the calibrated airspeed in m/s.
+
+**Errors:** The one-output call throws an error with the identifier in the first column. The two-output call puts the same kind in `err.kind_name`.
+
+| Identifier | Cause | How to fix |
+|---|---|---|
+| `ricemath:aerobasic:invalid_input` | An input is out of range, as the Inputs table shows. | Use a value inside the limits of the Inputs table. |
+| `ricemath:aerobasic:not_finite` | An input or a result is not a finite number. | Give finite numbers. Change the inputs so that the result has a value. |
+| `ricemath:aerobasic:usage` | You gave the wrong number of arguments, or an argument that is complex, sparse or of the wrong shape. | Check the call. Use real scalars or real vectors. |
+
+**Example:**
+
+```matlab
+value = ricemath.aerobasic.cas_from_tas_at_altitude(240.0, 9144.0);
+fprintf('value: %.12g\n', value);
+```
+
+Printed output:
+
+```text
+value: 154.544548258
+```
+
+**Method:** It reads pressure and temperature of the standard atmosphere, then calls cas_from_tas.
+
+### `eas_from_cas_at_altitude`
+
+**In plain words:** Tells you the equivalent airspeed for a calibrated airspeed at an altitude of the standard atmosphere. The result is the equivalent airspeed in m/s.
+
+**Call:** `ricemath.aerobasic.eas_from_cas_at_altitude(cas, altitude)` or `[result, err] = ricemath.aerobasic.eas_from_cas_at_altitude(cas, altitude)`. Octave and MATLAB use the same call.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `cas` | double or single scalar or array | m/s | Calibrated airspeed. | 0 or more. |
+| `altitude` | double or single scalar or array | m | Geopotential altitude in the standard atmosphere. | Inside the range of the atmosphere functions. |
+
+**Result:** A number: the equivalent airspeed in m/s.
+
+**Errors:** The one-output call throws an error with the identifier in the first column. The two-output call puts the same kind in `err.kind_name`.
+
+| Identifier | Cause | How to fix |
+|---|---|---|
+| `ricemath:aerobasic:invalid_input` | An input is out of range, as the Inputs table shows. | Use a value inside the limits of the Inputs table. |
+| `ricemath:aerobasic:not_finite` | An input or a result is not a finite number. | Give finite numbers. Change the inputs so that the result has a value. |
+| `ricemath:aerobasic:usage` | You gave the wrong number of arguments, or an argument that is complex, sparse or of the wrong shape. | Check the call. Use real scalars or real vectors. |
+
+**Example:**
+
+```matlab
+value = ricemath.aerobasic.eas_from_cas_at_altitude(200.0, 9144.0);
+fprintf('value: %.12g\n', value);
+```
+
+Printed output:
+
+```text
+value: 184.941086645
+```
+
+**Method:** It reads the static pressure of the standard atmosphere, then calls eas_from_cas.
+
+### `dynamic_pressure_at_altitude`
+
+**In plain words:** Tells you the dynamic pressure for a Mach number at an altitude of the standard atmosphere. The result is the dynamic pressure in Pa.
+
+**Call:** `ricemath.aerobasic.dynamic_pressure_at_altitude(mach, altitude)` or `[result, err] = ricemath.aerobasic.dynamic_pressure_at_altitude(mach, altitude)`. Octave and MATLAB use the same call.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mach` | double or single scalar or array | none | Mach number. | 0 or more. |
+| `altitude` | double or single scalar or array | m | Geopotential altitude in the standard atmosphere. | Inside the range of the atmosphere functions. |
+
+**Result:** A number: the dynamic pressure in Pa.
+
+**Errors:** The one-output call throws an error with the identifier in the first column. The two-output call puts the same kind in `err.kind_name`.
+
+| Identifier | Cause | How to fix |
+|---|---|---|
+| `ricemath:aerobasic:invalid_input` | An input is out of range, as the Inputs table shows. | Use a value inside the limits of the Inputs table. |
+| `ricemath:aerobasic:not_finite` | An input or a result is not a finite number. | Give finite numbers. Change the inputs so that the result has a value. |
+| `ricemath:aerobasic:usage` | You gave the wrong number of arguments, or an argument that is complex, sparse or of the wrong shape. | Check the call. Use real scalars or real vectors. |
+
+**Example:**
+
+```matlab
+value = ricemath.aerobasic.dynamic_pressure_at_altitude(0.8, 9144.0);
+fprintf('value: %.12g\n', value);
+```
+
+Printed output:
+
+```text
+value: 13480.1355369
+```
+
+**Method:** It reads the static pressure of the standard atmosphere, then calls dynamic_pressure.
+
+### `sutherland_viscosity`
+
+**In plain words:** Tells you the dynamic viscosity of a gas at a temperature, by the law of Sutherland. The result is the dynamic viscosity in Pa s.
+
+**Call:** `ricemath.aerobasic.sutherland_viscosity(t, mu_ref, t_ref, s)` or `[result, err] = ricemath.aerobasic.sutherland_viscosity(t, mu_ref, t_ref, s)`. Octave and MATLAB use the same call.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `t` | double or single scalar or array | K | Temperature. | Above 0. |
+| `mu_ref` | double or single scalar or array | Pa s | Reference viscosity. | Above 0. |
+| `t_ref` | double or single scalar or array | K | Reference temperature. | Above 0. |
+| `s` | double or single scalar or array | K | Sutherland temperature. | Above 0. |
+
+**Result:** A number: the dynamic viscosity in Pa s.
+
+**Errors:** The one-output call throws an error with the identifier in the first column. The two-output call puts the same kind in `err.kind_name`.
+
+| Identifier | Cause | How to fix |
+|---|---|---|
+| `ricemath:aerobasic:invalid_input` | An input is out of range, as the Inputs table shows. | Use a value inside the limits of the Inputs table. |
+| `ricemath:aerobasic:not_finite` | An input or a result is not a finite number. | Give finite numbers. Change the inputs so that the result has a value. |
+| `ricemath:aerobasic:usage` | You gave the wrong number of arguments, or an argument that is complex, sparse or of the wrong shape. | Check the call. Use real scalars or real vectors. |
+
+**Example:**
+
+```matlab
+value = ricemath.aerobasic.sutherland_viscosity(250.0, 1.716e-05, 273.15, 110.4);
+fprintf('value: %.12g\n', value);
+```
+
+Printed output:
+
+```text
+value: 1.59905239436e-05
+```
+
+**Method:** mu = mu_ref (t/t_ref)^1.5 (t_ref + s)/(t + s). You give the constants of your gas.
+
+### `kinematic_viscosity`
+
+**In plain words:** Tells you the kinematic viscosity from the dynamic viscosity and the density. The result is the kinematic viscosity in m^2/s.
+
+**Call:** `ricemath.aerobasic.kinematic_viscosity(mu, density)` or `[result, err] = ricemath.aerobasic.kinematic_viscosity(mu, density)`. Octave and MATLAB use the same call.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mu` | double or single scalar or array | Pa s | Dynamic viscosity. | Above 0. |
+| `density` | double or single scalar or array | kg/m^3 | Air density. | Above 0. |
+
+**Result:** A number: the kinematic viscosity in m^2/s.
+
+**Errors:** The one-output call throws an error with the identifier in the first column. The two-output call puts the same kind in `err.kind_name`.
+
+| Identifier | Cause | How to fix |
+|---|---|---|
+| `ricemath:aerobasic:invalid_input` | An input is out of range, as the Inputs table shows. | Use a value inside the limits of the Inputs table. |
+| `ricemath:aerobasic:not_finite` | An input or a result is not a finite number. | Give finite numbers. Change the inputs so that the result has a value. |
+| `ricemath:aerobasic:usage` | You gave the wrong number of arguments, or an argument that is complex, sparse or of the wrong shape. | Check the call. Use real scalars or real vectors. |
+
+**Example:**
+
+```matlab
+value = ricemath.aerobasic.kinematic_viscosity(1.6e-05, 0.4135);
+fprintf('value: %.12g\n', value);
+```
+
+Printed output:
+
+```text
+value: 3.86940749698e-05
+```
+
+**Method:** The dynamic viscosity divided by the density.
+
+### `reynolds_number`
+
+**In plain words:** Tells you the Reynolds number for a density, a speed, a length and a dynamic viscosity. The result is the Reynolds number, no unit.
+
+**Call:** `ricemath.aerobasic.reynolds_number(density, speed, length, mu)` or `[result, err] = ricemath.aerobasic.reynolds_number(density, speed, length, mu)`. Octave and MATLAB use the same call.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `density` | double or single scalar or array | kg/m^3 | Air density. | Above 0. |
+| `speed` | double or single scalar or array | m/s | Speed. | 0 or more. |
+| `length` | double or single scalar or array | m | Reference length. | Above 0. |
+| `mu` | double or single scalar or array | Pa s | Dynamic viscosity. | Above 0. |
+
+**Result:** A number: the Reynolds number, no unit.
+
+**Errors:** The one-output call throws an error with the identifier in the first column. The two-output call puts the same kind in `err.kind_name`.
+
+| Identifier | Cause | How to fix |
+|---|---|---|
+| `ricemath:aerobasic:invalid_input` | An input is out of range, as the Inputs table shows. | Use a value inside the limits of the Inputs table. |
+| `ricemath:aerobasic:not_finite` | An input or a result is not a finite number. | Give finite numbers. Change the inputs so that the result has a value. |
+| `ricemath:aerobasic:usage` | You gave the wrong number of arguments, or an argument that is complex, sparse or of the wrong shape. | Check the call. Use real scalars or real vectors. |
+
+**Example:**
+
+```matlab
+value = ricemath.aerobasic.reynolds_number(0.4135, 240.0, 1.5, 1.6e-05);
+fprintf('value: %.12g\n', value);
+```
+
+Printed output:
+
+```text
+value: 9303750
+```
+
+**Method:** Density times speed times length divided by the viscosity.
+
+### `reynolds_per_length`
+
+**In plain words:** Tells you the Reynolds number for each metre of length, from a Mach number, a static pressure, a temperature and a viscosity. The result is the Reynolds number per metre, in 1/m.
+
+**Call:** `ricemath.aerobasic.reynolds_per_length(mach, static_pressure, temperature, mu)` or `[result, err] = ricemath.aerobasic.reynolds_per_length(mach, static_pressure, temperature, mu)`. Octave and MATLAB use the same call.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mach` | double or single scalar or array | none | Mach number. | 0 or more. |
+| `static_pressure` | double or single scalar or array | Pa | Static pressure of the air. | Above 0. |
+| `temperature` | double or single scalar or array | K | Static air temperature. | Above 0. |
+| `mu` | double or single scalar or array | Pa s | Dynamic viscosity. | Above 0. |
+
+**Result:** A number: the Reynolds number per metre, in 1/m.
+
+**Errors:** The one-output call throws an error with the identifier in the first column. The two-output call puts the same kind in `err.kind_name`.
+
+| Identifier | Cause | How to fix |
+|---|---|---|
+| `ricemath:aerobasic:invalid_input` | An input is out of range, as the Inputs table shows. | Use a value inside the limits of the Inputs table. |
+| `ricemath:aerobasic:not_finite` | An input or a result is not a finite number. | Give finite numbers. Change the inputs so that the result has a value. |
+| `ricemath:aerobasic:usage` | You gave the wrong number of arguments, or an argument that is complex, sparse or of the wrong shape. | Check the call. Use real scalars or real vectors. |
+
+**Example:**
+
+```matlab
+value = ricemath.aerobasic.reynolds_per_length(0.8, 26436.0, 223.15, 1.6e-05);
+fprintf('value: %.12g\n', value);
+```
+
+Printed output:
+
+```text
+value: 6179455.65865
+```
+
+**Method:** Density from the ideal gas law, speed from the Mach number and the temperature.
 
 ### `solve_dense`
 

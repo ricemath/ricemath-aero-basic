@@ -13,3 +13,8 @@ fprintf('single thin airfoil lift: %.12g\n', thin.cl);
 [result, err] = ricemath.aerobasic.naca4_thickness(0, 0.3, 0);
 assert(isempty(result));
 fprintf('error %.12g %s: %s\n', err.status, err.kind_name, err.message);
+% The plain functions take SI units: change knots and feet with the unit helpers first.
+cas = ricemath.aerobasic.knots_to_ms(250);
+altitude = ricemath.aerobasic.feet_to_m(35000);
+tas = ricemath.aerobasic.tas_from_cas_at_altitude(cas, altitude);
+fprintf('true airspeed: %.12g m/s\n', tas);

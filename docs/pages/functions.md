@@ -944,6 +944,8 @@ assert!((v + 0.75).abs() < 1e-12);
 
 ## Airspeed and viscosity
 
+These functions are in Rust, C, C# and MATLAB and Octave now. They are not yet in Java, Python, Perl, R, Fortran, COBOL and the Excel XLL.
+
 ### impact_pressure_gamma
 
 **In plain words:** Gives the impact pressure `qc = Pt - P` for a ratio of specific heats `gamma`.

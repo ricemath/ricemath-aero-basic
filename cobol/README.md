@@ -457,6 +457,7 @@ The test program replays the test data of the repository for the functions that 
 - `rm_aerobasic_vlm`: the call is the same as in the example, and no test data replays it.
 - `rm_aerobasic_vlm_f32`: same call as the f64 form with COMP-1, and no test data replays it.
 - `rm_aerobasic_vlm_general_f32`: same call as the f64 form with COMP-1, and no test data replays it.
+<<<<<<< HEAD
 - `rm_aerobasic_standard_atmosphere`: the COBOL test program has no example for it yet; call the C export with `CALL STATIC`.
 - `rm_aerobasic_standard_atmosphere_f32`: same call as the f64 form with COMP-1, and no COBOL example exists yet.
 - `rm_aerobasic_geopotential_altitude`: the COBOL test program has no example for it yet; call the C export with `CALL STATIC`.
@@ -469,6 +470,76 @@ The test program replays the test data of the repository for the functions that 
 - `rm_aerobasic_density_altitude_f32`: same call as the f64 form with COMP-1, and no COBOL example exists yet.
 - `rm_aerobasic_prandtl_glauert`: the COBOL test program has no example for it yet; call the C export with `CALL STATIC`.
 - `rm_aerobasic_prandtl_glauert_f32`: same call as the f64 form with COMP-1, and no COBOL example exists yet.
+=======
+- `rm_aerobasic_cas_from_mach`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_cas_from_mach_at_altitude`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_cas_from_mach_at_altitude_f32`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_cas_from_mach_f32`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_cas_from_tas`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_cas_from_tas_at_altitude`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_cas_from_tas_at_altitude_f32`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_cas_from_tas_f32`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_compressibility_ratio`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_compressibility_ratio_f32`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_dynamic_pressure`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_dynamic_pressure_at_altitude`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_dynamic_pressure_at_altitude_f32`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_dynamic_pressure_f32`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_dynamic_pressure_from_tas`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_dynamic_pressure_from_tas_f32`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_dynamic_pressure_gamma`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_dynamic_pressure_gamma_f32`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_eas_from_cas`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_eas_from_cas_at_altitude`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_eas_from_cas_at_altitude_f32`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_eas_from_cas_f32`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_eas_from_mach`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_eas_from_mach_f32`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_eas_from_tas`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_eas_from_tas_f32`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_feet_to_m`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_feet_to_m_f32`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_impact_pressure`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_impact_pressure_at_altitude`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_impact_pressure_at_altitude_f32`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_impact_pressure_f32`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_impact_pressure_gamma`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_impact_pressure_gamma_f32`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_kinematic_viscosity`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_kinematic_viscosity_f32`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_knots_to_ms`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_knots_to_ms_f32`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_mach_from_cas`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_mach_from_cas_at_altitude`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_mach_from_cas_at_altitude_f32`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_mach_from_cas_f32`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_mach_from_impact_pressure`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_mach_from_impact_pressure_f32`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_mach_from_impact_pressure_gamma`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_mach_from_impact_pressure_gamma_f32`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_mach_from_tas`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_mach_from_tas_f32`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_reynolds_number`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_reynolds_number_f32`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_reynolds_per_length`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_reynolds_per_length_f32`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_static_temperature`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_static_temperature_f32`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_sutherland_viscosity`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_sutherland_viscosity_f32`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_tas_from_cas`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_tas_from_cas_at_altitude`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_tas_from_cas_at_altitude_f32`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_tas_from_cas_f32`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_tas_from_eas`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_tas_from_eas_f32`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_tas_from_mach`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_tas_from_mach_at_altitude`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_tas_from_mach_at_altitude_f32`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_tas_from_mach_f32`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_total_temperature`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+- `rm_aerobasic_total_temperature_f32`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
+>>>>>>> df7cd2faf97f9a41b4609edb21787399ff6c9da8
 
 ## Release notes
 
