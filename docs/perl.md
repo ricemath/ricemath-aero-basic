@@ -8,22 +8,25 @@ This page is for Perl users. The Perl module is `Math::RiceMath::AeroBasic`. It 
 
 ## Install
 
-Install the Perl module from [MetaCPAN](https://metacpan.org/pod/Math::RiceMath::AeroBasic):
+The package is not on CPAN yet. Until then, build it from the source. Do these steps in a copy of this repository:
+
+1. Install Rust 1.85 or later and a C compiler.
+2. Build the C library: `cargo build --release -p ricemath-aero-basic-capi`.
+3. Install `FFI::Platypus` version 2.00 or later and, for the tests, `Test2::V0`.
+4. Set `PERL5LIB` to the folder `perl/lib` of the copy (or use `perl -Iperl/lib`, or `use lib 'perl/lib';`).
+5. Set `RICEMATH_AERO_BASIC_LIB` to the full path of the shared library, for example `target/release/libricemath_aero_basic_capi.so`. This step is optional when you built the library in the copy: the loader then finds `target/release/`.
+
+Then write `use Math::RiceMath::AeroBasic qw(naca4_thickness);`.
+
+You can also use a prebuilt C library from [GitHub Releases](https://github.com/ricemath/ricemath-aero-basic/releases): extract it, and set `RICEMATH_AERO_BASIC_LIB` to its full shared-library path. An explicit path works without `Alien::RiceMath`. Otherwise the loader checks Alien, installed share directories, `FFI::CheckLib`, system paths, and the repository build, in that order.
+
+When the package is on CPAN, this command installs it:
 
 ```sh
 cpanm Math::RiceMath::AeroBasic
 ```
 
-`cpanm` installs the C library through the `Alien::RiceMath` runtime prerequisite.
-You can also install a prebuilt C library from [GitHub Releases](https://github.com/ricemath/ricemath-aero-basic/releases),
-extract it, and set `RICEMATH_AERO_BASIC_LIB` to its full shared-library path.
-An explicit path works without `Alien::RiceMath`.
-Otherwise the loader checks Alien, installed share directories, `FFI::CheckLib`, system paths, and the repository build, in that order.
-
-To build from source, install Rust 1.85 or later and a C compiler.
-Build the C library with `cargo build --release -p ricemath-aero-basic-capi`.
-Install `FFI::Platypus` version 2.00 or later and, for the tests, `Test2::V0`.
-Use `perl -Iperl/lib` or `use lib 'perl/lib'`, then `use Math::RiceMath::AeroBasic qw(naca4_thickness);`.
+`cpanm` then installs the C library through the `Alien::RiceMath` runtime prerequisite.
 
 **Supported:** Perl 5.20 or later on Linux and macOS. The module needs `FFI::Platypus` version 2.00 or later. The tests also need `Test2::V0`.
 
@@ -1578,7 +1581,7 @@ Each result comes from the Rust core with the same bits as in the other language
 
 ## Release notes
 
-Release 0.1.1: the Perl module `Math::RiceMath::AeroBasic` calls the C library of this repository. It is available on CPAN.
+Release 0.1.1: the Perl module `Math::RiceMath::AeroBasic` calls the C library of this repository. It is not on CPAN yet.
 
 ## Help
 

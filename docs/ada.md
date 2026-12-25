@@ -6,16 +6,19 @@ This library does basic math for the shape and the lift of wings. A wing, or an 
 
 ## Install
 
-Add the crate to your Alire project:
+The library is not in the Alire index yet, so `alr with ricemath_aero_basic` alone does not work. Use a copy of this repository:
 
 ```sh
-alr with ricemath_aero_basic
+git clone https://github.com/ricemath/ricemath-aero-basic ../ricemath-aero-basic
+alr with ricemath_aero_basic --use=../ricemath-aero-basic/ada
 ```
 
-Or use a clone of the repository:
+The crate name in `ada/alire.toml` is `ricemath_aero_basic`. The option `--use=<path of the copy>/ada` points Alire at the folder `ada/` of the copy.
+
+You can also build without Alire. Use the project file `ada/ricemath_aero_basic.gpr` with `gprbuild`:
 
 ```sh
-alr with ricemath_aero_basic --use=../ricemath-aero-basic/ada
+gprbuild -P ../ricemath-aero-basic/ada/ricemath_aero_basic.gpr
 ```
 
 ## Quick start

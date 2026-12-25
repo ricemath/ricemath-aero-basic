@@ -4,9 +4,30 @@
 
 This library computes airfoil shapes, wing lift and induced drag. It models incompressible, inviscid flow. It does not predict stall or viscous drag. Boundary-layer functions are also available through the C library.
 
-## Maven and Gradle
+## Install and run
 
-One dependency holds the Java classes and the native library for each platform. No C library is needed.
+The package is not on Maven Central yet. Until then, build it from the source.
+
+Use Java 22 or later. The package is `com.ricemath.aerobasic`. It uses the final Foreign Function and Memory API. No JNI or third-party Java library is needed.
+
+Get the [Java source and examples](https://github.com/ricemath/ricemath-aero-basic/tree/main/java). Build the C library and compile the Java sources from the repository folder:
+
+```sh
+cargo build --offline --locked --release -j 2 --manifest-path capi/Cargo.toml
+mkdir -p target/java
+javac --release 22 -Xlint:all -Werror -d target/java java/src/main/java/com/ricemath/aerobasic/*.java java/src/test/java/com/ricemath/aerobasic/Example.java
+java --enable-native-access=ALL-UNNAMED -Dricemath.aero-basic.lib="$PWD/target/release/libricemath_aero_basic_capi.so" -cp target/java com.ricemath.aerobasic.Example
+```
+
+To make a jar of the classes, run `jar --create --file target/ricemath-aero-basic.jar -C target/java .` after `javac`. To use the C library, set the system property `ricemath.aero-basic.lib` to its full path (the example above does it with `-Dricemath.aero-basic.lib`). The environment variable `RICEMATH_AERO_BASIC_LIB` also works.
+
+On macOS the native file is `libricemath_aero_basic_capi.dylib`. On Windows it is `ricemath_aero_basic_capi.dll`. The Java classes work on each platform with its matching native library.
+
+The loader tries the file named by `ricemath.aero-basic.lib`, then `RICEMATH_AERO_BASIC_LIB`, then the jar resource `/native/<os>-<arch>/<native file name>`, then `java.library.path`. An unavailable candidate allows the next choice. Packaged native files are extracted to a private temporary directory and deleted on process exit. If loading fails, the error names the property and the expected file.
+
+## Maven and Gradle (later)
+
+When the package is on Maven Central, this command installs it. One dependency holds the Java classes and the native library for each platform. No C library is needed.
 
 ```xml
 <dependency>
@@ -27,23 +48,6 @@ Run Java with `--enable-native-access=ALL-UNNAMED`. The jar holds `native/<os>-<
 - windows-x86_64
 
 On another platform the loader error names the platform and the `ricemath.aero-basic.lib` property. Set that property to your own library file to use it.
-
-## Install and run
-
-Use Java 22 or later. The package is `com.ricemath.aerobasic`. It uses the final Foreign Function and Memory API. No JNI, Maven package or third-party Java library is needed.
-
-Get the [Java source and examples](https://github.com/ricemath/ricemath-aero-basic/tree/main/java). Build the C library and compile the Java sources from the repository folder:
-
-```sh
-cargo build --offline --locked --release -j 2 --manifest-path capi/Cargo.toml
-mkdir -p target/java
-javac --release 22 -Xlint:all -Werror -d target/java java/src/main/java/com/ricemath/aerobasic/*.java java/src/test/java/com/ricemath/aerobasic/Example.java
-java --enable-native-access=ALL-UNNAMED -Dricemath.aero-basic.lib="$PWD/target/release/libricemath_aero_basic_capi.so" -cp target/java com.ricemath.aerobasic.Example
-```
-
-On macOS the native file is `libricemath_aero_basic_capi.dylib`. On Windows it is `ricemath_aero_basic_capi.dll`. The Java classes work on each platform with its matching native library.
-
-The loader tries the file named by `ricemath.aero-basic.lib`, then `RICEMATH_AERO_BASIC_LIB`, then the jar resource `/native/<os>-<arch>/<native file name>`, then `java.library.path`. An unavailable candidate allows the next choice. Packaged native files are extracted to a private temporary directory and deleted on process exit. If loading fails, the error names the property and the expected file.
 
 ## Example
 
