@@ -197,7 +197,8 @@ is
 
    Big : constant Long_Float := 1.0E300;  --  slope stand-in at x = 0
 
-   function Cn (V : Long_Float) return Dual is (V, [others => 0.0]);
+   function Cn (V : Long_Float) return Dual
+   is (V, [others => 0.0]);
    function Var (V : Long_Float; I : Slot) return Dual
    is (V, [for K in Slot => (if K = I then 1.0 else 0.0)]);
    function "+" (A, B : Dual) return Dual
@@ -258,8 +259,7 @@ is
         * (Cn (-0.1260)
            + X * (Cn (-0.3516) + X * (Cn (0.2843) + X * Cn (A4))));
       declare
-         Yt : constant Dual :=
-           (T * (Rt * Cn (0.2969) + Poly)) * Cn (5.0);
+         Yt : constant Dual := (T * (Rt * Cn (0.2969) + Poly)) * Cn (5.0);
          H  : constant Dual := Root (One + Sl * Sl);
          Aa : constant Dual := Yt * Sl / H;
          Bb : constant Dual := Yt / H;
@@ -281,13 +281,14 @@ is
                B := G (J) * S (J);
                V :=
                  V
-                 + A * B
+                 + A
+                   * B
                    * Long_Float (C (C'First (1) + I - 1, C'First (2) + J - 1));
             end if;
          end loop;
       end loop;
-      return Ada.Numerics.Long_Elementary_Functions.Sqrt
-          (Long_Float'Max (V, 0.0));
+      return
+        Ada.Numerics.Long_Elementary_Functions.Sqrt (Long_Float'Max (V, 0.0));
    end Dev;
 
    procedure Surface
@@ -369,7 +370,8 @@ is
             R.Value := Q (K - 1);
             if Near then
                if Step
-                 > 0.01 * U
+                 > 0.01
+                   * U
                    + 1.0E-12
                      * Long_Float'Max (abs Seam (K).V, abs Seam_O (K).V)
                then
@@ -396,6 +398,7 @@ is
                   begin
                      if not (Dv <= Long_Float'Last) then
                         raise Constraint_Error;  --  infinite or not a number
+
                      end if;
                      R.Std_Dev := Real (Dv);
                   end;
