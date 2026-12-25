@@ -883,9 +883,9 @@ pub fn feet_to_m<T: Float>(feet: T) -> Result<T, Error> {
 }
 
 /// The standard `(T, P)` at an altitude, as `f64`.
-fn tp_at(h: f64) -> Result<(f64, f64), Error> {
+fn tp_at<T: Float>(h: T) -> Result<(f64, f64), Error> {
     let [t, p, _, _] = standard_atmosphere(h)?;
-    Ok((t, p))
+    Ok((t.to_f64(), p.to_f64()))
 }
 
 /// Gives the impact pressure of air at a standard altitude. See [`impact_pressure`].
@@ -913,8 +913,475 @@ fn tp_at(h: f64) -> Result<(f64, f64), Error> {
 /// - [`impact_pressure`] — with a measured pressure.
 pub fn impact_pressure_at_altitude<T: Float>(mach: T, altitude: T) -> Result<T, Error> {
     check_mach(mach)?;
-    let (_, p) = tp_at(altitude.to_f64().min(f64::MAX)).or_else(|_| {
-        standard_atmosphere(altitude).map(|a| (a[0].to_f64(), a[1].to_f64()))
-    })?;
+    let (_, p) = tp_at(altitude)?;
     finite(T::from_f64(impact_f64(mach.to_f64(), p, GAMMA)))
+}
+
+/// Gives the calibrated airspeed of air at a standard altitude. See [`cas_from_mach`].
+///
+/// Units: `mach` without unit, `altitude` in m (geopotential, -5000 to 84852); the result is in
+/// m/s.
+/// Citation: as [`cas_from_mach`] and [`standard_atmosphere`].
+///
+/// # Usage
+///
+/// Use for a flight plan at a pressure altitude.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for a bad `mach` or an altitude out of range, or a result above `10 a0`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_aero_basic::airspeed::cas_from_mach_at_altitude;
+/// let v = cas_from_mach_at_altitude(0.0_f64, 5000.0).unwrap();
+/// assert_eq!(v, 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`cas_from_mach`] — with a measured pressure.
+pub fn cas_from_mach_at_altitude<T: Float>(mach: T, altitude: T) -> Result<T, Error> {
+    check_mach(mach)?;
+    let (_, p) = tp_at(altitude)?;
+    finite(T::from_f64(cas_from_mach_f64(mach.to_f64(), p)?))
+}
+
+/// Gives the Mach number from the calibrated airspeed at a standard altitude.
+///
+/// Units: `cas` in m/s, `altitude` in m (geopotential, -5000 to 84852); the result has no unit.
+/// Citation: as [`mach_from_cas`] and [`standard_atmosphere`].
+///
+/// # Usage
+///
+/// Use for a flight plan at a pressure altitude.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for a bad `cas`, an altitude out of range or a Mach number above 10.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_aero_basic::airspeed::mach_from_cas_at_altitude;
+/// let m = mach_from_cas_at_altitude(100.0_f64, 0.0).unwrap();
+/// assert!((m - 0.2938).abs() < 1e-3);
+/// ```
+///
+/// # See also
+///
+/// - [`mach_from_cas`] — with a measured pressure.
+pub fn mach_from_cas_at_altitude<T: Float>(cas: T, altitude: T) -> Result<T, Error> {
+    check_nonneg("cas", cas)?;
+    let (_, p) = tp_at(altitude)?;
+    finite(T::from_f64(mach_from_cas_f64(cas.to_f64(), p)?))
+}
+
+/// Gives the true airspeed from the Mach number at a standard altitude.
+///
+/// Units: `mach` without unit, `altitude` in m (geopotential, -5000 to 84852); the result is in
+/// m/s.
+/// Citation: as [`tas_from_mach`] and [`standard_atmosphere`].
+///
+/// # Usage
+///
+/// Use for a flight plan at a pressure altitude.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for a bad `mach` or an altitude out of range.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_aero_basic::airspeed::tas_from_mach_at_altitude;
+/// let v = tas_from_mach_at_altitude(1.0_f64, 0.0).unwrap();
+/// assert!((v - 340.294).abs() < 1e-3);
+/// ```
+///
+/// # See also
+///
+/// - [`tas_from_mach`] — with a measured temperature.
+pub fn tas_from_mach_at_altitude<T: Float>(mach: T, altitude: T) -> Result<T, Error> {
+    check_mach(mach)?;
+    let (t, _) = tp_at(altitude)?;
+    finite(T::from_f64(mach.to_f64() * sound(t)))
+}
+
+/// Gives the true airspeed from the calibrated airspeed at a standard altitude.
+///
+/// Units: `cas` in m/s, `altitude` in m (geopotential, -5000 to 84852); the result is in m/s.
+/// Citation: as [`tas_from_cas`] and [`standard_atmosphere`].
+///
+/// # Usage
+///
+/// Use for a flight plan at a pressure altitude.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for a bad `cas`, an altitude out of range or a Mach number above 10.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_aero_basic::airspeed::tas_from_cas_at_altitude;
+/// let v = tas_from_cas_at_altitude(100.0_f64, 0.0).unwrap();
+/// assert!((v - 100.0).abs() < 1e-9);
+/// ```
+///
+/// # See also
+///
+/// - [`tas_from_cas`] — with measured values.
+pub fn tas_from_cas_at_altitude<T: Float>(cas: T, altitude: T) -> Result<T, Error> {
+    check_nonneg("cas", cas)?;
+    let (t, p) = tp_at(altitude)?;
+    let m = mach_from_cas_f64(cas.to_f64(), p)?;
+    finite(T::from_f64(m * sound(t)))
+}
+
+/// Gives the calibrated airspeed from the true airspeed at a standard altitude.
+///
+/// Units: `tas` in m/s, `altitude` in m (geopotential, -5000 to 84852); the result is in m/s.
+/// Citation: as [`cas_from_tas`] and [`standard_atmosphere`].
+///
+/// # Usage
+///
+/// Use for a flight plan at a pressure altitude.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for a bad `tas`, an altitude out of range or a result above `10 a0`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_aero_basic::airspeed::cas_from_tas_at_altitude;
+/// let v = cas_from_tas_at_altitude(100.0_f64, 0.0).unwrap();
+/// assert!((v - 100.0).abs() < 1e-9);
+/// ```
+///
+/// # See also
+///
+/// - [`cas_from_tas`] — with measured values.
+pub fn cas_from_tas_at_altitude<T: Float>(tas: T, altitude: T) -> Result<T, Error> {
+    check_nonneg("tas", tas)?;
+    let (t, p) = tp_at(altitude)?;
+    finite(T::from_f64(cas_from_mach_f64(tas.to_f64() / sound(t), p)?))
+}
+
+/// Gives the equivalent airspeed from the calibrated airspeed at a standard altitude.
+///
+/// Units: `cas` in m/s, `altitude` in m (geopotential, -5000 to 84852); the result is in m/s.
+/// Citation: as [`eas_from_cas`] and [`standard_atmosphere`].
+///
+/// # Usage
+///
+/// Use for a load check at a pressure altitude.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for a bad `cas`, an altitude out of range or a Mach number above 10.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_aero_basic::airspeed::eas_from_cas_at_altitude;
+/// let v = eas_from_cas_at_altitude(100.0_f64, 0.0).unwrap();
+/// assert!((v - 100.0).abs() < 1e-9);
+/// ```
+///
+/// # See also
+///
+/// - [`eas_from_cas`] — with a measured pressure.
+pub fn eas_from_cas_at_altitude<T: Float>(cas: T, altitude: T) -> Result<T, Error> {
+    check_nonneg("cas", cas)?;
+    let (_, p) = tp_at(altitude)?;
+    let m = mach_from_cas_f64(cas.to_f64(), p)?;
+    finite(T::from_f64(a0() * m * libm::sqrt(p / P0)))
+}
+
+/// Gives the dynamic pressure of air at a standard altitude. See [`dynamic_pressure`].
+///
+/// Units: `mach` without unit, `altitude` in m (geopotential, -5000 to 84852); the result is in Pa.
+/// Citation: as [`dynamic_pressure`] and [`standard_atmosphere`].
+///
+/// # Usage
+///
+/// Use when the static pressure is not measured.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for a bad `mach` or an altitude out of range.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_aero_basic::airspeed::dynamic_pressure_at_altitude;
+/// let q = dynamic_pressure_at_altitude(1.0_f64, 0.0).unwrap();
+/// assert!((q - 70927.5).abs() < 1e-6);
+/// ```
+///
+/// # See also
+///
+/// - [`dynamic_pressure`] — with a measured pressure.
+pub fn dynamic_pressure_at_altitude<T: Float>(mach: T, altitude: T) -> Result<T, Error> {
+    check_mach(mach)?;
+    let (_, p) = tp_at(altitude)?;
+    let m = mach.to_f64();
+    finite(T::from_f64(GAMMA / 2.0 * p * m * m))
+}
+
+/// The result of an uncertain form: value, gradient and the standard deviations.
+fn finish<T: Float, const N: usize>(
+    value: T,
+    gradient: [f64; N],
+    inputs: Inputs<N>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let corr = corr_f64::<T, N>(None)?;
+    Ok(assemble(value, gradient, &inputs, &corr, false)?.output)
+}
+
+/// A range from `lo` up, with `lo` excluded when `open`.
+const fn from(lo: f64, open: bool) -> Range {
+    Range {
+        lo,
+        hi: f64::INFINITY,
+        lo_open: open,
+    }
+}
+
+/// Gives the Mach number from measured `qc` and static pressure, with its standard deviation.
+///
+/// First-order rule: `dM/dqc = 1 / (P f'(M))` and `dM/dP = -(qc/P) / (P f'(M))`, with
+/// `f = qc/P` as a function of `M`; the slope is continuous at `M = 1`. The value is the plain
+/// result, bit for bit. At `M = 0` the slope is not finite and the call gives `Unavailable` when
+/// an input has an uncertainty.
+///
+/// Units: Pa for both inputs; the result has no unit.
+///
+/// # Usage
+///
+/// One [`Measured`] for each input, in the order of [`mach_from_impact_pressure`].
+///
+/// # Errors
+///
+/// `Plain` with the error of the plain call; `Unavailable` at Mach 0.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_aero_basic::airspeed::mach_from_impact_pressure_u;
+/// use ricemath_aero_basic::uncertain::Measured;
+/// let m = |v, s| Measured::new(v, s).unwrap();
+/// let r = mach_from_impact_pressure_u(m(13861.45_f64, 50.0), m(26436.0, 50.0)).unwrap();
+/// assert!((r.value - 0.8).abs() < 1e-6 && r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`mach_from_impact_pressure`] — the plain call.
+pub fn mach_from_impact_pressure_u<T: Float>(
+    qc: Measured<T>,
+    static_pressure: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let value = mach_from_impact_pressure(qc.value(), static_pressure.value())?;
+    let names = ["qc", "static_pressure"];
+    let sd = std_devs_of(&names, &[qc.std_dev(), static_pressure.std_dev()])?;
+    let (q, p, m) = (qc.value().to_f64(), static_pressure.value().to_f64(), value.to_f64());
+    let slope = qc_ratio_slope(m, GAMMA);
+    let g = [1.0 / (p * slope), -(q / p) / (p * slope)];
+    let inputs = Inputs {
+        names,
+        values: [q, p],
+        std_devs: sd,
+        ranges: [from(0.0, false), from(0.0, true)],
+    };
+    finish(value, g, inputs)
+}
+
+/// Gives the calibrated airspeed from measured Mach number and static pressure, with its
+/// standard deviation.
+///
+/// First-order rule: `CAS = a0 M'(x)` with `x = (P/P0) f(M)`; so
+/// `dCAS/dM = a0 (P/P0) f'(M) / f'(M')` and `dCAS/dP = a0 (f(M)/P0) / f'(M')`. The value is the
+/// plain result, bit for bit.
+///
+/// Units: Mach without unit, pressure in Pa; the result is in m/s.
+///
+/// # Usage
+///
+/// One [`Measured`] for each input, in the order of [`cas_from_mach`].
+///
+/// # Errors
+///
+/// `Plain` with the error of the plain call; `Unavailable` at Mach 0.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_aero_basic::airspeed::cas_from_mach_u;
+/// use ricemath_aero_basic::uncertain::Measured;
+/// let m = |v, s| Measured::new(v, s).unwrap();
+/// let r = cas_from_mach_u(m(0.8_f64, 0.01), m(26436.0, 100.0)).unwrap();
+/// assert!((r.value - 146.984325607764).abs() < 1e-6 && r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`cas_from_mach`] — the plain call.
+pub fn cas_from_mach_u<T: Float>(
+    mach: Measured<T>,
+    static_pressure: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let value = cas_from_mach(mach.value(), static_pressure.value())?;
+    let names = ["mach", "static_pressure"];
+    let sd = std_devs_of(&names, &[mach.std_dev(), static_pressure.std_dev()])?;
+    let (m, p) = (mach.value().to_f64(), static_pressure.value().to_f64());
+    let mc = value.to_f64() / a0();
+    let sc = qc_ratio_slope(mc, GAMMA);
+    let g = [
+        a0() * (p / P0) * qc_ratio_slope(m, GAMMA) / sc,
+        a0() * (qc_ratio(m, GAMMA) / P0) / sc,
+    ];
+    let inputs = Inputs {
+        names,
+        values: [m, p],
+        std_devs: sd,
+        ranges: [from(0.0, false), from(0.0, true)],
+    };
+    finish(value, g, inputs)
+}
+
+/// Gives the true airspeed from measured calibrated airspeed, static pressure and temperature,
+/// with its standard deviation.
+///
+/// First-order rule: `M` from `x = (P0/P) f(CAS/a0)`; `dM/dCAS = (P0/P) f'(CAS/a0) / (a0 f'(M))`,
+/// `dM/dP = -(x/P) / f'(M)`, and `TAS = M sqrt(g R T)`. The value is the plain result, bit for
+/// bit.
+///
+/// Units: m/s, Pa and K; the result is in m/s.
+///
+/// # Usage
+///
+/// One [`Measured`] for each input, in the order of [`tas_from_cas`].
+///
+/// # Errors
+///
+/// `Plain` with the error of the plain call; `Unavailable` at Mach 0.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_aero_basic::airspeed::tas_from_cas_u;
+/// use ricemath_aero_basic::uncertain::Measured;
+/// let m = |v, s| Measured::new(v, s).unwrap();
+/// let r = tas_from_cas_u(m(150.0_f64, 1.0), m(26436.0, 100.0), m(223.15, 1.0)).unwrap();
+/// assert!(r.value > 150.0 && r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`tas_from_cas`] — the plain call.
+pub fn tas_from_cas_u<T: Float>(
+    cas: Measured<T>,
+    static_pressure: Measured<T>,
+    temperature: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let value = tas_from_cas(cas.value(), static_pressure.value(), temperature.value())?;
+    let names = ["cas", "static_pressure", "temperature"];
+    let sd = std_devs_of(
+        &names,
+        &[cas.std_dev(), static_pressure.std_dev(), temperature.std_dev()],
+    )?;
+    let (c, p, t) = (
+        cas.value().to_f64(),
+        static_pressure.value().to_f64(),
+        temperature.value().to_f64(),
+    );
+    let a = sound(t);
+    let m = value.to_f64() / a;
+    let mc = c / a0();
+    let x = qc_ratio(mc, GAMMA) * P0 / p;
+    let sm = qc_ratio_slope(m, GAMMA);
+    let dm_dc = (P0 / p) * qc_ratio_slope(mc, GAMMA) / (a0() * sm);
+    let dm_dp = -(x / p) / sm;
+    let g = [a * dm_dc, a * dm_dp, m * a / (2.0 * t)];
+    let inputs = Inputs {
+        names,
+        values: [c, p, t],
+        std_devs: sd,
+        ranges: [from(0.0, false), from(0.0, true), from(0.0, true)],
+    };
+    finish(value, g, inputs)
+}
+
+/// Gives the total temperature from measured static temperature, Mach number and recovery factor,
+/// with its standard deviation.
+///
+/// First-order rule: `dTt/dT = 1 + r (g-1)/2 M^2`, `dTt/dM = T r (g-1) M`,
+/// `dTt/dr = T (g-1)/2 M^2`. The value is the plain result, bit for bit.
+///
+/// Units: K, Mach without unit, factor without unit; the result is in K.
+///
+/// # Usage
+///
+/// One [`Measured`] for each input, in the order of [`total_temperature`].
+///
+/// # Errors
+///
+/// `Plain` with the error of the plain call.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_aero_basic::airspeed::total_temperature_u;
+/// use ricemath_aero_basic::uncertain::Measured;
+/// let m = |v, s| Measured::new(v, s).unwrap();
+/// let r = total_temperature_u(m(223.15_f64, 0.5), m(0.8, 0.01), m(1.0, 0.0)).unwrap();
+/// assert!((r.value - 251.7132).abs() < 1e-9 && r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`total_temperature`] — the plain call.
+pub fn total_temperature_u<T: Float>(
+    static_temperature: Measured<T>,
+    mach: Measured<T>,
+    recovery_factor: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let value = total_temperature(
+        static_temperature.value(),
+        mach.value(),
+        recovery_factor.value(),
+    )?;
+    let names = ["static_temperature", "mach", "recovery_factor"];
+    let sd = std_devs_of(
+        &names,
+        &[
+            static_temperature.std_dev(),
+            mach.std_dev(),
+            recovery_factor.std_dev(),
+        ],
+    )?;
+    let (t, m, r) = (
+        static_temperature.value().to_f64(),
+        mach.value().to_f64(),
+        recovery_factor.value().to_f64(),
+    );
+    let k = GAMMA - 1.0;
+    let g = [heat(1.0, m, r), t * r * k * m, t * k / 2.0 * m * m];
+    let inputs = Inputs {
+        names,
+        values: [t, m, r],
+        std_devs: sd,
+        ranges: [from(0.0, true), from(0.0, false), {
+            Range {
+                lo: 0.0,
+                hi: 1.0,
+                lo_open: false,
+            }
+        }],
+    };
+    finish(value, g, inputs)
 }

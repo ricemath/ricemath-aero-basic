@@ -53,6 +53,7 @@ pub mod naca4;
 pub mod uncertain;
 mod uncertain_multi;
 
+pub mod airspeed;
 pub mod atmosphere;
 pub mod joukowski;
 pub mod lifting_line;
@@ -65,6 +66,7 @@ pub mod panel;
 pub mod thin_airfoil;
 pub mod thwaites;
 pub mod vlm;
+pub mod viscosity;
 pub mod vlm_general;
 
 pub use error::Error;
