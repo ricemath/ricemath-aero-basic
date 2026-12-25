@@ -96,7 +96,7 @@ await test("the airspeed _U functions give value, std_dev and note, and refuse b
   for (const [name, x, sd] of cases) {
     const rows = pick(uncertainFns, `${name}_u`)(...x, ...sd) as number[][];
     const nominal = pick(plainFns, name)(...x) as number;
-    assert.equal(rows[0]?.[0], nominal, `${name} value`);
+    assert.equal(rows.at(0)?.at(0), nominal, `${name} value`);
     let variance = 0;
     x.forEach((xi, i) => {
       const h = 1e-6 * Math.abs(xi);
@@ -107,7 +107,7 @@ await test("the airspeed _U functions give value, std_dev and note, and refuse b
         (2 * h);
       variance += (g * (sd[i] ?? 0)) ** 2;
     });
-    assert.ok(near(rows[0][1] ?? NaN, Math.sqrt(variance), 1e-6), `${name} std_dev`);
+    assert.ok(near(rows.at(0)?.at(1) ?? NaN, Math.sqrt(variance), 1e-6), `${name} std_dev`);
   }
   assert.throws(() => pick(uncertainFns, "mach_from_impact_pressure_u")(-1, 26436, 1, 1));
 });
