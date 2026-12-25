@@ -27,6 +27,7 @@ is
    function Var (V : Long_Float; I : Slot) return Dual;
    function "+" (A, B : Dual) return Dual;
    function "-" (A, B : Dual) return Dual;
+   function "-" (A : Dual) return Dual;
    function "*" (A, B : Dual) return Dual;
    function "/" (A, B : Dual) return Dual;
    function "*" (A : Dual; B : Long_Float) return Dual;

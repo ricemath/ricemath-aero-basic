@@ -16,6 +16,9 @@ package body Ricemath_Aero_Basic.Multi is
    function "-" (A, B : Dual) return Dual
    is (A.V - B.V, [for K in Slot => A.G (K) - B.G (K)]);
 
+   function "-" (A : Dual) return Dual
+   is (-A.V, [for K in Slot => -A.G (K)]);
+
    function "*" (A, B : Dual) return Dual
    is (A.V * B.V, [for K in Slot => A.G (K) * B.V + A.V * B.G (K)]);
 
