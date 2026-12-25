@@ -83,10 +83,7 @@ is
    --  Errors, in this order: Invalid_Input "m", "p", "x" (not in [0, 1]);
    --  Not_Finite.
    procedure Camber
-     (M, P, X : Real;
-      Result  : out Pair;
-      Ok      : out Boolean;
-      E       : out Error);
+     (M, P, X : Real; Result : out Pair; Ok : out Boolean; E : out Error);
 
    --  Same-name overload of Camber for measured M, P and X. Result (1 .. 2)
    --  is yc and slope, each with value, deviation, gradient (m, p, x) and

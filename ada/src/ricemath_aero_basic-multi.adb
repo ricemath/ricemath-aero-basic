@@ -97,7 +97,10 @@ package body Ricemath_Aero_Basic.Multi is
             if Inp.Sds (I) > 0.0 and then Inp.Sds (J) > 0.0 then
                V :=
                  V
-                 + G (I) * G (J) * Inp.Sds (I) * Inp.Sds (J)
+                 + G (I)
+                   * G (J)
+                   * Inp.Sds (I)
+                   * Inp.Sds (J)
                    * Long_Float (C (C'First (1) + I - 1, C'First (2) + J - 1));
             end if;
          end loop;
@@ -126,18 +129,18 @@ package body Ricemath_Aero_Basic.Multi is
    end Near_Input;
 
    procedure Output
-     (Value             : Real;
-      Nominal, Other    : Slopes;
-      At_Nom, At_Other  : Long_Float;
-      Seam              : Boolean;
-      Dist              : Long_Float;
-      Seam_G            : Slopes;
-      Seam_Input        : String;
-      Seam_Reason       : String;
-      Inp               : Inputs;
-      C                 : U.Matrix;
-      Result            : out U.Measured_Result;
-      Available         : out Boolean)
+     (Value            : Real;
+      Nominal, Other   : Slopes;
+      At_Nom, At_Other : Long_Float;
+      Seam             : Boolean;
+      Dist             : Long_Float;
+      Seam_G           : Slopes;
+      Seam_Input       : String;
+      Seam_Reason      : String;
+      Inp              : Inputs;
+      C                : U.Matrix;
+      Result           : out U.Measured_Result;
+      Available        : out Boolean)
    is
       G      : Slopes := Nominal;
       Ua, Ub : Long_Float;
@@ -176,7 +179,8 @@ package body Ricemath_Aero_Basic.Multi is
             Step  : constant Long_Float := abs (At_Nom - At_Other);
          begin
             if Step
-              > 0.01 * Big_U
+              > 0.01
+                * Big_U
                 + 1.0E-12 * Long_Float'Max (abs At_Nom, abs At_Other)
             then
                Gone (Seam_Reason);

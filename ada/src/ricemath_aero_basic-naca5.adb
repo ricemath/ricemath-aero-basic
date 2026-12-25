@@ -130,8 +130,9 @@ is
    --  its equation (never a derivative of the bisection).
    function Consts_D (Cl, P : Dual; M_V : Long_Float) return Dual_Pair is
       Slope : constant Long_Float :=
-        1.0 / (1.0 - 1.5 * Ada.Numerics.Long_Elementary_Functions.Sqrt
-                            (M_V / 3.0));
+        1.0
+        / (1.0
+           - 1.5 * Ada.Numerics.Long_Elementary_Functions.Sqrt (M_V / 3.0));
       M     : constant Dual := (M_V, [for K in Mu.Slot => P.G (K) * Slope]);
       One   : constant Dual := Mu.Cn (1.0);
       S1    : constant Dual := Mu.Root (M * (One - M)) * 2.0;
@@ -140,8 +141,11 @@ is
       S2    : constant Dual := Tm * 0.5 + S1 * Cm * 0.5;
       S3    : constant Dual := S1 - S1 * S1 * S1 * (1.0 / 3.0);
       I1    : constant Dual :=
-        (((Mu.Cn (0.75) - M * 3.0) + M * M * (Mu.Cn (3.0) - M)) * S1
-         + (M * 3.0 - Mu.Cn (1.5)) * S2 + S3 * 0.75) * (1.0 / 6.0)
+        (((Mu.Cn (0.75) - M * 3.0) + M * M * (Mu.Cn (3.0) - M))
+         * S1
+         + (M * 3.0 - Mu.Cn (1.5)) * S2
+         + S3 * 0.75)
+        * (1.0 / 6.0)
         + M * M * M * S1 * (1.0 / 6.0);
    begin
       return [M, Cl / (I1 + I1)];
@@ -180,8 +184,7 @@ is
          Values  =>
            [Long_Float (Design_Cl.Value), Long_Float (P.Value), 0.0, 0.0],
          Sds     =>
-           [Long_Float (Design_Cl.Std_Dev), Long_Float (P.Std_Dev), 0.0,
-            0.0],
+           [Long_Float (Design_Cl.Std_Dev), Long_Float (P.Std_Dev), 0.0, 0.0],
          Lo      => [0.0, 0.05, 0.0, 0.0],
          Hi      => [2.0, 0.4, 0.0, 0.0],
          Lo_Open => [True, others => False]);
@@ -202,15 +205,27 @@ is
       declare
          D  : constant Dual_Pair :=
            Consts_D
-             (Mu.Var (Inp.Values (1), 1), Mu.Var (Inp.Values (2), 2),
+             (Mu.Var (Inp.Values (1), 1),
+              Mu.Var (Inp.Values (2), 2),
               Long_Float (Pl (0)));
          Av : Boolean;
       begin
          for K in 0 .. 1 loop
             Mu.Output
-              (Pl (K), Mu.Clean (D (K).G), Mu.Clean (D (K).G), 0.0, 0.0,
-               False, 0.0, [others => 0.0], "", "", Inp, Corr,
-               Result (Result'First + K), Av);
+              (Pl (K),
+               Mu.Clean (D (K).G),
+               Mu.Clean (D (K).G),
+               0.0,
+               0.0,
+               False,
+               0.0,
+               [others => 0.0],
+               "",
+               "",
+               Inp,
+               Corr,
+               Result (Result'First + K),
+               Av);
             Any := Any or else Av;
          end loop;
       end;
@@ -244,11 +259,15 @@ is
          Names   =>
            [Mu.Pad ("design_cl"), Mu.Pad ("p"), Mu.Pad ("x"), Mu.Pad ("")],
          Values  =>
-           [Long_Float (Design_Cl.Value), Long_Float (P.Value),
-            Long_Float (X.Value), 0.0],
+           [Long_Float (Design_Cl.Value),
+            Long_Float (P.Value),
+            Long_Float (X.Value),
+            0.0],
          Sds     =>
-           [Long_Float (Design_Cl.Std_Dev), Long_Float (P.Std_Dev),
-            Long_Float (X.Std_Dev), 0.0],
+           [Long_Float (Design_Cl.Std_Dev),
+            Long_Float (P.Std_Dev),
+            Long_Float (X.Std_Dev),
+            0.0],
          Lo      => [0.0, 0.05, 0.0, 0.0],
          Hi      => [2.0, 0.4, 1.0, 0.0],
          Lo_Open => [True, others => False]);
@@ -288,11 +307,20 @@ is
       begin
          for K in 0 .. 1 loop
             Mu.Output
-              (Pl (K), Mu.Clean (Nom (K).G), Mu.Clean (Oth (K).G),
-               S_N (K).V, S_O (K).V, True, Inp.Values (3) - M_V,
-               [-M.G (1), -M.G (2), 1.0, 0.0], "x",
-               "jump at the seam x = m", Inp, Corr,
-               Result (Result'First + K), Av);
+              (Pl (K),
+               Mu.Clean (Nom (K).G),
+               Mu.Clean (Oth (K).G),
+               S_N (K).V,
+               S_O (K).V,
+               True,
+               Inp.Values (3) - M_V,
+               [-M.G (1), -M.G (2), 1.0, 0.0],
+               "x",
+               "jump at the seam x = m",
+               Inp,
+               Corr,
+               Result (Result'First + K),
+               Av);
             Any := Any or else Av;
          end loop;
       end;

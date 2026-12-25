@@ -180,12 +180,12 @@ is
    function Offset_Inputs
      (Count : Mu.Slot; Names : Mu.Name_List; Vs, Sds : Mu.Slopes)
       return Mu.Inputs
-   is (Count  => Count,
-       Names  => Names,
-       Values => Vs,
-       Sds    => Sds,
-       Lo     => [0.0, 0.0, -Long_Float'Last, -Long_Float'Last],
-       Hi     => [0.5, 0.5, Long_Float'Last, Long_Float'Last],
+   is (Count   => Count,
+       Names   => Names,
+       Values  => Vs,
+       Sds     => Sds,
+       Lo      => [0.0, 0.0, -Long_Float'Last, -Long_Float'Last],
+       Hi      => [0.5, 0.5, Long_Float'Last, Long_Float'Last],
        Lo_Open => <>);
 
    --  One output with no seam.
@@ -201,8 +201,20 @@ is
       G     : constant Mu.Slopes := Mu.Clean (D.G);
    begin
       Mu.Output
-        (Value, G, G, 0.0, 0.0, False, 0.0, [others => 0.0], "", "", Inp,
-         Corr, Result, Avail);
+        (Value,
+         G,
+         G,
+         0.0,
+         0.0,
+         False,
+         0.0,
+         [others => 0.0],
+         "",
+         "",
+         Inp,
+         Corr,
+         Result,
+         Avail);
       Any := Any or else Avail;
    end Emit;
 
@@ -215,11 +227,16 @@ is
    is
       Inp : constant Mu.Inputs :=
         Offset_Inputs
-          (3, [Mu.Pad ("mux"), Mu.Pad ("muy"), Mu.Pad ("theta"), Mu.Pad ("")],
-           [Long_Float (Mux.Value), Long_Float (Muy.Value),
-            Long_Float (Theta.Value), 0.0],
-           [Long_Float (Mux.Std_Dev), Long_Float (Muy.Std_Dev),
-            Long_Float (Theta.Std_Dev), 0.0]);
+          (3,
+           [Mu.Pad ("mux"), Mu.Pad ("muy"), Mu.Pad ("theta"), Mu.Pad ("")],
+           [Long_Float (Mux.Value),
+            Long_Float (Muy.Value),
+            Long_Float (Theta.Value),
+            0.0],
+           [Long_Float (Mux.Std_Dev),
+            Long_Float (Muy.Std_Dev),
+            Long_Float (Theta.Std_Dev),
+            0.0]);
       P   : Pair;
       Any : Boolean := False;
    begin
@@ -273,11 +290,16 @@ is
    is
       Inp : constant Mu.Inputs :=
         Offset_Inputs
-          (3, [Mu.Pad ("mux"), Mu.Pad ("muy"), Mu.Pad ("alpha"), Mu.Pad ("")],
-           [Long_Float (Mux.Value), Long_Float (Muy.Value),
-            Long_Float (Alpha.Value), 0.0],
-           [Long_Float (Mux.Std_Dev), Long_Float (Muy.Std_Dev),
-            Long_Float (Alpha.Std_Dev), 0.0]);
+          (3,
+           [Mu.Pad ("mux"), Mu.Pad ("muy"), Mu.Pad ("alpha"), Mu.Pad ("")],
+           [Long_Float (Mux.Value),
+            Long_Float (Muy.Value),
+            Long_Float (Alpha.Value),
+            0.0],
+           [Long_Float (Mux.Std_Dev),
+            Long_Float (Muy.Std_Dev),
+            Long_Float (Alpha.Std_Dev),
+            0.0]);
       L   : Lift_Result;
       Any : Boolean := False;
       Th  : Long_Float;
@@ -299,8 +321,7 @@ is
          Da    : constant Dual := Mu.Var (Inp.Values (3), 3);
          Rad   : constant Dual := Radius_D (Dmx, Dmy);
          Beta  : constant Dual := Mu.Atan2 (Dmy, Dmx + Mu.Cn (1.0));
-         Gamma : constant Dual :=
-           Rad * Mu.Sin (Da + Beta) * (4.0 * Pi_L);
+         Gamma : constant Dual := Rad * Mu.Sin (Da + Beta) * (4.0 * Pi_L);
 
          function Dx_Root (T : Long_Float) return Long_Float
          is (Dx_L (Inp.Values (1), Inp.Values (2), Rad.V, T));
@@ -312,8 +333,7 @@ is
             return;
          end if;
          declare
-            C     : constant Dual_Pair :=
-              Circle_D (Dmx, Dmy, Rad, Mu.Cn (Th));
+            C     : constant Dual_Pair := Circle_D (Dmx, Dmy, Rad, Mu.Cn (Th));
             Chord : constant Dual := Mu.Cn (2.0) - Map_D (C (0), C (1)) (0);
             Cl    : constant Dual := (Gamma + Gamma) / Chord;
          begin
@@ -349,12 +369,19 @@ is
    is
       Inp   : constant Mu.Inputs :=
         Offset_Inputs
-          (4, [Mu.Pad ("mux"), Mu.Pad ("muy"), Mu.Pad ("alpha"),
-               Mu.Pad ("theta")],
-           [Long_Float (Mux.Value), Long_Float (Muy.Value),
-            Long_Float (Alpha.Value), Long_Float (Theta.Value)],
-           [Long_Float (Mux.Std_Dev), Long_Float (Muy.Std_Dev),
-            Long_Float (Alpha.Std_Dev), Long_Float (Theta.Std_Dev)]);
+          (4,
+           [Mu.Pad ("mux"),
+            Mu.Pad ("muy"),
+            Mu.Pad ("alpha"),
+            Mu.Pad ("theta")],
+           [Long_Float (Mux.Value),
+            Long_Float (Muy.Value),
+            Long_Float (Alpha.Value),
+            Long_Float (Theta.Value)],
+           [Long_Float (Mux.Std_Dev),
+            Long_Float (Muy.Std_Dev),
+            Long_Float (Alpha.Std_Dev),
+            Long_Float (Theta.Std_Dev)]);
       Plain : Real;
       Avail : Boolean;
    begin
@@ -377,8 +404,7 @@ is
          Xi   : constant Dual := C (0);
          Eta  : constant Dual := C (1);
          Beta : constant Dual := Mu.Atan2 (Dmy, Dmx + Mu.Cn (1.0));
-         Q    : constant Dual :=
-           (Mu.Sin (Dt - Da) + Mu.Sin (Da + Beta)) * 2.0;
+         Q    : constant Dual := (Mu.Sin (Dt - Da) + Mu.Sin (Da + Beta)) * 2.0;
          Xx   : constant Dual := Xi * Xi;
          Ee   : constant Dual := Eta * Eta;
          A    : constant Dual := (Xx - Ee) - Mu.Cn (1.0);
@@ -393,10 +419,20 @@ is
            Raw - Two * Long_Float'Rounding (Raw / Two);
       begin
          Mu.Output
-           (Plain, G, G, 0.0, Mu.Big, True, Dist,
-            [Beta.G (1), Beta.G (2), 0.0, 1.0], "theta",
-            "no single slope near the trailing edge theta = -beta", Inp,
-            Corr, Result, Avail);
+           (Plain,
+            G,
+            G,
+            0.0,
+            Mu.Big,
+            True,
+            Dist,
+            [Beta.G (1), Beta.G (2), 0.0, 1.0],
+            "theta",
+            "no single slope near the trailing edge theta = -beta",
+            Inp,
+            Corr,
+            Result,
+            Avail);
       end;
       if not Avail then
          raise Unc.Unavailable_Output

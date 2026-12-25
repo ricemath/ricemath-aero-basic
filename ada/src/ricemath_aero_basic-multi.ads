@@ -6,8 +6,7 @@ with Ricemath_Aero_Basic.Uncertain;
 
 generic
    with package U is new Ricemath_Aero_Basic.Uncertain (<>);
-package Ricemath_Aero_Basic.Multi with
-    SPARK_Mode => Off  --  Float arithmetic.
+package Ricemath_Aero_Basic.Multi with SPARK_Mode => Off  --  Float arithmetic.
 is
    subtype Real is U.Real;
    subtype Slot is Positive range 1 .. 4;
@@ -45,11 +44,11 @@ is
    type Flag_List is array (Slot) of Boolean;
 
    type Inputs is record
-      Count  : Slot;
-      Names  : Name_List;
-      Values : Slopes;
-      Sds    : Slopes;
-      Lo, Hi : Bound_List;
+      Count   : Slot;
+      Names   : Name_List;
+      Values  : Slopes;
+      Sds     : Slopes;
+      Lo, Hi  : Bound_List;
       --  True when the lower limit itself is not valid (an open range).
       Lo_Open : Flag_List := [others => False];
    end record;
@@ -78,18 +77,18 @@ is
    --  The result has Note Unavailable (value 0) when the output has no slope
    --  or a jump; Available says so.
    procedure Output
-     (Value             : Real;
-      Nominal, Other    : Slopes;
-      At_Nom, At_Other  : Long_Float;
-      Seam              : Boolean;
-      Dist              : Long_Float;
-      Seam_G            : Slopes;
-      Seam_Input        : String;
-      Seam_Reason       : String;
-      Inp               : Inputs;
-      C                 : U.Matrix;
-      Result            : out U.Measured_Result;
-      Available         : out Boolean);
+     (Value            : Real;
+      Nominal, Other   : Slopes;
+      At_Nom, At_Other : Long_Float;
+      Seam             : Boolean;
+      Dist             : Long_Float;
+      Seam_G           : Slopes;
+      Seam_Input       : String;
+      Seam_Reason      : String;
+      Inp              : Inputs;
+      C                : U.Matrix;
+      Result           : out U.Measured_Result;
+      Available        : out Boolean);
 
    --  The standard deviations and the correlation matrix are valid: else
    --  Ok is False and E holds the error.

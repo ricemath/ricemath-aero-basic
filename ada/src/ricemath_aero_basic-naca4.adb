@@ -193,10 +193,7 @@ is
    end Thickness;
 
    procedure Camber
-     (M, P, X : Real;
-      Result  : out Pair;
-      Ok      : out Boolean;
-      E       : out Error)
+     (M, P, X : Real; Result : out Pair; Ok : out Boolean; E : out Error)
    is
       Yc, Slope : Real;
    begin
@@ -249,11 +246,15 @@ is
         (Count   => 3,
          Names   => [Mu.Pad ("m"), Mu.Pad ("p"), Mu.Pad ("x"), Mu.Pad ("")],
          Values  =>
-           [Long_Float (M.Value), Long_Float (P.Value),
-            Long_Float (X.Value), 0.0],
+           [Long_Float (M.Value),
+            Long_Float (P.Value),
+            Long_Float (X.Value),
+            0.0],
          Sds     =>
-           [Long_Float (M.Std_Dev), Long_Float (P.Std_Dev),
-            Long_Float (X.Std_Dev), 0.0],
+           [Long_Float (M.Std_Dev),
+            Long_Float (P.Std_Dev),
+            Long_Float (X.Std_Dev),
+            0.0],
          Lo      => [0.0, 0.0, 0.0, 0.0],
          Hi      => [0.5, 1.0, 1.0, 0.0],
          Lo_Open => <>);
@@ -285,11 +286,20 @@ is
       begin
          for K in 0 .. 1 loop
             Mu.Output
-              (Pl (K), Mu.Clean (Nom (K).G), Mu.Clean (Oth (K).G),
-               S_N (K).V, S_O (K).V, True,
-               Inp.Values (3) - Inp.Values (2), [0.0, -1.0, 1.0, 0.0], "x",
-               "jump at the seam x = p", Inp, Corr,
-               Result (Result'First + K), Av);
+              (Pl (K),
+               Mu.Clean (Nom (K).G),
+               Mu.Clean (Oth (K).G),
+               S_N (K).V,
+               S_O (K).V,
+               True,
+               Inp.Values (3) - Inp.Values (2),
+               [0.0, -1.0, 1.0, 0.0],
+               "x",
+               "jump at the seam x = p",
+               Inp,
+               Corr,
+               Result (Result'First + K),
+               Av);
             Any := Any or else Av;
          end loop;
       end;
@@ -383,23 +393,46 @@ is
       --  The place is the root of an equation without T, and the thickness
       --  is stationary in X there: only the slope in T is left.
       declare
-         Xs   : constant Long_Float := Long_Float (Pl (0));
-         Poly : constant Long_Float :=
+         Xs    : constant Long_Float := Long_Float (Pl (0));
+         Poly  : constant Long_Float :=
            Xs * (-0.1260 + Xs * (-0.3516 + Xs * (0.2843 + Xs * A4)));
          Slope : constant Long_Float :=
            5.0
-           * (0.2969 * Ada.Numerics.Long_Elementary_Functions.Sqrt (Xs)
+           * (0.2969
+              * Ada.Numerics.Long_Elementary_Functions.Sqrt (Xs)
               + Poly);
       begin
          Mu.Output
-           (Pl (0), [others => 0.0], [others => 0.0], 0.0, 0.0, False, 0.0,
-            [others => 0.0], "", "", Inp, Unc.Identity (1),
-            Result (Result'First), Av);
+           (Pl (0),
+            [others => 0.0],
+            [others => 0.0],
+            0.0,
+            0.0,
+            False,
+            0.0,
+            [others => 0.0],
+            "",
+            "",
+            Inp,
+            Unc.Identity (1),
+            Result (Result'First),
+            Av);
          Any := Any or else Av;
          Mu.Output
-           (Pl (1), [Slope, others => 0.0], [Slope, others => 0.0], 0.0,
-            0.0, False, 0.0, [others => 0.0], "", "", Inp, Unc.Identity (1),
-            Result (Result'First + 1), Av);
+           (Pl (1),
+            [Slope, others => 0.0],
+            [Slope, others => 0.0],
+            0.0,
+            0.0,
+            False,
+            0.0,
+            [others => 0.0],
+            "",
+            "",
+            Inp,
+            Unc.Identity (1),
+            Result (Result'First + 1),
+            Av);
          Any := Any or else Av;
       end;
       if not Any then
