@@ -611,8 +611,9 @@ test('wheel matrix follows the template and replay uses aero fixtures', () => {
   assert.equal(matrix(wheel), matrix(template));
   assert.doesNotMatch(wheel, /\broots\b|catalog|wheel_replay\.py/);
   assert.equal((wheel.match(/for test in test_wheel.py test_replay.py test_api.py; do/g) ?? []).length, 2);
-  assert.equal((wheel.match(/export RICEMATH_AERO_BASIC_RESULTS=/g) ?? []).length, 2);
-  assert.equal((wheel.match(/> "\$RICEMATH_AERO_BASIC_RESULTS"/g) ?? []).length, 2);
+  // Two wheel builds, the source package job and the free-threaded job each make a results file.
+  assert.equal((wheel.match(/export RICEMATH_AERO_BASIC_RESULTS=/g) ?? []).length, 4);
+  assert.equal((wheel.match(/> "\$RICEMATH_AERO_BASIC_RESULTS"/g) ?? []).length, 4);
   for (const [key, value] of Object.entries(platformValues)) {
     if (key === 'LIB_CRATE' || key === 'LIB_HEADER') continue;
     assert.ok(wheel.includes(`  ${key}: ${value}\n`), key);
