@@ -1,0 +1,2 @@
+Start: resolve merge conflicts in CHANGELOG.md and docs/pages/functions.md keeping both sides.
+Resolved both, kept HEAD (Java) text.

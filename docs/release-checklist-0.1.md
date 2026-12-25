@@ -80,7 +80,7 @@ Proof of the packed files (run once, not a gate step):
 
 (The point "the stub methods were not written in the seed session" is closed: every row is written.)
 
-## Owner decisions (the seven adjustments to the plan row FLUID-7)
+## Owner decisions (the seven adjustments to the first plan)
 
 1. No standard atmosphere in 0.1 (no wrapper of another crate; the 1976 layer table is data not read).
 2. NACA 5-digit: standard mean lines only; `m` and `k1` computed, not copied from the printed table.

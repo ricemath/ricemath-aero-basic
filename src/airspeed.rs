@@ -18,8 +18,8 @@
 //! `EAS = TAS sqrt(rho/rho0)`. Total temperature is `T (1 + r (g-1)/2 M^2)` with recovery factor
 //! `r`.
 //!
-//! Sources: Wikipedia, "Impact pressure" and "Calibrated airspeed" (read 2026-12-24, via the task
-//! AERO-AIRSPEED-CONVERSIONS-AND-VISCOSITY-RS; the primary NASA and NACA reports were not read).
+//! Sources: Wikipedia, "Impact pressure" and "Calibrated airspeed" (read 2026-12-24, via the text that
+//! asked for this module; the primary NASA and NACA reports were not read).
 //! The Rayleigh formula, the equivalent airspeed and the total temperature are derived or from the
 //! task text, not read in a source. Written from the equations, not from another library.
 //!
