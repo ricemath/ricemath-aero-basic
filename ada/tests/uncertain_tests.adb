@@ -782,6 +782,80 @@ package body Uncertain_Tests is
          "fourier error");
    end Check_Thin;
 
+   --  Given measured inputs of Naca5_Surface, the values keep the plain
+   --  bits, the gradient matches a central difference of the plain call, the
+   --  correlation changes the deviation, and the seam x = m warns or is
+   --  unavailable.
+   procedure Check_Naca5_Surface (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      package N is new Ricemath_Aero_Basic.Naca5 (Long_Float);
+      use type N.Unc.Note_Kind;
+      H          : constant Long_Float := 1.0E-6;
+      Ok         : Boolean;
+      E          : Error;
+      Pl, Pa, Pb : N.Quad;
+      Cn         : N.Pair;
+      R, R2      : N.Unc.Result_List (1 .. 4);
+      type Vec is array (1 .. 4) of Long_Float;
+      Base       : constant Vec := [0.3, 0.15, 0.12, 0.5];
+      Cor4       : constant N.Correlation_Matrix :=
+        [[1.0, 0.0, 0.0, 0.0],
+         [0.0, 1.0, 0.0, 1.0],
+         [0.0, 0.0, 1.0, 0.0],
+         [0.0, 1.0, 0.0, 1.0]];
+   begin
+      N.Naca5_Surface (0.3, 0.15, 0.12, 0.5, Open, Pl, Ok, E);
+      Assert (Ok, "naca5 surface plain");
+      N.Naca5_Surface
+        ((0.3, 0.01), (0.15, 0.005), (0.12, 0.002), (0.5, 0.01), Open, R,
+         Ok, E);
+      Assert (Ok, "naca5 surface ok");
+      for K in 0 .. 3 loop
+         Assert (R (K + 1).Value = Pl (K), "surface bits");
+      end loop;
+      for J in 1 .. 4 loop
+         declare
+            A : Vec := Base;
+            B : Vec := Base;
+         begin
+            A (J) := A (J) - H;
+            B (J) := B (J) + H;
+            N.Naca5_Surface (A (1), A (2), A (3), A (4), Open, Pa, Ok, E);
+            N.Naca5_Surface (B (1), B (2), B (3), B (4), Open, Pb, Ok, E);
+            for K in 0 .. 3 loop
+               Assert
+                 (abs (R (K + 1).Gradient (J) - (Pb (K) - Pa (K)) / (2.0 * H))
+                  < 1.0E-4,
+                  "naca5 surface gradient");
+            end loop;
+         end;
+      end loop;
+      N.Naca5_Surface
+        ((0.3, 0.01), (0.15, 0.005), (0.12, 0.002), (0.5, 0.01), Open, Cor4,
+         R2, Ok, E);
+      Assert
+        (Ok
+         and then abs (R2 (2).Std_Dev ** 2 - R (2).Std_Dev ** 2
+           - 2.0 * R (2).Gradient (2) * R (2).Gradient (4) * 0.005 * 0.01)
+           < 1.0E-12,
+         "naca5 surface correlated");
+      N.Naca5_Constants (0.3, 0.15, Cn, Ok, E);
+      N.Naca5_Surface
+        ((0.3, 0.0), (0.15, 0.0), (0.12, 0.0), (Cn (0) + 0.001, 0.01), Open,
+         R, Ok, E);
+      Assert
+        (Ok
+         and then (for some K in R'Range =>
+                     R (K).Note.Kind /= N.Unc.None),
+         "naca5 surface seam");
+      N.Naca5_Surface
+        ((0.3, 0.0), (0.15, 0.0), (1.5, 0.0), (0.5, 0.0), Open, R, Ok, E);
+      Assert
+        (not Ok and then E.Name (1 .. E.Name_Length) = "t",
+         "naca5 surface error");
+   end Check_Naca5_Surface;
+
    procedure Check_More_Float is new Check_More (Float);
    procedure Check_More_Long is new Check_More (Long_Float);
    procedure Check_Float is new Check (Float);
@@ -805,6 +879,8 @@ package body Uncertain_Tests is
         (T, Check_Naca4_Camber'Access, "measured naca4 camber and max");
       Register_Routine (T, Check_Naca5'Access, "measured naca5");
       Register_Routine (T, Check_Naca6'Access, "measured naca6");
+      Register_Routine
+        (T, Check_Naca5_Surface'Access, "measured naca5 surface");
       Register_Routine (T, Check_Thin'Access, "measured thin airfoil");
       Register_Routine (T, Check_Joukowski'Access, "measured joukowski f64");
       Register_Routine
