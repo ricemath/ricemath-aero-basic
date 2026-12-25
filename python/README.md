@@ -90,6 +90,8 @@ Click a name to go to its section.
 | Panel method | [`naca4_nodes`](#naca4_nodes), [`hess_smith`](#hess_smith) |
 | Finite wings | [`lifting_line`](#lifting_line), [`elliptic_wing`](#elliptic_wing), [`vlm`](#vlm) |
 | Linear equations | [`solve_dense`](#solve_dense) |
+| Atmosphere | [`standard_atmosphere`](#standard_atmosphere), [`geopotential_altitude`](#geopotential_altitude), [`geometric_altitude`](#geometric_altitude), [`pressure_altitude`](#pressure_altitude), [`density_altitude`](#density_altitude), [`prandtl_glauert`](#prandtl_glauert) |
+| Boundary layer | [`thwaites_theta`](#thwaites_theta), [`thwaites_lambda`](#thwaites_lambda), [`kp_delta_star_ratio`](#kp_delta_star_ratio), [`kp_theta_ratio`](#kp_theta_ratio), [`kp_wall_shear_parameter`](#kp_wall_shear_parameter), [`ludwieg_tillmann_cf`](#ludwieg_tillmann_cf) |
 
 Words to know:
 
@@ -704,6 +706,8 @@ Words to know:
 
 ### `vlm_general`
 
+**In plain words:** Like `vlm`, but with options: strips that are narrower near the tips, several rows along the chord, a bent (cambered) wing section, dihedral, and the pitching moment. Call it with `VlmOptions::plain()` first; add options after.
+
 ```python
 import pyrmathaerobasic as aero
 
@@ -727,6 +731,8 @@ Use the `_f32` suffix for single precision. Both backends allocate their own wor
 
 ### `lifting_line_general`
 
+**In plain words:** Give the wing angle at points across its span, including unequal left and right angles. This function gives lift, drag from lift, and the turning effect about the length of the aircraft. A positive turning value means more upward lift on the positive side of the span.
+
 ```python
 import pyrmathaerobasic as aero
 
@@ -749,6 +755,8 @@ Computes full-span lift, induced drag and rolling moment from station angles.
 Use the `_f32` suffix for single precision. Both backends allocate their own work buffers.
 
 ### `lifting_line_nonlinear`
+
+**In plain words:** Supply your own rule for how a wing section makes lift at each angle. This function repeats the wing calculation until the section lift and the wing circulation agree. You can give different rules at different span points.
 
 ```python
 import pyrmathaerobasic as aero
@@ -797,7 +805,7 @@ Use the `_f32` suffix for single precision. Both backends allocate their own wor
 
 ### `naca5_reflex_camber`
 
-**In plain words:** Gives the reflexed or 6-series mean-line result.
+**In plain words:** Gives the height and slope of the mean line of a reflexed NACA 5-digit airfoil (221, 231, 241 or 251) at one place on the chord.
 
 - **Call:** `aero.naca5_reflex_camber(221, 0.3, 0.5)` first. Add `_f32` to the name for single precision.
 - **Inputs:** Inputs, units and errors follow the [Python API page](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/python.md).
@@ -841,7 +849,7 @@ Use the `_f32` suffix for single precision. Both backends allocate their own wor
 
 ### `naca6_mean_line`
 
-**In plain words:** Gives the reflexed or 6-series mean-line result.
+**In plain words:** Gives the height and slope of a NACA 6-series mean line for a load that is uniform up to the place `a` on the chord.
 
 - **Call:** `aero.naca6_mean_line(0.5, 0.3, 0.5)` first. Add `_f32` to the name for single precision.
 - **Inputs:** Inputs, units and errors follow the [Python API page](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/python.md).
@@ -882,6 +890,229 @@ Use the `_f32` suffix for single precision. Both backends allocate their own wor
   ```text
   Naca6MeanLineGH(g=-0.20171320486001365, h=-0.5)
   ```
+
+The sections below describe the functions that this package has and that the sections above do not cover. The words after "In plain words" are the same as in [docs/pages/functions.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/functions.md).
+
+**Example for the boundary layer group:**
+
+```python
+import pyrmathaerobasic as aero
+
+print(f"{aero.kp_theta_ratio(0.0):.5f}")
+```
+
+```text
+0.11746
+```
+
+**Example for the atmosphere group:**
+
+```python
+import pyrmathaerobasic as aero
+
+t, p, rho, a = aero.standard_atmosphere(0.0)
+print(f"{t:.2f} {p:.0f} {rho:.3f} {a:.2f}")
+print(f"{aero.prandtl_glauert(-0.6, 0.6):.2f}")
+```
+
+```text
+288.15 101325 1.225 340.29
+-0.75
+```
+
+### `kp_delta_star_ratio`
+
+**In plain words:** Gives the displacement thickness of the boundary layer as a fraction of the layer thickness, for the Karman-Pohlhausen profile.
+
+**Call:** `aero.kp_delta_star_ratio(lam: float) -> float`
+
+**Inputs:** `lam`, the pressure-gradient number, from -12 to 12 (no unit).
+
+**Result:** one number, the ratio of the displacement thickness to the layer thickness (no unit).
+
+**Errors:** `lam` is outside [-12, 12] or not finite.
+
+**Example:** see the example of the boundary layer group above.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `kp_theta_ratio`
+
+**In plain words:** Gives the momentum thickness of the boundary layer as a fraction of the layer thickness, for the Karman-Pohlhausen profile.
+
+**Call:** `aero.kp_theta_ratio(lam: float) -> float`
+
+**Inputs:** `lam`, from -12 to 12 (no unit).
+
+**Result:** one number (no unit).
+
+**Errors:** `lam` is outside [-12, 12] or not finite.
+
+**Example:** see the example of the boundary layer group above.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `kp_wall_shear_parameter`
+
+**In plain words:** Gives the wall shear of the Karman-Pohlhausen profile as a number without unit.
+
+**Call:** `aero.kp_wall_shear_parameter(lam: float) -> float`
+
+**Inputs:** `lam`, from -12 to 12 (no unit).
+
+**Result:** one number (no unit).
+
+**Errors:** `lam` is outside [-12, 12] or not finite.
+
+**Example:** see the example of the boundary layer group above.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `ludwieg_tillmann_cf`
+
+**In plain words:** Gives the skin-friction coefficient of a turbulent boundary layer from its shape factor and its momentum-thickness Reynolds number.
+
+**Call:** `aero.ludwieg_tillmann_cf(h: float, re_theta: float) -> float`
+
+**Inputs:** `h`, the shape factor, from 1.2 to 2.8 (no unit); `re_theta`, the Reynolds number from 250 to 10000 (no unit).
+
+**Result:** one number, the skin-friction coefficient (no unit).
+
+**Errors:** an input is out of range or not finite. The field names the bad input.
+
+**Example:** see the example of the boundary layer group above.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `thwaites_lambda`
+
+**In plain words:** Gives the Thwaites pressure-gradient number from the momentum thickness, the viscosity and the change of the edge speed along the wall.
+
+**Call:** `aero.thwaites_lambda(theta: float, nu: float, dudx: float) -> float`
+
+**Inputs:** `theta` in length (not negative), `nu` in length squared per time (above 0), `dudx` in 1 per time.
+
+**Result:** one number (no unit).
+
+**Errors:** an input is not finite, `theta` is negative or `nu` is not above 0.
+
+**Example:** see the example of the boundary layer group above.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `thwaites_theta`
+
+**In plain words:** Gives the momentum thickness at the last station of a surface from the edge speed at each station.
+
+**Call:** `aero.thwaites_theta(x: Matrix, u: Matrix, nu: float) -> float`
+
+**Inputs:** `x` in length (first value 0, strictly increasing), `u` in length per time (above 0, same count as `x`, at least 2), `nu` in length squared per time (above 0).
+
+**Result:** one number, the thickness at the last station, in length. This function has no measured form because its input is a list.
+
+**Errors:** the lists differ in length or have fewer than 2 stations, `x` does not start at 0 or does not increase, `u` or `nu` is not above 0, or a value is not finite.
+
+**Example:** see the example of the boundary layer group above.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `standard_atmosphere`
+
+**In plain words:** Tells you the temperature, pressure, density and speed of sound of standard air at one altitude. You need it to get the air density and the speed of sound for an airfoil example.
+
+**Call:** `aero.standard_atmosphere(h: float) -> Atmosphere`
+
+**Inputs:** - `h`: geopotential altitude in metres, from -5000 to 84852.
+
+**Result:** four numbers: temperature in K, pressure in Pa, density in kg/m^3, speed of sound in m/s.
+
+**Errors:** `h` is not a finite number or is outside -5000 to 84852.
+
+**Example:** see the example of the atmosphere group above.
+
+**Method:** It uses the layer equations of the 1976 standard; the base pressures are computed layer by layer.
+
+### `geopotential_altitude`
+
+**In plain words:** Turns a height above the sea into the geopotential altitude that the standard atmosphere uses.
+
+**Call:** `aero.geopotential_altitude(z: float, r0: float) -> float`
+
+**Inputs:** - `z`: geometric altitude in metres, above `-r0`. - `r0`: earth radius in metres, above 0.
+
+**Result:** the geopotential altitude in metres.
+
+**Errors:** an input is not finite, `r0` is not above 0, or `z` is not above `-r0`.
+
+**Example:** see the example of the atmosphere group above.
+
+**Method:** It uses the closed formula.
+
+### `geometric_altitude`
+
+**In plain words:** Turns a geopotential altitude back into the height above the sea.
+
+**Call:** `aero.geometric_altitude(h: float, r0: float) -> float`
+
+**Inputs:** - `h`: geopotential altitude in metres, below `r0`. - `r0`: earth radius in metres, above 0.
+
+**Result:** the geometric altitude in metres.
+
+**Errors:** an input is not finite, `r0` is not above 0, or `h` is not below `r0`.
+
+**Example:** see the example of the atmosphere group above.
+
+**Method:** It uses the closed formula.
+
+### `pressure_altitude`
+
+**In plain words:** Tells you at which altitude the standard air has a given pressure. An altimeter works this way.
+
+**Call:** `aero.pressure_altitude(p: float) -> float`
+
+**Inputs:** - `p`: pressure in Pa, from the pressure at 84852 m to the pressure at -5000 m.
+
+**Result:** the geopotential altitude in metres.
+
+**Errors:** `p` is not finite or is outside the range.
+
+**Example:** see the example of the atmosphere group above.
+
+**Method:** It uses the inverse of the layer pressure law.
+
+### `density_altitude`
+
+**In plain words:** Tells you at which altitude the standard air has a given density.
+
+**Call:** `aero.density_altitude(rho: float) -> float`
+
+**Inputs:** - `rho`: density in kg/m^3, from the density at 84852 m to the density at -5000 m.
+
+**Result:** the geopotential altitude in metres.
+
+**Errors:** `rho` is not finite or is outside the range.
+
+**Example:** see the example of the atmosphere group above.
+
+**Method:** It uses the inverse of the layer density law.
+
+### `prandtl_glauert`
+
+**In plain words:** Corrects a pressure coefficient or a lift slope from slow flow to a faster flow below the speed of sound.
+
+**Call:** `aero.prandtl_glauert(value: float, mach: float) -> float`
+
+**Inputs:** - `value`: a pressure coefficient or a lift slope, no unit. - `mach`: Mach number, at least 0 and below 1.
+
+**Result:** the corrected value, same unit as `value`.
+
+**Errors:** `value` is not finite, or `mach` is not in 0 to below 1.
+
+**Example:** see the example of the atmosphere group above.
+
+**Method:** It uses the Prandtl-Glauert rule.
+
+Not in this language: `impact_pressure_gamma`, `impact_pressure`, `mach_from_impact_pressure_gamma`, `mach_from_impact_pressure`, `cas_from_mach`, `mach_from_cas`, `tas_from_mach`, `mach_from_tas`, `cas_from_tas`, `tas_from_cas`, `eas_from_mach`, `eas_from_tas`, `tas_from_eas`, `eas_from_cas`, `dynamic_pressure_gamma`, `dynamic_pressure`, `dynamic_pressure_from_tas`, `compressibility_ratio`, `total_temperature`, `static_temperature`, `knots_to_ms`, `feet_to_m`, `impact_pressure_at_altitude`, `cas_from_mach_at_altitude`, `mach_from_cas_at_altitude`, `tas_from_mach_at_altitude`, `tas_from_cas_at_altitude`, `cas_from_tas_at_altitude`, `eas_from_cas_at_altitude`, `dynamic_pressure_at_altitude`, `sutherland_viscosity`, `kinematic_viscosity`, `reynolds_number`, `reynolds_per_length`.
 
 
 ### Numbers with a standard deviation
