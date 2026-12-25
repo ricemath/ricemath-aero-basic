@@ -150,7 +150,8 @@ end
 %! assert(rows, finish);
 %! assert(all(seen(:)), true);
 %! % Expanded wing references are replayed in test_general.m.
-%! expected = [function_names(), {'vlm_general', 'lifting_line_general', 'lifting_line_nonlinear'}];
+%! airspeed = {'cas_from_mach', 'cas_from_mach_at_altitude', 'cas_from_tas', 'cas_from_tas_at_altitude', 'compressibility_ratio', 'dynamic_pressure', 'dynamic_pressure_at_altitude', 'dynamic_pressure_from_tas', 'dynamic_pressure_gamma', 'eas_from_cas', 'eas_from_cas_at_altitude', 'eas_from_mach', 'eas_from_tas', 'feet_to_m', 'impact_pressure', 'impact_pressure_at_altitude', 'impact_pressure_gamma', 'kinematic_viscosity', 'knots_to_ms', 'mach_from_cas', 'mach_from_cas_at_altitude', 'mach_from_impact_pressure', 'mach_from_impact_pressure_gamma', 'mach_from_tas', 'reynolds_number', 'reynolds_per_length', 'static_temperature', 'sutherland_viscosity', 'tas_from_cas', 'tas_from_cas_at_altitude', 'tas_from_eas', 'tas_from_mach', 'tas_from_mach_at_altitude', 'total_temperature'}';
+%! expected = [function_names(), {'vlm_general', 'lifting_line_general', 'lifting_line_nonlinear'}, airspeed(:)'];
 %! assert(sort(ricemath_aerobasic_mex('functions')), sort(expected'));
 %!function rows = bl_rows()
 %!  % Oracle rows of the boundary-layer functions, as {function, args, value}; the fixture is the
@@ -215,3 +216,26 @@ end
 %! % A dash field is none, never a hex number.
 %! assert(isempty(hex_values('-')));
 %! assert(hex_text([]), '-');
+%!test
+%! % Given the reference file of the airspeed and viscosity functions, when each row is replayed
+%! % through the wrapper, then the result agrees with the mpmath value to a relative 1e-12.
+%! lines = strsplit(fileread('tests/fixtures/airspeed.tsv'), "\n");
+%! rows = 0;
+%! for k = 1:numel(lines)
+%!   f = strsplit(lines{k}, "\t");
+%!   if isempty(lines{k}) || lines{k}(1) == '#' || numel(f) ~= 4 || strcmp(f{1}, 'function')
+%!     continue
+%!   end
+%!   want = str2double(f{4});
+%!   [r, err] = call_row(f{1}, str2double(strsplit(f{3}, ',')));
+%!   assert(isempty(err), f{1});
+%!   assert(abs(r - want) <= 1e-12 * abs(want) + 1e-300, sprintf('%s row %d', f{1}, k));
+%!   rows = rows + 1;
+%! end
+%! assert(rows > 1000);
+%!test
+%! % Given a negative pressure, when impact_pressure is called, then an invalid_input error is returned.
+%! [r, err] = ricemath.aerobasic.impact_pressure(0.8, -1);
+%! assert(isempty(r));
+%! assert(err.status ~= 0);
+%! assert(strcmp(err.kind_name, 'invalid_input'));
