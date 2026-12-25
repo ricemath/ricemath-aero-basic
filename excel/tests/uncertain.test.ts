@@ -97,7 +97,7 @@ await test("the airspeed _U functions give value, std_dev and note, and refuse b
       const g = ((plainFns[name]?.(...hi) as number) - (plainFns[name]?.(...lo) as number)) / (2 * h);
       variance += (g * (sd[i] ?? 0)) ** 2;
     });
-    assert.ok(near(rows[0]?.[1] ?? NaN, Math.sqrt(variance), 1e-6), `${name} std_dev`);
+    assert.ok(near(rows[0][1] ?? NaN, Math.sqrt(variance), 1e-6), `${name} std_dev`);
   }
   assert.throws(() => uncertainFns.mach_from_impact_pressure_u(-1, 26436, 1, 1));
 });
