@@ -14,8 +14,7 @@ Run from the repository root:
 
 from __future__ import annotations
 
-import argparse
-import hashlib
+import importlib.util
 import pathlib
 import sys
 from typing import Any
@@ -30,7 +29,7 @@ GENERATOR = "tools/oracle/gen_airspeed.py"
 VERSION = "1.0"
 HEADER_PREFIX = "# generator: tools/oracle/gen_fixtures.py "
 
-mp.mp.dps = 50
+mp.mp.prec = 169
 G = mp.mpf("1.4")
 RGAS = mp.mpf("8.31432") / mp.mpf("0.0289644")
 P0 = mp.mpf("101325")
@@ -70,7 +69,7 @@ def sound(t: Num) -> Num:
 
 def dec(v: Num, digits: int = 30) -> str:
     """Return v as a decimal string; the Rust test reads this string as the exact input."""
-    return mp.nstr(v, digits)
+    return str(mp.nstr(v, digits))
 
 
 def cases() -> list[tuple[str, str, str]]:
@@ -163,48 +162,21 @@ def fixture_text() -> str:
     head = f"{HEADER_PREFIX}is not the writer; written by {GENERATOR} {VERSION}"
     head += f"; mpmath {mp.__version__}; 50 digits"
     cols = "function\tcase\targs\tvalue"
-    body = ["\t".join((f, "-", ",".join(a), mp.nstr(v, 40))) for f, a, v in rows()]
+    body = ["\t".join((f, "-", ",".join(a), str(mp.nstr(v, 40)))) for f, a, v in rows()]
     note = "# file: independent airspeed and viscosity reference values; inputs are exact decimals"
     return "\n".join([head, note, cols, *body]) + "\n"
 
 
-def sha(path: pathlib.Path) -> str:
-    """Return the sha256 hex digest of a file."""
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def update_manifest(fixture: pathlib.Path) -> None:
-    """Replace or append only the two airspeed lines; every other line stays as it is."""
-    manifest = ROOT / "tests/fixtures/MANIFEST"
-    body = [
-        t
-        for t in fixture.read_text(encoding="utf-8").splitlines()
-        if not t.startswith("#")
-    ]
-    mine = {
-        FIXTURE: sha(fixture) + "  " + str(len(body) - 1) + "  " + FIXTURE,
-        GENERATOR: sha(ROOT / GENERATOR) + "  0  " + GENERATOR,
-    }
-    kept = [
-        line
-        for line in manifest.read_text(encoding="utf-8").splitlines()
-        if line.split(None, 2)[-1] not in mine
-    ]
-    kept += mine.values()
-    manifest.write_text("\n".join(kept) + "\n", encoding="utf-8")
-
-
 def main() -> None:
-    """Write the fixture, and update the MANIFEST lines unless --no-manifest is given."""
-    ap = argparse.ArgumentParser(description="airspeed oracle fixture writer")
-    ap.add_argument("--out", default=str(ROOT / FIXTURE))
-    ap.add_argument("--no-manifest", action="store_true")
-    opts = ap.parse_args()
-    target = pathlib.Path(opts.out)
-    target.write_text(fixture_text(), encoding="utf-8")
-    if opts.no_manifest is False:
-        update_manifest(target)
-    sys.stderr.write("airspeed: wrote " + str(target) + "\n")
+    """Write the fixture and its MANIFEST lines through the atmosphere generator's writer."""
+    path = ROOT / "tools/oracle/gen_atmosphere.py"
+    spec = importlib.util.spec_from_file_location("gen_atmosphere", path)
+    if spec is None or spec.loader is None:
+        raise SystemExit("cannot load " + str(path))
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["gen_atmosphere"] = mod
+    spec.loader.exec_module(mod)
+    mod.main(FIXTURE, GENERATOR, fixture_text, "airspeed")
 
 
 if __name__ == "__main__":
