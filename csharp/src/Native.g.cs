@@ -298,6 +298,278 @@ internal static unsafe partial class Native
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_impact_pressure_gamma(double mach, double staticPressure, double gamma, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_impact_pressure_gamma_f32(float mach, float staticPressure, float gamma, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_impact_pressure(double mach, double staticPressure, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_impact_pressure_f32(float mach, float staticPressure, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_mach_from_impact_pressure_gamma(double qc, double staticPressure, double gamma, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_mach_from_impact_pressure_gamma_f32(float qc, float staticPressure, float gamma, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_mach_from_impact_pressure(double qc, double staticPressure, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_mach_from_impact_pressure_f32(float qc, float staticPressure, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_cas_from_mach(double mach, double staticPressure, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_cas_from_mach_f32(float mach, float staticPressure, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_mach_from_cas(double cas, double staticPressure, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_mach_from_cas_f32(float cas, float staticPressure, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_tas_from_mach(double mach, double temperature, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_tas_from_mach_f32(float mach, float temperature, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_mach_from_tas(double tas, double temperature, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_mach_from_tas_f32(float tas, float temperature, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_cas_from_tas(double tas, double staticPressure, double temperature, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_cas_from_tas_f32(float tas, float staticPressure, float temperature, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_tas_from_cas(double cas, double staticPressure, double temperature, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_tas_from_cas_f32(float cas, float staticPressure, float temperature, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_eas_from_mach(double mach, double staticPressure, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_eas_from_mach_f32(float mach, float staticPressure, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_eas_from_tas(double tas, double density, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_eas_from_tas_f32(float tas, float density, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_tas_from_eas(double eas, double density, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_tas_from_eas_f32(float eas, float density, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_eas_from_cas(double cas, double staticPressure, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_eas_from_cas_f32(float cas, float staticPressure, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_dynamic_pressure_gamma(double mach, double staticPressure, double gamma, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_dynamic_pressure_gamma_f32(float mach, float staticPressure, float gamma, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_dynamic_pressure(double mach, double staticPressure, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_dynamic_pressure_f32(float mach, float staticPressure, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_dynamic_pressure_from_tas(double tas, double density, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_dynamic_pressure_from_tas_f32(float tas, float density, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_compressibility_ratio(double mach, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_compressibility_ratio_f32(float mach, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_total_temperature(double staticTemperature, double mach, double recoveryFactor, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_total_temperature_f32(float staticTemperature, float mach, float recoveryFactor, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_static_temperature(double totalTemperature, double mach, double recoveryFactor, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_static_temperature_f32(float totalTemperature, float mach, float recoveryFactor, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_knots_to_ms(double knots, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_knots_to_ms_f32(float knots, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_feet_to_m(double feet, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_feet_to_m_f32(float feet, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_impact_pressure_at_altitude(double mach, double altitude, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_impact_pressure_at_altitude_f32(float mach, float altitude, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_cas_from_mach_at_altitude(double mach, double altitude, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_cas_from_mach_at_altitude_f32(float mach, float altitude, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_mach_from_cas_at_altitude(double cas, double altitude, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_mach_from_cas_at_altitude_f32(float cas, float altitude, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_tas_from_mach_at_altitude(double mach, double altitude, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_tas_from_mach_at_altitude_f32(float mach, float altitude, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_tas_from_cas_at_altitude(double cas, double altitude, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_tas_from_cas_at_altitude_f32(float cas, float altitude, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_cas_from_tas_at_altitude(double tas, double altitude, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_cas_from_tas_at_altitude_f32(float tas, float altitude, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_eas_from_cas_at_altitude(double cas, double altitude, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_eas_from_cas_at_altitude_f32(float cas, float altitude, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_dynamic_pressure_at_altitude(double mach, double altitude, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_dynamic_pressure_at_altitude_f32(float mach, float altitude, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_sutherland_viscosity(double t, double muRef, double tRef, double s, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_sutherland_viscosity_f32(float t, float muRef, float tRef, float s, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_kinematic_viscosity(double mu, double density, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_kinematic_viscosity_f32(float mu, float density, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_reynolds_number(double density, double speed, double length, double mu, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_reynolds_number_f32(float density, float speed, float length, float mu, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_reynolds_per_length(double mach, double staticPressure, double temperature, double mu, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_reynolds_per_length_f32(float mach, float staticPressure, float temperature, float mu, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     internal static partial int rm_aerobasic_error_kind(int code);
 
     [LibraryImport(Library)]

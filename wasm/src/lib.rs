@@ -488,6 +488,11 @@ mod tests {
         assert!(expected.remove("lifting_line_nonlinear"));
         assert!(include_str!("../../docs/wasm.md")
             .contains("Not in this language: lifting_line_nonlinear"));
+        // The airspeed and viscosity exports are not in this language yet (a dependent task adds them).
+        let later = ["cas_from_mach", "cas_from_mach_at_altitude", "cas_from_tas", "cas_from_tas_at_altitude", "compressibility_ratio", "dynamic_pressure", "dynamic_pressure_at_altitude", "dynamic_pressure_from_tas", "dynamic_pressure_gamma", "eas_from_cas", "eas_from_cas_at_altitude", "eas_from_mach", "eas_from_tas", "feet_to_m", "impact_pressure", "impact_pressure_at_altitude", "impact_pressure_gamma", "kinematic_viscosity", "knots_to_ms", "mach_from_cas", "mach_from_cas_at_altitude", "mach_from_impact_pressure", "mach_from_impact_pressure_gamma", "mach_from_tas", "reynolds_number", "reynolds_per_length", "static_temperature", "sutherland_viscosity", "tas_from_cas", "tas_from_cas_at_altitude", "tas_from_eas", "tas_from_mach", "tas_from_mach_at_altitude", "total_temperature"];
+        for name in later {
+            assert!(expected.remove(name), "{name}");
+        }
         assert_eq!(names, expected);
         assert_eq!((FUNCTION_NAMES.len(), rm_aerobasic_wasm_function_count()), (names.len(), 35));
         // Existing function numbers stay stable as C exports and bindings grow.
