@@ -99,6 +99,10 @@ step "user pages: plain words of every function, Languages line, footer (standar
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
 
+step "user text: no task name or plan row on a page a user reads"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
 import json

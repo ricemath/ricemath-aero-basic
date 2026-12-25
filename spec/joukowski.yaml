@@ -16,7 +16,7 @@ citations:
   - source: "Joukowski, N. E., the conformal map of a circle to an airfoil (1910; as cited in textbooks; not read)"
     locator: "missing"
     read: none
-  - source: "Katz, J. and Plotkin, A., Low-Speed Aerodynamics (book; the plan row FLUID-7 names it; not on this machine)"
+  - source: "Katz, J. and Plotkin, A., Low-Speed Aerodynamics (book; not read)"
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
