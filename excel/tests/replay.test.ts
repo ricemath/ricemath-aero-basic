@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { load } from "../../wasm/js/aero-basic.js";
 import { setEngine } from "../src/engine.ts";
 import * as fns from "../src/functions.ts";
+import * as air from "../src/functions_air.ts";
 import { fromBits, readFixtureRows, readResults, toBits } from "./lib/fixtures.ts";
 
 type Bound = (a: number[]) => number[][] | number;
@@ -37,10 +38,12 @@ const bound: Record<string, Bound> = {
 };
 for (const name of `naca4_thickness naca4_camber naca4_surface naca4_thickness_max joukowski_point
   joukowski_lift joukowski_cp lifting_line elliptic_wing naca5_constants naca5_camber naca5_surface
-  naca5_reflex_constants naca5_reflex_camber naca5_reflex_surface naca6_mean_line naca6_mean_line_g_h naca4_nodes thin_naca4 thin_naca4_fourier vlm thwaites_lambda thwaites_l_cb thwaites_h_cb kp_delta_star_ratio kp_theta_ratio kp_wall_shear_parameter head_h1_cb head_entrainment_f_cb ludwieg_tillmann_cf geopotential_altitude geometric_altitude pressure_altitude density_altitude prandtl_glauert`.split(
+  naca5_reflex_constants naca5_reflex_camber naca5_reflex_surface naca6_mean_line naca6_mean_line_g_h naca4_nodes thin_naca4 thin_naca4_fourier vlm thwaites_lambda thwaites_l_cb thwaites_h_cb kp_delta_star_ratio kp_theta_ratio kp_wall_shear_parameter head_h1_cb head_entrainment_f_cb ludwieg_tillmann_cf geopotential_altitude geometric_altitude pressure_altitude density_altitude prandtl_glauert impact_pressure_gamma impact_pressure mach_from_impact_pressure_gamma mach_from_impact_pressure cas_from_mach mach_from_cas tas_from_mach mach_from_tas cas_from_tas tas_from_cas eas_from_mach eas_from_tas tas_from_eas eas_from_cas dynamic_pressure_gamma dynamic_pressure dynamic_pressure_from_tas compressibility_ratio total_temperature static_temperature knots_to_ms feet_to_m impact_pressure_at_altitude cas_from_mach_at_altitude mach_from_cas_at_altitude tas_from_mach_at_altitude tas_from_cas_at_altitude cas_from_tas_at_altitude eas_from_cas_at_altitude dynamic_pressure_at_altitude sutherland_viscosity kinematic_viscosity reynolds_number reynolds_per_length`.split(
   /\s+/,
 )) {
-  const fn = (fns as Record<string, unknown>)[name] as (...x: number[]) => number[][] | number;
+  const fn = ({ ...fns, ...air } as Record<string, unknown>)[name] as (
+    ...x: number[]
+  ) => number[][] | number;
   bound[name] = (a): number[][] | number => fn(...a);
 }
 function rowsOf(flat: number[]): number[][] {
@@ -65,7 +68,11 @@ await test("every f64 member of the wrapper has one custom function", (): void =
   const members = Object.keys(loaded.f64).filter((name) => name !== "call");
   for (const member of members) {
     const name = member.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
-    assert.equal(typeof (fns as Record<string, unknown>)[name], "function", `missing ${member}`);
+    assert.equal(
+      typeof ({ ...fns, ...air } as Record<string, unknown>)[name],
+      "function",
+      `missing ${member}`,
+    );
     assert.ok(bound[name], `replay does not bind member ${member}`);
   }
 });
