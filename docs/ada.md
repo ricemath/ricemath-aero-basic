@@ -834,6 +834,31 @@ T.Thwaites_L_Cb ((Value => 0.02, Std_Dev => 0.001), R, Ok, E);  --  measured
 
 Each result has a `Note`. `T.Unc.Image (R.Note)` gives its text: `none`, `near_limit: <input>` when the two-standard-deviation interval of that input leaves its range (the value is still valid), or `unavailable: <reason>`. Near a seam where the formula changes, a small step gives a larger deviation and a `near_limit` note; a large step (a jump) leaves no output, and the call raises `Unavailable_Output` with the reason. `T.Unc.Get_Value (R)` raises the same exception for an unavailable output.
 
+**Functions with a measured form.** Besides the correlations of `Thwaites`, these have a measured form: `Naca4.Surface`, `Naca4.Thickness` and `Lifting_Line.Elliptic_Wing`. `Naca4.Surface` gives its four outputs in an `Uncertain.Result_List`; `Elliptic_Wing` gives `Cl` and `Cdi`. The test `tests/test_bdd_ada_uncertainty_coverage.py` compares ada/ with the C header and fails in the gate when a function with a `_u` or `_propagate` form has no Ada form and no technical reason.
+
+Plain call and call with an uncertainty of `Lifting_Line.Elliptic_Wing`:
+
+```ada
+Lifting_Line.Elliptic_Wing (8.0, 6.283185307179586, 0.0698, Pair, Ok, E);   --  plain
+Lifting_Line.Elliptic_Wing
+  ((Value => 8.0, Std_Dev => 0.1),
+   (Value => 6.283185307179586, Std_Dev => 0.0),
+   (Value => 0.0698, Std_Dev => 0.001),
+   Cl, Cdi, Ok, E);                                                          --  measured
+```
+
+Plain call and call with an uncertainty of `Naca4.Surface`:
+
+```ada
+Naca4.Surface (0.02, 0.4, 0.12, 0.3, Open, Q, Ok, E);   --  plain
+Naca4.Surface
+  ((Value => 0.02, Std_Dev => 0.001), (Value => 0.4, Std_Dev => 0.0),
+   (Value => 0.12, Std_Dev => 0.002), (Value => 0.3, Std_Dev => 0.0),
+   Open, List, Ok, E);                                   --  measured
+```
+
+`Cl.Value` and `List (1).Value` equal the plain results bit for bit.
+
 Plain calls do not change: their signatures, results and errors are the same, and they need no new package.
 
 ### Uncertain helpers
