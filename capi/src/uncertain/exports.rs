@@ -1,5 +1,5 @@
 //! The `_propagate` exports of every in-scope function.
-use super::{Args, Out, m, prop, prop1};
+use super::{Args, Out, airspeed, m, prop, prop1};
 use crate::{RmAerobasicErrorDetail, edge, finish, run};
 use ricemath_aero_basic as aero;
 
@@ -264,4 +264,40 @@ pexport!(
         |v, s| aero::thin_airfoil::thin_naca4_u(m(v, s, 0)?, m(v, s, 1)?, m(v, s, 2)?)
             .map(|u| [u.alpha_l0, u.cl, u.cm_le, u.cm_c4])
     )
+);
+pexport!(
+    "Propagates uncertainty through `mach_from_impact_pressure` (1 output; inputs qc, `static_pressure`).",
+    rm_aerobasic_mach_from_impact_pressure_propagate,
+    rm_aerobasic_mach_from_impact_pressure_propagate_f32,
+    (),
+    ["qc", "static_pressure"],
+    (),
+    |a, names, ps, pos| prop1(a, names, ps, pos, airspeed::mach_from_impact_pressure_propagate)
+);
+pexport!(
+    "Propagates uncertainty through `cas_from_mach` (1 output; inputs mach, `static_pressure`).",
+    rm_aerobasic_cas_from_mach_propagate,
+    rm_aerobasic_cas_from_mach_propagate_f32,
+    (),
+    ["mach", "static_pressure"],
+    (),
+    |a, names, ps, pos| prop1(a, names, ps, pos, airspeed::cas_from_mach_propagate)
+);
+pexport!(
+    "Propagates uncertainty through `tas_from_cas` (1 output; inputs cas, `static_pressure`, temperature).",
+    rm_aerobasic_tas_from_cas_propagate,
+    rm_aerobasic_tas_from_cas_propagate_f32,
+    (),
+    ["cas", "static_pressure", "temperature"],
+    (),
+    |a, names, ps, pos| prop1(a, names, ps, pos, airspeed::tas_from_cas_propagate)
+);
+pexport!(
+    "Propagates uncertainty through `total_temperature` (1 output; inputs `static_temperature`, mach, `recovery_factor`).",
+    rm_aerobasic_total_temperature_propagate,
+    rm_aerobasic_total_temperature_propagate_f32,
+    (),
+    ["static_temperature", "mach", "recovery_factor"],
+    (),
+    |a, names, ps, pos| prop1(a, names, ps, pos, airspeed::total_temperature_propagate)
 );
