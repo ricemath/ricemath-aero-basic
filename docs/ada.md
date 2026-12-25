@@ -911,6 +911,10 @@ Plain calls do not change: their signatures, results and errors are the same, an
 
 `Joukowski.Point`, `Joukowski.Lift` and `Joukowski.Cp` have same-name overloads for `Measured` inputs, with an optional `Corr` matrix. `Point` and `Lift` give a `Unc.Result_List` (x, y; cl, chord, gamma). `Cp` gives one `Measured_Result`. Near the trailing edge theta = -beta the pressure has no single slope: `Cp` raises `Unavailable_Output`.
 
+### Measured forms of the airfoil mean lines and thin-airfoil calls
+
+`Naca5.Naca5_Surface`, `Naca5_Reflexed.Naca5_Reflex_Camber`, `Naca5_Reflexed.Naca5_Reflex_Surface`, `Naca6.Naca6_Mean_Line`, `Naca6.Naca6_Mean_Line_G_H`, `Thin_Airfoil.Thin_Naca4` and `Thin_Airfoil.Thin_Naca4_Fourier` have same-name overloads for `Measured` inputs, with an optional `Corr` matrix. The designation and the order `N` stay exact. The value has the bits of the plain call. The seam x = m (x = a for `Naca6`) gives a `near_limit` note or an unavailable output.
+
 ### Uncertain helpers
 
 The package `Ricemath_Aero_Basic.Uncertain` holds the types and the helper subprograms of the measured forms. Each has a section below. A caller uses `Image`, `Get_Value` and `Get_Std_Dev`. The other subprograms are for the packages of the measured forms.
