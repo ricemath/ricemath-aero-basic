@@ -56,13 +56,14 @@ fn coeffs_of(f: Naca6Family) -> &'static [f64; N] {
 /// `[X, Y, dX/dphi, dY/dphi]` of the map at `phi`.
 fn map_point(a: &[f64; N], r: f64, phi: f64) -> [f64; 4] {
     let (mut psi, mut eps, mut dpsi, mut deps) = (0.0, 0.0, 0.0, 0.0);
-    for (n, an) in a.iter().enumerate() {
-        let nf = n as f64;
+    let mut nf = 0.0_f64;
+    for an in a {
         let (s, c) = libm::sincos(nf * phi);
         psi += an * c;
         eps += an * s;
         dpsi -= an * nf * s;
         deps += an * nf * c;
+        nf += 1.0;
     }
     let (psi, eps, dpsi, deps) = (r * psi, r * eps, r * dpsi, r * deps);
     let (sp, cp) = libm::sincos(phi - eps);
@@ -115,7 +116,7 @@ fn max_y(a: &[f64; N], r: f64) -> [f64; 2] {
             fd = ys(d);
         }
     }
-    let p = 0.5 * (lo + hi);
+    let p = f64::midpoint(lo, hi);
     [p, ys(p)]
 }
 
@@ -214,14 +215,14 @@ fn thickness_f64(a: &[f64; N], r: f64, x: f64) -> [f64; 2] {
     }
     let (mut lo, mut hi) = (0.0, core::f64::consts::PI);
     for _ in 0..80 {
-        let mid = 0.5 * (lo + hi);
+        let mid = f64::midpoint(lo, hi);
         if section_at(a, r, mid)[0] < x {
             lo = mid;
         } else {
             hi = mid;
         }
     }
-    let phi = 0.5 * (lo + hi);
+    let phi = f64::midpoint(lo, hi);
     let [_, y, s] = section_at(a, r, phi);
     [y, s]
 }
@@ -273,18 +274,19 @@ pub fn naca6_leading_edge_radius<T: Float>(family: Naca6Family, t: T) -> Result<
     let a = coeffs_of(family);
     let r = solve_r(a, t.to_f64())?;
     let (mut psi0, mut e1, mut s2) = (0.0, 0.0, 0.0);
-    for (n, an) in a.iter().enumerate() {
-        let nf = n as f64;
+    let mut nf = 0.0_f64;
+    for an in a {
         psi0 += an;
         e1 += nf * an;
         s2 += nf * nf * an;
+        nf += 1.0;
     }
     let (psi0, e1, s2) = (r * psi0, r * e1, r * s2);
     let ch = 2.0 * libm::cosh(psi0) + 2.0;
     let k = (1.0 - e1) * (1.0 - e1);
     let sh = libm::sinh(psi0);
     let rad = 2.0 * sh * sh * k / ((sh * s2 + libm::cosh(psi0) * k) * ch);
-    Ok(finite(T::from_f64(rad))?)
+    finite(T::from_f64(rad))
 }
 
 /// Upper and lower surface points `[xu, yu, xl, yl]` of a 6-series section: the thickness at a

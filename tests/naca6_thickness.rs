@@ -1,5 +1,5 @@
 //! Tests of the NACA 6-series thickness forms (AERO-NACA6-COMPLETE-SECTIONS-RS).
-//! Printed values: tests/fixtures/naca6_printed.csv (transcribed from NACA report 824).
+//! Printed values: `tests/fixtures/naca6_printed.csv` (transcribed from NACA report 824).
 
 use ricemath_aero_basic::naca6::{
     Naca6Family, naca6_leading_edge_radius, naca6_mean_line, naca6_surface, naca6_thickness,
@@ -41,13 +41,21 @@ fn printed_coordinates_and_radius() {
         }
     }
     assert!(seen > 500);
-    assert!(worst <= PRINTED_TOL, "worst coordinate difference {worst:e}");
+    assert!(
+        worst <= PRINTED_TOL,
+        "worst coordinate difference {worst:e}"
+    );
     assert!(worst_r <= RADIUS_TOL, "worst radius difference {worst_r:e}");
 }
 
 #[test]
 fn largest_thickness_is_t() {
-    for fam in [Naca6Family::S63, Naca6Family::S64, Naca6Family::S65, Naca6Family::S66] {
+    for fam in [
+        Naca6Family::S63,
+        Naca6Family::S64,
+        Naca6Family::S65,
+        Naca6Family::S66,
+    ] {
         let xm: f64 = naca6_thickness_max(fam).unwrap();
         let (mut lo, mut hi) = (xm - 0.05, xm + 0.05);
         let g = 0.618_033_988_749_895;
@@ -62,8 +70,12 @@ fn largest_thickness_is_t() {
                 lo = c;
             }
         }
-        let y = naca6_thickness(fam, 0.12_f64, 0.5 * (lo + hi)).unwrap()[0];
-        assert!((2.0 * y - 0.12).abs() < 1e-12, "{fam:?}: {}", 2.0 * y - 0.12);
+        let y = naca6_thickness(fam, 0.12_f64, f64::midpoint(lo, hi)).unwrap()[0];
+        assert!(
+            (2.0 * y - 0.12).abs() < 1e-12,
+            "{fam:?}: {}",
+            2.0 * y - 0.12
+        );
     }
 }
 
