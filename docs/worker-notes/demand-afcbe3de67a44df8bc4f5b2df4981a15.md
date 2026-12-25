@@ -4,3 +4,4 @@
 - 2026-12-25T20:40:35Z launcher: no commit for 60 s; 215 s elapsed. Files changed so far: docs/worker-notes/demand-afcbe3de67a44df8bc4f5b2df4981a15.md.
 - 2026-12-25T20:41:35Z launcher: no commit for 60 s; 276 s elapsed. Files changed so far: docs/worker-notes/demand-afcbe3de67a44df8bc4f5b2df4981a15.md.
 - 2026-12-25T20:42:36Z launcher: no commit for 60 s; 337 s elapsed. Files changed so far: docs/worker-notes/demand-afcbe3de67a44df8bc4f5b2df4981a15.md.
+- doc_examples readme test links via cc (rustc default linker): added tool_present(cc) guard

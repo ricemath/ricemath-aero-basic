@@ -1,6 +1,7 @@
 //! Executable README and guide examples, checked against their published Rust blocks.
 
 mod common;
+mod tool_present;
 
 use common::Case;
 use ricemath_aero_basic::{Error, Float, TrailingEdge, naca4_surface};
@@ -110,6 +111,9 @@ fn readme_examples_require_closed_blocks_and_output() {
 /// Given every README example, when compiled and run, then stdout equals its next output block.
 #[test]
 fn readme_examples_print_documented_results() -> Result<(), Box<dyn core::error::Error>> {
+    if !tool_present::tool_present("cc", "--version") {
+        return Ok(());
+    }
     use std::process::Command;
 
     let (source, expected) = readme_programs(include_str!("../README.md"))?;
