@@ -155,6 +155,57 @@ FALSE
 
 **Method:** Range tests only.
 
+### Naca4_Camber
+
+**In plain words:** Gives you the height and the slope of the centre line of a NACA 4-digit airfoil at one chord position. You need it when you draw or study the camber.
+
+**Call:** `Naca4.Camber (M, P, X, Result, Ok, E)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| M | Real | chord fraction | maximum camber | 0 to 0.5 |
+| P | Real | chord fraction | place of maximum camber | 0 to less than 1; more than 0 when M is more than 0 |
+| X | Real | chord fraction | position on the chord | 0 to 1 |
+
+**Result:** `Result` is `Pair`: yc and slope. With `Measured` inputs, `Result` is a `Unc.Result_List` of two outputs; a step at the seam x = p gives a `near_limit: x` note, or no output for a jump.
+
+**Errors:** `Invalid_Input` with name `m`, `p` or `x`; `Not_Finite`.
+
+**Example:**
+
+```ada
+Naca4.Camber (0.04, 0.4, 0.7, R, Ok, E);
+```
+
+**Method:** Two parabolas that meet at x = p.
+
+### Naca4_Thickness_Max
+
+**In plain words:** Gives you the place and the value of the largest half thickness of a NACA 4-digit airfoil. You need it to find the thickest point of the section.
+
+**Call:** `Naca4.Thickness_Max (T, Edge, Result, Ok, E)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| T | Real | chord fraction | thickness | more than 0, up to 1 |
+| Edge | Trailing_Edge | none | open or closed trailing edge | Open or Closed |
+
+**Result:** `Result` is `Pair`: x and y. With a `Measured` T, `Result` is a `Unc.Result_List` of two outputs; the place x has deviation 0.
+
+**Errors:** `Invalid_Input` with name `t`; `Not_Converged`; `Not_Finite`.
+
+**Example:**
+
+```ada
+Naca4.Thickness_Max (0.12, Open, R, Ok, E);
+```
+
+**Method:** Bisection of the slope of the thickness in 0.1 to 0.5.
+
 ### Naca5_Constants
 
 **In plain words:** Gives you the two numbers that set the curve of a standard NACA 5-digit airfoil. You need them when you want to build the curve yourself.

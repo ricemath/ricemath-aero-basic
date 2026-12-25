@@ -420,6 +420,98 @@ package body Uncertain_Tests is
       Assert (Ok and then Rc.Value = C, "f32 cp bits");
    end Check_Joukowski_Float;
 
+   --  Given measured inputs of Naca4 Camber and Thickness_Max, the values
+   --  keep the plain bits, the gradient matches a central difference of the
+   --  plain call, the correlation changes the deviation, and the seam and
+   --  the limits warn.
+   procedure Check_Naca4_Camber (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      package N is new Ricemath_Aero_Basic.Naca4 (Long_Float);
+      use type N.Unc.Note_Kind;
+      H       : constant Long_Float := 1.0E-6;
+      Ok      : Boolean;
+      E       : Error;
+      Pl, Pa, Pb : N.Pair;
+      R, R2   : N.Unc.Result_List (1 .. 2);
+      Full    : constant N.Correlation_Matrix :=
+        [[1.0, 1.0, 0.0], [1.0, 1.0, 0.0], [0.0, 0.0, 1.0]];
+   begin
+      N.Camber (0.04, 0.4, 0.7, Pl, Ok, E);
+      N.Camber ((0.04, 0.001), (0.4, 0.01), (0.7, 0.01), R, Ok, E);
+      Assert (Ok, "camber ok");
+      for K in 0 .. 1 loop
+         Assert (R (K + 1).Value = Pl (K), "camber bits");
+         Assert (N.Unc.Image (R (K + 1).Note) = "none", "camber no note");
+      end loop;
+      for J in 1 .. 3 loop
+         declare
+            A : array (1 .. 3) of Long_Float := [0.04, 0.4, 0.7];
+            B : array (1 .. 3) of Long_Float := [0.04, 0.4, 0.7];
+         begin
+            A (J) := A (J) - H;
+            B (J) := B (J) + H;
+            N.Camber (A (1), A (2), A (3), Pa, Ok, E);
+            N.Camber (B (1), B (2), B (3), Pb, Ok, E);
+            for K in 0 .. 1 loop
+               Assert
+                 (abs (R (K + 1).Gradient (J) - (Pb (K) - Pa (K)) / (2.0 * H))
+                  < 1.0E-5,
+                  "camber gradient");
+            end loop;
+         end;
+      end loop;
+      N.Camber ((0.04, 0.001), (0.4, 0.01), (0.7, 0.01), Full, R2, Ok, E);
+      Assert
+        (Ok
+         and then abs (R2 (1).Std_Dev ** 2 - R (1).Std_Dev ** 2
+           - 2.0 * R (1).Gradient (1) * R (1).Gradient (2) * 1.0E-5)
+           < 1.0E-12,
+         "camber correlated");
+      --  The seam x = p: a corner of the slope jumps, so the slope output
+      --  has no value; the height is continuous (a corner).
+      N.Camber ((0.04, 0.0), (0.4, 0.0), (0.4, 0.001), R, Ok, E);
+      Assert
+        (Ok and then R (1).Note.Kind = N.Unc.Near_Limit
+         and then N.Unc.Image (R (1).Note) = "near_limit: x",
+         "camber seam corner");
+      N.Camber ((0.49, 0.01), (0.4, 0.0), (0.7, 0.0), R, Ok, E);
+      Assert (N.Unc.Image (R (1).Note) = "near_limit: m", "camber near");
+      N.Camber ((0.6, 0.0), (0.4, 0.0), (0.7, 0.0), R, Ok, E);
+      Assert
+        (not Ok and then E.Name (1 .. E.Name_Length) = "m", "camber error");
+      N.Camber ((0.04, 0.0), (0.4, 0.0), (0.4, 0.0), R, Ok, E);
+      Assert (Ok and then R (1).Std_Dev = 0.0, "camber exact at the seam");
+      --  Thickness_Max.
+      declare
+         Mx  : N.Pair;
+         Rm  : N.Unc.Result_List (1 .. 2);
+      begin
+         N.Thickness_Max (0.12, Open, Mx, Ok, E);
+         N.Thickness_Max ((0.12, 0.01), Open, Rm, Ok, E);
+         Assert
+           (Ok and then Rm (1).Value = Mx (0) and then Rm (2).Value = Mx (1),
+            "thickness max bits");
+         Assert
+           (Rm (1).Std_Dev = 0.0
+            and then abs (Rm (2).Gradient (1) - Mx (1) / 0.12) < 1.0E-12
+            and then abs (Rm (2).Std_Dev - Mx (1) / 0.12 * 0.01) < 1.0E-9,
+            "thickness max deviation");
+         N.Thickness_Max ((0.12, 0.1), Closed, Rm, Ok, E);
+         Assert
+           (Ok and then N.Unc.Image (Rm (2).Note) = "near_limit: t",
+            "thickness max near");
+         N.Thickness_Max ((1.5, 0.0), Open, Rm, Ok, E);
+         Assert
+           (not Ok and then E.Name (1 .. E.Name_Length) = "t",
+            "thickness max error");
+         N.Thickness_Max ((0.12, -1.0), Open, Rm, Ok, E);
+         Assert
+           (not Ok and then E.Name (1 .. E.Name_Length) = "std_dev",
+            "thickness max std_dev");
+      end;
+   end Check_Naca4_Camber;
+
    procedure Check_More_Float is new Check_More (Float);
    procedure Check_More_Long is new Check_More (Long_Float);
    procedure Check_Float is new Check (Float);
@@ -439,6 +531,8 @@ package body Uncertain_Tests is
       Register_Routine (T, Check_More_Float'Access, "measured wing f32");
       Register_Routine (T, Check_More_Long'Access, "measured wing f64");
       Register_Routine (T, Check_Surface'Access, "measured naca4 surface");
+      Register_Routine
+        (T, Check_Naca4_Camber'Access, "measured naca4 camber and max");
       Register_Routine (T, Check_Joukowski'Access, "measured joukowski f64");
       Register_Routine
         (T, Check_Joukowski_Float'Access, "measured joukowski f32");
