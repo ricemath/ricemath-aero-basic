@@ -196,6 +196,10 @@ const AIRSPEED_INPUTS: [&[f64]; 34] = [
 /// Appends one `R` line per airspeed input to `out`; gives the row count.
 fn airspeed_rows<T: Float>(ty: &str, out: &mut String) -> Result<usize, String> {
     let mut results = Vec::new();
+    // Only the replay of the WebAssembly module has these functions; the other replays have not.
+    if !std::env::args().any(|a| a == "--expanded") {
+        return Ok(0);
+    }
     for (i, args) in AIRSPEED_INPUTS.iter().enumerate() {
         let number = u32::try_from(35 + i).map_err(|e| e.to_string())?;
         call::<T>(number, args, &mut results)
