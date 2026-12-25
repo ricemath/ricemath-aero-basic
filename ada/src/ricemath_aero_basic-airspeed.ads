@@ -4,17 +4,27 @@
 --  in Long_Float and the result is rounded once to Real. Every result is one
 --  number, so no result record is needed. The _at_altitude forms take a
 --  geopotential altitude in m (-5000 to 84852) and use the standard
---  atmosphere of Ricemath_Aero_Basic.Atmosphere. Not offered: the Measured
---  (_u) forms.
+--  atmosphere of Ricemath_Aero_Basic.Atmosphere. The Measured forms are
+--  Mach_From_Impact_Pressure, Cas_From_Mach, Tas_From_Cas and
+--  Total_Temperature (the _u forms of the C header).
 --  Errors: Invalid_Input for a pressure, temperature or density <= 0, a Mach
 --  number, qc or speed < 0, gamma <= 1, a recovery factor outside 0 to 1, or a
 --  Mach number above 10 in the inverse of the impact pressure.
+
+with Ricemath_Aero_Basic.Uncertain;
 
 generic
    type Real is digits <>;
 package Ricemath_Aero_Basic.Airspeed with
     SPARK_Mode => Off  --  Float arithmetic.
 is
+   --  Measured inputs and results (see the uncertainty section of
+   --  docs/ada.md). The plain calls do not use them.
+   package Unc is new Ricemath_Aero_Basic.Uncertain (Real);
+   subtype Measured is Unc.Measured;
+   subtype Measured_Result is Unc.Measured_Result;
+   subtype Correlation_Matrix is Unc.Matrix;
+
    --  Gives the qc in Pa, gamma 1.4 (both branches).
    procedure Impact_Pressure
      (Mach, Static_Pressure : Real;
@@ -177,4 +187,52 @@ is
       Result         : out Real;
       Ok             : out Boolean;
       E              : out Error);
+   --  Measured forms: the value is the plain result; the standard deviation
+   --  is first order (src/airspeed.rs, the _u forms). A call without Corr
+   --  takes uncorrelated inputs. Mach 0 gives an unavailable result when an
+   --  input has a deviation (the slope is not finite).
+   procedure Mach_From_Impact_Pressure
+     (Qc, Static_Pressure : Measured;
+      Corr: Correlation_Matrix;
+      Result : out Measured_Result;
+      Ok     : out Boolean;
+      E      : out Error);
+   procedure Mach_From_Impact_Pressure
+     (Qc, Static_Pressure : Measured;
+      Result : out Measured_Result;
+      Ok     : out Boolean;
+      E      : out Error);
+   procedure Cas_From_Mach
+     (Mach, Static_Pressure : Measured;
+      Corr: Correlation_Matrix;
+      Result : out Measured_Result;
+      Ok     : out Boolean;
+      E      : out Error);
+   procedure Cas_From_Mach
+     (Mach, Static_Pressure : Measured;
+      Result : out Measured_Result;
+      Ok     : out Boolean;
+      E      : out Error);
+   procedure Tas_From_Cas
+     (Cas, Static_Pressure, Temperature : Measured;
+      Corr: Correlation_Matrix;
+      Result : out Measured_Result;
+      Ok     : out Boolean;
+      E      : out Error);
+   procedure Tas_From_Cas
+     (Cas, Static_Pressure, Temperature : Measured;
+      Result : out Measured_Result;
+      Ok     : out Boolean;
+      E      : out Error);
+   procedure Total_Temperature
+     (Static_Temperature, Mach, Recovery_Factor : Measured;
+      Corr: Correlation_Matrix;
+      Result : out Measured_Result;
+      Ok     : out Boolean;
+      E      : out Error);
+   procedure Total_Temperature
+     (Static_Temperature, Mach, Recovery_Factor : Measured;
+      Result : out Measured_Result;
+      Ok     : out Boolean;
+      E      : out Error);
 end Ricemath_Aero_Basic.Airspeed;

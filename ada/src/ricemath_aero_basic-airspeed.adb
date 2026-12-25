@@ -1,6 +1,7 @@
 with Ada.Numerics.Generic_Elementary_Functions;
 with Ricemath_Aero_Basic.Atmosphere;
 with Ricemath_Aero_Basic.Float_Ops;
+with Ricemath_Aero_Basic.Multi;
 with Ricemath_Aero_Basic.Solve;
 
 package body Ricemath_Aero_Basic.Airspeed
@@ -10,6 +11,8 @@ is
    package W is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
    package S is new Ricemath_Aero_Basic.Solve (Long_Float);
    package Atm is new Ricemath_Aero_Basic.Atmosphere (Long_Float);
+
+   package Mu is new Ricemath_Aero_Basic.Multi (Unc);
 
    Air_Gamma : constant Long_Float := 1.4;
    Air_T0    : constant Long_Float := 288.15;
@@ -667,4 +670,339 @@ is
       Air_At (Altitude, T, P, Ok, E);
       Output (P * Qc_Ratio (Long_Float (Mach), Air_Gamma), Result, Ok, E);
    end Impact_Pressure_At_Altitude;
+   --  The measured forms: first-order slopes of the plain formulas.
+   Big : constant Long_Float := Long_Float'Last;
+
+   --  d (qc / P) / dM, gamma 1.4 (continuous at Mach 1).
+   function Qc_Slope (M : Long_Float) return Long_Float is
+      G  : constant Long_Float := Air_Gamma;
+      M2 : constant Long_Float := M * M;
+   begin
+      if M <= 1.0 then
+         return G * M * W."**" (1.0 + (G - 1.0) / 2.0 * M2, 1.0 / (G - 1.0));
+      end if;
+      declare
+         D   : constant Long_Float := 4.0 * G * M2 - 2.0 * (G - 1.0);
+         B   : constant Long_Float := (2.0 * G * M2 + 1.0 - G) / (G + 1.0);
+         Dla : constant Long_Float := 2.0 / M - 8.0 * G * M / D;
+         Db  : constant Long_Float := 4.0 * G * M / (G + 1.0);
+      begin
+         return (Qc_Ratio (M, G) + 1.0) * (G / (G - 1.0) * Dla + Db / B);
+      end;
+   end Qc_Slope;
+
+   --  A / B with a stand-in for an infinite slope when B is zero.
+   function Slope_Div (A, B : Long_Float) return Long_Float
+   is (if B = 0.0 then (if A < 0.0 then -Big else Big) else A / B);
+
+   --  Finishes one measured result from the plain value and its slopes.
+   procedure Finish
+     (Value : Real;
+      G     : Mu.Slopes;
+      Inp   : Mu.Inputs;
+      Corr  : Correlation_Matrix;
+      Res   : out Measured_Result)
+   is
+      Avail : Boolean;
+   begin
+      Mu.Output
+        (Value,
+         Mu.Clean (G),
+         Mu.Clean (G),
+         0.0,
+         0.0,
+         False,
+         0.0,
+         [others => 0.0],
+         "",
+         "",
+         Inp,
+         Corr,
+         Res,
+         Avail);
+      if not Avail then
+         raise Unc.Unavailable_Output with "no output is available";
+      end if;
+   end Finish;
+
+   function Make_Inputs
+     (Count  : Mu.Slot;
+      Names  : Mu.Name_List;
+      Vs, Sd : Mu.Slopes;
+      Lo     : Mu.Bound_List;
+      Open_L : Mu.Flag_List;
+      Hi     : Mu.Bound_List := [others => Long_Float'Last])
+      return Mu.Inputs
+   is (Count   => Count,
+       Names   => Names,
+       Values  => Vs,
+       Sds     => Sd,
+       Lo      => Lo,
+       Hi      => Hi,
+       Lo_Open => Open_L);
+
+   procedure Mach_From_Impact_Pressure
+     (Qc, Static_Pressure : Measured;
+      Corr                : Correlation_Matrix;
+      Result              : out Measured_Result;
+      Ok                  : out Boolean;
+      E                   : out Error)
+   is
+      Inp   : constant Mu.Inputs :=
+        Make_Inputs
+          (2,
+           [Mu.Pad ("qc"), Mu.Pad ("static_press"), Mu.Pad (""), Mu.Pad ("")],
+           [Long_Float (Qc.Value), Long_Float (Static_Pressure.Value), 0.0, 0.0],
+           [Long_Float (Qc.Std_Dev),
+            Long_Float (Static_Pressure.Std_Dev),
+            0.0,
+            0.0],
+           [0.0, 0.0, 0.0, 0.0],
+           [False, True, False, False]);
+      Plain : Real;
+   begin
+      Result := (Inputs => 2, others => <>);
+      Mu.Check (Inp, Corr, Ok, E);
+      if not Ok then
+         return;
+      end if;
+      Mach_From_Impact_Pressure
+        (Qc.Value, Static_Pressure.Value, Plain, Ok, E);
+      if not Ok then
+         return;
+      end if;
+      declare
+         Q : constant Long_Float := Inp.Values (1);
+         P : constant Long_Float := Inp.Values (2);
+         S : constant Long_Float := Qc_Slope (Long_Float (Plain));
+      begin
+         Finish
+           (Plain,
+            [Slope_Div (1.0, P * S), Slope_Div (-(Q / P), P * S), 0.0, 0.0],
+            Inp,
+            Corr,
+            Result);
+      end;
+   exception
+      when Constraint_Error =>
+         Ok := False;
+         E := (Kind => Not_Finite);
+   end Mach_From_Impact_Pressure;
+
+   procedure Mach_From_Impact_Pressure
+     (Qc, Static_Pressure : Measured;
+      Result              : out Measured_Result;
+      Ok                  : out Boolean;
+      E                   : out Error) is
+   begin
+      Mach_From_Impact_Pressure
+        (Qc, Static_Pressure, Unc.Identity (2), Result, Ok, E);
+   end Mach_From_Impact_Pressure;
+
+   procedure Cas_From_Mach
+     (Mach, Static_Pressure : Measured;
+      Corr                  : Correlation_Matrix;
+      Result                : out Measured_Result;
+      Ok                    : out Boolean;
+      E                     : out Error)
+   is
+      Inp   : constant Mu.Inputs :=
+        Make_Inputs
+          (2,
+           [Mu.Pad ("mach"), Mu.Pad ("static_press"), Mu.Pad (""), Mu.Pad ("")],
+           [Long_Float (Mach.Value),
+            Long_Float (Static_Pressure.Value),
+            0.0,
+            0.0],
+           [Long_Float (Mach.Std_Dev),
+            Long_Float (Static_Pressure.Std_Dev),
+            0.0,
+            0.0],
+           [0.0, 0.0, 0.0, 0.0],
+           [False, True, False, False]);
+      Plain : Real;
+   begin
+      Result := (Inputs => 2, others => <>);
+      Mu.Check (Inp, Corr, Ok, E);
+      if not Ok then
+         return;
+      end if;
+      Cas_From_Mach (Mach.Value, Static_Pressure.Value, Plain, Ok, E);
+      if not Ok then
+         return;
+      end if;
+      declare
+         M  : constant Long_Float := Inp.Values (1);
+         P  : constant Long_Float := Inp.Values (2);
+         Sc : constant Long_Float := Qc_Slope (Long_Float (Plain) / A0);
+      begin
+         Finish
+           (Plain,
+            [Slope_Div (A0 * (P / Air_P0) * Qc_Slope (M), Sc),
+             Slope_Div (A0 * (Qc_Ratio (M, Air_Gamma) / Air_P0), Sc),
+             0.0,
+             0.0],
+            Inp,
+            Corr,
+            Result);
+      end;
+   exception
+      when Constraint_Error =>
+         Ok := False;
+         E := (Kind => Not_Finite);
+   end Cas_From_Mach;
+
+   procedure Cas_From_Mach
+     (Mach, Static_Pressure : Measured;
+      Result                : out Measured_Result;
+      Ok                    : out Boolean;
+      E                     : out Error) is
+   begin
+      Cas_From_Mach (Mach, Static_Pressure, Unc.Identity (2), Result, Ok, E);
+   end Cas_From_Mach;
+
+   procedure Tas_From_Cas
+     (Cas, Static_Pressure, Temperature : Measured;
+      Corr                              : Correlation_Matrix;
+      Result                            : out Measured_Result;
+      Ok                                : out Boolean;
+      E                                 : out Error)
+   is
+      Inp   : constant Mu.Inputs :=
+        Make_Inputs
+          (3,
+           [Mu.Pad ("cas"),
+            Mu.Pad ("static_press"),
+            Mu.Pad ("temperature"),
+            Mu.Pad ("")],
+           [Long_Float (Cas.Value),
+            Long_Float (Static_Pressure.Value),
+            Long_Float (Temperature.Value),
+            0.0],
+           [Long_Float (Cas.Std_Dev),
+            Long_Float (Static_Pressure.Std_Dev),
+            Long_Float (Temperature.Std_Dev),
+            0.0],
+           [0.0, 0.0, 0.0, 0.0],
+           [False, True, True, False]);
+      Plain : Real;
+   begin
+      Result := (Inputs => 3, others => <>);
+      Mu.Check (Inp, Corr, Ok, E);
+      if not Ok then
+         return;
+      end if;
+      Tas_From_Cas
+        (Cas.Value, Static_Pressure.Value, Temperature.Value, Plain, Ok, E);
+      if not Ok then
+         return;
+      end if;
+      declare
+         C  : constant Long_Float := Inp.Values (1);
+         P  : constant Long_Float := Inp.Values (2);
+         T  : constant Long_Float := Inp.Values (3);
+         A  : constant Long_Float := Sound (T);
+         M  : constant Long_Float := Long_Float (Plain) / A;
+         Mc : constant Long_Float := C / A0;
+         X  : constant Long_Float := Qc_Ratio (Mc, Air_Gamma) * Air_P0 / P;
+         Sm : constant Long_Float := Qc_Slope (M);
+         Dc : constant Long_Float :=
+           Slope_Div ((Air_P0 / P) * Qc_Slope (Mc), A0 * Sm);
+         Dp : constant Long_Float := Slope_Div (-(X / P), Sm);
+      begin
+         Finish
+           (Plain, [A * Dc, A * Dp, M * A / (2.0 * T), 0.0], Inp, Corr, Result);
+      end;
+   exception
+      when Constraint_Error =>
+         Ok := False;
+         E := (Kind => Not_Finite);
+   end Tas_From_Cas;
+
+   procedure Tas_From_Cas
+     (Cas, Static_Pressure, Temperature : Measured;
+      Result                            : out Measured_Result;
+      Ok                                : out Boolean;
+      E                                 : out Error) is
+   begin
+      Tas_From_Cas
+        (Cas, Static_Pressure, Temperature, Unc.Identity (3), Result, Ok, E);
+   end Tas_From_Cas;
+
+   procedure Total_Temperature
+     (Static_Temperature, Mach, Recovery_Factor : Measured;
+      Corr                                      : Correlation_Matrix;
+      Result                                    : out Measured_Result;
+      Ok                                        : out Boolean;
+      E                                         : out Error)
+   is
+      Inp   : constant Mu.Inputs :=
+        Make_Inputs
+          (3,
+           [Mu.Pad ("static_tempe"),
+            Mu.Pad ("mach"),
+            Mu.Pad ("recovery_fac"),
+            Mu.Pad ("")],
+           [Long_Float (Static_Temperature.Value),
+            Long_Float (Mach.Value),
+            Long_Float (Recovery_Factor.Value),
+            0.0],
+           [Long_Float (Static_Temperature.Std_Dev),
+            Long_Float (Mach.Std_Dev),
+            Long_Float (Recovery_Factor.Std_Dev),
+            0.0],
+           [0.0, 0.0, 0.0, 0.0],
+           [True, False, False, False],
+           [Long_Float'Last, Long_Float'Last, 1.0, Long_Float'Last]);
+      Plain : Real;
+   begin
+      Result := (Inputs => 3, others => <>);
+      Mu.Check (Inp, Corr, Ok, E);
+      if not Ok then
+         return;
+      end if;
+      Total_Temperature
+        (Static_Temperature.Value,
+         Mach.Value,
+         Recovery_Factor.Value,
+         Plain,
+         Ok,
+         E);
+      if not Ok then
+         return;
+      end if;
+      declare
+         T : constant Long_Float := Inp.Values (1);
+         M : constant Long_Float := Inp.Values (2);
+         R : constant Long_Float := Inp.Values (3);
+         K : constant Long_Float := Air_Gamma - 1.0;
+      begin
+         Finish
+           (Plain,
+            [Heat (1.0, M, R), T * R * K * M, T * K / 2.0 * M * M, 0.0],
+            Inp,
+            Corr,
+            Result);
+      end;
+   exception
+      when Constraint_Error =>
+         Ok := False;
+         E := (Kind => Not_Finite);
+   end Total_Temperature;
+
+   procedure Total_Temperature
+     (Static_Temperature, Mach, Recovery_Factor : Measured;
+      Result                                    : out Measured_Result;
+      Ok                                        : out Boolean;
+      E                                         : out Error) is
+   begin
+      Total_Temperature
+        (Static_Temperature,
+         Mach,
+         Recovery_Factor,
+         Unc.Identity (3),
+         Result,
+         Ok,
+         E);
+   end Total_Temperature;
 end Ricemath_Aero_Basic.Airspeed;
