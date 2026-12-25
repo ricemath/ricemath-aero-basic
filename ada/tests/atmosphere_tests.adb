@@ -42,7 +42,7 @@ package body Atmosphere_Tests is
          begin
             Fixture_Reader.Parse_Float (To_String (Row (3)), Want, Pres);
             if Func = "standard_atmosphere" then
-               A.Standard_Atmosphere (Real (Arg (0)), S, Ok, E);
+               A.Standard_Atmosphere (Real (Arg.Element (0)), S, Ok, E);
                Assert (Ok, Func & ": error on a valid row");
                Got :=
                  Long_Float
@@ -60,31 +60,31 @@ package body Atmosphere_Tests is
                Hits := Hits + 1;
             elsif not Single then
                if Func = "geopotential_altitude" then
-                  A.Geopotential_Altitude (Real (Arg (0)), Real (Arg (1)), R, Ok, E);
+                  A.Geopotential_Altitude (Real (Arg.Element (0)), Real (Arg.Element (1)), R, Ok, E);
                   Got := Long_Float (R);
                   Assert (Ok, Func & ": error on a valid row");
                   Assert
                     (Close (Got, Want, 1.0E-14) or else abs (Got - Want) < 1.0E-9,
                      Func);
                elsif Func = "geometric_altitude" then
-                  A.Geometric_Altitude (Real (Arg (0)), Real (Arg (1)), R, Ok, E);
+                  A.Geometric_Altitude (Real (Arg.Element (0)), Real (Arg.Element (1)), R, Ok, E);
                   Got := Long_Float (R);
                   Assert (Ok, Func & ": error on a valid row");
                   Assert
                     (Close (Got, Want, 1.0E-14) or else abs (Got - Want) < 1.0E-9,
                      Func);
                elsif Func = "pressure_altitude" then
-                  A.Pressure_Altitude (Real (Arg (0)), R, Ok, E);
+                  A.Pressure_Altitude (Real (Arg.Element (0)), R, Ok, E);
                   Got := Long_Float (R);
                   Assert (Ok, Func & ": error on a valid row");
                   Assert (abs (Got - Want) < 1.0E-7, Func);
                elsif Func = "density_altitude" then
-                  A.Density_Altitude (Real (Arg (0)), R, Ok, E);
+                  A.Density_Altitude (Real (Arg.Element (0)), R, Ok, E);
                   Got := Long_Float (R);
                   Assert (Ok, Func & ": error on a valid row");
                   Assert (abs (Got - Want) < 1.0E-7, Func);
                elsif Func = "prandtl_glauert" then
-                  A.Prandtl_Glauert (Real (Arg (0)), Real (Arg (1)), R, Ok, E);
+                  A.Prandtl_Glauert (Real (Arg.Element (0)), Real (Arg.Element (1)), R, Ok, E);
                   Got := Long_Float (R);
                   Assert (Ok, Func & ": error on a valid row");
                   Assert (Close (Got, Want, 1.0E-14), Func);
