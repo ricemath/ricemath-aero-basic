@@ -150,7 +150,10 @@ end
 %! assert(rows, finish);
 %! assert(all(seen(:)), true);
 %! % Expanded wing references are replayed in test_general.m.
-%! expected = [function_names(), {'vlm_general', 'lifting_line_general', 'lifting_line_nonlinear'}];
+%! % The atmosphere functions are replayed in test_atmosphere.m.
+%! expected = [function_names(), {'vlm_general', 'lifting_line_general', 'lifting_line_nonlinear', ...
+%!             'standard_atmosphere', 'geopotential_altitude', 'geometric_altitude', ...
+%!             'pressure_altitude', 'density_altitude', 'prandtl_glauert'}];
 %! assert(sort(ricemath_aerobasic_mex('functions')), sort(expected'));
 %!function rows = bl_rows()
 %!  % Oracle rows of the boundary-layer functions, as {function, args, value}; the fixture is the
