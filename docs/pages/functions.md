@@ -778,7 +778,7 @@ For the method, see [numbers with an uncertainty](../guide/numbers-with-an-uncer
 
 ## Standard atmosphere
 
-**Languages:** these six functions are in Rust, C, C#, Java, Python, Perl, MATLAB and Octave, R and Fortran. They are not in COBOL and the Excel XLL yet; see docs/expansion/standard-atmosphere.md for the reason.
+**Languages:** these six functions are in Rust, C, C#, Java, Python, Perl, MATLAB and Octave, R and Fortran. They are in the Excel XLL (see [docs/excel-xll.md](../excel-xll.md)). They are not in COBOL yet; see docs/expansion/standard-atmosphere.md for the reason.
 
 ### standard_atmosphere
 
@@ -944,7 +944,7 @@ assert!((v + 0.75).abs() < 1e-12);
 
 ## Airspeed and viscosity
 
-These functions are in Rust, C, C#, Go, Ada, R, Perl, Java, Fortran, JavaScript (WebAssembly) and MATLAB and Octave now. The JavaScript calls are in [wasm/js/README.md](../../wasm/js/README.md) and the Excel add-in calls, with an optional unit text for speeds, are in [docs/excel.md](../excel.md); each has a checked example. JavaScript and the Excel add-in have every function of the note except the `_u` forms with measured inputs, which are Rust only. The Go calls are in [docs/go.md](../go.md) and the Ada calls are in [docs/ada.md](../ada.md), with a checked example for each. Go and Ada have the `_at_altitude` forms too (Ada reads the standard atmosphere from its `Atmosphere` package), but not the `_u` forms with measured inputs. R, Perl and Java have every function of the note (the Perl calls are in [docs/perl.md](../perl.md); the Java calls are in [java/README.md](../../java/README.md)). The Fortran module has every function of the note, plain as `aerobasic_<name>` (for example `call aerobasic_cas_from_mach(0.8_c_double, 26436.0_c_double, out, status, field)`) and the raw form `rm_aerobasic_<name>`; the Fortran calls are in [fortran/README.md](../../fortran/README.md). They are not yet in Python, COBOL and the Excel XLL.
+These functions are in Rust, C, C#, Go, Ada, R, Perl, Java, Fortran, JavaScript (WebAssembly) and MATLAB and Octave now. The JavaScript calls are in [wasm/js/README.md](../../wasm/js/README.md) and the Excel add-in calls, with an optional unit text for speeds, are in [docs/excel.md](../excel.md); each has a checked example. JavaScript and the Excel add-in have every function of the note except the `_u` forms with measured inputs, which are Rust only. The Go calls are in [docs/go.md](../go.md) and the Ada calls are in [docs/ada.md](../ada.md), with a checked example for each. Go and Ada have the `_at_altitude` forms too (Ada reads the standard atmosphere from its `Atmosphere` package), but not the `_u` forms with measured inputs. R, Perl and Java have every function of the note (the Perl calls are in [docs/perl.md](../perl.md); the Java calls are in [java/README.md](../../java/README.md)). The Fortran module has every function of the note, plain as `aerobasic_<name>` (for example `call aerobasic_cas_from_mach(0.8_c_double, 26436.0_c_double, out, status, field)`) and the raw form `rm_aerobasic_<name>`; the Fortran calls are in [fortran/README.md](../../fortran/README.md). The Excel XLL (`excel-xll/`) has every function of the note, plain as `AEROBASIC.<NAME>`; it has no `_U` form for them, because the C library has no measured form of these functions. The XLL calls are in [docs/excel-xll.md](../excel-xll.md). They are not yet in Python and COBOL.
 
 ### impact_pressure_gamma
 

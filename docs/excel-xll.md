@@ -233,6 +233,12 @@ TMPDIR="$PWD/target/xll/tmp" XDG_RUNTIME_DIR="$PWD/target/xll/tmp" \
   wine target/xll/harness.exe target/xll/ricemath_aerobasic.xll target/xll/fixture_results.tsv tests/fixtures
 ```
 
+The airspeed, atmosphere and viscosity functions (`AEROBASIC.CAS_FROM_MACH` to
+`AEROBASIC.TOTAL_TEMPERATURE`, 40 names) are plain UDFs. They have no `_U` form, because the
+C library has no measured form of them. `AEROBASIC.STANDARD_ATMOSPHERE` gives one row of
+temperature (K), pressure (Pa), density (kg/m^3) and speed of sound (m/s).
+A coverage test of the harness reads the C header and fails when a function is not in the XLL.
+
 ## Uncertainty (optional)
 
 Existing formulas do not change. A function with the suffix `_U` takes the same
