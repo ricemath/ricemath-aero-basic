@@ -377,6 +377,40 @@ These calls return a named list. A bad input gives an `aerobasic_error`.
 | `pressure_altitude(p)` | standard pressure in Pa | altitude in m |
 | `density_altitude(rho)` | standard density in kg/m^3 | altitude in m |
 | `prandtl_glauert(value, mach)` | incompressible value, Mach number below 1 | corrected value |
+| `impact_pressure_gamma(mach, static_pressure, gamma)` | SI units: Pa, K, m, m/s, kg/m^3 as in the Rust function `impact_pressure_gamma`; `mach` has no unit | one number |
+| `impact_pressure(mach, static_pressure)` | SI units: Pa, K, m, m/s, kg/m^3 as in the Rust function `impact_pressure`; `mach` has no unit | one number |
+| `mach_from_impact_pressure_gamma(qc, static_pressure, gamma)` | SI units: Pa, K, m, m/s, kg/m^3 as in the Rust function `mach_from_impact_pressure_gamma`; `mach` has no unit | one number |
+| `mach_from_impact_pressure(qc, static_pressure)` | SI units: Pa, K, m, m/s, kg/m^3 as in the Rust function `mach_from_impact_pressure`; `mach` has no unit | one number |
+| `cas_from_mach(mach, static_pressure)` | SI units: Pa, K, m, m/s, kg/m^3 as in the Rust function `cas_from_mach`; `mach` has no unit | one number |
+| `mach_from_cas(cas, static_pressure)` | SI units: Pa, K, m, m/s, kg/m^3 as in the Rust function `mach_from_cas`; `mach` has no unit | one number |
+| `tas_from_mach(mach, temperature)` | SI units: Pa, K, m, m/s, kg/m^3 as in the Rust function `tas_from_mach`; `mach` has no unit | one number |
+| `mach_from_tas(tas, temperature)` | SI units: Pa, K, m, m/s, kg/m^3 as in the Rust function `mach_from_tas`; `mach` has no unit | one number |
+| `cas_from_tas(tas, static_pressure, temperature)` | SI units: Pa, K, m, m/s, kg/m^3 as in the Rust function `cas_from_tas`; `mach` has no unit | one number |
+| `tas_from_cas(cas, static_pressure, temperature)` | SI units: Pa, K, m, m/s, kg/m^3 as in the Rust function `tas_from_cas`; `mach` has no unit | one number |
+| `eas_from_mach(mach, static_pressure)` | SI units: Pa, K, m, m/s, kg/m^3 as in the Rust function `eas_from_mach`; `mach` has no unit | one number |
+| `eas_from_tas(tas, density)` | SI units: Pa, K, m, m/s, kg/m^3 as in the Rust function `eas_from_tas`; `mach` has no unit | one number |
+| `tas_from_eas(eas, density)` | SI units: Pa, K, m, m/s, kg/m^3 as in the Rust function `tas_from_eas`; `mach` has no unit | one number |
+| `eas_from_cas(cas, static_pressure)` | SI units: Pa, K, m, m/s, kg/m^3 as in the Rust function `eas_from_cas`; `mach` has no unit | one number |
+| `dynamic_pressure_gamma(mach, static_pressure, gamma)` | SI units: Pa, K, m, m/s, kg/m^3 as in the Rust function `dynamic_pressure_gamma`; `mach` has no unit | one number |
+| `dynamic_pressure(mach, static_pressure)` | SI units: Pa, K, m, m/s, kg/m^3 as in the Rust function `dynamic_pressure`; `mach` has no unit | one number |
+| `dynamic_pressure_from_tas(tas, density)` | SI units: Pa, K, m, m/s, kg/m^3 as in the Rust function `dynamic_pressure_from_tas`; `mach` has no unit | one number |
+| `compressibility_ratio(mach)` | SI units: Pa, K, m, m/s, kg/m^3 as in the Rust function `compressibility_ratio`; `mach` has no unit | one number |
+| `total_temperature(static_temperature, mach, recovery_factor)` | SI units: Pa, K, m, m/s, kg/m^3 as in the Rust function `total_temperature`; `mach` has no unit | one number |
+| `static_temperature(total_temperature, mach, recovery_factor)` | SI units: Pa, K, m, m/s, kg/m^3 as in the Rust function `static_temperature`; `mach` has no unit | one number |
+| `knots_to_ms(knots)` | SI units: Pa, K, m, m/s, kg/m^3 as in the Rust function `knots_to_ms`; `mach` has no unit | one number |
+| `feet_to_m(feet)` | SI units: Pa, K, m, m/s, kg/m^3 as in the Rust function `feet_to_m`; `mach` has no unit | one number |
+| `impact_pressure_at_altitude(mach, altitude)` | SI units: Pa, K, m, m/s, kg/m^3 as in the Rust function `impact_pressure_at_altitude`; `mach` has no unit | one number |
+| `cas_from_mach_at_altitude(mach, altitude)` | SI units: Pa, K, m, m/s, kg/m^3 as in the Rust function `cas_from_mach_at_altitude`; `mach` has no unit | one number |
+| `mach_from_cas_at_altitude(cas, altitude)` | SI units: Pa, K, m, m/s, kg/m^3 as in the Rust function `mach_from_cas_at_altitude`; `mach` has no unit | one number |
+| `tas_from_mach_at_altitude(mach, altitude)` | SI units: Pa, K, m, m/s, kg/m^3 as in the Rust function `tas_from_mach_at_altitude`; `mach` has no unit | one number |
+| `tas_from_cas_at_altitude(cas, altitude)` | SI units: Pa, K, m, m/s, kg/m^3 as in the Rust function `tas_from_cas_at_altitude`; `mach` has no unit | one number |
+| `cas_from_tas_at_altitude(tas, altitude)` | SI units: Pa, K, m, m/s, kg/m^3 as in the Rust function `cas_from_tas_at_altitude`; `mach` has no unit | one number |
+| `eas_from_cas_at_altitude(cas, altitude)` | SI units: Pa, K, m, m/s, kg/m^3 as in the Rust function `eas_from_cas_at_altitude`; `mach` has no unit | one number |
+| `dynamic_pressure_at_altitude(mach, altitude)` | SI units: Pa, K, m, m/s, kg/m^3 as in the Rust function `dynamic_pressure_at_altitude`; `mach` has no unit | one number |
+| `sutherland_viscosity(t, mu_ref, t_ref, s)` | SI units: Pa, K, m, m/s, kg/m^3 as in the Rust function `sutherland_viscosity`; `mach` has no unit | one number |
+| `kinematic_viscosity(mu, density)` | SI units: Pa, K, m, m/s, kg/m^3 as in the Rust function `kinematic_viscosity`; `mach` has no unit | one number |
+| `reynolds_number(density, speed, length, mu)` | SI units: Pa, K, m, m/s, kg/m^3 as in the Rust function `reynolds_number`; `mach` has no unit | one number |
+| `reynolds_per_length(mach, static_pressure, temperature, mu)` | SI units: Pa, K, m, m/s, kg/m^3 as in the Rust function `reynolds_per_length`; `mach` has no unit | one number |
 | `vlm_general(aspect_ratio, taper, sweep, alpha, strips, rows = 1, spacing = "equal", dihedral = 0, camber_slope = numeric(0), moment_ref = c(0, 0))` | angles in radians | `cl`, `cdi`, `cm` |
 | `lifting_line_general(aspect_ratio, taper, alpha, a0)` | `alpha` is a vector of station angles in radians | `cl`, `cdi`, `roll` |
 | `lifting_line_nonlinear(aspect_ratio, taper, alpha, section, damping = 0.5, tolerance = 1e-10, max_steps = 2000)` | `section(station, angle)` gives the section lift | `cl`, `cdi`, `roll` |
