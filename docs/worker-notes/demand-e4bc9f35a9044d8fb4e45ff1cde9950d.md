@@ -1,2 +1,0 @@
-Resolve conflicts in CHANGELOG.md and docs/pages/functions.md keeping both sides.
-resolved both; kept HEAD side
