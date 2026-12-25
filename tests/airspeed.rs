@@ -2,22 +2,23 @@
 //! `tests/fixtures/airspeed.tsv` (made by `tools/oracle/gen_airspeed.py`), the check values of the
 //! task text, the round trips, the continuity at Mach 1, the uncertain forms and the input errors.
 
+use ricemath_aero_basic::Error;
 use ricemath_aero_basic::airspeed::{
     cas_from_mach, cas_from_mach_at_altitude, cas_from_mach_u, cas_from_tas,
-    cas_from_tas_at_altitude, compressibility_ratio, dynamic_pressure, dynamic_pressure_at_altitude,
-    dynamic_pressure_from_tas, dynamic_pressure_gamma, eas_from_cas, eas_from_cas_at_altitude,
-    eas_from_mach, eas_from_tas, feet_to_m, impact_pressure, impact_pressure_at_altitude,
-    impact_pressure_gamma, knots_to_ms, mach_from_cas, mach_from_cas_at_altitude,
-    mach_from_impact_pressure, mach_from_impact_pressure_gamma, mach_from_impact_pressure_u,
-    mach_from_tas, static_temperature, tas_from_cas, tas_from_cas_at_altitude, tas_from_cas_u,
-    tas_from_eas, tas_from_mach, tas_from_mach_at_altitude, total_temperature, total_temperature_u,
+    cas_from_tas_at_altitude, compressibility_ratio, dynamic_pressure,
+    dynamic_pressure_at_altitude, dynamic_pressure_from_tas, dynamic_pressure_gamma, eas_from_cas,
+    eas_from_cas_at_altitude, eas_from_mach, eas_from_tas, feet_to_m, impact_pressure,
+    impact_pressure_at_altitude, impact_pressure_gamma, knots_to_ms, mach_from_cas,
+    mach_from_cas_at_altitude, mach_from_impact_pressure, mach_from_impact_pressure_gamma,
+    mach_from_impact_pressure_u, mach_from_tas, static_temperature, tas_from_cas,
+    tas_from_cas_at_altitude, tas_from_cas_u, tas_from_eas, tas_from_mach,
+    tas_from_mach_at_altitude, total_temperature, total_temperature_u,
 };
 use ricemath_aero_basic::atmosphere::standard_atmosphere;
 use ricemath_aero_basic::uncertain::{Measured, UncertainError};
 use ricemath_aero_basic::viscosity::{
     kinematic_viscosity, reynolds_number, reynolds_per_length, sutherland_viscosity,
 };
-use ricemath_aero_basic::Error;
 
 struct Row {
     function: String,
@@ -96,25 +97,53 @@ fn check_values_of_the_task() {
     assert!(close(a0, 340.293988026089, 1e-6));
     let qc = impact_pressure(0.8_f64, 26436.0).unwrap();
     assert!(close(qc, 13861.452492692433, 1e-12));
-    assert!(close(mach_from_impact_pressure(qc, 26436.0).unwrap(), 0.8, 1e-12));
+    assert!(close(
+        mach_from_impact_pressure(qc, 26436.0).unwrap(),
+        0.8,
+        1e-12
+    ));
     let cas = cas_from_mach(0.8_f64, 26436.0).unwrap();
     assert!(close(cas / a0, 0.4319333599172939, 1e-12));
     assert!(close(cas, 146.984325607764, 1e-6));
     let eas = eas_from_mach(0.8_f64, 26436.0).unwrap();
     assert!(close(eas / a0, 0.4086293458196425, 1e-12));
-    assert!(close(dynamic_pressure(0.8_f64, 26436.0).unwrap(), 11843.328, 1e-12));
-    assert!(close(compressibility_ratio(0.8_f64).unwrap(), 1.1704018070505549, 1e-12));
+    assert!(close(
+        dynamic_pressure(0.8_f64, 26436.0).unwrap(),
+        11843.328,
+        1e-12
+    ));
+    assert!(close(
+        compressibility_ratio(0.8_f64).unwrap(),
+        1.1704018070505549,
+        1e-12
+    ));
     // Mach 2: Pt2/P = 5.640440812823316, CAS = 2 a0 at sea-level pressure.
     let qc2 = impact_pressure(2.0_f64, 101325.0).unwrap();
     assert!(close(qc2 / 101325.0, 4.640440812823316, 1e-12));
-    assert!(close(cas_from_mach(2.0_f64, 101325.0).unwrap() / a0, 2.0, 1e-12));
+    assert!(close(
+        cas_from_mach(2.0_f64, 101325.0).unwrap() / a0,
+        2.0,
+        1e-12
+    ));
     // Mach 1.5 at 30000 Pa: the subsonic CAS formula applies.
     let qc3 = impact_pressure(1.5_f64, 30000.0).unwrap();
     assert!(close(qc3, 72398.24290258184, 1e-12));
     assert!(close(qc3 / 101325.0, 0.7145151038991546, 1e-12));
-    assert!(close(cas_from_mach(1.5_f64, 30000.0).unwrap() / a0, 0.9125083976935385, 1e-12));
-    assert!(close(total_temperature(223.15_f64, 0.8, 1.0).unwrap(), 251.7132, 1e-12));
-    assert!(close(total_temperature(223.15_f64, 0.8, 0.85).unwrap(), 247.42872, 1e-12));
+    assert!(close(
+        cas_from_mach(1.5_f64, 30000.0).unwrap() / a0,
+        0.9125083976935385,
+        1e-12
+    ));
+    assert!(close(
+        total_temperature(223.15_f64, 0.8, 1.0).unwrap(),
+        251.7132,
+        1e-12
+    ));
+    assert!(close(
+        total_temperature(223.15_f64, 0.8, 0.85).unwrap(),
+        247.42872,
+        1e-12
+    ));
     assert!(close(
         sutherland_viscosity(300.0_f64, 1.716e-5, 273.15, 110.4).unwrap(),
         1.8459162511975804e-5,
@@ -138,7 +167,10 @@ fn round_trips_to_1e_12() {
         let tas = tas_from_mach(m, t).unwrap();
         let cas2 = cas_from_tas(tas, p, t).unwrap();
         let tas2 = tas_from_cas(cas2, p, t).unwrap();
-        assert!((tas2 - tas).abs() <= 1e-12 * tas.max(1e-3), "tas {tas} {tas2}");
+        assert!(
+            (tas2 - tas).abs() <= 1e-12 * tas.max(1e-3),
+            "tas {tas} {tas2}"
+        );
         let e = eas_from_tas(tas, p / (287.05287 * t)).unwrap();
         let t3 = tas_from_eas(e, p / (287.05287 * t)).unwrap();
         assert!((t3 - tas).abs() <= 1e-12 * tas.max(1e-3));
@@ -161,11 +193,8 @@ fn continuity_at_mach_one_and_at_cas_a0() {
     // Derivative dM/dqc on both sides of M = 1 (through the uncertain form).
     let slope = |m: f64| {
         let qc = impact_pressure(m, p).unwrap();
-        let r = mach_from_impact_pressure_u(
-            Measured::new(qc, 1.0).unwrap(),
-            Measured::exact(p),
-        )
-        .unwrap();
+        let r = mach_from_impact_pressure_u(Measured::new(qc, 1.0).unwrap(), Measured::exact(p))
+            .unwrap();
         r.std_dev
     };
     let (s1, s2) = (slope(1.0 - 1e-7), slope(1.0 + 1e-7));
@@ -191,17 +220,36 @@ fn uncertain_forms_match_finite_differences() {
             let g = (plain(&a) - plain(&b)) / (2.0 * h);
             var += g * g * sd[i] * sd[i];
         }
-        assert!((got - var.sqrt()).abs() <= 1e-6 * got, "{got} {}", var.sqrt());
+        assert!(
+            (got - var.sqrt()).abs() <= 1e-6 * got,
+            "{got} {}",
+            var.sqrt()
+        );
     };
     for (qc, p) in [(5000.0, 26436.0), (13861.45, 26436.0), (60000.0, 30000.0)] {
         let r = mach_from_impact_pressure_u(m(qc, 30.0), m(p, 40.0)).unwrap();
         assert_eq!(r.value, mach_from_impact_pressure(qc, p).unwrap());
-        check(&|x| mach_from_impact_pressure(x[0], x[1]).unwrap(), &[qc, p], &[30.0, 40.0], r.std_dev);
+        check(
+            &|x| mach_from_impact_pressure(x[0], x[1]).unwrap(),
+            &[qc, p],
+            &[30.0, 40.0],
+            r.std_dev,
+        );
     }
-    for (mach, p) in [(0.3, 90000.0), (0.8, 26436.0), (1.5, 30000.0), (2.5, 20000.0)] {
+    for (mach, p) in [
+        (0.3, 90000.0),
+        (0.8, 26436.0),
+        (1.5, 30000.0),
+        (2.5, 20000.0),
+    ] {
         let r = cas_from_mach_u(m(mach, 0.01), m(p, 50.0)).unwrap();
         assert_eq!(r.value, cas_from_mach(mach, p).unwrap());
-        check(&|x| cas_from_mach(x[0], x[1]).unwrap(), &[mach, p], &[0.01, 50.0], r.std_dev);
+        check(
+            &|x| cas_from_mach(x[0], x[1]).unwrap(),
+            &[mach, p],
+            &[0.01, 50.0],
+            r.std_dev,
+        );
     }
     let r = tas_from_cas_u(m(150.0, 1.0), m(26436.0, 100.0), m(223.15, 1.0)).unwrap();
     assert_eq!(r.value, tas_from_cas(150.0, 26436.0, 223.15).unwrap());
@@ -241,7 +289,11 @@ fn at_altitude_forms_use_the_atmosphere() {
         dynamic_pressure_at_altitude(0.8_f64, 11000.0).unwrap(),
         dynamic_pressure(0.8, p).unwrap()
     );
-    assert!(close(tas_from_mach_at_altitude(0.8_f64, 11000.0).unwrap(), 0.8 * a, 1e-12));
+    assert!(close(
+        tas_from_mach_at_altitude(0.8_f64, 11000.0).unwrap(),
+        0.8 * a,
+        1e-12
+    ));
     let cas = cas_from_mach(0.8_f64, p).unwrap();
     assert_eq!(
         mach_from_cas_at_altitude(cas, 11000.0).unwrap(),
@@ -252,7 +304,11 @@ fn at_altitude_forms_use_the_atmosphere() {
         tas_from_cas(cas, p, t).unwrap()
     );
     let tas = tas_from_cas_at_altitude(cas, 11000.0).unwrap();
-    assert!(close(cas_from_tas_at_altitude(tas, 11000.0).unwrap(), cas, 1e-12));
+    assert!(close(
+        cas_from_tas_at_altitude(tas, 11000.0).unwrap(),
+        cas,
+        1e-12
+    ));
     assert_eq!(
         eas_from_cas_at_altitude(cas, 11000.0).unwrap(),
         eas_from_cas(cas, p).unwrap()
@@ -292,12 +348,19 @@ fn errors_for_each_limited_argument() {
     invalid(impact_pressure_gamma(0.5_f64, 1000.0, 1.0), "gamma");
     invalid(mach_from_impact_pressure(-1.0_f64, 1000.0), "qc");
     invalid(mach_from_impact_pressure(10.0_f64, 0.0), "static_pressure");
-    invalid(mach_from_impact_pressure_gamma(10.0_f64, 1000.0, 0.5), "gamma");
+    invalid(
+        mach_from_impact_pressure_gamma(10.0_f64, 1000.0, 0.5),
+        "gamma",
+    );
     // Mach above 10 in the solver.
     let big = impact_pressure(11.0_f64, 1000.0).unwrap();
     invalid(mach_from_impact_pressure(big, 1000.0), "qc");
     let ok = impact_pressure(10.0_f64, 1000.0).unwrap();
-    assert!(close(mach_from_impact_pressure(ok, 1000.0).unwrap(), 10.0, 1e-12));
+    assert!(close(
+        mach_from_impact_pressure(ok, 1000.0).unwrap(),
+        10.0,
+        1e-12
+    ));
     invalid(cas_from_mach(-1.0_f64, 1000.0), "mach");
     invalid(cas_from_mach(1.0_f64, 0.0), "static_pressure");
     invalid(mach_from_cas(-1.0_f64, 1000.0), "cas");
@@ -343,7 +406,10 @@ fn viscosity_functions() {
     let ok = |t: f64| sutherland_viscosity(t, 1.716e-5, 273.15, 110.4);
     assert!(ok(250.0).unwrap() < ok(300.0).unwrap());
     invalid(ok(0.0), "t");
-    invalid(sutherland_viscosity(300.0_f64, 0.0, 273.15, 110.4), "mu_ref");
+    invalid(
+        sutherland_viscosity(300.0_f64, 0.0, 273.15, 110.4),
+        "mu_ref",
+    );
     invalid(sutherland_viscosity(300.0_f64, 1e-5, -1.0, 110.4), "t_ref");
     invalid(sutherland_viscosity(300.0_f64, 1e-5, 273.15, -1.0), "s");
     assert_eq!(kinematic_viscosity(2.0e-5_f64, 2.0).unwrap(), 1.0e-5);
@@ -357,8 +423,14 @@ fn viscosity_functions() {
     invalid(reynolds_number(1.0_f64, 1.0, 0.0, 1e-5), "length");
     invalid(reynolds_number(1.0_f64, 1.0, 1.0, 0.0), "mu");
     invalid(reynolds_per_length(-1.0_f64, 1000.0, 250.0, 1e-5), "mach");
-    invalid(reynolds_per_length(1.0_f64, 0.0, 250.0, 1e-5), "static_pressure");
-    invalid(reynolds_per_length(1.0_f64, 1000.0, 0.0, 1e-5), "temperature");
+    invalid(
+        reynolds_per_length(1.0_f64, 0.0, 250.0, 1e-5),
+        "static_pressure",
+    );
+    invalid(
+        reynolds_per_length(1.0_f64, 1000.0, 0.0, 1e-5),
+        "temperature",
+    );
     invalid(reynolds_per_length(1.0_f64, 1000.0, 250.0, 0.0), "mu");
 }
 

@@ -172,11 +172,7 @@ fn sound(t: f64) -> f64 {
 /// # See also
 ///
 /// - [`impact_pressure`] — the air case.
-pub fn impact_pressure_gamma<T: Float>(
-    mach: T,
-    static_pressure: T,
-    gamma: T,
-) -> Result<T, Error> {
+pub fn impact_pressure_gamma<T: Float>(mach: T, static_pressure: T, gamma: T) -> Result<T, Error> {
     check_mach(mach)?;
     check_positive("static_pressure", static_pressure)?;
     check_gamma(gamma)?;
@@ -628,11 +624,7 @@ pub fn eas_from_cas<T: Float>(cas: T, static_pressure: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`dynamic_pressure`] — the air case.
-pub fn dynamic_pressure_gamma<T: Float>(
-    mach: T,
-    static_pressure: T,
-    gamma: T,
-) -> Result<T, Error> {
+pub fn dynamic_pressure_gamma<T: Float>(mach: T, static_pressure: T, gamma: T) -> Result<T, Error> {
     check_mach(mach)?;
     check_positive("static_pressure", static_pressure)?;
     check_gamma(gamma)?;
@@ -1188,7 +1180,11 @@ pub fn mach_from_impact_pressure_u<T: Float>(
     let value = mach_from_impact_pressure(qc.value(), static_pressure.value())?;
     let names = ["qc", "static_pressure"];
     let sd = std_devs_of(&names, &[qc.std_dev(), static_pressure.std_dev()])?;
-    let (q, p, m) = (qc.value().to_f64(), static_pressure.value().to_f64(), value.to_f64());
+    let (q, p, m) = (
+        qc.value().to_f64(),
+        static_pressure.value().to_f64(),
+        value.to_f64(),
+    );
     let slope = qc_ratio_slope(m, GAMMA);
     let g = [1.0 / (p * slope), -(q / p) / (p * slope)];
     let inputs = Inputs {
@@ -1292,7 +1288,11 @@ pub fn tas_from_cas_u<T: Float>(
     let names = ["cas", "static_pressure", "temperature"];
     let sd = std_devs_of(
         &names,
-        &[cas.std_dev(), static_pressure.std_dev(), temperature.std_dev()],
+        &[
+            cas.std_dev(),
+            static_pressure.std_dev(),
+            temperature.std_dev(),
+        ],
     )?;
     let (c, p, t) = (
         cas.value().to_f64(),

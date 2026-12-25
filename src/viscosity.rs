@@ -50,7 +50,9 @@ pub fn sutherland_viscosity<T: Float>(t: T, mu_ref: T, t_ref: T, s: T) -> Result
     }
     let (t, mu_ref, t_ref, s) = (t.to_f64(), mu_ref.to_f64(), t_ref.to_f64(), s.to_f64());
     let r = t / t_ref;
-    finite(T::from_f64(mu_ref * r * libm::sqrt(r) * (t_ref + s) / (t + s)))
+    finite(T::from_f64(
+        mu_ref * r * libm::sqrt(r) * (t_ref + s) / (t + s),
+    ))
 }
 
 /// Gives the kinematic viscosity `nu = mu / rho`.

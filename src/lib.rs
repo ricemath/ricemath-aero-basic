@@ -65,8 +65,8 @@ pub mod nodes;
 pub mod panel;
 pub mod thin_airfoil;
 pub mod thwaites;
-pub mod vlm;
 pub mod viscosity;
+pub mod vlm;
 pub mod vlm_general;
 
 pub use error::Error;
