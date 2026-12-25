@@ -201,7 +201,12 @@ def check_page(name: str, text: str, plain: dict[str, str]) -> list[str]:
     if FOOTER not in text:
         errors.append(f"{name}: the footer text is missing or differs")
     own = name.endswith(
-        ("functions.md", "under-construction.md", "numbers-with-an-uncertainty.md", "bibliography.md")
+        (
+            "functions.md",
+            "under-construction.md",
+            "numbers-with-an-uncertainty.md",
+            "bibliography.md",
+        )
     )
     if not own and "\n## Release notes" not in "\n" + text:
         errors.append(f"{name}: the '## Release notes' section is missing")
