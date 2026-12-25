@@ -21,8 +21,13 @@ const (
 
 // atmLayers holds the base altitude (m) and the temperature gradient (K/m) of each layer.
 var atmLayers = [7][2]float64{
-	{0, -0.0065}, {11000, 0}, {20000, 0.001}, {32000, 0.0028},
-	{47000, 0}, {51000, -0.0028}, {71000, -0.002},
+	{0, -0.0065},
+	{11000, 0},
+	{20000, 0.001},
+	{32000, 0.0028},
+	{47000, 0},
+	{51000, -0.0028},
+	{71000, -0.002},
 }
 
 // Atmosphere is the result of StandardAtmosphere.
