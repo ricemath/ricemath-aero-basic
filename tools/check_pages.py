@@ -34,10 +34,26 @@ def _later(label: str) -> str:
     return f"[{label} (under construction)]({CONSTRUCTION}{LATER[label]})"
 
 
+DONE = {
+    "Go": "go/README.md",
+    "Perl": "docs/perl.md",
+    "Ada": "docs/ada.md",
+    "Fortran": "fortran/README.md",
+    "MATLAB and Octave": "docs/matlab.md",
+    "Excel": "docs/excel.md",
+}
+
+
+def _entry(label: str) -> str:
+    if label in DONE:
+        return f"[{label}]({BASE}{DONE[label]})"
+    return _later(label)
+
+
 LANGUAGES = "**Languages:** " + " | ".join(
     [
         f"[Rust]({BASE}README.md)",
-        _later("Go"),
+        _entry("Go"),
         f"[Python]({BASE}python/README.md)",
         f"[JavaScript and TypeScript]({BASE}wasm/js/README.md)",
         f"[C]({BASE}docs/c-api.md)",
@@ -47,18 +63,12 @@ LANGUAGES = "**Languages:** " + " | ".join(
             if label == "Java"
             else f"[C# and .NET]({BASE}csharp/README.md)"
             if label == "C# and .NET"
-            else _later(label)
+            else _entry(label)
             for label in list(LATER)[2:]
         ],
+        f"[COBOL]({BASE}cobol/README.md)",
     ]
 )
-MATLAB_BAR = LANGUAGES.replace(
-    _later("MATLAB and Octave"), f"[MATLAB and Octave]({BASE}docs/matlab.md)"
-)
-GO_BAR = LANGUAGES.replace(_later("Go"), f"[Go]({BASE}go/README.md)")
-EXCEL_BAR = LANGUAGES.replace(_later("Excel"), f"[Excel]({BASE}docs/excel.md)")
-ADA_BAR = LANGUAGES.replace(_later("Ada"), f"[Ada]({BASE}docs/ada.md)")
-COBOL_BAR = LANGUAGES + f" | [COBOL]({BASE}cobol/README.md)"
 FIELDS = ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method")
 FOOTER = (
     "---\n"
@@ -167,17 +177,7 @@ def field_faults(name: str, text: str, names: list[str]) -> list[str]:
 
 def _bars(name: str) -> tuple[str, ...]:
     """Return the Languages lines that a page may have."""
-    if name == "go/README.md":
-        return (GO_BAR,)
-    if name == "cobol/README.md":
-        return (COBOL_BAR,)
-    if name.endswith("docs/excel.md"):
-        return (EXCEL_BAR,)
-    if name == "docs/ada.md":
-        return (ADA_BAR,)
-    if name.endswith("matlab.md"):
-        return (MATLAB_BAR,)
-    return (LANGUAGES, MATLAB_BAR)
+    return (LANGUAGES,)
 
 
 def check_page(name: str, text: str, plain: dict[str, str]) -> list[str]:

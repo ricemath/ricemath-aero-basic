@@ -34,7 +34,7 @@ Incompressible, inviscid aerodynamics, for `f32` and `f64`:
 - `vlm`: a horseshoe vortex lattice of a flat, swept, tapered wing.
 
 Owner rules: licence `MIT OR Apache-2.0`, copyright holder Kevin J. Rice; all transcendental math through
-`libm`; `no_std` with the default feature `std`; no allocation; no unsafe code; `publish = false` until the
+`libm`; `no_std` with the default feature `std`; no allocation; no unsafe code in the default build (the optional feature `simd` uses it, in `src/simd/` only); `publish = false` until the
 owner publishes; dependency `libm` only, no dev-dependency, no other ricemath crate. Lengths are in chord
 units (airfoils) or span units (wings); angles are in radians; the free-stream speed is 1.
 

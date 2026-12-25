@@ -33,7 +33,7 @@ harness = false
 [features]
 default = ["std"]
 std = []
-# AVX2 kernels for x86_64 (off by default; the only feature with `unsafe` code).
+# AVX2 and NEON kernels (off by default; the only feature with `unsafe` code, in `src/simd/` only).
 simd = []
 
 # The only dependency (owner decision 2026-11-28: all transcendental math goes through libm, so
