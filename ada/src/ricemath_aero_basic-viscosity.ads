@@ -16,10 +16,7 @@ is
 
    --  Kinematic viscosity Mu / Density, m^2/s.
    procedure Kinematic_Viscosity
-     (Mu, Density : Real;
-      Result      : out Real;
-      Ok          : out Boolean;
-      E           : out Error);
+     (Mu, Density : Real; Result : out Real; Ok : out Boolean; E : out Error);
 
    --  Reynolds number Density Speed Length / Mu, no unit.
    procedure Reynolds_Number
