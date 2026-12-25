@@ -28,7 +28,7 @@ ROUTINES = (
 
 
 def missing() -> list[str]:
-    """The names that the coverage tool prints now."""
+    """Return the names that the coverage tool prints now."""
     path = ROOT / "tools" / "ada_uncertainty_coverage.py"
     spec = importlib.util.spec_from_file_location("ada_uncertainty_coverage", path)
     if spec is None or spec.loader is None:
