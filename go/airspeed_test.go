@@ -132,7 +132,7 @@ func TestAirspeedOtherFunctions(t *testing.T) {
 	if v, _ := DynamicPressureGamma(2.0, 1000.0, 1.4); math.Abs(v-2800) > 1e-9 {
 		t.Errorf("q %v", v)
 	}
-	if v, _ := StaticTemperature(TotalOf(), 0.0, 1.0); v != 300 {
+	if v, _ := StaticTemperature(300.0, 0.0, 1.0); v != 300 {
 		t.Errorf("static %v", v)
 	}
 	f32, err := ImpactPressure(float32(0.5), float32(101325))
@@ -140,9 +140,6 @@ func TestAirspeedOtherFunctions(t *testing.T) {
 		t.Errorf("f32 %v %v", f32, err)
 	}
 }
-
-// TotalOf gives a total temperature for a check.
-func TotalOf() float64 { return 300 }
 
 func TestAirspeedInvalidInput(t *testing.T) {
 	_, err := CasFromMach(-1.0, 101325.0)
