@@ -1031,6 +1031,126 @@
       }
     },
     {
+      "id": "STANDARD_ATMOSPHERE",
+      "name": "STANDARD_ATMOSPHERE",
+      "description": "Returns the 1976 standard atmosphere at a geopotential altitude.",
+      "parameters": [
+        {
+          "name": "h",
+          "description": "Geopotential altitude in metres, finite in [-5000, 84852].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GEOPOTENTIAL_ALTITUDE",
+      "name": "GEOPOTENTIAL_ALTITUDE",
+      "description": "Returns the geopotential altitude of a geometric altitude.",
+      "parameters": [
+        {
+          "name": "z",
+          "description": "Geometric altitude in metres, finite and above -r0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r0",
+          "description": "Earth radius in metres, finite and above 0 (the standard uses 6356766).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GEOMETRIC_ALTITUDE",
+      "name": "GEOMETRIC_ALTITUDE",
+      "description": "Returns the geometric altitude of a geopotential altitude.",
+      "parameters": [
+        {
+          "name": "h",
+          "description": "Geopotential altitude in metres, finite and below r0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r0",
+          "description": "Earth radius in metres, finite and above 0 (the standard uses 6356766).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PRESSURE_ALTITUDE",
+      "name": "PRESSURE_ALTITUDE",
+      "description": "Returns the pressure altitude of a static pressure.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Static pressure in pascal, finite and in the range of the model.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DENSITY_ALTITUDE",
+      "name": "DENSITY_ALTITUDE",
+      "description": "Returns the density altitude of an air density.",
+      "parameters": [
+        {
+          "name": "rho",
+          "description": "Air density in kg/m^3, finite and in the range of the model.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PRANDTL_GLAUERT",
+      "name": "PRANDTL_GLAUERT",
+      "description": "Returns the Prandtl-Glauert corrected coefficient.",
+      "parameters": [
+        {
+          "name": "value",
+          "description": "Incompressible coefficient, dimensionless, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number, dimensionless, finite and below 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "NACA4_THICKNESS_U",
       "name": "NACA4_THICKNESS_U",
       "description": "Returns the NACA 4-digit half thickness, with its standard deviation from the standard deviations of the inputs.",

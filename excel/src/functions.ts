@@ -548,3 +548,66 @@ export function naca6_mean_line(a: number, design_cl: number, x: number): number
 export function naca6_mean_line_g_h(a: number): number[][] {
   return call(() => row(engine().f64.naca6MeanLineGH(a), "g", "h"));
 }
+
+/**
+ * Returns the 1976 standard atmosphere at a geopotential altitude.
+ * @customfunction STANDARD_ATMOSPHERE
+ * @param h Geopotential altitude in metres, finite in [-5000, 84852].
+ * @returns One row: T in kelvin, P in pascal, rho in kg/m^3, a in m/s.
+ */
+export function standard_atmosphere(h: number): number[][] {
+  return call(() => row(engine().f64.standardAtmosphere(h), "T", "P", "rho", "a"));
+}
+
+/**
+ * Returns the geopotential altitude of a geometric altitude.
+ * @customfunction GEOPOTENTIAL_ALTITUDE
+ * @param z Geometric altitude in metres, finite and above -r0.
+ * @param r0 Earth radius in metres, finite and above 0 (the standard uses 6356766).
+ * @returns Geopotential altitude in metres.
+ */
+export function geopotential_altitude(z: number, r0: number): number {
+  return call(() => engine().f64.geopotentialAltitude(z, r0));
+}
+
+/**
+ * Returns the geometric altitude of a geopotential altitude.
+ * @customfunction GEOMETRIC_ALTITUDE
+ * @param h Geopotential altitude in metres, finite and below r0.
+ * @param r0 Earth radius in metres, finite and above 0 (the standard uses 6356766).
+ * @returns Geometric altitude in metres.
+ */
+export function geometric_altitude(h: number, r0: number): number {
+  return call(() => engine().f64.geometricAltitude(h, r0));
+}
+
+/**
+ * Returns the pressure altitude of a static pressure.
+ * @customfunction PRESSURE_ALTITUDE
+ * @param p Static pressure in pascal, finite and in the range of the model.
+ * @returns Geopotential altitude in metres.
+ */
+export function pressure_altitude(p: number): number {
+  return call(() => engine().f64.pressureAltitude(p));
+}
+
+/**
+ * Returns the density altitude of an air density.
+ * @customfunction DENSITY_ALTITUDE
+ * @param rho Air density in kg/m^3, finite and in the range of the model.
+ * @returns Geopotential altitude in metres.
+ */
+export function density_altitude(rho: number): number {
+  return call(() => engine().f64.densityAltitude(rho));
+}
+
+/**
+ * Returns the Prandtl-Glauert corrected coefficient.
+ * @customfunction PRANDTL_GLAUERT
+ * @param value Incompressible coefficient, dimensionless, finite.
+ * @param mach Mach number, dimensionless, finite and below 1.
+ * @returns Corrected coefficient, dimensionless.
+ */
+export function prandtl_glauert(value: number, mach: number): number {
+  return call(() => engine().f64.prandtlGlauert(value, mach));
+}

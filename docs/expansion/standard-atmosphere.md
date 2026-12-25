@@ -47,8 +47,9 @@ Each test replays `tests/fixtures/atmosphere.tsv` with the bound of `tests/atmos
 
 Task AERO-STANDARD-ATMOSPHERE-NATIVE-PORTS: Go (`go/atmosphere.go`, a native port; `StandardAtmosphere` returns an
 `Atmosphere` struct) and WebAssembly with JavaScript (function numbers 35 to 40; `wasm/tests/atmosphere.mjs`) have the
-six functions now. Go replays `tests/fixtures/atmosphere.tsv` in place and tests one invalid input. Ada (`ada/`) and the
-Excel add-in (`excel/`) do not have them yet: a dependent continuation task must add them.
+six functions now. Go replays `tests/fixtures/atmosphere.tsv` in place and tests one invalid input. The Excel add-in
+(`excel/`) has them too (`STANDARD_ATMOSPHERE` and five more; the replay of `excel/tests/replay.test.ts` covers them through the
+wasm results). Ada (`ada/`) does not have them yet: a dependent continuation task must add them.
 
 Not done yet, with the reason: COBOL (`cobol/`) and the Excel XLL (`excel-xll/`). Their tables and tests
 did not fit in the time of the run; a dependent continuation task must add them. The tests of R, MATLAB,
