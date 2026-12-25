@@ -18,6 +18,8 @@ int32_t rm_aero_basic_{n}_f32_u(rm_measured_f32 x, rm_measured_out_f32 *out, voi
 def load_tool() -> ModuleType:
     """Load the tool module from its path."""
     spec = importlib.util.spec_from_file_location("ada_uncertainty_coverage", TOOL)
+    if spec is None or spec.loader is None:
+        raise ImportError(TOOL)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
