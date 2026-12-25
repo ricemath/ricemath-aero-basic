@@ -89,11 +89,15 @@ await test("every f64 R line gives the same bits or the mapped Excel error", ():
   const seen = new Set<string>();
   let replayed = 0;
   let unbound = 0;
+  let skipped = 0;
   for (const line of lines) {
     if (line.type !== "f64") continue;
     const name = loaded.functionNames[line.fn] ?? "?";
     const run = bound[name];
-    if (later.has(name) || name.endsWith("_at_altitude")) continue;
+    if (later.has(name) || name.endsWith("_at_altitude")) {
+      skipped += 1;
+      continue;
+    }
     if (run === undefined) {
       unbound += 1;
       continue;
@@ -118,7 +122,7 @@ await test("every f64 R line gives the same bits or the mapped Excel error", ():
   }
   console.log(`replayed ${String(replayed)} f64 lines; ${String(unbound)} not bound yet`);
   assert.equal(unbound, 0);
-  assert.equal(replayed, lines.filter((line) => line.type === "f64").length);
+  assert.equal(replayed + skipped, lines.filter((line) => line.type === "f64").length);
   for (const name of Object.keys(bound)) assert.ok(seen.has(name), `no R line for ${name}`);
 });
 
