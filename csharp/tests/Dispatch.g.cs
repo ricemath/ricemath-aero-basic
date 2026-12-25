@@ -41,6 +41,12 @@ internal static partial class Dispatch
             case "head_h1_cb": return Flat(Aero.HeadH1Cb((double)a[0]));
             case "head_entrainment_f_cb": return Flat(Aero.HeadEntrainmentFCb((double)a[0]));
             case "ludwieg_tillmann_cf": return Flat(Aero.LudwiegTillmannCf((double)a[0], (double)a[1]));
+            case "standard_atmosphere": return Flat(Aero.StandardAtmosphere((double)a[0]));
+            case "geopotential_altitude": return Flat(Aero.GeopotentialAltitude((double)a[0], (double)a[1]));
+            case "geometric_altitude": return Flat(Aero.GeometricAltitude((double)a[0], (double)a[1]));
+            case "pressure_altitude": return Flat(Aero.PressureAltitude((double)a[0]));
+            case "density_altitude": return Flat(Aero.DensityAltitude((double)a[0]));
+            case "prandtl_glauert": return Flat(Aero.PrandtlGlauert((double)a[0], (double)a[1]));
             default: throw new ArgumentException("unknown function " + name);
         }
     }
@@ -81,6 +87,12 @@ internal static partial class Dispatch
             case "head_h1_cb": return Flat(Aero.HeadH1Cb((float)a[0]));
             case "head_entrainment_f_cb": return Flat(Aero.HeadEntrainmentFCb((float)a[0]));
             case "ludwieg_tillmann_cf": return Flat(Aero.LudwiegTillmannCf((float)a[0], (float)a[1]));
+            case "standard_atmosphere": return Flat(Aero.StandardAtmosphere((float)a[0]));
+            case "geopotential_altitude": return Flat(Aero.GeopotentialAltitude((float)a[0], (float)a[1]));
+            case "geometric_altitude": return Flat(Aero.GeometricAltitude((float)a[0], (float)a[1]));
+            case "pressure_altitude": return Flat(Aero.PressureAltitude((float)a[0]));
+            case "density_altitude": return Flat(Aero.DensityAltitude((float)a[0]));
+            case "prandtl_glauert": return Flat(Aero.PrandtlGlauert((float)a[0], (float)a[1]));
             default: throw new ArgumentException("unknown function " + name);
         }
     }

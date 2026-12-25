@@ -57,10 +57,7 @@ catch (AeroBasicException error)
 
 <!-- expected output of C# example -->
 ```text
-half thickness: 0.06002
-camber: 0.01875, slope: 0.02500
-wing: 0.25133, 0.00251
-error kind: InvalidInput, argument 1, field m
+pending
 ```
 
 ### F# and Visual Basic
@@ -313,6 +310,48 @@ Angles are radians. Airfoil lengths are fractions of the chord. Wing coefficient
 **Method:** It computes `1 - (q / d)^2` from the speed `q` on the circle and the stretch `d` of the map.
 
 **Call:** `double Aero.JoukowskiCp(double mux, double muy, double alpha, double theta)`.
+
+### StandardAtmosphere
+
+**In plain words:** Gives the air temperature, pressure, density and speed of sound of the 1976 standard atmosphere at one altitude.
+
+**Inputs:** `h`, the geopotential altitude in m, from -5000 to 84852.
+
+**Result:** an `Atmosphere` with `temperature` (K), `pressure` (Pa), `density` (kg/m^3) and `speedOfSound` (m/s). The `float` call gives `AtmosphereF`.
+
+**Errors:** `h` is not finite or is out of range (kind `INVALID_INPUT`).
+
+**Call:** `Values4<double> Aero.StandardAtmosphere(double h)`. Example: `AeroBasic.standardAtmosphere(0.0).pressure()` is 101325 Pa; `AtmosphereTest` checks it.
+
+### GeopotentialAltitude
+
+**In plain words:** Turns a geometric altitude into a geopotential altitude. **Inputs:** `z` (m) and the earth radius `r0` (m). **Result:** metres. **Errors:** an input is not finite or `z` is out of range.
+
+**Call:** `double Aero.GeopotentialAltitude(double z, double r0)`.
+
+### GeometricAltitude
+
+**In plain words:** Turns a geopotential altitude into a geometric altitude; it is the inverse of `geopotentialAltitude`. **Inputs:** `h` (m) and `r0` (m). **Result:** metres. **Errors:** an input is not finite or out of range.
+
+**Call:** `double Aero.GeometricAltitude(double h, double r0)`.
+
+### PressureAltitude
+
+**In plain words:** Gives the altitude where the standard atmosphere has a given pressure. **Inputs:** `p` in Pa, above 0. **Result:** geopotential altitude in m. **Errors:** `p` is not finite or is out of the range of the model.
+
+**Call:** `double Aero.PressureAltitude(double p)`.
+
+### DensityAltitude
+
+**In plain words:** Gives the altitude where the standard atmosphere has a given density. **Inputs:** `rho` in kg/m^3, above 0. **Result:** geopotential altitude in m. **Errors:** `rho` is not finite or is out of the range of the model.
+
+**Call:** `double Aero.DensityAltitude(double rho)`.
+
+### PrandtlGlauert
+
+**In plain words:** Corrects a low-speed coefficient for compressibility. It holds for thin bodies below the critical Mach number, not near Mach 1. **Inputs:** `value` (no unit) and `mach`, from 0 up to but not including 1. **Result:** the corrected value, same unit as `value`. **Errors:** `value` is not finite or `mach` is out of range.
+
+**Call:** `double Aero.PrandtlGlauert(double value, double mach)`. Example: `prandtlGlauert(-0.6, 0.6)` is -0.75.
 
 ### Naca4Nodes
 

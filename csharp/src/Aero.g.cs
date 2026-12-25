@@ -802,4 +802,124 @@ public static unsafe partial class Aero
         }
     }
 
+    /// <summary>Writes temperature K, pressure Pa, density kg/m^3 and speed of sound m/s at geopotential altitude h m to out (4 values).</summary>
+    public static Values4<double> StandardAtmosphere(double h)
+    {
+        double* pOut = stackalloc double[4];
+        NativeDetail detail = default;
+        int code = Native.rm_aerobasic_standard_atmosphere(h, pOut, &detail);
+        AeroBasicException.ThrowIfError(code, in detail);
+        return new Values4<double>(pOut[0], pOut[1], pOut[2], pOut[3]);
+    }
+
+    /// <summary>Writes temperature K, pressure Pa, density kg/m^3 and speed of sound m/s at geopotential altitude h m to out (4 values).</summary>
+    public static Values4<float> StandardAtmosphere(float h)
+    {
+        float* pOut = stackalloc float[4];
+        NativeDetail detail = default;
+        int code = Native.rm_aerobasic_standard_atmosphere_f32(h, pOut, &detail);
+        AeroBasicException.ThrowIfError(code, in detail);
+        return new Values4<float>(pOut[0], pOut[1], pOut[2], pOut[3]);
+    }
+
+    /// <summary>Writes the geopotential altitude in m for geometric altitude z m and earth radius r0 m to out (1 value).</summary>
+    public static double GeopotentialAltitude(double z, double r0)
+    {
+        double* pOut = stackalloc double[1];
+        NativeDetail detail = default;
+        int code = Native.rm_aerobasic_geopotential_altitude(z, r0, pOut, &detail);
+        AeroBasicException.ThrowIfError(code, in detail);
+        return pOut[0];
+    }
+
+    /// <summary>Writes the geopotential altitude in m for geometric altitude z m and earth radius r0 m to out (1 value).</summary>
+    public static float GeopotentialAltitude(float z, float r0)
+    {
+        float* pOut = stackalloc float[1];
+        NativeDetail detail = default;
+        int code = Native.rm_aerobasic_geopotential_altitude_f32(z, r0, pOut, &detail);
+        AeroBasicException.ThrowIfError(code, in detail);
+        return pOut[0];
+    }
+
+    /// <summary>Writes the geometric altitude in m for geopotential altitude h m and earth radius r0 m to out (1 value).</summary>
+    public static double GeometricAltitude(double h, double r0)
+    {
+        double* pOut = stackalloc double[1];
+        NativeDetail detail = default;
+        int code = Native.rm_aerobasic_geometric_altitude(h, r0, pOut, &detail);
+        AeroBasicException.ThrowIfError(code, in detail);
+        return pOut[0];
+    }
+
+    /// <summary>Writes the geometric altitude in m for geopotential altitude h m and earth radius r0 m to out (1 value).</summary>
+    public static float GeometricAltitude(float h, float r0)
+    {
+        float* pOut = stackalloc float[1];
+        NativeDetail detail = default;
+        int code = Native.rm_aerobasic_geometric_altitude_f32(h, r0, pOut, &detail);
+        AeroBasicException.ThrowIfError(code, in detail);
+        return pOut[0];
+    }
+
+    /// <summary>Writes the geopotential altitude in m of the standard pressure p Pa to out (1 value).</summary>
+    public static double PressureAltitude(double p)
+    {
+        double* pOut = stackalloc double[1];
+        NativeDetail detail = default;
+        int code = Native.rm_aerobasic_pressure_altitude(p, pOut, &detail);
+        AeroBasicException.ThrowIfError(code, in detail);
+        return pOut[0];
+    }
+
+    /// <summary>Writes the geopotential altitude in m of the standard pressure p Pa to out (1 value).</summary>
+    public static float PressureAltitude(float p)
+    {
+        float* pOut = stackalloc float[1];
+        NativeDetail detail = default;
+        int code = Native.rm_aerobasic_pressure_altitude_f32(p, pOut, &detail);
+        AeroBasicException.ThrowIfError(code, in detail);
+        return pOut[0];
+    }
+
+    /// <summary>Writes the geopotential altitude in m of the standard density rho kg/m^3 to out (1 value).</summary>
+    public static double DensityAltitude(double rho)
+    {
+        double* pOut = stackalloc double[1];
+        NativeDetail detail = default;
+        int code = Native.rm_aerobasic_density_altitude(rho, pOut, &detail);
+        AeroBasicException.ThrowIfError(code, in detail);
+        return pOut[0];
+    }
+
+    /// <summary>Writes the geopotential altitude in m of the standard density rho kg/m^3 to out (1 value).</summary>
+    public static float DensityAltitude(float rho)
+    {
+        float* pOut = stackalloc float[1];
+        NativeDetail detail = default;
+        int code = Native.rm_aerobasic_density_altitude_f32(rho, pOut, &detail);
+        AeroBasicException.ThrowIfError(code, in detail);
+        return pOut[0];
+    }
+
+    /// <summary>Writes the Prandtl-Glauert corrected value for an incompressible value and a Mach number to out (1 value).</summary>
+    public static double PrandtlGlauert(double value, double mach)
+    {
+        double* pOut = stackalloc double[1];
+        NativeDetail detail = default;
+        int code = Native.rm_aerobasic_prandtl_glauert(value, mach, pOut, &detail);
+        AeroBasicException.ThrowIfError(code, in detail);
+        return pOut[0];
+    }
+
+    /// <summary>Writes the Prandtl-Glauert corrected value for an incompressible value and a Mach number to out (1 value).</summary>
+    public static float PrandtlGlauert(float value, float mach)
+    {
+        float* pOut = stackalloc float[1];
+        NativeDetail detail = default;
+        int code = Native.rm_aerobasic_prandtl_glauert_f32(value, mach, pOut, &detail);
+        AeroBasicException.ThrowIfError(code, in detail);
+        return pOut[0];
+    }
+
 }

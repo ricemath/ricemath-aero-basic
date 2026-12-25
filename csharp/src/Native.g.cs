@@ -298,6 +298,54 @@ internal static unsafe partial class Native
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_standard_atmosphere(double h, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_standard_atmosphere_f32(float h, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_geopotential_altitude(double z, double r0, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_geopotential_altitude_f32(float z, float r0, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_geometric_altitude(double h, double r0, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_geometric_altitude_f32(float h, float r0, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_pressure_altitude(double p, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_pressure_altitude_f32(float p, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_density_altitude(double rho, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_density_altitude_f32(float rho, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_prandtl_glauert(double value, double mach, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_prandtl_glauert_f32(float value, float mach, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     internal static partial int rm_aerobasic_error_kind(int code);
 
     [LibraryImport(Library)]
