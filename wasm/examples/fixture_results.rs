@@ -181,12 +181,43 @@ fn x38_rows<T: Float>(ty: &str, out: &mut String) -> Result<usize, String> {
     Ok(X38_INPUTS.len() + extra.len() + families.len())
 }
 
+/// Valid inputs for functions 35 to 68 (airspeed and viscosity); the results are native.
+#[rustfmt::skip]
+const AIRSPEED_INPUTS: [&[f64]; 34] = [
+    &[0.8, 95000.0], &[0.8, 95000.0, 1.3], &[12000.0, 95000.0], &[12000.0, 95000.0, 1.3], &[0.8, 95000.0],
+    &[200.0, 95000.0], &[0.8, 260.0], &[250.0, 260.0], &[250.0, 95000.0, 260.0], &[200.0, 95000.0, 260.0],
+    &[0.8, 95000.0], &[250.0, 1.0], &[200.0, 1.0], &[200.0, 95000.0], &[0.8, 95000.0], &[0.8, 95000.0, 1.3],
+    &[250.0, 1.0], &[0.8], &[260.0, 0.8, 0.9], &[280.0, 0.8, 0.9], &[250.0], &[30000.0],
+    &[0.8, 5000.0], &[0.8, 5000.0], &[200.0, 5000.0], &[0.8, 5000.0], &[200.0, 5000.0], &[250.0, 5000.0],
+    &[200.0, 5000.0], &[0.8, 5000.0], &[288.15, 1.716e-5, 273.15, 110.4], &[1.8e-5, 1.2], &[1.2, 50.0, 2.0, 1.8e-5],
+    &[0.8, 95000.0, 260.0, 1.8e-5],
+];
+
+/// Appends one `R` line per airspeed input to `out`; gives the row count.
+fn airspeed_rows<T: Float>(ty: &str, out: &mut String) -> Result<usize, String> {
+    let mut results = Vec::new();
+    for (i, args) in AIRSPEED_INPUTS.iter().enumerate() {
+        let number = u32::try_from(35 + i).map_err(|e| e.to_string())?;
+        call::<T>(number, args, &mut results)
+            .map_err(|_| format!("{ty}: airspeed function {number} failed"))?;
+        let line = format!(
+            "R\t{ty}\t{number}\tairspeed_input\t{}\t{}\t0\t-\n",
+            hex(args),
+            hex(&results)
+        );
+        out.push_str(&line);
+    }
+    Ok(AIRSPEED_INPUTS.len())
+}
+
 fn main() -> ExitCode {
     let mut out = String::new();
     let counted = rows::<f64>("f64", CASES, &mut out)
         .and_then(|a| rows::<f32>("f32", CASES_F32, &mut out).map(|b| a + b))
         .and_then(|a| x38_rows::<f64>("f64", &mut out).map(|b| a + b))
-        .and_then(|a| x38_rows::<f32>("f32", &mut out).map(|b| a + b));
+        .and_then(|a| x38_rows::<f32>("f32", &mut out).map(|b| a + b))
+        .and_then(|a| airspeed_rows::<f64>("f64", &mut out).map(|b| a + b))
+        .and_then(|a| airspeed_rows::<f32>("f32", &mut out).map(|b| a + b));
     match counted {
         Ok(count) => {
             if writeln!(std::io::stdout().lock(), "{out}END {count}").is_err() {
