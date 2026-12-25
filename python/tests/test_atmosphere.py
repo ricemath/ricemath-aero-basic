@@ -40,7 +40,11 @@ def test_reference_rows(backend: str) -> None:
 def test_f32_and_invalid_input(backend: str) -> None:
     """The single-precision form works, and an altitude out of range raises."""
     module = layer(backend)
-    assert math.isclose(module.standard_atmosphere_f32(0.0).pressure, 101325.0, rel_tol=1e-5)
+    sea = module.standard_atmosphere_f32(0.0)
+    assert math.isclose(sea.pressure, 101325.0, rel_tol=1e-5)
+    assert math.isclose(sea.temperature, 288.15, rel_tol=1e-5)
+    assert math.isclose(sea.density, 1.225, rel_tol=1e-4)
+    assert math.isclose(sea.speed_of_sound, 340.294, rel_tol=1e-4)
     with pytest.raises(_types.InvalidInputError):
         module.standard_atmosphere(90000.0)
     with pytest.raises(_types.InvalidInputError):
