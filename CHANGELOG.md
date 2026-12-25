@@ -1,4 +1,5 @@
 # Changelog
+- Add the 34 airspeed, temperature, unit and viscosity functions (`cas_from_mach` to `total_temperature`) to Java, with `AirspeedTest`, which replays `tests/fixtures/airspeed.tsv`, and the header coverage test of `BindingTest` without an exception list.
 - Add the 34 airspeed, temperature, unit and viscosity functions (`cas_from_mach` to `total_temperature`) to Perl, with a replay test of `tests/fixtures/airspeed.tsv` and a test that reads the C header and fails when a function is not in Perl.
 - Add the 34 airspeed, temperature, unit and viscosity functions (`cas_from_mach` to `total_temperature`) to R, with a replay test of `tests/fixtures/airspeed.tsv` and a test that reads the C header and fails when a function is not in R.
 - Add eight `_at_altitude` airspeed functions (impact pressure, calibrated, true and equivalent airspeed, Mach number, dynamic pressure) to Go, Ada, WebAssembly and Excel, with header coverage tests.
