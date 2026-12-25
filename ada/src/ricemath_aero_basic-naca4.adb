@@ -1,11 +1,18 @@
 with Ada.Numerics.Long_Elementary_Functions;
+with Ada.Numerics.Generic_Elementary_Functions;
 with Ricemath_Aero_Basic.Float_Ops;
+with Ricemath_Aero_Basic.Multi;
+with Ricemath_Aero_Basic.Solve;
 
 package body Ricemath_Aero_Basic.Naca4
   with SPARK_Mode => Off
 is
    package Ops is new Ricemath_Aero_Basic.Float_Ops (Real);
    package Cst is new Ricemath_Aero_Basic.Constants (Long_Float);
+   package Slv is new Ricemath_Aero_Basic.Solve (Real);
+   package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
+   package Mu is new Ricemath_Aero_Basic.Multi (Unc);
+   use type Mu.Dual;
 
    procedure Check_Mp (M, P : Real; Ok : out Boolean; E : out Error) is
    begin
@@ -184,6 +191,258 @@ is
    begin
       Thickness (T, X, Edge, Unc.Identity (2), Result, Ok, E);
    end Thickness;
+
+   procedure Camber
+     (M, P, X : Real; Result : out Pair; Ok : out Boolean; E : out Error)
+   is
+      Yc, Slope : Real;
+   begin
+      Result := [0.0, 0.0];
+      Check_Mp (M, P, Ok, E);
+      if Ok then
+         Ops.Check_In ("x", X, 0.0, 1.0, Ok, E);
+      end if;
+      if not Ok then
+         return;
+      end if;
+      Camber (M, P, X, Yc, Slope);
+      Result := [Yc, Slope];
+      for V of Result loop
+         if Ok then
+            Ops.Finite (V, Ok, E);
+         end if;
+      end loop;
+   end Camber;
+
+   type Dual_Pair is array (0 .. 1) of Mu.Dual;
+
+   --  The mean line on one side of the seam x = p, with slopes.
+   function Cam_Side (Below : Boolean; M, P, X : Mu.Dual) return Dual_Pair is
+      One : constant Mu.Dual := Mu.Cn (1.0);
+   begin
+      if Below then
+         declare
+            C : constant Mu.Dual := M / (P * P);
+         begin
+            return [C * (X * ((P + P) - X)), (C + C) * (P - X)];
+         end;
+      end if;
+      declare
+         Q : constant Mu.Dual := One - P;
+         C : constant Mu.Dual := M / (Q * Q);
+      begin
+         return [C * ((One - X) * (Q + (X - P))), (C + C) * (P - X)];
+      end;
+   end Cam_Side;
+
+   procedure Camber
+     (M, P, X : Measured;
+      Corr    : Correlation_Matrix;
+      Result  : out Unc.Result_List;
+      Ok      : out Boolean;
+      E       : out Error)
+   is
+      Inp   : constant Mu.Inputs :=
+        (Count   => 3,
+         Names   => [Mu.Pad ("m"), Mu.Pad ("p"), Mu.Pad ("x"), Mu.Pad ("")],
+         Values  =>
+           [Long_Float (M.Value),
+            Long_Float (P.Value),
+            Long_Float (X.Value),
+            0.0],
+         Sds     =>
+           [Long_Float (M.Std_Dev),
+            Long_Float (P.Std_Dev),
+            Long_Float (X.Std_Dev),
+            0.0],
+         Lo      => [0.0, 0.0, 0.0, 0.0],
+         Hi      => [0.5, 1.0, 1.0, 0.0],
+         Lo_Open => <>);
+      Pl    : Pair;
+      Any   : Boolean := False;
+      Below : constant Boolean := X.Value < P.Value;
+   begin
+      if Result'Length /= 2 then
+         raise Constraint_Error with "Result must have two outputs";
+      end if;
+      Mu.Check (Inp, Corr, Ok, E);
+      if not Ok then
+         return;
+      end if;
+      Camber (M.Value, P.Value, X.Value, Pl, Ok, E);
+      if not Ok then
+         return;
+      end if;
+      declare
+         Dm   : constant Mu.Dual := Mu.Var (Inp.Values (1), 1);
+         Dp   : constant Mu.Dual := Mu.Var (Inp.Values (2), 2);
+         Dx   : constant Mu.Dual := Mu.Var (Inp.Values (3), 3);
+         At_P : constant Mu.Dual := Mu.Var (Inp.Values (2), 2);
+         Nom  : constant Dual_Pair := Cam_Side (Below, Dm, Dp, Dx);
+         Oth  : constant Dual_Pair := Cam_Side (not Below, Dm, Dp, Dx);
+         S_N  : constant Dual_Pair := Cam_Side (Below, Dm, Dp, At_P);
+         S_O  : constant Dual_Pair := Cam_Side (not Below, Dm, Dp, At_P);
+         Av   : Boolean;
+      begin
+         for K in 0 .. 1 loop
+            Mu.Output
+              (Pl (K),
+               Mu.Clean (Nom (K).G),
+               Mu.Clean (Oth (K).G),
+               S_N (K).V,
+               S_O (K).V,
+               True,
+               Inp.Values (3) - Inp.Values (2),
+               [0.0, -1.0, 1.0, 0.0],
+               "x",
+               "jump at the seam x = p",
+               Inp,
+               Corr,
+               Result (Result'First + K),
+               Av);
+            Any := Any or else Av;
+         end loop;
+      end;
+      if not Any then
+         raise Unc.Unavailable_Output with "no output is available";
+      end if;
+   exception
+      when Constraint_Error =>
+         Ok := False;
+         E := (Kind => Not_Finite);
+   end Camber;
+
+   procedure Camber
+     (M, P, X : Measured;
+      Result  : out Unc.Result_List;
+      Ok      : out Boolean;
+      E       : out Error) is
+   begin
+      Camber (M, P, X, Unc.Identity (3), Result, Ok, E);
+   end Camber;
+
+   procedure Thickness_Max
+     (T      : Real;
+      Edge   : Trailing_Edge;
+      Result : out Pair;
+      Ok     : out Boolean;
+      E      : out Error)
+   is
+      D4 : constant Real := Real (Cst.D4 (Edge));
+      X  : Real;
+
+      function G (V : Real) return Real
+      is (-(0.14845
+            + Fn.Sqrt (V)
+              * (-0.1260 + V * (-0.7032 + V * (0.8529 + V * D4)))));
+
+      procedure Find is new Slv.Bisect (G);
+   begin
+      Result := [0.0, 0.0];
+      Ops.Check_Positive ("t", T, Ok, E);
+      if Ok and then T > 1.0 then
+         Ok := False;
+         E := Invalid ("t", "must be in (0, 1]");
+      end if;
+      if not Ok then
+         return;
+      end if;
+      Find (0.1, 0.5, X, Ok, E);
+      if not Ok then
+         return;
+      end if;
+      Result := [X, Thickness (T, X, Edge)];
+      for V of Result loop
+         if Ok then
+            Ops.Finite (V, Ok, E);
+         end if;
+      end loop;
+   end Thickness_Max;
+
+   procedure Thickness_Max
+     (T      : Measured;
+      Edge   : Trailing_Edge;
+      Result : out Unc.Result_List;
+      Ok     : out Boolean;
+      E      : out Error)
+   is
+      Inp : constant Mu.Inputs :=
+        (Count   => 1,
+         Names   => [Mu.Pad ("t"), others => Mu.Pad ("")],
+         Values  => [Long_Float (T.Value), others => 0.0],
+         Sds     => [Long_Float (T.Std_Dev), others => 0.0],
+         Lo      => [others => 0.0],
+         Hi      => [1.0, others => 0.0],
+         Lo_Open => [True, others => False]);
+      Pl  : Pair;
+      Any : Boolean := False;
+      Av  : Boolean;
+      A4  : constant Long_Float := Cst.A4 (Edge);
+   begin
+      if Result'Length /= 2 then
+         raise Constraint_Error with "Result must have two outputs";
+      end if;
+      Mu.Check (Inp, Unc.Identity (1), Ok, E);
+      if not Ok then
+         return;
+      end if;
+      Thickness_Max (T.Value, Edge, Pl, Ok, E);
+      if not Ok then
+         return;
+      end if;
+      --  The place is the root of an equation without T, and the thickness
+      --  is stationary in X there: only the slope in T is left.
+      declare
+         Xs    : constant Long_Float := Long_Float (Pl (0));
+         Poly  : constant Long_Float :=
+           Xs * (-0.1260 + Xs * (-0.3516 + Xs * (0.2843 + Xs * A4)));
+         Slope : constant Long_Float :=
+           5.0
+           * (0.2969
+              * Ada.Numerics.Long_Elementary_Functions.Sqrt (Xs)
+              + Poly);
+      begin
+         Mu.Output
+           (Pl (0),
+            [others => 0.0],
+            [others => 0.0],
+            0.0,
+            0.0,
+            False,
+            0.0,
+            [others => 0.0],
+            "",
+            "",
+            Inp,
+            Unc.Identity (1),
+            Result (Result'First),
+            Av);
+         Any := Any or else Av;
+         Mu.Output
+           (Pl (1),
+            [Slope, others => 0.0],
+            [Slope, others => 0.0],
+            0.0,
+            0.0,
+            False,
+            0.0,
+            [others => 0.0],
+            "",
+            "",
+            Inp,
+            Unc.Identity (1),
+            Result (Result'First + 1),
+            Av);
+         Any := Any or else Av;
+      end;
+      if not Any then
+         raise Unc.Unavailable_Output with "no output is available";
+      end if;
+   exception
+      when Constraint_Error =>
+         Ok := False;
+         E := (Kind => Not_Finite);
+   end Thickness_Max;
 
    --  Forward-mode numbers with four partial derivatives (m, p, t, x), in
    --  Long_Float as the Rust core does.

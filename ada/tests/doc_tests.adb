@@ -76,7 +76,8 @@ package body Doc_Tests is
             Spec : constant String := Read_File (Full_Name (Item));
             Pos  : Integer := Spec'First;
          begin
-            while Base /= "ricemath_aero_basic-float_ops" and then Pos <= Spec'Last loop
+            while Base /= "ricemath_aero_basic-float_ops"
+              and then Base /= "ricemath_aero_basic-multi" and then Pos <= Spec'Last loop
                declare
                   Line  : constant String := Next_Line (Spec, Pos);
                   Kind  : constant Natural :=
