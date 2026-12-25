@@ -1,1 +1,3 @@
 start: read AGENTS.md, plan tools/bibliography.py + register for 12 modules
+plan: write tools/bibliography.py, register toml, methods md; checked checkers
+read airspeed code; reading others
