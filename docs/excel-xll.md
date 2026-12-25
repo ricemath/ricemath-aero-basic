@@ -17,7 +17,7 @@ Both routes use the same names, `AEROBASIC.<ID>`, so **load only one**.
 
 ## Functions
 
-All 28 registered UDFs are listed below. Enter a formula with a leading `=`.
+All 76 plain registered UDFs are listed below. Enter a formula with a leading `=`.
 Arguments are in call order. `1` means dimensionless, `rad` means radians,
 `rad⁻¹` means per radian, and counts have no physical unit.
 Airfoil coordinates use a chord of 1. Joukowski coordinates and offsets use the
@@ -62,6 +62,46 @@ The C column links to the double precision export described in [the C API](c-api
 | `AEROBASIC.HEAD_H1_CB` | `h` (boundary-layer units) | `rm_aerobasic_head_h1_cb` |
 | `AEROBASIC.HEAD_ENTRAINMENT_F_CB` | `h1` (boundary-layer units) | `rm_aerobasic_head_entrainment_f_cb` |
 | `AEROBASIC.LUDWIEG_TILLMANN_CF` | `h, re_theta` (boundary-layer units) | `rm_aerobasic_ludwieg_tillmann_cf` |
+| `AEROBASIC.CAS_FROM_MACH` | mach dimensionless, static_pressure in Pa | `rm_aerobasic_cas_from_mach` |
+| `AEROBASIC.CAS_FROM_MACH_AT_ALTITUDE` | mach dimensionless, altitude geopotential in m | `rm_aerobasic_cas_from_mach_at_altitude` |
+| `AEROBASIC.CAS_FROM_TAS` | tas true air speed in m/s, static_pressure in Pa, temperature in K | `rm_aerobasic_cas_from_tas` |
+| `AEROBASIC.CAS_FROM_TAS_AT_ALTITUDE` | tas true air speed in m/s, altitude geopotential in m | `rm_aerobasic_cas_from_tas_at_altitude` |
+| `AEROBASIC.COMPRESSIBILITY_RATIO` | mach dimensionless | `rm_aerobasic_compressibility_ratio` |
+| `AEROBASIC.DENSITY_ALTITUDE` | rho air density in kg/m^3 | `rm_aerobasic_density_altitude` |
+| `AEROBASIC.DYNAMIC_PRESSURE` | mach dimensionless, static_pressure in Pa | `rm_aerobasic_dynamic_pressure` |
+| `AEROBASIC.DYNAMIC_PRESSURE_AT_ALTITUDE` | mach dimensionless, altitude geopotential in m | `rm_aerobasic_dynamic_pressure_at_altitude` |
+| `AEROBASIC.DYNAMIC_PRESSURE_FROM_TAS` | tas true air speed in m/s, density in kg/m^3 | `rm_aerobasic_dynamic_pressure_from_tas` |
+| `AEROBASIC.DYNAMIC_PRESSURE_GAMMA` | mach dimensionless, static_pressure in Pa, gamma dimensionless | `rm_aerobasic_dynamic_pressure_gamma` |
+| `AEROBASIC.EAS_FROM_CAS` | cas calibrated air speed in m/s, static_pressure in Pa | `rm_aerobasic_eas_from_cas` |
+| `AEROBASIC.EAS_FROM_CAS_AT_ALTITUDE` | cas in m/s, altitude geopotential in m | `rm_aerobasic_eas_from_cas_at_altitude` |
+| `AEROBASIC.EAS_FROM_MACH` | mach dimensionless, static_pressure in Pa | `rm_aerobasic_eas_from_mach` |
+| `AEROBASIC.EAS_FROM_TAS` | tas true air speed in m/s, density in kg/m^3 | `rm_aerobasic_eas_from_tas` |
+| `AEROBASIC.FEET_TO_M` | feet length in ft | `rm_aerobasic_feet_to_m` |
+| `AEROBASIC.GEOMETRIC_ALTITUDE` | h geopotential altitude in m, r0 earth radius in m | `rm_aerobasic_geometric_altitude` |
+| `AEROBASIC.GEOPOTENTIAL_ALTITUDE` | z geometric altitude in m, r0 earth radius in m | `rm_aerobasic_geopotential_altitude` |
+| `AEROBASIC.IMPACT_PRESSURE` | mach dimensionless, static_pressure in Pa | `rm_aerobasic_impact_pressure` |
+| `AEROBASIC.IMPACT_PRESSURE_AT_ALTITUDE` | mach dimensionless, altitude geopotential in m | `rm_aerobasic_impact_pressure_at_altitude` |
+| `AEROBASIC.IMPACT_PRESSURE_GAMMA` | mach dimensionless, static_pressure in Pa, gamma dimensionless | `rm_aerobasic_impact_pressure_gamma` |
+| `AEROBASIC.KINEMATIC_VISCOSITY` | mu dynamic viscosity in Pa s, density in kg/m^3 | `rm_aerobasic_kinematic_viscosity` |
+| `AEROBASIC.KNOTS_TO_MS` | knots speed in kn | `rm_aerobasic_knots_to_ms` |
+| `AEROBASIC.MACH_FROM_CAS` | cas calibrated air speed in m/s, static_pressure in Pa | `rm_aerobasic_mach_from_cas` |
+| `AEROBASIC.MACH_FROM_CAS_AT_ALTITUDE` | cas in m/s, altitude geopotential in m | `rm_aerobasic_mach_from_cas_at_altitude` |
+| `AEROBASIC.MACH_FROM_IMPACT_PRESSURE` | qc impact pressure in Pa, static_pressure in Pa | `rm_aerobasic_mach_from_impact_pressure` |
+| `AEROBASIC.MACH_FROM_IMPACT_PRESSURE_GAMMA` | qc in Pa, static_pressure in Pa, gamma dimensionless | `rm_aerobasic_mach_from_impact_pressure_gamma` |
+| `AEROBASIC.MACH_FROM_TAS` | tas true air speed in m/s, temperature in K | `rm_aerobasic_mach_from_tas` |
+| `AEROBASIC.PRANDTL_GLAUERT` | value incompressible coefficient, mach dimensionless, below 1 | `rm_aerobasic_prandtl_glauert` |
+| `AEROBASIC.PRESSURE_ALTITUDE` | p pressure in Pa | `rm_aerobasic_pressure_altitude` |
+| `AEROBASIC.REYNOLDS_NUMBER` | density in kg/m^3, speed in m/s, length in m, mu dynamic viscosity in Pa s | `rm_aerobasic_reynolds_number` |
+| `AEROBASIC.REYNOLDS_PER_LENGTH` | mach dimensionless, static_pressure in Pa, temperature in K, mu dynamic viscosity in Pa s | `rm_aerobasic_reynolds_per_length` |
+| `AEROBASIC.STANDARD_ATMOSPHERE` | h geopotential altitude in m | `rm_aerobasic_standard_atmosphere` |
+| `AEROBASIC.STATIC_TEMPERATURE` | total_temperature in K, mach dimensionless, recovery_factor dimensionless | `rm_aerobasic_static_temperature` |
+| `AEROBASIC.SUTHERLAND_VISCOSITY` | t temperature in K, mu_ref in Pa s at t_ref, t_ref in K, s Sutherland constant in K | `rm_aerobasic_sutherland_viscosity` |
+| `AEROBASIC.TAS_FROM_CAS` | cas calibrated air speed in m/s, static_pressure in Pa, temperature in K | `rm_aerobasic_tas_from_cas` |
+| `AEROBASIC.TAS_FROM_CAS_AT_ALTITUDE` | cas in m/s, altitude geopotential in m | `rm_aerobasic_tas_from_cas_at_altitude` |
+| `AEROBASIC.TAS_FROM_EAS` | eas equivalent air speed in m/s, density in kg/m^3 | `rm_aerobasic_tas_from_eas` |
+| `AEROBASIC.TAS_FROM_MACH` | mach dimensionless, temperature in K | `rm_aerobasic_tas_from_mach` |
+| `AEROBASIC.TAS_FROM_MACH_AT_ALTITUDE` | mach dimensionless, altitude geopotential in m | `rm_aerobasic_tas_from_mach_at_altitude` |
+| `AEROBASIC.TOTAL_TEMPERATURE` | static_temperature in K, mach dimensionless, recovery_factor dimensionless | `rm_aerobasic_total_temperature` |
 
 The trailing-edge enum is numeric: `te = 0` is open, `te = 1` is closed.
 There are no other input enums. Scalar arguments are Excel numbers.
@@ -192,6 +232,12 @@ TMPDIR="$PWD/target/xll/tmp" XDG_RUNTIME_DIR="$PWD/target/xll/tmp" \
   WINEDLLOVERRIDES="mscoree,mshtml=" \
   wine target/xll/harness.exe target/xll/ricemath_aerobasic.xll target/xll/fixture_results.tsv tests/fixtures
 ```
+
+The airspeed, atmosphere and viscosity functions (`AEROBASIC.CAS_FROM_MACH` to
+`AEROBASIC.TOTAL_TEMPERATURE`, 40 names) are plain UDFs. They have no `_U` form, because the
+C library has no measured form of them. `AEROBASIC.STANDARD_ATMOSPHERE` gives one row of
+temperature (K), pressure (Pa), density (kg/m^3) and speed of sound (m/s).
+A coverage test of the harness reads the C header and fails when a function is not in the XLL.
 
 ## Uncertainty (optional)
 
