@@ -140,7 +140,40 @@ my @table = (
         'aspect_ratio taper alphas section context damping tolerance max_steps work',
         [qw(cl cdi roll)]
     ],
-
+    [ 'impact_pressure', 'mach static_pressure', [] ],
+    [ 'impact_pressure_gamma', 'mach static_pressure gamma', [] ],
+    [ 'mach_from_impact_pressure', 'qc static_pressure', [] ],
+    [ 'mach_from_impact_pressure_gamma', 'qc static_pressure gamma', [] ],
+    [ 'cas_from_mach', 'mach static_pressure', [] ],
+    [ 'mach_from_cas', 'cas static_pressure', [] ],
+    [ 'tas_from_mach', 'mach temperature', [] ],
+    [ 'mach_from_tas', 'tas temperature', [] ],
+    [ 'cas_from_tas', 'tas static_pressure temperature', [] ],
+    [ 'tas_from_cas', 'cas static_pressure temperature', [] ],
+    [ 'eas_from_mach', 'mach static_pressure', [] ],
+    [ 'eas_from_tas', 'tas density', [] ],
+    [ 'tas_from_eas', 'eas density', [] ],
+    [ 'eas_from_cas', 'cas static_pressure', [] ],
+    [ 'dynamic_pressure', 'mach static_pressure', [] ],
+    [ 'dynamic_pressure_gamma', 'mach static_pressure gamma', [] ],
+    [ 'dynamic_pressure_from_tas', 'tas density', [] ],
+    [ 'compressibility_ratio', 'mach', [] ],
+    [ 'total_temperature', 'static_temperature mach recovery_factor', [] ],
+    [ 'static_temperature', 'total_temperature mach recovery_factor', [] ],
+    [ 'knots_to_ms', 'knots', [] ],
+    [ 'feet_to_m', 'feet', [] ],
+    [ 'impact_pressure_at_altitude', 'mach altitude', [] ],
+    [ 'cas_from_mach_at_altitude', 'mach altitude', [] ],
+    [ 'mach_from_cas_at_altitude', 'cas altitude', [] ],
+    [ 'tas_from_mach_at_altitude', 'mach altitude', [] ],
+    [ 'tas_from_cas_at_altitude', 'cas altitude', [] ],
+    [ 'cas_from_tas_at_altitude', 'tas altitude', [] ],
+    [ 'eas_from_cas_at_altitude', 'cas altitude', [] ],
+    [ 'dynamic_pressure_at_altitude', 'mach altitude', [] ],
+    [ 'sutherland_viscosity', 't mu_ref t_ref s', [] ],
+    [ 'kinematic_viscosity', 'mu density', [] ],
+    [ 'reynolds_number', 'density speed length mu', [] ],
+    [ 'reynolds_per_length', 'mach static_pressure temperature mu', [] ],
 );
 my $stash = \%Math::RiceMath::AeroBasic::;
 
@@ -221,7 +254,7 @@ Prebuilt libraries need no C compiler or XS code. Tests need C<Test2::V0>.
 =head1 EXPORTS
 
 Nothing is exported by default. C<@Math::RiceMath::AeroBasic::EXPORT_OK>
-lists all 72 calculation functions. Import the names used in each example:
+lists all 152 calculation functions. Import the names used in each example:
 
     use Math::RiceMath::AeroBasic qw(naca4_thickness naca4_thickness_f32);
 
@@ -775,6 +808,347 @@ cross the C call.
 =head2 lifting_line_nonlinear_f32(aspect_ratio, taper, alphas, section, context, damping, tolerance, max_steps, work)
 
 Single precision form of L</lifting_line_nonlinear(aspect_ratio, taper, alphas, section, context, damping, tolerance, max_steps, work)>.
+
+=head2 impact_pressure(mach, static_pressure)
+
+Impact pressure (total minus static) at a Mach number and static pressure. B<Inputs:> C<mach> (1), C<static_pressure> (Pa). B<Result:> A number: impact pressure in Pa. B<Errors:> C<InvalidInput> when an input is not finite or is out of its limit.
+
+    my \$r = impact_pressure(0.8, 26436);
+
+=head2 impact_pressure_f32(mach, static_pressure)
+
+Single precision form of L</impact_pressure(mach, static_pressure)>.
+
+=head2 impact_pressure_gamma(mach, static_pressure, gamma)
+
+Impact pressure with a given ratio of specific heats. B<Inputs:> C<mach> (1), C<static_pressure> (Pa), C<gamma> (1). B<Result:> A number: impact pressure in Pa. B<Errors:> C<InvalidInput> when an input is not finite or is out of its limit.
+
+    my \$r = impact_pressure_gamma(0.8, 26436, 1.4);
+
+=head2 impact_pressure_gamma_f32(mach, static_pressure, gamma)
+
+Single precision form of L</impact_pressure_gamma(mach, static_pressure, gamma)>.
+
+=head2 mach_from_impact_pressure(qc, static_pressure)
+
+Mach number from an impact pressure and a static pressure. B<Inputs:> C<qc> (Pa), C<static_pressure> (Pa). B<Result:> A number: mach number. B<Errors:> C<InvalidInput> when an input is not finite or is out of its limit.
+
+    my \$r = mach_from_impact_pressure(13861.452492692433, 26436);
+
+=head2 mach_from_impact_pressure_f32(qc, static_pressure)
+
+Single precision form of L</mach_from_impact_pressure(qc, static_pressure)>.
+
+=head2 mach_from_impact_pressure_gamma(qc, static_pressure, gamma)
+
+Mach number from an impact pressure, with a given ratio of specific heats. B<Inputs:> C<qc> (Pa), C<static_pressure> (Pa), C<gamma> (1). B<Result:> A number: mach number. B<Errors:> C<InvalidInput> when an input is not finite or is out of its limit.
+
+    my \$r = mach_from_impact_pressure_gamma(13861.452492692433, 26436, 1.4);
+
+=head2 mach_from_impact_pressure_gamma_f32(qc, static_pressure, gamma)
+
+Single precision form of L</mach_from_impact_pressure_gamma(qc, static_pressure, gamma)>.
+
+=head2 cas_from_mach(mach, static_pressure)
+
+Calibrated airspeed from a Mach number and a static pressure. B<Inputs:> C<mach> (1), C<static_pressure> (Pa). B<Result:> A number: calibrated airspeed in m/s. B<Errors:> C<InvalidInput> when an input is not finite or is out of its limit.
+
+    my \$r = cas_from_mach(0.8, 26436);
+
+=head2 cas_from_mach_f32(mach, static_pressure)
+
+Single precision form of L</cas_from_mach(mach, static_pressure)>.
+
+=head2 mach_from_cas(cas, static_pressure)
+
+Mach number from a calibrated airspeed and a static pressure. B<Inputs:> C<cas> (m/s), C<static_pressure> (Pa). B<Result:> A number: mach number. B<Errors:> C<InvalidInput> when an input is not finite or is out of its limit.
+
+    my \$r = mach_from_cas(146.98, 26436);
+
+=head2 mach_from_cas_f32(cas, static_pressure)
+
+Single precision form of L</mach_from_cas(cas, static_pressure)>.
+
+=head2 tas_from_mach(mach, temperature)
+
+True airspeed from a Mach number and a static temperature. B<Inputs:> C<mach> (1), C<temperature> (K). B<Result:> A number: true airspeed in m/s. B<Errors:> C<InvalidInput> when an input is not finite or is out of its limit.
+
+    my \$r = tas_from_mach(0.8, 288.15);
+
+=head2 tas_from_mach_f32(mach, temperature)
+
+Single precision form of L</tas_from_mach(mach, temperature)>.
+
+=head2 mach_from_tas(tas, temperature)
+
+Mach number from a true airspeed and a static temperature. B<Inputs:> C<tas> (m/s), C<temperature> (K). B<Result:> A number: mach number. B<Errors:> C<InvalidInput> when an input is not finite or is out of its limit.
+
+    my \$r = mach_from_tas(272.2, 288.15);
+
+=head2 mach_from_tas_f32(tas, temperature)
+
+Single precision form of L</mach_from_tas(tas, temperature)>.
+
+=head2 cas_from_tas(tas, static_pressure, temperature)
+
+Calibrated airspeed from a true airspeed, a static pressure and a static temperature. B<Inputs:> C<tas> (m/s), C<static_pressure> (Pa), C<temperature> (K). B<Result:> A number: calibrated airspeed in m/s. B<Errors:> C<InvalidInput> when an input is not finite or is out of its limit.
+
+    my \$r = cas_from_tas(200, 101325, 288.15);
+
+=head2 cas_from_tas_f32(tas, static_pressure, temperature)
+
+Single precision form of L</cas_from_tas(tas, static_pressure, temperature)>.
+
+=head2 tas_from_cas(cas, static_pressure, temperature)
+
+True airspeed from a calibrated airspeed, a static pressure and a static temperature. B<Inputs:> C<cas> (m/s), C<static_pressure> (Pa), C<temperature> (K). B<Result:> A number: true airspeed in m/s. B<Errors:> C<InvalidInput> when an input is not finite or is out of its limit.
+
+    my \$r = tas_from_cas(200, 101325, 288.15);
+
+=head2 tas_from_cas_f32(cas, static_pressure, temperature)
+
+Single precision form of L</tas_from_cas(cas, static_pressure, temperature)>.
+
+=head2 eas_from_mach(mach, static_pressure)
+
+Equivalent airspeed from a Mach number and a static pressure. B<Inputs:> C<mach> (1), C<static_pressure> (Pa). B<Result:> A number: equivalent airspeed in m/s. B<Errors:> C<InvalidInput> when an input is not finite or is out of its limit.
+
+    my \$r = eas_from_mach(0.8, 26436);
+
+=head2 eas_from_mach_f32(mach, static_pressure)
+
+Single precision form of L</eas_from_mach(mach, static_pressure)>.
+
+=head2 eas_from_tas(tas, density)
+
+Equivalent airspeed from a true airspeed and an air density. B<Inputs:> C<tas> (m/s), C<density> (kg/m^3). B<Result:> A number: equivalent airspeed in m/s. B<Errors:> C<InvalidInput> when an input is not finite or is out of its limit.
+
+    my \$r = eas_from_tas(200, 0.9);
+
+=head2 eas_from_tas_f32(tas, density)
+
+Single precision form of L</eas_from_tas(tas, density)>.
+
+=head2 tas_from_eas(eas, density)
+
+True airspeed from an equivalent airspeed and an air density. B<Inputs:> C<eas> (m/s), C<density> (kg/m^3). B<Result:> A number: true airspeed in m/s. B<Errors:> C<InvalidInput> when an input is not finite or is out of its limit.
+
+    my \$r = tas_from_eas(200, 0.9);
+
+=head2 tas_from_eas_f32(eas, density)
+
+Single precision form of L</tas_from_eas(eas, density)>.
+
+=head2 eas_from_cas(cas, static_pressure)
+
+Equivalent airspeed from a calibrated airspeed and a static pressure. B<Inputs:> C<cas> (m/s), C<static_pressure> (Pa). B<Result:> A number: equivalent airspeed in m/s. B<Errors:> C<InvalidInput> when an input is not finite or is out of its limit.
+
+    my \$r = eas_from_cas(146.98, 26436);
+
+=head2 eas_from_cas_f32(cas, static_pressure)
+
+Single precision form of L</eas_from_cas(cas, static_pressure)>.
+
+=head2 dynamic_pressure(mach, static_pressure)
+
+Dynamic pressure from a Mach number and a static pressure. B<Inputs:> C<mach> (1), C<static_pressure> (Pa). B<Result:> A number: dynamic pressure in Pa. B<Errors:> C<InvalidInput> when an input is not finite or is out of its limit.
+
+    my \$r = dynamic_pressure(0.8, 26436);
+
+=head2 dynamic_pressure_f32(mach, static_pressure)
+
+Single precision form of L</dynamic_pressure(mach, static_pressure)>.
+
+=head2 dynamic_pressure_gamma(mach, static_pressure, gamma)
+
+Dynamic pressure with a given ratio of specific heats. B<Inputs:> C<mach> (1), C<static_pressure> (Pa), C<gamma> (1). B<Result:> A number: dynamic pressure in Pa. B<Errors:> C<InvalidInput> when an input is not finite or is out of its limit.
+
+    my \$r = dynamic_pressure_gamma(0.8, 26436, 1.4);
+
+=head2 dynamic_pressure_gamma_f32(mach, static_pressure, gamma)
+
+Single precision form of L</dynamic_pressure_gamma(mach, static_pressure, gamma)>.
+
+=head2 dynamic_pressure_from_tas(tas, density)
+
+Dynamic pressure from a true airspeed and an air density. B<Inputs:> C<tas> (m/s), C<density> (kg/m^3). B<Result:> A number: dynamic pressure in Pa. B<Errors:> C<InvalidInput> when an input is not finite or is out of its limit.
+
+    my \$r = dynamic_pressure_from_tas(200, 0.9);
+
+=head2 dynamic_pressure_from_tas_f32(tas, density)
+
+Single precision form of L</dynamic_pressure_from_tas(tas, density)>.
+
+=head2 compressibility_ratio(mach)
+
+Ratio of impact pressure to dynamic pressure at a Mach number. B<Inputs:> C<mach> (1). B<Result:> A number: the ratio, without unit. B<Errors:> C<InvalidInput> when an input is not finite or is out of its limit.
+
+    my \$r = compressibility_ratio(0.8);
+
+=head2 compressibility_ratio_f32(mach)
+
+Single precision form of L</compressibility_ratio(mach)>.
+
+=head2 total_temperature(static_temperature, mach, recovery_factor)
+
+Total (stagnation) temperature from a static temperature, a Mach number and a recovery factor. B<Inputs:> C<static_temperature> (K), C<mach> (1), C<recovery_factor> (1). B<Result:> A number: total temperature in K. B<Errors:> C<InvalidInput> when an input is not finite or is out of its limit.
+
+    my \$r = total_temperature(223.15, 0.8, 1.0);
+
+=head2 total_temperature_f32(static_temperature, mach, recovery_factor)
+
+Single precision form of L</total_temperature(static_temperature, mach, recovery_factor)>.
+
+=head2 static_temperature(total_temperature, mach, recovery_factor)
+
+Static temperature from a total temperature, a Mach number and a recovery factor. B<Inputs:> C<total_temperature> (K), C<mach> (1), C<recovery_factor> (1). B<Result:> A number: static temperature in K. B<Errors:> C<InvalidInput> when an input is not finite or is out of its limit.
+
+    my \$r = static_temperature(251.7132, 0.8, 1.0);
+
+=head2 static_temperature_f32(total_temperature, mach, recovery_factor)
+
+Single precision form of L</static_temperature(total_temperature, mach, recovery_factor)>.
+
+=head2 knots_to_ms(knots)
+
+Converts a speed from knots to m/s. B<Inputs:> C<knots> (kn). B<Result:> A number: speed in m/s. B<Errors:> C<InvalidInput> when an input is not finite or is out of its limit.
+
+    my \$r = knots_to_ms(1);
+
+=head2 knots_to_ms_f32(knots)
+
+Single precision form of L</knots_to_ms(knots)>.
+
+=head2 feet_to_m(feet)
+
+Converts a length from feet to metres. B<Inputs:> C<feet> (ft). B<Result:> A number: length in m. B<Errors:> C<InvalidInput> when an input is not finite or is out of its limit.
+
+    my \$r = feet_to_m(1);
+
+=head2 feet_to_m_f32(feet)
+
+Single precision form of L</feet_to_m(feet)>.
+
+=head2 impact_pressure_at_altitude(mach, altitude)
+
+Impact pressure at a Mach number and a standard-atmosphere altitude. B<Inputs:> C<mach> (1), C<altitude> (m). B<Result:> A number: impact pressure in Pa. B<Errors:> C<InvalidInput> when an input is not finite or is out of its limit.
+
+    my \$r = impact_pressure_at_altitude(0.8, 5000);
+
+=head2 impact_pressure_at_altitude_f32(mach, altitude)
+
+Single precision form of L</impact_pressure_at_altitude(mach, altitude)>.
+
+=head2 cas_from_mach_at_altitude(mach, altitude)
+
+Calibrated airspeed from a Mach number at a standard-atmosphere altitude. B<Inputs:> C<mach> (1), C<altitude> (m). B<Result:> A number: calibrated airspeed in m/s. B<Errors:> C<InvalidInput> when an input is not finite or is out of its limit.
+
+    my \$r = cas_from_mach_at_altitude(0.8, 5000);
+
+=head2 cas_from_mach_at_altitude_f32(mach, altitude)
+
+Single precision form of L</cas_from_mach_at_altitude(mach, altitude)>.
+
+=head2 mach_from_cas_at_altitude(cas, altitude)
+
+Mach number from a calibrated airspeed at a standard-atmosphere altitude. B<Inputs:> C<cas> (m/s), C<altitude> (m). B<Result:> A number: mach number. B<Errors:> C<InvalidInput> when an input is not finite or is out of its limit.
+
+    my \$r = mach_from_cas_at_altitude(150, 5000);
+
+=head2 mach_from_cas_at_altitude_f32(cas, altitude)
+
+Single precision form of L</mach_from_cas_at_altitude(cas, altitude)>.
+
+=head2 tas_from_mach_at_altitude(mach, altitude)
+
+True airspeed from a Mach number at a standard-atmosphere altitude. B<Inputs:> C<mach> (1), C<altitude> (m). B<Result:> A number: true airspeed in m/s. B<Errors:> C<InvalidInput> when an input is not finite or is out of its limit.
+
+    my \$r = tas_from_mach_at_altitude(0.8, 5000);
+
+=head2 tas_from_mach_at_altitude_f32(mach, altitude)
+
+Single precision form of L</tas_from_mach_at_altitude(mach, altitude)>.
+
+=head2 tas_from_cas_at_altitude(cas, altitude)
+
+True airspeed from a calibrated airspeed at a standard-atmosphere altitude. B<Inputs:> C<cas> (m/s), C<altitude> (m). B<Result:> A number: true airspeed in m/s. B<Errors:> C<InvalidInput> when an input is not finite or is out of its limit.
+
+    my \$r = tas_from_cas_at_altitude(150, 5000);
+
+=head2 tas_from_cas_at_altitude_f32(cas, altitude)
+
+Single precision form of L</tas_from_cas_at_altitude(cas, altitude)>.
+
+=head2 cas_from_tas_at_altitude(tas, altitude)
+
+Calibrated airspeed from a true airspeed at a standard-atmosphere altitude. B<Inputs:> C<tas> (m/s), C<altitude> (m). B<Result:> A number: calibrated airspeed in m/s. B<Errors:> C<InvalidInput> when an input is not finite or is out of its limit.
+
+    my \$r = cas_from_tas_at_altitude(200, 5000);
+
+=head2 cas_from_tas_at_altitude_f32(tas, altitude)
+
+Single precision form of L</cas_from_tas_at_altitude(tas, altitude)>.
+
+=head2 eas_from_cas_at_altitude(cas, altitude)
+
+Equivalent airspeed from a calibrated airspeed at a standard-atmosphere altitude. B<Inputs:> C<cas> (m/s), C<altitude> (m). B<Result:> A number: equivalent airspeed in m/s. B<Errors:> C<InvalidInput> when an input is not finite or is out of its limit.
+
+    my \$r = eas_from_cas_at_altitude(150, 5000);
+
+=head2 eas_from_cas_at_altitude_f32(cas, altitude)
+
+Single precision form of L</eas_from_cas_at_altitude(cas, altitude)>.
+
+=head2 dynamic_pressure_at_altitude(mach, altitude)
+
+Dynamic pressure at a Mach number and a standard-atmosphere altitude. B<Inputs:> C<mach> (1), C<altitude> (m). B<Result:> A number: dynamic pressure in Pa. B<Errors:> C<InvalidInput> when an input is not finite or is out of its limit.
+
+    my \$r = dynamic_pressure_at_altitude(0.8, 5000);
+
+=head2 dynamic_pressure_at_altitude_f32(mach, altitude)
+
+Single precision form of L</dynamic_pressure_at_altitude(mach, altitude)>.
+
+=head2 sutherland_viscosity(t, mu_ref, t_ref, s)
+
+Dynamic viscosity of air from the Sutherland law. B<Inputs:> C<t> (K), C<mu_ref> (Pa s), C<t_ref> (K), C<s> (K). B<Result:> A number: dynamic viscosity in Pa s. B<Errors:> C<InvalidInput> when an input is not finite or is out of its limit.
+
+    my \$r = sutherland_viscosity(288.15, 1.716e-5, 273.15, 110.4);
+
+=head2 sutherland_viscosity_f32(t, mu_ref, t_ref, s)
+
+Single precision form of L</sutherland_viscosity(t, mu_ref, t_ref, s)>.
+
+=head2 kinematic_viscosity(mu, density)
+
+Kinematic viscosity from a dynamic viscosity and a density. B<Inputs:> C<mu> (Pa s), C<density> (kg/m^3). B<Result:> A number: kinematic viscosity in m^2/s. B<Errors:> C<InvalidInput> when an input is not finite or is out of its limit.
+
+    my \$r = kinematic_viscosity(2e-5, 2);
+
+=head2 kinematic_viscosity_f32(mu, density)
+
+Single precision form of L</kinematic_viscosity(mu, density)>.
+
+=head2 reynolds_number(density, speed, length, mu)
+
+Reynolds number from a density, a speed, a length and a dynamic viscosity. B<Inputs:> C<density> (kg/m^3), C<speed> (m/s), C<length> (m), C<mu> (Pa s). B<Result:> A number: reynolds number, without unit. B<Errors:> C<InvalidInput> when an input is not finite or is out of its limit.
+
+    my \$r = reynolds_number(1.225, 50, 1, 1.8e-5);
+
+=head2 reynolds_number_f32(density, speed, length, mu)
+
+Single precision form of L</reynolds_number(density, speed, length, mu)>.
+
+=head2 reynolds_per_length(mach, static_pressure, temperature, mu)
+
+Reynolds number per metre from a Mach number, a pressure, a temperature and a viscosity. B<Inputs:> C<mach> (1), C<static_pressure> (Pa), C<temperature> (K), C<mu> (Pa s). B<Result:> A number: reynolds number per metre, in 1/m. B<Errors:> C<InvalidInput> when an input is not finite or is out of its limit.
+
+    my \$r = reynolds_per_length(0.8, 101325, 288.15, 1.8e-5);
+
+=head2 reynolds_per_length_f32(mach, static_pressure, temperature, mu)
+
+Single precision form of L</reynolds_per_length(mach, static_pressure, temperature, mu)>.
+
 
 =head1 ERRORS
 

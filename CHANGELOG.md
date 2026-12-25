@@ -1,4 +1,5 @@
 # Changelog
+- Add the 34 airspeed, temperature, unit and viscosity functions (`cas_from_mach` to `total_temperature`) to Perl, with a replay test of `tests/fixtures/airspeed.tsv` and a test that reads the C header and fails when a function is not in Perl.
 - Add the 34 airspeed, temperature, unit and viscosity functions (`cas_from_mach` to `total_temperature`) to R, with a replay test of `tests/fixtures/airspeed.tsv` and a test that reads the C header and fails when a function is not in R.
 - Add eight `_at_altitude` airspeed functions (impact pressure, calibrated, true and equivalent airspeed, Mach number, dynamic pressure) to Go, Ada, WebAssembly and Excel, with header coverage tests.
 - Add the Ada package `Atmosphere` (standard atmosphere, geopotential and geometric altitude, pressure and density altitude, Prandtl-Glauert) and the eight `_at_altitude` airspeed procedures, with a replay test and a header coverage test (`ada/tests/atmosphere_tests.adb`).
