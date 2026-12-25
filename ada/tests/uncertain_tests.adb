@@ -271,7 +271,6 @@ package body Uncertain_Tests is
    procedure Check_Joukowski (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       package J is new Ricemath_Aero_Basic.Joukowski (Long_Float);
-      use type J.Unc.Note_Kind;
       H      : constant Long_Float := 1.0E-6;
       Ok     : Boolean;
       E      : Error;
