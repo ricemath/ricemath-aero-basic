@@ -5,8 +5,8 @@
 //! for `f32` the result is the `f64` result rounded.
 //!
 //! Sutherland's law: `mu = mu_ref (T/T_ref)^(3/2) (T_ref + S)/(T + S)` (Wikipedia, "Temperature
-//! dependence of viscosity", read 2026-12-24, via the task
-//! AERO-AIRSPEED-CONVERSIONS-AND-VISCOSITY-RS). The constants are arguments: no table of air
+//! dependence of viscosity", read 2026-12-24, via the text
+//! that asked for this module). The constants are arguments: no table of air
 //! constants is in this crate, and `air_viscosity` with fixed constants is left out because the
 //! atmosphere task left no cited source for them. The air density of `reynolds_per_length` is
 //! `P / (R T)` with the gas constant of [`crate::atmosphere`].

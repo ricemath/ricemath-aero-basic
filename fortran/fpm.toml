@@ -40,3 +40,13 @@ main = "boundary.f90"
 name = "quickstart"
 source-dir = "example"
 main = "quickstart.f90"
+
+[[test]]
+name = "airspeed"
+source-dir = "test"
+main = "airspeed.f90"
+
+[[test]]
+name = "coverage"
+source-dir = "test"
+main = "coverage.f90"
