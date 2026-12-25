@@ -528,6 +528,106 @@ module ricemath_aerobasic
       type(rm_aerobasic_detail), intent(inout) :: detail
       integer(c_int32_t) :: rc
     end function rm_aerobasic_naca6_mean_line_g_h_f32
+    function rm_aerobasic_kp_delta_star_ratio(lambda, out, detail) &
+        bind(C, name="rm_aerobasic_kp_delta_star_ratio") result(rc)
+      import
+      real(c_double), value :: lambda
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_kp_delta_star_ratio
+    function rm_aerobasic_kp_delta_star_ratio_f32(lambda, out, detail) &
+        bind(C, name="rm_aerobasic_kp_delta_star_ratio_f32") result(rc)
+      import
+      real(c_float), value :: lambda
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_kp_delta_star_ratio_f32
+    function rm_aerobasic_kp_theta_ratio(lambda, out, detail) &
+        bind(C, name="rm_aerobasic_kp_theta_ratio") result(rc)
+      import
+      real(c_double), value :: lambda
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_kp_theta_ratio
+    function rm_aerobasic_kp_theta_ratio_f32(lambda, out, detail) &
+        bind(C, name="rm_aerobasic_kp_theta_ratio_f32") result(rc)
+      import
+      real(c_float), value :: lambda
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_kp_theta_ratio_f32
+    function rm_aerobasic_kp_wall_shear_parameter(lambda, out, detail) &
+        bind(C, name="rm_aerobasic_kp_wall_shear_parameter") result(rc)
+      import
+      real(c_double), value :: lambda
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_kp_wall_shear_parameter
+    function rm_aerobasic_kp_wall_shear_parameter_f32(lambda, out, detail) &
+        bind(C, name="rm_aerobasic_kp_wall_shear_parameter_f32") result(rc)
+      import
+      real(c_float), value :: lambda
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_kp_wall_shear_parameter_f32
+    function rm_aerobasic_ludwieg_tillmann_cf(h, re_theta, out, detail) &
+        bind(C, name="rm_aerobasic_ludwieg_tillmann_cf") result(rc)
+      import
+      real(c_double), value :: h, re_theta
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_ludwieg_tillmann_cf
+    function rm_aerobasic_ludwieg_tillmann_cf_f32(h, re_theta, out, detail) &
+        bind(C, name="rm_aerobasic_ludwieg_tillmann_cf_f32") result(rc)
+      import
+      real(c_float), value :: h, re_theta
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_ludwieg_tillmann_cf_f32
+    function rm_aerobasic_thwaites_lambda(theta, nu, dudx, out, detail) &
+        bind(C, name="rm_aerobasic_thwaites_lambda") result(rc)
+      import
+      real(c_double), value :: theta, nu, dudx
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_thwaites_lambda
+    function rm_aerobasic_thwaites_lambda_f32(theta, nu, dudx, out, detail) &
+        bind(C, name="rm_aerobasic_thwaites_lambda_f32") result(rc)
+      import
+      real(c_float), value :: theta, nu, dudx
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_thwaites_lambda_f32
+    function rm_aerobasic_thwaites_theta(x, u, len, nu, out, detail) &
+        bind(C, name="rm_aerobasic_thwaites_theta") result(rc)
+      import
+      real(c_double), intent(in) :: x(*), u(*)
+      integer(c_size_t), value :: len
+      real(c_double), value :: nu
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_thwaites_theta
+    function rm_aerobasic_thwaites_theta_f32(x, u, len, nu, out, detail) &
+        bind(C, name="rm_aerobasic_thwaites_theta_f32") result(rc)
+      import
+      real(c_float), intent(in) :: x(*), u(*)
+      integer(c_size_t), value :: len
+      real(c_float), value :: nu
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_thwaites_theta_f32
     function rm_aerobasic_vlm_general(aspect_ratio, taper, sweep, alpha, strips, rows, spacing, &
         dihedral, camber_slope, camber_slope_len, moment_ref, work, work_len, out, detail) &
         bind(C, name="rm_aerobasic_vlm_general") result(rc)
@@ -679,6 +779,14 @@ module ricemath_aerobasic
   public :: aerobasic_naca5_reflex_constants, aerobasic_naca5_reflex_camber, aerobasic_naca5_reflex_surface
   public :: aerobasic_naca6_mean_line, aerobasic_naca6_mean_line_g_h, aerobasic_vlm_general
   public :: aerobasic_lifting_line_general, aerobasic_lifting_line_nonlinear
+  public :: rm_aerobasic_kp_delta_star_ratio, rm_aerobasic_kp_delta_star_ratio_f32
+  public :: rm_aerobasic_kp_theta_ratio, rm_aerobasic_kp_theta_ratio_f32
+  public :: rm_aerobasic_kp_wall_shear_parameter, rm_aerobasic_kp_wall_shear_parameter_f32
+  public :: rm_aerobasic_ludwieg_tillmann_cf, rm_aerobasic_ludwieg_tillmann_cf_f32
+  public :: rm_aerobasic_thwaites_lambda, rm_aerobasic_thwaites_lambda_f32
+  public :: rm_aerobasic_thwaites_theta, rm_aerobasic_thwaites_theta_f32
+  public :: aerobasic_kp_delta_star_ratio, aerobasic_kp_theta_ratio, aerobasic_kp_wall_shear_parameter
+  public :: aerobasic_ludwieg_tillmann_cf, aerobasic_thwaites_lambda, aerobasic_thwaites_theta
   public :: rm_aerobasic_solve_dense, rm_aerobasic_solve_dense_f32
   public :: rm_aerobasic_naca4_thickness, rm_aerobasic_naca4_thickness_f32
   public :: rm_aerobasic_naca4_camber, rm_aerobasic_naca4_camber_f32
@@ -751,6 +859,24 @@ module ricemath_aerobasic
   interface aerobasic_naca6_mean_line_g_h
     module procedure plain_naca6_mean_line_g_h
   end interface aerobasic_naca6_mean_line_g_h
+  interface aerobasic_kp_delta_star_ratio
+    module procedure plain_kp_delta_star_ratio
+  end interface aerobasic_kp_delta_star_ratio
+  interface aerobasic_kp_theta_ratio
+    module procedure plain_kp_theta_ratio
+  end interface aerobasic_kp_theta_ratio
+  interface aerobasic_kp_wall_shear_parameter
+    module procedure plain_kp_wall_shear_parameter
+  end interface aerobasic_kp_wall_shear_parameter
+  interface aerobasic_ludwieg_tillmann_cf
+    module procedure plain_ludwieg_tillmann_cf
+  end interface aerobasic_ludwieg_tillmann_cf
+  interface aerobasic_thwaites_lambda
+    module procedure plain_thwaites_lambda
+  end interface aerobasic_thwaites_lambda
+  interface aerobasic_thwaites_theta
+    module procedure plain_thwaites_theta
+  end interface aerobasic_thwaites_theta
 
 contains
 
@@ -1238,5 +1364,97 @@ contains
                                                  int(size(work) - 1, c_size_t), out, det)
     call finish(status, det, field)
   end subroutine aerobasic_lifting_line_nonlinear
+
+  !> kp_delta_star_ratio: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_kp_delta_star_ratio(lambda, out, status, field)
+    real(c_double), intent(in) :: lambda
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_kp_delta_star_ratio(lambda, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_kp_delta_star_ratio
+
+  !> kp_theta_ratio: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_kp_theta_ratio(lambda, out, status, field)
+    real(c_double), intent(in) :: lambda
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_kp_theta_ratio(lambda, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_kp_theta_ratio
+
+  !> kp_wall_shear_parameter: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_kp_wall_shear_parameter(lambda, out, status, field)
+    real(c_double), intent(in) :: lambda
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_kp_wall_shear_parameter(lambda, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_kp_wall_shear_parameter
+
+  !> ludwieg_tillmann_cf: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_ludwieg_tillmann_cf(h, re_theta, out, status, field)
+    real(c_double), intent(in) :: h, re_theta
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_ludwieg_tillmann_cf(h, re_theta, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_ludwieg_tillmann_cf
+
+  !> thwaites_lambda: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_thwaites_lambda(theta, nu, dudx, out, status, field)
+    real(c_double), intent(in) :: theta, nu, dudx
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_thwaites_lambda(theta, nu, dudx, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_thwaites_lambda
+
+  !> thwaites_theta: momentum thickness at the last station. x starts at 0 and increases, u is the
+  !> edge speed (positive), nu is the kinematic viscosity (positive).
+  subroutine plain_thwaites_theta(x, u, nu, out, status, field)
+    real(c_double), intent(in) :: x(:), u(:)
+    real(c_double), intent(in) :: nu
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    if (size(x) /= size(u)) then
+      status = RM_AEROBASIC_INVALID_INPUT
+      if (present(field)) field = 'x'
+      out = res(1)
+      return
+    end if
+    status = rm_aerobasic_thwaites_theta(x, u, int(size(x), c_size_t), nu, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_thwaites_theta
 
 end module ricemath_aerobasic

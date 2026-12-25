@@ -117,12 +117,12 @@ fn every_in_scope_fortran_function_has_a_generic() {
     for line in scope.lines().filter(|l| l.contains("| In scope |")) {
         let name = line.split('`').nth(1).unwrap().rsplit("::").next().unwrap();
         if !module.contains(&format!("subroutine plain_{name}(")) {
-            continue; // not in the Fortran binding (the Thwaites functions)
+            continue; // not in the Fortran binding
         }
         seen += 1;
         let generic = format!("interface aerobasic_{name}\n    module procedure ");
         assert!(module.contains(&generic), "plain generic of {name}");
         assert!(measured.contains(&generic), "measured generic of {name}");
     }
-    assert_eq!(seen, 17);
+    assert_eq!(seen, 22); // 17 earlier + 5 Thwaites functions added to the binding
 }
