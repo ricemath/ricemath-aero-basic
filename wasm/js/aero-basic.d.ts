@@ -138,12 +138,15 @@ export interface Functions {
   impactPressure(mach: number, static_pressure: number): number;
   machFromImpactPressureGamma(qc: number, static_pressure: number, gamma: number): number;
   machFromImpactPressure(qc: number, static_pressure: number): number;
+  machFromImpactPressure(qc: Measurable, static_pressure: Measurable): MeasuredValue;
   casFromMach(mach: number, static_pressure: number): number;
+  casFromMach(mach: Measurable, static_pressure: Measurable): MeasuredValue;
   machFromCas(cas: number, static_pressure: number): number;
   tasFromMach(mach: number, temperature: number): number;
   machFromTas(tas: number, temperature: number): number;
   casFromTas(tas: number, static_pressure: number, temperature: number): number;
   tasFromCas(cas: number, static_pressure: number, temperature: number): number;
+  tasFromCas(cas: Measurable, static_pressure: Measurable, temperature: Measurable): MeasuredValue;
   easFromMach(mach: number, static_pressure: number): number;
   easFromTas(tas: number, density: number): number;
   tasFromEas(eas: number, density: number): number;
@@ -153,6 +156,7 @@ export interface Functions {
   dynamicPressureFromTas(tas: number, density: number): number;
   compressibilityRatio(mach: number): number;
   totalTemperature(static_temperature: number, mach: number, recovery_factor: number): number;
+  totalTemperature(static_temperature: Measurable, mach: Measurable, recovery_factor: Measurable): MeasuredValue;
   staticTemperature(total_temperature: number, mach: number, recovery_factor: number): number;
   knotsToMs(knots: number): number;
   feetToM(feet: number): number;

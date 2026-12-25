@@ -3183,6 +3183,170 @@
         "type": "any",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "MACH_FROM_IMPACT_PRESSURE_U",
+      "name": "MACH_FROM_IMPACT_PRESSURE_U",
+      "description": "Returns the Mach number from the impact pressure and the static pressure, with its standard deviation from the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "qc",
+          "description": "Impact pressure in Pa, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "static_pressure",
+          "description": "Static pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_qc",
+          "description": "Standard deviation of qc, in the unit of qc; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_static_pressure",
+          "description": "Standard deviation of static_pressure, in the unit of static_pressure; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CAS_FROM_MACH_U",
+      "name": "CAS_FROM_MACH_U",
+      "description": "Returns the calibrated airspeed from the Mach number and the static pressure, with its standard deviation from the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "static_pressure",
+          "description": "Static pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_mach",
+          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_static_pressure",
+          "description": "Standard deviation of static_pressure, in the unit of static_pressure; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TAS_FROM_CAS_U",
+      "name": "TAS_FROM_CAS_U",
+      "description": "Returns the true airspeed from the calibrated airspeed, static pressure and static temperature, with its standard deviation from the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "cas",
+          "description": "Calibrated airspeed in m/s, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "static_pressure",
+          "description": "Static pressure in Pa, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temperature",
+          "description": "Static temperature in K, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_cas",
+          "description": "Standard deviation of cas, in the unit of cas; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_static_pressure",
+          "description": "Standard deviation of static_pressure, in the unit of static_pressure; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_temperature",
+          "description": "Standard deviation of temperature, in the unit of temperature; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TOTAL_TEMPERATURE_U",
+      "name": "TOTAL_TEMPERATURE_U",
+      "description": "Returns the total temperature from the static temperature, the Mach number and the recovery factor, with its standard deviation from the standard deviations of the inputs.",
+      "parameters": [
+        {
+          "name": "static_temperature",
+          "description": "Static temperature in K, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "recovery_factor",
+          "description": "Recovery factor (no unit), 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_static_temperature",
+          "description": "Standard deviation of static_temperature, in the unit of static_temperature; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_mach",
+          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_recovery_factor",
+          "description": "Standard deviation of recovery_factor, in the unit of recovery_factor; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }

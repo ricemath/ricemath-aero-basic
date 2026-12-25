@@ -92,3 +92,33 @@ test('a seam gives a corner warning or an unavailable output, never a silent val
   assert.equal(typeof r.unavailable, 'object');
   assert.ok(r.warnings.length > 0 || Object.keys(r.unavailable).length > 0);
 });
+
+test('airspeed measured calls match finite differences and keep the plain value', () => {
+  const sdOf = (plain, x, sd) => {
+    let v = 0;
+    x.forEach((xi, i) => {
+      const h = 1e-6 * Math.abs(xi);
+      const a = [...x];
+      const b = [...x];
+      a[i] += h;
+      b[i] -= h;
+      const g = (plain(...a) - plain(...b)) / (2 * h);
+      v += (g * sd[i]) ** 2;
+    });
+    return Math.sqrt(v);
+  };
+  const cases = [
+    ['machFromImpactPressure', [13861.45, 26436], [30, 40]],
+    ['casFromMach', [0.8, 26436], [0.01, 50]],
+    ['casFromMach', [1.5, 30000], [0.01, 50]],
+    ['tasFromCas', [150, 26436, 223.15], [1, 100, 1]],
+    ['totalTemperature', [223.15, 0.8, 0.9], [0.5, 0.01, 0.02]],
+  ];
+  for (const [name, x, sd] of cases) {
+    const r = f[name](...x.map((value, i) => ({ value, stdDev: sd[i] })));
+    assert.equal(r.value, f[name](...x), `${name} nominal bits`);
+    assert.ok(near(r.stdDev, sdOf(f[name], x, sd), 1e-6), `${name} stdDev ${r.stdDev}`);
+  }
+  assert.throws(() => f.machFromImpactPressure({ value: 0, stdDev: 1 }, { value: 26436, stdDev: 1 }), /unavailable/u);
+  assert.throws(() => f.machFromImpactPressure({ value: -1, stdDev: 1 }, { value: 26436, stdDev: 1 }), /invalid_input/u);
+});

@@ -645,3 +645,113 @@ export function naca6_mean_line_u(
 export function naca6_mean_line_g_h_u(a: number, sd_a: number): Cell[][] {
   return call(() => many(engine().f64.naca6MeanLineGH(rec("a", a, sd_a)), ["g", "h"]));
 }
+
+/**
+ * Returns the Mach number from the impact pressure and the static pressure, with its standard deviation from the standard deviations of the inputs.
+ * @customfunction MACH_FROM_IMPACT_PRESSURE_U
+ * @param qc Impact pressure in Pa, at least 0.
+ * @param static_pressure Static pressure in Pa, above 0.
+ * @param sd_qc Standard deviation of qc, in the unit of qc; empty counts as 0.
+ * @param sd_static_pressure Standard deviation of static_pressure, in the unit of static_pressure; empty counts as 0.
+ * @returns One row for each output (value): value, std_dev, note. The note is empty, or near_limit with the input name; an unavailable output has #N/A and its reason in the note.
+ */
+export function mach_from_impact_pressure_u(
+  qc: number,
+  static_pressure: number,
+  sd_qc: number,
+  sd_static_pressure: number,
+): Cell[][] {
+  return call(() =>
+    one(
+      engine().f64.machFromImpactPressure(
+        rec("qc", qc, sd_qc),
+        rec("static_pressure", static_pressure, sd_static_pressure),
+      ),
+    ),
+  );
+}
+
+/**
+ * Returns the calibrated airspeed from the Mach number and the static pressure, with its standard deviation from the standard deviations of the inputs.
+ * @customfunction CAS_FROM_MACH_U
+ * @param mach Mach number (no unit), at least 0.
+ * @param static_pressure Static pressure in Pa, above 0.
+ * @param sd_mach Standard deviation of mach, in the unit of mach; empty counts as 0.
+ * @param sd_static_pressure Standard deviation of static_pressure, in the unit of static_pressure; empty counts as 0.
+ * @returns One row for each output (value): value, std_dev, note. The note is empty, or near_limit with the input name; an unavailable output has #N/A and its reason in the note.
+ */
+export function cas_from_mach_u(
+  mach: number,
+  static_pressure: number,
+  sd_mach: number,
+  sd_static_pressure: number,
+): Cell[][] {
+  return call(() =>
+    one(
+      engine().f64.casFromMach(
+        rec("mach", mach, sd_mach),
+        rec("static_pressure", static_pressure, sd_static_pressure),
+      ),
+    ),
+  );
+}
+
+/**
+ * Returns the true airspeed from the calibrated airspeed, static pressure and static temperature, with its standard deviation from the standard deviations of the inputs.
+ * @customfunction TAS_FROM_CAS_U
+ * @param cas Calibrated airspeed in m/s, at least 0.
+ * @param static_pressure Static pressure in Pa, above 0.
+ * @param temperature Static temperature in K, above 0.
+ * @param sd_cas Standard deviation of cas, in the unit of cas; empty counts as 0.
+ * @param sd_static_pressure Standard deviation of static_pressure, in the unit of static_pressure; empty counts as 0.
+ * @param sd_temperature Standard deviation of temperature, in the unit of temperature; empty counts as 0.
+ * @returns One row for each output (value): value, std_dev, note. The note is empty, or near_limit with the input name; an unavailable output has #N/A and its reason in the note.
+ */
+export function tas_from_cas_u(
+  cas: number,
+  static_pressure: number,
+  temperature: number,
+  sd_cas: number,
+  sd_static_pressure: number,
+  sd_temperature: number,
+): Cell[][] {
+  return call(() =>
+    one(
+      engine().f64.tasFromCas(
+        rec("cas", cas, sd_cas),
+        rec("static_pressure", static_pressure, sd_static_pressure),
+        rec("temperature", temperature, sd_temperature),
+      ),
+    ),
+  );
+}
+
+/**
+ * Returns the total temperature from the static temperature, the Mach number and the recovery factor, with its standard deviation from the standard deviations of the inputs.
+ * @customfunction TOTAL_TEMPERATURE_U
+ * @param static_temperature Static temperature in K, above 0.
+ * @param mach Mach number (no unit), at least 0.
+ * @param recovery_factor Recovery factor (no unit), 0 to 1.
+ * @param sd_static_temperature Standard deviation of static_temperature, in the unit of static_temperature; empty counts as 0.
+ * @param sd_mach Standard deviation of mach, in the unit of mach; empty counts as 0.
+ * @param sd_recovery_factor Standard deviation of recovery_factor, in the unit of recovery_factor; empty counts as 0.
+ * @returns One row for each output (value): value, std_dev, note. The note is empty, or near_limit with the input name; an unavailable output has #N/A and its reason in the note.
+ */
+export function total_temperature_u(
+  static_temperature: number,
+  mach: number,
+  recovery_factor: number,
+  sd_static_temperature: number,
+  sd_mach: number,
+  sd_recovery_factor: number,
+): Cell[][] {
+  return call(() =>
+    one(
+      engine().f64.totalTemperature(
+        rec("static_temperature", static_temperature, sd_static_temperature),
+        rec("mach", mach, sd_mach),
+        rec("recovery_factor", recovery_factor, sd_recovery_factor),
+      ),
+    ),
+  );
+}
