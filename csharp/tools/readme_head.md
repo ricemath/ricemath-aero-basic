@@ -6,20 +6,25 @@ This library computes airfoil shapes, wing lift and induced drag. It models inco
 
 ## Install
 
-Add the package. It holds the C library for each platform, so you install no C library:
+The package is not on NuGet yet. Until then, build it from the source. Do these steps in a copy of this repository:
 
-```text
-dotnet add package RiceMath.AeroBasic
-```
-
-The package has `runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. The platform win-arm64 is not built, because the C archive workflow does not build it. On win-arm64 build the C library yourself and set the variable below.
-
-To build from the source instead, build the C library once (`cargo build --release -p ricemath-aero-basic-capi`). Then build the assembly and add a reference to it:
+1. Build the C library: `cargo build --release -p ricemath-aero-basic-capi`.
+2. Build the assembly, and add a reference to it in your project:
 
 ```text
 dotnet build csharp/src/RiceMath.AeroBasic.csproj -c Release
 dotnet add reference csharp/src/RiceMath.AeroBasic.csproj
 ```
+
+3. Set the environment variable `RICEMATH_AERO_BASIC_LIB` to the full path of the C library file (for example `target/release/libricemath_aero_basic_capi.so`).
+
+When the package is on NuGet, this command installs it:
+
+```text
+dotnet add package RiceMath.AeroBasic
+```
+
+The package will have `runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. The platform win-arm64 is not built, because the C archive workflow does not build it. On win-arm64 build the C library yourself and set the variable above.
 
 The assembly finds the C library in this order:
 
