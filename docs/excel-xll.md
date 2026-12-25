@@ -17,7 +17,7 @@ Both routes use the same names, `AEROBASIC.<ID>`, so **load only one**.
 
 ## Functions
 
-All 28 registered UDFs are listed below. Enter a formula with a leading `=`.
+All 76 plain registered UDFs are listed below. Enter a formula with a leading `=`.
 Arguments are in call order. `1` means dimensionless, `rad` means radians,
 `rad⁻¹` means per radian, and counts have no physical unit.
 Airfoil coordinates use a chord of 1. Joukowski coordinates and offsets use the
