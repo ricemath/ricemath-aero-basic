@@ -66,6 +66,30 @@ int32_t rm_aerobasic_naca4_thickness_max_f32(float t, int32_t te, float *out, Rm
 int32_t rm_aerobasic_joukowski_point(double mux, double muy, double theta, double *out, RmAerobasicErrorDetail *detail);
 /* Writes the x and y of the mapped point to out (2 values). */
 int32_t rm_aerobasic_joukowski_point_f32(float mux, float muy, float theta, float *out, RmAerobasicErrorDetail *detail);
+/* Writes temperature K, pressure Pa, density kg/m^3 and speed of sound m/s at geopotential altitude h m to out (4 values). */
+int32_t rm_aerobasic_standard_atmosphere(double h, double *out, RmAerobasicErrorDetail *detail);
+/* Writes temperature K, pressure Pa, density kg/m^3 and speed of sound m/s at geopotential altitude h m to out (4 values). */
+int32_t rm_aerobasic_standard_atmosphere_f32(float h, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the geopotential altitude in m for geometric altitude z m and earth radius r0 m to out (1 value). */
+int32_t rm_aerobasic_geopotential_altitude(double z, double r0, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the geopotential altitude in m for geometric altitude z m and earth radius r0 m to out (1 value). */
+int32_t rm_aerobasic_geopotential_altitude_f32(float z, float r0, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the geometric altitude in m for geopotential altitude h m and earth radius r0 m to out (1 value). */
+int32_t rm_aerobasic_geometric_altitude(double h, double r0, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the geometric altitude in m for geopotential altitude h m and earth radius r0 m to out (1 value). */
+int32_t rm_aerobasic_geometric_altitude_f32(float h, float r0, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the geopotential altitude in m of the standard pressure p Pa to out (1 value). */
+int32_t rm_aerobasic_pressure_altitude(double p, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the geopotential altitude in m of the standard pressure p Pa to out (1 value). */
+int32_t rm_aerobasic_pressure_altitude_f32(float p, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the geopotential altitude in m of the standard density rho kg/m^3 to out (1 value). */
+int32_t rm_aerobasic_density_altitude(double rho, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the geopotential altitude in m of the standard density rho kg/m^3 to out (1 value). */
+int32_t rm_aerobasic_density_altitude_f32(float rho, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the Prandtl-Glauert corrected value for an incompressible value and a Mach number to out (1 value). */
+int32_t rm_aerobasic_prandtl_glauert(double value, double mach, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the Prandtl-Glauert corrected value for an incompressible value and a Mach number to out (1 value). */
+int32_t rm_aerobasic_prandtl_glauert_f32(float value, float mach, float *out, RmAerobasicErrorDetail *detail);
 /* Writes the lift values to out (3 values). */
 int32_t rm_aerobasic_joukowski_lift(double mux, double muy, double alpha, double *out, RmAerobasicErrorDetail *detail);
 /* Writes the lift values to out (3 values). */
