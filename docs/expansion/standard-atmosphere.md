@@ -42,7 +42,7 @@ standard agree to their printed digits.
 
 Task AERO-STANDARD-ATMOSPHERE-C-BINDINGS. Each function has a `double` and a `float` (`_f32`) export in
 `capi/include/ricemath_aerobasic.h`. The plain call exists in these languages: C, C#, Java, Python (ctypes and
-pyo3), Perl, MATLAB and Octave, R, and Fortran (`double` wrappers; the `_f32` C functions are public too).
+pyo3), Perl, MATLAB and Octave, R, and Fortran (`double` wrappers; tested here; the `_f32` C functions are public too).
 Each test replays `tests/fixtures/atmosphere.tsv` with the bound of `tests/atmosphere.rs` and tests one invalid input.
 
 Not done yet, with the reason: COBOL (`cobol/`) and the Excel XLL (`excel-xll/`). Their tables and tests
