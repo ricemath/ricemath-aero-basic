@@ -334,6 +334,48 @@ Angles are radians. Airfoil lengths are fractions of the chord. Wing coefficient
 
 **Call:** `double AeroBasic.joukowskiCp(double mux, double muy, double alpha, double theta)`.
 
+### standardAtmosphere
+
+**In plain words:** Gives the air temperature, pressure, density and speed of sound of the 1976 standard atmosphere at one altitude.
+
+**Inputs:** `h`, the geopotential altitude in m, from -5000 to 84852.
+
+**Result:** an `Atmosphere` with `temperature` (K), `pressure` (Pa), `density` (kg/m^3) and `speedOfSound` (m/s). The `float` call gives `AtmosphereF`.
+
+**Errors:** `h` is not finite or is out of range (kind `INVALID_INPUT`).
+
+**Call:** `Atmosphere AeroBasic.standardAtmosphere(double h)`. Example: `AeroBasic.standardAtmosphere(0.0).pressure()` is 101325 Pa; `AtmosphereTest` checks it.
+
+### geopotentialAltitude
+
+**In plain words:** Turns a geometric altitude into a geopotential altitude. **Inputs:** `z` (m) and the earth radius `r0` (m). **Result:** metres. **Errors:** an input is not finite or `z` is out of range.
+
+**Call:** `double AeroBasic.geopotentialAltitude(double z, double r0)`.
+
+### geometricAltitude
+
+**In plain words:** Turns a geopotential altitude into a geometric altitude; it is the inverse of `geopotentialAltitude`. **Inputs:** `h` (m) and `r0` (m). **Result:** metres. **Errors:** an input is not finite or out of range.
+
+**Call:** `double AeroBasic.geometricAltitude(double h, double r0)`.
+
+### pressureAltitude
+
+**In plain words:** Gives the altitude where the standard atmosphere has a given pressure. **Inputs:** `p` in Pa, above 0. **Result:** geopotential altitude in m. **Errors:** `p` is not finite or is out of the range of the model.
+
+**Call:** `double AeroBasic.pressureAltitude(double p)`.
+
+### densityAltitude
+
+**In plain words:** Gives the altitude where the standard atmosphere has a given density. **Inputs:** `rho` in kg/m^3, above 0. **Result:** geopotential altitude in m. **Errors:** `rho` is not finite or is out of the range of the model.
+
+**Call:** `double AeroBasic.densityAltitude(double rho)`.
+
+### prandtlGlauert
+
+**In plain words:** Corrects a low-speed coefficient for compressibility. It holds for thin bodies below the critical Mach number, not near Mach 1. **Inputs:** `value` (no unit) and `mach`, from 0 up to but not including 1. **Result:** the corrected value, same unit as `value`. **Errors:** `value` is not finite or `mach` is out of range.
+
+**Call:** `double AeroBasic.prandtlGlauert(double value, double mach)`. Example: `prandtlGlauert(-0.6, 0.6)` is -0.75.
+
 ### naca4Nodes
 
 **In plain words:** Makes the list of corner points of a NACA 4-digit airfoil for a panel method. You need it before you call `hess_smith`. The points are close together near the front and the back edge, where the shape changes fast.
