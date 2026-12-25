@@ -63,3 +63,32 @@ def test_the_ada_routines_of_the_group_are_registered() -> None:
         "cp trailing edge",
     ):
         assert f'"{case}"' in text
+
+
+GROUP_2 = {
+    "naca5_reflex_camber",
+    "naca5_reflex_surface",
+    "naca5_surface",
+    "naca6_mean_line",
+    "naca6_mean_line_g_h",
+    "thin_naca4",
+    "thin_naca4_fourier",
+}
+ROUTINES_2 = (
+    "measured naca6",
+    "measured thin airfoil",
+    "measured naca5 surface",
+    "measured naca5 reflexed",
+)
+
+
+def test_the_second_group_is_not_in_the_missing_list() -> None:
+    """Scenario: The second group is not in the missing list."""
+    assert GROUP_2.isdisjoint(missing())
+
+
+def test_the_ada_routines_of_the_second_group_are_registered() -> None:
+    """Scenarios: values, correlated, seam and near-limit cases run in the Ada test program."""
+    text = (ROOT / "ada" / "tests" / "uncertain_tests.adb").read_text(encoding="utf-8")
+    for routine in ROUTINES_2:
+        assert f'"{routine}"' in text

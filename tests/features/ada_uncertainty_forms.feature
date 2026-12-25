@@ -18,3 +18,8 @@ Feature: Ada uncertainty forms of the first group (Joukowski, Naca4 camber and m
     Given the first 7 names that the coverage tool printed before the change
     When the tool runs after the change
     Then none of the 7 names is printed and none is in a short list
+
+  Scenario: The second group is not in the missing list
+    Given the 7 names that the coverage tool printed before the second group
+    When the tool runs after the change
+    Then none of the 7 names is printed and none is in a short list
