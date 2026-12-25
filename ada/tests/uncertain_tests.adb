@@ -179,10 +179,11 @@ package body Uncertain_Tests is
       Q, Qa, Qb : N.Quad;
       Ok     : Boolean;
       E      : Error;
-      In4    : constant array (1 .. 4) of Long_Float :=
+      type Vec is array (1 .. 4) of Long_Float;
+      In4    : constant Vec :=
         [0.04, 0.4, 0.12, 0.7];
       H      : constant Long_Float := 1.0E-6;
-      Sds    : constant array (1 .. 4) of Long_Float :=
+      Sds    : constant Vec :=
         [0.001, 0.01, 0.002, 0.01];
       Raised : Boolean := False;
       Full   : constant N.Correlation_Matrix :=
@@ -201,8 +202,8 @@ package body Uncertain_Tests is
       end loop;
       for J in 1 .. 4 loop
          declare
-            A : array (1 .. 4) of Long_Float := In4;
-            B : array (1 .. 4) of Long_Float := In4;
+            A : Vec := In4;
+            B : Vec := In4;
          begin
             A (J) := A (J) - H;
             B (J) := B (J) + H;
