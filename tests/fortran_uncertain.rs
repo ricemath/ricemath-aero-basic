@@ -30,7 +30,10 @@ fn gfortran(args: &[&str], dir: &Path) {
 fn the_fortran_measured_procedures_pass_their_program() {
     let lib = root().join("target/release/libricemath_aero_basic_capi.a");
     if !tool_present("gfortran", "--version") || !lib.exists() {
-        let _ = std::io::Write::write_all(&mut std::io::stderr(), "skipped: gfortran or the C library is not available\n".as_bytes());
+        let _ = std::io::Write::write_all(
+            &mut std::io::stderr(),
+            "skipped: gfortran or the C library is not available\n".as_bytes(),
+        );
         return;
     }
     let work = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("fortran_uncertain");

@@ -60,7 +60,10 @@ fn library() -> Option<PathBuf> {
 #[test]
 fn the_cobol_measured_calls_pass_their_program() {
     let Some(lib) = library() else {
-        let _ = std::io::Write::write_all(&mut std::io::stderr(), "skipped: cobc or the C library is not available\n".as_bytes());
+        let _ = std::io::Write::write_all(
+            &mut std::io::stderr(),
+            "skipped: cobc or the C library is not available\n".as_bytes(),
+        );
         return;
     };
     let text = build_and_run(
@@ -78,7 +81,10 @@ fn the_cobol_measured_calls_pass_their_program() {
 #[test]
 fn the_cobol_uncertain_example_shows_the_note_text() {
     let Some(lib) = library() else {
-        let _ = std::io::Write::write_all(&mut std::io::stderr(), "skipped: cobc or the C library is not available\n".as_bytes());
+        let _ = std::io::Write::write_all(
+            &mut std::io::stderr(),
+            "skipped: cobc or the C library is not available\n".as_bytes(),
+        );
         return;
     };
     let text = build_and_run("cobol/examples/uncertain.cob", "uncertain", &[], &lib);
