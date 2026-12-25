@@ -42,6 +42,12 @@ FUNCTION_NAMES = (
     "vlm_general",
     "lifting_line_general",
     "lifting_line_nonlinear",
+    "standard_atmosphere",
+    "geopotential_altitude",
+    "geometric_altitude",
+    "pressure_altitude",
+    "density_altitude",
+    "prandtl_glauert",
 )
 # Keep native replay numbers stable while following the C declaration order for exports.
 _C_ORDER = FUNCTION_NAMES[:15] + FUNCTION_NAMES[28:33] + FUNCTION_NAMES[15:28] + FUNCTION_NAMES[33:]
@@ -50,6 +56,7 @@ FORMS = tuple(name + suffix for name in _C_ORDER for suffix in ("", "_f32"))
 # The public classes of this file.
 CLASSES = (
     "AeroBasicError",
+    "Atmosphere",
     "Camber",
     "ErrorKind",
     "InvalidInputError",
@@ -82,6 +89,15 @@ class TrailingEdge(IntEnum):
 
     OPEN = 0
     CLOSED = 1
+
+
+class Atmosphere(NamedTuple):
+    """Temperature (K), pressure (Pa), density (kg/m^3) and speed of sound (m/s)."""
+
+    temperature: float
+    pressure: float
+    density: float
+    speed_of_sound: float
 
 
 class Camber(NamedTuple):
