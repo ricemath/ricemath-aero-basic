@@ -862,3 +862,844 @@ assert!((v + 0.75).abs() < 1e-12);
 **Uncertain form:** none. This function takes plain numbers only. A first-order form was left out in this task; see docs/expansion/standard-atmosphere.md.
 
 **Method:** It uses the Prandtl-Glauert rule.
+
+
+## Airspeed and viscosity
+
+### impact_pressure_gamma
+
+**In plain words:** Gives the impact pressure `qc = Pt - P` for a ratio of specific heats `gamma`.
+
+**More detail:** Units: `mach` without unit, `static_pressure` in Pa, `gamma` without unit; the result is in Pa. Valid range: `mach >= 0`, `static_pressure > 0`, `gamma > 1`, all finite. Both branches (subsonic isentropic, supersonic Rayleigh pitot) are used. Citation: Wikipedia "Impact pressure" (read 2026-12-24, via the task text).
+
+**How it fits:** Use for a gas other than air, or for a test of the air case. [impact_pressure](#impact_pressure) — the air case.
+
+**Result:** see the units above.
+
+**Example:**
+```rust
+use ricemath_aero_basic::airspeed::impact_pressure_gamma;
+let qc = impact_pressure_gamma(0.8_f64, 26436.0, 1.4).unwrap();
+assert!((qc - 13861.452492692433).abs() < 1e-8);```
+
+**It fails when:** [`Error::InvalidInput`] for a bad argument; [`Error::NotFinite`] for an overflow.
+
+**Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### impact_pressure
+
+**In plain words:** Gives the impact pressure `qc = Pt - P` of air.
+
+**More detail:** Units: `mach` without unit, `static_pressure` in Pa; the result is in Pa. Valid range: `mach >= 0`, `static_pressure > 0`. Citation: Wikipedia "Impact pressure" (read 2026-12-24, via the task text).
+
+**How it fits:** Use to find the pressure that a pitot probe reads above the static pressure. [mach_from_impact_pressure](#mach_from_impact_pressure) — the inverse.
+
+**Result:** see the units above.
+
+**Example:**
+```rust
+use ricemath_aero_basic::airspeed::impact_pressure;
+let qc = impact_pressure(0.8_f64, 26436.0).unwrap();
+assert!((qc - 13861.452492692433).abs() < 1e-8);```
+
+**It fails when:** [`Error::InvalidInput`] for a bad argument.
+
+**Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### mach_from_impact_pressure_gamma
+
+**In plain words:** Gives the Mach number from the impact pressure, for a ratio of specific heats `gamma`.
+
+**More detail:** Closed form for `qc/P` up to `((g+1)/2)^(g/(g-1)) - 1`, else a bisection on `[1, 10]`. Units: `qc` and `static_pressure` in Pa; the result has no unit. Valid range: `qc >= 0`, `static_pressure > 0`, `gamma > 1`, and a result of at most Mach 10. Citation: Wikipedia "Impact pressure" (read 2026-12-24, via the task text).
+
+**How it fits:** Use for a gas other than air. [mach_from_impact_pressure](#mach_from_impact_pressure) — the air case.
+
+**Result:** see the units above.
+
+**Example:**
+```rust
+use ricemath_aero_basic::airspeed::mach_from_impact_pressure_gamma;
+let m = mach_from_impact_pressure_gamma(13861.452492692433_f64, 26436.0, 1.4).unwrap();
+assert!((m - 0.8).abs() < 1e-12);```
+
+**It fails when:** [`Error::InvalidInput`] for a bad argument or a Mach number above 10.
+
+**Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### mach_from_impact_pressure
+
+**In plain words:** Gives the Mach number from the impact pressure of air.
+
+**More detail:** Units: `qc` and `static_pressure` in Pa; the result has no unit. Valid range: `qc >= 0`, `static_pressure > 0`, and a result of at most Mach 10. Citation: Wikipedia "Impact pressure" (read 2026-12-24, via the task text).
+
+**How it fits:** Use with the two pressures of an air-data computer. [impact_pressure](#impact_pressure) — the forward map.
+
+**Result:** see the units above.
+
+**Example:**
+```rust
+use ricemath_aero_basic::airspeed::mach_from_impact_pressure;
+let m = mach_from_impact_pressure(13861.452492692433_f64, 26436.0).unwrap();
+assert!((m - 0.8).abs() < 1e-12);```
+
+**It fails when:** [`Error::InvalidInput`] for a bad argument or a Mach number above 10.
+
+**Uncertain form:** [mach_from_impact_pressure_u](#mach_from_impact_pressure_u) takes one measured number for each input and gives the standard deviation of the result.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### cas_from_mach
+
+**In plain words:** Gives the calibrated airspeed from the Mach number and the static pressure.
+
+**More detail:** `CAS = a0 M'`, where `M'` gives the same impact pressure at the pressure `P0`. Units: `mach` without unit, `static_pressure` in Pa; the result is in m/s. Valid range: `mach >= 0`, `static_pressure > 0`, and a calibrated speed of at most `10 a0`. Citation: Wikipedia "Calibrated airspeed" (read 2026-12-24, via the task text).
+
+**How it fits:** Use to find what the airspeed indicator shows. [mach_from_cas](#mach_from_cas) — the inverse.
+
+**Result:** see the units above.
+
+**Example:**
+```rust
+use ricemath_aero_basic::airspeed::cas_from_mach;
+let cas = cas_from_mach(0.8_f64, 26436.0).unwrap();
+assert!((cas - 146.984325607764).abs() < 1e-3);```
+
+**It fails when:** [`Error::InvalidInput`] for a bad argument or a result above `10 a0`.
+
+**Uncertain form:** [cas_from_mach_u](#cas_from_mach_u) takes one measured number for each input and gives the standard deviation of the result.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### mach_from_cas
+
+**In plain words:** Gives the Mach number from the calibrated airspeed and the static pressure.
+
+**More detail:** Units: `cas` in m/s, `static_pressure` in Pa; the result has no unit. Valid range: `cas >= 0`, `static_pressure > 0`, and a Mach number of at most 10. Citation: Wikipedia "Calibrated airspeed" (read 2026-12-24, via the task text).
+
+**How it fits:** Use to turn an airspeed indicator reading and a static pressure into a Mach number. [cas_from_mach](#cas_from_mach) — the inverse.
+
+**Result:** see the units above.
+
+**Example:**
+```rust
+use ricemath_aero_basic::airspeed::{cas_from_mach, mach_from_cas};
+let cas = cas_from_mach(0.8_f64, 26436.0).unwrap();
+assert!((mach_from_cas(cas, 26436.0).unwrap() - 0.8).abs() < 1e-12);```
+
+**It fails when:** [`Error::InvalidInput`] for a bad argument or a Mach number above 10.
+
+**Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### tas_from_mach
+
+**In plain words:** Gives the true airspeed `TAS = M sqrt(g R T)`.
+
+**More detail:** Units: `mach` without unit, `temperature` in K; the result is in m/s. Valid range: `mach >= 0`, `temperature > 0`. Citation: speed of sound of an ideal gas (formula of the task text, derived).
+
+**How it fits:** Use with the static temperature (see [static_temperature](#static_temperature)). [mach_from_tas](#mach_from_tas) — the inverse.
+
+**Result:** see the units above.
+
+**Example:**
+```rust
+use ricemath_aero_basic::airspeed::tas_from_mach;
+let v = tas_from_mach(1.0_f64, 288.15).unwrap();
+assert!((v - 340.294).abs() < 1e-3);```
+
+**It fails when:** [`Error::InvalidInput`] for a bad argument.
+
+**Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### mach_from_tas
+
+**In plain words:** Gives the Mach number from the true airspeed.
+
+**More detail:** Units: `tas` in m/s, `temperature` in K; the result has no unit. Valid range: `tas >= 0`, `temperature > 0`. Citation: speed of sound of an ideal gas (derived).
+
+**How it fits:** Use when the speed over the air is known. [tas_from_mach](#tas_from_mach) — the inverse.
+
+**Result:** see the units above.
+
+**Example:**
+```rust
+use ricemath_aero_basic::airspeed::{mach_from_tas, tas_from_mach};
+let v = tas_from_mach(0.5_f64, 250.0).unwrap();
+assert!((mach_from_tas(v, 250.0).unwrap() - 0.5).abs() < 1e-14);```
+
+**It fails when:** [`Error::InvalidInput`] for a bad argument.
+
+**Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### cas_from_tas
+
+**In plain words:** Gives the calibrated airspeed from the true airspeed.
+
+**More detail:** Units: `tas` in m/s, `static_pressure` in Pa, `temperature` in K; the result is in m/s. Valid range: `tas >= 0`, `static_pressure > 0`, `temperature > 0`. Citation: [`mach_from_tas`] and [`cas_from_mach`].
+
+**How it fits:** Use to find the indicated speed for a known true speed. [tas_from_cas](#tas_from_cas) — the inverse.
+
+**Result:** see the units above.
+
+**Example:**
+```rust
+use ricemath_aero_basic::airspeed::cas_from_tas;
+let cas = cas_from_tas(0.0_f64, 26436.0, 223.15).unwrap();
+assert_eq!(cas, 0.0);```
+
+**It fails when:** [`Error::InvalidInput`] for a bad argument or a result above `10 a0`.
+
+**Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### tas_from_cas
+
+**In plain words:** Gives the true airspeed from the calibrated airspeed.
+
+**More detail:** Units: `cas` in m/s, `static_pressure` in Pa, `temperature` in K; the result is in m/s. Valid range: `cas >= 0`, `static_pressure > 0`, `temperature > 0`, and a Mach number of at most 10. Citation: [`mach_from_cas`] and [`tas_from_mach`].
+
+**How it fits:** Use to turn the indicated speed into the speed over the air. [cas_from_tas](#cas_from_tas) — the inverse.
+
+**Result:** see the units above.
+
+**Example:**
+```rust
+use ricemath_aero_basic::airspeed::{cas_from_tas, tas_from_cas};
+let tas = tas_from_cas(150.0_f64, 26436.0, 223.15).unwrap();
+assert!((cas_from_tas(tas, 26436.0, 223.15).unwrap() - 150.0).abs() < 1e-9);```
+
+**It fails when:** [`Error::InvalidInput`] for a bad argument or a Mach number above 10.
+
+**Uncertain form:** [tas_from_cas_u](#tas_from_cas_u) takes one measured number for each input and gives the standard deviation of the result.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### eas_from_mach
+
+**In plain words:** Gives the equivalent airspeed `EAS = a0 M sqrt(P/P0)`.
+
+**More detail:** Units: `mach` without unit, `static_pressure` in Pa; the result is in m/s. Valid range: `mach >= 0`, `static_pressure > 0`. Citation: derived (equivalent airspeed keeps the dynamic pressure), task text.
+
+**How it fits:** Use for loads, which follow the dynamic pressure. [eas_from_tas](#eas_from_tas) — from the density.
+
+**Result:** see the units above.
+
+**Example:**
+```rust
+use ricemath_aero_basic::airspeed::eas_from_mach;
+let eas = eas_from_mach(0.8_f64, 26436.0).unwrap();
+assert!((eas / 340.294 - 0.4086293458196425).abs() < 1e-6);```
+
+**It fails when:** [`Error::InvalidInput`] for a bad argument.
+
+**Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### eas_from_tas
+
+**In plain words:** Gives the equivalent airspeed `EAS = TAS sqrt(rho/rho0)`.
+
+**More detail:** Units: `tas` in m/s, `density` in kg/m^3; the result is in m/s. `rho0` is the sea-level density of the atmosphere constants. Valid range: `tas >= 0`, `density > 0`. Citation: derived, task text.
+
+**How it fits:** Use when the density is known more directly than the pressure. [tas_from_eas](#tas_from_eas) — the inverse.
+
+**Result:** see the units above.
+
+**Example:**
+```rust
+use ricemath_aero_basic::airspeed::eas_from_tas;
+assert!((eas_from_tas(100.0_f64, 1.225 / 4.0).unwrap() - 50.0).abs() < 0.01);```
+
+**It fails when:** [`Error::InvalidInput`] for a bad argument.
+
+**Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### tas_from_eas
+
+**In plain words:** Gives the true airspeed from the equivalent airspeed, `TAS = EAS sqrt(rho0/rho)`.
+
+**More detail:** Units: `eas` in m/s, `density` in kg/m^3; the result is in m/s. Valid range: `eas >= 0`, `density > 0`. Citation: derived, task text.
+
+**How it fits:** Use to go back from [eas_from_tas](#eas_from_tas). [eas_from_tas](#eas_from_tas) — the inverse.
+
+**Result:** see the units above.
+
+**Example:**
+```rust
+use ricemath_aero_basic::airspeed::{eas_from_tas, tas_from_eas};
+let e = eas_from_tas(120.0_f64, 0.5).unwrap();
+assert!((tas_from_eas(e, 0.5).unwrap() - 120.0).abs() < 1e-12);```
+
+**It fails when:** [`Error::InvalidInput`] for a bad argument.
+
+**Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### eas_from_cas
+
+**In plain words:** Gives the equivalent airspeed from the calibrated airspeed and the static pressure.
+
+**More detail:** Units: `cas` in m/s, `static_pressure` in Pa; the result is in m/s. Valid range: `cas >= 0`, `static_pressure > 0`, and a Mach number of at most 10. Citation: [`mach_from_cas`] and [`eas_from_mach`].
+
+**How it fits:** Use to compare an indicated speed with a load limit. [eas_from_mach](#eas_from_mach) — from the Mach number.
+
+**Result:** see the units above.
+
+**Example:**
+```rust
+use ricemath_aero_basic::airspeed::eas_from_cas;
+let eas = eas_from_cas(100.0_f64, 101325.0).unwrap();
+assert!((eas - 100.0).abs() < 1e-9);```
+
+**It fails when:** [`Error::InvalidInput`] for a bad argument or a Mach number above 10.
+
+**Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### dynamic_pressure_gamma
+
+**In plain words:** Gives the dynamic pressure `q = (g/2) P M^2` for a ratio of specific heats `gamma`.
+
+**More detail:** Units: `mach` without unit, `static_pressure` in Pa; the result is in Pa. Valid range: `mach >= 0`, `static_pressure > 0`, `gamma > 1`. Citation: task text (`q = rho V^2/2` with `rho V^2 = g P M^2`, derived).
+
+**How it fits:** Use for a gas other than air. [dynamic_pressure](#dynamic_pressure) — the air case.
+
+**Result:** see the units above.
+
+**Example:**
+```rust
+use ricemath_aero_basic::airspeed::dynamic_pressure_gamma;
+let q = dynamic_pressure_gamma(0.8_f64, 26436.0, 1.4).unwrap();
+assert!((q - 11843.328).abs() < 1e-6);```
+
+**It fails when:** [`Error::InvalidInput`] for a bad argument.
+
+**Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### dynamic_pressure
+
+**In plain words:** Gives the dynamic pressure `q = (g/2) P M^2` of air.
+
+**More detail:** Units: `mach` without unit, `static_pressure` in Pa; the result is in Pa. Valid range: `mach >= 0`, `static_pressure > 0`. Citation: task text (derived).
+
+**How it fits:** Use for aerodynamic loads from a Mach number and a static pressure. [dynamic_pressure_from_tas](#dynamic_pressure_from_tas) — from speed and density.
+
+**Result:** see the units above.
+
+**Example:**
+```rust
+use ricemath_aero_basic::airspeed::dynamic_pressure;
+let q = dynamic_pressure(0.8_f64, 26436.0).unwrap();
+assert!((q - 11843.328).abs() < 1e-6);```
+
+**It fails when:** [`Error::InvalidInput`] for a bad argument.
+
+**Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### dynamic_pressure_from_tas
+
+**In plain words:** Gives the dynamic pressure `q = rho V^2 / 2`.
+
+**More detail:** Units: `tas` in m/s, `density` in kg/m^3; the result is in Pa. Valid range: `tas >= 0`, `density > 0`. Citation: the definition of the dynamic pressure.
+
+**How it fits:** Use when you have a speed and a density. [dynamic_pressure](#dynamic_pressure) — from the Mach number.
+
+**Result:** see the units above.
+
+**Example:**
+```rust
+use ricemath_aero_basic::airspeed::dynamic_pressure_from_tas;
+assert_eq!(dynamic_pressure_from_tas(10.0_f64, 1.2).unwrap(), 60.0);```
+
+**It fails when:** [`Error::InvalidInput`] for a bad argument.
+
+**Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### compressibility_ratio
+
+**In plain words:** Gives the compressibility ratio `qc / q` of air (1 at Mach 0).
+
+**More detail:** Units: `mach` without unit; the result has no unit. Valid range: `mach >= 0`. Citation: task text (derived).
+
+**How it fits:** Use to see how far the impact pressure is above the dynamic pressure. [impact_pressure](#impact_pressure) and [dynamic_pressure](#dynamic_pressure).
+
+**Result:** see the units above.
+
+**Example:**
+```rust
+use ricemath_aero_basic::airspeed::compressibility_ratio;
+let r = compressibility_ratio(0.8_f64).unwrap();
+assert!((r - 1.1704018070505549).abs() < 1e-12);```
+
+**It fails when:** [`Error::InvalidInput`] for a bad `mach`.
+
+**Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### total_temperature
+
+**In plain words:** Gives the total temperature `T (1 + r (g-1)/2 M^2)` of air.
+
+**More detail:** Units: `static_temperature` in K, `mach` without unit, `recovery_factor` without unit (1 for an ideal probe); the result is in K. Valid range: `static_temperature > 0`, `mach >= 0`, `0 <= recovery_factor <= 1`. Citation: task text (formula of the task, not read in a source).
+
+**How it fits:** Use to find what a total-temperature probe reads. [static_temperature](#static_temperature) — the inverse.
+
+**Result:** see the units above.
+
+**Example:**
+```rust
+use ricemath_aero_basic::airspeed::total_temperature;
+let t = total_temperature(223.15_f64, 0.8, 1.0).unwrap();
+assert!((t - 251.7132).abs() < 1e-9);```
+
+**It fails when:** [`Error::InvalidInput`] for a bad argument.
+
+**Uncertain form:** [total_temperature_u](#total_temperature_u) takes one measured number for each input and gives the standard deviation of the result.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### static_temperature
+
+**In plain words:** Gives the static temperature from the total temperature, `T = Tt / (1 + r (g-1)/2 M^2)`.
+
+**More detail:** Units: `total_temperature` in K, `mach` without unit, `recovery_factor` without unit; the result is in K. Valid range: `total_temperature > 0`, `mach >= 0`, `0 <= recovery_factor <= 1`. Citation: task text (inverse of [`total_temperature`]).
+
+**How it fits:** Use to get the air temperature from a probe reading. [total_temperature](#total_temperature) — the forward map.
+
+**Result:** see the units above.
+
+**Example:**
+```rust
+use ricemath_aero_basic::airspeed::static_temperature;
+let t = static_temperature(251.7132_f64, 0.8, 1.0).unwrap();
+assert!((t - 223.15).abs() < 1e-9);```
+
+**It fails when:** [`Error::InvalidInput`] for a bad argument.
+
+**Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### knots_to_ms
+
+**In plain words:** Gives metres per second from knots (1852/3600, exact).
+
+**More detail:** Units: `knots` in kt; the result is in m/s. Valid range: finite. Citation: the international nautical mile, 1852 m (definition).
+
+**How it fits:** Use before the functions of this module. [feet_to_m](#feet_to_m) — the length helper.
+
+**Result:** see the units above.
+
+**Example:**
+```rust
+use ricemath_aero_basic::airspeed::knots_to_ms;
+assert!((knots_to_ms(3600.0_f64).unwrap() - 1852.0).abs() < 1e-9);```
+
+**It fails when:** [`Error::InvalidInput`] when `knots` is not finite.
+
+**Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### feet_to_m
+
+**In plain words:** Gives metres from feet (0.3048, exact).
+
+**More detail:** Units: `feet` in ft; the result is in m. Valid range: finite. Citation: the international foot, 0.3048 m (definition).
+
+**How it fits:** Use to turn a flight level into an altitude for [standard_atmosphere](#standard_atmosphere). [knots_to_ms](#knots_to_ms) — the speed helper.
+
+**Result:** see the units above.
+
+**Example:**
+```rust
+use ricemath_aero_basic::airspeed::feet_to_m;
+assert!((feet_to_m(1000.0_f64).unwrap() - 304.8).abs() < 1e-9);```
+
+**It fails when:** [`Error::InvalidInput`] when `feet` is not finite.
+
+**Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### impact_pressure_at_altitude
+
+**In plain words:** Gives the impact pressure of air at a standard altitude. See [`impact_pressure`].
+
+**More detail:** Units: `mach` without unit, `altitude` in m (geopotential, -5000 to 84852); the result is in Pa. Citation: as [`impact_pressure`] and [`standard_atmosphere`].
+
+**How it fits:** Use when the pressure is not measured. [impact_pressure](#impact_pressure) — with a measured pressure.
+
+**Result:** see the units above.
+
+**Example:**
+```rust
+use ricemath_aero_basic::airspeed::impact_pressure_at_altitude;
+assert_eq!(impact_pressure_at_altitude(0.0_f64, 0.0).unwrap(), 0.0);```
+
+**It fails when:** [`Error::InvalidInput`] for a bad `mach` or an altitude out of range.
+
+**Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### cas_from_mach_at_altitude
+
+**In plain words:** Gives the calibrated airspeed of air at a standard altitude. See [`cas_from_mach`].
+
+**More detail:** Units: `mach` without unit, `altitude` in m (geopotential, -5000 to 84852); the result is in m/s. Citation: as [`cas_from_mach`] and [`standard_atmosphere`].
+
+**How it fits:** Use for a flight plan at a pressure altitude. [cas_from_mach](#cas_from_mach) — with a measured pressure.
+
+**Result:** see the units above.
+
+**Example:**
+```rust
+use ricemath_aero_basic::airspeed::cas_from_mach_at_altitude;
+let v = cas_from_mach_at_altitude(0.0_f64, 5000.0).unwrap();
+assert_eq!(v, 0.0);```
+
+**It fails when:** [`Error::InvalidInput`] for a bad `mach` or an altitude out of range, or a result above `10 a0`.
+
+**Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### mach_from_cas_at_altitude
+
+**In plain words:** Gives the Mach number from the calibrated airspeed at a standard altitude.
+
+**More detail:** Units: `cas` in m/s, `altitude` in m (geopotential, -5000 to 84852); the result has no unit. Citation: as [`mach_from_cas`] and [`standard_atmosphere`].
+
+**How it fits:** Use for a flight plan at a pressure altitude. [mach_from_cas](#mach_from_cas) — with a measured pressure.
+
+**Result:** see the units above.
+
+**Example:**
+```rust
+use ricemath_aero_basic::airspeed::mach_from_cas_at_altitude;
+let m = mach_from_cas_at_altitude(100.0_f64, 0.0).unwrap();
+assert!((m - 0.2938).abs() < 1e-3);```
+
+**It fails when:** [`Error::InvalidInput`] for a bad `cas`, an altitude out of range or a Mach number above 10.
+
+**Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### tas_from_mach_at_altitude
+
+**In plain words:** Gives the true airspeed from the Mach number at a standard altitude.
+
+**More detail:** Units: `mach` without unit, `altitude` in m (geopotential, -5000 to 84852); the result is in m/s. Citation: as [`tas_from_mach`] and [`standard_atmosphere`].
+
+**How it fits:** Use for a flight plan at a pressure altitude. [tas_from_mach](#tas_from_mach) — with a measured temperature.
+
+**Result:** see the units above.
+
+**Example:**
+```rust
+use ricemath_aero_basic::airspeed::tas_from_mach_at_altitude;
+let v = tas_from_mach_at_altitude(1.0_f64, 0.0).unwrap();
+assert!((v - 340.294).abs() < 1e-3);```
+
+**It fails when:** [`Error::InvalidInput`] for a bad `mach` or an altitude out of range.
+
+**Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### tas_from_cas_at_altitude
+
+**In plain words:** Gives the true airspeed from the calibrated airspeed at a standard altitude.
+
+**More detail:** Units: `cas` in m/s, `altitude` in m (geopotential, -5000 to 84852); the result is in m/s. Citation: as [`tas_from_cas`] and [`standard_atmosphere`].
+
+**How it fits:** Use for a flight plan at a pressure altitude. [tas_from_cas](#tas_from_cas) — with measured values.
+
+**Result:** see the units above.
+
+**Example:**
+```rust
+use ricemath_aero_basic::airspeed::tas_from_cas_at_altitude;
+let v = tas_from_cas_at_altitude(100.0_f64, 0.0).unwrap();
+assert!((v - 100.0).abs() < 1e-9);```
+
+**It fails when:** [`Error::InvalidInput`] for a bad `cas`, an altitude out of range or a Mach number above 10.
+
+**Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### cas_from_tas_at_altitude
+
+**In plain words:** Gives the calibrated airspeed from the true airspeed at a standard altitude.
+
+**More detail:** Units: `tas` in m/s, `altitude` in m (geopotential, -5000 to 84852); the result is in m/s. Citation: as [`cas_from_tas`] and [`standard_atmosphere`].
+
+**How it fits:** Use for a flight plan at a pressure altitude. [cas_from_tas](#cas_from_tas) — with measured values.
+
+**Result:** see the units above.
+
+**Example:**
+```rust
+use ricemath_aero_basic::airspeed::cas_from_tas_at_altitude;
+let v = cas_from_tas_at_altitude(100.0_f64, 0.0).unwrap();
+assert!((v - 100.0).abs() < 1e-9);```
+
+**It fails when:** [`Error::InvalidInput`] for a bad `tas`, an altitude out of range or a result above `10 a0`.
+
+**Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### eas_from_cas_at_altitude
+
+**In plain words:** Gives the equivalent airspeed from the calibrated airspeed at a standard altitude.
+
+**More detail:** Units: `cas` in m/s, `altitude` in m (geopotential, -5000 to 84852); the result is in m/s. Citation: as [`eas_from_cas`] and [`standard_atmosphere`].
+
+**How it fits:** Use for a load check at a pressure altitude. [eas_from_cas](#eas_from_cas) — with a measured pressure.
+
+**Result:** see the units above.
+
+**Example:**
+```rust
+use ricemath_aero_basic::airspeed::eas_from_cas_at_altitude;
+let v = eas_from_cas_at_altitude(100.0_f64, 0.0).unwrap();
+assert!((v - 100.0).abs() < 1e-9);```
+
+**It fails when:** [`Error::InvalidInput`] for a bad `cas`, an altitude out of range or a Mach number above 10.
+
+**Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### dynamic_pressure_at_altitude
+
+**In plain words:** Gives the dynamic pressure of air at a standard altitude. See [`dynamic_pressure`].
+
+**More detail:** Units: `mach` without unit, `altitude` in m (geopotential, -5000 to 84852); the result is in Pa. Citation: as [`dynamic_pressure`] and [`standard_atmosphere`].
+
+**How it fits:** Use when the static pressure is not measured. [dynamic_pressure](#dynamic_pressure) — with a measured pressure.
+
+**Result:** see the units above.
+
+**Example:**
+```rust
+use ricemath_aero_basic::airspeed::dynamic_pressure_at_altitude;
+let q = dynamic_pressure_at_altitude(1.0_f64, 0.0).unwrap();
+assert!((q - 70927.5).abs() < 1e-6);```
+
+**It fails when:** [`Error::InvalidInput`] for a bad `mach` or an altitude out of range.
+
+**Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### mach_from_impact_pressure_u
+
+**In plain words:** Gives the Mach number from measured `qc` and static pressure, with its standard deviation.
+
+**More detail:** First-order rule: `dM/dqc = 1 / (P f'(M))` and `dM/dP = -(qc/P) / (P f'(M))`, with `f = qc/P` as a function of `M`; the slope is continuous at `M = 1`. The value is the plain result, bit for bit. At `M = 0` the slope is not finite and the call gives `Unavailable` when an input has an uncertainty. Units: Pa for both inputs; the result has no unit.
+
+**How it fits:** One [Measured](#Measured) for each input, in the order of [mach_from_impact_pressure](#mach_from_impact_pressure). [mach_from_impact_pressure](#mach_from_impact_pressure) — the plain call.
+
+**Result:** see the units above.
+
+**Example:**
+```rust
+use ricemath_aero_basic::airspeed::mach_from_impact_pressure_u;
+use ricemath_aero_basic::uncertain::Measured;
+let m = |v, s| Measured::new(v, s).unwrap();
+let r = mach_from_impact_pressure_u(m(13861.45_f64, 50.0), m(26436.0, 50.0)).unwrap();
+assert!((r.value - 0.8).abs() < 1e-6 && r.std_dev > 0.0);```
+
+**It fails when:** `Plain` with the error of the plain call; `Unavailable` at Mach 0.
+
+**Uncertain form:** this function is the uncertain form.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### cas_from_mach_u
+
+**In plain words:** Gives the calibrated airspeed from measured Mach number and static pressure, with its standard deviation.
+
+**More detail:** First-order rule: `CAS = a0 M'(x)` with `x = (P/P0) f(M)`; so `dCAS/dM = a0 (P/P0) f'(M) / f'(M')` and `dCAS/dP = a0 (f(M)/P0) / f'(M')`. The value is the plain result, bit for bit. Units: Mach without unit, pressure in Pa; the result is in m/s.
+
+**How it fits:** One [Measured](#Measured) for each input, in the order of [cas_from_mach](#cas_from_mach). [cas_from_mach](#cas_from_mach) — the plain call.
+
+**Result:** see the units above.
+
+**Example:**
+```rust
+use ricemath_aero_basic::airspeed::cas_from_mach_u;
+use ricemath_aero_basic::uncertain::Measured;
+let m = |v, s| Measured::new(v, s).unwrap();
+let r = cas_from_mach_u(m(0.8_f64, 0.01), m(26436.0, 100.0)).unwrap();
+assert!((r.value - 146.984325607764).abs() < 1e-3 && r.std_dev > 0.0);```
+
+**It fails when:** `Plain` with the error of the plain call; `Unavailable` at Mach 0.
+
+**Uncertain form:** this function is the uncertain form.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### tas_from_cas_u
+
+**In plain words:** Gives the true airspeed from measured calibrated airspeed, static pressure and temperature, with its standard deviation.
+
+**More detail:** First-order rule: `M` from `x = (P0/P) f(CAS/a0)`; `dM/dCAS = (P0/P) f'(CAS/a0) / (a0 f'(M))`, `dM/dP = -(x/P) / f'(M)`, and `TAS = M sqrt(g R T)`. The value is the plain result, bit for bit. Units: m/s, Pa and K; the result is in m/s.
+
+**How it fits:** One [Measured](#Measured) for each input, in the order of [tas_from_cas](#tas_from_cas). [tas_from_cas](#tas_from_cas) — the plain call.
+
+**Result:** see the units above.
+
+**Example:**
+```rust
+use ricemath_aero_basic::airspeed::tas_from_cas_u;
+use ricemath_aero_basic::uncertain::Measured;
+let m = |v, s| Measured::new(v, s).unwrap();
+let r = tas_from_cas_u(m(150.0_f64, 1.0), m(26436.0, 100.0), m(223.15, 1.0)).unwrap();
+assert!(r.value > 150.0 && r.std_dev > 0.0);```
+
+**It fails when:** `Plain` with the error of the plain call; `Unavailable` at Mach 0.
+
+**Uncertain form:** this function is the uncertain form.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### total_temperature_u
+
+**In plain words:** Gives the total temperature from measured static temperature, Mach number and recovery factor, with its standard deviation.
+
+**More detail:** First-order rule: `dTt/dT = 1 + r (g-1)/2 M^2`, `dTt/dM = T r (g-1) M`, `dTt/dr = T (g-1)/2 M^2`. The value is the plain result, bit for bit. Units: K, Mach without unit, factor without unit; the result is in K.
+
+**How it fits:** One [Measured](#Measured) for each input, in the order of [total_temperature](#total_temperature). [total_temperature](#total_temperature) — the plain call.
+
+**Result:** see the units above.
+
+**Example:**
+```rust
+use ricemath_aero_basic::airspeed::total_temperature_u;
+use ricemath_aero_basic::uncertain::Measured;
+let m = |v, s| Measured::new(v, s).unwrap();
+let r = total_temperature_u(m(223.15_f64, 0.5), m(0.8, 0.01), m(1.0, 0.0)).unwrap();
+assert!((r.value - 251.7132).abs() < 1e-9 && r.std_dev > 0.0);```
+
+**It fails when:** `Plain` with the error of the plain call.
+
+**Uncertain form:** this function is the uncertain form.
+
+**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### sutherland_viscosity
+
+**In plain words:** Gives the dynamic viscosity from Sutherland's law.
+
+**More detail:** Units: `t` and `t_ref` in K, `mu_ref` in Pa s, `s` (Sutherland temperature) in K; the result is in Pa s. Valid range: `t`, `mu_ref`, `t_ref` greater than 0, `s >= 0`, all finite. Citation: Wikipedia "Temperature dependence of viscosity" (read 2026-12-24, via the task text).
+
+**How it fits:** Give the constants of your gas from a source you trust. [kinematic_viscosity](#kinematic_viscosity) — divide by the density.
+
+**Result:** see the units above.
+
+**Example:**
+```rust
+use ricemath_aero_basic::viscosity::sutherland_viscosity;
+let mu = sutherland_viscosity(300.0_f64, 1.716e-5, 273.15, 110.4).unwrap();
+assert!((mu - 1.8459162511975804e-5).abs() < 1e-17);```
+
+**It fails when:** [`Error::InvalidInput`] for a bad argument.
+
+**Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Method:** see the module doc of `viscosity` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### kinematic_viscosity
+
+**In plain words:** Gives the kinematic viscosity `nu = mu / rho`.
+
+**More detail:** Units: `mu` in Pa s, `density` in kg/m^3; the result is in m^2/s. Valid range: both greater than 0. Citation: the definition of the kinematic viscosity.
+
+**How it fits:** Use with [sutherland_viscosity](#sutherland_viscosity). [reynolds_number](#reynolds_number) — uses `mu` and the density.
+
+**Result:** see the units above.
+
+**Example:**
+```rust
+use ricemath_aero_basic::viscosity::kinematic_viscosity;
+assert_eq!(kinematic_viscosity(2.0e-5_f64, 2.0).unwrap(), 1.0e-5);```
+
+**It fails when:** [`Error::InvalidInput`] for a bad argument.
+
+**Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Method:** see the module doc of `viscosity` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### reynolds_number
+
+**In plain words:** Gives the Reynolds number `rho V L / mu`.
+
+**More detail:** Units: `density` in kg/m^3, `speed` in m/s, `length` in m, `mu` in Pa s; the result has no unit. Valid range: `speed >= 0`, the others greater than 0. Citation: the definition of the Reynolds number.
+
+**How it fits:** Use the chord as the length for an airfoil. [reynolds_per_length](#reynolds_per_length) — from the Mach number.
+
+**Result:** see the units above.
+
+**Example:**
+```rust
+use ricemath_aero_basic::viscosity::reynolds_number;
+let re = reynolds_number(1.225_f64, 50.0, 1.0, 1.8e-5).unwrap();
+assert!((re - 3.402777777777778e6).abs() < 1e-3);```
+
+**It fails when:** [`Error::InvalidInput`] for a bad argument.
+
+**Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Method:** see the module doc of `viscosity` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+### reynolds_per_length
+
+**In plain words:** Gives the Reynolds number per metre of air, `rho V / mu`, from the Mach number.
+
+**More detail:** `rho = P / (R T)`, `V = M sqrt(g R T)`. Units: `mach` without unit, `static_pressure` in Pa, `temperature` in K, `mu` in Pa s; the result is in 1/m. Valid range: `mach >= 0`, the others greater than 0. Citation: the definition of the Reynolds number; the ideal gas law.
+
+**How it fits:** Multiply by the chord length. [reynolds_number](#reynolds_number) — from the speed.
+
+**Result:** see the units above.
+
+**Example:**
+```rust
+use ricemath_aero_basic::viscosity::reynolds_per_length;
+let r = reynolds_per_length(0.0_f64, 101325.0, 288.15, 1.8e-5).unwrap();
+assert_eq!(r, 0.0);```
+
+**It fails when:** [`Error::InvalidInput`] for a bad argument.
+
+**Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Method:** see the module doc of `viscosity` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
