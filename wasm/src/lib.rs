@@ -568,6 +568,11 @@ mod tests {
         // The import-free wasm ABI cannot pass a section callback; the page explains it.
         let mut expected = exports;
         assert!(expected.remove("lifting_line_nonlinear"));
+        // The six atmosphere functions are not in the module yet; the page says so.
+        for name in ["standard_atmosphere", "geopotential_altitude", "geometric_altitude", "pressure_altitude", "density_altitude", "prandtl_glauert"] {
+            assert!(expected.remove(name));
+        }
+        assert!(include_str!("../../docs/wasm.md").contains("Not yet in this language: standard_atmosphere"));
         assert!(include_str!("../../docs/wasm.md")
             .contains("Not in this language: lifting_line_nonlinear"));
         assert_eq!(names, expected);

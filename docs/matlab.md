@@ -2634,6 +2634,170 @@ Printed output:
 
 **Method:** The Rust NACA section equations through the C library.
 
+### `standard_atmosphere`
+
+**In plain words:** Gives temperature, pressure, density and speed of sound of the 1976 standard atmosphere.
+
+**Call:** `r = ricemath.aerobasic.standard_atmosphere(11000)`. Use single inputs for single precision.
+
+**Inputs:** Geopotential altitude h in m, from -5000 to 84852.
+
+**Result:** Struct fields `T` in K, `P` in Pa, `rho` in kg/m^3 and `a` in m/s.
+
+**Errors:** One output throws `ricemath:aerobasic:invalid_input` for a value out of range, or `ricemath:aerobasic:not_finite` for a nonfinite result. Two outputs return an error detail record.
+
+**Example:**
+
+```matlab
+r = ricemath.aerobasic.standard_atmosphere(11000);
+fprintf('%.2f %.1f\n', r.T, r.P);
+```
+
+Printed output:
+
+```text
+216.65 22632.1
+```
+
+**Method:** The Rust standard atmosphere module through the C library (1976 model, see docs/expansion/standard-atmosphere.md).
+
+### `geopotential_altitude`
+
+**In plain words:** Turns a geometric altitude into the geopotential altitude.
+
+**Call:** `h = ricemath.aerobasic.geopotential_altitude(10000, 6356766)`. Use single inputs for single precision.
+
+**Inputs:** Geometric altitude z in m and earth radius r0 in m (the standard uses 6356766).
+
+**Result:** One number: the geopotential altitude in m.
+
+**Errors:** One output throws `ricemath:aerobasic:invalid_input` for a value out of range, or `ricemath:aerobasic:not_finite` for a nonfinite result. Two outputs return an error detail record.
+
+**Example:**
+
+```matlab
+h = ricemath.aerobasic.geopotential_altitude(10000, 6356766);
+fprintf('%.3f\n', h);
+```
+
+Printed output:
+
+```text
+9984.293
+```
+
+**Method:** The Rust standard atmosphere module through the C library (1976 model, see docs/expansion/standard-atmosphere.md).
+
+### `geometric_altitude`
+
+**In plain words:** Turns a geopotential altitude into the geometric altitude. It is the inverse of `geopotential_altitude`.
+
+**Call:** `z = ricemath.aerobasic.geometric_altitude(10000, 6356766)`. Use single inputs for single precision.
+
+**Inputs:** Geopotential altitude h in m and earth radius r0 in m.
+
+**Result:** One number: the geometric altitude in m.
+
+**Errors:** One output throws `ricemath:aerobasic:invalid_input` for a value out of range, or `ricemath:aerobasic:not_finite` for a nonfinite result. Two outputs return an error detail record.
+
+**Example:**
+
+```matlab
+z = ricemath.aerobasic.geometric_altitude(10000, 6356766);
+fprintf('%.3f\n', z);
+```
+
+Printed output:
+
+```text
+10015.756
+```
+
+**Method:** The Rust standard atmosphere module through the C library (1976 model, see docs/expansion/standard-atmosphere.md).
+
+### `pressure_altitude`
+
+**In plain words:** Gives the geopotential altitude where the standard atmosphere has a given pressure.
+
+**Call:** `h = ricemath.aerobasic.pressure_altitude(22632.06)`. Use single inputs for single precision.
+
+**Inputs:** Pressure p in Pa, inside the range of the standard atmosphere.
+
+**Result:** One number: the geopotential altitude in m.
+
+**Errors:** One output throws `ricemath:aerobasic:invalid_input` for a value out of range, or `ricemath:aerobasic:not_finite` for a nonfinite result. Two outputs return an error detail record.
+
+**Example:**
+
+```matlab
+s = ricemath.aerobasic.standard_atmosphere(11000);
+h = ricemath.aerobasic.pressure_altitude(s.P);
+fprintf('%.1f\n', h);
+```
+
+Printed output:
+
+```text
+11000.0
+```
+
+**Method:** The Rust standard atmosphere module through the C library (1976 model, see docs/expansion/standard-atmosphere.md).
+
+### `density_altitude`
+
+**In plain words:** Gives the geopotential altitude where the standard atmosphere has a given density.
+
+**Call:** `h = ricemath.aerobasic.density_altitude(0.3639)`. Use single inputs for single precision.
+
+**Inputs:** Density rho in kg/m^3, inside the range of the standard atmosphere.
+
+**Result:** One number: the geopotential altitude in m.
+
+**Errors:** One output throws `ricemath:aerobasic:invalid_input` for a value out of range, or `ricemath:aerobasic:not_finite` for a nonfinite result. Two outputs return an error detail record.
+
+**Example:**
+
+```matlab
+s = ricemath.aerobasic.standard_atmosphere(11000);
+h = ricemath.aerobasic.density_altitude(s.rho);
+fprintf('%.1f\n', h);
+```
+
+Printed output:
+
+```text
+11000.0
+```
+
+**Method:** The Rust standard atmosphere module through the C library (1976 model, see docs/expansion/standard-atmosphere.md).
+
+### `prandtl_glauert`
+
+**In plain words:** Corrects an incompressible lift or pressure coefficient for a Mach number below 1.
+
+**Call:** `c = ricemath.aerobasic.prandtl_glauert(0.5, 0.6)`. Use single inputs for single precision.
+
+**Inputs:** Incompressible value, and Mach number from 0 to below 1 (the theory does not hold near Mach 1).
+
+**Result:** One number: the corrected value, `value / sqrt(1 - mach^2)`.
+
+**Errors:** One output throws `ricemath:aerobasic:invalid_input` for a value out of range, or `ricemath:aerobasic:not_finite` for a nonfinite result. Two outputs return an error detail record.
+
+**Example:**
+
+```matlab
+c = ricemath.aerobasic.prandtl_glauert(0.5, 0.6);
+fprintf('%.3f\n', c);
+```
+
+Printed output:
+
+```text
+0.625
+```
+
+**Method:** The Rust standard atmosphere module through the C library (1976 model, see docs/expansion/standard-atmosphere.md).
+
 ## Errors
 
 Every function has two call forms:

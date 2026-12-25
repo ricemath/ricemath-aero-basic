@@ -13,10 +13,20 @@ def test_every_fixture_row_has_the_bits_of_the_core(name: str) -> None:
     """Each row gives the result bits, or the status and the argument name, of the core."""
     module = layer(name)
     lines = rows()
-    # Expanded wing references are replayed independently by test_general.py.
+    # test_general.py replays the expanded wings and test_atmosphere.py the atmosphere.
     expanded = {
         n + suffix
-        for n in ("vlm_general", "lifting_line_general", "lifting_line_nonlinear")
+        for n in (
+            "vlm_general",
+            "lifting_line_general",
+            "lifting_line_nonlinear",
+            "standard_atmosphere",
+            "geopotential_altitude",
+            "geometric_altitude",
+            "pressure_altitude",
+            "density_altitude",
+            "prandtl_glauert",
+        )
         for suffix in ("", "_f32")
     }
     assert {function_name(row) for row in lines} | expanded == set(_types.FORMS)

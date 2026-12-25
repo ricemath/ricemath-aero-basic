@@ -15,6 +15,7 @@ program reference
   call run_file('../tests/data/naca5_reflexed.tsv', 2)
   call run_file('../tests/data/vlm_general.tsv', 3)
   call run_file('../tests/data/lifting_line_general.tsv', 4)
+  call run_file('../tests/fixtures/atmosphere.tsv', 5)
   if (rows < 150) error stop 'too few reference rows'
   write (*, '(a,i0,a,i0,a)') 'reference: ', rows, ' rows, ', failures, ' differences'
   call invalid_inputs()
@@ -85,6 +86,7 @@ contains
       case (2); call row_naca5(trim(line))
       case (3); call row_vlm(trim(line))
       case (4); call row_lifting(trim(line))
+      case (5); call row_atmosphere(trim(line))
       end select
     end do
     close (unit)
@@ -213,6 +215,59 @@ contains
     call compare(out(index + 1), o, k * eps * max(abs(o), 0.01_c_double), trim(line))
   end subroutine row_lifting
 
+  subroutine row_atmosphere(line)
+    character(len=*), intent(in) :: line
+    character(len=2048) :: f(16), a(32)
+    integer :: nf, na, index
+    real(c_double) :: v(2), want, got, out4(4), out1
+    integer(c_int32_t) :: status
+    call split(line, achar(9), f, nf)
+    call split(trim(f(3)), ',', a, na)
+    read (a(1), *) v(1)
+    v(2) = 0.0_c_double
+    if (na > 1) read (a(2), *) v(2)
+    read (f(4), *) want
+    select case (trim(f(1)))
+    case ('standard_atmosphere')
+      call aerobasic_standard_atmosphere(v(1), out4, status)
+      index = index_of(trim(f(2)))
+      got = out4(index)
+      call check(status == RM_AEROBASIC_OK, 'atmosphere status')
+      call compare(got, want, 1.0e-12_c_double * abs(want), trim(line))
+      return
+    case ('geopotential_altitude')
+      call aerobasic_geopotential_altitude(v(1), v(2), out1, status)
+    case ('geometric_altitude')
+      call aerobasic_geometric_altitude(v(1), v(2), out1, status)
+    case ('pressure_altitude')
+      call aerobasic_pressure_altitude(v(1), out1, status)
+    case ('density_altitude')
+      call aerobasic_density_altitude(v(1), out1, status)
+    case default
+      call aerobasic_prandtl_glauert(v(1), v(2), out1, status)
+    end select
+    call check(status == RM_AEROBASIC_OK, 'atmosphere status')
+    select case (trim(f(1)))
+    case ('geopotential_altitude', 'geometric_altitude')
+      call compare(out1, want, max(1.0e-14_c_double * abs(want), 1.0e-9_c_double), trim(line))
+    case ('prandtl_glauert')
+      call compare(out1, want, 1.0e-14_c_double * abs(want), trim(line))
+    case default
+      call compare(out1, want, 1.0e-7_c_double, trim(line))
+    end select
+  end subroutine row_atmosphere
+
+  !> Position of a result name of standard_atmosphere: T, P, rho, a.
+  integer function index_of(name)
+    character(len=*), intent(in) :: name
+    select case (name)
+    case ('T'); index_of = 1
+    case ('P'); index_of = 2
+    case ('rho'); index_of = 3
+    case default; index_of = 4
+    end select
+  end function index_of
+
   subroutine invalid_inputs()
     real(c_double) :: out(4), none(0), mref(2)
     real(c_double), target :: ctx(2)
@@ -221,6 +276,11 @@ contains
     ! Given a bad input, when a new function runs, then the status is invalid input and the program goes on.
     call aerobasic_naca6_mean_line(2.0_c_double, 0.4_c_double, 0.5_c_double, out, status, field)
     call check(aerobasic_kind(status) == RM_AEROBASIC_INVALID_INPUT, 'naca6_mean_line bad a')
+    ! Given an altitude out of range, when the atmosphere runs, then the status is invalid input.
+    call aerobasic_standard_atmosphere(90000.0_c_double, out, status, field)
+    call check(aerobasic_kind(status) == RM_AEROBASIC_INVALID_INPUT, 'standard_atmosphere bad h')
+    call aerobasic_prandtl_glauert(1.0_c_double, 1.5_c_double, out(1), status, field)
+    call check(aerobasic_kind(status) == RM_AEROBASIC_INVALID_INPUT, 'prandtl_glauert bad mach')
     call aerobasic_naca6_mean_line_g_h(-1.0_c_double, out, status, field)
     call check(aerobasic_kind(status) == RM_AEROBASIC_INVALID_INPUT, 'naca6_mean_line_g_h bad a')
     call aerobasic_naca5_reflex_constants(999_c_int32_t, out, status, field)

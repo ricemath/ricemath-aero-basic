@@ -239,6 +239,7 @@ python3 -I tools/lint/check_fn_docs.py
 python3 -I tools/lint/check_fn_docs.py --self-test
 step "C library: generated header is current"
 python3 -I tools/gen_capi.py --check
+python3 -I tools/gen_keep.py --check
 step "C library: header is valid C99 and C++11"
 printf '#include "ricemath_aerobasic.h"\n' | gcc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -fsyntax-only -x c -
 printf '#include "ricemath_aerobasic.h"\n' | g++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -fsyntax-only -x c++ -
@@ -295,7 +296,7 @@ java --enable-native-access=ALL-UNNAMED -Dricemath.aero-basic.lib="$java_native_
 java --enable-native-access=ALL-UNNAMED -Dricemath.aero-basic.lib="$java_native_lib" -cp target/java com.ricemath.aerobasic.LoaderTest "$java_native_lib"
 java --enable-native-access=ALL-UNNAMED -cp target/java com.ricemath.aerobasic.MeasuredTest
 java --enable-native-access=ALL-UNNAMED -Dricemath.aero-basic.lib="$java_native_lib" -cp target/java com.ricemath.aerobasic.PropagateTest
-for java_test in BindingTest ReplayTest Example; do
+for java_test in BindingTest ReplayTest AtmosphereTest Example; do
   java --enable-native-access=ALL-UNNAMED -Dricemath.aero-basic.lib="$java_native_lib" -cp target/java "com.ricemath.aerobasic.$java_test"
 done
 awk '/^<!-- expected output of Java Example -->$/ { m = 1; next }
@@ -481,7 +482,31 @@ RICEMATH_AERO_BASIC_PYO3="$PWD/target/pyo3/module" RICEMATH_AERO_BASIC_RESULTS="
   PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 \
   python3 -m pytest -q -p no:cacheprovider --ignore python/tests/test_wheel.py python/tests
 
+step "Python: free-threaded feature check, source package content and install without a built C library"
+cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 --no-default-features --features free-threaded
+# The copies of the licence files in python/ (made for the wheel) are also in the package from the root.
+rm -f python/LICENSE-MIT python/LICENSE-APACHE
+sdist_dir=$(mktemp -d "$PWD/target/sdist-run-XXXXXX")
+(cd python && CARGO_TARGET_DIR="$PWD/../target/pyo3" maturin sdist --out "$sdist_dir")
+python3 -I - "$sdist_dir" <<'PY'
+import sys
+import tarfile
+from pathlib import Path
+
+archive = next(Path(sys.argv[1]).glob("*.tar.gz"))
+names = tarfile.open(archive).getnames()
+tails = {name.partition("/")[2] for name in names}
+for need in ("Cargo.toml", "Cargo.lock", "src/lib.rs", "capi/Cargo.toml", "capi/src/lib.rs",
+             "python/pyo3/Cargo.toml", "python/pyo3/Cargo.lock", "python/pyo3/src/lib.rs",
+             "python/pyo3/src/keep.rs", "LICENSE-MIT", "LICENSE-APACHE"):
+    assert need in tails, f"the source package has no {need}"
+bad = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd")) or "/_lib/" in n]
+assert not bad, f"built files in the source package: {bad}"
+PY
+CARGO_NET_OFFLINE=true bash tools/python/sdist_install_check.sh "$sdist_dir" "$PWD/target/pyo3/family_results.tsv"
+
 step "Python: wheel build, install and tests of the installed wheel"
+cp LICENSE-MIT LICENSE-APACHE python/
 mkdir -p python/pyrmathaerobasic/_lib
 cp target/release/libricemath_aero_basic_capi.so python/pyrmathaerobasic/_lib/
 # A new folder for each run: one wheel and a new virtual environment.

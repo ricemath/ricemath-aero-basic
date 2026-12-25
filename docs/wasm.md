@@ -1013,3 +1013,7 @@ Not in this language: lifting_line_nonlinear
 
 
 The packed `call` ABI appends function 28 `lifting_line_general` with arguments `[AR,taper,a0,...alpha]`, and function 29 `vlm_general` with `[AR,taper,sweep,alpha,strips,rows,spacing,dihedral,xref,zref,...slopes]`. Counts and spacing remain f64 numbers even for f32 calls. The earlier function numbers and results are unchanged.
+
+Not yet in this language: standard_atmosphere, geopotential_altitude, geometric_altitude, pressure_altitude, density_altitude, prandtl_glauert
+
+The WebAssembly module and its wrapper do not have the standard atmosphere functions yet. The C library has them. A later task must add them to the module.

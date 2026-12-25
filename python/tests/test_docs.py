@@ -36,7 +36,8 @@ def test_guide_examples_run() -> None:
     """Each Python block of the guides runs."""
     codes = [code for path in GUIDES for code in blocks(path.read_text(encoding="utf-8"), "python")]
     assert len(codes) > 4
-    assert run(codes[1]).endswith("\n0.060017\n")
+    assert run(codes[2]).endswith("\n0.060017\n")
+    assert run(codes[1]) == "101325\n-0.75\n"
     for code in codes:
         run(code)
 
@@ -86,7 +87,10 @@ def test_project_metadata() -> None:
     assert PROJECT["license"] == crate["license"]
     assert PROJECT["dependencies"] == []
     for name in PROJECT["license-files"]:
-        assert (ROOT / "python" / name).read_bytes() == (ROOT / name).read_bytes()
+        # The copy in python/ is made for the wheel build and is not tracked: the root file counts.
+        assert (ROOT / name).is_file()
+        copy = ROOT / "python" / name
+        assert not copy.exists() or copy.read_bytes() == (ROOT / name).read_bytes()
     for url in PROJECT["urls"].values():
         assert url.startswith(crate["repository"])
         assert not url.startswith(MAIN) or Path(ROOT / url.removeprefix(MAIN)).is_file()
