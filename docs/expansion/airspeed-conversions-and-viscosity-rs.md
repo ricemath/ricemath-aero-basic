@@ -81,5 +81,9 @@ relative 1e-12 (bound of `tests/airspeed.rs`). The round trips Mach to CAS to Ma
 Task AERO-AIRSPEED-AND-VISCOSITY-C-BINDINGS. These languages have every function of the list above now:
 Rust, C (`capi/`, `rm_aerobasic_` names, `double` and `_f32`), C# (`csharp/`, class `Aero`) and MATLAB and Octave
 (`matlab/`, package `ricemath.aerobasic`). The `_u` forms with `Measured` inputs are Rust only, as in the
-other modules. These seven languages do not have the functions yet: Java, Python, Perl, R, Fortran, COBOL and the Excel XLL.
+other modules. These languages do not have the functions yet: Java, Python, Perl, R, Fortran, COBOL and the Excel XLL.
 Each has its own later task. The C, C# and MATLAB/Octave tests replay `tests/fixtures/airspeed.tsv`.
+
+Task AERO-AIRSPEED-AND-VISCOSITY-NATIVE-PORTS. These languages have the functions now too: Go (`go/`, native port),
+Ada (`ada/`, native port), WebAssembly and JavaScript (`wasm/`) and the Excel add-in (`excel/`, with optional unit text
+for speeds). The `_u` forms with `Measured` inputs stay Rust only. Each language page names any function it cannot offer.
