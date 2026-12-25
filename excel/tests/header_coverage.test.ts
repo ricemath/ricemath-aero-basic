@@ -49,7 +49,8 @@ await test("every function of the C header is a custom function, or has a reason
   const header = readFileSync(join(root, "capi/include/ricemath_aerobasic.h"), "utf8");
   const source =
     readFileSync(join(root, "excel/src/functions.ts"), "utf8") +
-    readFileSync(join(root, "excel/src/functions_u.ts"), "utf8");
+    readFileSync(join(root, "excel/src/functions_u.ts"), "utf8") +
+    readFileSync(join(root, "excel/src/functions_air.ts"), "utf8");
   const names = new Set<string>();
   for (const m of header.matchAll(/rm_aerobasic_([a-z0-9_]+)\(/g)) {
     const name = m[1] ?? "";
