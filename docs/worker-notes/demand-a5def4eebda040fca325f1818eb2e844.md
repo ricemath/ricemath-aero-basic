@@ -2,3 +2,4 @@
 - Scope limited: ada/, docs/pages, CHANGELOG, tests/ new coverage only.
 - Found hess_smith already in ada/src/...panel.adb on branch (not in base). Next: build AUnit runner and run it.
 - 2026-12-25T17:46:10Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-a5def4eebda040fca325f1818eb2e844.md.
+- Built Ada lib + AUnit runner: panel hess_smith tests and header coverage pass; 2 Thwaites errors need target/perl fixture from earlier gate step (env, not this change). Added CHANGELOG line. Committing.
