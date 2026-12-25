@@ -1,0 +1,67 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: airspeed
+module: airspeed
+status: implemented
+row: AERO-AIRSPEED-CONVERSIONS-AND-VISCOSITY-RS
+items: [impact_pressure, impact_pressure_gamma, mach_from_impact_pressure, mach_from_impact_pressure_gamma, cas_from_mach, mach_from_cas, tas_from_mach, mach_from_tas, cas_from_tas, tas_from_cas, eas_from_mach, eas_from_tas, tas_from_eas, eas_from_cas, dynamic_pressure, dynamic_pressure_gamma, dynamic_pressure_from_tas, compressibility_ratio, total_temperature, static_temperature, knots_to_ms, feet_to_m, impact_pressure_at_altitude, cas_from_mach_at_altitude, mach_from_cas_at_altitude, tas_from_mach_at_altitude, tas_from_cas_at_altitude, cas_from_tas_at_altitude, eas_from_cas_at_altitude, dynamic_pressure_at_altitude, mach_from_impact_pressure_u, cas_from_mach_u, tas_from_cas_u, total_temperature_u]
+signatures: |
+  pub fn impact_pressure<T: Float>(mach: T, static_pressure: T) -> Result<T, Error>
+  pub fn impact_pressure_gamma<T: Float>(mach: T, static_pressure: T, gamma: T) -> Result<T, Error>
+  pub fn mach_from_impact_pressure<T: Float>(qc: T, static_pressure: T) -> Result<T, Error>
+  pub fn mach_from_impact_pressure_gamma<T: Float>(qc: T, static_pressure: T, gamma: T) -> Result<T, Error>
+  pub fn cas_from_mach<T: Float>(mach: T, static_pressure: T) -> Result<T, Error>
+  pub fn mach_from_cas<T: Float>(cas: T, static_pressure: T) -> Result<T, Error>
+  pub fn tas_from_mach<T: Float>(mach: T, temperature: T) -> Result<T, Error>
+  pub fn mach_from_tas<T: Float>(tas: T, temperature: T) -> Result<T, Error>
+  pub fn cas_from_tas<T: Float>(tas: T, static_pressure: T, temperature: T) -> Result<T, Error>
+  pub fn tas_from_cas<T: Float>(cas: T, static_pressure: T, temperature: T) -> Result<T, Error>
+  pub fn eas_from_mach<T: Float>(mach: T, static_pressure: T) -> Result<T, Error>
+  pub fn eas_from_tas<T: Float>(tas: T, density: T) -> Result<T, Error>
+  pub fn tas_from_eas<T: Float>(eas: T, density: T) -> Result<T, Error>
+  pub fn eas_from_cas<T: Float>(cas: T, static_pressure: T) -> Result<T, Error>
+  pub fn dynamic_pressure<T: Float>(mach: T, static_pressure: T) -> Result<T, Error>
+  pub fn dynamic_pressure_gamma<T: Float>(mach: T, static_pressure: T, gamma: T) -> Result<T, Error>
+  pub fn dynamic_pressure_from_tas<T: Float>(tas: T, density: T) -> Result<T, Error>
+  pub fn compressibility_ratio<T: Float>(mach: T) -> Result<T, Error>
+  pub fn total_temperature<T: Float>(static_temperature: T, mach: T, recovery_factor: T) -> Result<T, Error>
+  pub fn static_temperature<T: Float>(total_temperature: T, mach: T, recovery_factor: T) -> Result<T, Error>
+  pub fn knots_to_ms<T: Float>(knots: T) -> Result<T, Error>
+  pub fn feet_to_m<T: Float>(feet: T) -> Result<T, Error>
+  pub fn impact_pressure_at_altitude<T: Float>(mach: T, altitude: T) -> Result<T, Error>
+  pub fn cas_from_mach_at_altitude<T: Float>(mach: T, altitude: T) -> Result<T, Error>
+  pub fn mach_from_cas_at_altitude<T: Float>(cas: T, altitude: T) -> Result<T, Error>
+  pub fn tas_from_mach_at_altitude<T: Float>(mach: T, altitude: T) -> Result<T, Error>
+  pub fn tas_from_cas_at_altitude<T: Float>(cas: T, altitude: T) -> Result<T, Error>
+  pub fn cas_from_tas_at_altitude<T: Float>(tas: T, altitude: T) -> Result<T, Error>
+  pub fn eas_from_cas_at_altitude<T: Float>(cas: T, altitude: T) -> Result<T, Error>
+  pub fn dynamic_pressure_at_altitude<T: Float>(mach: T, altitude: T) -> Result<T, Error>
+  pub fn mach_from_impact_pressure_u<T: Float>(qc: Measured<T>, static_pressure: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn cas_from_mach_u<T: Float>(mach: Measured<T>, static_pressure: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn tas_from_cas_u<T: Float>(cas: Measured<T>, static_pressure: Measured<T>, temperature: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn total_temperature_u<T: Float>(static_temperature: Measured<T>, mach: Measured<T>, recovery_factor: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+summary: "Impact and dynamic pressure, Mach number, calibrated, true and equivalent airspeed, total temperature, unit helpers, standard-altitude forms and first-order uncertain forms"
+fixture: airspeed.tsv impact_pressure
+formula: "qc/P = (1 + (g-1)/2 M^2)^(g/(g-1)) - 1 for M <= 1; Pt2/P = [(g+1)^2 M^2/(4 g M^2 - 2 (g-1))]^(g/(g-1)) (1 - g + 2 g M^2)/(g+1) above; CAS = a0 M(qc/P0); EAS = a0 M sqrt(P/P0); q = g/2 P M^2; Tt = T (1 + r (g-1)/2 M^2)"
+range_note: "mach >= 0; pressure, temperature, density > 0; gamma > 1; 0 <= r <= 1; results up to Mach 10 in the inverse of the impact pressure"
+citations:
+  - source: "Wikipedia, Impact pressure and Calibrated airspeed (isentropic and Rayleigh pitot relations, air g = 1.4)"
+    locator: "missing"
+    read: via
+    via: "the task AERO-AIRSPEED-CONVERSIONS-AND-VISCOSITY-RS (text of the task, read 2026-12-24); the NASA and NACA primary reports were not read"
+  - source: "Equivalent airspeed, dynamic pressure, total temperature and the true airspeed (derived in the task text)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.3.0"
+    locator: "route O values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 50 digits, own bisection for the inverses, 80 cases (Mach 0 to 5, pressures of 0 to 30 km as plain numbers), tools/oracle/gen_airspeed.py"
+    test: tests/airspeed.rs
+  - route: X
+    what: "the check values of the task text (to their printed digits)"
+    test: tests/airspeed.rs
+  - route: P
+    what: "round trips to 1e-12, value and slope continuity at Mach 1 and CAS = a0, uncertain forms against central differences, one invalid input per limited argument"
+    test: tests/airspeed.rs
+types: [f32, f64]

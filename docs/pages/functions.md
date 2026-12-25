@@ -880,7 +880,8 @@ assert!((v + 0.75).abs() < 1e-12);
 ```rust
 use ricemath_aero_basic::airspeed::impact_pressure_gamma;
 let qc = impact_pressure_gamma(0.8_f64, 26436.0, 1.4).unwrap();
-assert!((qc - 13861.452492692433).abs() < 1e-8);```
+assert!((qc - 13861.452492692433).abs() < 1e-8);
+```
 
 **It fails when:** [`Error::InvalidInput`] for a bad argument; [`Error::NotFinite`] for an overflow.
 
@@ -902,7 +903,8 @@ assert!((qc - 13861.452492692433).abs() < 1e-8);```
 ```rust
 use ricemath_aero_basic::airspeed::impact_pressure;
 let qc = impact_pressure(0.8_f64, 26436.0).unwrap();
-assert!((qc - 13861.452492692433).abs() < 1e-8);```
+assert!((qc - 13861.452492692433).abs() < 1e-8);
+```
 
 **It fails when:** [`Error::InvalidInput`] for a bad argument.
 
@@ -924,7 +926,8 @@ assert!((qc - 13861.452492692433).abs() < 1e-8);```
 ```rust
 use ricemath_aero_basic::airspeed::mach_from_impact_pressure_gamma;
 let m = mach_from_impact_pressure_gamma(13861.452492692433_f64, 26436.0, 1.4).unwrap();
-assert!((m - 0.8).abs() < 1e-12);```
+assert!((m - 0.8).abs() < 1e-12);
+```
 
 **It fails when:** [`Error::InvalidInput`] for a bad argument or a Mach number above 10.
 
@@ -946,7 +949,8 @@ assert!((m - 0.8).abs() < 1e-12);```
 ```rust
 use ricemath_aero_basic::airspeed::mach_from_impact_pressure;
 let m = mach_from_impact_pressure(13861.452492692433_f64, 26436.0).unwrap();
-assert!((m - 0.8).abs() < 1e-12);```
+assert!((m - 0.8).abs() < 1e-12);
+```
 
 **It fails when:** [`Error::InvalidInput`] for a bad argument or a Mach number above 10.
 
@@ -968,7 +972,8 @@ assert!((m - 0.8).abs() < 1e-12);```
 ```rust
 use ricemath_aero_basic::airspeed::cas_from_mach;
 let cas = cas_from_mach(0.8_f64, 26436.0).unwrap();
-assert!((cas - 146.984325607764).abs() < 1e-3);```
+assert!((cas - 146.984325607764).abs() < 1e-3);
+```
 
 **It fails when:** [`Error::InvalidInput`] for a bad argument or a result above `10 a0`.
 
@@ -990,7 +995,8 @@ assert!((cas - 146.984325607764).abs() < 1e-3);```
 ```rust
 use ricemath_aero_basic::airspeed::{cas_from_mach, mach_from_cas};
 let cas = cas_from_mach(0.8_f64, 26436.0).unwrap();
-assert!((mach_from_cas(cas, 26436.0).unwrap() - 0.8).abs() < 1e-12);```
+assert!((mach_from_cas(cas, 26436.0).unwrap() - 0.8).abs() < 1e-12);
+```
 
 **It fails when:** [`Error::InvalidInput`] for a bad argument or a Mach number above 10.
 
@@ -1012,7 +1018,8 @@ assert!((mach_from_cas(cas, 26436.0).unwrap() - 0.8).abs() < 1e-12);```
 ```rust
 use ricemath_aero_basic::airspeed::tas_from_mach;
 let v = tas_from_mach(1.0_f64, 288.15).unwrap();
-assert!((v - 340.294).abs() < 1e-3);```
+assert!((v - 340.294).abs() < 1e-3);
+```
 
 **It fails when:** [`Error::InvalidInput`] for a bad argument.
 
@@ -1034,7 +1041,8 @@ assert!((v - 340.294).abs() < 1e-3);```
 ```rust
 use ricemath_aero_basic::airspeed::{mach_from_tas, tas_from_mach};
 let v = tas_from_mach(0.5_f64, 250.0).unwrap();
-assert!((mach_from_tas(v, 250.0).unwrap() - 0.5).abs() < 1e-14);```
+assert!((mach_from_tas(v, 250.0).unwrap() - 0.5).abs() < 1e-14);
+```
 
 **It fails when:** [`Error::InvalidInput`] for a bad argument.
 
@@ -1056,7 +1064,8 @@ assert!((mach_from_tas(v, 250.0).unwrap() - 0.5).abs() < 1e-14);```
 ```rust
 use ricemath_aero_basic::airspeed::cas_from_tas;
 let cas = cas_from_tas(0.0_f64, 26436.0, 223.15).unwrap();
-assert_eq!(cas, 0.0);```
+assert_eq!(cas, 0.0);
+```
 
 **It fails when:** [`Error::InvalidInput`] for a bad argument or a result above `10 a0`.
 
@@ -1078,7 +1087,8 @@ assert_eq!(cas, 0.0);```
 ```rust
 use ricemath_aero_basic::airspeed::{cas_from_tas, tas_from_cas};
 let tas = tas_from_cas(150.0_f64, 26436.0, 223.15).unwrap();
-assert!((cas_from_tas(tas, 26436.0, 223.15).unwrap() - 150.0).abs() < 1e-9);```
+assert!((cas_from_tas(tas, 26436.0, 223.15).unwrap() - 150.0).abs() < 1e-9);
+```
 
 **It fails when:** [`Error::InvalidInput`] for a bad argument or a Mach number above 10.
 
@@ -1100,7 +1110,8 @@ assert!((cas_from_tas(tas, 26436.0, 223.15).unwrap() - 150.0).abs() < 1e-9);```
 ```rust
 use ricemath_aero_basic::airspeed::eas_from_mach;
 let eas = eas_from_mach(0.8_f64, 26436.0).unwrap();
-assert!((eas / 340.294 - 0.4086293458196425).abs() < 1e-6);```
+assert!((eas / 340.294 - 0.4086293458196425).abs() < 1e-6);
+```
 
 **It fails when:** [`Error::InvalidInput`] for a bad argument.
 
@@ -1121,7 +1132,8 @@ assert!((eas / 340.294 - 0.4086293458196425).abs() < 1e-6);```
 **Example:**
 ```rust
 use ricemath_aero_basic::airspeed::eas_from_tas;
-assert!((eas_from_tas(100.0_f64, 1.225 / 4.0).unwrap() - 50.0).abs() < 0.01);```
+assert!((eas_from_tas(100.0_f64, 1.225 / 4.0).unwrap() - 50.0).abs() < 0.01);
+```
 
 **It fails when:** [`Error::InvalidInput`] for a bad argument.
 
@@ -1143,7 +1155,8 @@ assert!((eas_from_tas(100.0_f64, 1.225 / 4.0).unwrap() - 50.0).abs() < 0.01);```
 ```rust
 use ricemath_aero_basic::airspeed::{eas_from_tas, tas_from_eas};
 let e = eas_from_tas(120.0_f64, 0.5).unwrap();
-assert!((tas_from_eas(e, 0.5).unwrap() - 120.0).abs() < 1e-12);```
+assert!((tas_from_eas(e, 0.5).unwrap() - 120.0).abs() < 1e-12);
+```
 
 **It fails when:** [`Error::InvalidInput`] for a bad argument.
 
@@ -1165,7 +1178,8 @@ assert!((tas_from_eas(e, 0.5).unwrap() - 120.0).abs() < 1e-12);```
 ```rust
 use ricemath_aero_basic::airspeed::eas_from_cas;
 let eas = eas_from_cas(100.0_f64, 101325.0).unwrap();
-assert!((eas - 100.0).abs() < 1e-9);```
+assert!((eas - 100.0).abs() < 1e-9);
+```
 
 **It fails when:** [`Error::InvalidInput`] for a bad argument or a Mach number above 10.
 
@@ -1187,7 +1201,8 @@ assert!((eas - 100.0).abs() < 1e-9);```
 ```rust
 use ricemath_aero_basic::airspeed::dynamic_pressure_gamma;
 let q = dynamic_pressure_gamma(0.8_f64, 26436.0, 1.4).unwrap();
-assert!((q - 11843.328).abs() < 1e-6);```
+assert!((q - 11843.328).abs() < 1e-6);
+```
 
 **It fails when:** [`Error::InvalidInput`] for a bad argument.
 
@@ -1209,7 +1224,8 @@ assert!((q - 11843.328).abs() < 1e-6);```
 ```rust
 use ricemath_aero_basic::airspeed::dynamic_pressure;
 let q = dynamic_pressure(0.8_f64, 26436.0).unwrap();
-assert!((q - 11843.328).abs() < 1e-6);```
+assert!((q - 11843.328).abs() < 1e-6);
+```
 
 **It fails when:** [`Error::InvalidInput`] for a bad argument.
 
@@ -1230,7 +1246,8 @@ assert!((q - 11843.328).abs() < 1e-6);```
 **Example:**
 ```rust
 use ricemath_aero_basic::airspeed::dynamic_pressure_from_tas;
-assert_eq!(dynamic_pressure_from_tas(10.0_f64, 1.2).unwrap(), 60.0);```
+assert_eq!(dynamic_pressure_from_tas(10.0_f64, 1.2).unwrap(), 60.0);
+```
 
 **It fails when:** [`Error::InvalidInput`] for a bad argument.
 
@@ -1252,7 +1269,8 @@ assert_eq!(dynamic_pressure_from_tas(10.0_f64, 1.2).unwrap(), 60.0);```
 ```rust
 use ricemath_aero_basic::airspeed::compressibility_ratio;
 let r = compressibility_ratio(0.8_f64).unwrap();
-assert!((r - 1.1704018070505549).abs() < 1e-12);```
+assert!((r - 1.1704018070505549).abs() < 1e-12);
+```
 
 **It fails when:** [`Error::InvalidInput`] for a bad `mach`.
 
@@ -1274,7 +1292,8 @@ assert!((r - 1.1704018070505549).abs() < 1e-12);```
 ```rust
 use ricemath_aero_basic::airspeed::total_temperature;
 let t = total_temperature(223.15_f64, 0.8, 1.0).unwrap();
-assert!((t - 251.7132).abs() < 1e-9);```
+assert!((t - 251.7132).abs() < 1e-9);
+```
 
 **It fails when:** [`Error::InvalidInput`] for a bad argument.
 
@@ -1296,7 +1315,8 @@ assert!((t - 251.7132).abs() < 1e-9);```
 ```rust
 use ricemath_aero_basic::airspeed::static_temperature;
 let t = static_temperature(251.7132_f64, 0.8, 1.0).unwrap();
-assert!((t - 223.15).abs() < 1e-9);```
+assert!((t - 223.15).abs() < 1e-9);
+```
 
 **It fails when:** [`Error::InvalidInput`] for a bad argument.
 
@@ -1317,7 +1337,8 @@ assert!((t - 223.15).abs() < 1e-9);```
 **Example:**
 ```rust
 use ricemath_aero_basic::airspeed::knots_to_ms;
-assert!((knots_to_ms(3600.0_f64).unwrap() - 1852.0).abs() < 1e-9);```
+assert!((knots_to_ms(3600.0_f64).unwrap() - 1852.0).abs() < 1e-9);
+```
 
 **It fails when:** [`Error::InvalidInput`] when `knots` is not finite.
 
@@ -1338,7 +1359,8 @@ assert!((knots_to_ms(3600.0_f64).unwrap() - 1852.0).abs() < 1e-9);```
 **Example:**
 ```rust
 use ricemath_aero_basic::airspeed::feet_to_m;
-assert!((feet_to_m(1000.0_f64).unwrap() - 304.8).abs() < 1e-9);```
+assert!((feet_to_m(1000.0_f64).unwrap() - 304.8).abs() < 1e-9);
+```
 
 **It fails when:** [`Error::InvalidInput`] when `feet` is not finite.
 
@@ -1359,7 +1381,8 @@ assert!((feet_to_m(1000.0_f64).unwrap() - 304.8).abs() < 1e-9);```
 **Example:**
 ```rust
 use ricemath_aero_basic::airspeed::impact_pressure_at_altitude;
-assert_eq!(impact_pressure_at_altitude(0.0_f64, 0.0).unwrap(), 0.0);```
+assert_eq!(impact_pressure_at_altitude(0.0_f64, 0.0).unwrap(), 0.0);
+```
 
 **It fails when:** [`Error::InvalidInput`] for a bad `mach` or an altitude out of range.
 
@@ -1381,7 +1404,8 @@ assert_eq!(impact_pressure_at_altitude(0.0_f64, 0.0).unwrap(), 0.0);```
 ```rust
 use ricemath_aero_basic::airspeed::cas_from_mach_at_altitude;
 let v = cas_from_mach_at_altitude(0.0_f64, 5000.0).unwrap();
-assert_eq!(v, 0.0);```
+assert_eq!(v, 0.0);
+```
 
 **It fails when:** [`Error::InvalidInput`] for a bad `mach` or an altitude out of range, or a result above `10 a0`.
 
@@ -1403,7 +1427,8 @@ assert_eq!(v, 0.0);```
 ```rust
 use ricemath_aero_basic::airspeed::mach_from_cas_at_altitude;
 let m = mach_from_cas_at_altitude(100.0_f64, 0.0).unwrap();
-assert!((m - 0.2938).abs() < 1e-3);```
+assert!((m - 0.2938).abs() < 1e-3);
+```
 
 **It fails when:** [`Error::InvalidInput`] for a bad `cas`, an altitude out of range or a Mach number above 10.
 
@@ -1425,7 +1450,8 @@ assert!((m - 0.2938).abs() < 1e-3);```
 ```rust
 use ricemath_aero_basic::airspeed::tas_from_mach_at_altitude;
 let v = tas_from_mach_at_altitude(1.0_f64, 0.0).unwrap();
-assert!((v - 340.294).abs() < 1e-3);```
+assert!((v - 340.294).abs() < 1e-3);
+```
 
 **It fails when:** [`Error::InvalidInput`] for a bad `mach` or an altitude out of range.
 
@@ -1447,7 +1473,8 @@ assert!((v - 340.294).abs() < 1e-3);```
 ```rust
 use ricemath_aero_basic::airspeed::tas_from_cas_at_altitude;
 let v = tas_from_cas_at_altitude(100.0_f64, 0.0).unwrap();
-assert!((v - 100.0).abs() < 1e-9);```
+assert!((v - 100.0).abs() < 1e-9);
+```
 
 **It fails when:** [`Error::InvalidInput`] for a bad `cas`, an altitude out of range or a Mach number above 10.
 
@@ -1469,7 +1496,8 @@ assert!((v - 100.0).abs() < 1e-9);```
 ```rust
 use ricemath_aero_basic::airspeed::cas_from_tas_at_altitude;
 let v = cas_from_tas_at_altitude(100.0_f64, 0.0).unwrap();
-assert!((v - 100.0).abs() < 1e-9);```
+assert!((v - 100.0).abs() < 1e-9);
+```
 
 **It fails when:** [`Error::InvalidInput`] for a bad `tas`, an altitude out of range or a result above `10 a0`.
 
@@ -1491,7 +1519,8 @@ assert!((v - 100.0).abs() < 1e-9);```
 ```rust
 use ricemath_aero_basic::airspeed::eas_from_cas_at_altitude;
 let v = eas_from_cas_at_altitude(100.0_f64, 0.0).unwrap();
-assert!((v - 100.0).abs() < 1e-9);```
+assert!((v - 100.0).abs() < 1e-9);
+```
 
 **It fails when:** [`Error::InvalidInput`] for a bad `cas`, an altitude out of range or a Mach number above 10.
 
@@ -1513,7 +1542,8 @@ assert!((v - 100.0).abs() < 1e-9);```
 ```rust
 use ricemath_aero_basic::airspeed::dynamic_pressure_at_altitude;
 let q = dynamic_pressure_at_altitude(1.0_f64, 0.0).unwrap();
-assert!((q - 70927.5).abs() < 1e-6);```
+assert!((q - 70927.5).abs() < 1e-6);
+```
 
 **It fails when:** [`Error::InvalidInput`] for a bad `mach` or an altitude out of range.
 
@@ -1537,7 +1567,8 @@ use ricemath_aero_basic::airspeed::mach_from_impact_pressure_u;
 use ricemath_aero_basic::uncertain::Measured;
 let m = |v, s| Measured::new(v, s).unwrap();
 let r = mach_from_impact_pressure_u(m(13861.45_f64, 50.0), m(26436.0, 50.0)).unwrap();
-assert!((r.value - 0.8).abs() < 1e-6 && r.std_dev > 0.0);```
+assert!((r.value - 0.8).abs() < 1e-6 && r.std_dev > 0.0);
+```
 
 **It fails when:** `Plain` with the error of the plain call; `Unavailable` at Mach 0.
 
@@ -1561,7 +1592,8 @@ use ricemath_aero_basic::airspeed::cas_from_mach_u;
 use ricemath_aero_basic::uncertain::Measured;
 let m = |v, s| Measured::new(v, s).unwrap();
 let r = cas_from_mach_u(m(0.8_f64, 0.01), m(26436.0, 100.0)).unwrap();
-assert!((r.value - 146.984325607764).abs() < 1e-3 && r.std_dev > 0.0);```
+assert!((r.value - 146.984325607764).abs() < 1e-3 && r.std_dev > 0.0);
+```
 
 **It fails when:** `Plain` with the error of the plain call; `Unavailable` at Mach 0.
 
@@ -1585,7 +1617,8 @@ use ricemath_aero_basic::airspeed::tas_from_cas_u;
 use ricemath_aero_basic::uncertain::Measured;
 let m = |v, s| Measured::new(v, s).unwrap();
 let r = tas_from_cas_u(m(150.0_f64, 1.0), m(26436.0, 100.0), m(223.15, 1.0)).unwrap();
-assert!(r.value > 150.0 && r.std_dev > 0.0);```
+assert!(r.value > 150.0 && r.std_dev > 0.0);
+```
 
 **It fails when:** `Plain` with the error of the plain call; `Unavailable` at Mach 0.
 
@@ -1609,7 +1642,8 @@ use ricemath_aero_basic::airspeed::total_temperature_u;
 use ricemath_aero_basic::uncertain::Measured;
 let m = |v, s| Measured::new(v, s).unwrap();
 let r = total_temperature_u(m(223.15_f64, 0.5), m(0.8, 0.01), m(1.0, 0.0)).unwrap();
-assert!((r.value - 251.7132).abs() < 1e-9 && r.std_dev > 0.0);```
+assert!((r.value - 251.7132).abs() < 1e-9 && r.std_dev > 0.0);
+```
 
 **It fails when:** `Plain` with the error of the plain call.
 
@@ -1631,7 +1665,8 @@ assert!((r.value - 251.7132).abs() < 1e-9 && r.std_dev > 0.0);```
 ```rust
 use ricemath_aero_basic::viscosity::sutherland_viscosity;
 let mu = sutherland_viscosity(300.0_f64, 1.716e-5, 273.15, 110.4).unwrap();
-assert!((mu - 1.8459162511975804e-5).abs() < 1e-17);```
+assert!((mu - 1.8459162511975804e-5).abs() < 1e-17);
+```
 
 **It fails when:** [`Error::InvalidInput`] for a bad argument.
 
@@ -1652,7 +1687,8 @@ assert!((mu - 1.8459162511975804e-5).abs() < 1e-17);```
 **Example:**
 ```rust
 use ricemath_aero_basic::viscosity::kinematic_viscosity;
-assert_eq!(kinematic_viscosity(2.0e-5_f64, 2.0).unwrap(), 1.0e-5);```
+assert_eq!(kinematic_viscosity(2.0e-5_f64, 2.0).unwrap(), 1.0e-5);
+```
 
 **It fails when:** [`Error::InvalidInput`] for a bad argument.
 
@@ -1674,7 +1710,8 @@ assert_eq!(kinematic_viscosity(2.0e-5_f64, 2.0).unwrap(), 1.0e-5);```
 ```rust
 use ricemath_aero_basic::viscosity::reynolds_number;
 let re = reynolds_number(1.225_f64, 50.0, 1.0, 1.8e-5).unwrap();
-assert!((re - 3.402777777777778e6).abs() < 1e-3);```
+assert!((re - 3.402777777777778e6).abs() < 1e-3);
+```
 
 **It fails when:** [`Error::InvalidInput`] for a bad argument.
 
@@ -1696,7 +1733,8 @@ assert!((re - 3.402777777777778e6).abs() < 1e-3);```
 ```rust
 use ricemath_aero_basic::viscosity::reynolds_per_length;
 let r = reynolds_per_length(0.0_f64, 101325.0, 288.15, 1.8e-5).unwrap();
-assert_eq!(r, 0.0);```
+assert_eq!(r, 0.0);
+```
 
 **It fails when:** [`Error::InvalidInput`] for a bad argument.
 
