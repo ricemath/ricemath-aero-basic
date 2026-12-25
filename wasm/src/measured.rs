@@ -8,12 +8,15 @@ use ricemath_aero_basic_capi::uncertain::exports as e;
 /// Layout per function number: (lead exact count, measured count, tail exact count, outputs).
 /// All zero when the function has no measured form.
 #[rustfmt::skip]
-const SHAPES: [(u32, u32, u32, u32); 35] = [
+const SHAPES: [(u32, u32, u32, u32); 60] = [
     (0,0,0,0), (0,2,1,1), (0,3,0,2), (0,4,1,4), (0,1,1,2), (0,3,0,2), (0,3,0,3), (0,4,0,1),
     (0,0,0,0), (0,3,0,2), (0,2,0,2), (0,3,0,2), (0,4,1,4), (0,0,0,0), (0,0,0,0), (0,3,0,4),
     (0,2,1,1), (0,0,0,0), (0,0,0,0), (0,3,0,1), (0,1,0,1), (0,1,0,1), (0,1,0,1), (0,1,0,1),
     (0,1,0,1), (0,1,0,1), (0,1,0,1), (0,2,0,1), (0,0,0,0), (0,0,0,0), (0,0,0,0), (1,2,0,2),
     (1,3,1,4), (0,3,0,2), (0,1,0,2),
+    (0,0,0,0), (0,0,0,0), (0,0,0,0), (0,0,0,0), (0,0,0,0), (0,0,0,0), (0,0,0,0), (0,0,0,0), (0,0,0,0),
+    (0,2,0,1), (0,2,0,1), (0,0,0,0), (0,0,0,0), (0,0,0,0), (0,0,0,0), (0,3,0,1), (0,0,0,0), (0,0,0,0),
+    (0,0,0,0), (0,0,0,0), (0,0,0,0), (0,0,0,0), (0,0,0,0), (0,0,0,0), (0,0,0,0), (0,0,0,0), (0,3,0,1),
 ];
 /// The status and the detail record of one measured call.
 type Answer = (i32, Box<RmAerobasicErrorDetail>);
@@ -115,6 +118,10 @@ unsafe fn apply64(f: usize, (lead, ti, tu): Exact, (v, s, o, g, d): Ptrs<f64>) -
         32 => go!(e::rm_aerobasic_naca5_reflex_surface_propagate(lead, v, s, c, ti, o, g, d)),
         33 => go!(e::rm_aerobasic_naca6_mean_line_propagate(v, s, c, o, g, d)),
         34 => go!(e::rm_aerobasic_naca6_mean_line_g_h_propagate(v, s, c, o, g, d)),
+        44 => go!(e::rm_aerobasic_mach_from_impact_pressure_propagate(v, s, c, o, g, d)),
+        45 => go!(e::rm_aerobasic_cas_from_mach_propagate(v, s, c, o, g, d)),
+        50 => go!(e::rm_aerobasic_tas_from_cas_propagate(v, s, c, o, g, d)),
+        59 => go!(e::rm_aerobasic_total_temperature_propagate(v, s, c, o, g, d)),
         _ => -1,
     }
 }
@@ -150,6 +157,10 @@ unsafe fn apply32(f: usize, (lead, ti, tu): Exact, (v, s, o, g, d): Ptrs<f32>) -
         32 => go!(e::rm_aerobasic_naca5_reflex_surface_propagate_f32(lead, v, s, c, ti, o, g, d)),
         33 => go!(e::rm_aerobasic_naca6_mean_line_propagate_f32(v, s, c, o, g, d)),
         34 => go!(e::rm_aerobasic_naca6_mean_line_g_h_propagate_f32(v, s, c, o, g, d)),
+        44 => go!(e::rm_aerobasic_mach_from_impact_pressure_propagate_f32(v, s, c, o, g, d)),
+        45 => go!(e::rm_aerobasic_cas_from_mach_propagate_f32(v, s, c, o, g, d)),
+        50 => go!(e::rm_aerobasic_tas_from_cas_propagate_f32(v, s, c, o, g, d)),
+        59 => go!(e::rm_aerobasic_total_temperature_propagate_f32(v, s, c, o, g, d)),
         _ => -1,
     }
 }
