@@ -53,6 +53,18 @@ public final class AirspeedTest {
         invalid(() -> AeroBasic.casFromMachAtAltitude(0.8, 1.0e9), "altitude");
         invalid(() -> AeroBasic.impactPressureGamma(0.8, 26436.0, 0.5), "gamma");
         invalid(() -> AeroBasic.compressibilityRatio(-1.0f), "mach");
+        // Uncertain airspeed forms: measured and propagate match plain values and reject invalid inputs.
+        var u1 = AeroBasic.machFromImpactPressure(Measured.of(13861.45, 30.0), Measured.of(26436.0, 40.0));
+        BindingTest.check(Double.doubleToLongBits(u1.value()) == Double.doubleToLongBits(AeroBasic.machFromImpactPressure(13861.45, 26436.0)) && u1.stdDev() > 0, "mach_u");
+        var u2 = AeroBasic.casFromMach(Measured.of(0.8, 0.01), Measured.of(26436.0, 50.0));
+        BindingTest.check(Double.doubleToLongBits(u2.value()) == Double.doubleToLongBits(AeroBasic.casFromMach(0.8, 26436.0)) && u2.stdDev() > 0, "cas_u");
+        var u3 = AeroBasic.tasFromCas(Measured.of(150.0, 1.0), Measured.of(26436.0, 100.0), Measured.of(223.15, 1.0));
+        BindingTest.check(Double.doubleToLongBits(u3.value()) == Double.doubleToLongBits(AeroBasic.tasFromCas(150.0, 26436.0, 223.15)) && u3.stdDev() > 0, "tas_u");
+        var u4 = AeroBasic.totalTemperature(Measured.of(223.15, 0.5), Measured.of(0.8, 0.01), Measured.of(0.9, 0.02));
+        BindingTest.check(Double.doubleToLongBits(u4.value()) == Double.doubleToLongBits(AeroBasic.totalTemperature(223.15, 0.8, 0.9)) && u4.stdDev() > 0, "tt_u");
+        var p1 = AeroBasic.machFromImpactPressurePropagate(new double[]{13861.45, 26436.0}, new double[]{30.0, 40.0}, null);
+        BindingTest.check(Math.abs(p1.stdDev() - u1.stdDev()) <= 1e-12 * u1.stdDev(), "mach_prop");
+        invalid(() -> AeroBasic.machFromImpactPressure(Measured.of(-1.0, 1.0), Measured.of(26436.0, 1.0)), "mach_u invalid");
         System.out.println("AirspeedTest: " + count + " reference rows PASS");
     }
 

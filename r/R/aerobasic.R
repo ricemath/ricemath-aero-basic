@@ -185,13 +185,13 @@ lifting_line_nonlinear <- function(aspect_ratio, taper, alpha, section, damping 
 impact_pressure_gamma <- function(mach, static_pressure, gamma) .call(41, mach, static_pressure, gamma)[[1]]
 impact_pressure <- function(mach, static_pressure) .call(42, mach, static_pressure)[[1]]
 mach_from_impact_pressure_gamma <- function(qc, static_pressure, gamma) .call(43, qc, static_pressure, gamma)[[1]]
-mach_from_impact_pressure <- function(qc, static_pressure) .call(44, qc, static_pressure)[[1]]
-cas_from_mach <- function(mach, static_pressure) .call(45, mach, static_pressure)[[1]]
+mach_from_impact_pressure <- function(qc, static_pressure) .call(44, qc, static_pressure)
+cas_from_mach <- function(mach, static_pressure) .call(45, mach, static_pressure)
 mach_from_cas <- function(cas, static_pressure) .call(46, cas, static_pressure)[[1]]
 tas_from_mach <- function(mach, temperature) .call(47, mach, temperature)[[1]]
 mach_from_tas <- function(tas, temperature) .call(48, tas, temperature)[[1]]
 cas_from_tas <- function(tas, static_pressure, temperature) .call(49, tas, static_pressure, temperature)[[1]]
-tas_from_cas <- function(cas, static_pressure, temperature) .call(50, cas, static_pressure, temperature)[[1]]
+tas_from_cas <- function(cas, static_pressure, temperature) .call(50, cas, static_pressure, temperature)
 eas_from_mach <- function(mach, static_pressure) .call(51, mach, static_pressure)[[1]]
 eas_from_tas <- function(tas, density) .call(52, tas, density)[[1]]
 tas_from_eas <- function(eas, density) .call(53, eas, density)[[1]]
@@ -200,7 +200,7 @@ dynamic_pressure_gamma <- function(mach, static_pressure, gamma) .call(55, mach,
 dynamic_pressure <- function(mach, static_pressure) .call(56, mach, static_pressure)[[1]]
 dynamic_pressure_from_tas <- function(tas, density) .call(57, tas, density)[[1]]
 compressibility_ratio <- function(mach) .call(58, mach)[[1]]
-total_temperature <- function(static_temperature, mach, recovery_factor) .call(59, static_temperature, mach, recovery_factor)[[1]]
+total_temperature <- function(static_temperature, mach, recovery_factor) .call(59, static_temperature, mach, recovery_factor)
 static_temperature <- function(total_temperature, mach, recovery_factor) .call(60, total_temperature, mach, recovery_factor)[[1]]
 knots_to_ms <- function(knots) .call(61, knots)[[1]]
 feet_to_m <- function(feet) .call(62, feet)[[1]]

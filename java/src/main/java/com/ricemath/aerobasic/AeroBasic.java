@@ -2043,6 +2043,76 @@ public final class AeroBasic {
     public static UncertainResult ludwiegTillmannCfPropagate(double[] values, double[] stdDevs, double[] correlation) {
         return propagate("ludwieg_tillmann_cf", "h re_theta", 1, null, null, values, stdDevs, correlation);
     }
+    /** Propagates uncertainty through mach_from_impact_pressure: one measured value per real input, in plain order, no correlation.
+     * @param qc the measured impact pressure
+     * @param staticPressure the measured static pressure
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult machFromImpactPressure(Measured qc, Measured staticPressure) {
+        return measured("mach_from_impact_pressure", "qc static_pressure", 1, null, null, qc, staticPressure);
+    }
+    /** Propagates uncertainty through mach_from_impact_pressure: arrays of values and standard deviations and an optional row-major correlation matrix (null is identity).
+     * @param values the nominal values
+     * @param stdDevs the standard deviations
+     * @param correlation the correlation matrix or null
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult machFromImpactPressurePropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return propagate("mach_from_impact_pressure", "qc static_pressure", 1, null, null, values, stdDevs, correlation);
+    }
+    /** Propagates uncertainty through cas_from_mach: one measured value per real input, in plain order, no correlation.
+     * @param mach the measured Mach number
+     * @param staticPressure the measured static pressure
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult casFromMach(Measured mach, Measured staticPressure) {
+        return measured("cas_from_mach", "mach static_pressure", 1, null, null, mach, staticPressure);
+    }
+    /** Propagates uncertainty through cas_from_mach: arrays of values and standard deviations and an optional row-major correlation matrix (null is identity).
+     * @param values the nominal values
+     * @param stdDevs the standard deviations
+     * @param correlation the correlation matrix or null
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult casFromMachPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return propagate("cas_from_mach", "mach static_pressure", 1, null, null, values, stdDevs, correlation);
+    }
+    /** Propagates uncertainty through tas_from_cas: one measured value per real input, in plain order, no correlation.
+     * @param cas the measured calibrated airspeed
+     * @param staticPressure the measured static pressure
+     * @param temperature the measured static temperature
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult tasFromCas(Measured cas, Measured staticPressure, Measured temperature) {
+        return measured("tas_from_cas", "cas static_pressure temperature", 1, null, null, cas, staticPressure, temperature);
+    }
+    /** Propagates uncertainty through tas_from_cas: arrays of values and standard deviations and an optional row-major correlation matrix (null is identity).
+     * @param values the nominal values
+     * @param stdDevs the standard deviations
+     * @param correlation the correlation matrix or null
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult tasFromCasPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return propagate("tas_from_cas", "cas static_pressure temperature", 1, null, null, values, stdDevs, correlation);
+    }
+    /** Propagates uncertainty through total_temperature: one measured value per real input, in plain order, no correlation.
+     * @param staticTemperature the measured static temperature
+     * @param mach the measured Mach number
+     * @param recoveryFactor the measured recovery factor
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult totalTemperature(Measured staticTemperature, Measured mach, Measured recoveryFactor) {
+        return measured("total_temperature", "static_temperature mach recovery_factor", 1, null, null, staticTemperature, mach, recoveryFactor);
+    }
+    /** Propagates uncertainty through total_temperature: arrays of values and standard deviations and an optional row-major correlation matrix (null is identity).
+     * @param values the nominal values
+     * @param stdDevs the standard deviations
+     * @param correlation the correlation matrix or null
+     * @return the outputs in plain order with their warnings
+     */
+    public static UncertainResult totalTemperaturePropagate(double[] values, double[] stdDevs, double[] correlation) {
+        return propagate("total_temperature", "static_temperature mach recovery_factor", 1, null, null, values, stdDevs, correlation);
+    }
     /** Calls the C cas_from_mach function.
      * @param mach the mach input in SI units
      * @param staticPressure the static pressure input in SI units
