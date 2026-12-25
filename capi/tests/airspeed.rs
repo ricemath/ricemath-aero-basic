@@ -35,6 +35,10 @@ fn h(x: f64) -> f32 {
     Float::from_f64(x)
 }
 
+fn at(x: &[f64], i: usize) -> f64 {
+    x.get(i).copied().unwrap_or(f64::NAN)
+}
+
 fn close(got: f64, want: f64, rel: f64) -> bool {
     (got - want).abs() <= rel * want.abs() + 1e-300
 }
@@ -49,10 +53,10 @@ struct Entry {
 }
 
 macro_rules! entry {
-    ($m:ident, $n:ident, 1, [$($s:expr),*]) => { entry!(@ $m, $n, f1, g1, [$($s),*], |x| $m::$n(x[0]), |x| $m::$n(h(x[0]))) };
-    ($m:ident, $n:ident, 2, [$($s:expr),*]) => { entry!(@ $m, $n, f2, g2, [$($s),*], |x| $m::$n(x[0], x[1]), |x| $m::$n(h(x[0]), h(x[1]))) };
-    ($m:ident, $n:ident, 3, [$($s:expr),*]) => { entry!(@ $m, $n, f3, g3, [$($s),*], |x| $m::$n(x[0], x[1], x[2]), |x| $m::$n(h(x[0]), h(x[1]), h(x[2]))) };
-    ($m:ident, $n:ident, 4, [$($s:expr),*]) => { entry!(@ $m, $n, f4, g4, [$($s),*], |x| $m::$n(x[0], x[1], x[2], x[3]), |x| $m::$n(h(x[0]), h(x[1]), h(x[2]), h(x[3]))) };
+    ($m:ident, $n:ident, 1, [$($s:expr),*]) => { entry!(@ $m, $n, f1, g1, [$($s),*], |x| $m::$n(at(x, 0)), |x| $m::$n(h(at(x, 0)))) };
+    ($m:ident, $n:ident, 2, [$($s:expr),*]) => { entry!(@ $m, $n, f2, g2, [$($s),*], |x| $m::$n(at(x, 0), at(x, 1)), |x| $m::$n(h(at(x, 0)), h(at(x, 1)))) };
+    ($m:ident, $n:ident, 3, [$($s:expr),*]) => { entry!(@ $m, $n, f3, g3, [$($s),*], |x| $m::$n(at(x, 0), at(x, 1), at(x, 2)), |x| $m::$n(h(at(x, 0)), h(at(x, 1)), h(at(x, 2)))) };
+    ($m:ident, $n:ident, 4, [$($s:expr),*]) => { entry!(@ $m, $n, f4, g4, [$($s),*], |x| $m::$n(at(x, 0), at(x, 1), at(x, 2), at(x, 3)), |x| $m::$n(h(at(x, 0)), h(at(x, 1)), h(at(x, 2)), h(at(x, 3)))) };
     (@ $m:ident, $n:ident, $f:ident, $g:ident, [$($s:expr),*], $k64:expr, $k32:expr) => {
         Entry {
             name: stringify!($n),
@@ -327,10 +331,12 @@ fn c_exports_replay_the_fixture_rows() {
         .lines()
         .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
     {
-        let f: Vec<&str> = l.split('\t').collect();
-        let args: Vec<f64> = f[2].split(',').map(|a| a.parse().unwrap()).collect();
-        let want: f64 = f[3].parse().unwrap();
-        let e = table.iter().find(|e| e.name == f[0]).expect(f[0]);
+        let mut f = l.split('\t');
+        let name = f.next().unwrap();
+        let _ = f.next();
+        let args: Vec<f64> = f.next().unwrap().split(',').map(|a| a.parse().unwrap()).collect();
+        let want: f64 = f.next().unwrap().parse().unwrap();
+        let e = table.iter().find(|e| e.name == name).expect(name);
         let (code, got, d) = (e.c64)(&args);
         assert_eq!(code, 0, "{l}");
         assert_eq!(d, D::default(), "{l}");
@@ -365,7 +371,9 @@ fn c_exports_equal_the_core() {
 fn c_exports_reject_invalid_input() {
     for e in &entries() {
         let mut x = e.sample.to_vec();
-        x[0] = f64::NAN;
+        if let Some(first) = x.first_mut() {
+            *first = f64::NAN;
+        }
         let (code, out, d) = (e.c64)(&x);
         assert_ne!(code, 0, "{}", e.name);
         assert_eq!(d.code, code, "{}", e.name);
@@ -377,7 +385,7 @@ fn c_exports_reject_invalid_input() {
     let (code, _, d) = f2(c::rm_aerobasic_impact_pressure, &[-1.0, 101_325.0]);
     assert_eq!(code, 256 + c::RM_AEROBASIC_INVALID_INPUT);
     assert_eq!(d.code, code);
-    assert_eq!(d.field.first().copied(), Some(b'm' as _));
+    assert_eq!(d.field.first().copied(), Some(i8::try_from(b'm').unwrap()));
 }
 
 /// Given a null output pointer, when the C export runs, then it answers the null-pointer code.
