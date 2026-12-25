@@ -335,6 +335,34 @@ def self_test() -> list[str]:
         elif expect is not None and (expect not in text or "md:" not in text):
             shown = text or "no error"
             failures.append(f"case '{label}' must fail with '{expect}': {shown}")
+    failures += language_self_test(ref, funcs)
+    return failures
+
+
+def language_self_test(ref: str, funcs: list[str]) -> list[str]:
+    """Check that a language page must have a section or the omitted line for each function."""
+    page = "# Lang\n\n### `rafter_length`\n\n" + f"{PLAIN} Tells you a length.\n\n"
+    cases = {
+        "language page complete": (page + "Not in this language: roof_pitch.\n", None),
+        "language page missing": (page, "no section for roof_pitch"),
+        "language page words": (
+            page.replace("a length", "a size") + "Not in this language: roof_pitch.\n",
+            "plain words of rafter_length",
+        ),
+    }
+    failures = []
+    for label, (body, expect) in cases.items():
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs" / "pages").mkdir(parents=True)
+            (root / "python").mkdir()
+            (root / FUNCTIONS).write_text(ref, encoding="utf-8")
+            (root / "python" / "README.md").write_text(body, encoding="utf-8")
+            text = "\n".join(language_faults(root))
+        if expect is None and text:
+            failures.append(f"case '{label}' must pass: {text}")
+        elif expect is not None and expect not in text:
+            failures.append(f"case '{label}' must fail with '{expect}': {text or 'no error'}")
     return failures
 
 

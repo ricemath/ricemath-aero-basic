@@ -706,6 +706,8 @@ Words to know:
 
 ### `vlm_general`
 
+**In plain words:** Like `vlm`, but with options: strips that are narrower near the tips, several rows along the chord, a bent (cambered) wing section, dihedral, and the pitching moment. Call it with `VlmOptions::plain()` first; add options after.
+
 ```python
 import pyrmathaerobasic as aero
 
@@ -729,6 +731,8 @@ Use the `_f32` suffix for single precision. Both backends allocate their own wor
 
 ### `lifting_line_general`
 
+**In plain words:** Give the wing angle at points across its span, including unequal left and right angles. This function gives lift, drag from lift, and the turning effect about the length of the aircraft. A positive turning value means more upward lift on the positive side of the span.
+
 ```python
 import pyrmathaerobasic as aero
 
@@ -751,6 +755,8 @@ Computes full-span lift, induced drag and rolling moment from station angles.
 Use the `_f32` suffix for single precision. Both backends allocate their own work buffers.
 
 ### `lifting_line_nonlinear`
+
+**In plain words:** Supply your own rule for how a wing section makes lift at each angle. This function repeats the wing calculation until the section lift and the wing circulation agree. You can give different rules at different span points.
 
 ```python
 import pyrmathaerobasic as aero
@@ -799,7 +805,7 @@ Use the `_f32` suffix for single precision. Both backends allocate their own wor
 
 ### `naca5_reflex_camber`
 
-**In plain words:** Gives the reflexed or 6-series mean-line result.
+**In plain words:** Gives the height and slope of the mean line of a reflexed NACA 5-digit airfoil (221, 231, 241 or 251) at one place on the chord.
 
 - **Call:** `aero.naca5_reflex_camber(221, 0.3, 0.5)` first. Add `_f32` to the name for single precision.
 - **Inputs:** Inputs, units and errors follow the [Python API page](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/python.md).
@@ -843,7 +849,7 @@ Use the `_f32` suffix for single precision. Both backends allocate their own wor
 
 ### `naca6_mean_line`
 
-**In plain words:** Gives the reflexed or 6-series mean-line result.
+**In plain words:** Gives the height and slope of a NACA 6-series mean line for a load that is uniform up to the place `a` on the chord.
 
 - **Call:** `aero.naca6_mean_line(0.5, 0.3, 0.5)` first. Add `_f32` to the name for single precision.
 - **Inputs:** Inputs, units and errors follow the [Python API page](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/python.md).

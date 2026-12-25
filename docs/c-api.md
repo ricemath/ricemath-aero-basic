@@ -914,7 +914,7 @@ The examples in the sections below go inside `main` of a program that starts wit
 
 ### `impact_pressure_gamma`
 
-**In plain words:** Tells you the pressure that a pitot probe reads above the static pressure, for a gas with any ratio of specific heats. The result is the impact pressure in Pa.
+**In plain words:** Gives the impact pressure `qc = Pt - P` for a ratio of specific heats `gamma`.
 
 - **Call:**
 
@@ -951,7 +951,7 @@ The examples in the sections below go inside `main` of a program that starts wit
 
 ### `impact_pressure`
 
-**In plain words:** Tells you the pressure that a pitot probe reads above the static pressure, for air. The result is the impact pressure in Pa.
+**In plain words:** Gives the impact pressure `qc = Pt - P` of air.
 
 - **Call:**
 
@@ -987,7 +987,7 @@ The examples in the sections below go inside `main` of a program that starts wit
 
 ### `mach_from_impact_pressure_gamma`
 
-**In plain words:** Tells you the Mach number from the impact pressure, for a gas with any ratio of specific heats. The result is the Mach number.
+**In plain words:** Gives the Mach number from the impact pressure, for a ratio of specific heats `gamma`.
 
 - **Call:**
 
@@ -1024,7 +1024,7 @@ The examples in the sections below go inside `main` of a program that starts wit
 
 ### `mach_from_impact_pressure`
 
-**In plain words:** Tells you the Mach number from the impact pressure, for air. The result is the Mach number.
+**In plain words:** Gives the Mach number from the impact pressure of air.
 
 - **Call:**
 
@@ -1060,7 +1060,7 @@ The examples in the sections below go inside `main` of a program that starts wit
 
 ### `cas_from_mach`
 
-**In plain words:** Tells you the calibrated airspeed for a Mach number and a static pressure. The result is the calibrated airspeed in m/s.
+**In plain words:** Gives the calibrated airspeed from the Mach number and the static pressure.
 
 - **Call:**
 
@@ -1096,7 +1096,7 @@ The examples in the sections below go inside `main` of a program that starts wit
 
 ### `mach_from_cas`
 
-**In plain words:** Tells you the Mach number for a calibrated airspeed and a static pressure. The result is the Mach number.
+**In plain words:** Gives the Mach number from the calibrated airspeed and the static pressure.
 
 - **Call:**
 
@@ -1132,7 +1132,7 @@ The examples in the sections below go inside `main` of a program that starts wit
 
 ### `tas_from_mach`
 
-**In plain words:** Tells you the true airspeed for a Mach number and a temperature. The result is the true airspeed in m/s.
+**In plain words:** Gives the true airspeed `TAS = M sqrt(g R T)`.
 
 - **Call:**
 
@@ -1168,7 +1168,7 @@ The examples in the sections below go inside `main` of a program that starts wit
 
 ### `mach_from_tas`
 
-**In plain words:** Tells you the Mach number for a true airspeed and a temperature. The result is the Mach number.
+**In plain words:** Gives the Mach number from the true airspeed.
 
 - **Call:**
 
@@ -1204,7 +1204,7 @@ The examples in the sections below go inside `main` of a program that starts wit
 
 ### `cas_from_tas`
 
-**In plain words:** Tells you the calibrated airspeed for a true airspeed, a static pressure and a temperature. The result is the calibrated airspeed in m/s.
+**In plain words:** Gives the calibrated airspeed from the true airspeed.
 
 - **Call:**
 
@@ -1241,7 +1241,7 @@ The examples in the sections below go inside `main` of a program that starts wit
 
 ### `tas_from_cas`
 
-**In plain words:** Tells you the true airspeed for a calibrated airspeed, a static pressure and a temperature. The result is the true airspeed in m/s.
+**In plain words:** Gives the true airspeed from the calibrated airspeed.
 
 - **Call:**
 
@@ -1278,7 +1278,7 @@ The examples in the sections below go inside `main` of a program that starts wit
 
 ### `eas_from_mach`
 
-**In plain words:** Tells you the equivalent airspeed for a Mach number and a static pressure. The result is the equivalent airspeed in m/s.
+**In plain words:** Gives the equivalent airspeed `EAS = a0 M sqrt(P/P0)`.
 
 - **Call:**
 
@@ -1314,7 +1314,7 @@ The examples in the sections below go inside `main` of a program that starts wit
 
 ### `eas_from_tas`
 
-**In plain words:** Tells you the equivalent airspeed for a true airspeed and a density. The result is the equivalent airspeed in m/s.
+**In plain words:** Gives the equivalent airspeed `EAS = TAS sqrt(rho/rho0)`.
 
 - **Call:**
 
@@ -1350,7 +1350,7 @@ The examples in the sections below go inside `main` of a program that starts wit
 
 ### `tas_from_eas`
 
-**In plain words:** Tells you the true airspeed for an equivalent airspeed and a density. The result is the true airspeed in m/s.
+**In plain words:** Gives the true airspeed from the equivalent airspeed, `TAS = EAS sqrt(rho0/rho)`.
 
 - **Call:**
 
@@ -1386,7 +1386,7 @@ The examples in the sections below go inside `main` of a program that starts wit
 
 ### `eas_from_cas`
 
-**In plain words:** Tells you the equivalent airspeed for a calibrated airspeed and a static pressure. The result is the equivalent airspeed in m/s.
+**In plain words:** Gives the equivalent airspeed from the calibrated airspeed and the static pressure.
 
 - **Call:**
 
@@ -1422,7 +1422,7 @@ The examples in the sections below go inside `main` of a program that starts wit
 
 ### `dynamic_pressure_gamma`
 
-**In plain words:** Tells you the dynamic pressure for a Mach number, a static pressure and a ratio of specific heats. The result is the dynamic pressure in Pa.
+**In plain words:** Gives the dynamic pressure `q = (g/2) P M^2` for a ratio of specific heats `gamma`.
 
 - **Call:**
 
@@ -1459,7 +1459,7 @@ The examples in the sections below go inside `main` of a program that starts wit
 
 ### `dynamic_pressure`
 
-**In plain words:** Tells you the dynamic pressure for a Mach number and a static pressure, for air. The result is the dynamic pressure in Pa.
+**In plain words:** Gives the dynamic pressure `q = (g/2) P M^2` of air.
 
 - **Call:**
 
@@ -1495,7 +1495,7 @@ The examples in the sections below go inside `main` of a program that starts wit
 
 ### `dynamic_pressure_from_tas`
 
-**In plain words:** Tells you the dynamic pressure for a true airspeed and a density. The result is the dynamic pressure in Pa.
+**In plain words:** Gives the dynamic pressure `q = rho V^2 / 2`.
 
 - **Call:**
 
@@ -1531,7 +1531,7 @@ The examples in the sections below go inside `main` of a program that starts wit
 
 ### `compressibility_ratio`
 
-**In plain words:** Tells you the ratio of the impact pressure to the dynamic pressure at a Mach number. The result is the ratio, no unit.
+**In plain words:** Gives the compressibility ratio `qc / q` of air (1 at Mach 0).
 
 - **Call:**
 
@@ -1566,7 +1566,7 @@ The examples in the sections below go inside `main` of a program that starts wit
 
 ### `total_temperature`
 
-**In plain words:** Tells you the total temperature that a probe reads for a static temperature and a Mach number. The result is the total temperature in K.
+**In plain words:** Gives the total temperature `T (1 + r (g-1)/2 M^2)` of air.
 
 - **Call:**
 
@@ -1603,7 +1603,7 @@ The examples in the sections below go inside `main` of a program that starts wit
 
 ### `static_temperature`
 
-**In plain words:** Tells you the static temperature for a total temperature and a Mach number. The result is the static temperature in K.
+**In plain words:** Gives the static temperature from the total temperature, `T = Tt / (1 + r (g-1)/2 M^2)`.
 
 - **Call:**
 
@@ -1640,7 +1640,7 @@ The examples in the sections below go inside `main` of a program that starts wit
 
 ### `knots_to_ms`
 
-**In plain words:** Changes a speed from knots to metres per second. The result is the speed in m/s.
+**In plain words:** Gives metres per second from knots (1852/3600, exact).
 
 - **Call:**
 
@@ -1675,7 +1675,7 @@ The examples in the sections below go inside `main` of a program that starts wit
 
 ### `feet_to_m`
 
-**In plain words:** Changes a length from feet to metres. The result is the length in m.
+**In plain words:** Gives metres from feet (0.3048, exact).
 
 - **Call:**
 
@@ -1710,7 +1710,7 @@ The examples in the sections below go inside `main` of a program that starts wit
 
 ### `impact_pressure_at_altitude`
 
-**In plain words:** Tells you the impact pressure for a Mach number at an altitude of the standard atmosphere. The result is the impact pressure in Pa.
+**In plain words:** Gives the impact pressure of air at a standard altitude. See [`impact_pressure`].
 
 - **Call:**
 
@@ -1746,7 +1746,7 @@ The examples in the sections below go inside `main` of a program that starts wit
 
 ### `cas_from_mach_at_altitude`
 
-**In plain words:** Tells you the calibrated airspeed for a Mach number at an altitude of the standard atmosphere. The result is the calibrated airspeed in m/s.
+**In plain words:** Gives the calibrated airspeed of air at a standard altitude. See [`cas_from_mach`].
 
 - **Call:**
 
@@ -1782,7 +1782,7 @@ The examples in the sections below go inside `main` of a program that starts wit
 
 ### `mach_from_cas_at_altitude`
 
-**In plain words:** Tells you the Mach number for a calibrated airspeed at an altitude of the standard atmosphere. The result is the Mach number.
+**In plain words:** Gives the Mach number from the calibrated airspeed at a standard altitude.
 
 - **Call:**
 
@@ -1818,7 +1818,7 @@ The examples in the sections below go inside `main` of a program that starts wit
 
 ### `tas_from_mach_at_altitude`
 
-**In plain words:** Tells you the true airspeed for a Mach number at an altitude of the standard atmosphere. The result is the true airspeed in m/s.
+**In plain words:** Gives the true airspeed from the Mach number at a standard altitude.
 
 - **Call:**
 
@@ -1854,7 +1854,7 @@ The examples in the sections below go inside `main` of a program that starts wit
 
 ### `tas_from_cas_at_altitude`
 
-**In plain words:** Tells you the true airspeed for a calibrated airspeed at an altitude of the standard atmosphere. The result is the true airspeed in m/s.
+**In plain words:** Gives the true airspeed from the calibrated airspeed at a standard altitude.
 
 - **Call:**
 
@@ -1890,7 +1890,7 @@ The examples in the sections below go inside `main` of a program that starts wit
 
 ### `cas_from_tas_at_altitude`
 
-**In plain words:** Tells you the calibrated airspeed for a true airspeed at an altitude of the standard atmosphere. The result is the calibrated airspeed in m/s.
+**In plain words:** Gives the calibrated airspeed from the true airspeed at a standard altitude.
 
 - **Call:**
 
@@ -1926,7 +1926,7 @@ The examples in the sections below go inside `main` of a program that starts wit
 
 ### `eas_from_cas_at_altitude`
 
-**In plain words:** Tells you the equivalent airspeed for a calibrated airspeed at an altitude of the standard atmosphere. The result is the equivalent airspeed in m/s.
+**In plain words:** Gives the equivalent airspeed from the calibrated airspeed at a standard altitude.
 
 - **Call:**
 
@@ -1962,7 +1962,7 @@ The examples in the sections below go inside `main` of a program that starts wit
 
 ### `dynamic_pressure_at_altitude`
 
-**In plain words:** Tells you the dynamic pressure for a Mach number at an altitude of the standard atmosphere. The result is the dynamic pressure in Pa.
+**In plain words:** Gives the dynamic pressure of air at a standard altitude. See [`dynamic_pressure`].
 
 - **Call:**
 
@@ -1998,7 +1998,7 @@ The examples in the sections below go inside `main` of a program that starts wit
 
 ### `sutherland_viscosity`
 
-**In plain words:** Tells you the dynamic viscosity of a gas at a temperature, by the law of Sutherland. The result is the dynamic viscosity in Pa s.
+**In plain words:** Gives the dynamic viscosity from Sutherland's law.
 
 - **Call:**
 
@@ -2036,7 +2036,7 @@ The examples in the sections below go inside `main` of a program that starts wit
 
 ### `kinematic_viscosity`
 
-**In plain words:** Tells you the kinematic viscosity from the dynamic viscosity and the density. The result is the kinematic viscosity in m^2/s.
+**In plain words:** Gives the kinematic viscosity `nu = mu / rho`.
 
 - **Call:**
 
@@ -2072,7 +2072,7 @@ The examples in the sections below go inside `main` of a program that starts wit
 
 ### `reynolds_number`
 
-**In plain words:** Tells you the Reynolds number for a density, a speed, a length and a dynamic viscosity. The result is the Reynolds number, no unit.
+**In plain words:** Gives the Reynolds number `rho V L / mu`.
 
 - **Call:**
 
@@ -2110,7 +2110,7 @@ The examples in the sections below go inside `main` of a program that starts wit
 
 ### `reynolds_per_length`
 
-**In plain words:** Tells you the Reynolds number for each metre of length, from a Mach number, a static pressure, a temperature and a viscosity. The result is the Reynolds number per metre, in 1/m.
+**In plain words:** Gives the Reynolds number per metre of air, `rho V / mu`, from the Mach number.
 
 - **Call:**
 
