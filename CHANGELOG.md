@@ -1,6 +1,7 @@
 # Changelog
 - Add eight `_at_altitude` airspeed functions (impact pressure, calibrated, true and equivalent airspeed, Mach number, dynamic pressure) to Go, Ada, WebAssembly and Excel, with header coverage tests.
 - Add the Ada package `Atmosphere` (standard atmosphere, geopotential and geometric altitude, pressure and density altitude, Prandtl-Glauert) and the eight `_at_altitude` airspeed procedures, with a replay test and a header coverage test (`ada/tests/atmosphere_tests.adb`).
+- Add the airspeed, impact pressure and viscosity functions to Go, Ada, JavaScript (WebAssembly) and the Excel add-in (with an optional unit text for speeds), with tests that replay `tests/fixtures/airspeed.tsv`, and pages.
 - Add the Ada uncertainty forms for every C function that has one, the coverage test `tests/test_bdd_ada_uncertainty_coverage.py` (run by `tools/gate.sh`) and the Ada user page examples of a plain call and a call with an uncertainty.
 - Add the measured-input overload of `Naca4.Surface` to Ada (four outputs, seam and near-limit notes), with `Uncertain.Result_List` for functions with more than one output.
 - Add measured-input overloads of `Lifting_Line.Elliptic_Wing` and `Naca4.Thickness` to Ada, and `tools/ada_uncertainty_coverage.py`, which lists the functions that the C header has and ada/ lacks.

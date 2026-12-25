@@ -1292,180 +1292,410 @@ Not in this language: lifting_line_nonlinear
 
 **Method:** The Rust atmosphere module through WebAssembly. See [the note](expansion/standard-atmosphere.md).
 
-### `CAS_FROM_MACH_AT_ALTITUDE`
-
-**In plain words:** Gives the calibrated airspeed from a Mach number at a standard altitude.
-
-**Call:** `=AEROBASIC.CAS_FROM_MACH_AT_ALTITUDE(mach, altitude)`.
-
-**Inputs:** All inputs must be finite numbers.
+### `IMPACT_PRESSURE_GAMMA`
+**In plain words:** Gives the impact pressure for a gas with your own ratio of specific heats.
+**Call:** `=AEROBASIC.IMPACT_PRESSURE_GAMMA(mach, static_pressure, gamma)`. **Inputs:** finite numbers in SI units.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `mach` | number | 1 | Mach number | 0 or more |
-| `altitude` | number | m | Geopotential altitude | -5000 to 84852 |
+| `mach` | number | 1 | Mach number | At least 0 |
+| `static_pressure` | number | Pa | Static pressure | Above 0 |
+| `gamma` | number | 1 | Ratio of specific heats | Above 1 |
 
-**Result:** Calibrated airspeed in m/s.
+**Result:** A number in Pa scalar. **Errors:** An input outside its limits gives `#NUM!`. **Example:** `=AEROBASIC.IMPACT_PRESSURE_GAMMA(0.8, 26436, 1.4)` gives `13861.452492692419`. **Method:** The Rust airspeed and viscosity modules through WebAssembly. See [the note](expansion/airspeed-conversions-and-viscosity-rs.md).
 
-**Errors:** Invalid inputs give `#NUM!`; other failures give `#VALUE!`.
+### `IMPACT_PRESSURE`
+**In plain words:** Gives the impact pressure (total minus static pressure) of air at a Mach number.
+**Call:** `=AEROBASIC.IMPACT_PRESSURE(mach, static_pressure)`. **Inputs:** finite numbers in SI units.
 
-**Example:** `=AEROBASIC.CAS_FROM_MACH_AT_ALTITUDE(0.8, 5000)` gives:
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mach` | number | 1 | Mach number | At least 0 |
+| `static_pressure` | number | Pa | Static pressure | Above 0 |
 
-```text
-205.54594124690843
-```
+**Result:** A number in Pa scalar. **Errors:** An input outside its limits gives `#NUM!`. **Example:** `=AEROBASIC.IMPACT_PRESSURE(0.8, 26436)` gives `13861.452492692419`. **Method:** The Rust airspeed and viscosity modules through WebAssembly. See [the note](expansion/airspeed-conversions-and-viscosity-rs.md).
 
-**Method:** The Rust airspeed module through WebAssembly. The function takes the pressure and temperature of the standard atmosphere at the altitude.
+### `MACH_FROM_IMPACT_PRESSURE_GAMMA`
+**In plain words:** Gives the Mach number from the impact pressure for a gas with your own gamma.
+**Call:** `=AEROBASIC.MACH_FROM_IMPACT_PRESSURE_GAMMA(qc, static_pressure, gamma)`. **Inputs:** finite numbers in SI units.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `qc` | number | Pa | Impact pressure | At least 0 |
+| `static_pressure` | number | Pa | Static pressure | Above 0 |
+| `gamma` | number | 1 | Ratio of specific heats | Above 1 |
+
+**Result:** A dimensionless scalar. **Errors:** An input outside its limits gives `#NUM!`. **Example:** `=AEROBASIC.MACH_FROM_IMPACT_PRESSURE_GAMMA(13861.452492692433, 26436, 1.4)` gives `0.800000000000`. **Method:** The Rust airspeed and viscosity modules through WebAssembly. See [the note](expansion/airspeed-conversions-and-viscosity-rs.md).
+
+### `MACH_FROM_IMPACT_PRESSURE`
+**In plain words:** Gives the Mach number from the impact pressure and the static pressure.
+**Call:** `=AEROBASIC.MACH_FROM_IMPACT_PRESSURE(qc, static_pressure)`. **Inputs:** finite numbers in SI units.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `qc` | number | Pa | Impact pressure | At least 0 |
+| `static_pressure` | number | Pa | Static pressure | Above 0 |
+
+**Result:** A dimensionless scalar. **Errors:** An input outside its limits gives `#NUM!`. **Example:** `=AEROBASIC.MACH_FROM_IMPACT_PRESSURE(13861.452492692433, 26436)` gives `0.800000000000`. **Method:** The Rust airspeed and viscosity modules through WebAssembly. See [the note](expansion/airspeed-conversions-and-viscosity-rs.md).
+
+### `CAS_FROM_MACH`
+**In plain words:** Gives the calibrated airspeed from the Mach number and the static pressure.
+**Call:** `=AEROBASIC.CAS_FROM_MACH(mach, static_pressure, [unit])`. **Inputs:** finite numbers in SI units.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mach` | number | 1 | Mach number | At least 0 |
+| `static_pressure` | number | Pa | Static pressure | Above 0 |
+| `unit` | text | | Speed unit text kt, m/s, km/h or mph; empty means m/s | Optional |
+
+**Result:** A number in m/s scalar. **Errors:** An input outside its limits gives `#NUM!`. **Example:** `=AEROBASIC.CAS_FROM_MACH(0.8, 26436)` gives `146.984377336469`. **Method:** The Rust airspeed and viscosity modules through WebAssembly. See [the note](expansion/airspeed-conversions-and-viscosity-rs.md).
+
+### `MACH_FROM_CAS`
+**In plain words:** Gives the Mach number from the calibrated airspeed and the static pressure.
+**Call:** `=AEROBASIC.MACH_FROM_CAS(cas, static_pressure, [unit])`. **Inputs:** finite numbers in SI units.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `cas` | number | m/s | Calibrated airspeed | At least 0 |
+| `static_pressure` | number | Pa | Static pressure | Above 0 |
+| `unit` | text | | Speed unit text kt, m/s, km/h or mph; empty means m/s | Optional |
+
+**Result:** A dimensionless scalar. **Errors:** An input outside its limits gives `#NUM!`. **Example:** `=AEROBASIC.MACH_FROM_CAS(146.98, 26436)` gives `0.799978412279`. **Method:** The Rust airspeed and viscosity modules through WebAssembly. See [the note](expansion/airspeed-conversions-and-viscosity-rs.md).
+
+### `TAS_FROM_MACH`
+**In plain words:** Gives the true airspeed from the Mach number and the static temperature.
+**Call:** `=AEROBASIC.TAS_FROM_MACH(mach, temperature, [unit])`. **Inputs:** finite numbers in SI units.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mach` | number | 1 | Mach number | At least 0 |
+| `temperature` | number | K | Static temperature | Above 0 |
+| `unit` | text | | Speed unit text kt, m/s, km/h or mph; empty means m/s | Optional |
+
+**Result:** A number in m/s scalar. **Errors:** An input outside its limits gives `#NUM!`. **Example:** `=AEROBASIC.TAS_FROM_MACH(0.8, 288.15)` gives `272.235286229548`. **Method:** The Rust airspeed and viscosity modules through WebAssembly. See [the note](expansion/airspeed-conversions-and-viscosity-rs.md).
+
+### `MACH_FROM_TAS`
+**In plain words:** Gives the Mach number from the true airspeed and the static temperature.
+**Call:** `=AEROBASIC.MACH_FROM_TAS(tas, temperature, [unit])`. **Inputs:** finite numbers in SI units.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tas` | number | m/s | True airspeed | At least 0 |
+| `temperature` | number | K | Static temperature | Above 0 |
+| `unit` | text | | Speed unit text kt, m/s, km/h or mph; empty means m/s | Optional |
+
+**Result:** A dimensionless scalar. **Errors:** An input outside its limits gives `#NUM!`. **Example:** `=AEROBASIC.MACH_FROM_TAS(272.2, 288.15)` gives `0.799896306669`. **Method:** The Rust airspeed and viscosity modules through WebAssembly. See [the note](expansion/airspeed-conversions-and-viscosity-rs.md).
+
+### `CAS_FROM_TAS`
+**In plain words:** Gives the calibrated airspeed from the true airspeed, static pressure and static temperature.
+**Call:** `=AEROBASIC.CAS_FROM_TAS(tas, static_pressure, temperature, [unit])`. **Inputs:** finite numbers in SI units.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tas` | number | m/s | True airspeed | At least 0 |
+| `static_pressure` | number | Pa | Static pressure | Above 0 |
+| `temperature` | number | K | Static temperature | Above 0 |
+| `unit` | text | | Speed unit text kt, m/s, km/h or mph; empty means m/s | Optional |
+
+**Result:** A number in m/s scalar. **Errors:** An input outside its limits gives `#NUM!`. **Example:** `=AEROBASIC.CAS_FROM_TAS(200, 26436, 223.15)` gives `120.754447979328`. **Method:** The Rust airspeed and viscosity modules through WebAssembly. See [the note](expansion/airspeed-conversions-and-viscosity-rs.md).
+
+### `TAS_FROM_CAS`
+**In plain words:** Gives the true airspeed from the calibrated airspeed, static pressure and static temperature.
+**Call:** `=AEROBASIC.TAS_FROM_CAS(cas, static_pressure, temperature, [unit])`. **Inputs:** finite numbers in SI units.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `cas` | number | m/s | Calibrated airspeed | At least 0 |
+| `static_pressure` | number | Pa | Static pressure | Above 0 |
+| `temperature` | number | K | Static temperature | Above 0 |
+| `unit` | text | | Speed unit text kt, m/s, km/h or mph; empty means m/s | Optional |
+
+**Result:** A number in m/s scalar. **Errors:** An input outside its limits gives `#NUM!`. **Example:** `=AEROBASIC.TAS_FROM_CAS(150, 26436, 223.15)` gives `244.013292310935`. **Method:** The Rust airspeed and viscosity modules through WebAssembly. See [the note](expansion/airspeed-conversions-and-viscosity-rs.md).
+
+### `EAS_FROM_MACH`
+**In plain words:** Gives the equivalent airspeed from the Mach number and the static pressure.
+**Call:** `=AEROBASIC.EAS_FROM_MACH(mach, static_pressure, [unit])`. **Inputs:** finite numbers in SI units.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mach` | number | 1 | Mach number | At least 0 |
+| `static_pressure` | number | Pa | Static pressure | Above 0 |
+| `unit` | text | | Speed unit text kt, m/s, km/h or mph; empty means m/s | Optional |
+
+**Result:** A number in m/s scalar. **Errors:** An input outside its limits gives `#NUM!`. **Example:** `=AEROBASIC.EAS_FROM_MACH(0.8, 26436)` gives `139.054158651254`. **Method:** The Rust airspeed and viscosity modules through WebAssembly. See [the note](expansion/airspeed-conversions-and-viscosity-rs.md).
+
+### `EAS_FROM_TAS`
+**In plain words:** Gives the equivalent airspeed from the true airspeed and the air density.
+**Call:** `=AEROBASIC.EAS_FROM_TAS(tas, density, [unit])`. **Inputs:** finite numbers in SI units.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tas` | number | m/s | True airspeed | At least 0 |
+| `density` | number | kg/m^3 | Air density | Above 0 |
+| `unit` | text | | Speed unit text kt, m/s, km/h or mph; empty means m/s | Optional |
+
+**Result:** A number in m/s scalar. **Errors:** An input outside its limits gives `#NUM!`. **Example:** `=AEROBASIC.EAS_FROM_TAS(200, 0.4135)` gives `116.198322363970`. **Method:** The Rust airspeed and viscosity modules through WebAssembly. See [the note](expansion/airspeed-conversions-and-viscosity-rs.md).
+
+### `TAS_FROM_EAS`
+**In plain words:** Gives the true airspeed from the equivalent airspeed and the air density.
+**Call:** `=AEROBASIC.TAS_FROM_EAS(eas, density, [unit])`. **Inputs:** finite numbers in SI units.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `eas` | number | m/s | Equivalent airspeed | At least 0 |
+| `density` | number | kg/m^3 | Air density | Above 0 |
+| `unit` | text | | Speed unit text kt, m/s, km/h or mph; empty means m/s | Optional |
+
+**Result:** A number in m/s scalar. **Errors:** An input outside its limits gives `#NUM!`. **Example:** `=AEROBASIC.TAS_FROM_EAS(130, 0.4135)` gives `223.755381928490`. **Method:** The Rust airspeed and viscosity modules through WebAssembly. See [the note](expansion/airspeed-conversions-and-viscosity-rs.md).
+
+### `EAS_FROM_CAS`
+**In plain words:** Gives the equivalent airspeed from the calibrated airspeed and the static pressure.
+**Call:** `=AEROBASIC.EAS_FROM_CAS(cas, static_pressure, [unit])`. **Inputs:** finite numbers in SI units.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `cas` | number | m/s | Calibrated airspeed | At least 0 |
+| `static_pressure` | number | Pa | Static pressure | Above 0 |
+| `unit` | text | | Speed unit text kt, m/s, km/h or mph; empty means m/s | Optional |
+
+**Result:** A number in m/s scalar. **Errors:** An input outside its limits gives `#NUM!`. **Example:** `=AEROBASIC.EAS_FROM_CAS(150, 26436)` gives `141.632824586113`. **Method:** The Rust airspeed and viscosity modules through WebAssembly. See [the note](expansion/airspeed-conversions-and-viscosity-rs.md).
+
+### `DYNAMIC_PRESSURE_GAMMA`
+**In plain words:** Gives the dynamic pressure for a gas with your own gamma.
+**Call:** `=AEROBASIC.DYNAMIC_PRESSURE_GAMMA(mach, static_pressure, gamma)`. **Inputs:** finite numbers in SI units.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mach` | number | 1 | Mach number | At least 0 |
+| `static_pressure` | number | Pa | Static pressure | Above 0 |
+| `gamma` | number | 1 | Ratio of specific heats | Above 1 |
+
+**Result:** A number in Pa scalar. **Errors:** An input outside its limits gives `#NUM!`. **Example:** `=AEROBASIC.DYNAMIC_PRESSURE_GAMMA(0.8, 26436, 1.4)` gives `11843.328000000000`. **Method:** The Rust airspeed and viscosity modules through WebAssembly. See [the note](expansion/airspeed-conversions-and-viscosity-rs.md).
+
+### `DYNAMIC_PRESSURE`
+**In plain words:** Gives the dynamic pressure, (gamma/2) P M^2, from the Mach number and the static pressure.
+**Call:** `=AEROBASIC.DYNAMIC_PRESSURE(mach, static_pressure)`. **Inputs:** finite numbers in SI units.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mach` | number | 1 | Mach number | At least 0 |
+| `static_pressure` | number | Pa | Static pressure | Above 0 |
+
+**Result:** A number in Pa scalar. **Errors:** An input outside its limits gives `#NUM!`. **Example:** `=AEROBASIC.DYNAMIC_PRESSURE(0.8, 26436)` gives `11843.328000000000`. **Method:** The Rust airspeed and viscosity modules through WebAssembly. See [the note](expansion/airspeed-conversions-and-viscosity-rs.md).
+
+### `DYNAMIC_PRESSURE_FROM_TAS`
+**In plain words:** Gives the dynamic pressure, rho V^2 / 2, from the density and the true airspeed.
+**Call:** `=AEROBASIC.DYNAMIC_PRESSURE_FROM_TAS(tas, density, [unit])`. **Inputs:** finite numbers in SI units.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tas` | number | m/s | True airspeed | At least 0 |
+| `density` | number | kg/m^3 | Air density | Above 0 |
+| `unit` | text | | Speed unit text kt, m/s, km/h or mph; empty means m/s | Optional |
+
+**Result:** A number in Pa scalar. **Errors:** An input outside its limits gives `#NUM!`. **Example:** `=AEROBASIC.DYNAMIC_PRESSURE_FROM_TAS(200, 0.4135)` gives `8269.999999999998`. **Method:** The Rust airspeed and viscosity modules through WebAssembly. See [the note](expansion/airspeed-conversions-and-viscosity-rs.md).
+
+### `COMPRESSIBILITY_RATIO`
+**In plain words:** Gives the ratio of the impact pressure to the dynamic pressure at a Mach number.
+**Call:** `=AEROBASIC.COMPRESSIBILITY_RATIO(mach)`. **Inputs:** finite numbers in SI units.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mach` | number | 1 | Mach number | At least 0 |
+
+**Result:** A dimensionless scalar. **Errors:** An input outside its limits gives `#NUM!`. **Example:** `=AEROBASIC.COMPRESSIBILITY_RATIO(0.8)` gives `1.170401807051`. **Method:** The Rust airspeed and viscosity modules through WebAssembly. See [the note](expansion/airspeed-conversions-and-viscosity-rs.md).
+
+### `TOTAL_TEMPERATURE`
+**In plain words:** Gives the total temperature from the static temperature, the Mach number and the recovery factor.
+**Call:** `=AEROBASIC.TOTAL_TEMPERATURE(static_temperature, mach, recovery_factor)`. **Inputs:** finite numbers in SI units.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `static_temperature` | number | K | Static temperature | Above 0 |
+| `mach` | number | 1 | Mach number | At least 0 |
+| `recovery_factor` | number | 1 | Recovery factor | 0 to 1 |
+
+**Result:** A number in K scalar. **Errors:** An input outside its limits gives `#NUM!`. **Example:** `=AEROBASIC.TOTAL_TEMPERATURE(223.15, 0.8, 1)` gives `251.713200000000`. **Method:** The Rust airspeed and viscosity modules through WebAssembly. See [the note](expansion/airspeed-conversions-and-viscosity-rs.md).
+
+### `STATIC_TEMPERATURE`
+**In plain words:** Gives the static temperature from the total temperature, the Mach number and the recovery factor.
+**Call:** `=AEROBASIC.STATIC_TEMPERATURE(total_temperature, mach, recovery_factor)`. **Inputs:** finite numbers in SI units.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `total_temperature` | number | K | Total temperature | Above 0 |
+| `mach` | number | 1 | Mach number | At least 0 |
+| `recovery_factor` | number | 1 | Recovery factor | 0 to 1 |
+
+**Result:** A number in K scalar. **Errors:** An input outside its limits gives `#NUM!`. **Example:** `=AEROBASIC.STATIC_TEMPERATURE(255.2, 0.8, 1)` gives `226.241134751773`. **Method:** The Rust airspeed and viscosity modules through WebAssembly. See [the note](expansion/airspeed-conversions-and-viscosity-rs.md).
+
+### `KNOTS_TO_MS`
+**In plain words:** Turns a speed in knots into metres per second (1852/3600).
+**Call:** `=AEROBASIC.KNOTS_TO_MS(knots)`. **Inputs:** finite numbers in SI units.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `knots` | number | kt | Speed | At least 0 |
+
+**Result:** A number in m/s scalar. **Errors:** An input outside its limits gives `#NUM!`. **Example:** `=AEROBASIC.KNOTS_TO_MS(100)` gives `51.444444444444`. **Method:** The Rust airspeed and viscosity modules through WebAssembly. See [the note](expansion/airspeed-conversions-and-viscosity-rs.md).
+
+### `FEET_TO_M`
+**In plain words:** Turns a length in feet into metres (0.3048).
+**Call:** `=AEROBASIC.FEET_TO_M(feet)`. **Inputs:** finite numbers in SI units.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `feet` | number | ft | Length | Finite |
+
+**Result:** A number in m scalar. **Errors:** An input outside its limits gives `#NUM!`. **Example:** `=AEROBASIC.FEET_TO_M(10000)` gives `3048.000000000000`. **Method:** The Rust airspeed and viscosity modules through WebAssembly. See [the note](expansion/airspeed-conversions-and-viscosity-rs.md).
+
+### `IMPACT_PRESSURE_AT_ALTITUDE`
+**In plain words:** Gives the impact pressure at a Mach number and a geopotential altitude of the standard air.
+**Call:** `=AEROBASIC.IMPACT_PRESSURE_AT_ALTITUDE(mach, altitude)`. **Inputs:** finite numbers in SI units.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mach` | number | 1 | Mach number | At least 0 |
+| `altitude` | number | m | Geopotential altitude | Inside the standard air |
+
+**Result:** A number in Pa scalar. **Errors:** An input outside its limits gives `#NUM!`. **Example:** `=AEROBASIC.IMPACT_PRESSURE_AT_ALTITUDE(0.8, 10000)` gives `13861.592802832076`. **Method:** The Rust airspeed and viscosity modules through WebAssembly. See [the note](expansion/airspeed-conversions-and-viscosity-rs.md).
+
+### `CAS_FROM_MACH_AT_ALTITUDE`
+**In plain words:** Gives the calibrated airspeed at a Mach number and an altitude of the standard air.
+**Call:** `=AEROBASIC.CAS_FROM_MACH_AT_ALTITUDE(mach, altitude, [unit])`. **Inputs:** finite numbers in SI units.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mach` | number | 1 | Mach number | At least 0 |
+| `altitude` | number | m | Geopotential altitude | Inside the standard air |
+| `unit` | text | | Speed unit text kt, m/s, km/h or mph; empty means m/s | Optional |
+
+**Result:** A number in m/s scalar. **Errors:** An input outside its limits gives `#NUM!`. **Example:** `=AEROBASIC.CAS_FROM_MACH_AT_ALTITUDE(0.8, 10000)` gives `146.985088396063`. **Method:** The Rust airspeed and viscosity modules through WebAssembly. See [the note](expansion/airspeed-conversions-and-viscosity-rs.md).
 
 ### `MACH_FROM_CAS_AT_ALTITUDE`
-
-**In plain words:** Gives the Mach number from a calibrated airspeed at a standard altitude.
-
-**Call:** `=AEROBASIC.MACH_FROM_CAS_AT_ALTITUDE(cas, altitude)`.
-
-**Inputs:** All inputs must be finite numbers.
+**In plain words:** Gives the Mach number from the calibrated airspeed at an altitude of the standard air.
+**Call:** `=AEROBASIC.MACH_FROM_CAS_AT_ALTITUDE(cas, altitude, [unit])`. **Inputs:** finite numbers in SI units.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `cas` | number | m/s | Calibrated airspeed in m/s | 0 or more |
-| `altitude` | number | m | Geopotential altitude | -5000 to 84852 |
+| `cas` | number | m/s | Calibrated airspeed | At least 0 |
+| `altitude` | number | m | Geopotential altitude | Inside the standard air |
+| `unit` | text | | Speed unit text kt, m/s, km/h or mph; empty means m/s | Optional |
 
-**Result:** Mach number, dimensionless.
-
-**Errors:** Invalid inputs give `#NUM!`; other failures give `#VALUE!`.
-
-**Example:** `=AEROBASIC.MACH_FROM_CAS_AT_ALTITUDE(200, 5000)` gives:
-
-```text
-0.7795940175612867
-```
-
-**Method:** The Rust airspeed module through WebAssembly. The function takes the pressure and temperature of the standard atmosphere at the altitude.
+**Result:** A dimensionless scalar. **Errors:** An input outside its limits gives `#NUM!`. **Example:** `=AEROBASIC.MACH_FROM_CAS_AT_ALTITUDE(150, 10000)` gives `0.814831907852`. **Method:** The Rust airspeed and viscosity modules through WebAssembly. See [the note](expansion/airspeed-conversions-and-viscosity-rs.md).
 
 ### `TAS_FROM_MACH_AT_ALTITUDE`
-
-**In plain words:** Gives the true airspeed from a Mach number at a standard altitude.
-
-**Call:** `=AEROBASIC.TAS_FROM_MACH_AT_ALTITUDE(mach, altitude)`.
-
-**Inputs:** All inputs must be finite numbers.
+**In plain words:** Gives the true airspeed at a Mach number and an altitude of the standard air.
+**Call:** `=AEROBASIC.TAS_FROM_MACH_AT_ALTITUDE(mach, altitude, [unit])`. **Inputs:** finite numbers in SI units.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `mach` | number | 1 | Mach number | 0 or more |
-| `altitude` | number | m | Geopotential altitude | -5000 to 84852 |
+| `mach` | number | 1 | Mach number | At least 0 |
+| `altitude` | number | m | Geopotential altitude | Inside the standard air |
+| `unit` | text | | Speed unit text kt, m/s, km/h or mph; empty means m/s | Optional |
 
-**Result:** True airspeed in m/s.
-
-**Errors:** Invalid inputs give `#NUM!`; other failures give `#VALUE!`.
-
-**Example:** `=AEROBASIC.TAS_FROM_MACH_AT_ALTITUDE(0.8, 5000)` gives:
-
-```text
-256.4236057980496
-```
-
-**Method:** The Rust airspeed module through WebAssembly. The function takes the pressure and temperature of the standard atmosphere at the altitude.
+**Result:** A number in m/s scalar. **Errors:** An input outside its limits gives `#NUM!`. **Example:** `=AEROBASIC.TAS_FROM_MACH_AT_ALTITUDE(0.8, 10000)` gives `239.570616212554`. **Method:** The Rust airspeed and viscosity modules through WebAssembly. See [the note](expansion/airspeed-conversions-and-viscosity-rs.md).
 
 ### `TAS_FROM_CAS_AT_ALTITUDE`
-
-**In plain words:** Gives the true airspeed from a calibrated airspeed at a standard altitude.
-
-**Call:** `=AEROBASIC.TAS_FROM_CAS_AT_ALTITUDE(cas, altitude)`.
-
-**Inputs:** All inputs must be finite numbers.
+**In plain words:** Gives the true airspeed from the calibrated airspeed at an altitude of the standard air.
+**Call:** `=AEROBASIC.TAS_FROM_CAS_AT_ALTITUDE(cas, altitude, [unit])`. **Inputs:** finite numbers in SI units.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `cas` | number | m/s | Calibrated airspeed in m/s | 0 or more |
-| `altitude` | number | m | Geopotential altitude | -5000 to 84852 |
+| `cas` | number | m/s | Calibrated airspeed | At least 0 |
+| `altitude` | number | m | Geopotential altitude | Inside the standard air |
+| `unit` | text | | Speed unit text kt, m/s, km/h or mph; empty means m/s | Optional |
 
-**Result:** True airspeed in m/s.
-
-**Errors:** Invalid inputs give `#NUM!`; other failures give `#VALUE!`.
-
-**Example:** `=AEROBASIC.TAS_FROM_CAS_AT_ALTITUDE(200, 5000)` gives:
-
-```text
-249.8828863020664
-```
-
-**Method:** The Rust airspeed module through WebAssembly. The function takes the pressure and temperature of the standard atmosphere at the altitude.
+**Result:** A number in m/s scalar. **Errors:** An input outside its limits gives `#NUM!`. **Example:** `=AEROBASIC.TAS_FROM_CAS_AT_ALTITUDE(150, 10000)` gives `244.012227842152`. **Method:** The Rust airspeed and viscosity modules through WebAssembly. See [the note](expansion/airspeed-conversions-and-viscosity-rs.md).
 
 ### `CAS_FROM_TAS_AT_ALTITUDE`
-
-**In plain words:** Gives the calibrated airspeed from a true airspeed at a standard altitude.
-
-**Call:** `=AEROBASIC.CAS_FROM_TAS_AT_ALTITUDE(tas, altitude)`.
-
-**Inputs:** All inputs must be finite numbers.
+**In plain words:** Gives the calibrated airspeed from the true airspeed at an altitude of the standard air.
+**Call:** `=AEROBASIC.CAS_FROM_TAS_AT_ALTITUDE(tas, altitude, [unit])`. **Inputs:** finite numbers in SI units.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `tas` | number | m/s | True airspeed in m/s | 0 or more |
-| `altitude` | number | m | Geopotential altitude | -5000 to 84852 |
+| `tas` | number | m/s | True airspeed | At least 0 |
+| `altitude` | number | m | Geopotential altitude | Inside the standard air |
+| `unit` | text | | Speed unit text kt, m/s, km/h or mph; empty means m/s | Optional |
 
-**Result:** Calibrated airspeed in m/s.
-
-**Errors:** Invalid inputs give `#NUM!`; other failures give `#VALUE!`.
-
-**Example:** `=AEROBASIC.CAS_FROM_TAS_AT_ALTITUDE(250, 5000)` gives:
-
-```text
-200.09911936946176
-```
-
-**Method:** The Rust airspeed module through WebAssembly. The function takes the pressure and temperature of the standard atmosphere at the altitude.
+**Result:** A number in m/s scalar. **Errors:** An input outside its limits gives `#NUM!`. **Example:** `=AEROBASIC.CAS_FROM_TAS_AT_ALTITUDE(200, 10000)` gives `120.755040598684`. **Method:** The Rust airspeed and viscosity modules through WebAssembly. See [the note](expansion/airspeed-conversions-and-viscosity-rs.md).
 
 ### `EAS_FROM_CAS_AT_ALTITUDE`
-
-**In plain words:** Gives the equivalent airspeed from a calibrated airspeed at a standard altitude.
-
-**Call:** `=AEROBASIC.EAS_FROM_CAS_AT_ALTITUDE(cas, altitude)`.
-
-**Inputs:** All inputs must be finite numbers.
+**In plain words:** Gives the equivalent airspeed from the calibrated airspeed at an altitude of the standard air.
+**Call:** `=AEROBASIC.EAS_FROM_CAS_AT_ALTITUDE(cas, altitude, [unit])`. **Inputs:** finite numbers in SI units.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `cas` | number | m/s | Calibrated airspeed in m/s | 0 or more |
-| `altitude` | number | m | Geopotential altitude | -5000 to 84852 |
+| `cas` | number | m/s | Calibrated airspeed | At least 0 |
+| `altitude` | number | m | Geopotential altitude | Inside the standard air |
+| `unit` | text | | Speed unit text kt, m/s, km/h or mph; empty means m/s | Optional |
 
-**Result:** Equivalent airspeed in m/s.
-
-**Errors:** Invalid inputs give `#NUM!`; other failures give `#VALUE!`.
-
-**Example:** `=AEROBASIC.EAS_FROM_CAS_AT_ALTITUDE(200, 5000)` gives:
-
-```text
-193.7053240045051
-```
-
-**Method:** The Rust airspeed module through WebAssembly. The function takes the pressure and temperature of the standard atmosphere at the altitude.
+**Result:** A number in m/s scalar. **Errors:** An input outside its limits gives `#NUM!`. **Example:** `=AEROBASIC.EAS_FROM_CAS_AT_ALTITUDE(150, 10000)` gives `141.632923557535`. **Method:** The Rust airspeed and viscosity modules through WebAssembly. See [the note](expansion/airspeed-conversions-and-viscosity-rs.md).
 
 ### `DYNAMIC_PRESSURE_AT_ALTITUDE`
-
-**In plain words:** Gives the dynamic pressure from a Mach number at a standard altitude.
-
-**Call:** `=AEROBASIC.DYNAMIC_PRESSURE_AT_ALTITUDE(mach, altitude)`.
-
-**Inputs:** All inputs must be finite numbers.
+**In plain words:** Gives the dynamic pressure at a Mach number and an altitude of the standard air.
+**Call:** `=AEROBASIC.DYNAMIC_PRESSURE_AT_ALTITUDE(mach, altitude)`. **Inputs:** finite numbers in SI units.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `mach` | number | 1 | Mach number | 0 or more |
-| `altitude` | number | m | Geopotential altitude | -5000 to 84852 |
+| `mach` | number | 1 | Mach number | At least 0 |
+| `altitude` | number | m | Geopotential altitude | Inside the standard air |
 
-**Result:** Dynamic pressure in Pa.
+**Result:** A number in Pa scalar. **Errors:** An input outside its limits gives `#NUM!`. **Example:** `=AEROBASIC.DYNAMIC_PRESSURE_AT_ALTITUDE(0.8, 10000)` gives `11843.447882025825`. **Method:** The Rust airspeed and viscosity modules through WebAssembly. See [the note](expansion/airspeed-conversions-and-viscosity-rs.md).
 
-**Errors:** Invalid inputs give `#NUM!`; other failures give `#VALUE!`.
+### `SUTHERLAND_VISCOSITY`
+**In plain words:** Gives the dynamic viscosity of a gas at a temperature with the law of Sutherland.
+**Call:** `=AEROBASIC.SUTHERLAND_VISCOSITY(t, mu_ref, t_ref, s)`. **Inputs:** finite numbers in SI units.
 
-**Example:** `=AEROBASIC.DYNAMIC_PRESSURE_AT_ALTITUDE(0.8, 5000)` gives:
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `t` | number | K | Temperature | Above 0 |
+| `mu_ref` | number | Pa s | Reference viscosity | Above 0 |
+| `t_ref` | number | K | Reference temperature | Above 0 |
+| `s` | number | K | Sutherland temperature | Above 0 |
 
-```text
-24200.920622485402
-```
+**Result:** A number in Pa s scalar. **Errors:** An input outside its limits gives `#NUM!`. **Example:** `=AEROBASIC.SUTHERLAND_VISCOSITY(300, 1.716e-5, 273.15, 110.4)` gives `0.000018459163`. **Method:** The Rust airspeed and viscosity modules through WebAssembly. See [the note](expansion/airspeed-conversions-and-viscosity-rs.md).
 
-**Method:** The Rust airspeed module through WebAssembly. The function takes the pressure and temperature of the standard atmosphere at the altitude.
+### `KINEMATIC_VISCOSITY`
+**In plain words:** Gives the kinematic viscosity, the dynamic viscosity divided by the density.
+**Call:** `=AEROBASIC.KINEMATIC_VISCOSITY(mu, density)`. **Inputs:** finite numbers in SI units.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mu` | number | Pa s | Dynamic viscosity | Above 0 |
+| `density` | number | kg/m^3 | Air density | Above 0 |
+
+**Result:** A number in m^2/s scalar. **Errors:** An input outside its limits gives `#NUM!`. **Example:** `=AEROBASIC.KINEMATIC_VISCOSITY(1.8e-5, 1.2)` gives `0.000015000000`. **Method:** The Rust airspeed and viscosity modules through WebAssembly. See [the note](expansion/airspeed-conversions-and-viscosity-rs.md).
+
+### `REYNOLDS_NUMBER`
+**In plain words:** Gives the Reynolds number from the density, speed, length and dynamic viscosity.
+**Call:** `=AEROBASIC.REYNOLDS_NUMBER(density, speed, length, mu, [unit])`. **Inputs:** finite numbers in SI units.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `density` | number | kg/m^3 | Air density | Above 0 |
+| `speed` | number | m/s | Airspeed | At least 0 |
+| `length` | number | m | Length | Above 0 |
+| `mu` | number | Pa s | Dynamic viscosity | Above 0 |
+| `unit` | text | | Speed unit text kt, m/s, km/h or mph; empty means m/s | Optional |
+
+**Result:** A dimensionless scalar. **Errors:** An input outside its limits gives `#NUM!`. **Example:** `=AEROBASIC.REYNOLDS_NUMBER(1.2, 50, 1.5, 1.8e-5)` gives `5000000.000000000000`. **Method:** The Rust airspeed and viscosity modules through WebAssembly. See [the note](expansion/airspeed-conversions-and-viscosity-rs.md).
+
+### `REYNOLDS_PER_LENGTH`
+**In plain words:** Gives the Reynolds number per metre at a Mach number, static pressure, temperature and dynamic viscosity.
+**Call:** `=AEROBASIC.REYNOLDS_PER_LENGTH(mach, static_pressure, temperature, mu)`. **Inputs:** finite numbers in SI units.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mach` | number | 1 | Mach number | At least 0 |
+| `static_pressure` | number | Pa | Static pressure | Above 0 |
+| `temperature` | number | K | Static temperature | Above 0 |
+| `mu` | number | Pa s | Dynamic viscosity | Above 0 |
+
+**Result:** A number in 1/m scalar. **Errors:** An input outside its limits gives `#NUM!`. **Example:** `=AEROBASIC.REYNOLDS_PER_LENGTH(0.8, 26436, 223.15, 1.45e-5)` gives `6818709.692299133167`. **Method:** The Rust airspeed and viscosity modules through WebAssembly. See [the note](expansion/airspeed-conversions-and-viscosity-rs.md).
+
+### Speed unit text
+A speed form takes the last argument `unit`: `kt` (1852/3600 m/s), `m/s`, `km/h` (1/3.6 m/s) or `mph` (0.44704 m/s). An empty `unit` means m/s. An unknown text gives `#NUM!`. Example: `=AEROBASIC.CAS_FROM_MACH(0.8, 26436, "kt")` gives `285.714772360306`.
 
 ## Errors
 
