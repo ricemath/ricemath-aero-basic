@@ -2146,6 +2146,8 @@ The examples in the sections below go inside `main` of a program that starts wit
   code 0, value 6179455.65864609
   ```
 
+## More functions
+
 The sections below describe the functions that this package has and that the sections above do not cover. The words after "In plain words" are the same as in [docs/pages/functions.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/functions.md).
 
 ### `vlm_general`
