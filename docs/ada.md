@@ -884,6 +884,428 @@ The package `Ricemath_Aero_Basic.Uncertain` holds the types and the helper subpr
 
 `Seam_One` handles a seam of one input: it gives the total deviation and the gradient of the winning side. A step of at most 0.01 times the deviation is a corner; a larger step is a jump.
 
+## Airspeed and viscosity
+
+The packages `Airspeed` and `Viscosity` are generic over `Real`. Each procedure gives `Result`, `Ok` and `E`; `Ok` is `False` and `E` names the input when an input is not valid. Call a plain procedure first, for example `Airspeed.Impact_Pressure (0.8, 95000.0, Result, Ok, E)`.
+
+Not in this language: the eight functions with the end `_at_altitude` (they need the atmosphere module, which the Ada library does not have) and the `_u` forms with measured inputs.
+
+### Impact_Pressure
+
+**In plain words:** Gives the impact pressure qc, the pressure that a Pitot tube reads above the static pressure.
+
+**Call:** `Airspeed.Impact_Pressure (0.8, 95000, Result, Ok, E)`
+
+**Inputs:** Mach number (no unit, 0 or more); static_pressure in Pa (above 0). All inputs must be finite numbers.
+
+**Result:** one number in Pa.
+
+**Errors:** `Ok` is `False` and `E` names the input that is not valid.
+
+**Example:** `Airspeed.Impact_Pressure (0.8, 95000, Result, Ok, E)` gives `Result` = 49812.3009081.
+
+**Method:** the Rust function `impact_pressure`, translated.
+
+### Impact_Pressure_Gamma
+
+**In plain words:** Gives the impact pressure for a gas with the ratio of specific heats gamma.
+
+**Call:** `Airspeed.Impact_Pressure_Gamma (0.8, 95000, 1.3, Result, Ok, E)`
+
+**Inputs:** Mach number (no unit, 0 or more); static_pressure in Pa (above 0); gamma, no unit (above 1). All inputs must be finite numbers.
+
+**Result:** one number in Pa.
+
+**Errors:** `Ok` is `False` and `E` names the input that is not valid.
+
+**Example:** `Airspeed.Impact_Pressure_Gamma (0.8, 95000, 1.3, Result, Ok, E)` gives `Result` = 46330.5361833.
+
+**Method:** the Rust function `impact_pressure_gamma`, translated.
+
+### Mach_From_Impact_Pressure
+
+**In plain words:** Gives the Mach number from the impact pressure qc and the static pressure.
+
+**Call:** `Airspeed.Mach_From_Impact_Pressure (12000, 95000, Result, Ok, E)`
+
+**Inputs:** qc in Pa (0 or more); static_pressure in Pa (above 0). All inputs must be finite numbers.
+
+**Result:** one number in no unit.
+
+**Errors:** `Ok` is `False` and `E` names the input that is not valid.
+
+**Example:** `Airspeed.Mach_From_Impact_Pressure (12000, 95000, Result, Ok, E)` gives `Result` = 0.41575474349.
+
+**Method:** the Rust function `mach_from_impact_pressure`, translated.
+
+### Mach_From_Impact_Pressure_Gamma
+
+**In plain words:** Gives the Mach number from qc and the static pressure for a gas with gamma.
+
+**Call:** `Airspeed.Mach_From_Impact_Pressure_Gamma (12000, 95000, 1.3, Result, Ok, E)`
+
+**Inputs:** qc in Pa (0 or more); static_pressure in Pa (above 0); gamma, no unit (above 1). All inputs must be finite numbers.
+
+**Result:** one number in no unit.
+
+**Errors:** `Ok` is `False` and `E` names the input that is not valid.
+
+**Example:** `Airspeed.Mach_From_Impact_Pressure_Gamma (12000, 95000, 1.3, Result, Ok, E)` gives `Result` = 0.430741091158.
+
+**Method:** the Rust function `mach_from_impact_pressure_gamma`, translated.
+
+### Cas_From_Mach
+
+**In plain words:** Gives the calibrated airspeed (CAS) from the Mach number and the static pressure.
+
+**Call:** `Airspeed.Cas_From_Mach (0.8, 95000, Result, Ok, E)`
+
+**Inputs:** Mach number (no unit, 0 or more); static_pressure in Pa (above 0). All inputs must be finite numbers.
+
+**Result:** one number in m/s.
+
+**Errors:** `Ok` is `False` and `E` names the input that is not valid.
+
+**Example:** `Airspeed.Cas_From_Mach (0.8, 95000, Result, Ok, E)` gives `Result` = 264.71525605.
+
+**Method:** the Rust function `cas_from_mach`, translated.
+
+### Mach_From_Cas
+
+**In plain words:** Gives the Mach number from the calibrated airspeed and the static pressure.
+
+**Call:** `Airspeed.Mach_From_Cas (200, 95000, Result, Ok, E)`
+
+**Inputs:** cas in m/s (0 or more); static_pressure in Pa (above 0). All inputs must be finite numbers.
+
+**Result:** one number in no unit.
+
+**Errors:** `Ok` is `False` and `E` names the input that is not valid.
+
+**Example:** `Airspeed.Mach_From_Cas (200, 95000, Result, Ok, E)` gives `Result` = 0.605407628991.
+
+**Method:** the Rust function `mach_from_cas`, translated.
+
+### Tas_From_Mach
+
+**In plain words:** Gives the true airspeed (TAS) from the Mach number and the static temperature.
+
+**Call:** `Airspeed.Tas_From_Mach (0.8, 260, Result, Ok, E)`
+
+**Inputs:** Mach number (no unit, 0 or more); temperature in K (above 0). All inputs must be finite numbers.
+
+**Result:** one number in m/s.
+
+**Errors:** `Ok` is `False` and `E` names the input that is not valid.
+
+**Example:** `Airspeed.Tas_From_Mach (0.8, 260, Result, Ok, E)` gives `Result` = 258.595985398.
+
+**Method:** the Rust function `tas_from_mach`, translated.
+
+### Mach_From_Tas
+
+**In plain words:** Gives the Mach number from the true airspeed and the static temperature.
+
+**Call:** `Airspeed.Mach_From_Tas (250, 260, Result, Ok, E)`
+
+**Inputs:** tas in m/s (0 or more); temperature in K (above 0). All inputs must be finite numbers.
+
+**Result:** one number in no unit.
+
+**Errors:** `Ok` is `False` and `E` names the input that is not valid.
+
+**Example:** `Airspeed.Mach_From_Tas (250, 260, Result, Ok, E)` gives `Result` = 0.773407211608.
+
+**Method:** the Rust function `mach_from_tas`, translated.
+
+### Cas_From_Tas
+
+**In plain words:** Gives the calibrated airspeed from the true airspeed, the static pressure and the static temperature.
+
+**Call:** `Airspeed.Cas_From_Tas (250, 95000, 260, Result, Ok, E)`
+
+**Inputs:** tas in m/s (0 or more); static_pressure in Pa (above 0); temperature in K (above 0). All inputs must be finite numbers.
+
+**Result:** one number in m/s.
+
+**Errors:** `Ok` is `False` and `E` names the input that is not valid.
+
+**Example:** `Airspeed.Cas_From_Tas (250, 95000, 260, Result, Ok, E)` gives `Result` = 255.855865275.
+
+**Method:** the Rust function `cas_from_tas`, translated.
+
+### Tas_From_Cas
+
+**In plain words:** Gives the true airspeed from the calibrated airspeed, the static pressure and the static temperature.
+
+**Call:** `Airspeed.Tas_From_Cas (200, 95000, 260, Result, Ok, E)`
+
+**Inputs:** cas in m/s (0 or more); static_pressure in Pa (above 0); temperature in K (above 0). All inputs must be finite numbers.
+
+**Result:** one number in m/s.
+
+**Errors:** `Ok` is `False` and `E` names the input that is not valid.
+
+**Example:** `Airspeed.Tas_From_Cas (200, 95000, 260, Result, Ok, E)` gives `Result` = 195.694977983.
+
+**Method:** the Rust function `tas_from_cas`, translated.
+
+### Eas_From_Mach
+
+**In plain words:** Gives the equivalent airspeed (EAS) from the Mach number and the static pressure.
+
+**Call:** `Airspeed.Eas_From_Mach (0.8, 95000, Result, Ok, E)`
+
+**Inputs:** Mach number (no unit, 0 or more); static_pressure in Pa (above 0). All inputs must be finite numbers.
+
+**Result:** one number in m/s.
+
+**Errors:** `Ok` is `False` and `E` names the input that is not valid.
+
+**Example:** `Airspeed.Eas_From_Mach (0.8, 95000, Result, Ok, E)` gives `Result` = 263.601521555.
+
+**Method:** the Rust function `eas_from_mach`, translated.
+
+### Eas_From_Tas
+
+**In plain words:** Gives the equivalent airspeed from the true airspeed and the air density.
+
+**Call:** `Airspeed.Eas_From_Tas (250, 1, Result, Ok, E)`
+
+**Inputs:** tas in m/s (0 or more); density in kg/m^3 (above 0). All inputs must be finite numbers.
+
+**Result:** one number in m/s.
+
+**Errors:** `Ok` is `False` and `E` names the input that is not valid.
+
+**Example:** `Airspeed.Eas_From_Tas (250, 1, Result, Ok, E)` gives `Result` = 225.877053549.
+
+**Method:** the Rust function `eas_from_tas`, translated.
+
+### Tas_From_Eas
+
+**In plain words:** Gives the true airspeed from the equivalent airspeed and the air density.
+
+**Call:** `Airspeed.Tas_From_Eas (200, 1, Result, Ok, E)`
+
+**Inputs:** eas in m/s (0 or more); density in kg/m^3 (above 0). All inputs must be finite numbers.
+
+**Result:** one number in m/s.
+
+**Errors:** `Ok` is `False` and `E` names the input that is not valid.
+
+**Example:** `Airspeed.Tas_From_Eas (200, 1, Result, Ok, E)` gives `Result` = 221.359359946.
+
+**Method:** the Rust function `tas_from_eas`, translated.
+
+### Eas_From_Cas
+
+**In plain words:** Gives the equivalent airspeed from the calibrated airspeed and the static pressure.
+
+**Call:** `Airspeed.Eas_From_Cas (200, 95000, Result, Ok, E)`
+
+**Inputs:** cas in m/s (0 or more); static_pressure in Pa (above 0). All inputs must be finite numbers.
+
+**Result:** one number in m/s.
+
+**Errors:** `Ok` is `False` and `E` names the input that is not valid.
+
+**Example:** `Airspeed.Eas_From_Cas (200, 95000, Result, Ok, E)` gives `Result` = 199.482965204.
+
+**Method:** the Rust function `eas_from_cas`, translated.
+
+### Dynamic_Pressure
+
+**In plain words:** Gives the dynamic pressure from the Mach number and the static pressure.
+
+**Call:** `Airspeed.Dynamic_Pressure (0.8, 95000, Result, Ok, E)`
+
+**Inputs:** Mach number (no unit, 0 or more); static_pressure in Pa (above 0). All inputs must be finite numbers.
+
+**Result:** one number in Pa.
+
+**Errors:** `Ok` is `False` and `E` names the input that is not valid.
+
+**Example:** `Airspeed.Dynamic_Pressure (0.8, 95000, Result, Ok, E)` gives `Result` = 42560.
+
+**Method:** the Rust function `dynamic_pressure`, translated.
+
+### Dynamic_Pressure_Gamma
+
+**In plain words:** Gives the dynamic pressure from the Mach number, the static pressure and gamma.
+
+**Call:** `Airspeed.Dynamic_Pressure_Gamma (0.8, 95000, 1.3, Result, Ok, E)`
+
+**Inputs:** Mach number (no unit, 0 or more); static_pressure in Pa (above 0); gamma, no unit (above 1). All inputs must be finite numbers.
+
+**Result:** one number in Pa.
+
+**Errors:** `Ok` is `False` and `E` names the input that is not valid.
+
+**Example:** `Airspeed.Dynamic_Pressure_Gamma (0.8, 95000, 1.3, Result, Ok, E)` gives `Result` = 39520.
+
+**Method:** the Rust function `dynamic_pressure_gamma`, translated.
+
+### Dynamic_Pressure_From_Tas
+
+**In plain words:** Gives the dynamic pressure from the true airspeed and the air density.
+
+**Call:** `Airspeed.Dynamic_Pressure_From_Tas (250, 1, Result, Ok, E)`
+
+**Inputs:** tas in m/s (0 or more); density in kg/m^3 (above 0). All inputs must be finite numbers.
+
+**Result:** one number in Pa.
+
+**Errors:** `Ok` is `False` and `E` names the input that is not valid.
+
+**Example:** `Airspeed.Dynamic_Pressure_From_Tas (250, 1, Result, Ok, E)` gives `Result` = 31250.
+
+**Method:** the Rust function `dynamic_pressure_from_tas`, translated.
+
+### Compressibility_Ratio
+
+**In plain words:** Gives the ratio of the impact pressure to the dynamic pressure; it is 1 at Mach 0.
+
+**Call:** `Airspeed.Compressibility_Ratio (0.8, Result, Ok, E)`
+
+**Inputs:** Mach number (no unit, 0 or more). All inputs must be finite numbers.
+
+**Result:** one number in no unit.
+
+**Errors:** `Ok` is `False` and `E` names the input that is not valid.
+
+**Example:** `Airspeed.Compressibility_Ratio (0.8, Result, Ok, E)` gives `Result` = 1.17040180705.
+
+**Method:** the Rust function `compressibility_ratio`, translated.
+
+### Total_Temperature
+
+**In plain words:** Gives the total temperature from the static temperature, the Mach number and the recovery factor.
+
+**Call:** `Airspeed.Total_Temperature (260, 0.8, 0.9, Result, Ok, E)`
+
+**Inputs:** static_temperature in K (above 0); Mach number (no unit, 0 or more); recovery_factor, no unit (0 to 1). All inputs must be finite numbers.
+
+**Result:** one number in K.
+
+**Errors:** `Ok` is `False` and `E` names the input that is not valid.
+
+**Example:** `Airspeed.Total_Temperature (260, 0.8, 0.9, Result, Ok, E)` gives `Result` = 289.952.
+
+**Method:** the Rust function `total_temperature`, translated.
+
+### Static_Temperature
+
+**In plain words:** Gives the static temperature from the total temperature, the Mach number and the recovery factor.
+
+**Call:** `Airspeed.Static_Temperature (280, 0.8, 0.9, Result, Ok, E)`
+
+**Inputs:** total_temperature in K (above 0); Mach number (no unit, 0 or more); recovery_factor, no unit (0 to 1). All inputs must be finite numbers.
+
+**Result:** one number in K.
+
+**Errors:** `Ok` is `False` and `E` names the input that is not valid.
+
+**Example:** `Airspeed.Static_Temperature (280, 0.8, 0.9, Result, Ok, E)` gives `Result` = 251.076040172.
+
+**Method:** the Rust function `static_temperature`, translated.
+
+### Knots_To_Ms
+
+**In plain words:** Changes a speed in knots to metres per second (1852/3600).
+
+**Call:** `Airspeed.Knots_To_Ms (250, Result, Ok, E)`
+
+**Inputs:** knots. All inputs must be finite numbers.
+
+**Result:** one number in m/s.
+
+**Errors:** `Ok` is `False` and `E` names the input that is not valid.
+
+**Example:** `Airspeed.Knots_To_Ms (250, Result, Ok, E)` gives `Result` = 128.611111111.
+
+**Method:** the Rust function `knots_to_ms`, translated.
+
+### Feet_To_M
+
+**In plain words:** Changes a length in feet to metres (0.3048).
+
+**Call:** `Airspeed.Feet_To_M (30000, Result, Ok, E)`
+
+**Inputs:** feet. All inputs must be finite numbers.
+
+**Result:** one number in m.
+
+**Errors:** `Ok` is `False` and `E` names the input that is not valid.
+
+**Example:** `Airspeed.Feet_To_M (30000, Result, Ok, E)` gives `Result` = 9144.
+
+**Method:** the Rust function `feet_to_m`, translated.
+
+### Sutherland_Viscosity
+
+**In plain words:** Gives the dynamic viscosity of a gas with the law of Sutherland.
+
+**Call:** `Viscosity.Sutherland_Viscosity (288.15, 1.716e-05, 273.15, 110.4, Result, Ok, E)`
+
+**Inputs:** t in K (above 0); mu_ref in Pa s (above 0); t_ref in K (above 0); s in K (above 0). All inputs must be finite numbers.
+
+**Result:** one number in Pa s.
+
+**Errors:** `Ok` is `False` and `E` names the input that is not valid.
+
+**Example:** `Viscosity.Sutherland_Viscosity (288.15, 1.716e-05, 273.15, 110.4, Result, Ok, E)` gives `Result` = 1.78929762604e-05.
+
+**Method:** the Rust function `sutherland_viscosity`, translated.
+
+### Kinematic_Viscosity
+
+**In plain words:** Gives the kinematic viscosity: the dynamic viscosity divided by the density.
+
+**Call:** `Viscosity.Kinematic_Viscosity (1.8e-05, 1.2, Result, Ok, E)`
+
+**Inputs:** mu in Pa s (above 0); density in kg/m^3 (above 0). All inputs must be finite numbers.
+
+**Result:** one number in m^2/s.
+
+**Errors:** `Ok` is `False` and `E` names the input that is not valid.
+
+**Example:** `Viscosity.Kinematic_Viscosity (1.8e-05, 1.2, Result, Ok, E)` gives `Result` = 1.5e-05.
+
+**Method:** the Rust function `kinematic_viscosity`, translated.
+
+### Reynolds_Number
+
+**In plain words:** Gives the Reynolds number from the density, the speed, a length and the dynamic viscosity.
+
+**Call:** `Viscosity.Reynolds_Number (1.2, 50, 2, 1.8e-05, Result, Ok, E)`
+
+**Inputs:** density in kg/m^3 (above 0); speed in m/s (0 or more); length in m (above 0); mu in Pa s (above 0). All inputs must be finite numbers.
+
+**Result:** one number in no unit.
+
+**Errors:** `Ok` is `False` and `E` names the input that is not valid.
+
+**Example:** `Viscosity.Reynolds_Number (1.2, 50, 2, 1.8e-05, Result, Ok, E)` gives `Result` = 6666666.66667.
+
+**Method:** the Rust function `reynolds_number`, translated.
+
+### Reynolds_Per_Length
+
+**In plain words:** Gives the Reynolds number for one metre of length from the Mach number, the static pressure, the static temperature and the dynamic viscosity.
+
+**Call:** `Viscosity.Reynolds_Per_Length (0.8, 95000, 260, 1.8e-05, Result, Ok, E)`
+
+**Inputs:** Mach number (no unit, 0 or more); static_pressure in Pa (above 0); temperature in K (above 0); mu in Pa s (above 0). All inputs must be finite numbers.
+
+**Result:** one number in 1/m.
+
+**Errors:** `Ok` is `False` and `E` names the input that is not valid.
+
+**Example:** `Viscosity.Reynolds_Per_Length (0.8, 95000, 260, 1.8e-05, Result, Ok, E)` gives `Result` = 18286783.8478.
+
+**Method:** the Rust function `reynolds_per_length`, translated.
+
 ## Errors
 
 `Error` is a record with the kind `Invalid_Input`, `Not_Finite`, `Not_Converged` or `Singular`. `Invalid_Input` has a `Name` and a `Reason`. `Not_Converged` has `Steps`. No procedure raises an exception for bad input. Call `Message (E)` for the text.
