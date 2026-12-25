@@ -132,6 +132,46 @@ package body Airspeed_Tests is
    procedure Replay_Float is new Replay (Float);
    procedure Replay_Long is new Replay (Long_Float);
 
+   --  The measured forms: value is the plain value, slopes agree with a
+   --  central difference, an invalid input gives the plain error.
+   procedure Measured_Forms (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package A is new Ricemath_Aero_Basic.Airspeed (Long_Float);
+      function M (V, S : Long_Float) return A.Measured is ((Value => V, Std_Dev => S));
+      R     : A.Measured_Result;
+      Plain, Hi, Lo : Long_Float;
+      Ok    : Boolean;
+      E     : Error;
+      H     : constant Long_Float := 1.0E-5;
+   begin
+      A.Mach_From_Impact_Pressure (M (5000.0, 10.0), M (90000.0, 100.0), R, Ok, E);
+      Assert (Ok, "mach u ok");
+      A.Mach_From_Impact_Pressure (5000.0, 90000.0, Plain, Ok, E);
+      Assert (R.Value = Plain, "mach u value");
+      A.Mach_From_Impact_Pressure (5000.0 * (1.0 + H), 90000.0, Hi, Ok, E);
+      A.Mach_From_Impact_Pressure (5000.0 * (1.0 - H), 90000.0, Lo, Ok, E);
+      Assert (abs (R.Gradient (1) - (Hi - Lo) / (2.0 * H * 5000.0)) < 1.0E-7, "mach u slope");
+      A.Cas_From_Mach (M (0.8, 0.01), M (90000.0, 100.0), R, Ok, E);
+      A.Cas_From_Mach (0.8 * (1.0 + H), 90000.0, Hi, Ok, E);
+      A.Cas_From_Mach (0.8 * (1.0 - H), 90000.0, Lo, Ok, E);
+      Assert (abs (R.Gradient (1) - (Hi - Lo) / (2.0 * H * 0.8)) < 1.0E-4, "cas u slope");
+      A.Tas_From_Cas (M (200.0, 1.0), M (90000.0, 100.0), M (250.0, 1.0), R, Ok, E);
+      A.Tas_From_Cas (200.0, 90000.0, 250.0 * (1.0 + H), Hi, Ok, E);
+      A.Tas_From_Cas (200.0, 90000.0, 250.0 * (1.0 - H), Lo, Ok, E);
+      Assert (abs (R.Gradient (3) - (Hi - Lo) / (2.0 * H * 250.0)) < 1.0E-5, "tas u slope");
+      A.Total_Temperature (M (250.0, 1.0), M (0.8, 0.01), M (0.9, 0.01), R, Ok, E);
+      A.Total_Temperature (250.0, 0.8, 0.9, Plain, Ok, E);
+      Assert (R.Value = Plain, "total u value");
+      Assert (abs (R.Gradient (2) - 250.0 * 0.9 * 0.4 * 0.8) < 1.0E-9, "total u slope");
+      A.Total_Temperature (M (-1.0, 0.0), M (0.8, 0.0), M (0.9, 0.0), R, Ok, E);
+      Assert (not Ok and then E.Kind = Invalid_Input, "total u invalid");
+      A.Mach_From_Impact_Pressure (M (0.0, 1.0), M (90000.0, 0.0), R, Ok, E);
+      Assert (False, "mach 0 raises");
+   exception
+      when A.Unc.Unavailable_Output =>
+         null;
+   end Measured_Forms;
+
    --  Invalid inputs and the round trips.
    procedure Errors (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -299,6 +339,7 @@ package body Airspeed_Tests is
       Register_Routine (T, Replay_Long'Access, "airspeed replay f64");
       Register_Routine (T, Replay_Float'Access, "airspeed replay f32");
       Register_Routine (T, Errors'Access, "airspeed errors");
+      Register_Routine (T, Measured_Forms'Access, "airspeed measured forms");
       Register_Routine (T, Callback'Access, "airspeed C call callback");
       Register_Routine (T, Doc_Examples'Access, "airspeed page examples");
    end Register_Tests;

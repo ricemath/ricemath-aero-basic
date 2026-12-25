@@ -130,4 +130,38 @@ static void uncertain_edges(void) {
     check(row->val.array.lparray[1].val.num == 0.0, "std_dev 0 gives std_dev 0");
     check((row->val.array.lparray[2].xltype & xlTypeMask) == xltypeStr && row->val.array.lparray[2].val.str[0] == 0, "the note is empty");
   }
+  /* Four uncertain airspeed UDFs: valid call gives finite value and positive std_dev; invalid gives #NUM!. */
+  {
+    FARPROC p1 = GetProcAddress(g_xll, "xll_mach_from_impact_pressure_u");
+    check(p1 != NULL, "xll_mach_from_impact_pressure_u is exported");
+    if (p1 != NULL) {
+      const double ok1[4] = {13861.45, 26436.0, 30.0, 40.0};
+      const XLOPER12 *r1 = uc_call(p1, ok1, 4u);
+      check(r1 != NULL && (r1->xltype & xlTypeMask) == xltypeMulti && uc_cell(r1, 1u) > 0.0, "mach_from_impact_pressure_u ok");
+      const double bad1[4] = {-1.0, 26436.0, 1.0, 1.0};
+      const XLOPER12 *e1 = uc_call(p1, bad1, 4u);
+      check(e1 != NULL && e1->xltype == xltypeErr && e1->val.err == xlerrNum, "mach_from_impact_pressure_u invalid");
+    }
+    FARPROC p2 = GetProcAddress(g_xll, "xll_cas_from_mach_u");
+    check(p2 != NULL, "xll_cas_from_mach_u is exported");
+    if (p2 != NULL) {
+      const double ok2[4] = {0.8, 26436.0, 0.01, 50.0};
+      const XLOPER12 *r2 = uc_call(p2, ok2, 4u);
+      check(r2 != NULL && (r2->xltype & xlTypeMask) == xltypeMulti && uc_cell(r2, 1u) > 0.0, "cas_from_mach_u ok");
+    }
+    FARPROC p3 = GetProcAddress(g_xll, "xll_tas_from_cas_u");
+    check(p3 != NULL, "xll_tas_from_cas_u is exported");
+    if (p3 != NULL) {
+      const double ok3[6] = {150.0, 26436.0, 223.15, 1.0, 100.0, 1.0};
+      const XLOPER12 *r3 = uc_call(p3, ok3, 6u);
+      check(r3 != NULL && (r3->xltype & xlTypeMask) == xltypeMulti && uc_cell(r3, 1u) > 0.0, "tas_from_cas_u ok");
+    }
+    FARPROC p4 = GetProcAddress(g_xll, "xll_total_temperature_u");
+    check(p4 != NULL, "xll_total_temperature_u is exported");
+    if (p4 != NULL) {
+      const double ok4[6] = {223.15, 0.8, 0.9, 0.5, 0.01, 0.02};
+      const XLOPER12 *r4 = uc_call(p4, ok4, 6u);
+      check(r4 != NULL && (r4->xltype & xlTypeMask) == xltypeMulti && uc_cell(r4, 1u) > 0.0, "total_temperature_u ok");
+    }
+  }
 }

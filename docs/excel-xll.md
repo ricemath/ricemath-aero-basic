@@ -234,7 +234,7 @@ TMPDIR="$PWD/target/xll/tmp" XDG_RUNTIME_DIR="$PWD/target/xll/tmp" \
 ```
 
 The airspeed, atmosphere and viscosity functions (`AEROBASIC.CAS_FROM_MACH` to
-`AEROBASIC.TOTAL_TEMPERATURE`, 40 names) are plain UDFs. They have no `_U` form, because the
+`AEROBASIC.TOTAL_TEMPERATURE`, 40 names) are plain UDFs. Four of them have a `_U` form (see below); the rest have none, because the
 C library has no measured form of them. `AEROBASIC.STANDARD_ATMOSPHERE` gives one row of
 temperature (K), pressure (Pa), density (kg/m^3) and speed of sound (m/s).
 A coverage test of the harness reads the C header and fails when a function is not in the XLL.
@@ -283,6 +283,10 @@ that the add-in uses for bad input. Enum and count inputs (`te`, `n`,
 | `AEROBASIC.NACA5_REFLEX_SURFACE_U` | `designation, design_cl, t, x, te, sd_design_cl, sd_t, sd_x` | `rm_aero_basic_naca5_reflex_surface_u` |
 | `AEROBASIC.NACA6_MEAN_LINE_U` | `a, design_cl, x, sd_a, sd_design_cl, sd_x` | `rm_aero_basic_naca6_mean_line_u` |
 | `AEROBASIC.NACA6_MEAN_LINE_G_H_U` | `a, sd_a` | `rm_aero_basic_naca6_mean_line_g_h_u` |
+| `AEROBASIC.MACH_FROM_IMPACT_PRESSURE_U` | `qc, static_pressure, sd_qc, sd_static_pressure` | `rm_aero_basic_mach_from_impact_pressure_u` |
+| `AEROBASIC.CAS_FROM_MACH_U` | `mach, static_pressure, sd_mach, sd_static_pressure` | `rm_aero_basic_cas_from_mach_u` |
+| `AEROBASIC.TAS_FROM_CAS_U` | `cas, static_pressure, temperature, sd_cas, sd_static_pressure, sd_temperature` | `rm_aero_basic_tas_from_cas_u` |
+| `AEROBASIC.TOTAL_TEMPERATURE_U` | `static_temperature, mach, recovery_factor, sd_static_temperature, sd_mach, sd_recovery_factor` | `rm_aero_basic_total_temperature_u` |
 
 ## Example
 

@@ -9,6 +9,7 @@ use Math::RiceMath::AeroBasic qw(
     naca6_mean_line_g_h thwaites_l_cb thwaites_h_cb kp_delta_star_ratio kp_theta_ratio
     kp_wall_shear_parameter head_h1_cb head_entrainment_f_cb ludwieg_tillmann_cf
     thwaites_lambda naca4_thickness_f32 solve_dense
+    mach_from_impact_pressure cas_from_mach tas_from_cas total_temperature
 );
 
 my $native_lib = eval { Math::RiceMath::AeroBasic::library_path() };
@@ -221,6 +222,53 @@ SKIP: {
 
 # Given a function without a measured form, when a record is passed, then the plain path decides.
 ok( error_of( sub { solve_dense( { value => 1 }, 1 ) } ), 'solve_dense has no measured form' );
+
+# Given the four uncertain airspeed functions, when called with measured records, then values match plain and bad inputs throw.
+{
+    my $m1 = mach_from_impact_pressure( { value => 13861.45, std_dev => 30.0 },
+        { value => 26436.0, std_dev => 40.0 } );
+    is( $m1->{value},
+        mach_from_impact_pressure( 13861.45, 26436.0 ),
+        'mach_from_impact_pressure_u value'
+    );
+    ok( $m1->{std_dev} > 0, 'mach_from_impact_pressure_u std_dev' );
+    my $m2
+        = cas_from_mach( { value => 0.8, std_dev => 0.01 }, { value => 26436.0, std_dev => 50.0 } );
+    is( $m2->{value}, cas_from_mach( 0.8, 26436.0 ), 'cas_from_mach_u value' );
+    ok( $m2->{std_dev} > 0, 'cas_from_mach_u std_dev' );
+    my $m3 = tas_from_cas(
+        { value => 150.0,   std_dev => 1.0 },
+        { value => 26436.0, std_dev => 100.0 },
+        { value => 223.15,  std_dev => 1.0 }
+    );
+    is( $m3->{value}, tas_from_cas( 150.0, 26436.0, 223.15 ), 'tas_from_cas_u value' );
+    ok( $m3->{std_dev} > 0, 'tas_from_cas_u std_dev' );
+    my $m4 = total_temperature(
+        { value => 223.15, std_dev => 0.5 },
+        { value => 0.8,    std_dev => 0.01 },
+        { value => 0.9,    std_dev => 0.02 }
+    );
+    is( $m4->{value}, total_temperature( 223.15, 0.8, 0.9 ), 'total_temperature_u value' );
+    ok( $m4->{std_dev} > 0, 'total_temperature_u std_dev' );
+    ok( error_of(
+            sub {
+                mach_from_impact_pressure( { value => -1.0, std_dev => 1.0 },
+                    { value => 26436.0, std_dev => 1.0 } );
+            }
+        ),
+        'mach_from_impact_pressure_u rejects invalid input'
+    );
+    isa_ok(
+        error_of(
+            sub {
+                mach_from_impact_pressure( { value => 0.0, std_dev => 1.0 },
+                    { value => 26436.0, std_dev => 1.0 } );
+            }
+        ),
+        ['Math::RiceMath::AeroBasic::Error::Unavailable'],
+        'mach_from_impact_pressure_u Mach 0 throws Unavailable'
+    );
+}
 
 done_testing;
 1;

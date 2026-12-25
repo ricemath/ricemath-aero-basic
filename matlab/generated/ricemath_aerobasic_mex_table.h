@@ -858,6 +858,14 @@ static int32_t rm_mex_mach_from_impact_pressure_f32(const double *a, float *out,
 }
 
 static const char *const rm_mex_fields_mach_from_impact_pressure[] = {"value"};
+static const char *const rm_mex_names_mach_from_impact_pressure[] = {"qc", "static_pressure"};
+static int32_t rm_mex_u_mach_from_impact_pressure(const double *v, const double *s, const double *x,
+    rm_measured_out *out, double *grad, RmAerobasicErrorDetail *d)
+{
+  (void)x;
+  return rm_aerobasic_mach_from_impact_pressure_propagate(v, s, NULL, out, grad, d);
+}
+
 static int32_t rm_mex_cas_from_mach(const double *a, double *out,
     RmAerobasicErrorDetail *d)
 {
@@ -871,6 +879,14 @@ static int32_t rm_mex_cas_from_mach_f32(const double *a, float *out,
 }
 
 static const char *const rm_mex_fields_cas_from_mach[] = {"value"};
+static const char *const rm_mex_names_cas_from_mach[] = {"mach", "static_pressure"};
+static int32_t rm_mex_u_cas_from_mach(const double *v, const double *s, const double *x,
+    rm_measured_out *out, double *grad, RmAerobasicErrorDetail *d)
+{
+  (void)x;
+  return rm_aerobasic_cas_from_mach_propagate(v, s, NULL, out, grad, d);
+}
+
 static int32_t rm_mex_mach_from_cas(const double *a, double *out,
     RmAerobasicErrorDetail *d)
 {
@@ -936,6 +952,14 @@ static int32_t rm_mex_tas_from_cas_f32(const double *a, float *out,
 }
 
 static const char *const rm_mex_fields_tas_from_cas[] = {"value"};
+static const char *const rm_mex_names_tas_from_cas[] = {"cas", "static_pressure", "temperature"};
+static int32_t rm_mex_u_tas_from_cas(const double *v, const double *s, const double *x,
+    rm_measured_out *out, double *grad, RmAerobasicErrorDetail *d)
+{
+  (void)x;
+  return rm_aerobasic_tas_from_cas_propagate(v, s, NULL, out, grad, d);
+}
+
 static int32_t rm_mex_eas_from_mach(const double *a, double *out,
     RmAerobasicErrorDetail *d)
 {
@@ -1053,6 +1077,14 @@ static int32_t rm_mex_total_temperature_f32(const double *a, float *out,
 }
 
 static const char *const rm_mex_fields_total_temperature[] = {"value"};
+static const char *const rm_mex_names_total_temperature[] = {"static_temperature", "mach", "recovery_factor"};
+static int32_t rm_mex_u_total_temperature(const double *v, const double *s, const double *x,
+    rm_measured_out *out, double *grad, RmAerobasicErrorDetail *d)
+{
+  (void)x;
+  return rm_aerobasic_total_temperature_propagate(v, s, NULL, out, grad, d);
+}
+
 static int32_t rm_mex_static_temperature(const double *a, double *out,
     RmAerobasicErrorDetail *d)
 {
@@ -1392,7 +1424,7 @@ typedef struct { const char *name; int nreal; const char *const *names;
   int32_t (*call)(const double *, const double *, const double *,
     rm_measured_out *, double *, RmAerobasicErrorDetail *);
 } RmMexMeasured;
-#define RM_MEX_MEASURED_COUNT 26
+#define RM_MEX_MEASURED_COUNT 30
 static const RmMexMeasured rm_mex_measured[] = {
   {"naca4_thickness", 2, rm_mex_names_naca4_thickness, rm_mex_u_naca4_thickness},
   {"naca4_camber", 3, rm_mex_names_naca4_camber, rm_mex_u_naca4_camber},
@@ -1420,6 +1452,10 @@ static const RmMexMeasured rm_mex_measured[] = {
   {"head_h1_cb", 1, rm_mex_names_head_h1_cb, rm_mex_u_head_h1_cb},
   {"head_entrainment_f_cb", 1, rm_mex_names_head_entrainment_f_cb, rm_mex_u_head_entrainment_f_cb},
   {"ludwieg_tillmann_cf", 2, rm_mex_names_ludwieg_tillmann_cf, rm_mex_u_ludwieg_tillmann_cf},
+  {"mach_from_impact_pressure", 2, rm_mex_names_mach_from_impact_pressure, rm_mex_u_mach_from_impact_pressure},
+  {"cas_from_mach", 2, rm_mex_names_cas_from_mach, rm_mex_u_cas_from_mach},
+  {"tas_from_cas", 3, rm_mex_names_tas_from_cas, rm_mex_u_tas_from_cas},
+  {"total_temperature", 3, rm_mex_names_total_temperature, rm_mex_u_total_temperature},
 };
 typedef struct { const char *name; int nin;
   int32_t (*call)(const mxArray **, int, mxArray **, RmAerobasicErrorDetail *);

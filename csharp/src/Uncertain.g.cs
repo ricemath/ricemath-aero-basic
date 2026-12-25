@@ -114,6 +114,22 @@ internal static unsafe partial class Native
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     internal static partial int rm_aerobasic_thin_naca4_propagate(double* values, double* stdDevs, double* corr, NativeMeasuredOut* output, double* outGrad, NativeDetail* detail);
 
+    [LibraryImport(Native.Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_mach_from_impact_pressure_propagate(double* values, double* stdDevs, double* corr, NativeMeasuredOut* output, double* outGrad, NativeDetail* detail);
+
+    [LibraryImport(Native.Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_cas_from_mach_propagate(double* values, double* stdDevs, double* corr, NativeMeasuredOut* output, double* outGrad, NativeDetail* detail);
+
+    [LibraryImport(Native.Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_tas_from_cas_propagate(double* values, double* stdDevs, double* corr, NativeMeasuredOut* output, double* outGrad, NativeDetail* detail);
+
+    [LibraryImport(Native.Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_total_temperature_propagate(double* values, double* stdDevs, double* corr, NativeMeasuredOut* output, double* outGrad, NativeDetail* detail);
+
 }
 
 /// <content>Calls with a measured number for each input.</content>
@@ -1049,6 +1065,148 @@ public static unsafe partial class Aero
         double[] values = Uncertain.Values(inputs, false);
         double[] stdDevs = Uncertain.Values(inputs, true);
         return ThinNaca4Propagate(values, stdDevs, default);
+    }
+
+    /// <summary>Propagates uncertainty through <c>mach_from_impact_pressure</c>. 1 output(s), 2 input(s): qc, static_pressure.</summary>
+    /// <param name="values">The nominal inputs, in the order of the plain function.</param>
+    /// <param name="stdDevs">The standard deviations, in the same order. 0 is an exact input.</param>
+    /// <param name="corr">The correlation matrix, row by row, or an empty span for independent inputs.</param>
+    /// <returns>The output with value, standard deviation, gradient and warnings.</returns>
+    public static MeasuredOutput MachFromImpactPressurePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr)
+    {
+        Uncertain.CheckSizes(values.Length, stdDevs.Length, corr.Length, 2);
+        Span<NativeMeasuredOut> o = stackalloc NativeMeasuredOut[1];
+        var grad = new double[2];
+        NativeDetail detail = default;
+        int code;
+        fixed (double* pValues = &MemoryMarshal.GetReference(values), pStdDevs = &MemoryMarshal.GetReference(stdDevs), pCorr = &MemoryMarshal.GetReference(corr), pGrad = grad)
+        fixed (NativeMeasuredOut* pOut = o)
+        {
+            code = Native.rm_aerobasic_mach_from_impact_pressure_propagate(pValues, pStdDevs, (corr.IsEmpty ? null : pCorr), pOut, pGrad, &detail);
+        }
+
+        AeroBasicException.ThrowIfError(code, in detail);
+        var r = Uncertain.Collect(o, grad, 2, ["qc", "static_pressure"]);
+        return r[0];
+    }
+
+    /// <summary>Gives <c>mach_from_impact_pressure</c> for measured inputs, in the order of the plain function.</summary>
+    /// <param name="qc">measured input</param>
+    /// <param name="staticPressure">measured input</param>
+    /// <returns>The output with value, standard deviation, gradient and warnings.</returns>
+    public static MeasuredOutput MachFromImpactPressure(Measured qc, Measured staticPressure)
+    {
+        ReadOnlySpan<Measured> inputs = [qc, staticPressure];
+        double[] values = Uncertain.Values(inputs, false);
+        double[] stdDevs = Uncertain.Values(inputs, true);
+        return MachFromImpactPressurePropagate(values, stdDevs, default);
+    }
+
+    /// <summary>Propagates uncertainty through <c>cas_from_mach</c>. 1 output(s), 2 input(s): mach, static_pressure.</summary>
+    /// <param name="values">The nominal inputs, in the order of the plain function.</param>
+    /// <param name="stdDevs">The standard deviations, in the same order. 0 is an exact input.</param>
+    /// <param name="corr">The correlation matrix, row by row, or an empty span for independent inputs.</param>
+    /// <returns>The output with value, standard deviation, gradient and warnings.</returns>
+    public static MeasuredOutput CasFromMachPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr)
+    {
+        Uncertain.CheckSizes(values.Length, stdDevs.Length, corr.Length, 2);
+        Span<NativeMeasuredOut> o = stackalloc NativeMeasuredOut[1];
+        var grad = new double[2];
+        NativeDetail detail = default;
+        int code;
+        fixed (double* pValues = &MemoryMarshal.GetReference(values), pStdDevs = &MemoryMarshal.GetReference(stdDevs), pCorr = &MemoryMarshal.GetReference(corr), pGrad = grad)
+        fixed (NativeMeasuredOut* pOut = o)
+        {
+            code = Native.rm_aerobasic_cas_from_mach_propagate(pValues, pStdDevs, (corr.IsEmpty ? null : pCorr), pOut, pGrad, &detail);
+        }
+
+        AeroBasicException.ThrowIfError(code, in detail);
+        var r = Uncertain.Collect(o, grad, 2, ["mach", "static_pressure"]);
+        return r[0];
+    }
+
+    /// <summary>Gives <c>cas_from_mach</c> for measured inputs, in the order of the plain function.</summary>
+    /// <param name="mach">measured input</param>
+    /// <param name="staticPressure">measured input</param>
+    /// <returns>The output with value, standard deviation, gradient and warnings.</returns>
+    public static MeasuredOutput CasFromMach(Measured mach, Measured staticPressure)
+    {
+        ReadOnlySpan<Measured> inputs = [mach, staticPressure];
+        double[] values = Uncertain.Values(inputs, false);
+        double[] stdDevs = Uncertain.Values(inputs, true);
+        return CasFromMachPropagate(values, stdDevs, default);
+    }
+
+    /// <summary>Propagates uncertainty through <c>tas_from_cas</c>. 1 output(s), 3 input(s): cas, static_pressure, temperature.</summary>
+    /// <param name="values">The nominal inputs, in the order of the plain function.</param>
+    /// <param name="stdDevs">The standard deviations, in the same order. 0 is an exact input.</param>
+    /// <param name="corr">The correlation matrix, row by row, or an empty span for independent inputs.</param>
+    /// <returns>The output with value, standard deviation, gradient and warnings.</returns>
+    public static MeasuredOutput TasFromCasPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr)
+    {
+        Uncertain.CheckSizes(values.Length, stdDevs.Length, corr.Length, 3);
+        Span<NativeMeasuredOut> o = stackalloc NativeMeasuredOut[1];
+        var grad = new double[3];
+        NativeDetail detail = default;
+        int code;
+        fixed (double* pValues = &MemoryMarshal.GetReference(values), pStdDevs = &MemoryMarshal.GetReference(stdDevs), pCorr = &MemoryMarshal.GetReference(corr), pGrad = grad)
+        fixed (NativeMeasuredOut* pOut = o)
+        {
+            code = Native.rm_aerobasic_tas_from_cas_propagate(pValues, pStdDevs, (corr.IsEmpty ? null : pCorr), pOut, pGrad, &detail);
+        }
+
+        AeroBasicException.ThrowIfError(code, in detail);
+        var r = Uncertain.Collect(o, grad, 3, ["cas", "static_pressure", "temperature"]);
+        return r[0];
+    }
+
+    /// <summary>Gives <c>tas_from_cas</c> for measured inputs, in the order of the plain function.</summary>
+    /// <param name="cas">measured input</param>
+    /// <param name="staticPressure">measured input</param>
+    /// <param name="temperature">measured input</param>
+    /// <returns>The output with value, standard deviation, gradient and warnings.</returns>
+    public static MeasuredOutput TasFromCas(Measured cas, Measured staticPressure, Measured temperature)
+    {
+        ReadOnlySpan<Measured> inputs = [cas, staticPressure, temperature];
+        double[] values = Uncertain.Values(inputs, false);
+        double[] stdDevs = Uncertain.Values(inputs, true);
+        return TasFromCasPropagate(values, stdDevs, default);
+    }
+
+    /// <summary>Propagates uncertainty through <c>total_temperature</c>. 1 output(s), 3 input(s): static_temperature, mach, recovery_factor.</summary>
+    /// <param name="values">The nominal inputs, in the order of the plain function.</param>
+    /// <param name="stdDevs">The standard deviations, in the same order. 0 is an exact input.</param>
+    /// <param name="corr">The correlation matrix, row by row, or an empty span for independent inputs.</param>
+    /// <returns>The output with value, standard deviation, gradient and warnings.</returns>
+    public static MeasuredOutput TotalTemperaturePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr)
+    {
+        Uncertain.CheckSizes(values.Length, stdDevs.Length, corr.Length, 3);
+        Span<NativeMeasuredOut> o = stackalloc NativeMeasuredOut[1];
+        var grad = new double[3];
+        NativeDetail detail = default;
+        int code;
+        fixed (double* pValues = &MemoryMarshal.GetReference(values), pStdDevs = &MemoryMarshal.GetReference(stdDevs), pCorr = &MemoryMarshal.GetReference(corr), pGrad = grad)
+        fixed (NativeMeasuredOut* pOut = o)
+        {
+            code = Native.rm_aerobasic_total_temperature_propagate(pValues, pStdDevs, (corr.IsEmpty ? null : pCorr), pOut, pGrad, &detail);
+        }
+
+        AeroBasicException.ThrowIfError(code, in detail);
+        var r = Uncertain.Collect(o, grad, 3, ["static_temperature", "mach", "recovery_factor"]);
+        return r[0];
+    }
+
+    /// <summary>Gives <c>total_temperature</c> for measured inputs, in the order of the plain function.</summary>
+    /// <param name="staticTemperature">measured input</param>
+    /// <param name="mach">measured input</param>
+    /// <param name="recoveryFactor">measured input</param>
+    /// <returns>The output with value, standard deviation, gradient and warnings.</returns>
+    public static MeasuredOutput TotalTemperature(Measured staticTemperature, Measured mach, Measured recoveryFactor)
+    {
+        ReadOnlySpan<Measured> inputs = [staticTemperature, mach, recoveryFactor];
+        double[] values = Uncertain.Values(inputs, false);
+        double[] stdDevs = Uncertain.Values(inputs, true);
+        return TotalTemperaturePropagate(values, stdDevs, default);
     }
 
 }

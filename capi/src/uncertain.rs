@@ -3,7 +3,7 @@ use crate::{Fault, Outcome, positioned, put};
 use core::ffi::c_char;
 use ricemath_aero_basic::Float;
 use ricemath_aero_basic::uncertain::{
-    Field, Measured, Propagated, Unavailable, UncertainError, Warning,
+    Field, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning,
 };
 
 /// A standard deviation is negative, infinite or not a number.
@@ -277,6 +277,30 @@ pub(super) fn prop1<T: Float, const N: usize>(
     )
 }
 
+/// One-output measured-only form calling a Rust `*_u` function directly.
+pub(super) fn u1<T: Float, const N: usize>(
+    a: &Args<T>,
+    names: &[&'static str; N],
+    ps: &[&[&str]],
+    pos: (usize, usize),
+    call: impl FnOnce(&[T; N], &[T; N]) -> Result<Uncertain<T>, UncertainError>,
+) -> Outcome {
+    // SAFETY: the export checked null; the caller guarantees N readable values.
+    let v = unsafe { &*a.values.cast::<[T; N]>() };
+    // SAFETY: the export checked null; the caller guarantees N readable deviations.
+    let s = unsafe { &*a.std_devs.cast::<[T; N]>() };
+    let u = call(v, s).map_err(|e| fault_of(e, ps, pos))?;
+    let out = Out {
+        value: u.value,
+        std_dev: u.std_dev,
+        note: warning_code(u.warning, names),
+        reserved: 0,
+    };
+    // SAFETY: the export checked null; the caller guarantees one writable output.
+    unsafe { put(a.out, out) };
+    Ok(())
+}
+
 /// Builds the measured pair of input `i` (the propagate call validated the inputs).
 pub(super) fn m<T: Float>(v: &[T], s: &[T], i: usize) -> Result<Measured<T>, UncertainError> {
     match (v.get(i), s.get(i)) {
@@ -402,5 +426,6 @@ macro_rules! uexport {
     };
 }
 
+mod airspeed;
 pub mod exports;
 pub mod measured;

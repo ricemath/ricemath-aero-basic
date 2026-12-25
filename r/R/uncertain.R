@@ -36,7 +36,11 @@
   "30" = list("naca5_reflex_surface", c("designation", "design_cl", "t", "x", "te"),
               c("designation", "te"), c("xu", "yu", "xl", "yl")),
   "31" = list("naca6_mean_line", c("a", "design_cl", "x"), NULL, c("yc", "slope")),
-  "32" = list("naca6_mean_line_g_h", "a", NULL, c("g", "h"))
+  "32" = list("naca6_mean_line_g_h", "a", NULL, c("g", "h")),
+  "44" = list("mach_from_impact_pressure", c("qc", "static_pressure"), NULL, "value"),
+  "45" = list("cas_from_mach", c("mach", "static_pressure"), NULL, "value"),
+  "50" = list("tas_from_cas", c("cas", "static_pressure", "temperature"), NULL, "value"),
+  "59" = list("total_temperature", c("static_temperature", "mach", "recovery_factor"), NULL, "value")
 )
 
 .u_error <- function(kind, field, message, status = 100L, extra = character()) {
