@@ -280,7 +280,11 @@ pub(super) fn total_temperature_propagate<T: Float>(
         recovery_factor.to_f64(),
     );
     let k = GAMMA - 1.0;
-    let g = [1.0 + r * k / 2.0 * m * m, t * r * k * m, t * k / 2.0 * m * m];
+    let g = [
+        1.0 + r * k / 2.0 * m * m,
+        t * r * k * m,
+        t * k / 2.0 * m * m,
+    ];
     assemble_prop(
         value,
         g,

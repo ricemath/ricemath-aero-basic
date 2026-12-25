@@ -407,3 +407,346 @@ fn c_exports_reject_a_null_output() {
     };
     assert_eq!(code & 255, c::RM_AEROBASIC_NULL_POINTER);
 }
+
+/// Given the four uncertain airspeed functions, when `_u` and `_propagate` run in f64 and f32,
+/// then values and standard deviations agree with the Rust `_u` functions, correlated propagation
+/// matches the gradient formula, and invalid inputs return error codes with details.
+#[test]
+fn c_uncertain_airspeed_exports_agree_with_rust_and_reject_invalid() {
+    use c::uncertain::exports::*;
+    use c::uncertain::measured::*;
+    use c::uncertain::{
+        Out, RM_AERO_BASIC_BAD_CORRELATION, RM_AERO_BASIC_BAD_STD_DEV, RM_AERO_BASIC_UNAVAILABLE,
+        RmMeasured, RmMeasuredF32,
+    };
+    use ricemath_aero_basic::uncertain::Measured;
+
+    let m64 = |v: f64, s: f64| Measured::new(v, s).unwrap();
+    let m32 = |v: f32, s: f32| Measured::new(v, s).unwrap();
+    let rm64 = |v: f64, s: f64| RmMeasured {
+        value: v,
+        std_dev: s,
+    };
+    let rm32 = |v: f32, s: f32| RmMeasuredF32 {
+        value: v,
+        std_dev: s,
+    };
+    let blank64 = Out {
+        value: 0.0_f64,
+        std_dev: 0.0,
+        note: 0,
+        reserved: 0,
+    };
+    let blank32 = Out {
+        value: 0.0_f32,
+        std_dev: 0.0,
+        note: 0,
+        reserved: 0,
+    };
+
+    // 1. mach_from_impact_pressure (subsonic and supersonic)
+    for (qc, p) in [
+        (5000.0_f64, 26436.0),
+        (13861.45, 26436.0),
+        (60000.0, 30000.0),
+    ] {
+        let want = a::mach_from_impact_pressure_u(m64(qc, 30.0), m64(p, 40.0)).unwrap();
+        let (mut ou, mut op, mut d) = (blank64, blank64, D::default());
+        let mut g = [0.0_f64; 2];
+        // SAFETY: local storage is live and disjoint.
+        let cu = unsafe {
+            rm_aero_basic_mach_from_impact_pressure_u(
+                rm64(qc, 30.0),
+                rm64(p, 40.0),
+                &raw mut ou,
+                &raw mut d,
+            )
+        };
+        assert_eq!(cu, 0);
+        assert_eq!(ou.value.to_bits(), want.value.to_bits());
+        assert!(close(ou.std_dev, want.std_dev, 1e-12));
+        let (v, s) = ([qc, p], [30.0, 40.0]);
+        // SAFETY: local arrays match N = 2.
+        let cp = unsafe {
+            rm_aerobasic_mach_from_impact_pressure_propagate(
+                v.as_ptr(),
+                s.as_ptr(),
+                core::ptr::null(),
+                &raw mut op,
+                g.as_mut_ptr(),
+                &raw mut d,
+            )
+        };
+        assert_eq!(cp, 0);
+        assert_eq!(op.value.to_bits(), want.value.to_bits());
+        assert!(close(op.std_dev, want.std_dev, 1e-12));
+        let corr = [1.0_f64, 0.5, 0.5, 1.0];
+        let mut oc = blank64;
+        // SAFETY: local arrays match N = 2, corr is 2x2.
+        let cc = unsafe {
+            rm_aerobasic_mach_from_impact_pressure_propagate(
+                v.as_ptr(),
+                s.as_ptr(),
+                corr.as_ptr(),
+                &raw mut oc,
+                core::ptr::null_mut(),
+                &raw mut d,
+            )
+        };
+        assert_eq!(cc, 0);
+        let expect_var =
+            g[0] * g[0] * 900.0 + g[1] * g[1] * 1600.0 + 2.0 * 0.5 * g[0] * g[1] * 1200.0;
+        assert!(close(oc.std_dev, expect_var.sqrt(), 1e-12));
+    }
+    // f32
+    {
+        let want =
+            a::mach_from_impact_pressure_u(m32(13861.45_f32, 30.0), m32(26436.0, 40.0)).unwrap();
+        let (mut ou, mut op, mut d) = (blank32, blank32, D::default());
+        // SAFETY: local storage is live.
+        assert_eq!(
+            unsafe {
+                rm_aero_basic_mach_from_impact_pressure_f32_u(
+                    rm32(13861.45, 30.0),
+                    rm32(26436.0, 40.0),
+                    &raw mut ou,
+                    &raw mut d,
+                )
+            },
+            0
+        );
+        assert_eq!(ou.value.to_bits(), want.value.to_bits());
+        assert!(close(f64::from(ou.std_dev), f64::from(want.std_dev), 1e-5));
+        let (v, s) = ([13861.45_f32, 26436.0], [30.0_f32, 40.0]);
+        // SAFETY: local arrays match N = 2.
+        assert_eq!(
+            unsafe {
+                rm_aerobasic_mach_from_impact_pressure_propagate_f32(
+                    v.as_ptr(),
+                    s.as_ptr(),
+                    core::ptr::null(),
+                    &raw mut op,
+                    core::ptr::null_mut(),
+                    &raw mut d,
+                )
+            },
+            0
+        );
+        assert_eq!(op.value.to_bits(), want.value.to_bits());
+    }
+
+    // 2. cas_from_mach
+    for (mach, p) in [(0.8_f64, 26436.0), (1.5, 30000.0), (2.5, 20000.0)] {
+        let want = a::cas_from_mach_u(m64(mach, 0.01), m64(p, 50.0)).unwrap();
+        let (mut ou, mut op, mut d) = (blank64, blank64, D::default());
+        // SAFETY: local storage is live.
+        assert_eq!(
+            unsafe {
+                rm_aero_basic_cas_from_mach_u(
+                    rm64(mach, 0.01),
+                    rm64(p, 50.0),
+                    &raw mut ou,
+                    &raw mut d,
+                )
+            },
+            0
+        );
+        assert_eq!(ou.value.to_bits(), want.value.to_bits());
+        assert!(close(ou.std_dev, want.std_dev, 1e-12));
+        let (v, s) = ([mach, p], [0.01, 50.0]);
+        // SAFETY: local arrays match N = 2.
+        assert_eq!(
+            unsafe {
+                rm_aerobasic_cas_from_mach_propagate(
+                    v.as_ptr(),
+                    s.as_ptr(),
+                    core::ptr::null(),
+                    &raw mut op,
+                    core::ptr::null_mut(),
+                    &raw mut d,
+                )
+            },
+            0
+        );
+        assert!(close(op.std_dev, want.std_dev, 1e-12));
+    }
+    {
+        let want = a::cas_from_mach_u(m32(0.8_f32, 0.01), m32(26436.0, 50.0)).unwrap();
+        let (mut ou, mut d) = (blank32, D::default());
+        // SAFETY: local storage is live.
+        assert_eq!(
+            unsafe {
+                rm_aero_basic_cas_from_mach_f32_u(
+                    rm32(0.8, 0.01),
+                    rm32(26436.0, 50.0),
+                    &raw mut ou,
+                    &raw mut d,
+                )
+            },
+            0
+        );
+        assert_eq!(ou.value.to_bits(), want.value.to_bits());
+    }
+
+    // 3. tas_from_cas
+    {
+        let want =
+            a::tas_from_cas_u(m64(150.0, 1.0), m64(26436.0, 100.0), m64(223.15, 1.0)).unwrap();
+        let (mut ou, mut op, mut d) = (blank64, blank64, D::default());
+        // SAFETY: local storage is live.
+        assert_eq!(
+            unsafe {
+                rm_aero_basic_tas_from_cas_u(
+                    rm64(150.0, 1.0),
+                    rm64(26436.0, 100.0),
+                    rm64(223.15, 1.0),
+                    &raw mut ou,
+                    &raw mut d,
+                )
+            },
+            0
+        );
+        assert_eq!(ou.value.to_bits(), want.value.to_bits());
+        assert!(close(ou.std_dev, want.std_dev, 1e-12));
+        let (v, s) = ([150.0_f64, 26436.0, 223.15], [1.0, 100.0, 1.0]);
+        // SAFETY: local arrays match N = 3.
+        assert_eq!(
+            unsafe {
+                rm_aerobasic_tas_from_cas_propagate(
+                    v.as_ptr(),
+                    s.as_ptr(),
+                    core::ptr::null(),
+                    &raw mut op,
+                    core::ptr::null_mut(),
+                    &raw mut d,
+                )
+            },
+            0
+        );
+        assert!(close(op.std_dev, want.std_dev, 1e-12));
+        let want32 =
+            a::tas_from_cas_u(m32(150.0_f32, 1.0), m32(26436.0, 100.0), m32(223.15, 1.0)).unwrap();
+        let mut ou32 = blank32;
+        // SAFETY: local storage is live.
+        assert_eq!(
+            unsafe {
+                rm_aero_basic_tas_from_cas_f32_u(
+                    rm32(150.0, 1.0),
+                    rm32(26436.0, 100.0),
+                    rm32(223.15, 1.0),
+                    &raw mut ou32,
+                    &raw mut d,
+                )
+            },
+            0
+        );
+        assert_eq!(ou32.value.to_bits(), want32.value.to_bits());
+    }
+
+    // 4. total_temperature
+    {
+        let want =
+            a::total_temperature_u(m64(223.15, 0.5), m64(0.8, 0.01), m64(0.9, 0.02)).unwrap();
+        let (mut ou, mut op, mut d) = (blank64, blank64, D::default());
+        // SAFETY: local storage is live.
+        assert_eq!(
+            unsafe {
+                rm_aero_basic_total_temperature_u(
+                    rm64(223.15, 0.5),
+                    rm64(0.8, 0.01),
+                    rm64(0.9, 0.02),
+                    &raw mut ou,
+                    &raw mut d,
+                )
+            },
+            0
+        );
+        assert_eq!(ou.value.to_bits(), want.value.to_bits());
+        assert!(close(ou.std_dev, want.std_dev, 1e-12));
+        let (v, s) = ([223.15_f64, 0.8, 0.9], [0.5, 0.01, 0.02]);
+        // SAFETY: local arrays match N = 3.
+        assert_eq!(
+            unsafe {
+                rm_aerobasic_total_temperature_propagate(
+                    v.as_ptr(),
+                    s.as_ptr(),
+                    core::ptr::null(),
+                    &raw mut op,
+                    core::ptr::null_mut(),
+                    &raw mut d,
+                )
+            },
+            0
+        );
+        assert!(close(op.std_dev, want.std_dev, 1e-12));
+        let want32 =
+            a::total_temperature_u(m32(223.15_f32, 0.5), m32(0.8, 0.01), m32(0.9, 0.02)).unwrap();
+        let mut ou32 = blank32;
+        // SAFETY: local storage is live.
+        assert_eq!(
+            unsafe {
+                rm_aero_basic_total_temperature_f32_u(
+                    rm32(223.15, 0.5),
+                    rm32(0.8, 0.01),
+                    rm32(0.9, 0.02),
+                    &raw mut ou32,
+                    &raw mut d,
+                )
+            },
+            0
+        );
+        assert_eq!(ou32.value.to_bits(), want32.value.to_bits());
+    }
+
+    // Invalid inputs: negative value, negative std_dev, unavailable (Mach 0), bad correlation.
+    {
+        let (mut out, mut d) = (blank64, D::default());
+        // SAFETY: local storage is live.
+        let c1 = unsafe {
+            rm_aero_basic_mach_from_impact_pressure_u(
+                rm64(-1.0, 1.0),
+                rm64(26436.0, 1.0),
+                &raw mut out,
+                &raw mut d,
+            )
+        };
+        assert_eq!(c1 & 255, c::RM_AEROBASIC_INVALID_INPUT);
+        // SAFETY: local storage is live.
+        let c2 = unsafe {
+            rm_aero_basic_cas_from_mach_u(
+                rm64(0.8, -0.01),
+                rm64(26436.0, 1.0),
+                &raw mut out,
+                &raw mut d,
+            )
+        };
+        assert_eq!(c2 & 255, RM_AERO_BASIC_BAD_STD_DEV);
+        // SAFETY: local storage is live.
+        let c3 = unsafe {
+            rm_aero_basic_mach_from_impact_pressure_u(
+                rm64(0.0, 1.0),
+                rm64(26436.0, 1.0),
+                &raw mut out,
+                &raw mut d,
+            )
+        };
+        assert_eq!(c3 & 255, RM_AERO_BASIC_UNAVAILABLE);
+        let (v, s, bad_corr) = (
+            [223.15_f64, 0.8, 0.9],
+            [0.5, 0.01, 0.02],
+            [1.0, 2.0, 0.0, 2.0, 1.0, 0.0, 0.0, 0.0, 1.0],
+        );
+        // SAFETY: local arrays match N = 3.
+        let c4 = unsafe {
+            rm_aerobasic_total_temperature_propagate(
+                v.as_ptr(),
+                s.as_ptr(),
+                bad_corr.as_ptr(),
+                &raw mut out,
+                core::ptr::null_mut(),
+                &raw mut d,
+            )
+        };
+        assert_eq!(c4 & 255, RM_AERO_BASIC_BAD_CORRELATION);
+    }
+}

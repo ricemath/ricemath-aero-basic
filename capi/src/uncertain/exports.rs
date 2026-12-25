@@ -272,7 +272,13 @@ pexport!(
     (),
     ["qc", "static_pressure"],
     (),
-    |a, names, ps, pos| prop1(a, names, ps, pos, airspeed::mach_from_impact_pressure_propagate)
+    |a, names, ps, pos| prop1(
+        a,
+        names,
+        ps,
+        pos,
+        airspeed::mach_from_impact_pressure_propagate
+    )
 );
 pexport!(
     "Propagates uncertainty through `cas_from_mach` (1 output; inputs mach, `static_pressure`).",
