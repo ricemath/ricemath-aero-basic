@@ -15,6 +15,8 @@ const (
 	atmP0        = 101325.0
 	atmHMin      = -5000.0
 	atmHMax      = 84852.0
+	// atmRangeSlack is the relative slack at the two ends of the pressure and density range.
+	atmRangeSlack = 1e-13
 )
 
 // atmLayers holds the base altitude (m) and the temperature gradient (K/m) of each layer.
@@ -153,7 +155,8 @@ func PressureAltitude[T Float](p T) (T, error) {
 	pv := toF64(p)
 	_, lo := atmStateAt(atmHMin)
 	_, hi := atmStateAt(atmHMax)
-	if pv > lo || pv < hi {
+	// math.Pow and libm pow differ in the last bit; atmRangeSlack keeps the end points valid.
+	if pv > lo*(1+atmRangeSlack) || pv < hi*(1-atmRangeSlack) {
 		return 0, &InvalidInputError{Name: "p", Reason: "is outside its stated range"}
 	}
 	return finite(fromF64[T](atmInvert(pv, atmPressureKey, false)))
@@ -168,7 +171,7 @@ func DensityAltitude[T Float](rho T) (T, error) {
 	rv := toF64(rho)
 	tLo, pLo := atmStateAt(atmHMin)
 	tHi, pHi := atmStateAt(atmHMax)
-	if rv > atmDensityOf(tLo, pLo) || rv < atmDensityOf(tHi, pHi) {
+	if rv > atmDensityOf(tLo, pLo)*(1+atmRangeSlack) || rv < atmDensityOf(tHi, pHi)*(1-atmRangeSlack) {
 		return 0, &InvalidInputError{Name: "rho", Reason: "is outside its stated range"}
 	}
 	return finite(fromF64[T](atmInvert(rv, atmDensityOf, true)))
