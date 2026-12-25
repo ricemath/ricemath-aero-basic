@@ -7,6 +7,7 @@ function varargout = total_temperature(static_temperature, mach, recovery_factor
 %   recovery_factor: Recovery factor of the probe. Unit: none.
 %   The call writes 1 value(s) to `out`, in this order: `out[0]` = value. the total temperature in K.
 %   Output fields: value.
+%   A scalar struct with fields value and std_dev is a measured input; the result then holds value, std_dev and gradient.
 %   Real arrays of one size or scalars broadcast; input shape is kept.
 %   Single input calls the single precision C export and gives single.
 %   Errors: result = f(...) throws ricemath:aerobasic:<kind>; [result, err] = f(...) gives

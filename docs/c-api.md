@@ -2262,6 +2262,8 @@ Some inputs come from a measurement. A measured number has a value and a standar
 
 The value of each measured result equals the plain result bit for bit. Exact choices (trailing edge, designation, Fourier order) stay integers. For an exact real input, give `std_dev` 0.
 
+The uncertainty header also exports the four airspeed functions `mach_from_impact_pressure`, `cas_from_mach`, `tas_from_cas` and `total_temperature` in both measured (`rm_aero_basic_<name>_u`, `_f32_u`) and propagation (`rm_aerobasic_<name>_propagate`, `_propagate_f32`) forms.
+
 ### Standard deviations
 
 Each `std_dev` is 0 or more and finite. A negative, infinite or NaN `std_dev` is an error: the code is 8 in its low byte (the example returns 264; test the low byte with `code & 0xff`) and the detail field is `std_dev`. A nominal value outside the range of the function is an error too, as in the plain call. When a call fails, the output memory is unchanged.

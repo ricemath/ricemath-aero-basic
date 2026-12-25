@@ -325,6 +325,46 @@ module ricemath_aerobasic_uncertain
       type(rm_aerobasic_detail), intent(inout) :: detail
       integer(c_int32_t) :: rc
     end function c_thwaites_l_cb
+    function c_mach_from_impact_pressure(values, std_devs, corr, out, out_grad, detail) &
+        bind(C, name="rm_aerobasic_mach_from_impact_pressure_propagate") result(rc)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: corr
+      type(measured_out_c), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out_grad(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function c_mach_from_impact_pressure
+    function c_cas_from_mach(values, std_devs, corr, out, out_grad, detail) &
+        bind(C, name="rm_aerobasic_cas_from_mach_propagate") result(rc)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: corr
+      type(measured_out_c), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out_grad(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function c_cas_from_mach
+    function c_tas_from_cas(values, std_devs, corr, out, out_grad, detail) &
+        bind(C, name="rm_aerobasic_tas_from_cas_propagate") result(rc)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: corr
+      type(measured_out_c), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out_grad(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function c_tas_from_cas
+    function c_total_temperature(values, std_devs, corr, out, out_grad, detail) &
+        bind(C, name="rm_aerobasic_total_temperature_propagate") result(rc)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: corr
+      type(measured_out_c), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out_grad(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function c_total_temperature
   end interface
 
   private :: c_note_text, c_strlen_u, measured_out_c, finish_u, short_output_u, corr_pointer, unpack, c_text
@@ -434,6 +474,18 @@ module ricemath_aerobasic_uncertain
   interface aerobasic_thwaites_l_cb
     module procedure measured_thwaites_l_cb
   end interface aerobasic_thwaites_l_cb
+  interface aerobasic_mach_from_impact_pressure
+    module procedure measured_mach_from_impact_pressure
+  end interface aerobasic_mach_from_impact_pressure
+  interface aerobasic_cas_from_mach
+    module procedure measured_cas_from_mach
+  end interface aerobasic_cas_from_mach
+  interface aerobasic_tas_from_cas
+    module procedure measured_tas_from_cas
+  end interface aerobasic_tas_from_cas
+  interface aerobasic_total_temperature
+    module procedure measured_total_temperature
+  end interface aerobasic_total_temperature
 
 contains
 
@@ -1322,5 +1374,121 @@ contains
     call finish_u(status, det, field)
     if (status == 0) call unpack(1, 1, co, g, names, out)
   end subroutine measured_thwaites_l_cb
+
+  subroutine measured_mach_from_impact_pressure(qc, static_pressure, out, status, field, corr)
+    type(measured), intent(in) :: qc, static_pressure
+    type(measured_result), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(2), s(2), g(2, 1), ctmp(2, 2)
+    type(measured_out_c) :: co(1)
+    type(c_ptr) :: cp
+    type(rm_aerobasic_detail) :: det
+    logical :: ok
+    character(len=16), parameter :: names(2) = [character(len=16) :: "qc", "static_pressure"]
+    if (size(out) < 1) then
+      call short_output_u(status, field)
+      return
+    end if
+    v = [qc%value, static_pressure%value]
+    s = [qc%std_dev, static_pressure%std_dev]
+    call corr_pointer(corr, 2, ctmp, cp, ok)
+    if (.not. ok) then
+      status = RM_AEROBASIC_INVALID_INPUT
+      if (present(field)) field = 'corr'
+      return
+    end if
+    status = c_mach_from_impact_pressure(v, s, cp, co, g, det)
+    call finish_u(status, det, field)
+    if (status == 0) call unpack(1, 2, co, g, names, out)
+  end subroutine measured_mach_from_impact_pressure
+
+  subroutine measured_cas_from_mach(mach, static_pressure, out, status, field, corr)
+    type(measured), intent(in) :: mach, static_pressure
+    type(measured_result), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(2), s(2), g(2, 1), ctmp(2, 2)
+    type(measured_out_c) :: co(1)
+    type(c_ptr) :: cp
+    type(rm_aerobasic_detail) :: det
+    logical :: ok
+    character(len=16), parameter :: names(2) = [character(len=16) :: "mach", "static_pressure"]
+    if (size(out) < 1) then
+      call short_output_u(status, field)
+      return
+    end if
+    v = [mach%value, static_pressure%value]
+    s = [mach%std_dev, static_pressure%std_dev]
+    call corr_pointer(corr, 2, ctmp, cp, ok)
+    if (.not. ok) then
+      status = RM_AEROBASIC_INVALID_INPUT
+      if (present(field)) field = 'corr'
+      return
+    end if
+    status = c_cas_from_mach(v, s, cp, co, g, det)
+    call finish_u(status, det, field)
+    if (status == 0) call unpack(1, 2, co, g, names, out)
+  end subroutine measured_cas_from_mach
+
+  subroutine measured_tas_from_cas(cas, static_pressure, temperature, out, status, field, corr)
+    type(measured), intent(in) :: cas, static_pressure, temperature
+    type(measured_result), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(3), s(3), g(3, 1), ctmp(3, 3)
+    type(measured_out_c) :: co(1)
+    type(c_ptr) :: cp
+    type(rm_aerobasic_detail) :: det
+    logical :: ok
+    character(len=16), parameter :: names(3) = [character(len=16) :: "cas", "static_pressure", "temperature"]
+    if (size(out) < 1) then
+      call short_output_u(status, field)
+      return
+    end if
+    v = [cas%value, static_pressure%value, temperature%value]
+    s = [cas%std_dev, static_pressure%std_dev, temperature%std_dev]
+    call corr_pointer(corr, 3, ctmp, cp, ok)
+    if (.not. ok) then
+      status = RM_AEROBASIC_INVALID_INPUT
+      if (present(field)) field = 'corr'
+      return
+    end if
+    status = c_tas_from_cas(v, s, cp, co, g, det)
+    call finish_u(status, det, field)
+    if (status == 0) call unpack(1, 3, co, g, names, out)
+  end subroutine measured_tas_from_cas
+
+  subroutine measured_total_temperature(static_temperature, mach, recovery_factor, out, status, field, corr)
+    type(measured), intent(in) :: static_temperature, mach, recovery_factor
+    type(measured_result), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(3), s(3), g(3, 1), ctmp(3, 3)
+    type(measured_out_c) :: co(1)
+    type(c_ptr) :: cp
+    type(rm_aerobasic_detail) :: det
+    logical :: ok
+    character(len=16), parameter :: names(3) = [character(len=16) :: "static_temp", "mach", "recovery_factor"]
+    if (size(out) < 1) then
+      call short_output_u(status, field)
+      return
+    end if
+    v = [static_temperature%value, mach%value, recovery_factor%value]
+    s = [static_temperature%std_dev, mach%std_dev, recovery_factor%std_dev]
+    call corr_pointer(corr, 3, ctmp, cp, ok)
+    if (.not. ok) then
+      status = RM_AEROBASIC_INVALID_INPUT
+      if (present(field)) field = 'corr'
+      return
+    end if
+    status = c_total_temperature(v, s, cp, co, g, det)
+    call finish_u(status, det, field)
+    if (status == 0) call unpack(1, 3, co, g, names, out)
+  end subroutine measured_total_temperature
 
 end module ricemath_aerobasic_uncertain

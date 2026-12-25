@@ -1,5 +1,5 @@
 //! The measured `_u` exports of every in-scope function.
-use super::{Args, Out, RmMeasured, RmMeasuredF32, check_sds, m as meas, prop, prop1};
+use super::{Args, Out, RmMeasured, RmMeasuredF32, check_sds, m as meas, prop, prop1, u1};
 use crate::{RmAerobasicErrorDetail, edge, finish, run};
 use ricemath_aero_basic as aero;
 
@@ -264,4 +264,48 @@ uexport!(
         |v, s| aero::thin_airfoil::thin_naca4_u(meas(v, s, 0)?, meas(v, s, 1)?, meas(v, s, 2)?)
             .map(|u| [u.alpha_l0, u.cl, u.cm_le, u.cm_c4])
     )
+);
+uexport!(
+    "Measured call of `mach_from_impact_pressure` (1 output; inputs qc, `static_pressure`).",
+    rm_aero_basic_mach_from_impact_pressure_u,
+    rm_aero_basic_mach_from_impact_pressure_f32_u,
+    (),
+    [qc, static_pressure],
+    (),
+    |a, names, ps, pos| u1(a, names, ps, pos, |v, s| {
+        aero::airspeed::mach_from_impact_pressure_u(meas(v, s, 0)?, meas(v, s, 1)?)
+    })
+);
+uexport!(
+    "Measured call of `cas_from_mach` (1 output; inputs mach, `static_pressure`).",
+    rm_aero_basic_cas_from_mach_u,
+    rm_aero_basic_cas_from_mach_f32_u,
+    (),
+    [mach, static_pressure],
+    (),
+    |a, names, ps, pos| u1(a, names, ps, pos, |v, s| {
+        aero::airspeed::cas_from_mach_u(meas(v, s, 0)?, meas(v, s, 1)?)
+    })
+);
+uexport!(
+    "Measured call of `tas_from_cas` (1 output; inputs cas, `static_pressure`, temperature).",
+    rm_aero_basic_tas_from_cas_u,
+    rm_aero_basic_tas_from_cas_f32_u,
+    (),
+    [cas, static_pressure, temperature],
+    (),
+    |a, names, ps, pos| u1(a, names, ps, pos, |v, s| {
+        aero::airspeed::tas_from_cas_u(meas(v, s, 0)?, meas(v, s, 1)?, meas(v, s, 2)?)
+    })
+);
+uexport!(
+    "Measured call of `total_temperature` (1 output; inputs `static_temperature`, mach, `recovery_factor`).",
+    rm_aero_basic_total_temperature_u,
+    rm_aero_basic_total_temperature_f32_u,
+    (),
+    [static_temperature, mach, recovery_factor],
+    (),
+    |a, names, ps, pos| u1(a, names, ps, pos, |v, s| {
+        aero::airspeed::total_temperature_u(meas(v, s, 0)?, meas(v, s, 1)?, meas(v, s, 2)?)
+    })
 );

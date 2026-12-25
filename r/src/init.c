@@ -340,6 +340,8 @@ static const PropRow prop_rows[] = {
   ROW(kp_wall_shear_parameter, 0, 1), ROW(head_h1_cb, 0, 1), ROW(head_entrainment_f_cb, 0, 1),
   ROW(ludwieg_tillmann_cf, 0, 1), ROW(naca5_reflex_camber, 1, 2), ROW(naca5_reflex_surface, 3, 4),
   ROW(naca6_mean_line, 0, 2), ROW(naca6_mean_line_g_h, 0, 2),
+  ROW(mach_from_impact_pressure, 0, 1), ROW(cas_from_mach, 0, 1),
+  ROW(tas_from_cas, 0, 1), ROW(total_temperature, 0, 1),
   {NULL, 0, 0, NULL}
 };
 
