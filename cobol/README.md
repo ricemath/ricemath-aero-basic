@@ -457,7 +457,6 @@ The test program replays the test data of the repository for the functions that 
 - `rm_aerobasic_vlm`: the call is the same as in the example, and no test data replays it.
 - `rm_aerobasic_vlm_f32`: same call as the f64 form with COMP-1, and no test data replays it.
 - `rm_aerobasic_vlm_general_f32`: same call as the f64 form with COMP-1, and no test data replays it.
-<<<<<<< HEAD
 - `rm_aerobasic_standard_atmosphere`: the COBOL test program has no example for it yet; call the C export with `CALL STATIC`.
 - `rm_aerobasic_standard_atmosphere_f32`: same call as the f64 form with COMP-1, and no COBOL example exists yet.
 - `rm_aerobasic_geopotential_altitude`: the COBOL test program has no example for it yet; call the C export with `CALL STATIC`.
@@ -470,7 +469,6 @@ The test program replays the test data of the repository for the functions that 
 - `rm_aerobasic_density_altitude_f32`: same call as the f64 form with COMP-1, and no COBOL example exists yet.
 - `rm_aerobasic_prandtl_glauert`: the COBOL test program has no example for it yet; call the C export with `CALL STATIC`.
 - `rm_aerobasic_prandtl_glauert_f32`: same call as the f64 form with COMP-1, and no COBOL example exists yet.
-=======
 - `rm_aerobasic_cas_from_mach`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
 - `rm_aerobasic_cas_from_mach_at_altitude`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
 - `rm_aerobasic_cas_from_mach_at_altitude_f32`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
@@ -539,7 +537,6 @@ The test program replays the test data of the repository for the functions that 
 - `rm_aerobasic_tas_from_mach_f32`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
 - `rm_aerobasic_total_temperature`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
 - `rm_aerobasic_total_temperature_f32`: a later task adds the airspeed and viscosity functions to COBOL, and no COBOL test replays it.
->>>>>>> origin/dev-001
 
 ## Release notes
 
