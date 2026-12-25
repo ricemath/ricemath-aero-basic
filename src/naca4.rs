@@ -174,6 +174,12 @@ pub(crate) fn surface_from<T: Float>(yt: T, yc: T, slope: T, x: T) -> [T; 4] {
 ///
 /// - [`crate::naca4_surface`] — thickness placed normal to the mean line.
 /// - [`crate::naca4_thickness_max`] — location and value of maximum half thickness.
+///
+/// # References
+///
+/// Method: `docs/methods/naca4.md#naca4_thickness`.
+///
+/// Not complete: the source was not read with a locator (read: none). Jacobs and others (1933), missing; read: none; Abbott and others (1949), missing; read: none.
 pub fn naca4_thickness<T: Float>(t: T, x: T, te: TrailingEdge) -> Result<T, Error> {
     check_t(t)?;
     check_in("x", x, T::ZERO, T::ONE)?;
@@ -228,6 +234,12 @@ pub fn naca4_thickness<T: Float>(t: T, x: T, te: TrailingEdge) -> Result<T, Erro
 /// - [`crate::naca4_surface`] — upper and lower surface points.
 /// - [`crate::naca5_camber`] — standard 5-digit mean line.
 /// - [`crate::thin_naca4`] — thin-airfoil coefficients from this mean line.
+///
+/// # References
+///
+/// Method: `docs/methods/naca4.md#naca4_camber`.
+///
+/// Not complete: the source was not read with a locator (read: none). Jacobs and others (1933), missing; read: none; Abbott and others (1949), missing; read: none.
 pub fn naca4_camber<T: Float>(m: T, p: T, x: T) -> Result<[T; 2], Error> {
     check_mp(m, p)?;
     check_in("x", x, T::ZERO, T::ONE)?;
@@ -286,6 +298,12 @@ pub fn naca4_camber<T: Float>(m: T, p: T, x: T) -> Result<[T; 2], Error> {
 /// - [`crate::naca4_thickness`] — half thickness alone.
 /// - [`crate::naca4_nodes`] — cosine-spaced panel nodes.
 /// - [`crate::naca5_surface`] — standard 5-digit camber.
+///
+/// # References
+///
+/// Method: `docs/methods/naca4.md#naca4_surface`.
+///
+/// Not complete: depends on naca4_thickness, naca4_camber, which is not complete.
 pub fn naca4_surface<T: Float>(m: T, p: T, t: T, x: T, te: TrailingEdge) -> Result<[T; 4], Error> {
     check_mp(m, p)?;
     check_t(t)?;
@@ -347,6 +365,12 @@ pub fn naca4_surface<T: Float>(m: T, p: T, t: T, x: T, te: TrailingEdge) -> Resu
 ///
 /// - [`crate::naca4_thickness`] — half thickness at a specified position.
 /// - [`crate::naca4_camber`] — mean-line height and slope.
+///
+/// # References
+///
+/// Method: `docs/methods/naca4.md#naca4_thickness_max`.
+///
+/// Not complete: depends on naca4_thickness, which is not complete.
 pub fn naca4_thickness_max<T: Float>(t: T, te: TrailingEdge) -> Result<[T; 2], Error> {
     check_t(t)?;
     let d4 = te.d4::<T>();

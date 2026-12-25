@@ -68,6 +68,12 @@ fn constants_of<T: Float>(designation: u16) -> Result<[T; 3], Error> {
 /// # See also
 ///
 /// - [`naca5_reflex_camber`] — the mean line.
+///
+/// # References
+///
+/// Method: `docs/methods/naca5_reflexed.md#naca5_reflex_constants`.
+///
+/// Complete. Jacobs and others (1935), p. 522, the reflexed mean line equations, the ratio k2/k1 and Table I (m, k1); read: direct; Ladson and others (1996), p. 8, the 3-digit reflex equations and the table of m, r, k1, k2/k1; read: direct.
 pub fn naca5_reflex_constants<T: Float>(designation: u16) -> Result<[T; 3], Error> {
     constants_of(designation)
 }
@@ -122,6 +128,12 @@ fn mean_line<T: Float>(m: T, k1: T, ratio: T, x: T) -> [T; 2] {
 ///
 /// - [`naca5_reflex_surface`] — surface points.
 /// - [`crate::naca5_camber`] — the standard 5-digit mean line.
+///
+/// # References
+///
+/// Method: `docs/methods/naca5_reflexed.md#naca5_reflex_camber`.
+///
+/// Complete. Jacobs and others (1935), p. 522, the reflexed mean line equations, the ratio k2/k1 and Table I (m, k1); read: direct; Ladson and others (1996), p. 8, the 3-digit reflex equations and the table of m, r, k1, k2/k1; read: direct.
 pub fn naca5_reflex_camber<T: Float>(
     designation: u16,
     design_cl: T,
@@ -163,6 +175,12 @@ pub fn naca5_reflex_camber<T: Float>(
 /// # See also
 ///
 /// - [`naca5_reflex_camber`] — mean line only.
+///
+/// # References
+///
+/// Method: `docs/methods/naca5_reflexed.md#naca5_reflex_surface`.
+///
+/// Not complete: depends on naca4_thickness, which is not complete.
 pub fn naca5_reflex_surface<T: Float>(
     designation: u16,
     design_cl: T,

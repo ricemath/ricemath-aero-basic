@@ -67,6 +67,12 @@ use crate::{Error, Float};
 ///
 /// [`crate::lifting_line()`] for symmetric loading; [`lifting_line_nonlinear`]
 /// for a caller-supplied section curve.
+///
+/// # References
+///
+/// Method: `docs/methods/lifting_line_general.md#lifting_line_general`.
+///
+/// Not complete: the source was not read with a locator (read: none). Prandtl (1918), missing; read: none.
 pub fn lifting_line_general<T: Float>(
     aspect_ratio: T,
     taper: T,
@@ -145,6 +151,12 @@ pub fn lifting_line_general<T: Float>(
 ///
 /// [`lifting_line_general`] for the direct linear solve. The module doc derives
 /// the iteration and defines the rolling-moment sign.
+///
+/// # References
+///
+/// Method: `docs/methods/lifting_line_general.md#lifting_line_nonlinear`.
+///
+/// Not complete: the source was not read with a locator (read: none). Prandtl (1918), missing; read: none.
 pub fn lifting_line_nonlinear<T: Float, F: FnMut(usize, T) -> T>(
     aspect_ratio: T,
     taper: T,

@@ -386,8 +386,8 @@ def render_page(reg: Register, counts: tuple[int, int, int]) -> str:
     text = pages.read_text(encoding="utf-8") if pages.is_file() else ""
     lines = text.split("\n")
     languages = next((ln for ln in lines if ln.startswith("**Languages:**")), "")
-    cut = text.rfind("\n---\n")
-    footer = text[cut + 1:] if cut >= 0 else ""
+    cut = text.rfind("---\n**[justanyone.com]")
+    footer = text[cut:] if cut >= 0 else ""
     total, done, gaps = counts
     out = ["# Bibliography", "", languages, "",
            "Each public function lists where its method comes from and how it works inside. "

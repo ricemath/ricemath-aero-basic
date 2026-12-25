@@ -4,3 +4,4 @@ read airspeed code; reading others
 read all module code; writing tool+register next
 wrote works.toml; next functions.toml, methods, tool
 wrote methods + registers; next tool
+tool written, --write run; next tests, gate step, AGENTS.md, README, verify cargo doc

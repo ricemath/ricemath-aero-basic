@@ -65,6 +65,12 @@ use crate::float::Float;
 /// - [`crate::hess_smith`] — assembles a section panel system.
 /// - [`crate::lifting_line()`] — assembles a lifting-line system.
 /// - [`crate::vlm()`] — assembles a vortex lattice.
+///
+/// # References
+///
+/// Method: `docs/methods/linalg.md#solve_dense`.
+///
+/// Complete: the method page gives the derivation from stated equations.
 pub fn solve_dense<T: Float>(a: &mut [T], n: usize) -> Result<(), Error> {
     if n == 0 {
         return Err(invalid("n", "must be at least 1"));
