@@ -85,7 +85,7 @@ internal static class UncertainChecks
         var part = Aero.Naca6MeanLine(Measured.Exact(0.8), Measured.Exact(0.4), new Measured(0.8, 0.01));
         check(part.Yc.IsAvailable && double.IsFinite(part.Yc.StdDev), "the other output is normal");
         check(!part.Slope.IsAvailable && part.Slope.UnavailableReason.Length > 0, "the jump output is unavailable with a reason");
-        var gone = Assert<AeroBasicException>(() => part.Slope.StdDev);
+        var gone = Assert<AeroBasicException>(() => _ = part.Slope.StdDev);
         check(gone.Kind == ErrorKind.Unavailable && gone.Message.Contains(part.Slope.UnavailableReason, StringComparison.Ordinal), "reading it throws with the reason");
         check(part.Slope.ToString().StartsWith("unavailable", StringComparison.Ordinal), "ToString of an unavailable output");
 
