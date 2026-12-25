@@ -258,7 +258,9 @@ is
          Aln       : constant Long_Float := Tl_Abs (Ax);
          Oln       : constant Long_Float := Tl (Omx);
          Nn        : constant Long_Float :=
-           0.5 * Ax * Aln
+           0.5
+           * Ax
+           * Aln
            - 0.5 * Omx * Oln
            + 0.25 * Omx * Omx
            - 0.25 * Ax * Ax;
@@ -286,7 +288,8 @@ is
            -(Ln_Abs (Ax) + 1.0) / Oma + (Oln - Aln) / (Oma * Oma) - Gd (2);
          Yc_G :=
            Mu.Clean
-             ([Ds * Y
+             ([Ds
+               * Y
                + S * (Aln / Oma + Nn / (Oma * Oma) + Gd (1) - Gd (2) * Xv),
                S * Y / Cl,
                S * B,
@@ -298,17 +301,52 @@ is
                S * ((Ln_Abs (Ax) - Ln_Ox) / Oma - 1.0 / Xv),
                0.0]);
          Mu.Output
-           (Pl (0), Yc_G, Yc_G, 0.0, 0.0, False, 0.0, [others => 0.0], "", "",
-            Inp, Corr, Result (Result'First), Av_Ok);
+           (Pl (0),
+            Yc_G,
+            Yc_G,
+            0.0,
+            0.0,
+            False,
+            0.0,
+            [others => 0.0],
+            "",
+            "",
+            Inp,
+            Corr,
+            Result (Result'First),
+            Av_Ok);
          if Near_Seam then
             Mu.Output
-              (Pl (1), Sl_G, Sl_G, 0.0, Mu.Big, True, 0.0, Sg, "x",
+              (Pl (1),
+               Sl_G,
+               Sl_G,
+               0.0,
+               Mu.Big,
+               True,
+               0.0,
+               Sg,
+               "x",
                "no finite slope for input x near x = a",
-               Inp, Corr, Result (Result'First + 1), Slope_Ok);
+               Inp,
+               Corr,
+               Result (Result'First + 1),
+               Slope_Ok);
          else
             Mu.Output
-              (Pl (1), Sl_G, Sl_G, 0.0, 0.0, False, 0.0, [others => 0.0], "",
-               "", Inp, Corr, Result (Result'First + 1), Slope_Ok);
+              (Pl (1),
+               Sl_G,
+               Sl_G,
+               0.0,
+               0.0,
+               False,
+               0.0,
+               [others => 0.0],
+               "",
+               "",
+               Inp,
+               Corr,
+               Result (Result'First + 1),
+               Slope_Ok);
          end if;
          Any := Av_Ok or else Slope_Ok;
       end;
