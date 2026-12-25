@@ -4,14 +4,13 @@
 The comparison is done by tools/ada_uncertainty_coverage.py (no second parser).
 """
 
-import importlib.util
 import shutil
 import tempfile
 from pathlib import Path
-from types import ModuleType
+
+from test_bdd_ada_uncertainty_list import load_tool  # reuse: one loader for the tool
 
 ROOT = Path(__file__).resolve().parents[1]
-TOOL = ROOT / "tools" / "ada_uncertainty_coverage.py"
 HEADERS = ROOT / "capi" / "include"
 ADA = ROOT / "ada"
 GATE = ROOT / "tools" / "gate.sh"
@@ -21,16 +20,6 @@ GATE = ROOT / "tools" / "gate.sh"
 NO_ADA_FORM: dict[str, str] = {}
 
 BAD_REASONS = {"", "not written yet"}
-
-
-def load_tool() -> ModuleType:
-    """Load the comparison tool from its path."""
-    spec = importlib.util.spec_from_file_location("ada_uncertainty_coverage", TOOL)
-    if spec is None or spec.loader is None:
-        raise ImportError(TOOL)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
 
 
 def list_faults(short_list: dict[str, str], header_dir: Path, ada_dir: Path) -> list[str]:
@@ -54,7 +43,7 @@ def list_faults(short_list: dict[str, str], header_dir: Path, ada_dir: Path) -> 
 
 def test_each_c_uncertainty_form_has_an_ada_form_or_a_reason() -> None:
     """Scenario: Each C uncertainty form has an Ada form or a reason."""
-    assert list_faults(NO_ADA_FORM, HEADERS, ADA) == []
+    assert not list_faults(NO_ADA_FORM, HEADERS, ADA)
 
 
 def test_a_removed_form_makes_the_check_fail() -> None:
