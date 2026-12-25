@@ -62,6 +62,10 @@ is
       Positive ("mu_ref", Mu_Ref, Ok, E);
       Positive ("t_ref", T_Ref, Ok, E);
       Nonneg ("s", S, Ok, E);
+      if not Ok then
+         Result := 0.0;
+         return;
+      end if;
       Give
         (Long_Float (Mu_Ref)
          * R
@@ -80,6 +84,10 @@ is
       Ok := True;
       Positive ("mu", Mu, Ok, E);
       Positive ("density", Density, Ok, E);
+      if not Ok then
+         Result := 0.0;
+         return;
+      end if;
       Give (Long_Float (Mu) / Long_Float (Density), Result, Ok, E);
    end Kinematic_Viscosity;
 
@@ -94,6 +102,10 @@ is
       Nonneg ("speed", Speed, Ok, E);
       Positive ("length", Length, Ok, E);
       Positive ("mu", Mu, Ok, E);
+      if not Ok then
+         Result := 0.0;
+         return;
+      end if;
       Give
         (Long_Float (Density)
          * Long_Float (Speed)
@@ -118,6 +130,10 @@ is
       Positive ("static_pressure", Static_Pressure, Ok, E);
       Positive ("temperature", Temperature, Ok, E);
       Positive ("mu", Mu, Ok, E);
+      if not Ok then
+         Result := 0.0;
+         return;
+      end if;
       Give
         (P
          / (Air_R * T)

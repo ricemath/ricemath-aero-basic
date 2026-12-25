@@ -189,6 +189,10 @@ is
       Check (Nonneg_Rule, "mach", Mach, Ok, E);
       Check (Positive_Rule, "static_pressure", Static_Pressure, Ok, E);
       Check (Gamma_Rule, "gamma", Gamma, Ok, E);
+      if not Ok then
+         Result := 0.0;
+         return;
+      end if;
       Give
         (L (Static_Pressure) * Qc_Ratio (L (Mach), L (Gamma)), Result, Ok, E);
    end Impact_Pressure_Gamma;
@@ -219,6 +223,10 @@ is
          Mach_Of_Ratio
            (L (Qc) / L (Static_Pressure), L (Gamma), "qc", M, Ok, E);
       end if;
+      if not Ok then
+         Result := 0.0;
+         return;
+      end if;
       Give (M, Result, Ok, E);
    end Mach_From_Impact_Pressure_Gamma;
 
@@ -246,6 +254,10 @@ is
       if Ok then
          Cas_From_Mach_64 (L (Mach), L (Static_Pressure), V, Ok, E);
       end if;
+      if not Ok then
+         Result := 0.0;
+         return;
+      end if;
       Give (V, Result, Ok, E);
    end Cas_From_Mach;
 
@@ -263,6 +275,10 @@ is
       if Ok then
          Mach_From_Cas_64 (L (Cas), L (Static_Pressure), V, Ok, E);
       end if;
+      if not Ok then
+         Result := 0.0;
+         return;
+      end if;
       Give (V, Result, Ok, E);
    end Mach_From_Cas;
 
@@ -275,6 +291,10 @@ is
       Ok := True;
       Check (Nonneg_Rule, "mach", Mach, Ok, E);
       Check (Positive_Rule, "temperature", Temperature, Ok, E);
+      if not Ok then
+         Result := 0.0;
+         return;
+      end if;
       Give (L (Mach) * Sound (L (Temperature)), Result, Ok, E);
    end Tas_From_Mach;
 
@@ -287,6 +307,10 @@ is
       Ok := True;
       Check (Nonneg_Rule, "tas", Tas, Ok, E);
       Check (Positive_Rule, "temperature", Temperature, Ok, E);
+      if not Ok then
+         Result := 0.0;
+         return;
+      end if;
       Give (L (Tas) / Sound (L (Temperature)), Result, Ok, E);
    end Mach_From_Tas;
 
@@ -306,6 +330,10 @@ is
          Cas_From_Mach_64
            (L (Tas) / Sound (L (Temperature)), L (Static_Pressure), V, Ok, E);
       end if;
+      if not Ok then
+         Result := 0.0;
+         return;
+      end if;
       Give (V, Result, Ok, E);
    end Cas_From_Tas;
 
@@ -324,6 +352,10 @@ is
       if Ok then
          Mach_From_Cas_64 (L (Cas), L (Static_Pressure), M, Ok, E);
       end if;
+      if not Ok then
+         Result := 0.0;
+         return;
+      end if;
       Give (M * Sound (L (Temperature)), Result, Ok, E);
    end Tas_From_Cas;
 
@@ -336,6 +368,10 @@ is
       Ok := True;
       Check (Nonneg_Rule, "mach", Mach, Ok, E);
       Check (Positive_Rule, "static_pressure", Static_Pressure, Ok, E);
+      if not Ok then
+         Result := 0.0;
+         return;
+      end if;
       Give
         (A0 * L (Mach) * Fn.Sqrt (L (Static_Pressure) / Air_P0),
          Result,
@@ -350,6 +386,10 @@ is
       Ok := True;
       Check (Nonneg_Rule, "tas", Tas, Ok, E);
       Check (Positive_Rule, "density", Density, Ok, E);
+      if not Ok then
+         Result := 0.0;
+         return;
+      end if;
       Give (L (Tas) * Fn.Sqrt (L (Density) / Rho0), Result, Ok, E);
    end Eas_From_Tas;
 
@@ -360,6 +400,10 @@ is
       Ok := True;
       Check (Nonneg_Rule, "eas", Eas, Ok, E);
       Check (Positive_Rule, "density", Density, Ok, E);
+      if not Ok then
+         Result := 0.0;
+         return;
+      end if;
       Give (L (Eas) * Fn.Sqrt (Rho0 / L (Density)), Result, Ok, E);
    end Tas_From_Eas;
 
@@ -377,6 +421,10 @@ is
       if Ok then
          Mach_From_Cas_64 (L (Cas), L (Static_Pressure), M, Ok, E);
       end if;
+      if not Ok then
+         Result := 0.0;
+         return;
+      end if;
       Give (A0 * M * Fn.Sqrt (L (Static_Pressure) / Air_P0), Result, Ok, E);
    end Eas_From_Cas;
 
@@ -390,6 +438,10 @@ is
       Check (Nonneg_Rule, "mach", Mach, Ok, E);
       Check (Positive_Rule, "static_pressure", Static_Pressure, Ok, E);
       Check (Gamma_Rule, "gamma", Gamma, Ok, E);
+      if not Ok then
+         Result := 0.0;
+         return;
+      end if;
       Give
         (L (Gamma) / 2.0 * L (Static_Pressure) * L (Mach) * L (Mach),
          Result,
@@ -414,6 +466,10 @@ is
       Ok := True;
       Check (Nonneg_Rule, "tas", Tas, Ok, E);
       Check (Positive_Rule, "density", Density, Ok, E);
+      if not Ok then
+         Result := 0.0;
+         return;
+      end if;
       Give (L (Density) * L (Tas) * L (Tas) * 0.5, Result, Ok, E);
    end Dynamic_Pressure_From_Tas;
 
@@ -424,6 +480,10 @@ is
    begin
       Ok := True;
       Check (Nonneg_Rule, "mach", Mach, Ok, E);
+      if not Ok then
+         Result := 0.0;
+         return;
+      end if;
       Give
         ((if M = 0.0
           then 1.0
@@ -446,6 +506,10 @@ is
       Check (Positive_Rule, "static_temperature", Static_Temperature, Ok, E);
       Check (Nonneg_Rule, "mach", Mach, Ok, E);
       Check (Recovery_Rule, "recovery_factor", Recovery_Factor, Ok, E);
+      if not Ok then
+         Result := 0.0;
+         return;
+      end if;
       Give
         (Heat (L (Static_Temperature), L (Mach), L (Recovery_Factor)),
          Result,
@@ -463,6 +527,10 @@ is
       Check (Positive_Rule, "total_temperature", Total_Temperature, Ok, E);
       Check (Nonneg_Rule, "mach", Mach, Ok, E);
       Check (Recovery_Rule, "recovery_factor", Recovery_Factor, Ok, E);
+      if not Ok then
+         Result := 0.0;
+         return;
+      end if;
       Give
         (L (Total_Temperature) / Heat (1.0, L (Mach), L (Recovery_Factor)),
          Result,
@@ -475,6 +543,10 @@ is
    begin
       Ok := True;
       Ops.Check_Finite ("knots", Knots, Ok, E);
+      if not Ok then
+         Result := 0.0;
+         return;
+      end if;
       Give (L (Knots) * 1852.0 / 3600.0, Result, Ok, E);
    end Knots_To_Ms;
 
@@ -483,6 +555,10 @@ is
    begin
       Ok := True;
       Ops.Check_Finite ("feet", Feet, Ok, E);
+      if not Ok then
+         Result := 0.0;
+         return;
+      end if;
       Give (L (Feet) * 0.3048, Result, Ok, E);
    end Feet_To_M;
 end Ricemath_Aero_Basic.Airspeed;
