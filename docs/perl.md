@@ -1,6 +1,6 @@
 # Perl user guide for ricemath-aero-basic
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-aero-basic/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-aero-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-aero-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-aero-basic/blob/main/r/README.md) | [Perl (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#perl) | [Java](https://github.com/ricemath/ricemath-aero-basic/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET](https://github.com/ricemath/ricemath-aero-basic/blob/main/csharp/README.md) | [Excel (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-aero-basic/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-aero-basic/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-aero-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-aero-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-aero-basic/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-aero-basic/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-aero-basic/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-aero-basic/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-aero-basic/blob/main/cobol/README.md)
 
 This library does basic math for the shape and the lift of wings. A wing, or an airfoil (the shape of a wing seen from the side), makes lift when air flows past it. Lift is the force that holds an aircraft up. A person who designs a model glider, a drone wing or a wind turbine blade needs to know the outline of the wing and how much lift it gives. This library gives you the outline and the lift from a few numbers. For example, you give the thickness and the curve of a standard wing shape, and the library gives you the points of its top and bottom surface. Then you give the angle of the wing to the air, and the library tells you the lift. All the functions run without a network and without extra packages.
 
@@ -8,22 +8,25 @@ This page is for Perl users. The Perl module is `Math::RiceMath::AeroBasic`. It 
 
 ## Install
 
-Install the Perl module from [MetaCPAN](https://metacpan.org/pod/Math::RiceMath::AeroBasic):
+The package is not on CPAN yet. Until then, build it from the source. Do these steps in a copy of this repository:
+
+1. Install Rust 1.85 or later and a C compiler.
+2. Build the C library: `cargo build --release -p ricemath-aero-basic-capi`.
+3. Install `FFI::Platypus` version 2.00 or later and, for the tests, `Test2::V0`.
+4. Set `PERL5LIB` to the folder `perl/lib` of the copy (or use `perl -Iperl/lib`, or `use lib 'perl/lib';`).
+5. Set `RICEMATH_AERO_BASIC_LIB` to the full path of the shared library, for example `target/release/libricemath_aero_basic_capi.so`. This step is optional when you built the library in the copy: the loader then finds `target/release/`.
+
+Then write `use Math::RiceMath::AeroBasic qw(naca4_thickness);`.
+
+You can also use a prebuilt C library from [GitHub Releases](https://github.com/ricemath/ricemath-aero-basic/releases): extract it, and set `RICEMATH_AERO_BASIC_LIB` to its full shared-library path. An explicit path works without `Alien::RiceMath`. Otherwise the loader checks Alien, installed share directories, `FFI::CheckLib`, system paths, and the repository build, in that order.
+
+When the package is on CPAN, this command installs it:
 
 ```sh
 cpanm Math::RiceMath::AeroBasic
 ```
 
-`cpanm` installs the C library through the `Alien::RiceMath` runtime prerequisite.
-You can also install a prebuilt C library from [GitHub Releases](https://github.com/ricemath/ricemath-aero-basic/releases),
-extract it, and set `RICEMATH_AERO_BASIC_LIB` to its full shared-library path.
-An explicit path works without `Alien::RiceMath`.
-Otherwise the loader checks Alien, installed share directories, `FFI::CheckLib`, system paths, and the repository build, in that order.
-
-To build from source, install Rust 1.85 or later and a C compiler.
-Build the C library with `cargo build --release -p ricemath-aero-basic-capi`.
-Install `FFI::Platypus` version 2.00 or later and, for the tests, `Test2::V0`.
-Use `perl -Iperl/lib` or `use lib 'perl/lib'`, then `use Math::RiceMath::AeroBasic qw(naca4_thickness);`.
+`cpanm` then installs the C library through the `Alien::RiceMath` runtime prerequisite.
 
 **Supported:** Perl 5.20 or later on Linux and macOS. The module needs `FFI::Platypus` version 2.00 or later. The tests also need `Test2::V0`.
 
@@ -1578,7 +1581,7 @@ Each result comes from the Rust core with the same bits as in the other language
 
 ## Release notes
 
-Release 0.1.1: the Perl module `Math::RiceMath::AeroBasic` calls the C library of this repository. It is available on CPAN.
+Release 0.1.1: the Perl module `Math::RiceMath::AeroBasic` calls the C library of this repository. It is not on CPAN yet.
 
 ## Help
 
