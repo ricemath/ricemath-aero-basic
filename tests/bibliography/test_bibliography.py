@@ -24,7 +24,7 @@ FUNCTIONS = (
 )
 
 
-class Sample(unittest.TestCase):
+class TestSample(unittest.TestCase):
     """A sample tree with one complete and one incomplete function."""
 
     def setUp(self) -> None:
@@ -126,4 +126,4 @@ class Sample(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    unittest.main(defaultTest="Sample")
+    unittest.main(defaultTest="TestSample")
