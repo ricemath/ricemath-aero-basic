@@ -2,6 +2,7 @@ package aerobasic
 
 import (
 	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -37,7 +38,7 @@ func TestEveryHeaderFunctionIsInGo(t *testing.T) {
 	var src strings.Builder
 	for _, f := range files {
 		if n := f.Name(); strings.HasSuffix(n, ".go") && !strings.HasSuffix(n, "_test.go") {
-			b, err := os.ReadFile(n)
+			b, err := os.ReadFile(filepath.Clean(n))
 			if err != nil {
 				t.Fatal(err)
 			}
