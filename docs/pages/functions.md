@@ -944,7 +944,7 @@ assert!((v + 0.75).abs() < 1e-12);
 
 ## Airspeed and viscosity
 
-These functions are in Rust, C, C#, Go, Ada and MATLAB and Octave now. The Go calls are in [docs/go.md](../go.md) and the Ada calls are in [docs/ada.md](../ada.md), with a checked example for each. Go and Ada do not have the `_at_altitude` forms (they need the atmosphere module) and the `_u` forms with measured inputs. They are not yet in Java, Python, Perl, R, Fortran, COBOL and the Excel XLL.
+These functions are in Rust, C, C#, Go, Ada, JavaScript (WebAssembly) and MATLAB and Octave now. The JavaScript calls are in [wasm/js/README.md](../../wasm/js/README.md) and the Excel add-in calls, with an optional unit text for speeds, are in [docs/excel.md](../excel.md); each has a checked example. JavaScript and the Excel add-in have every function of the note except the `_u` forms with measured inputs, which are Rust only. The Go calls are in [docs/go.md](../go.md) and the Ada calls are in [docs/ada.md](../ada.md), with a checked example for each. Go and Ada do not have the `_at_altitude` forms (they need the atmosphere module) and the `_u` forms with measured inputs. They are not yet in Java, Python, Perl, R, Fortran, COBOL and the Excel XLL.
 
 ### impact_pressure_gamma
 
