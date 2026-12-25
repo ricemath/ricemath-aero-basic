@@ -40,4 +40,4 @@ def test_a_name_in_a_comment_is_not_a_form() -> None:
     spec = "--  procedure Wing (X : Measured);\npackage P is end P;\n"
     assert run_tool(header, spec) == ["wing"]
     real = "package P is procedure Wing (X : Measured; Ok : out Boolean); end P;\n"
-    assert run_tool(header, real) == []
+    assert not run_tool(header, real)

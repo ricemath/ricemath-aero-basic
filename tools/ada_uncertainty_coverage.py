@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """List the functions that have a _u or _propagate form in the C headers but no Measured
 overload in the Ada specs. Reads both trees on each run and stores nothing.
