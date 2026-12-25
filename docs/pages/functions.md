@@ -944,7 +944,7 @@ assert!((v + 0.75).abs() < 1e-12);
 
 ## Airspeed and viscosity
 
-These functions are in Rust, C, C# and MATLAB and Octave now. They are not yet in Java, Python, Perl, R, Fortran, COBOL and the Excel XLL.
+These functions are in Rust, C, C#, Go and MATLAB and Octave now. The Go calls are in [docs/go.md](../go.md), with a checked example for each. Go does not have the `_at_altitude` forms (they need the atmosphere module) and the `_u` forms with measured inputs. They are not yet in Java, Python, Perl, R, Fortran, COBOL and the Excel XLL.
 
 ### impact_pressure_gamma
 
