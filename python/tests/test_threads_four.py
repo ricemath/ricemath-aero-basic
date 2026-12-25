@@ -1,7 +1,6 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Given the replay rows, when 4 threads run them, then each result has the bits of one thread."""
 
-import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
