@@ -27,6 +27,22 @@ fault. Functions: `aerobasic_naca4_thickness`, `_camber`, `_surface`, `_thicknes
 `aerobasic_naca6_mean_line`, `_g_h`, `aerobasic_thin_naca4`, `_fourier`, `aerobasic_joukowski_point`,
 `_lift`, `_cp`, `aerobasic_elliptic_wing`, and the wing and panel solvers.
 
+## Standard atmosphere and Prandtl-Glauert
+
+The plain call comes first. Every call ends with `out`, `status` and an optional `field`.
+
+| Call | Inputs | Result |
+|---|---|---|
+| `aerobasic_standard_atmosphere(h, out, status)` | geopotential altitude `h` in m, -5000 to 84852 | `out(1:4)`: K, Pa, kg/m^3, m/s |
+| `aerobasic_geopotential_altitude(z, r0, out, status)` | geometric altitude and earth radius in m | `out`: altitude in m |
+| `aerobasic_geometric_altitude(h, r0, out, status)` | geopotential altitude and earth radius in m | `out`: altitude in m |
+| `aerobasic_pressure_altitude(p, out, status)` | standard pressure in Pa | `out`: altitude in m |
+| `aerobasic_density_altitude(rho, out, status)` | standard density in kg/m^3 | `out`: altitude in m |
+| `aerobasic_prandtl_glauert(value, mach, out, status)` | incompressible value, Mach below 1 | `out`: corrected value |
+
+A value out of range gives the kind `RM_AEROBASIC_INVALID_INPUT` and the name of the input in `field`.
+These six functions have no measured form. The `_f32` C functions are public as `rm_aerobasic_<name>_f32`.
+
 ## Measured inputs: paired calls
 
 This section is optional. Use the module `ricemath_aerobasic_uncertain` (it re-exports

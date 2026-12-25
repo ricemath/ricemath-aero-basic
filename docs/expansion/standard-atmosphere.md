@@ -37,4 +37,15 @@ standard agree to their printed digits.
 - `_f32` variants: the generic `T: Float` form already serves `f32`.
 - The geopotential-to-geometric radius check against the report: no copy in `docs/sources/`.
 - Layers above 84852 m, humidity, and non-standard temperature offsets: outside the 1976 model of this task.
-- `capi/` and the language folders: the next tasks.
+
+## Languages that have the six functions now
+
+Task AERO-STANDARD-ATMOSPHERE-C-BINDINGS. Each function has a `double` and a `float` (`_f32`) export in
+`capi/include/ricemath_aerobasic.h`. The plain call exists in these languages: C, C#, Java, Python (ctypes and
+pyo3), Perl, MATLAB and Octave, R, and Fortran (`double` wrappers; the `_f32` C functions are public too).
+Each test replays `tests/fixtures/atmosphere.tsv` with the bound of `tests/atmosphere.rs` and tests one invalid input.
+
+Not done yet, with the reason: COBOL (`cobol/`) and the Excel XLL (`excel-xll/`). Their tables and tests
+did not fit in the time of the run; a dependent continuation task must add them. The tests of R, MATLAB,
+Octave and Fortran were written but not run in this run; the gate runs them where the tools exist.
+The six functions have no uncertain form in any language.
