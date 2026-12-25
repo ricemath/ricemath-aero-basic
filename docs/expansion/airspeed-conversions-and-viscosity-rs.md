@@ -79,7 +79,7 @@ relative 1e-12 (bound of `tests/airspeed.rs`). The round trips Mach to CAS to Ma
 ## Languages
 
 Task AERO-AIRSPEED-AND-VISCOSITY-C-BINDINGS. These languages have every function of the list above now:
-Rust, C (`capi/`, `rm_aerobasic_` names, `double` and `_f32`), C# (`csharp/`, class `Aero`), Go (`go/`, generic functions such as `ImpactPressure`; described in `docs/go.md`) and MATLAB and Octave
+Rust, C (`capi/`, `rm_aerobasic_` names, `double` and `_f32`), C# (`csharp/`, class `Aero`), Go (`go/`, generic functions such as `ImpactPressure`; described in `docs/go.md`), Ada (`ada/`, generic packages `Airspeed` and `Viscosity`; described in `docs/ada.md`) and MATLAB and Octave
 (`matlab/`, package `ricemath.aerobasic`). The `_u` forms with `Measured` inputs are Rust only, as in the
-other modules. Go does not have the `_at_altitude` forms and the `_u` forms. These seven languages do not have the functions yet: Java, Python, Perl, R, Fortran, COBOL and the Excel XLL.
+other modules. Go and Ada do not have the `_at_altitude` forms and the `_u` forms. Ada has the functions now, like Go. These six languages do not have the functions yet: Java, Python, Perl, R, Fortran, COBOL and the Excel XLL.
 Each has its own later task. The C, C# and MATLAB/Octave tests replay `tests/fixtures/airspeed.tsv`.
