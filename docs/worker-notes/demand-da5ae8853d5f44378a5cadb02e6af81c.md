@@ -10,3 +10,4 @@ wasm committed. next excel
 fixture_results.rs expanded += 41..47 (replay.mjs needs a line per function); then excel ts+register+json+docs+test
 excel code+docs+tests pass; adding excel coverage test, then ada
 excel done+committed. ada: remaining, turn budget low; trying airspeed seven only, else PARTIAL
+FINAL: go, wasm, excel done and tested. Ada not started (no atmosphere/airspeed package exists; 15 fns + coverage test + docs need own run). PARTIAL.
