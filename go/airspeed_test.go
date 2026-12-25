@@ -38,50 +38,34 @@ func airspeedRows(t *testing.T) (fn []string, args [][]float64, want []float64) 
 	return
 }
 
+// airspeedTable maps a name of the reference file to the Go function.
+var airspeedTable = map[string]func(a []float64) (float64, error){
+	"impact_pressure": func(a []float64) (float64, error) { return ImpactPressure(a[0], a[1]) },
+	"mach_from_impact_pressure": func(a []float64) (float64, error) { return MachFromImpactPressure(a[0], a[1]) },
+	"cas_from_mach": func(a []float64) (float64, error) { return CasFromMach(a[0], a[1]) },
+	"mach_from_cas": func(a []float64) (float64, error) { return MachFromCas(a[0], a[1]) },
+	"tas_from_mach": func(a []float64) (float64, error) { return TasFromMach(a[0], a[1]) },
+	"mach_from_tas": func(a []float64) (float64, error) { return MachFromTas(a[0], a[1]) },
+	"cas_from_tas": func(a []float64) (float64, error) { return CasFromTas(a[0], a[1], a[2]) },
+	"tas_from_cas": func(a []float64) (float64, error) { return TasFromCas(a[0], a[1], a[2]) },
+	"eas_from_mach": func(a []float64) (float64, error) { return EasFromMach(a[0], a[1]) },
+	"eas_from_tas": func(a []float64) (float64, error) { return EasFromTas(a[0], a[1]) },
+	"tas_from_eas": func(a []float64) (float64, error) { return TasFromEas(a[0], a[1]) },
+	"eas_from_cas": func(a []float64) (float64, error) { return EasFromCas(a[0], a[1]) },
+	"dynamic_pressure": func(a []float64) (float64, error) { return DynamicPressure(a[0], a[1]) },
+	"dynamic_pressure_from_tas": func(a []float64) (float64, error) { return DynamicPressureFromTas(a[0], a[1]) },
+	"compressibility_ratio": func(a []float64) (float64, error) { return CompressibilityRatio(a[0]) },
+	"total_temperature": func(a []float64) (float64, error) { return TotalTemperature(a[0], a[1], a[2]) },
+	"static_temperature": func(a []float64) (float64, error) { return StaticTemperature(a[0], a[1], a[2]) },
+	"sutherland_viscosity": func(a []float64) (float64, error) { return SutherlandViscosity(a[0], a[1], a[2], a[3]) },
+	"kinematic_viscosity": func(a []float64) (float64, error) { return KinematicViscosity(a[0], a[1]) },
+	"reynolds_number": func(a []float64) (float64, error) { return ReynoldsNumber(a[0], a[1], a[2], a[3]) },
+	"reynolds_per_length": func(a []float64) (float64, error) { return ReynoldsPerLength(a[0], a[1], a[2], a[3]) },
+}
+
 func airspeedCall(name string, a []float64) (float64, error) {
-	switch name {
-	case "impact_pressure":
-		return ImpactPressure(a[0], a[1])
-	case "mach_from_impact_pressure":
-		return MachFromImpactPressure(a[0], a[1])
-	case "cas_from_mach":
-		return CasFromMach(a[0], a[1])
-	case "mach_from_cas":
-		return MachFromCas(a[0], a[1])
-	case "tas_from_mach":
-		return TasFromMach(a[0], a[1])
-	case "mach_from_tas":
-		return MachFromTas(a[0], a[1])
-	case "cas_from_tas":
-		return CasFromTas(a[0], a[1], a[2])
-	case "tas_from_cas":
-		return TasFromCas(a[0], a[1], a[2])
-	case "eas_from_mach":
-		return EasFromMach(a[0], a[1])
-	case "eas_from_tas":
-		return EasFromTas(a[0], a[1])
-	case "tas_from_eas":
-		return TasFromEas(a[0], a[1])
-	case "eas_from_cas":
-		return EasFromCas(a[0], a[1])
-	case "dynamic_pressure":
-		return DynamicPressure(a[0], a[1])
-	case "dynamic_pressure_from_tas":
-		return DynamicPressureFromTas(a[0], a[1])
-	case "compressibility_ratio":
-		return CompressibilityRatio(a[0])
-	case "total_temperature":
-		return TotalTemperature(a[0], a[1], a[2])
-	case "static_temperature":
-		return StaticTemperature(a[0], a[1], a[2])
-	case "sutherland_viscosity":
-		return SutherlandViscosity(a[0], a[1], a[2], a[3])
-	case "kinematic_viscosity":
-		return KinematicViscosity(a[0], a[1])
-	case "reynolds_number":
-		return ReynoldsNumber(a[0], a[1], a[2], a[3])
-	case "reynolds_per_length":
-		return ReynoldsPerLength(a[0], a[1], a[2], a[3])
+	if f, ok := airspeedTable[name]; ok {
+		return f(a)
 	}
 	return math.NaN(), errors.New("unknown function " + name)
 }
