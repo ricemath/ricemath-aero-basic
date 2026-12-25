@@ -7,7 +7,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// Pointers to the exported C functions; the static is never read.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 260] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 276] = [
     AtomicPtr::new(ricemath_aero_basic_capi::rm_aerobasic_solve_dense as *mut ()),
     AtomicPtr::new(ricemath_aero_basic_capi::rm_aerobasic_solve_dense_f32 as *mut ()),
     AtomicPtr::new(ricemath_aero_basic_capi::rm_aerobasic_naca4_thickness as *mut ()),
@@ -215,6 +215,14 @@ pub(crate) static KEEP: [AtomicPtr<()>; 260] = [
     AtomicPtr::new(ricemath_aero_basic_capi::uncertain::exports::rm_aerobasic_naca6_mean_line_propagate_f32 as *mut ()),
     AtomicPtr::new(ricemath_aero_basic_capi::uncertain::exports::rm_aerobasic_thin_naca4_propagate as *mut ()),
     AtomicPtr::new(ricemath_aero_basic_capi::uncertain::exports::rm_aerobasic_thin_naca4_propagate_f32 as *mut ()),
+    AtomicPtr::new(ricemath_aero_basic_capi::uncertain::exports::rm_aerobasic_mach_from_impact_pressure_propagate as *mut ()),
+    AtomicPtr::new(ricemath_aero_basic_capi::uncertain::exports::rm_aerobasic_mach_from_impact_pressure_propagate_f32 as *mut ()),
+    AtomicPtr::new(ricemath_aero_basic_capi::uncertain::exports::rm_aerobasic_cas_from_mach_propagate as *mut ()),
+    AtomicPtr::new(ricemath_aero_basic_capi::uncertain::exports::rm_aerobasic_cas_from_mach_propagate_f32 as *mut ()),
+    AtomicPtr::new(ricemath_aero_basic_capi::uncertain::exports::rm_aerobasic_tas_from_cas_propagate as *mut ()),
+    AtomicPtr::new(ricemath_aero_basic_capi::uncertain::exports::rm_aerobasic_tas_from_cas_propagate_f32 as *mut ()),
+    AtomicPtr::new(ricemath_aero_basic_capi::uncertain::exports::rm_aerobasic_total_temperature_propagate as *mut ()),
+    AtomicPtr::new(ricemath_aero_basic_capi::uncertain::exports::rm_aerobasic_total_temperature_propagate_f32 as *mut ()),
     AtomicPtr::new(ricemath_aero_basic_capi::uncertain::measured::rm_aero_basic_thwaites_l_cb_u as *mut ()),
     AtomicPtr::new(ricemath_aero_basic_capi::uncertain::measured::rm_aero_basic_thwaites_l_cb_f32_u as *mut ()),
     AtomicPtr::new(ricemath_aero_basic_capi::uncertain::measured::rm_aero_basic_thwaites_h_cb_u as *mut ()),
@@ -267,5 +275,13 @@ pub(crate) static KEEP: [AtomicPtr<()>; 260] = [
     AtomicPtr::new(ricemath_aero_basic_capi::uncertain::measured::rm_aero_basic_naca6_mean_line_f32_u as *mut ()),
     AtomicPtr::new(ricemath_aero_basic_capi::uncertain::measured::rm_aero_basic_thin_naca4_u as *mut ()),
     AtomicPtr::new(ricemath_aero_basic_capi::uncertain::measured::rm_aero_basic_thin_naca4_f32_u as *mut ()),
+    AtomicPtr::new(ricemath_aero_basic_capi::uncertain::measured::rm_aero_basic_mach_from_impact_pressure_u as *mut ()),
+    AtomicPtr::new(ricemath_aero_basic_capi::uncertain::measured::rm_aero_basic_mach_from_impact_pressure_f32_u as *mut ()),
+    AtomicPtr::new(ricemath_aero_basic_capi::uncertain::measured::rm_aero_basic_cas_from_mach_u as *mut ()),
+    AtomicPtr::new(ricemath_aero_basic_capi::uncertain::measured::rm_aero_basic_cas_from_mach_f32_u as *mut ()),
+    AtomicPtr::new(ricemath_aero_basic_capi::uncertain::measured::rm_aero_basic_tas_from_cas_u as *mut ()),
+    AtomicPtr::new(ricemath_aero_basic_capi::uncertain::measured::rm_aero_basic_tas_from_cas_f32_u as *mut ()),
+    AtomicPtr::new(ricemath_aero_basic_capi::uncertain::measured::rm_aero_basic_total_temperature_u as *mut ()),
+    AtomicPtr::new(ricemath_aero_basic_capi::uncertain::measured::rm_aero_basic_total_temperature_f32_u as *mut ()),
     AtomicPtr::new(ricemath_aero_basic_capi::uncertain::rm_aero_basic_note_text as *mut ()),
 ];
