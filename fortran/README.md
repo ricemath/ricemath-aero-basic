@@ -41,7 +41,7 @@ The plain call comes first. Every call ends with `out`, `status` and an optional
 | `aerobasic_prandtl_glauert(value, mach, out, status)` | incompressible value, Mach below 1 | `out`: corrected value |
 
 A value out of range gives the kind `RM_AEROBASIC_INVALID_INPUT` and the name of the input in `field`.
-These six functions have no measured form. The `_f32` C functions are public as `rm_aerobasic_<name>_f32`.
+These six functions take plain numbers only. The `_f32` C functions are public as `rm_aerobasic_<name>_f32`.
 
 ## Measured inputs: paired calls
 
