@@ -138,3 +138,7 @@ Generated references and their generator/data hashes are under `tests/data/`.
 | NACA Report 824, Abbott, von Doenhoff and Stivers, summary of airfoil data | https://ntrs.nasa.gov/api/citations/19930090976/downloads/19930090976.pdf (docs/sources/naca-report-824.pdf) | 2026-12-22 | 9f27283b704821192fc9dba4ed625f62002903b5127bc869cd04ac0a5cc54efd | NASA record: work of the US Government, public use permitted | not used for a constant; 6-series thickness forms are left out (tables) |
 
 The three PDFs are not in the published package (`Cargo.toml` `include` has no `docs/sources`).
+
+## Standard atmosphere (module `atmosphere`)
+
+Layer table and constants: the Wikipedia article "U.S. Standard Atmosphere" (read 2026-12-24), as given in the text of the task AERO-STANDARD-ATMOSPHERE-RS (`read: via`). The report itself (NOAA, 1976) was not read. The oracle `tools/oracle/gen_atmosphere.py` uses mpmath only and shares no code with the crate. No code of another library was read.

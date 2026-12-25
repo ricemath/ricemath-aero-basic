@@ -40,7 +40,7 @@ units (airfoils) or span units (wings); angles are in radians; the free-stream s
 
 Adjustments to the plan row FLUID-7 (2026-12-01). The owner can change each one:
 
-1. No standard atmosphere in 0.1. The plan row says "standard atmosphere wrapper". A wrapper of another
+1. No standard atmosphere in 0.1 (since added: module `atmosphere`, task AERO-STANDARD-ATMOSPHERE-RS). The plan row says "standard atmosphere wrapper". A wrapper of another
    crate is not possible (no dependency rule), and the layer table of the U.S. Standard Atmosphere 1976
    is data from a source that was not read in the seed session (data rule of the seed brief). Rust
    crates for it exist. Density and speed are caller inputs; the coefficients need neither.
@@ -124,9 +124,9 @@ rows without a dependency run in parallel without conflicts.
 
 ## Later (not 0.1)
 
-The standard atmosphere (after a licence note of its source), 6-series thickness forms,
+6-series thickness forms,
 the linear-strength vortex panel method, a viscous boundary-layer coupling (Thwaites, integral methods),
-compressibility corrections (with FLUID-3), cosine-spaced and multi-row vortex lattices with camber,
+compressibility corrections beyond the Prandtl-Glauert rule (with FLUID-3), cosine-spaced and multi-row vortex lattices with camber,
 dihedral and moments, lifting-line sweep corrections, airfoil coordinate files as caller inputs (a parser in a
 separate `std` module), units, the Python package, calculator pages, C ABI and WebAssembly, the platform
 matrix.

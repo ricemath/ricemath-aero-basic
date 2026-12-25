@@ -27,6 +27,12 @@ Names include their defining module; crate-root re-exports denote the same funct
 | `Float::sqrt` | Out: numeric trait helper | See the linked source contract | Not applicable; [source](../src/float.rs) |
 | `Float::tan` | Out: numeric trait helper | See the linked source contract | Not applicable; [source](../src/float.rs) |
 | `Float::to_f64` | Out: numeric trait helper | See the linked source contract | Not applicable; [source](../src/float.rs) |
+| `atmosphere::density_altitude` | Out: first-order form not written in task AERO-STANDARD-ATMOSPHERE-RS | See the linked source contract | Not applicable; [source](../src/atmosphere.rs) |
+| `atmosphere::geometric_altitude` | Out: first-order form not written in task AERO-STANDARD-ATMOSPHERE-RS | See the linked source contract | Not applicable; [source](../src/atmosphere.rs) |
+| `atmosphere::geopotential_altitude` | Out: first-order form not written in task AERO-STANDARD-ATMOSPHERE-RS | See the linked source contract | Not applicable; [source](../src/atmosphere.rs) |
+| `atmosphere::pressure_altitude` | Out: first-order form not written in task AERO-STANDARD-ATMOSPHERE-RS | See the linked source contract | Not applicable; [source](../src/atmosphere.rs) |
+| `atmosphere::prandtl_glauert` | Out: first-order form not written in task AERO-STANDARD-ATMOSPHERE-RS | See the linked source contract | Not applicable; [source](../src/atmosphere.rs) |
+| `atmosphere::standard_atmosphere` | Out: first-order form not written in task AERO-STANDARD-ATMOSPHERE-RS | See the linked source contract | Not applicable; [source](../src/atmosphere.rs) |
 | `batch::batch_kernel` | Out: implementation selection helper | See the linked source contract | Not applicable; [source](../src/batch.rs) |
 | `batch::elliptic_wing_batch` | Out: arrays, caller work buffers or callbacks | See the linked source contract | Not applicable; [source](../src/batch.rs) |
 | `batch::force_scalar_kernel` | Out: implementation selection helper | See the linked source contract | Not applicable; [source](../src/batch.rs) |
