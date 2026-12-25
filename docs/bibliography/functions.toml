@@ -259,19 +259,19 @@ note = "One call per element; errors are kept per element."
 ["joukowski_point"]
 kind = "definition"
 method = "docs/methods/joukowski.md#joukowski_point"
-refs = []
+refs = [{ work = "joukowski1910", locator = "missing", read = "none", role = "see-also" }, { work = "katz-plotkin", locator = "missing", read = "none", role = "see-also" }]
 note = "The Joukowski map of a point of a circle through zeta = 1."
 
 ["joukowski_lift"]
 kind = "derived"
 method = "docs/methods/joukowski.md#joukowski_lift"
-refs = []
+refs = [{ work = "joukowski1910", locator = "missing", read = "none", role = "see-also" }, { work = "katz-plotkin", locator = "missing", read = "none", role = "see-also" }]
 note = "Derived from the circle flow, the Kutta condition and the lift theorem."
 
 ["joukowski_cp"]
 kind = "derived"
 method = "docs/methods/joukowski.md#joukowski_cp"
-refs = []
+refs = [{ work = "joukowski1910", locator = "missing", read = "none", role = "see-also" }, { work = "katz-plotkin", locator = "missing", read = "none", role = "see-also" }]
 note = "Derived from the circle surface speed and the map derivative."
 
 ["lifting_line"]

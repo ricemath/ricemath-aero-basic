@@ -52,6 +52,12 @@ fn length(name: &'static str, actual: usize, expected: usize) -> Result<(), Batc
 /// ```
 /// # See also
 /// [`naca4_thickness_batch`], [`naca4_camber_batch`], [`elliptic_wing_batch`].
+///
+/// # References
+///
+/// Method: `docs/methods/batch.md#batch_kernel`.
+///
+/// Complete: the method page gives the definition.
 #[must_use]
 #[cfg(not(all(feature = "simd", any(target_arch = "x86_64", target_arch = "aarch64"))))]
 pub const fn batch_kernel() -> &'static str {
@@ -75,6 +81,12 @@ pub const fn batch_kernel() -> &'static str {
 /// ```
 /// # See also
 /// [`naca4_thickness_batch`], [`naca4_camber_batch`], [`elliptic_wing_batch`].
+///
+/// # References
+///
+/// Method: `docs/methods/batch.md#batch_kernel`.
+///
+/// Complete: the method page gives the definition.
 #[must_use]
 #[cfg(all(feature = "simd", target_arch = "x86_64"))]
 pub fn batch_kernel() -> &'static str {
@@ -102,6 +114,12 @@ pub fn batch_kernel() -> &'static str {
 /// ```
 /// # See also
 /// [`naca4_thickness_batch`], [`naca4_camber_batch`], [`elliptic_wing_batch`].
+///
+/// # References
+///
+/// Method: `docs/methods/batch.md#batch_kernel`.
+///
+/// Complete: the method page gives the definition.
 #[must_use]
 #[cfg(all(feature = "simd", target_arch = "aarch64"))]
 pub const fn batch_kernel() -> &'static str {
@@ -135,6 +153,10 @@ pub use crate::simd::x86_64::force_scalar_kernel;
 ///
 /// # See also
 /// [`naca4_thickness`], [`batch_kernel`].
+///
+/// # References
+///
+/// Same method as [`naca4_thickness`](crate::naca4_thickness). Not complete: same method as naca4_thickness; the plain function is not complete.
 pub fn naca4_thickness_batch<T: Float>(
     t: &[T],
     x: &[T],
@@ -176,6 +198,10 @@ pub fn naca4_thickness_batch<T: Float>(
 ///
 /// # See also
 /// [`naca4_camber`], [`batch_kernel`].
+///
+/// # References
+///
+/// Same method as [`naca4_camber`](crate::naca4_camber). Not complete: same method as naca4_camber; the plain function is not complete.
 pub fn naca4_camber_batch<T: Float>(
     m: &[T],
     p: &[T],
@@ -220,6 +246,10 @@ pub fn naca4_camber_batch<T: Float>(
 ///
 /// # See also
 /// [`elliptic_wing`], [`batch_kernel`].
+///
+/// # References
+///
+/// Same method as [`elliptic_wing`](crate::elliptic_wing). Not complete: same method as elliptic_wing; the plain function is not complete.
 pub fn elliptic_wing_batch<T: Float>(
     aspect_ratio: &[T],
     a0: &[T],

@@ -332,12 +332,12 @@ def patch_doc(reg: Register, lines: list[str], name: str) -> list[str]:
     entry = reg.functions[name]
     block = ["/// # References", "///"]
     if entry["kind"] != "same-as":
-        block.append(f"/// Method: `{entry['method']}`.")
-        block.append("///")
+        block += [f"/// Method: `{entry['method']}`.", "///", "/// " + status_text(reg, name)]
     else:
-        block.append(f"/// Same method as [`{entry['of']}`](crate::{entry['of']}).")
-        block.append("///")
-    block.append("/// " + status_text(reg, name))
+        text = f"Same method as [`{entry['of']}`](crate::{entry['of']})."
+        if not reg.complete(name):
+            text += " " + gap_reason(reg, name)
+        block.append("/// " + text)
     pattern = re.compile(rf"^\s*pub (?:const )?fn {name}\b")
     i = 0
     while i < len(lines):

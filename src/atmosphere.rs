@@ -152,6 +152,12 @@ fn pressure_key(_t: f64, p: f64) -> f64 {
 /// # See also
 ///
 /// - [`geopotential_altitude`] — from a geometric altitude.
+///
+/// # References
+///
+/// Method: `docs/methods/atmosphere.md#standard_atmosphere`.
+///
+/// Not complete: the source was not read with a locator (read: via). NOAA and others (1976), missing; read: via.
 pub fn standard_atmosphere<T: Float>(h: T) -> Result<[T; 4], Error> {
     check_in("h", h, T::from_f64(H_MIN), T::from_f64(H_MAX))?;
     let (t, p) = state_at(h.to_f64());
@@ -195,6 +201,12 @@ pub fn standard_atmosphere<T: Float>(h: T) -> Result<[T; 4], Error> {
 /// # See also
 ///
 /// - [`geometric_altitude`] — the inverse.
+///
+/// # References
+///
+/// Method: `docs/methods/atmosphere.md#geopotential_altitude`.
+///
+/// Complete: the method page gives the derivation from stated equations.
 pub fn geopotential_altitude<T: Float>(z: T, r0: T) -> Result<T, Error> {
     check_positive("r0", r0)?;
     check_finite("z", z)?;
@@ -235,6 +247,12 @@ pub fn geopotential_altitude<T: Float>(z: T, r0: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`geopotential_altitude`] — the forward map.
+///
+/// # References
+///
+/// Method: `docs/methods/atmosphere.md#geometric_altitude`.
+///
+/// Complete: the method page gives the derivation from stated equations.
 pub fn geometric_altitude<T: Float>(h: T, r0: T) -> Result<T, Error> {
     check_positive("r0", r0)?;
     check_finite("h", h)?;
@@ -275,6 +293,12 @@ pub fn geometric_altitude<T: Float>(h: T, r0: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`density_altitude`] — the same for the density.
+///
+/// # References
+///
+/// Method: `docs/methods/atmosphere.md#pressure_altitude`.
+///
+/// Not complete: depends on standard_atmosphere, which is not complete. NOAA and others (1976), missing; read: via.
 pub fn pressure_altitude<T: Float>(p: T) -> Result<T, Error> {
     check_positive("p", p)?;
     let pv = p.to_f64();
@@ -315,6 +339,12 @@ pub fn pressure_altitude<T: Float>(p: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`pressure_altitude`] — the same for the pressure.
+///
+/// # References
+///
+/// Method: `docs/methods/atmosphere.md#density_altitude`.
+///
+/// Not complete: depends on standard_atmosphere, which is not complete. NOAA and others (1976), missing; read: via.
 pub fn density_altitude<T: Float>(rho: T) -> Result<T, Error> {
     check_positive("rho", rho)?;
     let rv = rho.to_f64();
@@ -360,6 +390,12 @@ pub fn density_altitude<T: Float>(rho: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`standard_atmosphere`] — gives the speed of sound.
+///
+/// # References
+///
+/// Method: `docs/methods/atmosphere.md#prandtl_glauert`.
+///
+/// Not complete: no source was read and no full derivation is written.
 pub fn prandtl_glauert<T: Float>(value: T, mach: T) -> Result<T, Error> {
     check_finite("value", value)?;
     check_in("mach", mach, T::ZERO, T::ONE)?;
