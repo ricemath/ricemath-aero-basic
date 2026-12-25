@@ -437,7 +437,7 @@ target/capi/example-shared > target/capi/example-shared.out || fail "capi/exampl
 diff -u target/capi/example.expected target/capi/example-static.out
 diff -u target/capi/example.expected target/capi/example-shared.out
 
-step "Fortran: fpm builds and runs all tests of fortran/ (replay, reference, boundary, api, uncertain) and the example"
+step "Fortran: fpm builds and runs all tests of fortran/ (replay, reference, boundary, airspeed, coverage, api, uncertain) and the example"
 export PATH="$PATH:$HOME/.local/rlang/bin"
 require_tool fpm
 require_tool gfortran
@@ -811,7 +811,23 @@ gprbuild -q -P ada/ricemath_aero_basic.gpr
 step "Ada: gnatformat --check"
 gnatformat --check -P ada/ricemath_aero_basic.gpr
 step "Ada: gnatcheck"
-gnatcheck -q -P ada/ricemath_aero_basic.gpr
+# gnatcheck -q writes its findings only to gnatcheck.out in the object folder, so a failed
+# run prints them here. An old report is removed first, so no earlier finding is printed.
+GNATCHECK_OUT="$ADA_OBJ_DIR/lib/gnatcheck.out"
+rm -f "$GNATCHECK_OUT"
+if ! gnatcheck_console=$(gnatcheck -q -P ada/ricemath_aero_basic.gpr 2>&1); then
+  findings=""
+  if [[ -f "$GNATCHECK_OUT" ]]; then
+    findings=$(grep -E '^[^[:space:]]+\.(ads|adb|ada|gpr):[0-9]+:[0-9]+:' "$GNATCHECK_OUT" || true)
+  fi
+  if [[ -n "$findings" ]]; then
+    printf 'gnatcheck findings (file:line:column: rule text):\n%s\n' "$findings"
+  else
+    printf 'gnatcheck: no finding with a file, line and column in %s\n' "$GNATCHECK_OUT"
+    printf 'gnatcheck output:\n%s\n' "$gnatcheck_console"
+  fi
+  fail "Ada: gnatcheck reported rule violations (report: $GNATCHECK_OUT)"
+fi
 step "Ada: gnatprove level 2 (silver) on the SPARK units"
 gnatprove -q -P ada/ricemath_aero_basic.gpr --level=2 --mode=all --report=fail
 step "Ada: AUnit tests for Float and Long_Float"

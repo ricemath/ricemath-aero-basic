@@ -84,6 +84,27 @@ gradient are NaN; `aerobasic_available(res(i))` is false). At a corner seam the 
 largest propagated deviation plus the output step and the gradient is the winning one; at a jump the
 affected output is unavailable. The call fails (`AEROBASIC_UNAVAILABLE`) only when no output remains.
 
+## Airspeed, temperature, unit, viscosity and correlation functions
+
+The module has one subroutine `aerobasic_<name>(args, out, status, field)` for each of these C
+functions: `cas_from_mach`, `cas_from_mach_at_altitude`, `cas_from_tas`, `cas_from_tas_at_altitude`,
+`compressibility_ratio`, `dynamic_pressure`, `dynamic_pressure_at_altitude`,
+`dynamic_pressure_from_tas`, `dynamic_pressure_gamma`, `eas_from_cas`, `eas_from_cas_at_altitude`,
+`eas_from_mach`, `eas_from_tas`, `feet_to_m`, `impact_pressure`, `impact_pressure_at_altitude`,
+`impact_pressure_gamma`, `kinematic_viscosity`, `knots_to_ms`, `mach_from_cas`,
+`mach_from_cas_at_altitude`, `mach_from_impact_pressure`, `mach_from_impact_pressure_gamma`,
+`mach_from_tas`, `reynolds_number`, `reynolds_per_length`, `static_temperature`,
+`sutherland_viscosity`, `tas_from_cas`, `tas_from_cas_at_altitude`, `tas_from_eas`, `tas_from_mach`,
+`tas_from_mach_at_altitude`, `total_temperature`, `thwaites_h_cb`, `thwaites_l_cb`, `head_h1_cb` and
+`head_entrainment_f_cb`. The arguments are those of the C header, in SI units, and `out` is one
+`real(c_double)`. The four correlation functions `thwaites_h_cb`, `thwaites_l_cb`, `head_h1_cb` and
+`head_entrainment_f_cb` have a measured form in the module `ricemath_aerobasic_uncertain`. The raw
+forms are `rm_aerobasic_<name>` and `rm_aerobasic_<name>_f32`. A bad input gives status kind invalid
+input and names the input in `field`. The test `test/airspeed.f90` replays
+`tests/fixtures/airspeed.tsv` and `tests/fixtures/x38_boundary_layer.tsv`. The test
+`test/coverage.f90` reads the C header and fails, with the function name, when a function is not in
+the module. The only exception is `error_kind`, which the module gives as `aerobasic_kind`.
+
 ## Boundary layer functions
 
 `aerobasic_kp_delta_star_ratio(lambda, out, status, field)`, `aerobasic_kp_theta_ratio`,

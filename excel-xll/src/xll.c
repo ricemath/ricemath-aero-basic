@@ -210,6 +210,7 @@ typedef int32_t (*LlGeneralFn)(double, double, const double *, size_t, double, d
 typedef int32_t (*LlNonlinearFn)(double, double, const double *, size_t, SectionFn, void *, double, double, uint32_t, double *, size_t, double *, RmAerobasicErrorDetail *);
 typedef int32_t (*VlmGeneralFn)(double, double, double, double, size_t, size_t, int32_t, double, const double *, size_t, const double *, double *, size_t, double *, RmAerobasicErrorDetail *);
 static XLOPER12 *shape_d1_row2(D1Fn fn, double a) { return publish(fn(a, t_out, NULL), 1, 2); }
+static XLOPER12 *shape_d1_row4(D1Fn fn, double a) { return publish(fn(a, t_out, NULL), 1, 4); }
 static XLOPER12 *shape_reflex_const(ReflexConstFn fn, double designation) {
   int32_t id = 0;
   if (!checked_int32(designation, &id)) { return error_result(xlerrNum); }
@@ -278,6 +279,8 @@ static XLOPER12 *shape_vlm_general(VlmGeneralFn fn, const VlmArgs *in, XLOPER12 
 }
 #define SHAPE_D1_ROW2_ARGS double a
 #define SHAPE_D1_ROW2_CALL(f) shape_d1_row2(f, a)
+#define SHAPE_D1_ROW4_ARGS double a
+#define SHAPE_D1_ROW4_CALL(f) shape_d1_row4(f, a)
 #define SHAPE_RX_CONST_ARGS double a
 #define SHAPE_RX_CONST_CALL(f) shape_reflex_const(f, a)
 #define SHAPE_RX_CAMBER_ARGS double a, double b, double c
