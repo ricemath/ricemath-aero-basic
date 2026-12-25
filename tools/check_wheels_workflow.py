@@ -98,7 +98,7 @@ def self_test(text: str) -> list[str]:
         "token": ("packages-dir: dist", "packages-dir: dist\n          password: x"),
         "id-token in wheels": ("    strategy:\n", permission + "    strategy:\n"),
         "sdist artifact takes the wheels name": ("name: extra-sdist", "name: wheels-sdist"),
-        "free-threaded artifact takes the wheels name": ("name: extra-freethreaded-", "name: wheels-ft-"),
+        "free-threaded artifact name": ("name: extra-freethreaded-", "name: wheels-ft-"),
         "retired runner": ("os: macos-15,", "os: macos-14,"),
         "no version check": ("${GITHUB_REF_NAME#py-v}", "0"),
     }

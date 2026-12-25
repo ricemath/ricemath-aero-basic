@@ -486,7 +486,6 @@ step "Python: free-threaded feature check, source package content and install wi
 cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 --no-default-features --features free-threaded
 # The copies of the licence files in python/ (made for the wheel) are also in the package from the root.
 rm -f python/LICENSE-MIT python/LICENSE-APACHE
-rm -rf python/pyrmathaerobasic/_lib
 sdist_dir=$(mktemp -d "$PWD/target/sdist-run-XXXXXX")
 (cd python && CARGO_TARGET_DIR="$PWD/../target/pyo3" maturin sdist --out "$sdist_dir")
 python3 -I - "$sdist_dir" <<'PY'
