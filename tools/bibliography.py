@@ -376,7 +376,7 @@ def patch_doc(reg: Register, lines: list[str], name: str) -> list[str]:
             "/// " + status_text(reg, name),
         ]
     else:
-        text = f"Same method as [`{entry['of']}`](crate::{entry['of']})."
+        text = f"Same method as `{entry['of']}`."
         if not reg.complete(name):
             text += " " + gap_reason(reg, name)
         block.append("/// " + text)

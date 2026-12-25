@@ -156,7 +156,7 @@ pub use crate::simd::x86_64::force_scalar_kernel;
 ///
 /// # References
 ///
-/// Same method as [`naca4_thickness`](crate::naca4_thickness). Not complete: same method as naca4_thickness; the plain function is not complete.
+/// Same method as `naca4_thickness`. Not complete: naca4_thickness is not complete.
 pub fn naca4_thickness_batch<T: Float>(
     t: &[T],
     x: &[T],
@@ -201,7 +201,7 @@ pub fn naca4_thickness_batch<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`naca4_camber`](crate::naca4_camber). Not complete: same method as naca4_camber; the plain function is not complete.
+/// Same method as `naca4_camber`. Not complete: naca4_camber is not complete.
 pub fn naca4_camber_batch<T: Float>(
     m: &[T],
     p: &[T],
@@ -249,7 +249,7 @@ pub fn naca4_camber_batch<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`elliptic_wing`](crate::elliptic_wing). Not complete: same method as elliptic_wing; the plain function is not complete.
+/// Same method as `elliptic_wing`. Not complete: elliptic_wing is not complete.
 pub fn elliptic_wing_batch<T: Float>(
     aspect_ratio: &[T],
     a0: &[T],

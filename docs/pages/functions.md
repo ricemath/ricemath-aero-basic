@@ -1038,7 +1038,7 @@ assert!((qc - 13861.452492692433).abs() < 1e-8);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
-**Sources:** Same method as impact_pressure_gamma. Not complete: same method as impact_pressure_gamma; the plain function is not complete.
+**Sources:** Same method as impact_pressure_gamma. Not complete: impact_pressure_gamma is not complete.
 
 ### mach_from_impact_pressure_gamma
 
@@ -1088,7 +1088,7 @@ assert!((m - 0.8).abs() < 1e-12);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
-**Sources:** Same method as mach_from_impact_pressure_gamma. Not complete: same method as mach_from_impact_pressure_gamma; the plain function is not complete.
+**Sources:** Same method as mach_from_impact_pressure_gamma. Not complete: mach_from_impact_pressure_gamma is not complete.
 
 ### cas_from_mach
 
@@ -1558,7 +1558,7 @@ assert_eq!(impact_pressure_at_altitude(0.0_f64, 0.0).unwrap(), 0.0);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
-**Sources:** Same method as impact_pressure. Not complete: same method as impact_pressure and it uses standard_atmosphere; the plain function is not complete.
+**Sources:** Same method as impact_pressure. Not complete: impact_pressure is not complete; standard_atmosphere is not complete.
 
 ### cas_from_mach_at_altitude
 
@@ -1583,7 +1583,7 @@ assert_eq!(v, 0.0);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
-**Sources:** Same method as cas_from_mach. Not complete: same method as cas_from_mach and it uses standard_atmosphere; the plain function is not complete.
+**Sources:** Same method as cas_from_mach. Not complete: cas_from_mach is not complete; standard_atmosphere is not complete.
 
 ### mach_from_cas_at_altitude
 
@@ -1608,7 +1608,7 @@ assert!((m - 0.2938).abs() < 1e-3);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
-**Sources:** Same method as mach_from_cas. Not complete: same method as mach_from_cas and it uses standard_atmosphere; the plain function is not complete.
+**Sources:** Same method as mach_from_cas. Not complete: mach_from_cas is not complete; standard_atmosphere is not complete.
 
 ### tas_from_mach_at_altitude
 
@@ -1633,7 +1633,7 @@ assert!((v - 340.294).abs() < 1e-3);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
-**Sources:** Same method as tas_from_mach. Not complete: same method as tas_from_mach and it uses standard_atmosphere.
+**Sources:** Same method as tas_from_mach. Not complete: standard_atmosphere is not complete.
 
 ### tas_from_cas_at_altitude
 
@@ -1658,7 +1658,7 @@ assert!((v - 100.0).abs() < 1e-9);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
-**Sources:** Same method as tas_from_cas. Not complete: same method as tas_from_cas and it uses standard_atmosphere; the plain function is not complete.
+**Sources:** Same method as tas_from_cas. Not complete: tas_from_cas is not complete; standard_atmosphere is not complete.
 
 ### cas_from_tas_at_altitude
 
@@ -1683,7 +1683,7 @@ assert!((v - 100.0).abs() < 1e-9);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
-**Sources:** Same method as cas_from_tas. Not complete: same method as cas_from_tas and it uses standard_atmosphere; the plain function is not complete.
+**Sources:** Same method as cas_from_tas. Not complete: cas_from_tas is not complete; standard_atmosphere is not complete.
 
 ### eas_from_cas_at_altitude
 
@@ -1708,7 +1708,7 @@ assert!((v - 100.0).abs() < 1e-9);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
-**Sources:** Same method as eas_from_cas. Not complete: same method as eas_from_cas and it uses standard_atmosphere; the plain function is not complete.
+**Sources:** Same method as eas_from_cas. Not complete: eas_from_cas is not complete; standard_atmosphere is not complete.
 
 ### dynamic_pressure_at_altitude
 
@@ -1733,7 +1733,7 @@ assert!((q - 70927.5).abs() < 1e-6);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
-**Sources:** Same method as dynamic_pressure. Not complete: same method as dynamic_pressure and it uses standard_atmosphere.
+**Sources:** Same method as dynamic_pressure. Not complete: standard_atmosphere is not complete.
 
 ### mach_from_impact_pressure_u
 
@@ -1760,7 +1760,7 @@ assert!((r.value - 0.8).abs() < 1e-6 && r.std_dev > 0.0);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
-**Sources:** Same method as mach_from_impact_pressure. Not complete: same method as mach_from_impact_pressure; the plain function is not complete.
+**Sources:** Same method as mach_from_impact_pressure. Not complete: mach_from_impact_pressure is not complete.
 
 ### cas_from_mach_u
 
@@ -1787,7 +1787,7 @@ assert!((r.value - 146.984325607764).abs() < 1e-3 && r.std_dev > 0.0);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
-**Sources:** Same method as cas_from_mach. Not complete: same method as cas_from_mach; the plain function is not complete.
+**Sources:** Same method as cas_from_mach. Not complete: cas_from_mach is not complete.
 
 ### tas_from_cas_u
 
@@ -1814,7 +1814,7 @@ assert!(r.value > 150.0 && r.std_dev > 0.0);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
-**Sources:** Same method as tas_from_cas. Not complete: same method as tas_from_cas; the plain function is not complete.
+**Sources:** Same method as tas_from_cas. Not complete: tas_from_cas is not complete.
 
 ### total_temperature_u
 

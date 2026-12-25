@@ -214,7 +214,7 @@ pub fn impact_pressure_gamma<T: Float>(mach: T, static_pressure: T, gamma: T) ->
 ///
 /// # References
 ///
-/// Same method as [`impact_pressure_gamma`](crate::impact_pressure_gamma). Not complete: same method as impact_pressure_gamma; the plain function is not complete.
+/// Same method as `impact_pressure_gamma`. Not complete: impact_pressure_gamma is not complete.
 pub fn impact_pressure<T: Float>(mach: T, static_pressure: T) -> Result<T, Error> {
     impact_pressure_gamma(mach, static_pressure, T::from_f64(GAMMA))
 }
@@ -292,7 +292,7 @@ pub fn mach_from_impact_pressure_gamma<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`mach_from_impact_pressure_gamma`](crate::mach_from_impact_pressure_gamma). Not complete: same method as mach_from_impact_pressure_gamma; the plain function is not complete.
+/// Same method as `mach_from_impact_pressure_gamma`. Not complete: mach_from_impact_pressure_gamma is not complete.
 pub fn mach_from_impact_pressure<T: Float>(qc: T, static_pressure: T) -> Result<T, Error> {
     mach_from_impact_pressure_gamma(qc, static_pressure, T::from_f64(GAMMA))
 }
@@ -748,7 +748,7 @@ pub fn dynamic_pressure_gamma<T: Float>(mach: T, static_pressure: T, gamma: T) -
 ///
 /// # References
 ///
-/// Same method as [`dynamic_pressure_gamma`](crate::dynamic_pressure_gamma).
+/// Same method as `dynamic_pressure_gamma`.
 pub fn dynamic_pressure<T: Float>(mach: T, static_pressure: T) -> Result<T, Error> {
     dynamic_pressure_gamma(mach, static_pressure, T::from_f64(GAMMA))
 }
@@ -1032,7 +1032,7 @@ fn tp_at<T: Float>(h: T) -> Result<(f64, f64), Error> {
 ///
 /// # References
 ///
-/// Same method as [`impact_pressure`](crate::impact_pressure). Not complete: same method as impact_pressure and it uses standard_atmosphere; the plain function is not complete.
+/// Same method as `impact_pressure`. Not complete: impact_pressure is not complete; standard_atmosphere is not complete.
 pub fn impact_pressure_at_altitude<T: Float>(mach: T, altitude: T) -> Result<T, Error> {
     check_mach(mach)?;
     let (_, p) = tp_at(altitude)?;
@@ -1067,7 +1067,7 @@ pub fn impact_pressure_at_altitude<T: Float>(mach: T, altitude: T) -> Result<T, 
 ///
 /// # References
 ///
-/// Same method as [`cas_from_mach`](crate::cas_from_mach). Not complete: same method as cas_from_mach and it uses standard_atmosphere; the plain function is not complete.
+/// Same method as `cas_from_mach`. Not complete: cas_from_mach is not complete; standard_atmosphere is not complete.
 pub fn cas_from_mach_at_altitude<T: Float>(mach: T, altitude: T) -> Result<T, Error> {
     check_mach(mach)?;
     let (_, p) = tp_at(altitude)?;
@@ -1101,7 +1101,7 @@ pub fn cas_from_mach_at_altitude<T: Float>(mach: T, altitude: T) -> Result<T, Er
 ///
 /// # References
 ///
-/// Same method as [`mach_from_cas`](crate::mach_from_cas). Not complete: same method as mach_from_cas and it uses standard_atmosphere; the plain function is not complete.
+/// Same method as `mach_from_cas`. Not complete: mach_from_cas is not complete; standard_atmosphere is not complete.
 pub fn mach_from_cas_at_altitude<T: Float>(cas: T, altitude: T) -> Result<T, Error> {
     check_nonneg("cas", cas)?;
     let (_, p) = tp_at(altitude)?;
@@ -1136,7 +1136,7 @@ pub fn mach_from_cas_at_altitude<T: Float>(cas: T, altitude: T) -> Result<T, Err
 ///
 /// # References
 ///
-/// Same method as [`tas_from_mach`](crate::tas_from_mach). Not complete: same method as tas_from_mach and it uses standard_atmosphere.
+/// Same method as `tas_from_mach`. Not complete: standard_atmosphere is not complete.
 pub fn tas_from_mach_at_altitude<T: Float>(mach: T, altitude: T) -> Result<T, Error> {
     check_mach(mach)?;
     let (t, _) = tp_at(altitude)?;
@@ -1170,7 +1170,7 @@ pub fn tas_from_mach_at_altitude<T: Float>(mach: T, altitude: T) -> Result<T, Er
 ///
 /// # References
 ///
-/// Same method as [`tas_from_cas`](crate::tas_from_cas). Not complete: same method as tas_from_cas and it uses standard_atmosphere; the plain function is not complete.
+/// Same method as `tas_from_cas`. Not complete: tas_from_cas is not complete; standard_atmosphere is not complete.
 pub fn tas_from_cas_at_altitude<T: Float>(cas: T, altitude: T) -> Result<T, Error> {
     check_nonneg("cas", cas)?;
     let (t, p) = tp_at(altitude)?;
@@ -1205,7 +1205,7 @@ pub fn tas_from_cas_at_altitude<T: Float>(cas: T, altitude: T) -> Result<T, Erro
 ///
 /// # References
 ///
-/// Same method as [`cas_from_tas`](crate::cas_from_tas). Not complete: same method as cas_from_tas and it uses standard_atmosphere; the plain function is not complete.
+/// Same method as `cas_from_tas`. Not complete: cas_from_tas is not complete; standard_atmosphere is not complete.
 pub fn cas_from_tas_at_altitude<T: Float>(tas: T, altitude: T) -> Result<T, Error> {
     check_nonneg("tas", tas)?;
     let (t, p) = tp_at(altitude)?;
@@ -1239,7 +1239,7 @@ pub fn cas_from_tas_at_altitude<T: Float>(tas: T, altitude: T) -> Result<T, Erro
 ///
 /// # References
 ///
-/// Same method as [`eas_from_cas`](crate::eas_from_cas). Not complete: same method as eas_from_cas and it uses standard_atmosphere; the plain function is not complete.
+/// Same method as `eas_from_cas`. Not complete: eas_from_cas is not complete; standard_atmosphere is not complete.
 pub fn eas_from_cas_at_altitude<T: Float>(cas: T, altitude: T) -> Result<T, Error> {
     check_nonneg("cas", cas)?;
     let (_, p) = tp_at(altitude)?;
@@ -1274,7 +1274,7 @@ pub fn eas_from_cas_at_altitude<T: Float>(cas: T, altitude: T) -> Result<T, Erro
 ///
 /// # References
 ///
-/// Same method as [`dynamic_pressure`](crate::dynamic_pressure). Not complete: same method as dynamic_pressure and it uses standard_atmosphere.
+/// Same method as `dynamic_pressure`. Not complete: standard_atmosphere is not complete.
 pub fn dynamic_pressure_at_altitude<T: Float>(mach: T, altitude: T) -> Result<T, Error> {
     check_mach(mach)?;
     let (_, p) = tp_at(altitude)?;
@@ -1334,7 +1334,7 @@ const fn from(lo: f64, open: bool) -> Range {
 ///
 /// # References
 ///
-/// Same method as [`mach_from_impact_pressure`](crate::mach_from_impact_pressure). Not complete: same method as mach_from_impact_pressure; the plain function is not complete.
+/// Same method as `mach_from_impact_pressure`. Not complete: mach_from_impact_pressure is not complete.
 pub fn mach_from_impact_pressure_u<T: Float>(
     qc: Measured<T>,
     static_pressure: Measured<T>,
@@ -1391,7 +1391,7 @@ pub fn mach_from_impact_pressure_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`cas_from_mach`](crate::cas_from_mach). Not complete: same method as cas_from_mach; the plain function is not complete.
+/// Same method as `cas_from_mach`. Not complete: cas_from_mach is not complete.
 pub fn cas_from_mach_u<T: Float>(
     mach: Measured<T>,
     static_pressure: Measured<T>,
@@ -1448,7 +1448,7 @@ pub fn cas_from_mach_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`tas_from_cas`](crate::tas_from_cas). Not complete: same method as tas_from_cas; the plain function is not complete.
+/// Same method as `tas_from_cas`. Not complete: tas_from_cas is not complete.
 pub fn tas_from_cas_u<T: Float>(
     cas: Measured<T>,
     static_pressure: Measured<T>,
@@ -1518,7 +1518,7 @@ pub fn tas_from_cas_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`total_temperature`](crate::total_temperature).
+/// Same method as `total_temperature`.
 pub fn total_temperature_u<T: Float>(
     static_temperature: Measured<T>,
     mach: Measured<T>,
