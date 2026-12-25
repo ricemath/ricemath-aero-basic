@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { load } from "../../wasm/js/aero-basic.js";
 import { setEngine } from "../src/engine.ts";
+import * as air from "../src/functions_air.ts";
 import * as plain from "../src/functions.ts";
 import * as uncertain from "../src/functions_u.ts";
 
@@ -12,7 +13,7 @@ assert.ok(path, "RICEMATH_AERO_BASIC_WASM must name the wasm module");
 setEngine(await load(readFileSync(path)));
 
 type Fn = (...a: number[]) => unknown;
-const plainFns = plain as unknown as Record<string, Fn>;
+const plainFns = { ...plain, ...air } as unknown as Record<string, Fn>;
 const uncertainFns = uncertain as unknown as Record<string, Fn>;
 const near = (a: number, b: number, tol: number): boolean =>
   Math.abs(a - b) <= tol * Math.max(1, Math.abs(b));
