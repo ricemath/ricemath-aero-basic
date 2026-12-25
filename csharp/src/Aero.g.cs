@@ -802,7 +802,6 @@ public static unsafe partial class Aero
         }
     }
 
-<<<<<<< HEAD
     /// <summary>Writes temperature K, pressure Pa, density kg/m^3 and speed of sound m/s at geopotential altitude h m to out (4 values).</summary>
     public static Values4<double> StandardAtmosphere(double h)
     {
@@ -829,178 +828,190 @@ public static unsafe partial class Aero
         double* pOut = stackalloc double[1];
         NativeDetail detail = default;
         int code = Native.rm_aerobasic_geopotential_altitude(z, r0, pOut, &detail);
-=======
-    /// <summary>Writes the result of `impact_pressure_gamma` (SI units) to out (1 value).</summary>
-    public static double ImpactPressureGamma(double mach, double staticPressure, double gamma)
-    {
-        double* pOut = stackalloc double[1];
-        NativeDetail detail = default;
-        int code = Native.rm_aerobasic_impact_pressure_gamma(mach, staticPressure, gamma, pOut, &detail);
->>>>>>> df7cd2faf97f9a41b4609edb21787399ff6c9da8
         AeroBasicException.ThrowIfError(code, in detail);
         return pOut[0];
     }
 
-<<<<<<< HEAD
     /// <summary>Writes the geopotential altitude in m for geometric altitude z m and earth radius r0 m to out (1 value).</summary>
     public static float GeopotentialAltitude(float z, float r0)
     {
         float* pOut = stackalloc float[1];
         NativeDetail detail = default;
         int code = Native.rm_aerobasic_geopotential_altitude_f32(z, r0, pOut, &detail);
-=======
-    /// <summary>Writes the result of `impact_pressure_gamma` (SI units) to out (1 value).</summary>
-    public static float ImpactPressureGamma(float mach, float staticPressure, float gamma)
-    {
-        float* pOut = stackalloc float[1];
-        NativeDetail detail = default;
-        int code = Native.rm_aerobasic_impact_pressure_gamma_f32(mach, staticPressure, gamma, pOut, &detail);
->>>>>>> df7cd2faf97f9a41b4609edb21787399ff6c9da8
         AeroBasicException.ThrowIfError(code, in detail);
         return pOut[0];
     }
 
-<<<<<<< HEAD
     /// <summary>Writes the geometric altitude in m for geopotential altitude h m and earth radius r0 m to out (1 value).</summary>
     public static double GeometricAltitude(double h, double r0)
     {
         double* pOut = stackalloc double[1];
         NativeDetail detail = default;
         int code = Native.rm_aerobasic_geometric_altitude(h, r0, pOut, &detail);
-=======
-    /// <summary>Writes the result of `impact_pressure` (SI units) to out (1 value).</summary>
-    public static double ImpactPressure(double mach, double staticPressure)
-    {
-        double* pOut = stackalloc double[1];
-        NativeDetail detail = default;
-        int code = Native.rm_aerobasic_impact_pressure(mach, staticPressure, pOut, &detail);
->>>>>>> df7cd2faf97f9a41b4609edb21787399ff6c9da8
         AeroBasicException.ThrowIfError(code, in detail);
         return pOut[0];
     }
 
-<<<<<<< HEAD
     /// <summary>Writes the geometric altitude in m for geopotential altitude h m and earth radius r0 m to out (1 value).</summary>
     public static float GeometricAltitude(float h, float r0)
     {
         float* pOut = stackalloc float[1];
         NativeDetail detail = default;
         int code = Native.rm_aerobasic_geometric_altitude_f32(h, r0, pOut, &detail);
-=======
-    /// <summary>Writes the result of `impact_pressure` (SI units) to out (1 value).</summary>
-    public static float ImpactPressure(float mach, float staticPressure)
-    {
-        float* pOut = stackalloc float[1];
-        NativeDetail detail = default;
-        int code = Native.rm_aerobasic_impact_pressure_f32(mach, staticPressure, pOut, &detail);
->>>>>>> df7cd2faf97f9a41b4609edb21787399ff6c9da8
         AeroBasicException.ThrowIfError(code, in detail);
         return pOut[0];
     }
 
-<<<<<<< HEAD
     /// <summary>Writes the geopotential altitude in m of the standard pressure p Pa to out (1 value).</summary>
     public static double PressureAltitude(double p)
     {
         double* pOut = stackalloc double[1];
         NativeDetail detail = default;
         int code = Native.rm_aerobasic_pressure_altitude(p, pOut, &detail);
-=======
-    /// <summary>Writes the result of `mach_from_impact_pressure_gamma` (SI units) to out (1 value).</summary>
-    public static double MachFromImpactPressureGamma(double qc, double staticPressure, double gamma)
-    {
-        double* pOut = stackalloc double[1];
-        NativeDetail detail = default;
-        int code = Native.rm_aerobasic_mach_from_impact_pressure_gamma(qc, staticPressure, gamma, pOut, &detail);
->>>>>>> df7cd2faf97f9a41b4609edb21787399ff6c9da8
         AeroBasicException.ThrowIfError(code, in detail);
         return pOut[0];
     }
 
-<<<<<<< HEAD
     /// <summary>Writes the geopotential altitude in m of the standard pressure p Pa to out (1 value).</summary>
     public static float PressureAltitude(float p)
     {
         float* pOut = stackalloc float[1];
         NativeDetail detail = default;
         int code = Native.rm_aerobasic_pressure_altitude_f32(p, pOut, &detail);
-=======
-    /// <summary>Writes the result of `mach_from_impact_pressure_gamma` (SI units) to out (1 value).</summary>
-    public static float MachFromImpactPressureGamma(float qc, float staticPressure, float gamma)
-    {
-        float* pOut = stackalloc float[1];
-        NativeDetail detail = default;
-        int code = Native.rm_aerobasic_mach_from_impact_pressure_gamma_f32(qc, staticPressure, gamma, pOut, &detail);
->>>>>>> df7cd2faf97f9a41b4609edb21787399ff6c9da8
         AeroBasicException.ThrowIfError(code, in detail);
         return pOut[0];
     }
 
-<<<<<<< HEAD
     /// <summary>Writes the geopotential altitude in m of the standard density rho kg/m^3 to out (1 value).</summary>
     public static double DensityAltitude(double rho)
     {
         double* pOut = stackalloc double[1];
         NativeDetail detail = default;
         int code = Native.rm_aerobasic_density_altitude(rho, pOut, &detail);
-=======
-    /// <summary>Writes the result of `mach_from_impact_pressure` (SI units) to out (1 value).</summary>
-    public static double MachFromImpactPressure(double qc, double staticPressure)
-    {
-        double* pOut = stackalloc double[1];
-        NativeDetail detail = default;
-        int code = Native.rm_aerobasic_mach_from_impact_pressure(qc, staticPressure, pOut, &detail);
->>>>>>> df7cd2faf97f9a41b4609edb21787399ff6c9da8
         AeroBasicException.ThrowIfError(code, in detail);
         return pOut[0];
     }
 
-<<<<<<< HEAD
     /// <summary>Writes the geopotential altitude in m of the standard density rho kg/m^3 to out (1 value).</summary>
     public static float DensityAltitude(float rho)
     {
         float* pOut = stackalloc float[1];
         NativeDetail detail = default;
         int code = Native.rm_aerobasic_density_altitude_f32(rho, pOut, &detail);
-=======
-    /// <summary>Writes the result of `mach_from_impact_pressure` (SI units) to out (1 value).</summary>
-    public static float MachFromImpactPressure(float qc, float staticPressure)
-    {
-        float* pOut = stackalloc float[1];
-        NativeDetail detail = default;
-        int code = Native.rm_aerobasic_mach_from_impact_pressure_f32(qc, staticPressure, pOut, &detail);
->>>>>>> df7cd2faf97f9a41b4609edb21787399ff6c9da8
         AeroBasicException.ThrowIfError(code, in detail);
         return pOut[0];
     }
 
-<<<<<<< HEAD
     /// <summary>Writes the Prandtl-Glauert corrected value for an incompressible value and a Mach number to out (1 value).</summary>
     public static double PrandtlGlauert(double value, double mach)
     {
         double* pOut = stackalloc double[1];
         NativeDetail detail = default;
         int code = Native.rm_aerobasic_prandtl_glauert(value, mach, pOut, &detail);
-=======
-    /// <summary>Writes the result of `cas_from_mach` (SI units) to out (1 value).</summary>
-    public static double CasFromMach(double mach, double staticPressure)
-    {
-        double* pOut = stackalloc double[1];
-        NativeDetail detail = default;
-        int code = Native.rm_aerobasic_cas_from_mach(mach, staticPressure, pOut, &detail);
->>>>>>> df7cd2faf97f9a41b4609edb21787399ff6c9da8
         AeroBasicException.ThrowIfError(code, in detail);
         return pOut[0];
     }
 
-<<<<<<< HEAD
     /// <summary>Writes the Prandtl-Glauert corrected value for an incompressible value and a Mach number to out (1 value).</summary>
     public static float PrandtlGlauert(float value, float mach)
     {
         float* pOut = stackalloc float[1];
         NativeDetail detail = default;
         int code = Native.rm_aerobasic_prandtl_glauert_f32(value, mach, pOut, &detail);
-=======
+        AeroBasicException.ThrowIfError(code, in detail);
+        return pOut[0];
+    }
+
+    /// <summary>Writes the result of `impact_pressure_gamma` (SI units) to out (1 value).</summary>
+    public static double ImpactPressureGamma(double mach, double staticPressure, double gamma)
+    {
+        double* pOut = stackalloc double[1];
+        NativeDetail detail = default;
+        int code = Native.rm_aerobasic_impact_pressure_gamma(mach, staticPressure, gamma, pOut, &detail);
+        AeroBasicException.ThrowIfError(code, in detail);
+        return pOut[0];
+    }
+
+    /// <summary>Writes the result of `impact_pressure_gamma` (SI units) to out (1 value).</summary>
+    public static float ImpactPressureGamma(float mach, float staticPressure, float gamma)
+    {
+        float* pOut = stackalloc float[1];
+        NativeDetail detail = default;
+        int code = Native.rm_aerobasic_impact_pressure_gamma_f32(mach, staticPressure, gamma, pOut, &detail);
+        AeroBasicException.ThrowIfError(code, in detail);
+        return pOut[0];
+    }
+
+    /// <summary>Writes the result of `impact_pressure` (SI units) to out (1 value).</summary>
+    public static double ImpactPressure(double mach, double staticPressure)
+    {
+        double* pOut = stackalloc double[1];
+        NativeDetail detail = default;
+        int code = Native.rm_aerobasic_impact_pressure(mach, staticPressure, pOut, &detail);
+        AeroBasicException.ThrowIfError(code, in detail);
+        return pOut[0];
+    }
+
+    /// <summary>Writes the result of `impact_pressure` (SI units) to out (1 value).</summary>
+    public static float ImpactPressure(float mach, float staticPressure)
+    {
+        float* pOut = stackalloc float[1];
+        NativeDetail detail = default;
+        int code = Native.rm_aerobasic_impact_pressure_f32(mach, staticPressure, pOut, &detail);
+        AeroBasicException.ThrowIfError(code, in detail);
+        return pOut[0];
+    }
+
+    /// <summary>Writes the result of `mach_from_impact_pressure_gamma` (SI units) to out (1 value).</summary>
+    public static double MachFromImpactPressureGamma(double qc, double staticPressure, double gamma)
+    {
+        double* pOut = stackalloc double[1];
+        NativeDetail detail = default;
+        int code = Native.rm_aerobasic_mach_from_impact_pressure_gamma(qc, staticPressure, gamma, pOut, &detail);
+        AeroBasicException.ThrowIfError(code, in detail);
+        return pOut[0];
+    }
+
+    /// <summary>Writes the result of `mach_from_impact_pressure_gamma` (SI units) to out (1 value).</summary>
+    public static float MachFromImpactPressureGamma(float qc, float staticPressure, float gamma)
+    {
+        float* pOut = stackalloc float[1];
+        NativeDetail detail = default;
+        int code = Native.rm_aerobasic_mach_from_impact_pressure_gamma_f32(qc, staticPressure, gamma, pOut, &detail);
+        AeroBasicException.ThrowIfError(code, in detail);
+        return pOut[0];
+    }
+
+    /// <summary>Writes the result of `mach_from_impact_pressure` (SI units) to out (1 value).</summary>
+    public static double MachFromImpactPressure(double qc, double staticPressure)
+    {
+        double* pOut = stackalloc double[1];
+        NativeDetail detail = default;
+        int code = Native.rm_aerobasic_mach_from_impact_pressure(qc, staticPressure, pOut, &detail);
+        AeroBasicException.ThrowIfError(code, in detail);
+        return pOut[0];
+    }
+
+    /// <summary>Writes the result of `mach_from_impact_pressure` (SI units) to out (1 value).</summary>
+    public static float MachFromImpactPressure(float qc, float staticPressure)
+    {
+        float* pOut = stackalloc float[1];
+        NativeDetail detail = default;
+        int code = Native.rm_aerobasic_mach_from_impact_pressure_f32(qc, staticPressure, pOut, &detail);
+        AeroBasicException.ThrowIfError(code, in detail);
+        return pOut[0];
+    }
+
+    /// <summary>Writes the result of `cas_from_mach` (SI units) to out (1 value).</summary>
+    public static double CasFromMach(double mach, double staticPressure)
+    {
+        double* pOut = stackalloc double[1];
+        NativeDetail detail = default;
+        int code = Native.rm_aerobasic_cas_from_mach(mach, staticPressure, pOut, &detail);
+        AeroBasicException.ThrowIfError(code, in detail);
+        return pOut[0];
+    }
+
     /// <summary>Writes the result of `cas_from_mach` (SI units) to out (1 value).</summary>
     public static float CasFromMach(float mach, float staticPressure)
     {
@@ -1587,7 +1598,6 @@ public static unsafe partial class Aero
         float* pOut = stackalloc float[1];
         NativeDetail detail = default;
         int code = Native.rm_aerobasic_reynolds_per_length_f32(mach, staticPressure, temperature, mu, pOut, &detail);
->>>>>>> df7cd2faf97f9a41b4609edb21787399ff6c9da8
         AeroBasicException.ThrowIfError(code, in detail);
         return pOut[0];
     }

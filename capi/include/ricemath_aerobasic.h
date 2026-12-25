@@ -186,7 +186,6 @@ int32_t rm_aerobasic_lifting_line_general_f32(float aspect_ratio, float taper, c
 int32_t rm_aerobasic_lifting_line_nonlinear(double aspect_ratio, double taper, const double *alpha, size_t alpha_len, double (*section)(size_t, double, void *), void *context, double damping, double tolerance, uint32_t max_steps, double *work, size_t work_len, double *out, RmAerobasicErrorDetail *detail);
 /* Writes lift, induced drag and rolling moment to out (3 values); section is called as section(station, angle, context) and returns the section lift; work has `work_len` entries. */
 int32_t rm_aerobasic_lifting_line_nonlinear_f32(float aspect_ratio, float taper, const float *alpha, size_t alpha_len, float (*section)(size_t, float, void *), void *context, float damping, float tolerance, uint32_t max_steps, float *work, size_t work_len, float *out, RmAerobasicErrorDetail *detail);
-<<<<<<< HEAD
 /* Writes temperature K, pressure Pa, density kg/m^3 and speed of sound m/s at geopotential altitude h m to out (4 values). */
 int32_t rm_aerobasic_standard_atmosphere(double h, double *out, RmAerobasicErrorDetail *detail);
 /* Writes temperature K, pressure Pa, density kg/m^3 and speed of sound m/s at geopotential altitude h m to out (4 values). */
@@ -211,7 +210,6 @@ int32_t rm_aerobasic_density_altitude_f32(float rho, float *out, RmAerobasicErro
 int32_t rm_aerobasic_prandtl_glauert(double value, double mach, double *out, RmAerobasicErrorDetail *detail);
 /* Writes the Prandtl-Glauert corrected value for an incompressible value and a Mach number to out (1 value). */
 int32_t rm_aerobasic_prandtl_glauert_f32(float value, float mach, float *out, RmAerobasicErrorDetail *detail);
-=======
 /* Writes the result of `impact_pressure_gamma` (SI units) to out (1 value). */
 int32_t rm_aerobasic_impact_pressure_gamma(double mach, double static_pressure, double gamma, double *out, RmAerobasicErrorDetail *detail);
 /* Writes the result of `impact_pressure_gamma` (SI units) to out (1 value). */
@@ -348,7 +346,6 @@ int32_t rm_aerobasic_reynolds_number_f32(float density, float speed, float lengt
 int32_t rm_aerobasic_reynolds_per_length(double mach, double static_pressure, double temperature, double mu, double *out, RmAerobasicErrorDetail *detail);
 /* Writes the result of `reynolds_per_length` (SI units) to out (1 value). */
 int32_t rm_aerobasic_reynolds_per_length_f32(float mach, float static_pressure, float temperature, float mu, float *out, RmAerobasicErrorDetail *detail);
->>>>>>> df7cd2faf97f9a41b4609edb21787399ff6c9da8
 /* Extracts the low-byte error kind from a packed code. */
 int32_t rm_aerobasic_error_kind(int32_t code);
 /* Returns a static, zero-terminated error kind name. */

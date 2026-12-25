@@ -416,7 +416,6 @@ export!("Writes the result of `sutherland_viscosity` (SI units) to out (1 value)
 export!("Writes the result of `kinematic_viscosity` (SI units) to out (1 value).", rm_aerobasic_kinematic_viscosity, rm_aerobasic_kinematic_viscosity_f32, (mu: real, density: real, out: output), |mu, density, out, ps| ret(aero::viscosity::kinematic_viscosity(mu, density).map(|v| [v]), out, ps));
 export!("Writes the result of `reynolds_number` (SI units) to out (1 value).", rm_aerobasic_reynolds_number, rm_aerobasic_reynolds_number_f32, (density: real, speed: real, length: real, mu: real, out: output), |density, speed, length, mu, out, ps| ret(aero::viscosity::reynolds_number(density, speed, length, mu).map(|v| [v]), out, ps));
 export!("Writes the result of `reynolds_per_length` (SI units) to out (1 value).", rm_aerobasic_reynolds_per_length, rm_aerobasic_reynolds_per_length_f32, (mach: real, static_pressure: real, temperature: real, mu: real, out: output), |mach, static_pressure, temperature, mu, out, ps| ret(aero::viscosity::reynolds_per_length(mach, static_pressure, temperature, mu).map(|v| [v]), out, ps));
->>>>>>> df7cd2faf97f9a41b4609edb21787399ff6c9da8
 /// Extracts the low-byte error kind from a packed code.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_aerobasic_error_kind(code: i32) -> i32 {

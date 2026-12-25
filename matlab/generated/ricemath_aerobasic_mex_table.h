@@ -728,7 +728,6 @@ static int32_t rm_mex_buffer_lifting_line_general(const mxArray *p[], int single
   *result = rm_pack(out, 3, keys, NULL);
   return code;
 }
-<<<<<<< HEAD
 static int32_t rm_mex_standard_atmosphere(const double *a, double *out,
     RmAerobasicErrorDetail *d)
 {
@@ -807,7 +806,6 @@ static int32_t rm_mex_prandtl_glauert_f32(const double *a, float *out,
 }
 
 static const char *const rm_mex_fields_prandtl_glauert[] = {"value"};
-=======
 static int32_t rm_mex_impact_pressure_gamma(const double *a, double *out,
     RmAerobasicErrorDetail *d)
 {
@@ -1250,7 +1248,6 @@ static int32_t rm_mex_reynolds_per_length_f32(const double *a, float *out,
 }
 
 static const char *const rm_mex_fields_reynolds_per_length[] = {"value"};
->>>>>>> df7cd2faf97f9a41b4609edb21787399ff6c9da8
 typedef struct { mxArray *fn; int failed; char text[192]; } RmSectionContext;
 static double rm_section_value(size_t station, double angle, RmSectionContext *ctx)
 {
@@ -1321,11 +1318,7 @@ static int32_t rm_mex_buffer_lifting_line_nonlinear(const mxArray *p[], int sing
   *result = rm_pack(out, 3, keys, NULL);
   return code;
 }
-<<<<<<< HEAD
-#define RM_MEX_COUNT 33
-=======
-#define RM_MEX_COUNT 61
->>>>>>> df7cd2faf97f9a41b4609edb21787399ff6c9da8
+#define RM_MEX_COUNT 67
 static const RmMexEntry rm_mex_table[] = {
   {"naca4_thickness", 3, "ddi", 1, rm_mex_fields_naca4_thickness, rm_mex_naca4_thickness, rm_mex_naca4_thickness_f32},
   {"naca4_camber", 3, "ddd", 2, rm_mex_fields_naca4_camber, rm_mex_naca4_camber, rm_mex_naca4_camber_f32},
@@ -1354,14 +1347,12 @@ static const RmMexEntry rm_mex_table[] = {
   {"head_h1_cb", 1, "d", 1, rm_mex_fields_head_h1_cb, rm_mex_head_h1_cb, rm_mex_head_h1_cb_f32},
   {"head_entrainment_f_cb", 1, "d", 1, rm_mex_fields_head_entrainment_f_cb, rm_mex_head_entrainment_f_cb, rm_mex_head_entrainment_f_cb_f32},
   {"ludwieg_tillmann_cf", 2, "dd", 1, rm_mex_fields_ludwieg_tillmann_cf, rm_mex_ludwieg_tillmann_cf, rm_mex_ludwieg_tillmann_cf_f32},
-<<<<<<< HEAD
   {"standard_atmosphere", 1, "d", 4, rm_mex_fields_standard_atmosphere, rm_mex_standard_atmosphere, rm_mex_standard_atmosphere_f32},
   {"geopotential_altitude", 2, "dd", 1, rm_mex_fields_geopotential_altitude, rm_mex_geopotential_altitude, rm_mex_geopotential_altitude_f32},
   {"geometric_altitude", 2, "dd", 1, rm_mex_fields_geometric_altitude, rm_mex_geometric_altitude, rm_mex_geometric_altitude_f32},
   {"pressure_altitude", 1, "d", 1, rm_mex_fields_pressure_altitude, rm_mex_pressure_altitude, rm_mex_pressure_altitude_f32},
   {"density_altitude", 1, "d", 1, rm_mex_fields_density_altitude, rm_mex_density_altitude, rm_mex_density_altitude_f32},
   {"prandtl_glauert", 2, "dd", 1, rm_mex_fields_prandtl_glauert, rm_mex_prandtl_glauert, rm_mex_prandtl_glauert_f32},
-=======
   {"impact_pressure_gamma", 3, "ddd", 1, rm_mex_fields_impact_pressure_gamma, rm_mex_impact_pressure_gamma, rm_mex_impact_pressure_gamma_f32},
   {"impact_pressure", 2, "dd", 1, rm_mex_fields_impact_pressure, rm_mex_impact_pressure, rm_mex_impact_pressure_f32},
   {"mach_from_impact_pressure_gamma", 3, "ddd", 1, rm_mex_fields_mach_from_impact_pressure_gamma, rm_mex_mach_from_impact_pressure_gamma, rm_mex_mach_from_impact_pressure_gamma_f32},
@@ -1396,7 +1387,6 @@ static const RmMexEntry rm_mex_table[] = {
   {"kinematic_viscosity", 2, "dd", 1, rm_mex_fields_kinematic_viscosity, rm_mex_kinematic_viscosity, rm_mex_kinematic_viscosity_f32},
   {"reynolds_number", 4, "dddd", 1, rm_mex_fields_reynolds_number, rm_mex_reynolds_number, rm_mex_reynolds_number_f32},
   {"reynolds_per_length", 4, "dddd", 1, rm_mex_fields_reynolds_per_length, rm_mex_reynolds_per_length, rm_mex_reynolds_per_length_f32},
->>>>>>> df7cd2faf97f9a41b4609edb21787399ff6c9da8
 };
 typedef struct { const char *name; int nreal; const char *const *names;
   int32_t (*call)(const double *, const double *, const double *,

@@ -298,7 +298,6 @@ internal static unsafe partial class Native
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-<<<<<<< HEAD
     internal static partial int rm_aerobasic_standard_atmosphere(double h, double* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
@@ -344,7 +343,9 @@ internal static unsafe partial class Native
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     internal static partial int rm_aerobasic_prandtl_glauert_f32(float value, float mach, float* @out, NativeDetail* detail);
-=======
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     internal static partial int rm_aerobasic_impact_pressure_gamma(double mach, double staticPressure, double gamma, double* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]
@@ -614,7 +615,6 @@ internal static unsafe partial class Native
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     internal static partial int rm_aerobasic_reynolds_per_length_f32(float mach, float staticPressure, float temperature, float mu, float* @out, NativeDetail* detail);
->>>>>>> df7cd2faf97f9a41b4609edb21787399ff6c9da8
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
