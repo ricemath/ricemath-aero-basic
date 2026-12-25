@@ -386,3 +386,193 @@ method = "docs/methods/nodes.md#naca4_nodes"
 uses = ["naca4_surface"]
 refs = []
 note = "Derived from cosine spacing of the points."
+
+["elliptic_wing_propagate"]
+kind = "same-as"
+of = "elliptic_wing"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["elliptic_wing_u"]
+kind = "same-as"
+of = "elliptic_wing"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["joukowski_cp_propagate"]
+kind = "same-as"
+of = "joukowski_cp"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["joukowski_cp_u"]
+kind = "same-as"
+of = "joukowski_cp"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["joukowski_lift_propagate"]
+kind = "same-as"
+of = "joukowski_lift"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["joukowski_lift_u"]
+kind = "same-as"
+of = "joukowski_lift"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["joukowski_point_propagate"]
+kind = "same-as"
+of = "joukowski_point"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["joukowski_point_u"]
+kind = "same-as"
+of = "joukowski_point"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["ludwieg_tillmann_cf_propagate"]
+kind = "same-as"
+of = "ludwieg_tillmann_cf"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["ludwieg_tillmann_cf_u"]
+kind = "same-as"
+of = "ludwieg_tillmann_cf"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["naca4_camber_propagate"]
+kind = "same-as"
+of = "naca4_camber"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["naca4_camber_u"]
+kind = "same-as"
+of = "naca4_camber"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["naca4_surface_propagate"]
+kind = "same-as"
+of = "naca4_surface"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["naca4_surface_u"]
+kind = "same-as"
+of = "naca4_surface"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["naca4_thickness_max_propagate"]
+kind = "same-as"
+of = "naca4_thickness_max"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["naca4_thickness_max_u"]
+kind = "same-as"
+of = "naca4_thickness_max"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["naca4_thickness_propagate"]
+kind = "same-as"
+of = "naca4_thickness"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["naca4_thickness_u"]
+kind = "same-as"
+of = "naca4_thickness"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["naca5_camber_propagate"]
+kind = "same-as"
+of = "naca5_camber"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["naca5_camber_u"]
+kind = "same-as"
+of = "naca5_camber"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["naca5_constants_propagate"]
+kind = "same-as"
+of = "naca5_constants"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["naca5_constants_u"]
+kind = "same-as"
+of = "naca5_constants"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["naca5_reflex_camber_propagate"]
+kind = "same-as"
+of = "naca5_reflex_camber"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["naca5_reflex_camber_u"]
+kind = "same-as"
+of = "naca5_reflex_camber"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["naca5_reflex_surface_propagate"]
+kind = "same-as"
+of = "naca5_reflex_surface"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["naca5_reflex_surface_u"]
+kind = "same-as"
+of = "naca5_reflex_surface"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["naca5_surface_propagate"]
+kind = "same-as"
+of = "naca5_surface"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["naca5_surface_u"]
+kind = "same-as"
+of = "naca5_surface"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["naca6_mean_line_g_h_propagate"]
+kind = "same-as"
+of = "naca6_mean_line_g_h"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["naca6_mean_line_g_h_u"]
+kind = "same-as"
+of = "naca6_mean_line_g_h"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["naca6_mean_line_propagate"]
+kind = "same-as"
+of = "naca6_mean_line"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["naca6_mean_line_u"]
+kind = "same-as"
+of = "naca6_mean_line"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["thin_naca4_fourier_propagate"]
+kind = "same-as"
+of = "thin_naca4_fourier"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["thin_naca4_fourier_u"]
+kind = "same-as"
+of = "thin_naca4_fourier"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["thin_naca4_propagate"]
+kind = "same-as"
+of = "thin_naca4"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["thin_naca4_u"]
+kind = "same-as"
+of = "thin_naca4"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["thwaites_lambda_propagate"]
+kind = "same-as"
+of = "thwaites_lambda"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
+
+["thwaites_lambda_u"]
+kind = "same-as"
+of = "thwaites_lambda"
+note = "Value of the plain function plus a first-order propagation of the standard deviations."
