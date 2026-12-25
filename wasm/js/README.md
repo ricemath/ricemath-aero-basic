@@ -159,7 +159,6 @@ The package exports `load`, `STATUS` and `AeroBasicError`. `load(source?)` gives
 The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack and all angles are in radians. Each section has the name of the Rust function in its heading, because the plain words are the same for every language: the JavaScript name is in the call.
 
 ### `naca4_thickness`
-
 **In plain words:** Tells you how thick a NACA 4-digit airfoil is at one place along the chord. You need it when you draw only the thickness of a wing section. The answer is half of the full thickness at that place.
 
 - **Call:** `m.f64.naca4Thickness(t, x, te)` gives `number`. TypeScript: `naca4Thickness(t: number, x: number, te: 0 | 1): number`.
@@ -189,7 +188,6 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `naca4_camber`
-
 **In plain words:** Tells you the height and the slope of the curved centre line of a NACA 4-digit airfoil at one place along the chord. You need it when you want the curve without the thickness.
 
 - **Call:** `m.f64.naca4Camber(m, p, x)` gives `{ yc: number; slope: number }`. TypeScript: `naca4Camber(m: number, p: number, x: number): { yc: number; slope: number }`.
@@ -219,7 +217,6 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `naca4_surface`
-
 **In plain words:** Gives you one point on the top surface and one point on the bottom surface of a NACA 4-digit airfoil. You need it when you draw the outline of a wing section. The thickness is set at a right angle to the curved centre line.
 
 - **Call:** `m.f64.naca4Surface(m, p, t, x, te)` gives `{ xu, yu, xl, yl: number }`. TypeScript: `naca4Surface(m: number, p: number, t: number, x: number, te: 0 | 1): { xu, yu, xl, yl: number }`.
@@ -261,7 +258,6 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `naca4_thickness_max`
-
 **In plain words:** Tells you where a NACA 4-digit airfoil is thickest and how thick it is there. You need it to check or to label a section.
 
 - **Call:** `m.f64.naca4ThicknessMax(t, te)` gives `{ x: number; value: number }`. TypeScript: `naca4ThicknessMax(t: number, te: 0 | 1): { x: number; value: number }`.
@@ -290,7 +286,6 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `naca5_constants`
-
 **In plain words:** Gives you the two numbers that set the curve of a standard NACA 5-digit airfoil. You need them when you want to build the curve yourself.
 
 - **Call:** `m.f64.naca5Constants(design_cl, p)` gives `{ m: number; k1: number }`. TypeScript: `naca5Constants(design_cl: number, p: number): { m: number; k1: number }`.
@@ -319,7 +314,6 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `naca5_camber`
-
 **In plain words:** Tells you the height and the slope of the centre line of a standard NACA 5-digit airfoil at one place along the chord. You need it when you want the curve without the thickness.
 
 - **Call:** `m.f64.naca5Camber(design_cl, p, x)` gives `{ yc: number; slope: number }`. TypeScript: `naca5Camber(design_cl: number, p: number, x: number): { yc: number; slope: number }`.
@@ -349,7 +343,6 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `naca5_surface`
-
 **In plain words:** Gives you one point on the top surface and one point on the bottom surface of a standard NACA 5-digit airfoil. You need it when you draw the outline of such a wing section.
 
 - **Call:** `m.f64.naca5Surface(design_cl, p, t, x, te)` gives `{ xu, yu, xl, yl: number }`. TypeScript: `naca5Surface(design_cl: number, p: number, t: number, x: number, te: 0 | 1): { xu, yu, xl, yl: number }`.
@@ -391,7 +384,6 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `thin_naca4`
-
 **In plain words:** Gives you a fast estimate of the lift and the moment of a thin NACA 4-digit airfoil. You need it for a first design check, before you use a slower method.
 
 - **Call:** `m.f64.thinNaca4(m, p, alpha)` gives `{ alpha_l0, cl, cm_le, cm_c4: number }`. TypeScript: `thinNaca4(m: number, p: number, alpha: number): { alpha_l0, cl, cm_le, cm_c4: number }`.
@@ -431,7 +423,6 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `thin_naca4_fourier`
-
 **In plain words:** Gives you one Fourier coefficient of the slope of the centre line of a NACA 4-digit airfoil. A Fourier coefficient is one term in a sum of cosine waves that describes the curve. You need it when you study the curve term by term.
 
 - **Call:** `m.f64.thinNaca4Fourier(m, p, n)` gives `number`. TypeScript: `thinNaca4Fourier(m: number, p: number, n: number): number`.
@@ -461,7 +452,6 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `joukowski_point`
-
 **In plain words:** Gives you one point on the outline of a Joukowski airfoil. This is an airfoil shape from a simple map, and the flow around it is known exactly. You need it to draw the outline.
 
 - **Call:** `m.f64.joukowskiPoint(mux, muy, theta)` gives `{ x: number; y: number }`. TypeScript: `joukowskiPoint(mux: number, muy: number, theta: number): { x: number; y: number }`.
@@ -491,7 +481,6 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `joukowski_lift`
-
 **In plain words:** Tells you the exact lift of a Joukowski airfoil at one angle of attack. You need it as a known true answer, for example to test a panel method.
 
 - **Call:** `m.f64.joukowskiLift(mux, muy, alpha)` gives `{ cl, chord, gamma: number }`. TypeScript: `joukowskiLift(mux: number, muy: number, alpha: number): { cl, chord, gamma: number }`.
@@ -530,7 +519,6 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `joukowski_cp`
-
 **In plain words:** Tells you the exact pressure on the surface of a Joukowski airfoil at one point. You need it to compare with a panel method or to plot the pressure.
 
 - **Call:** `m.f64.joukowskiCp(mux, muy, alpha, theta)` gives `number`. TypeScript: `joukowskiCp(mux: number, muy: number, alpha: number, theta: number): number`.
@@ -561,7 +549,6 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `naca4_nodes`
-
 **In plain words:** Makes the list of corner points of a NACA 4-digit airfoil for a panel method. You need it before you call `hess_smith`. The points are close together near the front and the back edge, where the shape changes fast.
 
 - **Call:** `m.f64.naca4Nodes(m, p, t, te, n)` gives `[number, number][]`. TypeScript: `naca4Nodes(m: number, p: number, t: number, te: 0 | 1, n: number): [number, number][]`.
@@ -592,7 +579,6 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `hess_smith`
-
 **In plain words:** Finds the lift, the moment and the surface pressure of any airfoil that you describe with corner points. You need it when the airfoil is not a simple standard shape.
 
 - **Call:** `m.f64.hessSmith(alpha, nodes)` gives `{ cl_circulation, cl_pressure, cm_origin: number; cp: number[] }`. TypeScript: `hessSmith(alpha: number, nodes: ArrayLike<Arg>): { cl_circulation, cl_pressure, cm_origin: number; cp: number[] }`.
@@ -622,7 +608,6 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `lifting_line`
-
 **In plain words:** Tells you the lift and the induced drag of a straight wing with a taper and a twist. You need it to size a wing for a given lift.
 
 - **Call:** `m.f64.liftingLine(aspect_ratio, taper, alpha_root, washout, a0, n)` gives `{ CL, CDi, e: number }`. TypeScript: `liftingLine(aspect_ratio: number, taper: number, alpha_root: number, washout: number, a0: number, n: number): { CL, CDi, e: number }`.
@@ -664,7 +649,6 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `elliptic_wing`
-
 **In plain words:** Tells you the lift and the induced drag of a wing that has an elliptic lift spread. This is the best case. You need it as a quick estimate or as a check of `lifting_line`.
 
 - **Call:** `m.f64.ellipticWing(aspect_ratio, a0, alpha)` gives `{ CL: number; CDi: number }`. TypeScript: `ellipticWing(aspect_ratio: number, a0: number, alpha: number): { CL: number; CDi: number }`.
@@ -694,7 +678,6 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `vlm`
-
 **In plain words:** Tells you the lift and the induced drag of a flat wing that can taper and sweep back. You need it when the wing leans back, so `lifting_line` does not fit.
 
 - **Call:** `m.f64.vlm(aspect_ratio, taper, sweep, alpha, n)` gives `{ CL: number; CDi: number }`. TypeScript: `vlm(aspect_ratio: number, taper: number, sweep: number, alpha: number, n: number): { CL: number; CDi: number }`.
@@ -857,7 +840,6 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `solve_dense`
-
 **In plain words:** Solves a set of linear equations. You need it when you have your own equations with `n` unknowns and you want the unknowns.
 
 - **Call:** `m.f64.solveDense(a)` gives `number[]`. TypeScript: `solveDense(a: ArrayLike<number>): number[]`.
@@ -886,7 +868,6 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
   ```
 
 ### `lifting_line_general`
-
 **In plain words:** Finds lift, induced drag and roll for a straight wing with a different angle at each span station.
 
 **Call:** `m.f64.liftingLineGeneral(8, 0.4, 6, [0.06, 0.1, 0.12])`. Use `m.f32` for single precision.
@@ -917,7 +898,6 @@ The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack a
 **Method:** Full-span Fourier collocation with every integer sine order.
 
 ### `vlm_general`
-
 **In plain words:** Finds lift, induced drag and pitch for a wing with several chord rows, camber slopes and dihedral.
 
 **Call:** `m.f64.vlmGeneral(6, 1, 0, 0.1, 10, 1)`. Use `m.f32` for single precision.
@@ -955,7 +935,6 @@ Not in this language: lifting_line_nonlinear
 `lifting_line_nonlinear` needs a caller section callback. The current WebAssembly module has no imports or callback channel, so it cannot offer this function. Use native Go, Ada or Rust for a caller curve.
 
 ### `naca5_reflex_constants`
-
 **In plain words:** Gives the three constants of a reflexed 5-digit mean line.
 
 - **Call:** `m.f64.naca5ReflexConstants(221)`. Use `m.f32` for single precision.
@@ -974,7 +953,6 @@ Not in this language: lifting_line_nonlinear
   ```
 
 ### `naca5_reflex_camber`
-
 **In plain words:** Gives the height and slope of a reflexed mean line.
 
 - **Call:** `m.f64.naca5ReflexCamber(221, 0.3, 0.5)`. Use `m.f32` for single precision.
@@ -993,7 +971,6 @@ Not in this language: lifting_line_nonlinear
   ```
 
 ### `naca5_reflex_surface`
-
 **In plain words:** Gives upper and lower surface points of a reflexed section.
 
 - **Call:** `m.f64.naca5ReflexSurface(221, 0.3, 0.12, 0.5, 0)`. Use `m.f32` for single precision.
@@ -1012,7 +989,6 @@ Not in this language: lifting_line_nonlinear
   ```
 
 ### `naca6_mean_line`
-
 **In plain words:** Gives the height and slope of a 6-series mean line.
 
 - **Call:** `m.f64.naca6MeanLine(0.5, 0.3, 0.5)`. Use `m.f32` for single precision.
@@ -1031,7 +1007,6 @@ Not in this language: lifting_line_nonlinear
   ```
 
 ### `naca6_mean_line_g_h`
-
 **In plain words:** Gives the two constants of a 6-series mean line.
 
 - **Call:** `m.f64.naca6MeanLineGH(0.5)`. Use `m.f32` for single precision.
@@ -1050,7 +1025,6 @@ Not in this language: lifting_line_nonlinear
   ```
 
 ### `impact_pressure`
-
 **In plain words:** Gives the impact pressure qc, the pressure that a Pitot tube reads above the static pressure.
 
 - **Call:** `m.f64.impactPressure(0.8, 95000.0)`. Use `m.f32` for single precision.
@@ -1059,7 +1033,6 @@ Not in this language: lifting_line_nonlinear
 - **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
 - **Method:** the Rust function `impact_pressure`, the same result bits as the native library.
 - **Example:**
-
   ```js
   console.log(m.f64.impactPressure(0.8, 95000.0));
   ```
@@ -1069,7 +1042,6 @@ Not in this language: lifting_line_nonlinear
   ```
 
 ### `impact_pressure_gamma`
-
 **In plain words:** Gives the impact pressure for a gas with the ratio of specific heats gamma.
 
 - **Call:** `m.f64.impactPressureGamma(0.8, 95000.0, 1.3)`. Use `m.f32` for single precision.
@@ -1078,7 +1050,6 @@ Not in this language: lifting_line_nonlinear
 - **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
 - **Method:** the Rust function `impact_pressure_gamma`, the same result bits as the native library.
 - **Example:**
-
   ```js
   console.log(m.f64.impactPressureGamma(0.8, 95000.0, 1.3));
   ```
@@ -1088,7 +1059,6 @@ Not in this language: lifting_line_nonlinear
   ```
 
 ### `mach_from_impact_pressure`
-
 **In plain words:** Gives the Mach number from the impact pressure qc and the static pressure.
 
 - **Call:** `m.f64.machFromImpactPressure(12000.0, 95000.0)`. Use `m.f32` for single precision.
@@ -1097,7 +1067,6 @@ Not in this language: lifting_line_nonlinear
 - **Errors:** `AeroBasicError` names the input that is out of range (a Mach number above 10 in the inverse is an error). A call with a wrong count of arguments is a bad call (status 100).
 - **Method:** the Rust function `mach_from_impact_pressure`, the same result bits as the native library.
 - **Example:**
-
   ```js
   console.log(m.f64.machFromImpactPressure(12000.0, 95000.0));
   ```
@@ -1107,7 +1076,6 @@ Not in this language: lifting_line_nonlinear
   ```
 
 ### `mach_from_impact_pressure_gamma`
-
 **In plain words:** Gives the Mach number from qc and the static pressure for a gas with gamma.
 
 - **Call:** `m.f64.machFromImpactPressureGamma(12000.0, 95000.0, 1.3)`. Use `m.f32` for single precision.
@@ -1116,7 +1084,6 @@ Not in this language: lifting_line_nonlinear
 - **Errors:** `AeroBasicError` names the input that is out of range (a Mach number above 10 in the inverse is an error). A call with a wrong count of arguments is a bad call (status 100).
 - **Method:** the Rust function `mach_from_impact_pressure_gamma`, the same result bits as the native library.
 - **Example:**
-
   ```js
   console.log(m.f64.machFromImpactPressureGamma(12000.0, 95000.0, 1.3));
   ```
@@ -1126,7 +1093,6 @@ Not in this language: lifting_line_nonlinear
   ```
 
 ### `cas_from_mach`
-
 **In plain words:** Gives the calibrated airspeed (CAS) from the Mach number and the static pressure.
 
 - **Call:** `m.f64.casFromMach(0.8, 95000.0)`. Use `m.f32` for single precision.
@@ -1135,7 +1101,6 @@ Not in this language: lifting_line_nonlinear
 - **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
 - **Method:** the Rust function `cas_from_mach`, the same result bits as the native library.
 - **Example:**
-
   ```js
   console.log(m.f64.casFromMach(0.8, 95000.0));
   ```
@@ -1145,7 +1110,6 @@ Not in this language: lifting_line_nonlinear
   ```
 
 ### `mach_from_cas`
-
 **In plain words:** Gives the Mach number from the calibrated airspeed and the static pressure.
 
 - **Call:** `m.f64.machFromCas(200.0, 95000.0)`. Use `m.f32` for single precision.
@@ -1154,7 +1118,6 @@ Not in this language: lifting_line_nonlinear
 - **Errors:** `AeroBasicError` names the input that is out of range (a Mach number above 10 in the inverse is an error). A call with a wrong count of arguments is a bad call (status 100).
 - **Method:** the Rust function `mach_from_cas`, the same result bits as the native library.
 - **Example:**
-
   ```js
   console.log(m.f64.machFromCas(200.0, 95000.0));
   ```
@@ -1164,7 +1127,6 @@ Not in this language: lifting_line_nonlinear
   ```
 
 ### `tas_from_mach`
-
 **In plain words:** Gives the true airspeed (TAS) from the Mach number and the static temperature.
 
 - **Call:** `m.f64.tasFromMach(0.8, 260.0)`. Use `m.f32` for single precision.
@@ -1173,7 +1135,6 @@ Not in this language: lifting_line_nonlinear
 - **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
 - **Method:** the Rust function `tas_from_mach`, the same result bits as the native library.
 - **Example:**
-
   ```js
   console.log(m.f64.tasFromMach(0.8, 260.0));
   ```
@@ -1183,7 +1144,6 @@ Not in this language: lifting_line_nonlinear
   ```
 
 ### `mach_from_tas`
-
 **In plain words:** Gives the Mach number from the true airspeed and the static temperature.
 
 - **Call:** `m.f64.machFromTas(250.0, 260.0)`. Use `m.f32` for single precision.
@@ -1192,7 +1152,6 @@ Not in this language: lifting_line_nonlinear
 - **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
 - **Method:** the Rust function `mach_from_tas`, the same result bits as the native library.
 - **Example:**
-
   ```js
   console.log(m.f64.machFromTas(250.0, 260.0));
   ```
@@ -1202,7 +1161,6 @@ Not in this language: lifting_line_nonlinear
   ```
 
 ### `cas_from_tas`
-
 **In plain words:** Gives the calibrated airspeed from the true airspeed, the static pressure and the static temperature.
 
 - **Call:** `m.f64.casFromTas(250.0, 95000.0, 260.0)`. Use `m.f32` for single precision.
@@ -1211,7 +1169,6 @@ Not in this language: lifting_line_nonlinear
 - **Errors:** `AeroBasicError` names the input that is out of range (a Mach number above 10 in the inverse is an error). A call with a wrong count of arguments is a bad call (status 100).
 - **Method:** the Rust function `cas_from_tas`, the same result bits as the native library.
 - **Example:**
-
   ```js
   console.log(m.f64.casFromTas(250.0, 95000.0, 260.0));
   ```
@@ -1221,7 +1178,6 @@ Not in this language: lifting_line_nonlinear
   ```
 
 ### `tas_from_cas`
-
 **In plain words:** Gives the true airspeed from the calibrated airspeed, the static pressure and the static temperature.
 
 - **Call:** `m.f64.tasFromCas(200.0, 95000.0, 260.0)`. Use `m.f32` for single precision.
@@ -1230,7 +1186,6 @@ Not in this language: lifting_line_nonlinear
 - **Errors:** `AeroBasicError` names the input that is out of range (a Mach number above 10 in the inverse is an error). A call with a wrong count of arguments is a bad call (status 100).
 - **Method:** the Rust function `tas_from_cas`, the same result bits as the native library.
 - **Example:**
-
   ```js
   console.log(m.f64.tasFromCas(200.0, 95000.0, 260.0));
   ```
@@ -1240,7 +1195,6 @@ Not in this language: lifting_line_nonlinear
   ```
 
 ### `eas_from_mach`
-
 **In plain words:** Gives the equivalent airspeed (EAS) from the Mach number and the static pressure.
 
 - **Call:** `m.f64.easFromMach(0.8, 95000.0)`. Use `m.f32` for single precision.
@@ -1249,7 +1203,6 @@ Not in this language: lifting_line_nonlinear
 - **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
 - **Method:** the Rust function `eas_from_mach`, the same result bits as the native library.
 - **Example:**
-
   ```js
   console.log(m.f64.easFromMach(0.8, 95000.0));
   ```
@@ -1259,7 +1212,6 @@ Not in this language: lifting_line_nonlinear
   ```
 
 ### `eas_from_tas`
-
 **In plain words:** Gives the equivalent airspeed from the true airspeed and the air density.
 
 - **Call:** `m.f64.easFromTas(250.0, 1.0)`. Use `m.f32` for single precision.
@@ -1268,7 +1220,6 @@ Not in this language: lifting_line_nonlinear
 - **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
 - **Method:** the Rust function `eas_from_tas`, the same result bits as the native library.
 - **Example:**
-
   ```js
   console.log(m.f64.easFromTas(250.0, 1.0));
   ```
@@ -1278,7 +1229,6 @@ Not in this language: lifting_line_nonlinear
   ```
 
 ### `tas_from_eas`
-
 **In plain words:** Gives the true airspeed from the equivalent airspeed and the air density.
 
 - **Call:** `m.f64.tasFromEas(200.0, 1.0)`. Use `m.f32` for single precision.
@@ -1287,7 +1237,6 @@ Not in this language: lifting_line_nonlinear
 - **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
 - **Method:** the Rust function `tas_from_eas`, the same result bits as the native library.
 - **Example:**
-
   ```js
   console.log(m.f64.tasFromEas(200.0, 1.0));
   ```
@@ -1297,7 +1246,6 @@ Not in this language: lifting_line_nonlinear
   ```
 
 ### `eas_from_cas`
-
 **In plain words:** Gives the equivalent airspeed from the calibrated airspeed and the static pressure.
 
 - **Call:** `m.f64.easFromCas(200.0, 95000.0)`. Use `m.f32` for single precision.
@@ -1306,7 +1254,6 @@ Not in this language: lifting_line_nonlinear
 - **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
 - **Method:** the Rust function `eas_from_cas`, the same result bits as the native library.
 - **Example:**
-
   ```js
   console.log(m.f64.easFromCas(200.0, 95000.0));
   ```
@@ -1316,7 +1263,6 @@ Not in this language: lifting_line_nonlinear
   ```
 
 ### `dynamic_pressure`
-
 **In plain words:** Gives the dynamic pressure from the Mach number and the static pressure.
 
 - **Call:** `m.f64.dynamicPressure(0.8, 95000.0)`. Use `m.f32` for single precision.
@@ -1325,7 +1271,6 @@ Not in this language: lifting_line_nonlinear
 - **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
 - **Method:** the Rust function `dynamic_pressure`, the same result bits as the native library.
 - **Example:**
-
   ```js
   console.log(m.f64.dynamicPressure(0.8, 95000.0));
   ```
@@ -1335,7 +1280,6 @@ Not in this language: lifting_line_nonlinear
   ```
 
 ### `dynamic_pressure_gamma`
-
 **In plain words:** Gives the dynamic pressure from the Mach number, the static pressure and gamma.
 
 - **Call:** `m.f64.dynamicPressureGamma(0.8, 95000.0, 1.3)`. Use `m.f32` for single precision.
@@ -1344,7 +1288,6 @@ Not in this language: lifting_line_nonlinear
 - **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
 - **Method:** the Rust function `dynamic_pressure_gamma`, the same result bits as the native library.
 - **Example:**
-
   ```js
   console.log(m.f64.dynamicPressureGamma(0.8, 95000.0, 1.3));
   ```
@@ -1354,7 +1297,6 @@ Not in this language: lifting_line_nonlinear
   ```
 
 ### `dynamic_pressure_from_tas`
-
 **In plain words:** Gives the dynamic pressure from the true airspeed and the air density.
 
 - **Call:** `m.f64.dynamicPressureFromTas(250.0, 1.0)`. Use `m.f32` for single precision.
@@ -1363,7 +1305,6 @@ Not in this language: lifting_line_nonlinear
 - **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
 - **Method:** the Rust function `dynamic_pressure_from_tas`, the same result bits as the native library.
 - **Example:**
-
   ```js
   console.log(m.f64.dynamicPressureFromTas(250.0, 1.0));
   ```
@@ -1373,7 +1314,6 @@ Not in this language: lifting_line_nonlinear
   ```
 
 ### `compressibility_ratio`
-
 **In plain words:** Gives the ratio of the impact pressure to the dynamic pressure; it is 1 at Mach 0.
 
 - **Call:** `m.f64.compressibilityRatio(0.8)`. Use `m.f32` for single precision.
@@ -1382,7 +1322,6 @@ Not in this language: lifting_line_nonlinear
 - **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
 - **Method:** the Rust function `compressibility_ratio`, the same result bits as the native library.
 - **Example:**
-
   ```js
   console.log(m.f64.compressibilityRatio(0.8));
   ```
@@ -1392,7 +1331,6 @@ Not in this language: lifting_line_nonlinear
   ```
 
 ### `total_temperature`
-
 **In plain words:** Gives the total temperature from the static temperature, the Mach number and the recovery factor.
 
 - **Call:** `m.f64.totalTemperature(260.0, 0.8, 0.9)`. Use `m.f32` for single precision.
@@ -1401,7 +1339,6 @@ Not in this language: lifting_line_nonlinear
 - **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
 - **Method:** the Rust function `total_temperature`, the same result bits as the native library.
 - **Example:**
-
   ```js
   console.log(m.f64.totalTemperature(260.0, 0.8, 0.9));
   ```
@@ -1411,7 +1348,6 @@ Not in this language: lifting_line_nonlinear
   ```
 
 ### `static_temperature`
-
 **In plain words:** Gives the static temperature from the total temperature, the Mach number and the recovery factor.
 
 - **Call:** `m.f64.staticTemperature(280.0, 0.8, 0.9)`. Use `m.f32` for single precision.
@@ -1420,7 +1356,6 @@ Not in this language: lifting_line_nonlinear
 - **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
 - **Method:** the Rust function `static_temperature`, the same result bits as the native library.
 - **Example:**
-
   ```js
   console.log(m.f64.staticTemperature(280.0, 0.8, 0.9));
   ```
@@ -1430,7 +1365,6 @@ Not in this language: lifting_line_nonlinear
   ```
 
 ### `knots_to_ms`
-
 **In plain words:** Changes a speed in knots to metres per second (1852/3600).
 
 - **Call:** `m.f64.knotsToMs(250.0)`. Use `m.f32` for single precision.
@@ -1439,7 +1373,6 @@ Not in this language: lifting_line_nonlinear
 - **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
 - **Method:** the Rust function `knots_to_ms`, the same result bits as the native library.
 - **Example:**
-
   ```js
   console.log(m.f64.knotsToMs(250.0));
   ```
@@ -1449,7 +1382,6 @@ Not in this language: lifting_line_nonlinear
   ```
 
 ### `feet_to_m`
-
 **In plain words:** Changes a length in feet to metres (0.3048).
 
 - **Call:** `m.f64.feetToM(30000.0)`. Use `m.f32` for single precision.
@@ -1458,7 +1390,6 @@ Not in this language: lifting_line_nonlinear
 - **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
 - **Method:** the Rust function `feet_to_m`, the same result bits as the native library.
 - **Example:**
-
   ```js
   console.log(m.f64.feetToM(30000.0));
   ```
@@ -1468,7 +1399,6 @@ Not in this language: lifting_line_nonlinear
   ```
 
 ### `impact_pressure_at_altitude`
-
 **In plain words:** Gives the impact pressure at a geopotential altitude of the standard atmosphere.
 
 - **Call:** `m.f64.impactPressureAtAltitude(0.8, 5000.0)`. Use `m.f32` for single precision.
@@ -1477,7 +1407,6 @@ Not in this language: lifting_line_nonlinear
 - **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
 - **Method:** the Rust function `impact_pressure_at_altitude`, the same result bits as the native library.
 - **Example:**
-
   ```js
   console.log(m.f64.impactPressureAtAltitude(0.8, 5000.0));
   ```
@@ -1487,7 +1416,6 @@ Not in this language: lifting_line_nonlinear
   ```
 
 ### `cas_from_mach_at_altitude`
-
 **In plain words:** Gives the calibrated airspeed from the Mach number at an altitude of the standard atmosphere.
 
 - **Call:** `m.f64.casFromMachAtAltitude(0.8, 5000.0)`. Use `m.f32` for single precision.
@@ -1496,7 +1424,6 @@ Not in this language: lifting_line_nonlinear
 - **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
 - **Method:** the Rust function `cas_from_mach_at_altitude`, the same result bits as the native library.
 - **Example:**
-
   ```js
   console.log(m.f64.casFromMachAtAltitude(0.8, 5000.0));
   ```
@@ -1506,7 +1433,6 @@ Not in this language: lifting_line_nonlinear
   ```
 
 ### `mach_from_cas_at_altitude`
-
 **In plain words:** Gives the Mach number from the calibrated airspeed at an altitude of the standard atmosphere.
 
 - **Call:** `m.f64.machFromCasAtAltitude(200.0, 5000.0)`. Use `m.f32` for single precision.
@@ -1515,7 +1441,6 @@ Not in this language: lifting_line_nonlinear
 - **Errors:** `AeroBasicError` names the input that is out of range (a Mach number above 10 in the inverse is an error). A call with a wrong count of arguments is a bad call (status 100).
 - **Method:** the Rust function `mach_from_cas_at_altitude`, the same result bits as the native library.
 - **Example:**
-
   ```js
   console.log(m.f64.machFromCasAtAltitude(200.0, 5000.0));
   ```
@@ -1525,7 +1450,6 @@ Not in this language: lifting_line_nonlinear
   ```
 
 ### `tas_from_mach_at_altitude`
-
 **In plain words:** Gives the true airspeed from the Mach number at an altitude of the standard atmosphere.
 
 - **Call:** `m.f64.tasFromMachAtAltitude(0.8, 5000.0)`. Use `m.f32` for single precision.
@@ -1534,7 +1458,6 @@ Not in this language: lifting_line_nonlinear
 - **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
 - **Method:** the Rust function `tas_from_mach_at_altitude`, the same result bits as the native library.
 - **Example:**
-
   ```js
   console.log(m.f64.tasFromMachAtAltitude(0.8, 5000.0));
   ```
@@ -1544,7 +1467,6 @@ Not in this language: lifting_line_nonlinear
   ```
 
 ### `tas_from_cas_at_altitude`
-
 **In plain words:** Gives the true airspeed from the calibrated airspeed at an altitude of the standard atmosphere.
 
 - **Call:** `m.f64.tasFromCasAtAltitude(200.0, 5000.0)`. Use `m.f32` for single precision.
@@ -1553,7 +1475,6 @@ Not in this language: lifting_line_nonlinear
 - **Errors:** `AeroBasicError` names the input that is out of range (a Mach number above 10 in the inverse is an error). A call with a wrong count of arguments is a bad call (status 100).
 - **Method:** the Rust function `tas_from_cas_at_altitude`, the same result bits as the native library.
 - **Example:**
-
   ```js
   console.log(m.f64.tasFromCasAtAltitude(200.0, 5000.0));
   ```
@@ -1563,7 +1484,6 @@ Not in this language: lifting_line_nonlinear
   ```
 
 ### `cas_from_tas_at_altitude`
-
 **In plain words:** Gives the calibrated airspeed from the true airspeed at an altitude of the standard atmosphere.
 
 - **Call:** `m.f64.casFromTasAtAltitude(250.0, 5000.0)`. Use `m.f32` for single precision.
@@ -1572,7 +1492,6 @@ Not in this language: lifting_line_nonlinear
 - **Errors:** `AeroBasicError` names the input that is out of range (a Mach number above 10 in the inverse is an error). A call with a wrong count of arguments is a bad call (status 100).
 - **Method:** the Rust function `cas_from_tas_at_altitude`, the same result bits as the native library.
 - **Example:**
-
   ```js
   console.log(m.f64.casFromTasAtAltitude(250.0, 5000.0));
   ```
@@ -1582,7 +1501,6 @@ Not in this language: lifting_line_nonlinear
   ```
 
 ### `eas_from_cas_at_altitude`
-
 **In plain words:** Gives the equivalent airspeed from the calibrated airspeed at an altitude of the standard atmosphere.
 
 - **Call:** `m.f64.easFromCasAtAltitude(200.0, 5000.0)`. Use `m.f32` for single precision.
@@ -1591,7 +1509,6 @@ Not in this language: lifting_line_nonlinear
 - **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
 - **Method:** the Rust function `eas_from_cas_at_altitude`, the same result bits as the native library.
 - **Example:**
-
   ```js
   console.log(m.f64.easFromCasAtAltitude(200.0, 5000.0));
   ```
@@ -1601,7 +1518,6 @@ Not in this language: lifting_line_nonlinear
   ```
 
 ### `dynamic_pressure_at_altitude`
-
 **In plain words:** Gives the dynamic pressure from the Mach number at an altitude of the standard atmosphere.
 
 - **Call:** `m.f64.dynamicPressureAtAltitude(0.8, 5000.0)`. Use `m.f32` for single precision.
@@ -1610,7 +1526,6 @@ Not in this language: lifting_line_nonlinear
 - **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
 - **Method:** the Rust function `dynamic_pressure_at_altitude`, the same result bits as the native library.
 - **Example:**
-
   ```js
   console.log(m.f64.dynamicPressureAtAltitude(0.8, 5000.0));
   ```
@@ -1620,7 +1535,6 @@ Not in this language: lifting_line_nonlinear
   ```
 
 ### `sutherland_viscosity`
-
 **In plain words:** Gives the dynamic viscosity of a gas with the law of Sutherland.
 
 - **Call:** `m.f64.sutherlandViscosity(288.15, 1.716e-05, 273.15, 110.4)`. Use `m.f32` for single precision.
@@ -1629,7 +1543,6 @@ Not in this language: lifting_line_nonlinear
 - **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
 - **Method:** the Rust function `sutherland_viscosity`, the same result bits as the native library.
 - **Example:**
-
   ```js
   console.log(m.f64.sutherlandViscosity(288.15, 1.716e-05, 273.15, 110.4));
   ```
@@ -1639,7 +1552,6 @@ Not in this language: lifting_line_nonlinear
   ```
 
 ### `kinematic_viscosity`
-
 **In plain words:** Gives the kinematic viscosity: the dynamic viscosity divided by the density.
 
 - **Call:** `m.f64.kinematicViscosity(1.8e-05, 1.2)`. Use `m.f32` for single precision.
@@ -1648,7 +1560,6 @@ Not in this language: lifting_line_nonlinear
 - **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
 - **Method:** the Rust function `kinematic_viscosity`, the same result bits as the native library.
 - **Example:**
-
   ```js
   console.log(m.f64.kinematicViscosity(1.8e-05, 1.2));
   ```
@@ -1658,7 +1569,6 @@ Not in this language: lifting_line_nonlinear
   ```
 
 ### `reynolds_number`
-
 **In plain words:** Gives the Reynolds number from the density, the speed, a length and the dynamic viscosity.
 
 - **Call:** `m.f64.reynoldsNumber(1.2, 50.0, 2.0, 1.8e-05)`. Use `m.f32` for single precision.
@@ -1667,7 +1577,6 @@ Not in this language: lifting_line_nonlinear
 - **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
 - **Method:** the Rust function `reynolds_number`, the same result bits as the native library.
 - **Example:**
-
   ```js
   console.log(m.f64.reynoldsNumber(1.2, 50.0, 2.0, 1.8e-05));
   ```
@@ -1677,7 +1586,6 @@ Not in this language: lifting_line_nonlinear
   ```
 
 ### `reynolds_per_length`
-
 **In plain words:** Gives the Reynolds number for one metre of length from the Mach number, the static pressure, the static temperature and the dynamic viscosity.
 
 - **Call:** `m.f64.reynoldsPerLength(0.8, 95000.0, 260.0, 1.8e-05)`. Use `m.f32` for single precision.
@@ -1686,7 +1594,6 @@ Not in this language: lifting_line_nonlinear
 - **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
 - **Method:** the Rust function `reynolds_per_length`, the same result bits as the native library.
 - **Example:**
-
   ```js
   console.log(m.f64.reynoldsPerLength(0.8, 95000.0, 260.0, 1.8e-05));
   ```

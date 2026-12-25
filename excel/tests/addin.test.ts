@@ -10,12 +10,12 @@ const tool = join(excel, "tools/addin.mjs");
 const run = (...args: string[]): { status: number | null; stderr: string } =>
   spawnSync("node", [tool, ...args], { encoding: "utf8" });
 
-await test("functions.json holds 95 functions and --check passes", (): void => {
+await test("functions.json holds 61 functions and --check passes", (): void => {
   assert.equal(run("functions-json", "--check").status, 0);
   const doc = JSON.parse(readFileSync(join(excel, "generated/functions.json"), "utf8")) as {
     functions: unknown[];
   };
-  assert.equal(doc.functions.length, 95);
+  assert.equal(doc.functions.length, 61);
 });
 
 await test("a changed @param text makes --check fail and name the function", (): void => {
@@ -50,7 +50,7 @@ await test("the map of register.ts holds every id of functions.json and no other
   };
   const source = readFileSync(join(excel, "src/register.ts"), "utf8");
   const body = /FUNCTION_MAP[\s\S]*?>> = \{([\s\S]*?)\n\};/.exec(source)?.[1] ?? "";
-  const keys = [...body.matchAll(/^\s+(\w+): [ua]?fns\./gm)].map((m) => m[1]);
+  const keys = [...body.matchAll(/^\s+(\w+): u?fns\./gm)].map((m) => m[1]);
   assert.deepEqual([...keys].sort(), doc.functions.map((f) => f.id).sort());
 });
 

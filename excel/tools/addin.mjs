@@ -53,8 +53,8 @@ function typeOf(tsType) {
   const matrix = tsType.endsWith("[][]");
   const base = tsType.replace(/(\[\])+$/, "");
   // Cell is a number, a text or an Excel error of a _U result row.
-  if (base !== "number" && base !== "Cell" && base !== "string") fail(`unsupported type ${tsType}`);
-  return { type: base === "Cell" ? "any" : base, dimensionality: matrix ? "matrix" : "scalar" };
+  if (base !== "number" && base !== "Cell") fail(`unsupported type ${tsType}`);
+  return { type: base === "Cell" ? "any" : "number", dimensionality: matrix ? "matrix" : "scalar" };
 }
 
 function parseSource(text) {
