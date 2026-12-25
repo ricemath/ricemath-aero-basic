@@ -2,6 +2,7 @@ import { load } from "../../wasm/js/aero-basic.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import type { ExcelErrorCode } from "./engine.ts";
 import * as fns from "./functions.ts";
+import * as afns from "./functions_air.ts";
 import * as ufns from "./functions_u.ts";
 
 // The few Office.js declarations this page needs (no typings package).
@@ -53,6 +54,40 @@ export const FUNCTION_MAP: Readonly<Record<string, (...args: never[]) => unknown
   HEAD_H1_CB: fns.head_h1_cb,
   HEAD_ENTRAINMENT_F_CB: fns.head_entrainment_f_cb,
   LUDWIEG_TILLMANN_CF: fns.ludwieg_tillmann_cf,
+  IMPACT_PRESSURE: afns.impact_pressure,
+  IMPACT_PRESSURE_GAMMA: afns.impact_pressure_gamma,
+  MACH_FROM_IMPACT_PRESSURE: afns.mach_from_impact_pressure,
+  MACH_FROM_IMPACT_PRESSURE_GAMMA: afns.mach_from_impact_pressure_gamma,
+  CAS_FROM_MACH: afns.cas_from_mach,
+  MACH_FROM_CAS: afns.mach_from_cas,
+  TAS_FROM_MACH: afns.tas_from_mach,
+  MACH_FROM_TAS: afns.mach_from_tas,
+  CAS_FROM_TAS: afns.cas_from_tas,
+  TAS_FROM_CAS: afns.tas_from_cas,
+  EAS_FROM_MACH: afns.eas_from_mach,
+  EAS_FROM_TAS: afns.eas_from_tas,
+  TAS_FROM_EAS: afns.tas_from_eas,
+  EAS_FROM_CAS: afns.eas_from_cas,
+  DYNAMIC_PRESSURE: afns.dynamic_pressure,
+  DYNAMIC_PRESSURE_GAMMA: afns.dynamic_pressure_gamma,
+  DYNAMIC_PRESSURE_FROM_TAS: afns.dynamic_pressure_from_tas,
+  COMPRESSIBILITY_RATIO: afns.compressibility_ratio,
+  TOTAL_TEMPERATURE: afns.total_temperature,
+  STATIC_TEMPERATURE: afns.static_temperature,
+  KNOTS_TO_MS: afns.knots_to_ms,
+  FEET_TO_M: afns.feet_to_m,
+  IMPACT_PRESSURE_AT_ALTITUDE: afns.impact_pressure_at_altitude,
+  CAS_FROM_MACH_AT_ALTITUDE: afns.cas_from_mach_at_altitude,
+  MACH_FROM_CAS_AT_ALTITUDE: afns.mach_from_cas_at_altitude,
+  TAS_FROM_MACH_AT_ALTITUDE: afns.tas_from_mach_at_altitude,
+  TAS_FROM_CAS_AT_ALTITUDE: afns.tas_from_cas_at_altitude,
+  CAS_FROM_TAS_AT_ALTITUDE: afns.cas_from_tas_at_altitude,
+  EAS_FROM_CAS_AT_ALTITUDE: afns.eas_from_cas_at_altitude,
+  DYNAMIC_PRESSURE_AT_ALTITUDE: afns.dynamic_pressure_at_altitude,
+  SUTHERLAND_VISCOSITY: afns.sutherland_viscosity,
+  KINEMATIC_VISCOSITY: afns.kinematic_viscosity,
+  REYNOLDS_NUMBER: afns.reynolds_number,
+  REYNOLDS_PER_LENGTH: afns.reynolds_per_length,
   NACA4_THICKNESS_U: ufns.naca4_thickness_u,
   NACA4_CAMBER_U: ufns.naca4_camber_u,
   NACA4_SURFACE_U: ufns.naca4_surface_u,
