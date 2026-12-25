@@ -73,9 +73,9 @@ replay_results();
 # Given invalid module inputs, when called, then typed errors retain the C details.
 for my $case (
     [ 'solve_dense',     [ [ 0, 0 ], 1 ], 'Singular', 4, q{}, 0 ],
-    [ 'naca4_thickness', [ 0,    0.3, 0 ],   'InvalidInput', 257, 't',            1 ],
+    [ 'naca4_thickness', [  0,   0.3, 0 ],   'InvalidInput', 257, 't',            1 ],
     [ 'joukowski_point', [ -0.1, 0,   1 ],   'InvalidInput', 257, 'mux',          1 ],
-    [ 'elliptic_wing',   [ 0,    6,   0.1 ], 'InvalidInput', 257, 'aspect_ratio', 1 ]
+    [ 'elliptic_wing',   [  0,   6,   0.1 ], 'InvalidInput', 257, 'aspect_ratio', 1 ]
     )
 {
     my ( $name, $args, $class, $status, $field, $position ) = @{$case};
