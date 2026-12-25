@@ -51,6 +51,8 @@ def qc_ratio(m: Num) -> Num:
 
 def mach_of(x: Num) -> Num:
     """Return M with qc/P = x by an own bisection on [0, 10] (qc_ratio rises)."""
+    if x == 0:
+        return mp.mpf(0)
     lo, hi = mp.mpf(0), mp.mpf(10)
     for _ in range(200):
         mid = (lo + hi) / 2
