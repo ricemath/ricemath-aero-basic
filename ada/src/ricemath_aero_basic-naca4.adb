@@ -391,7 +391,14 @@ is
                R.Note := Unc.Gone ("jump at the seam x = p");
             else
                begin
-                  R.Std_Dev := Real (Dev (G, S, Corr));
+                  declare
+                     Dv : constant Long_Float := Dev (G, S, Corr);
+                  begin
+                     if not (Dv <= Long_Float'Last) then
+                        raise Constraint_Error;  --  infinite or not a number
+                     end if;
+                     R.Std_Dev := Real (Dv);
+                  end;
                   for J in Slot loop
                      R.Gradient (J) := Real (G (J));
                   end loop;
