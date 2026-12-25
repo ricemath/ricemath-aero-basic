@@ -15,41 +15,14 @@ const callbackOrCOnly: Record<string, string> = {
 };
 
 /** C functions that the WebAssembly package in wasm/ does not have; the add-in goes over that package. */
-const notInWasm = [
-  "cas_from_mach",
-  "cas_from_tas",
-  "compressibility_ratio",
-  "dynamic_pressure",
-  "dynamic_pressure_from_tas",
-  "dynamic_pressure_gamma",
-  "eas_from_cas",
-  "eas_from_mach",
-  "eas_from_tas",
-  "feet_to_m",
-  "impact_pressure",
-  "impact_pressure_at_altitude",
-  "impact_pressure_gamma",
-  "kinematic_viscosity",
-  "knots_to_ms",
-  "mach_from_cas",
-  "mach_from_impact_pressure",
-  "mach_from_impact_pressure_gamma",
-  "mach_from_tas",
-  "reynolds_number",
-  "reynolds_per_length",
-  "static_temperature",
-  "sutherland_viscosity",
-  "tas_from_cas",
-  "tas_from_eas",
-  "tas_from_mach",
-  "total_temperature",
-];
+const notInWasm: string[] = [];
 
 await test("every function of the C header is a custom function, or has a reason", (): void => {
   const header = readFileSync(join(root, "capi/include/ricemath_aerobasic.h"), "utf8");
   const source =
     readFileSync(join(root, "excel/src/functions.ts"), "utf8") +
-    readFileSync(join(root, "excel/src/functions_u.ts"), "utf8");
+    readFileSync(join(root, "excel/src/functions_u.ts"), "utf8") +
+    readFileSync(join(root, "excel/src/functions_air.ts"), "utf8");
   const names = new Set<string>();
   for (const m of header.matchAll(/rm_aerobasic_([a-z0-9_]+)\(/g)) {
     const name = m[1] ?? "";
