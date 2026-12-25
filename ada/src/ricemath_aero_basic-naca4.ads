@@ -60,6 +60,23 @@ is
       Ok         : out Boolean;
       E          : out Error);
 
+
+   --  Camber for measured M, P and X: Result (1 .. 2) is yc and the slope,
+   --  each with value, deviation, gradient (m, p, x) and Note. The seam
+   --  x = p is a corner (near_limit note "x"). The nominal errors of the
+   --  plain checks (Check_Mp, "x" not in [0, 1]) come back unchanged.
+   procedure Camber
+     (M, P, X : Measured;
+      Corr    : Correlation_Matrix;
+      Result  : out Unc.Result_List;
+      Ok      : out Boolean;
+      E       : out Error);
+   procedure Camber
+     (M, P, X : Measured;
+      Result  : out Unc.Result_List;
+      Ok      : out Boolean;
+      E       : out Error);
+
    --  Same-name overload of Thickness for measured T and X (Edge stays
    --  exact). Result has value, deviation, gradient (t, x) and Note. The
    --  slope in X is infinite at X = 0: Unavailable_Output is raised and the

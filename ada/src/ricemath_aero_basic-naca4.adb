@@ -432,4 +432,156 @@ is
    begin
       Surface (M, P, T, X, Edge, Unc.Identity (4), Result, Ok, E);
    end Surface;
+
+   --  Camber of one side of the seam x = p (plain formulas, Dual numbers).
+   type Two is array (1 .. 2) of Dual;
+
+   function Cam_Side (Below : Boolean; D : Dual_Row) return Two is
+      One : constant Dual := Cn (1.0);
+      M   : Dual renames D (1);
+      P   : Dual renames D (2);
+      X   : Dual renames D (4);
+   begin
+      if Below then
+         declare
+            C : constant Dual := M / (P * P);
+         begin
+            return [C * (X * ((P + P) - X)), (C + C) * (P - X)];
+         end;
+      else
+         declare
+            Q : constant Dual := One - P;
+            C : constant Dual := M / (Q * Q);
+         begin
+            return [C * ((One - X) * (Q + (X - P))), (C + C) * (P - X)];
+         end;
+      end if;
+   end Cam_Side;
+
+   procedure Camber
+     (M, P, X : Measured;
+      Corr    : Correlation_Matrix;
+      Result  : out Unc.Result_List;
+      Ok      : out Boolean;
+      E       : out Error)
+   is
+      --  Slots: 1 = m, 2 = p, 4 = x (slot 3 is unused and has no deviation).
+      Pos    : constant array (1 .. 3) of Slot := [1, 2, 4];
+      Sd     : constant Unc.Real_Array :=
+        [M.Std_Dev, P.Std_Dev, X.Std_Dev];
+      Names  : constant array (1 .. 3) of Character := "mpx";
+      Lo     : constant array (1 .. 3) of Real := [0.0, 0.0, 0.0];
+      Hi     : constant array (1 .. 3) of Real := [0.5, 1.0, 1.0];
+      Ins    : constant array (1 .. 3) of Real :=
+        [M.Value, P.Value, X.Value];
+      Full   : Correlation_Matrix (1 .. 4, 1 .. 4) := Unc.Identity (4);
+      S      : Slopes := [others => 0.0];
+      Dd     : Dual_Row := [others => Cn (0.0)];
+      Below  : constant Boolean := X.Value < P.Value;
+      Yc, Sl : Real;
+      Nom    : Two;
+      Oth    : Two;
+      Warn   : Character := ' ';
+      Dist   : constant Long_Float := Long_Float (X.Value - P.Value);
+      Seam_G : constant Slopes := [0.0, -1.0, 0.0, 1.0];
+      Sd_S   : Long_Float;
+      Near   : Boolean;
+      Any    : Boolean := False;
+   begin
+      if Result'Length /= 2 then
+         raise Constraint_Error with "Result must have two outputs";
+      end if;
+      Unc.Check_Std_Devs (Sd, Ok, E);
+      if Ok then
+         Unc.Check_Corr (Corr, 3, Ok, E);
+      end if;
+      if not Ok then
+         return;
+      end if;
+      Check_Mp (M.Value, P.Value, Ok, E);
+      if Ok then
+         Ops.Check_In ("x", X.Value, 0.0, 1.0, Ok, E);
+      end if;
+      if not Ok then
+         return;
+      end if;
+      Camber (M.Value, P.Value, X.Value, Yc, Sl);
+      for A in 1 .. 3 loop
+         S (Pos (A)) := Long_Float (Sd (A));
+         Dd (Pos (A)) := Var (Long_Float (Ins (A)), Pos (A));
+         for B in 1 .. 3 loop
+            Full (Pos (A), Pos (B)) :=
+              Corr (Corr'First (1) + A - 1, Corr'First (2) + B - 1);
+         end loop;
+      end loop;
+      if M.Value <= 0.0 then
+         --  No camber: both outputs are exactly 0 and have no seam.
+         Nom := [Cn (0.0), Cn (0.0)];
+         Oth := Nom;
+         Oth := Nom;
+         Sd_S := 0.0;
+      else
+         Nom := Cam_Side (Below, Dd);
+         Oth := Cam_Side (not Below, Dd);
+         Sd_S := Dev (Seam_G, S, Full);
+      end if;
+      Near := Sd_S > 0.0 and then abs Dist <= 2.0 * Sd_S;
+      for A in 1 .. 3 loop
+         if Unc.Near_Limit_Of (Ins (A), Sd (A), Lo (A), Hi (A)) then
+            Warn := Names (A);
+            exit;
+         end if;
+      end loop;
+      for K in 1 .. 2 loop
+         declare
+            R  : Unc.Measured_Result renames Result (Result'First + K - 1);
+            G  : Slopes := Nom (K).G;
+            Ua : constant Long_Float := Dev (Nom (K).G, S, Full);
+            Ub : constant Long_Float := Dev (Oth (K).G, S, Full);
+            Mark : Character := Warn;
+         begin
+            R := (Inputs => 3, others => <>);
+            R.Value := (if K = 1 then Yc else Sl);
+            if Near then
+               --  A corner: the value is continuous, take the larger slope.
+               if Ub > Ua then
+                  G := Oth (K).G;
+               end if;
+               Mark := 'x';
+            end if;
+            declare
+               Dv : constant Long_Float := Dev (G, S, Full);
+            begin
+               if not (Dv <= Long_Float'Last) then
+                  raise Constraint_Error;
+               end if;
+               R.Std_Dev := Real (Dv);
+            end;
+            for A in 1 .. 3 loop
+               R.Gradient (A) := Real (G (Pos (A)));
+            end loop;
+            Any := True;
+            if Mark /= ' ' then
+               R.Note := Unc.Near ([1 => Mark]);
+            end if;
+         exception
+            when Constraint_Error =>
+               R.Value := 0.0;
+               R.Gradient := [others => 0.0];
+               R.Note := Unc.Gone ("slope is not finite");
+         end;
+      end loop;
+      if not Any then
+         raise Unc.Unavailable_Output with "no output is available";
+      end if;
+   end Camber;
+
+   procedure Camber
+     (M, P, X : Measured;
+      Result  : out Unc.Result_List;
+      Ok      : out Boolean;
+      E       : out Error) is
+   begin
+      Camber (M, P, X, Unc.Identity (3), Result, Ok, E);
+   end Camber;
 end Ricemath_Aero_Basic.Naca4;
