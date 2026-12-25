@@ -39,6 +39,27 @@ is
       Ok         : out Boolean;
       E          : out Error);
 
+   --  Same-name overload of Surface for measured M, P, T and X (Edge stays
+   --  exact). Result (1 .. 4) is xu, yu, xl, yl, each with value, deviation,
+   --  gradient (m, p, t, x) and Note. The seam x = p is a corner (near_limit
+   --  note) or a jump (unavailable output); at x = 0 the slope in x is
+   --  infinite (unavailable output when X has a deviation). The nominal
+   --  errors of the plain call come back unchanged. Unavailable_Output is
+   --  raised when no output is left.
+   procedure Surface
+     (M, P, T, X : Measured;
+      Edge       : Trailing_Edge;
+      Corr       : Correlation_Matrix;
+      Result     : out Unc.Result_List;
+      Ok         : out Boolean;
+      E          : out Error);
+   procedure Surface
+     (M, P, T, X : Measured;
+      Edge       : Trailing_Edge;
+      Result     : out Unc.Result_List;
+      Ok         : out Boolean;
+      E          : out Error);
+
    --  Same-name overload of Thickness for measured T and X (Edge stays
    --  exact). Result has value, deviation, gradient (t, x) and Note. The
    --  slope in X is infinite at X = 0: Unavailable_Output is raised and the
