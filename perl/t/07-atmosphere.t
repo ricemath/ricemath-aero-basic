@@ -32,7 +32,7 @@ sub near {
 my $rows  = 0;
 my @order = qw(T P rho a);
 my @key   = qw(temperature pressure density speed_of_sound);
-my %same = (
+my %same  = (
     geopotential_altitude => [ \&geopotential_altitude, 1e-14, 1e-9 ],
     geometric_altitude    => [ \&geometric_altitude,    1e-14, 1e-9 ],
     pressure_altitude     => [ \&pressure_altitude,     0,     1e-7 ],
