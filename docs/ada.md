@@ -964,7 +964,6 @@ The package `Ricemath_Aero_Basic.Uncertain` holds the types and the helper subpr
 `Seam_One` handles a seam of one input: it gives the total deviation and the gradient of the winning side. A step of at most 0.01 times the deviation is a corner; a larger step is a jump.
 
 ## Airspeed and viscosity
-
 The packages `Airspeed` and `Viscosity` are generic over `Real`. Each procedure gives `Result`, `Ok` and `E`; `Ok` is `False` and `E` names the input when an input is not valid. Call a plain procedure first, for example `Airspeed.Impact_Pressure (0.8, 95000.0, Result, Ok, E)`.
 
 Not in this language: the eight functions with the end `_at_altitude` (they need the atmosphere module, which the Ada library does not have) and the `_u` forms with measured inputs.

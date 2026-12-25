@@ -66,10 +66,8 @@ is
    is
       Ex    : constant Long_Float := G / (G - 1.0);
       Limit : constant Long_Float := Fn."**" ((G + 1.0) / 2.0, Ex) - 1.0;
-
       function F (M : Long_Float) return Long_Float
       is (Qc_Ratio (M, G) - X);
-
       procedure Search is new Solve_L.Bisect (F);
    begin
       Result := 0.0;
@@ -134,21 +132,18 @@ is
       case R is
          when Positive_Rule =>
             Ops.Check_Positive (Name, V, Ok, E);
-
          when Nonneg_Rule   =>
             Ops.Check_Finite (Name, V, Ok, E);
             if Ok and then V < 0.0 then
                Ok := False;
                E := Invalid (Name, "must be 0 or more");
             end if;
-
          when Gamma_Rule    =>
             Ops.Check_Finite (Name, V, Ok, E);
             if Ok and then V <= 1.0 then
                Ok := False;
                E := Invalid (Name, "must be greater than 1");
             end if;
-
          when Recovery_Rule =>
             Ops.Check_Finite (Name, V, Ok, E);
             if Ok and then (V < 0.0 or else V > 1.0) then

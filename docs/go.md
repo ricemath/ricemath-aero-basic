@@ -299,7 +299,6 @@ It prints:
 The `Value` of the `U` call has the same bits as the plain result. Plain calls do not change: their signatures and results are the same as before, and they never read a standard deviation.
 
 ## Airspeed and viscosity
-
 These functions have the same results as the Rust functions of the same name. Call one with plain numbers first: `v, err := aerobasic.ImpactPressure(0.8, 95000.0)`. Each returns the value and an `error`; the error names the input that is out of range.
 
 Not in this language: `impact_pressure_at_altitude`, `cas_from_mach_at_altitude`, `mach_from_cas_at_altitude`, `tas_from_mach_at_altitude`, `tas_from_cas_at_altitude`, `cas_from_tas_at_altitude`, `eas_from_cas_at_altitude` and `dynamic_pressure_at_altitude` (they need the atmosphere module, which this package does not have) and the `_u` forms with measured inputs.
