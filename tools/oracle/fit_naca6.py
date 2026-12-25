@@ -79,7 +79,8 @@ def solve_r(A, t):
     lo, hi = 1e-4, 0.05
     for _ in range(12):
         if f(lo) < 0 < f(hi):
-            return brentq(f, lo, hi, xtol=1e-15, rtol=np.float64(1e-14))
+            root = brentq(f, lo, hi, xtol=1e-15, rtol=1e-14, full_output=False)
+            return float(np.asarray(root, dtype=float))
         hi *= 2
     return float("nan")
 
