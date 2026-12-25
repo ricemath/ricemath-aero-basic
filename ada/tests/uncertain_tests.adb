@@ -385,7 +385,7 @@ package body Uncertain_Tests is
       begin
          J.Cp
            ((0.1, 0.0), (0.12, 0.0), (0.05, 0.0),
-            (-Ada.Numerics.Long_Elementary_Functions.Arctan (0.12, 1.1),
+            (0.005 - Ada.Numerics.Long_Elementary_Functions.Arctan (0.12, 1.1),
              0.01),
             Rc, Ok, E);
       exception
