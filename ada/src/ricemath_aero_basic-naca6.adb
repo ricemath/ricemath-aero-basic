@@ -283,7 +283,7 @@ is
          Y := Nn / Oma - Tl (Xv) + Gv (1) - Gv (2) * Xv;
          B := (Oln - Aln) / Oma - Lf.Log (Xv) - 1.0 - Gv (2);
          Db_Da :=
-           -(Ln_Abs (Ax) + 1.0) / Oma + (Oln - Aln) / (Oma * Oma) - Gv (2);
+           -(Ln_Abs (Ax) + 1.0) / Oma + (Oln - Aln) / (Oma * Oma) - Gd (2);
          Yc_G :=
            Mu.Clean
              ([Ds * Y
