@@ -352,7 +352,9 @@ Each function of the C library has a name that starts with `rm_aerobasic_`. The 
 **It fails when:** an input is not a finite number or is out of range, `n` is odd, `work` is too short, the equations have no single answer, or a result is not finite.
 
 
-Not in this language: batch_kernel, elliptic_wing_batch, naca4_camber_batch, naca4_thickness_batch
+Not in this language: batch_kernel, elliptic_wing_batch, naca4_camber_batch, naca4_thickness_batch, standard_atmosphere, geopotential_altitude, geometric_altitude, pressure_altitude, density_altitude, prandtl_glauert
+
+Reason: the COBOL binding does not have the six atmosphere functions yet. Call their C exports with `CALL STATIC` in the way of the other functions until a COBOL example is added.
 
 ## thwaites_theta
 
