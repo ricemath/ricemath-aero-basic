@@ -91,22 +91,22 @@ fn fixture_rows_agree_in_f64() {
 
 #[test]
 fn check_values_of_the_task() {
-    let a0 = (1.4_f64 * (8.31432 / 0.0289644) * 288.15).sqrt();
-    // The task text gives a0 = 340.293988026089 for R = 287.05287; the atmosphere constants give
-    // R = 8.31432/0.0289644, so a0 differs by 3.5e-7 relative. The ratios do not depend on R.
-    assert!(close(a0, 340.293988026089, 1e-6));
+    let a0 = (1.4_f64 * (8.31432 / 0.028_964_4) * 288.15).sqrt();
+    // The task text gives a0 = 340.293_988_026_089 for R = 287.05287; the atmosphere constants give
+    // R = 8.31432/0.028_964_4, so a0 differs by 3.5e-7 relative. The ratios do not depend on R.
+    assert!(close(a0, 340.293_988_026_089, 1e-6));
     let qc = impact_pressure(0.8_f64, 26436.0).unwrap();
-    assert!(close(qc, 13861.452492692433, 1e-12));
+    assert!(close(qc, 13861.452_492_692_433, 1e-12));
     assert!(close(
         mach_from_impact_pressure(qc, 26436.0).unwrap(),
         0.8,
         1e-12
     ));
     let cas = cas_from_mach(0.8_f64, 26436.0).unwrap();
-    assert!(close(cas / a0, 0.4319333599172939, 1e-12));
-    assert!(close(cas, 146.984325607764, 1e-6));
+    assert!(close(cas / a0, 0.431_933_359_917_293_9, 1e-12));
+    assert!(close(cas, 146.984_325_607_764, 1e-6));
     let eas = eas_from_mach(0.8_f64, 26436.0).unwrap();
-    assert!(close(eas / a0, 0.4086293458196425, 1e-12));
+    assert!(close(eas / a0, 0.408_629_345_819_642_5, 1e-12));
     assert!(close(
         dynamic_pressure(0.8_f64, 26436.0).unwrap(),
         11843.328,
@@ -114,24 +114,24 @@ fn check_values_of_the_task() {
     ));
     assert!(close(
         compressibility_ratio(0.8_f64).unwrap(),
-        1.1704018070505549,
+        1.170_401_807_050_554_9,
         1e-12
     ));
-    // Mach 2: Pt2/P = 5.640440812823316, CAS = 2 a0 at sea-level pressure.
-    let qc2 = impact_pressure(2.0_f64, 101325.0).unwrap();
-    assert!(close(qc2 / 101325.0, 4.640440812823316, 1e-12));
+    // Mach 2: Pt2/P = 5.640_440_812_823_316, CAS = 2 a0 at sea-level pressure.
+    let qc2 = impact_pressure(2.0_f64, 101_325.0).unwrap();
+    assert!(close(qc2 / 101_325.0, 4.640_440_812_823_316, 1e-12));
     assert!(close(
-        cas_from_mach(2.0_f64, 101325.0).unwrap() / a0,
+        cas_from_mach(2.0_f64, 101_325.0).unwrap() / a0,
         2.0,
         1e-12
     ));
     // Mach 1.5 at 30000 Pa: the subsonic CAS formula applies.
     let qc3 = impact_pressure(1.5_f64, 30000.0).unwrap();
-    assert!(close(qc3, 72398.24290258184, 1e-12));
-    assert!(close(qc3 / 101325.0, 0.7145151038991546, 1e-12));
+    assert!(close(qc3, 72398.242_902_581_84, 1e-12));
+    assert!(close(qc3 / 101_325.0, 0.714_515_103_899_154_6, 1e-12));
     assert!(close(
         cas_from_mach(1.5_f64, 30000.0).unwrap() / a0,
-        0.9125083976935385,
+        0.912_508_397_693_538_5,
         1e-12
     ));
     assert!(close(
@@ -146,7 +146,7 @@ fn check_values_of_the_task() {
     ));
     assert!(close(
         sutherland_viscosity(300.0_f64, 1.716e-5, 273.15, 110.4).unwrap(),
-        1.8459162511975804e-5,
+        1.845_916_251_197_580_4e-5,
         1e-12
     ));
     assert!(close(knots_to_ms(1.0_f64).unwrap(), 1852.0 / 3600.0, 1e-15));
@@ -158,7 +158,7 @@ fn round_trips_to_1e_12() {
     for k in 0..80 {
         let (m, p, t) = (
             5.0 * f64::from(k) / 79.0,
-            101325.0 * 0.0118_f64.powf(f64::from(k) / 79.0),
+            101_325.0 * 0.0118_f64.powf(f64::from(k) / 79.0),
             288.15 - 71.5 * f64::from(k) / 79.0,
         );
         let cas = cas_from_mach(m, p).unwrap();
@@ -182,7 +182,7 @@ fn round_trips_to_1e_12() {
 #[test]
 fn continuity_at_mach_one_and_at_cas_a0() {
     let limit = 1.2_f64.powf(3.5) - 1.0;
-    assert!(close(limit, 0.8929291587378538, 1e-15));
+    assert!(close(limit, 0.892_929_158_737_853_8, 1e-15));
     let p = 50000.0;
     let eps = 1e-9;
     let below = impact_pressure(1.0 - eps, p).unwrap();
@@ -200,9 +200,9 @@ fn continuity_at_mach_one_and_at_cas_a0() {
     let (s1, s2) = (slope(1.0 - 1e-7), slope(1.0 + 1e-7));
     assert!(((s1 - s2) / s1).abs() < 1e-6, "{s1} {s2}");
     // CAS = a0 at P0 for Mach 1, and continuity across it.
-    let a0 = cas_from_mach(1.0_f64, 101325.0).unwrap();
+    let a0 = cas_from_mach(1.0_f64, 101_325.0).unwrap();
     for d in [-1e-9, 1e-9] {
-        let c = cas_from_mach(1.0 + d, 101325.0).unwrap();
+        let c = cas_from_mach(1.0 + d, 101_325.0).unwrap();
         assert!((c - a0).abs() < 1e-6);
     }
 }
@@ -365,7 +365,7 @@ fn errors_for_each_limited_argument() {
     invalid(cas_from_mach(1.0_f64, 0.0), "static_pressure");
     invalid(mach_from_cas(-1.0_f64, 1000.0), "cas");
     invalid(mach_from_cas(100.0_f64, -1.0), "static_pressure");
-    invalid(mach_from_cas(4000.0_f64, 101325.0), "cas");
+    invalid(mach_from_cas(4000.0_f64, 101_325.0), "cas");
     invalid(tas_from_mach(0.5_f64, 0.0), "temperature");
     invalid(tas_from_mach(-0.5_f64, 250.0), "mach");
     invalid(mach_from_tas(-1.0_f64, 250.0), "tas");

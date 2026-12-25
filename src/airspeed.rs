@@ -82,7 +82,7 @@ fn qc_ratio_slope(m: f64, g: f64) -> f64 {
 /// The Mach number for `qc / P = x`; `name` is the argument in the error.
 fn mach_of_ratio(x: f64, g: f64, name: &'static str) -> Result<f64, Error> {
     let e = g / (g - 1.0);
-    let limit = libm::pow((g + 1.0) / 2.0, e) - 1.0;
+    let limit = libm::pow(g.midpoint(1.0), e) - 1.0;
     if x <= limit {
         return Ok(libm::sqrt(
             2.0 / (g - 1.0) * libm::expm1(libm::log1p(x) / e),
@@ -1128,10 +1128,10 @@ pub fn dynamic_pressure_at_altitude<T: Float>(mach: T, altitude: T) -> Result<T,
 fn finish<T: Float, const N: usize>(
     value: T,
     gradient: [f64; N],
-    inputs: Inputs<N>,
+    inputs: &Inputs<N>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let corr = corr_f64::<T, N>(None)?;
-    Ok(assemble(value, gradient, &inputs, &corr, false)?.output)
+    Ok(assemble(value, gradient, inputs, &corr, false)?.output)
 }
 
 /// A range from `lo` up, with `lo` excluded when `open`.
@@ -1193,7 +1193,7 @@ pub fn mach_from_impact_pressure_u<T: Float>(
         std_devs: sd,
         ranges: [from(0.0, false), from(0.0, true)],
     };
-    finish(value, g, inputs)
+    finish(value, g, &inputs)
 }
 
 /// Gives the calibrated airspeed from measured Mach number and static pressure, with its
@@ -1246,7 +1246,7 @@ pub fn cas_from_mach_u<T: Float>(
         std_devs: sd,
         ranges: [from(0.0, false), from(0.0, true)],
     };
-    finish(value, g, inputs)
+    finish(value, g, &inputs)
 }
 
 /// Gives the true airspeed from measured calibrated airspeed, static pressure and temperature,
@@ -1304,16 +1304,16 @@ pub fn tas_from_cas_u<T: Float>(
     let mc = c / a0();
     let x = qc_ratio(mc, GAMMA) * P0 / p;
     let sm = qc_ratio_slope(m, GAMMA);
-    let dm_dc = (P0 / p) * qc_ratio_slope(mc, GAMMA) / (a0() * sm);
-    let dm_dp = -(x / p) / sm;
-    let g = [a * dm_dc, a * dm_dp, m * a / (2.0 * t)];
+    let dm_dcas = (P0 / p) * qc_ratio_slope(mc, GAMMA) / (a0() * sm);
+    let dm_dpres = -(x / p) / sm;
+    let g = [a * dm_dcas, a * dm_dpres, m * a / (2.0 * t)];
     let inputs = Inputs {
         names,
         values: [c, p, t],
         std_devs: sd,
         ranges: [from(0.0, false), from(0.0, true), from(0.0, true)],
     };
-    finish(value, g, inputs)
+    finish(value, g, &inputs)
 }
 
 /// Gives the total temperature from measured static temperature, Mach number and recovery factor,
@@ -1383,5 +1383,5 @@ pub fn total_temperature_u<T: Float>(
             }
         }],
     };
-    finish(value, g, inputs)
+    finish(value, g, &inputs)
 }
