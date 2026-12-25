@@ -119,19 +119,24 @@ end
 
 %!test
 %! % Given the four uncertain airspeed functions, then values match plain and invalid inputs fail.
-%! r1 = ricemath.aerobasic.mach_from_impact_pressure(measured(13861.45, 30.0), measured(26436.0, 40.0));
+%! a = {measured(13861.45, 30.0), measured(26436.0, 40.0)};
+%! r1 = ricemath.aerobasic.mach_from_impact_pressure(a{:});
 %! assert(r1.value, ricemath.aerobasic.mach_from_impact_pressure(13861.45, 26436.0));
 %! assert(r1.std_dev > 0);
 %! r2 = ricemath.aerobasic.cas_from_mach(measured(0.8, 0.01), measured(26436.0, 50.0));
 %! assert(r2.value, ricemath.aerobasic.cas_from_mach(0.8, 26436.0));
 %! assert(r2.std_dev > 0);
-%! r3 = ricemath.aerobasic.tas_from_cas(measured(150.0, 1.0), measured(26436.0, 100.0), measured(223.15, 1.0));
+%! a = {measured(150.0, 1.0), measured(26436.0, 100.0), measured(223.15, 1.0)};
+%! r3 = ricemath.aerobasic.tas_from_cas(a{:});
 %! assert(r3.value, ricemath.aerobasic.tas_from_cas(150.0, 26436.0, 223.15));
 %! assert(r3.std_dev > 0);
-%! r4 = ricemath.aerobasic.total_temperature(measured(223.15, 0.5), measured(0.8, 0.01), measured(0.9, 0.02));
+%! a = {measured(223.15, 0.5), measured(0.8, 0.01), measured(0.9, 0.02)};
+%! r4 = ricemath.aerobasic.total_temperature(a{:});
 %! assert(r4.value, ricemath.aerobasic.total_temperature(223.15, 0.8, 0.9));
 %! assert(r4.std_dev > 0);
-%! [r, err] = ricemath.aerobasic.mach_from_impact_pressure(measured(-1.0, 1.0), measured(26436.0, 1.0));
+%! a = {measured(-1.0, 1.0), measured(26436.0, 1.0)};
+%! [r, err] = ricemath.aerobasic.mach_from_impact_pressure(a{:});
 %! assert(isempty(r) && strcmp(err.kind_name, 'invalid_input'));
-%! [r, err] = ricemath.aerobasic.mach_from_impact_pressure(measured(0.0, 1.0), measured(26436.0, 1.0));
+%! a = {measured(0.0, 1.0), measured(26436.0, 1.0)};
+%! [r, err] = ricemath.aerobasic.mach_from_impact_pressure(a{:});
 %! assert(isempty(r) && strcmp(err.kind_name, 'unavailable'));
