@@ -1,5 +1,6 @@
 with AUnit.Assertions; use AUnit.Assertions;
 with Ada.Strings.Fixed;
+with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Ada.Text_IO;
 with Fixture_Reader;
 with Interfaces.C;
@@ -201,6 +202,92 @@ package body Airspeed_Tests is
       Assert (C_Call = 2, "the exception stays inside the C call");
    end Callback;
 
+   function Read_Page return String is
+      File : Ada.Text_IO.File_Type;
+      Text : Unbounded_String;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "docs/ada.md");
+      while not Ada.Text_IO.End_Of_File (File) loop
+         Append (Text, Ada.Text_IO.Get_Line (File) & ASCII.LF);
+      end loop;
+      Ada.Text_IO.Close (File);
+      return To_String (Text);
+   end Read_Page;
+
+   --  The examples of docs/ada.md: each printed value is checked.
+   procedure Doc_Examples (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package A is new Ricemath_Aero_Basic.Airspeed (Long_Float);
+      package V is new Ricemath_Aero_Basic.Viscosity (Long_Float);
+      Page : constant String := Read_Page;
+      R : Long_Float;
+      Ok : Boolean;
+      E : Error;
+      procedure Expect (Name : String) is
+         Head : constant Natural := Ada.Strings.Fixed.Index (Page, "### " & Name & ASCII.LF);
+         Tail : constant Natural := Ada.Strings.Fixed.Index (Page, "gives `", Head);
+         Stop : constant Natural := Ada.Strings.Fixed.Index (Page, "`", Tail + 7);
+         Want : constant Long_Float := Long_Float'Value (Page (Tail + 7 .. Stop - 1));
+      begin
+         Assert (Head > 0 and then Tail > Head, Name & " has an example");
+         Assert (Ok, Name & ": the example gives a result");
+         Assert (abs (R - Want) <= 1.0E-9 * abs Want, Name & ": the page value");
+      end Expect;
+   begin
+      A.Impact_Pressure (0.8, 95000.0, R, Ok, E);
+      Expect ("Impact_Pressure");
+      A.Impact_Pressure_Gamma (0.8, 95000.0, 1.3, R, Ok, E);
+      Expect ("Impact_Pressure_Gamma");
+      A.Mach_From_Impact_Pressure (12000.0, 95000.0, R, Ok, E);
+      Expect ("Mach_From_Impact_Pressure");
+      A.Mach_From_Impact_Pressure_Gamma (12000.0, 95000.0, 1.3, R, Ok, E);
+      Expect ("Mach_From_Impact_Pressure_Gamma");
+      A.Cas_From_Mach (0.8, 95000.0, R, Ok, E);
+      Expect ("Cas_From_Mach");
+      A.Mach_From_Cas (200.0, 95000.0, R, Ok, E);
+      Expect ("Mach_From_Cas");
+      A.Tas_From_Mach (0.8, 260.0, R, Ok, E);
+      Expect ("Tas_From_Mach");
+      A.Mach_From_Tas (250.0, 260.0, R, Ok, E);
+      Expect ("Mach_From_Tas");
+      A.Cas_From_Tas (250.0, 95000.0, 260.0, R, Ok, E);
+      Expect ("Cas_From_Tas");
+      A.Tas_From_Cas (200.0, 95000.0, 260.0, R, Ok, E);
+      Expect ("Tas_From_Cas");
+      A.Eas_From_Mach (0.8, 95000.0, R, Ok, E);
+      Expect ("Eas_From_Mach");
+      A.Eas_From_Tas (250.0, 1.0, R, Ok, E);
+      Expect ("Eas_From_Tas");
+      A.Tas_From_Eas (200.0, 1.0, R, Ok, E);
+      Expect ("Tas_From_Eas");
+      A.Eas_From_Cas (200.0, 95000.0, R, Ok, E);
+      Expect ("Eas_From_Cas");
+      A.Dynamic_Pressure (0.8, 95000.0, R, Ok, E);
+      Expect ("Dynamic_Pressure");
+      A.Dynamic_Pressure_Gamma (0.8, 95000.0, 1.3, R, Ok, E);
+      Expect ("Dynamic_Pressure_Gamma");
+      A.Dynamic_Pressure_From_Tas (250.0, 1.0, R, Ok, E);
+      Expect ("Dynamic_Pressure_From_Tas");
+      A.Compressibility_Ratio (0.8, R, Ok, E);
+      Expect ("Compressibility_Ratio");
+      A.Total_Temperature (260.0, 0.8, 0.9, R, Ok, E);
+      Expect ("Total_Temperature");
+      A.Static_Temperature (280.0, 0.8, 0.9, R, Ok, E);
+      Expect ("Static_Temperature");
+      A.Knots_To_Ms (250.0, R, Ok, E);
+      Expect ("Knots_To_Ms");
+      A.Feet_To_M (30000.0, R, Ok, E);
+      Expect ("Feet_To_M");
+      V.Sutherland_Viscosity (288.15, 1.716E-05, 273.15, 110.4, R, Ok, E);
+      Expect ("Sutherland_Viscosity");
+      V.Kinematic_Viscosity (1.8E-05, 1.2, R, Ok, E);
+      Expect ("Kinematic_Viscosity");
+      V.Reynolds_Number (1.2, 50.0, 2.0, 1.8E-05, R, Ok, E);
+      Expect ("Reynolds_Number");
+      V.Reynolds_Per_Length (0.8, 95000.0, 260.0, 1.8E-05, R, Ok, E);
+      Expect ("Reynolds_Per_Length");
+   end Doc_Examples;
+
    overriding function Name (T : Airspeed_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
@@ -213,5 +300,6 @@ package body Airspeed_Tests is
       Register_Routine (T, Replay_Float'Access, "airspeed replay f32");
       Register_Routine (T, Errors'Access, "airspeed errors");
       Register_Routine (T, Callback'Access, "airspeed C call callback");
+      Register_Routine (T, Doc_Examples'Access, "airspeed page examples");
    end Register_Tests;
 end Airspeed_Tests;
