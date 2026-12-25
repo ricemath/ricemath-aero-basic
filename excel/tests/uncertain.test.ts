@@ -79,7 +79,7 @@ await test("a multi-output function gives one row for each output", (): void => 
 });
 
 await test("the airspeed _U functions give value, std_dev and note, and refuse bad input", (): void => {
-  const cases: Array<[string, number[], number[]]> = [
+  const cases: [string, number[], number[]][] = [
     ["mach_from_impact_pressure", [13861.45, 26436], [30, 40]],
     ["cas_from_mach", [0.8, 26436], [0.01, 50]],
     ["tas_from_cas", [150, 26436, 223.15], [1, 100, 1]],
@@ -99,5 +99,5 @@ await test("the airspeed _U functions give value, std_dev and note, and refuse b
     });
     assert.ok(near(rows[0]?.[1] ?? NaN, Math.sqrt(variance), 1e-6), `${name} std_dev`);
   }
-  assert.throws(() => uncertainFns.mach_from_impact_pressure_u?.(-1, 26436, 1, 1));
+  assert.throws(() => uncertainFns.mach_from_impact_pressure_u(-1, 26436, 1, 1));
 });
