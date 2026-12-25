@@ -81,6 +81,18 @@ internal static class UncertainChecks
         check(near.Yc.Warnings[0].Contains('x', StringComparison.Ordinal) && near.Yc.ToString().Contains("warning", StringComparison.Ordinal), "the warning names the input and ToString shows it");
         check(Aero.Naca4Camber(Measured.Exact(0.02), Measured.Exact(0.4), new Measured(0.5, 0.002)).Yc.Warnings.Count == 0, "no warning inside the range");
 
+        // A jump in one output makes that output unavailable; the other outputs are normal.
+        var part = Aero.Naca6MeanLine(Measured.Exact(0.8), Measured.Exact(0.4), new Measured(0.8, 0.01));
+        check(part.Yc.IsAvailable && double.IsFinite(part.Yc.StdDev), "the other output is normal");
+        check(!part.Slope.IsAvailable && part.Slope.UnavailableReason.Length > 0, "the jump output is unavailable with a reason");
+        var gone = Assert<AeroBasicException>(() => part.Slope.StdDev);
+        check(gone.Kind == ErrorKind.Unavailable && gone.Message.Contains(part.Slope.UnavailableReason, StringComparison.Ordinal), "reading it throws with the reason");
+        check(part.Slope.ToString().StartsWith("unavailable", StringComparison.Ordinal), "ToString of an unavailable output");
+
+        // A function with one output and no output left gives an error.
+        var alone = Assert<AeroBasicException>(() => Aero.HeadH1Cb(new Measured(1.6, 0.01)));
+        check(alone.Kind == ErrorKind.Unavailable, "a jump in the only output is an error, got " + alone.Kind);
+
         // The plain call does not change: calls with double and with float compile without a cast and give the same bits.
         double d = Aero.Naca4Thickness(0.12, 0.3, TrailingEdge.Open);
         float f = Aero.Naca4Thickness(0.12f, 0.3f, TrailingEdge.Open);
