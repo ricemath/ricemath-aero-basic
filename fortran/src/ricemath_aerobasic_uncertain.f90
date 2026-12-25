@@ -1401,7 +1401,7 @@ contains
     end if
     status = c_mach_from_impact_pressure(v, s, cp, co, g, det)
     call finish_u(status, det, field)
-    if (status == 0) call unpack(2, 1, co, g, names, out)
+    if (status == 0) call unpack(1, 2, co, g, names, out)
   end subroutine measured_mach_from_impact_pressure
 
   subroutine measured_cas_from_mach(mach, static_pressure, out, status, field, corr)
@@ -1430,7 +1430,7 @@ contains
     end if
     status = c_cas_from_mach(v, s, cp, co, g, det)
     call finish_u(status, det, field)
-    if (status == 0) call unpack(2, 1, co, g, names, out)
+    if (status == 0) call unpack(1, 2, co, g, names, out)
   end subroutine measured_cas_from_mach
 
   subroutine measured_tas_from_cas(cas, static_pressure, temperature, out, status, field, corr)
@@ -1459,7 +1459,7 @@ contains
     end if
     status = c_tas_from_cas(v, s, cp, co, g, det)
     call finish_u(status, det, field)
-    if (status == 0) call unpack(3, 1, co, g, names, out)
+    if (status == 0) call unpack(1, 3, co, g, names, out)
   end subroutine measured_tas_from_cas
 
   subroutine measured_total_temperature(static_temperature, mach, recovery_factor, out, status, field, corr)
@@ -1488,7 +1488,7 @@ contains
     end if
     status = c_total_temperature(v, s, cp, co, g, det)
     call finish_u(status, det, field)
-    if (status == 0) call unpack(3, 1, co, g, names, out)
+    if (status == 0) call unpack(1, 3, co, g, names, out)
   end subroutine measured_total_temperature
 
 end module ricemath_aerobasic_uncertain
