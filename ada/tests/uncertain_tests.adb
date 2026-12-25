@@ -8,6 +8,7 @@ with Ricemath_Aero_Basic.Naca4;
 with Ricemath_Aero_Basic.Joukowski;
 with Ricemath_Aero_Basic.Naca5;
 with Ricemath_Aero_Basic.Naca6;
+with Ricemath_Aero_Basic.Thin_Airfoil;
 package body Uncertain_Tests is
    --  Given measured inputs, the overloads keep the plain bits and add the
    --  deviation, the gradient and the note.
@@ -692,6 +693,95 @@ package body Uncertain_Tests is
         (not Ok and then E.Name (1 .. E.Name_Length) = "x", "naca6 error");
    end Check_Naca6;
 
+   --  Given measured inputs of Thin_Naca4 and Thin_Naca4_Fourier, the values
+   --  keep the plain bits, the gradient matches a central difference of the
+   --  plain call, the correlation changes the deviation, and a limit warns.
+   procedure Check_Thin (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package N is new Ricemath_Aero_Basic.Thin_Airfoil (Long_Float);
+      H          : constant Long_Float := 1.0E-6;
+      Ok         : Boolean;
+      E          : Error;
+      Pl, Pa, Pb : N.Quad;
+      Fl, Fa, Fb : Long_Float;
+      R, R2      : N.Unc.Result_List (1 .. 4);
+      F, F2      : N.Measured_Result;
+      Cor3       : constant N.Correlation_Matrix :=
+        [[1.0, 0.0, 1.0], [0.0, 1.0, 0.0], [1.0, 0.0, 1.0]];
+      Cor2       : constant N.Correlation_Matrix := [[1.0, 1.0], [1.0, 1.0]];
+   begin
+      N.Thin_Naca4 (0.04, 0.4, 0.05, Pl, Ok, E);
+      N.Thin_Naca4 ((0.04, 0.001), (0.4, 0.01), (0.05, 0.002), R, Ok, E);
+      Assert (Ok, "thin ok");
+      for K in 0 .. 3 loop
+         Assert (R (K + 1).Value = Pl (K), "thin bits");
+      end loop;
+      for J in 1 .. 3 loop
+         declare
+            A : array (1 .. 3) of Long_Float := [0.04, 0.4, 0.05];
+            B : array (1 .. 3) of Long_Float := [0.04, 0.4, 0.05];
+         begin
+            A (J) := A (J) - H;
+            B (J) := B (J) + H;
+            N.Thin_Naca4 (A (1), A (2), A (3), Pa, Ok, E);
+            N.Thin_Naca4 (B (1), B (2), B (3), Pb, Ok, E);
+            for K in 0 .. 3 loop
+               Assert
+                 (abs (R (K + 1).Gradient (J) - (Pb (K) - Pa (K)) / (2.0 * H))
+                  < 1.0E-4,
+                  "thin gradient");
+            end loop;
+         end;
+      end loop;
+      N.Thin_Naca4
+        ((0.04, 0.001), (0.4, 0.01), (0.05, 0.002), Cor3, R2, Ok, E);
+      Assert
+        (Ok
+         and then abs (R2 (2).Std_Dev ** 2 - R (2).Std_Dev ** 2
+           - 2.0 * R (2).Gradient (1) * R (2).Gradient (3) * 0.001 * 0.002)
+           < 1.0E-12,
+         "thin correlated");
+      N.Thin_Naca4 ((0.0, 0.01), (0.4, 0.0), (0.05, 0.0), R, Ok, E);
+      Assert
+        (Ok and then N.Unc.Image (R (2).Note) = "near_limit: m",
+         "thin near limit");
+      N.Thin_Naca4 ((0.8, 0.0), (0.4, 0.0), (0.05, 0.0), R, Ok, E);
+      Assert
+        (not Ok and then E.Name (1 .. E.Name_Length) = "m", "thin error");
+      --  Fourier.
+      for Order in 1 .. 3 loop
+         N.Thin_Naca4_Fourier (0.04, 0.4, Order, Fl, Ok, E);
+         N.Thin_Naca4_Fourier ((0.04, 0.001), (0.4, 0.01), Order, F, Ok, E);
+         Assert (Ok and then F.Value = Fl, "fourier bits");
+         for J in 1 .. 2 loop
+            declare
+               A : array (1 .. 2) of Long_Float := [0.04, 0.4];
+               B : array (1 .. 2) of Long_Float := [0.04, 0.4];
+            begin
+               A (J) := A (J) - H;
+               B (J) := B (J) + H;
+               N.Thin_Naca4_Fourier (A (1), A (2), Order, Fa, Ok, E);
+               N.Thin_Naca4_Fourier (B (1), B (2), Order, Fb, Ok, E);
+               Assert
+                 (abs (F.Gradient (J) - (Fb - Fa) / (2.0 * H)) < 1.0E-4,
+                  "fourier gradient");
+            end;
+         end loop;
+      end loop;
+      N.Thin_Naca4_Fourier ((0.04, 0.001), (0.4, 0.01), 2, F, Ok, E);
+      N.Thin_Naca4_Fourier ((0.04, 0.001), (0.4, 0.01), 2, Cor2, F2, Ok, E);
+      Assert
+        (Ok
+         and then abs (F2.Std_Dev
+           - abs (F.Gradient (1) * 0.001 + F.Gradient (2) * 0.01))
+           < 1.0E-12,
+         "fourier correlated");
+      N.Thin_Naca4_Fourier ((0.04, 0.001), (0.4, 0.01), 0, F, Ok, E);
+      Assert
+        (not Ok and then E.Name (1 .. E.Name_Length) = "n",
+         "fourier error");
+   end Check_Thin;
+
    procedure Check_More_Float is new Check_More (Float);
    procedure Check_More_Long is new Check_More (Long_Float);
    procedure Check_Float is new Check (Float);
@@ -715,6 +805,7 @@ package body Uncertain_Tests is
         (T, Check_Naca4_Camber'Access, "measured naca4 camber and max");
       Register_Routine (T, Check_Naca5'Access, "measured naca5");
       Register_Routine (T, Check_Naca6'Access, "measured naca6");
+      Register_Routine (T, Check_Thin'Access, "measured thin airfoil");
       Register_Routine (T, Check_Joukowski'Access, "measured joukowski f64");
       Register_Routine
         (T, Check_Joukowski_Float'Access, "measured joukowski f32");
