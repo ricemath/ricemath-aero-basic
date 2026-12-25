@@ -90,7 +90,29 @@ invalid input t: must be at most 1
 
 Each package is generic over a float type `Real`. The examples use `Long_Float` and write `Naca4`, `Naca5`, `Joukowski`, `Thin_Airfoil`, `Nodes`, `Linalg`, `Lifting_Line` and `Vlm` for the instances, for example `package Naca4 is new Ricemath_Aero_Basic.Naca4 (Long_Float);`. Each procedure sets `Ok`. When `Ok` is `False`, `E` holds the error and the result is not valid. Angles are in radians. Lengths are chord fractions. A result of more than one value is an array.
 
-Not in this language: batch_kernel, elliptic_wing_batch, hess_smith, naca4_camber_batch, naca4_thickness, naca4_thickness_batch
+Not in this language: batch_kernel, elliptic_wing_batch, naca4_camber_batch, naca4_thickness, naca4_thickness_batch
+
+### Hess_Smith
+
+**In plain words:** Finds the lift, the moment and the surface pressure of any airfoil that you describe with corner points. You need it when the airfoil is not a simple standard shape.
+
+**Call:** `Panel.Hess_Smith (Nodes, Alpha, Work, Cp, Result, Ok, E)`
+
+**Inputs:** `Nodes` holds `N + 1` points as `x0, y0, x1, y1, ...`, from the trailing edge along the lower surface to the leading edge and back along the upper surface. `Alpha` is the angle of attack in radians. `Work` needs `(N + 1) * (N + 2)` values. `Cp` needs `N` values, where `N` is the panel count.
+
+**Result:** `Result (0)` is the lift from the circulation, `Result (1)` is the lift from the pressure, and `Result (2)` is the moment about the point (0, 0), positive nose up. `Cp` holds the pressure of each panel.
+
+**Errors:** `Invalid_Input` with the name `nodes` (fewer than four points, a value that is not finite, or a panel of zero length), `alpha`, `work` (too short) or `cp` (length is not `N`). `Singular` and `Not_Finite` are also possible.
+
+**Example:**
+
+```ada
+Panel.Hess_Smith (Nodes, Alpha, Work, Cp, Result, Ok, E);
+```
+
+The three values of `Result` are the lift from the circulation, the lift from the pressure and the moment. Check `Ok` before you read them.
+
+**Method:** It puts a source and a vortex on each panel and solves the linear equations for the flow, with the Hess-Smith method.
 
 ### Naca4_Surface
 
