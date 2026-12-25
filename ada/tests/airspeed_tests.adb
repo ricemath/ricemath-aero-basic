@@ -1,4 +1,5 @@
 with AUnit.Assertions; use AUnit.Assertions;
+with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Fixture_Reader;
 with Ricemath_Aero_Basic; use Ricemath_Aero_Basic;
 with Ricemath_Aero_Basic.Airspeed;
