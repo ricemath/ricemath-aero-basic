@@ -487,6 +487,6 @@ fn header_covers_every_export() {
         assert!(!plain.contains(name), "{name} in the plain header");
         n += 1;
     }
-    assert_eq!(n, 52);
+    assert_eq!(n, 60);
     assert!(header.contains("const char *rm_aero_basic_note_text(uint32_t note);"));
 }

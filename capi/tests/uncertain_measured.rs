@@ -401,7 +401,7 @@ fn header_covers_every_measured_export() {
         assert!(line.ends_with("RmAerobasicErrorDetail *detail);"), "{name}");
         n += 1;
     }
-    assert_eq!(n, 52);
+    assert_eq!(n, 60);
 }
 
 /// Given the header, when a C99 program with four threads links the library, then it passes.
