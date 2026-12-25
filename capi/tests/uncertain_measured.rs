@@ -2,6 +2,9 @@
 //! the results, notes, failures, threads and header agree with the plain and propagate calls.
 #![cfg(test)]
 
+mod tool_present;
+use tool_present::tool_present;
+
 use core::ptr::{null, null_mut};
 use ricemath_aero_basic as aero;
 use ricemath_aero_basic_capi::RmAerobasicErrorDetail;
@@ -407,6 +410,9 @@ fn header_covers_every_measured_export() {
 /// Given the header, when a C99 program with four threads links the library, then it passes.
 #[test]
 fn c99_four_threads() {
+    if !tool_present("cc", "--version") {
+        return;
+    }
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let lib = root.join("../target/debug/libricemath_aero_basic_capi.a");
     if !lib.exists() {

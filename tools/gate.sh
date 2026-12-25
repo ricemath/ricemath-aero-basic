@@ -59,6 +59,7 @@ case "$script_dir" in
 esac
 cd "$script_dir/.."
 export CARGO_NET_OFFLINE=true
+export RICEMATH_REPO_TESTS=1
 J="-j 2"
 
 for tool in c++ cargo clang-tidy cppcheck dotnet g++ gcc gnat gnatcheck gnatformat gnatprove gprbuild javac java javadoc jar node ruff rustup tsc; do
