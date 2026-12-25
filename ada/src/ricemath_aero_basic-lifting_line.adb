@@ -168,23 +168,29 @@ is
       D := 1.0 + A0.Value / Pa;
       Val := A0.Value * Alpha.Value / D;
       G1 :=
-        [A0.Value * A0.Value * Alpha.Value
+        [A0.Value
+         * A0.Value
+         * Alpha.Value
          / (Pi_R * Aspect_Ratio.Value * Aspect_Ratio.Value * D * D),
          Alpha.Value / (D * D),
          A0.Value / D];
       G2 :=
-        [2.0 * Val * G1 (1) / Pa
-         - Val * Val / (Pa * Aspect_Ratio.Value),
+        [2.0 * Val * G1 (1) / Pa - Val * Val / (Pa * Aspect_Ratio.Value),
          2.0 * Val * G1 (2) / Pa,
          2.0 * Val * G1 (3) / Pa];
-      for G of G1 & G2 loop
-         Ops.Finite (G, Ok, E);
-         if not Ok then
-            return;
+      for K in 1 .. 3 loop
+         if Ok then
+            Ops.Finite (G1 (K), Ok, E);
+         end if;
+         if Ok then
+            Ops.Finite (G2 (K), Ok, E);
          end if;
       end loop;
+      if not Ok then
+         return;
+      end if;
       if Unc.Near_Limit_Of
-          (Aspect_Ratio.Value, Aspect_Ratio.Std_Dev, 0.0, Real'Last)
+           (Aspect_Ratio.Value, Aspect_Ratio.Std_Dev, 0.0, Real'Last)
       then
          Note := Unc.Near ("aspect_ratio");
       elsif Unc.Near_Limit_Of (A0.Value, A0.Std_Dev, 0.0, Real'Last) then
