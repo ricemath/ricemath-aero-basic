@@ -129,6 +129,49 @@ def documentation() -> dict[str, Any]:
         ("naca6_mean_line_g_h", ["g", "h"], "6-series constants, dimensionless."),
     ):
         info[name] = (family_inputs, fields, text)
+    r0 = "Earth radius. Unit: m. Positive, finite; the standard uses 6356766."
+    for name, units, fields, text in (
+        (
+            "standard_atmosphere",
+            {"h": "Geopotential altitude. Unit: m. From -5000 to 84852."},
+            ["T", "P", "rho", "a"],
+            "Gives temperature (K), pressure (Pa), density (kg/m^3) and speed of sound (m/s).",
+        ),
+        (
+            "geopotential_altitude",
+            {"z": "Geometric altitude. Unit: m. Finite.", "r0": r0},
+            ["value"],
+            "Gives the geopotential altitude in m.",
+        ),
+        (
+            "geometric_altitude",
+            {"h": "Geopotential altitude. Unit: m. Finite.", "r0": r0},
+            ["value"],
+            "Gives the geometric altitude in m.",
+        ),
+        (
+            "pressure_altitude",
+            {"p": "Standard pressure. Unit: Pa. Positive, finite, inside the model."},
+            ["value"],
+            "Gives the geopotential altitude in m of a standard pressure.",
+        ),
+        (
+            "density_altitude",
+            {"rho": "Standard density. Unit: kg/m^3. Positive, finite, inside the model."},
+            ["value"],
+            "Gives the geopotential altitude in m of a standard density.",
+        ),
+        (
+            "prandtl_glauert",
+            {
+                "value": "Incompressible value. Unit: none. Finite.",
+                "mach": "Mach number. Unit: none. From 0 to below 1.",
+            },
+            ["value"],
+            "Gives the Prandtl-Glauert corrected value.",
+        ),
+    ):
+        info[name] = (units, fields, text)
     return info
 
 

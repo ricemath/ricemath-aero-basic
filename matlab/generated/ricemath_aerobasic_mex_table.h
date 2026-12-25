@@ -728,6 +728,84 @@ static int32_t rm_mex_buffer_lifting_line_general(const mxArray *p[], int single
   *result = rm_pack(out, 3, keys, NULL);
   return code;
 }
+static int32_t rm_mex_standard_atmosphere(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_standard_atmosphere((double)a[0], out, d);
+}
+
+static int32_t rm_mex_standard_atmosphere_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_standard_atmosphere_f32((float)a[0], out, d);
+}
+
+static const char *const rm_mex_fields_standard_atmosphere[] = {"T", "P", "rho", "a"};
+static int32_t rm_mex_geopotential_altitude(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_geopotential_altitude((double)a[0], (double)a[1], out, d);
+}
+
+static int32_t rm_mex_geopotential_altitude_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_geopotential_altitude_f32((float)a[0], (float)a[1], out, d);
+}
+
+static const char *const rm_mex_fields_geopotential_altitude[] = {"value"};
+static int32_t rm_mex_geometric_altitude(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_geometric_altitude((double)a[0], (double)a[1], out, d);
+}
+
+static int32_t rm_mex_geometric_altitude_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_geometric_altitude_f32((float)a[0], (float)a[1], out, d);
+}
+
+static const char *const rm_mex_fields_geometric_altitude[] = {"value"};
+static int32_t rm_mex_pressure_altitude(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_pressure_altitude((double)a[0], out, d);
+}
+
+static int32_t rm_mex_pressure_altitude_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_pressure_altitude_f32((float)a[0], out, d);
+}
+
+static const char *const rm_mex_fields_pressure_altitude[] = {"value"};
+static int32_t rm_mex_density_altitude(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_density_altitude((double)a[0], out, d);
+}
+
+static int32_t rm_mex_density_altitude_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_density_altitude_f32((float)a[0], out, d);
+}
+
+static const char *const rm_mex_fields_density_altitude[] = {"value"};
+static int32_t rm_mex_prandtl_glauert(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_prandtl_glauert((double)a[0], (double)a[1], out, d);
+}
+
+static int32_t rm_mex_prandtl_glauert_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_prandtl_glauert_f32((float)a[0], (float)a[1], out, d);
+}
+
+static const char *const rm_mex_fields_prandtl_glauert[] = {"value"};
 typedef struct { mxArray *fn; int failed; char text[192]; } RmSectionContext;
 static double rm_section_value(size_t station, double angle, RmSectionContext *ctx)
 {
@@ -798,7 +876,7 @@ static int32_t rm_mex_buffer_lifting_line_nonlinear(const mxArray *p[], int sing
   *result = rm_pack(out, 3, keys, NULL);
   return code;
 }
-#define RM_MEX_COUNT 27
+#define RM_MEX_COUNT 33
 static const RmMexEntry rm_mex_table[] = {
   {"naca4_thickness", 3, "ddi", 1, rm_mex_fields_naca4_thickness, rm_mex_naca4_thickness, rm_mex_naca4_thickness_f32},
   {"naca4_camber", 3, "ddd", 2, rm_mex_fields_naca4_camber, rm_mex_naca4_camber, rm_mex_naca4_camber_f32},
@@ -827,6 +905,12 @@ static const RmMexEntry rm_mex_table[] = {
   {"head_h1_cb", 1, "d", 1, rm_mex_fields_head_h1_cb, rm_mex_head_h1_cb, rm_mex_head_h1_cb_f32},
   {"head_entrainment_f_cb", 1, "d", 1, rm_mex_fields_head_entrainment_f_cb, rm_mex_head_entrainment_f_cb, rm_mex_head_entrainment_f_cb_f32},
   {"ludwieg_tillmann_cf", 2, "dd", 1, rm_mex_fields_ludwieg_tillmann_cf, rm_mex_ludwieg_tillmann_cf, rm_mex_ludwieg_tillmann_cf_f32},
+  {"standard_atmosphere", 1, "d", 4, rm_mex_fields_standard_atmosphere, rm_mex_standard_atmosphere, rm_mex_standard_atmosphere_f32},
+  {"geopotential_altitude", 2, "dd", 1, rm_mex_fields_geopotential_altitude, rm_mex_geopotential_altitude, rm_mex_geopotential_altitude_f32},
+  {"geometric_altitude", 2, "dd", 1, rm_mex_fields_geometric_altitude, rm_mex_geometric_altitude, rm_mex_geometric_altitude_f32},
+  {"pressure_altitude", 1, "d", 1, rm_mex_fields_pressure_altitude, rm_mex_pressure_altitude, rm_mex_pressure_altitude_f32},
+  {"density_altitude", 1, "d", 1, rm_mex_fields_density_altitude, rm_mex_density_altitude, rm_mex_density_altitude_f32},
+  {"prandtl_glauert", 2, "dd", 1, rm_mex_fields_prandtl_glauert, rm_mex_prandtl_glauert, rm_mex_prandtl_glauert_f32},
 };
 typedef struct { const char *name; int nreal; const char *const *names;
   int32_t (*call)(const double *, const double *, const double *,
