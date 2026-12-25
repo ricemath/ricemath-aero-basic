@@ -160,7 +160,7 @@ fn oracle_output_is_reproducible() {
                     "oracle failed: {}",
                     String::from_utf8_lossy(&o.stderr)
                 );
-                let _ = std::io::Write::write_all(&mut std::io::stderr(), format!("SKIP: oracle replay needs Python with mpmath\n").as_bytes());
+                let _ = std::io::Write::write_all(&mut std::io::stderr(), "SKIP: oracle replay needs Python with mpmath\n".as_bytes());
                 return;
             }
             Err(error) => {
