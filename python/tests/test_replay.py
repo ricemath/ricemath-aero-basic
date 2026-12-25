@@ -13,7 +13,7 @@ def test_every_fixture_row_has_the_bits_of_the_core(name: str) -> None:
     """Each row gives the result bits, or the status and the argument name, of the core."""
     module = layer(name)
     lines = rows()
-    # Expanded wing references are replayed by test_general.py, the atmosphere by test_atmosphere.py.
+    # test_general.py replays the expanded wings and test_atmosphere.py the atmosphere.
     expanded = {
         n + suffix
         for n in (
