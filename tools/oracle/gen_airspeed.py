@@ -29,7 +29,7 @@ GENERATOR = "tools/oracle/gen_airspeed.py"
 VERSION = "1.0"
 HEADER_PREFIX = "# generator: tools/oracle/gen_fixtures.py "
 
-mp.mp.prec = 169
+mp.mp.dps = 50
 G = mp.mpf("1.4")
 RGAS = mp.mpf("8.31432") / mp.mpf("0.0289644")
 P0 = mp.mpf("101325")
@@ -160,7 +160,7 @@ def rows() -> list[tuple[str, list[str], Num]]:
 def fixture_text() -> str:
     """Return the fixture text (deterministic: no date, no clock)."""
     head = f"{HEADER_PREFIX}is not the writer; written by {GENERATOR} {VERSION}"
-    head += f"; mpmath {mp.__version__}; 50 digits"
+    head += f"; mpmath {mp.__version__}; {mp.mp.dps} digits"
     cols = "function\tcase\targs\tvalue"
     body = ["\t".join((f, "-", ",".join(a), str(mp.nstr(v, 40)))) for f, a, v in rows()]
     note = "# file: independent airspeed and viscosity reference values; inputs are exact decimals"

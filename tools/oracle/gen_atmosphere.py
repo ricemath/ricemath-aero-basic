@@ -145,9 +145,10 @@ def sha(path: pathlib.Path) -> str:
 def update_manifest(
     fixture: pathlib.Path, name: str = FIXTURE, generator: str = GENERATOR
 ) -> None:
-    """Replace or append only the two lines of one fixture and its generator; every other line stays as it is."""
+    """Replace or append only the two lines of one fixture; keep every other line."""
     manifest = ROOT / "tests/fixtures/MANIFEST"
-    body = [t for t in fixture.read_text(encoding="utf-8").splitlines() if not t.startswith("#")]
+    lines = fixture.read_text(encoding="utf-8").splitlines()
+    body = [t for t in lines if not t.startswith("#")]
     mine = {
         name: sha(fixture) + "  " + str(len(body) - 1) + "  " + name,
         generator: sha(ROOT / generator) + "  0  " + generator,
@@ -167,7 +168,7 @@ def main(
     text: Callable[[], str] | None = None,
     label: str = "atmosphere",
 ) -> None:
-    """Write the fixture, and update the MANIFEST lines unless --no-manifest is given."""
+    """Write the fixture; update the MANIFEST unless --no-manifest is given."""
     ap = argparse.ArgumentParser(description=label + " oracle fixture writer")
     ap.add_argument("--out", default=str(ROOT / name))
     ap.add_argument("--no-manifest", action="store_true")
