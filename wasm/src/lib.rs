@@ -208,6 +208,15 @@ fn body<T: Float>(f: usize, args: &[f64], out: &mut Vec<f64>) -> Result<(), Inne
         38 => scalar!(args, out, [p] => [aero::atmosphere::pressure_altitude::<T>(g(p))?]),
         39 => scalar!(args, out, [rho] => [aero::atmosphere::density_altitude::<T>(g(rho))?]),
         40 => scalar!(args, out, [v, mach] => [aero::atmosphere::prandtl_glauert::<T>(g(v), g(mach))?]),
+        41..=74 => airspeed::<T>(f, args, out)?,
+        _ => return Err(Inner::Bad("unknown function number")),
+    }
+    Ok(())
+}
+/// Functions 41 to 74: the airspeed and viscosity functions, each with scalar inputs and one result.
+#[rustfmt::skip]
+fn airspeed<T: Float>(f: usize, args: &[f64], out: &mut Vec<f64>) -> Result<(), Inner> {
+    match f {
         41 => scalar!(args, out, [mach, static_pressure, gamma] => [aero::airspeed::impact_pressure_gamma::<T>(g(mach), g(static_pressure), g(gamma))?]),
         42 => scalar!(args, out, [mach, static_pressure] => [aero::airspeed::impact_pressure::<T>(g(mach), g(static_pressure))?]),
         43 => scalar!(args, out, [qc, static_pressure, gamma] => [aero::airspeed::mach_from_impact_pressure_gamma::<T>(g(qc), g(static_pressure), g(gamma))?]),
