@@ -1,4 +1,5 @@
 # Changelog
+- Add the airspeed functions for numbers with an uncertainty (`mach_from_impact_pressure_u`, `cas_from_mach_u`, `tas_from_cas_u`, `total_temperature_u`) to Go, WebAssembly/JavaScript and the Excel add-in over JavaScript; Ada already had them (checked, no change).
 - Add Ada `Measured` overloads of `Mach_From_Impact_Pressure`, `Cas_From_Mach`, `Tas_From_Cas` and `Total_Temperature`, so the Ada coverage test passes for the four new C uncertain forms.
 - Add C uncertainty exports (`_u` and `_propagate`, double and float) and bindings with tests for `mach_from_impact_pressure_u`, `cas_from_mach_u`, `tas_from_cas_u` and `total_temperature_u` across C, C#, Java, Python, Perl, MATLAB/Octave, R, Fortran, COBOL and Excel XLL.
 - The gate step "Ada: gnatcheck" removes the old `gnatcheck.out`, and when gnatcheck fails it prints each finding (file, line, column and rule text) of that report, or its output and the report path when there is none.

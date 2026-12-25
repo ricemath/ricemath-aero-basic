@@ -5,3 +5,4 @@ wasm: SHAPES+apply arms added in wasm/src/measured.rs; next build check, JS test
 wasm done+committed (node test pass)
 excel: generator extended to functions_air.ts, 4 _u added+registered, functions.json regen; now docs/excel.md sections + other docs + ada
 excel done+committed; next ada, then docs pages (functions.md, go/ada/wasm pages, CHANGELOG)
+ada: already has 4 Measured forms+test; no change. next docs
