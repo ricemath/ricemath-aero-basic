@@ -57,7 +57,35 @@ static bool as_close(const char *function, double got, double want) {
   if (strcmp(function, "prandtl_glauert") == 0) { return diff <= 1e-14 * nf_abs(want) + 1e-300; }
   return diff <= 1e-12 * nf_abs(want) + 1e-300;
 }
-/* Reads a reference file: function, case, args, value; each row is replayed through its UDF. */
+static size_t as_atmosphere_index(const char *function, const char *test_case) {
+  static const char *const k_cases[] = {"T", "P", "rho", "a"};
+  size_t index = 0;
+  for (size_t i = 0; i < 4u && strcmp(function, "standard_atmosphere") == 0; i++) {
+    if (strcmp(test_case, k_cases[i]) == 0) { index = i; }
+  }
+  return index;
+}
+/* One row: function, case, args, value. */
+static void as_row(char **f, size_t *diffs) {
+  char symbol_name[AS_NAME_CAP + 8u];
+  (void)snprintf(symbol_name, sizeof symbol_name, "xll_%s", f[0]);
+  FARPROC proc = GetProcAddress(g_xll, symbol_name);
+  check(proc != NULL, symbol_name);
+  char *tok[NF_TOK_CAP] = {0};
+  const size_t na = nf_tokens(f[2], ',', tok);
+  double a[NF_TOKENS] = {0};
+  for (size_t i = 0; i < na && i < NF_TOKENS; i++) { a[i] = strtod(tok[i], NULL); }
+  double got = 0.0;
+  const XLOPER12 *r = proc != NULL && na <= NF_TOKENS ? call_doubles(proc, a, na) : NULL;
+  const bool scalar = r != NULL && r->xltype == xltypeNum;
+  if (scalar) { got = r->val.num; }
+  const bool ok = scalar || nf_value(r, as_atmosphere_index(f[0], f[1]), &got);
+  check(ok, f[0]);
+  if (!ok || as_close(f[0], got, strtod(f[3], NULL))) { return; }
+  if (*diffs < 5u) { (void)printf("DIFF: %s %s %s: got %.17g want %s\n", f[0], f[1], f[2], got, f[3]); }
+  (*diffs)++;
+}
+/* Reads a reference file: each row is replayed through its UDF. */
 static size_t as_file(const char *dir, const char *name, size_t *diffs) {
   FILE *file = nf_open(dir, name);
   if (file == NULL) { return 0; }
@@ -66,44 +94,26 @@ static size_t as_file(const char *dir, const char *name, size_t *diffs) {
   while (fgets(line, (int)sizeof line, file) != NULL) {
     char *f[NF_FIELDS] = {0};
     if (line[0] == '#' || strncmp(line, "function", 8) == 0 || nf_fields(line, f) < 4u) { continue; }
-    char symbol_name[AS_NAME_CAP + 8u];
-    (void)snprintf(symbol_name, sizeof symbol_name, "xll_%s", f[0]);
-    FARPROC proc = GetProcAddress(g_xll, symbol_name);
-    check(proc != NULL, symbol_name);
-    char *tok[NF_TOK_CAP] = {0};
-    const size_t na = nf_tokens(f[2], ',', tok);
-    double a[NF_TOKENS] = {0};
-    for (size_t i = 0; i < na && i < NF_TOKENS; i++) { a[i] = strtod(tok[i], NULL); }
-    static const char *const k_atmosphere_cases[] = {"T", "P", "rho", "a"};
-    size_t index = 0;
-    for (size_t i = 0; i < 4u; i++) { if (strcmp(f[1], k_atmosphere_cases[i]) == 0 && strcmp(f[0], "standard_atmosphere") == 0) { index = i; } }
-    double got = 0.0;
-    const XLOPER12 *r = proc != NULL && na <= NF_TOKENS ? call_doubles(proc, a, na) : NULL;
-    const bool ok = r != NULL && (r->xltype == xltypeNum ? (got = r->val.num, true) : nf_value(r, index, &got));
-    check(ok, f[0]);
-    if (ok && !as_close(f[0], got, strtod(f[3], NULL))) {
-      if (*diffs < 5u) { (void)printf("DIFF: %s %s %s: got %.17g want %s\n", f[0], f[1], f[2], got, f[3]); }
-      (*diffs)++;
-    }
+    as_row(f, diffs);
     rows++;
   }
   (void)fclose(file);
   return rows;
 }
+static double g_as_out[4];
 /* One valid input per function: the UDF gives the bits of the C export. */
-#define AB(fn, ...) do { \
-    double o_[4] = {0}; \
-    const double v_[] = {__VA_ARGS__}; \
-    bits_case("xll_" #fn, rm_aerobasic_##fn(__VA_ARGS__, o_, NULL), o_, 1, v_, sizeof v_ / sizeof v_[0]); \
-  } while (0)
+static void as_bits(const char *name, int32_t code, const double *args, size_t n) { bits_case(name, code, g_as_out, 1, args, n); }
 /* One invalid input per function: the UDF gives #NUM! as the C library refuses it. */
-#define AE(fn, ...) do { \
-    FARPROC p_ = GetProcAddress(g_xll, "xll_" #fn); \
-    const double v_[] = {__VA_ARGS__}; \
-    double o_[4] = {0}; \
-    check(rm_aerobasic_##fn(__VA_ARGS__, o_, NULL) != 0, #fn " invalid input is refused by the C library"); \
-    check(p_ != NULL && is_err(call_doubles(p_, v_, sizeof v_ / sizeof v_[0]), xlerrNum), #fn " invalid input gives #NUM!"); \
-  } while (0)
+static void as_err(const char *name, int32_t code, const double *args, size_t n) {
+  check(code != 0, name);
+  FARPROC proc = GetProcAddress(g_xll, name);
+  check(proc != NULL, name);
+  if (proc == NULL) { return; }
+  check(is_err(call_doubles(proc, args, n), xlerrNum), name);
+}
+#define AS_COUNT(...) (sizeof((const double[]){__VA_ARGS__}) / sizeof(double))
+#define AB(fn, ...) as_bits("xll_" #fn, rm_aerobasic_##fn(__VA_ARGS__, g_as_out, NULL), (const double[]){__VA_ARGS__}, AS_COUNT(__VA_ARGS__))
+#define AE(fn, ...) as_err("xll_" #fn, rm_aerobasic_##fn(__VA_ARGS__, g_as_out, NULL), (const double[]){__VA_ARGS__}, AS_COUNT(__VA_ARGS__))
 static void as_bits_cases(void) {
   AB(cas_from_mach, 0.8, 26436.0);
   AB(cas_from_mach_at_altitude, 0.8, 5000.0);
@@ -187,12 +197,8 @@ static void as_error_cases(void) {
   AE(tas_from_mach, 0.8, -288.15);
   AE(tas_from_mach_at_altitude, -0.8, 5000.0);
   AE(total_temperature, -288.15, 0.8, 0.85);
-  FnD1 feet = NULL;
-  FnD1 knots = NULL;
-  if (symbol("xll_feet_to_m", sizeof feet, (void *)&feet) != NULL && symbol("xll_knots_to_ms", sizeof knots, (void *)&knots) != NULL) {
-    check(is_err(feet(NAN), xlerrNum), "feet_to_m not a number gives #NUM!");
-    check(is_err(knots(NAN), xlerrNum), "knots_to_ms not a number gives #NUM!");
-  }
+  AE(feet_to_m, NAN);
+  AE(knots_to_ms, NAN);
 }
 /* Given a folder without one UDF, when the coverage test runs, then it fails and names that function. */
 static void as_coverage_cases(void) {
