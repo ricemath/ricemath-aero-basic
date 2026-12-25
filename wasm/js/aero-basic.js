@@ -116,6 +116,13 @@ const MEMBERS = [
   ['pressureAltitude', 'pressure_altitude', ['p'], 'value'],
   ['densityAltitude', 'density_altitude', ['rho'], 'value'],
   ['prandtlGlauert', 'prandtl_glauert', ['value', 'mach'], 'value'],
+  ['casFromMachAtAltitude', 'cas_from_mach_at_altitude', ['mach', 'altitude'], 'value'],
+  ['machFromCasAtAltitude', 'mach_from_cas_at_altitude', ['cas', 'altitude'], 'value'],
+  ['tasFromMachAtAltitude', 'tas_from_mach_at_altitude', ['mach', 'altitude'], 'value'],
+  ['tasFromCasAtAltitude', 'tas_from_cas_at_altitude', ['cas', 'altitude'], 'value'],
+  ['casFromTasAtAltitude', 'cas_from_tas_at_altitude', ['tas', 'altitude'], 'value'],
+  ['easFromCasAtAltitude', 'eas_from_cas_at_altitude', ['cas', 'altitude'], 'value'],
+  ['dynamicPressureAtAltitude', 'dynamic_pressure_at_altitude', ['mach', 'altitude'], 'value'],
 ];
 
 const DECODER = new TextDecoder();

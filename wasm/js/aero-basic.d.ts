@@ -134,6 +134,13 @@ export interface Functions {
   pressureAltitude(p: number): number;
   densityAltitude(rho: number): number;
   prandtlGlauert(value: number, mach: number): number;
+  casFromMachAtAltitude(mach: number, altitude: number): number;
+  machFromCasAtAltitude(cas: number, altitude: number): number;
+  tasFromMachAtAltitude(mach: number, altitude: number): number;
+  tasFromCasAtAltitude(cas: number, altitude: number): number;
+  casFromTasAtAltitude(tas: number, altitude: number): number;
+  easFromCasAtAltitude(cas: number, altitude: number): number;
+  dynamicPressureAtAltitude(mach: number, altitude: number): number;
 }
 
 /** The loaded module. */
