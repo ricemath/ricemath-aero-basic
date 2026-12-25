@@ -120,6 +120,40 @@ The package exports `load`, `STATUS` and `AeroBasicError`. `load(source?)` gives
 | [`headEntrainmentFCb`](#head_entrainment_f_cb) | Gives you the entrainment rate of a turbulent boundary layer from its shape parameter H1. |
 | [`ludwiegTillmannCf`](#ludwieg_tillmann_cf) | Gives you the skin-friction coefficient of a turbulent boundary layer. |
 | [`solveDense`](#solve_dense) | Solves a set of linear equations. |
+| [`impactPressure`](#impact_pressure) | Gives the impact pressure qc, the pressure that a Pitot tube reads above the static pressure. |
+| [`impactPressureGamma`](#impact_pressure_gamma) | Gives the impact pressure for a gas with the ratio of specific heats gamma. |
+| [`machFromImpactPressure`](#mach_from_impact_pressure) | Gives the Mach number from the impact pressure qc and the static pressure. |
+| [`machFromImpactPressureGamma`](#mach_from_impact_pressure_gamma) | Gives the Mach number from qc and the static pressure for a gas with gamma. |
+| [`casFromMach`](#cas_from_mach) | Gives the calibrated airspeed (CAS) from the Mach number and the static pressure. |
+| [`machFromCas`](#mach_from_cas) | Gives the Mach number from the calibrated airspeed and the static pressure. |
+| [`tasFromMach`](#tas_from_mach) | Gives the true airspeed (TAS) from the Mach number and the static temperature. |
+| [`machFromTas`](#mach_from_tas) | Gives the Mach number from the true airspeed and the static temperature. |
+| [`casFromTas`](#cas_from_tas) | Gives the calibrated airspeed from the true airspeed, the static pressure and the static temperature. |
+| [`tasFromCas`](#tas_from_cas) | Gives the true airspeed from the calibrated airspeed, the static pressure and the static temperature. |
+| [`easFromMach`](#eas_from_mach) | Gives the equivalent airspeed (EAS) from the Mach number and the static pressure. |
+| [`easFromTas`](#eas_from_tas) | Gives the equivalent airspeed from the true airspeed and the air density. |
+| [`tasFromEas`](#tas_from_eas) | Gives the true airspeed from the equivalent airspeed and the air density. |
+| [`easFromCas`](#eas_from_cas) | Gives the equivalent airspeed from the calibrated airspeed and the static pressure. |
+| [`dynamicPressure`](#dynamic_pressure) | Gives the dynamic pressure from the Mach number and the static pressure. |
+| [`dynamicPressureGamma`](#dynamic_pressure_gamma) | Gives the dynamic pressure from the Mach number, the static pressure and gamma. |
+| [`dynamicPressureFromTas`](#dynamic_pressure_from_tas) | Gives the dynamic pressure from the true airspeed and the air density. |
+| [`compressibilityRatio`](#compressibility_ratio) | Gives the ratio of the impact pressure to the dynamic pressure; it is 1 at Mach 0. |
+| [`totalTemperature`](#total_temperature) | Gives the total temperature from the static temperature, the Mach number and the recovery factor. |
+| [`staticTemperature`](#static_temperature) | Gives the static temperature from the total temperature, the Mach number and the recovery factor. |
+| [`knotsToMs`](#knots_to_ms) | Changes a speed in knots to metres per second (1852/3600). |
+| [`feetToM`](#feet_to_m) | Changes a length in feet to metres (0.3048). |
+| [`impactPressureAtAltitude`](#impact_pressure_at_altitude) | Gives the impact pressure at a geopotential altitude of the standard atmosphere. |
+| [`casFromMachAtAltitude`](#cas_from_mach_at_altitude) | Gives the calibrated airspeed from the Mach number at an altitude of the standard atmosphere. |
+| [`machFromCasAtAltitude`](#mach_from_cas_at_altitude) | Gives the Mach number from the calibrated airspeed at an altitude of the standard atmosphere. |
+| [`tasFromMachAtAltitude`](#tas_from_mach_at_altitude) | Gives the true airspeed from the Mach number at an altitude of the standard atmosphere. |
+| [`tasFromCasAtAltitude`](#tas_from_cas_at_altitude) | Gives the true airspeed from the calibrated airspeed at an altitude of the standard atmosphere. |
+| [`casFromTasAtAltitude`](#cas_from_tas_at_altitude) | Gives the calibrated airspeed from the true airspeed at an altitude of the standard atmosphere. |
+| [`easFromCasAtAltitude`](#eas_from_cas_at_altitude) | Gives the equivalent airspeed from the calibrated airspeed at an altitude of the standard atmosphere. |
+| [`dynamicPressureAtAltitude`](#dynamic_pressure_at_altitude) | Gives the dynamic pressure from the Mach number at an altitude of the standard atmosphere. |
+| [`sutherlandViscosity`](#sutherland_viscosity) | Gives the dynamic viscosity of a gas with the law of Sutherland. |
+| [`kinematicViscosity`](#kinematic_viscosity) | Gives the kinematic viscosity: the dynamic viscosity divided by the density. |
+| [`reynoldsNumber`](#reynolds_number) | Gives the Reynolds number from the density, the speed, a length and the dynamic viscosity. |
+| [`reynoldsPerLength`](#reynolds_per_length) | Gives the Reynolds number for one metre of length from the Mach number, the static pressure, the static temperature and the dynamic viscosity. |
 | `call(name, args)` | Calls a function by its name in `functionNames` and gives a list. |
 
 The argument `te` is 0 (open trailing edge) or 1 (closed). The angle of attack and all angles are in radians. Each section has the name of the Rust function in its heading, because the plain words are the same for every language: the JavaScript name is in the call.
@@ -1013,6 +1047,652 @@ Not in this language: lifting_line_nonlinear
 
   ```text
   {"g":-0.20171320486001365,"h":-0.5}
+  ```
+
+### `impact_pressure`
+
+**In plain words:** Gives the impact pressure qc, the pressure that a Pitot tube reads above the static pressure.
+
+- **Call:** `m.f64.impactPressure(0.8, 95000.0)`. Use `m.f32` for single precision.
+- **Inputs:** Mach number (no unit, 0 or more); static_pressure in Pa (above 0). All inputs must be finite numbers.
+- **Result:** one number in Pa.
+- **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
+- **Method:** the Rust function `impact_pressure`, the same result bits as the native library.
+- **Example:**
+
+  ```js
+  console.log(m.f64.impactPressure(0.8, 95000.0));
+  ```
+
+  ```text
+  49812.300908071564
+  ```
+
+### `impact_pressure_gamma`
+
+**In plain words:** Gives the impact pressure for a gas with the ratio of specific heats gamma.
+
+- **Call:** `m.f64.impactPressureGamma(0.8, 95000.0, 1.3)`. Use `m.f32` for single precision.
+- **Inputs:** Mach number (no unit, 0 or more); static_pressure in Pa (above 0); gamma, no unit (above 1). All inputs must be finite numbers.
+- **Result:** one number in Pa.
+- **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
+- **Method:** the Rust function `impact_pressure_gamma`, the same result bits as the native library.
+- **Example:**
+
+  ```js
+  console.log(m.f64.impactPressureGamma(0.8, 95000.0, 1.3));
+  ```
+
+  ```text
+  46330.536183348006
+  ```
+
+### `mach_from_impact_pressure`
+
+**In plain words:** Gives the Mach number from the impact pressure qc and the static pressure.
+
+- **Call:** `m.f64.machFromImpactPressure(12000.0, 95000.0)`. Use `m.f32` for single precision.
+- **Inputs:** qc in Pa (0 or more); static_pressure in Pa (above 0). All inputs must be finite numbers.
+- **Result:** one number in no unit.
+- **Errors:** `AeroBasicError` names the input that is out of range (a Mach number above 10 in the inverse is an error). A call with a wrong count of arguments is a bad call (status 100).
+- **Method:** the Rust function `mach_from_impact_pressure`, the same result bits as the native library.
+- **Example:**
+
+  ```js
+  console.log(m.f64.machFromImpactPressure(12000.0, 95000.0));
+  ```
+
+  ```text
+  0.41575474348960245
+  ```
+
+### `mach_from_impact_pressure_gamma`
+
+**In plain words:** Gives the Mach number from qc and the static pressure for a gas with gamma.
+
+- **Call:** `m.f64.machFromImpactPressureGamma(12000.0, 95000.0, 1.3)`. Use `m.f32` for single precision.
+- **Inputs:** qc in Pa (0 or more); static_pressure in Pa (above 0); gamma, no unit (above 1). All inputs must be finite numbers.
+- **Result:** one number in no unit.
+- **Errors:** `AeroBasicError` names the input that is out of range (a Mach number above 10 in the inverse is an error). A call with a wrong count of arguments is a bad call (status 100).
+- **Method:** the Rust function `mach_from_impact_pressure_gamma`, the same result bits as the native library.
+- **Example:**
+
+  ```js
+  console.log(m.f64.machFromImpactPressureGamma(12000.0, 95000.0, 1.3));
+  ```
+
+  ```text
+  0.4307410911580733
+  ```
+
+### `cas_from_mach`
+
+**In plain words:** Gives the calibrated airspeed (CAS) from the Mach number and the static pressure.
+
+- **Call:** `m.f64.casFromMach(0.8, 95000.0)`. Use `m.f32` for single precision.
+- **Inputs:** Mach number (no unit, 0 or more); static_pressure in Pa (above 0). All inputs must be finite numbers.
+- **Result:** one number in m/s.
+- **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
+- **Method:** the Rust function `cas_from_mach`, the same result bits as the native library.
+- **Example:**
+
+  ```js
+  console.log(m.f64.casFromMach(0.8, 95000.0));
+  ```
+
+  ```text
+  264.7152560502539
+  ```
+
+### `mach_from_cas`
+
+**In plain words:** Gives the Mach number from the calibrated airspeed and the static pressure.
+
+- **Call:** `m.f64.machFromCas(200.0, 95000.0)`. Use `m.f32` for single precision.
+- **Inputs:** cas in m/s (0 or more); static_pressure in Pa (above 0). All inputs must be finite numbers.
+- **Result:** one number in no unit.
+- **Errors:** `AeroBasicError` names the input that is out of range (a Mach number above 10 in the inverse is an error). A call with a wrong count of arguments is a bad call (status 100).
+- **Method:** the Rust function `mach_from_cas`, the same result bits as the native library.
+- **Example:**
+
+  ```js
+  console.log(m.f64.machFromCas(200.0, 95000.0));
+  ```
+
+  ```text
+  0.6054076289906964
+  ```
+
+### `tas_from_mach`
+
+**In plain words:** Gives the true airspeed (TAS) from the Mach number and the static temperature.
+
+- **Call:** `m.f64.tasFromMach(0.8, 260.0)`. Use `m.f32` for single precision.
+- **Inputs:** Mach number (no unit, 0 or more); temperature in K (above 0). All inputs must be finite numbers.
+- **Result:** one number in m/s.
+- **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
+- **Method:** the Rust function `tas_from_mach`, the same result bits as the native library.
+- **Example:**
+
+  ```js
+  console.log(m.f64.tasFromMach(0.8, 260.0));
+  ```
+
+  ```text
+  258.59598539823503
+  ```
+
+### `mach_from_tas`
+
+**In plain words:** Gives the Mach number from the true airspeed and the static temperature.
+
+- **Call:** `m.f64.machFromTas(250.0, 260.0)`. Use `m.f32` for single precision.
+- **Inputs:** tas in m/s (0 or more); temperature in K (above 0). All inputs must be finite numbers.
+- **Result:** one number in no unit.
+- **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
+- **Method:** the Rust function `mach_from_tas`, the same result bits as the native library.
+- **Example:**
+
+  ```js
+  console.log(m.f64.machFromTas(250.0, 260.0));
+  ```
+
+  ```text
+  0.7734072116084949
+  ```
+
+### `cas_from_tas`
+
+**In plain words:** Gives the calibrated airspeed from the true airspeed, the static pressure and the static temperature.
+
+- **Call:** `m.f64.casFromTas(250.0, 95000.0, 260.0)`. Use `m.f32` for single precision.
+- **Inputs:** tas in m/s (0 or more); static_pressure in Pa (above 0); temperature in K (above 0). All inputs must be finite numbers.
+- **Result:** one number in m/s.
+- **Errors:** `AeroBasicError` names the input that is out of range (a Mach number above 10 in the inverse is an error). A call with a wrong count of arguments is a bad call (status 100).
+- **Method:** the Rust function `cas_from_tas`, the same result bits as the native library.
+- **Example:**
+
+  ```js
+  console.log(m.f64.casFromTas(250.0, 95000.0, 260.0));
+  ```
+
+  ```text
+  255.85586527488823
+  ```
+
+### `tas_from_cas`
+
+**In plain words:** Gives the true airspeed from the calibrated airspeed, the static pressure and the static temperature.
+
+- **Call:** `m.f64.tasFromCas(200.0, 95000.0, 260.0)`. Use `m.f32` for single precision.
+- **Inputs:** cas in m/s (0 or more); static_pressure in Pa (above 0); temperature in K (above 0). All inputs must be finite numbers.
+- **Result:** one number in m/s.
+- **Errors:** `AeroBasicError` names the input that is out of range (a Mach number above 10 in the inverse is an error). A call with a wrong count of arguments is a bad call (status 100).
+- **Method:** the Rust function `tas_from_cas`, the same result bits as the native library.
+- **Example:**
+
+  ```js
+  console.log(m.f64.tasFromCas(200.0, 95000.0, 260.0));
+  ```
+
+  ```text
+  195.69497798307276
+  ```
+
+### `eas_from_mach`
+
+**In plain words:** Gives the equivalent airspeed (EAS) from the Mach number and the static pressure.
+
+- **Call:** `m.f64.easFromMach(0.8, 95000.0)`. Use `m.f32` for single precision.
+- **Inputs:** Mach number (no unit, 0 or more); static_pressure in Pa (above 0). All inputs must be finite numbers.
+- **Result:** one number in m/s.
+- **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
+- **Method:** the Rust function `eas_from_mach`, the same result bits as the native library.
+- **Example:**
+
+  ```js
+  console.log(m.f64.easFromMach(0.8, 95000.0));
+  ```
+
+  ```text
+  263.60152155546376
+  ```
+
+### `eas_from_tas`
+
+**In plain words:** Gives the equivalent airspeed from the true airspeed and the air density.
+
+- **Call:** `m.f64.easFromTas(250.0, 1.0)`. Use `m.f32` for single precision.
+- **Inputs:** tas in m/s (0 or more); density in kg/m^3 (above 0). All inputs must be finite numbers.
+- **Result:** one number in m/s.
+- **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
+- **Method:** the Rust function `eas_from_tas`, the same result bits as the native library.
+- **Example:**
+
+  ```js
+  console.log(m.f64.easFromTas(250.0, 1.0));
+  ```
+
+  ```text
+  225.87705354901863
+  ```
+
+### `tas_from_eas`
+
+**In plain words:** Gives the true airspeed from the equivalent airspeed and the air density.
+
+- **Call:** `m.f64.tasFromEas(200.0, 1.0)`. Use `m.f32` for single precision.
+- **Inputs:** eas in m/s (0 or more); density in kg/m^3 (above 0). All inputs must be finite numbers.
+- **Result:** one number in m/s.
+- **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
+- **Method:** the Rust function `tas_from_eas`, the same result bits as the native library.
+- **Example:**
+
+  ```js
+  console.log(m.f64.tasFromEas(200.0, 1.0));
+  ```
+
+  ```text
+  221.35935994556112
+  ```
+
+### `eas_from_cas`
+
+**In plain words:** Gives the equivalent airspeed from the calibrated airspeed and the static pressure.
+
+- **Call:** `m.f64.easFromCas(200.0, 95000.0)`. Use `m.f32` for single precision.
+- **Inputs:** cas in m/s (0 or more); static_pressure in Pa (above 0). All inputs must be finite numbers.
+- **Result:** one number in m/s.
+- **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
+- **Method:** the Rust function `eas_from_cas`, the same result bits as the native library.
+- **Example:**
+
+  ```js
+  console.log(m.f64.easFromCas(200.0, 95000.0));
+  ```
+
+  ```text
+  199.4829652040416
+  ```
+
+### `dynamic_pressure`
+
+**In plain words:** Gives the dynamic pressure from the Mach number and the static pressure.
+
+- **Call:** `m.f64.dynamicPressure(0.8, 95000.0)`. Use `m.f32` for single precision.
+- **Inputs:** Mach number (no unit, 0 or more); static_pressure in Pa (above 0). All inputs must be finite numbers.
+- **Result:** one number in Pa.
+- **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
+- **Method:** the Rust function `dynamic_pressure`, the same result bits as the native library.
+- **Example:**
+
+  ```js
+  console.log(m.f64.dynamicPressure(0.8, 95000.0));
+  ```
+
+  ```text
+  42560
+  ```
+
+### `dynamic_pressure_gamma`
+
+**In plain words:** Gives the dynamic pressure from the Mach number, the static pressure and gamma.
+
+- **Call:** `m.f64.dynamicPressureGamma(0.8, 95000.0, 1.3)`. Use `m.f32` for single precision.
+- **Inputs:** Mach number (no unit, 0 or more); static_pressure in Pa (above 0); gamma, no unit (above 1). All inputs must be finite numbers.
+- **Result:** one number in Pa.
+- **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
+- **Method:** the Rust function `dynamic_pressure_gamma`, the same result bits as the native library.
+- **Example:**
+
+  ```js
+  console.log(m.f64.dynamicPressureGamma(0.8, 95000.0, 1.3));
+  ```
+
+  ```text
+  39520
+  ```
+
+### `dynamic_pressure_from_tas`
+
+**In plain words:** Gives the dynamic pressure from the true airspeed and the air density.
+
+- **Call:** `m.f64.dynamicPressureFromTas(250.0, 1.0)`. Use `m.f32` for single precision.
+- **Inputs:** tas in m/s (0 or more); density in kg/m^3 (above 0). All inputs must be finite numbers.
+- **Result:** one number in Pa.
+- **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
+- **Method:** the Rust function `dynamic_pressure_from_tas`, the same result bits as the native library.
+- **Example:**
+
+  ```js
+  console.log(m.f64.dynamicPressureFromTas(250.0, 1.0));
+  ```
+
+  ```text
+  31250
+  ```
+
+### `compressibility_ratio`
+
+**In plain words:** Gives the ratio of the impact pressure to the dynamic pressure; it is 1 at Mach 0.
+
+- **Call:** `m.f64.compressibilityRatio(0.8)`. Use `m.f32` for single precision.
+- **Inputs:** Mach number (no unit, 0 or more). All inputs must be finite numbers.
+- **Result:** one number in no unit.
+- **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
+- **Method:** the Rust function `compressibility_ratio`, the same result bits as the native library.
+- **Example:**
+
+  ```js
+  console.log(m.f64.compressibilityRatio(0.8));
+  ```
+
+  ```text
+  1.1704018070505537
+  ```
+
+### `total_temperature`
+
+**In plain words:** Gives the total temperature from the static temperature, the Mach number and the recovery factor.
+
+- **Call:** `m.f64.totalTemperature(260.0, 0.8, 0.9)`. Use `m.f32` for single precision.
+- **Inputs:** static_temperature in K (above 0); Mach number (no unit, 0 or more); recovery_factor, no unit (0 to 1). All inputs must be finite numbers.
+- **Result:** one number in K.
+- **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
+- **Method:** the Rust function `total_temperature`, the same result bits as the native library.
+- **Example:**
+
+  ```js
+  console.log(m.f64.totalTemperature(260.0, 0.8, 0.9));
+  ```
+
+  ```text
+  289.952
+  ```
+
+### `static_temperature`
+
+**In plain words:** Gives the static temperature from the total temperature, the Mach number and the recovery factor.
+
+- **Call:** `m.f64.staticTemperature(280.0, 0.8, 0.9)`. Use `m.f32` for single precision.
+- **Inputs:** total_temperature in K (above 0); Mach number (no unit, 0 or more); recovery_factor, no unit (0 to 1). All inputs must be finite numbers.
+- **Result:** one number in K.
+- **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
+- **Method:** the Rust function `static_temperature`, the same result bits as the native library.
+- **Example:**
+
+  ```js
+  console.log(m.f64.staticTemperature(280.0, 0.8, 0.9));
+  ```
+
+  ```text
+  251.07604017216644
+  ```
+
+### `knots_to_ms`
+
+**In plain words:** Changes a speed in knots to metres per second (1852/3600).
+
+- **Call:** `m.f64.knotsToMs(250.0)`. Use `m.f32` for single precision.
+- **Inputs:** knots. All inputs must be finite numbers.
+- **Result:** one number in m/s.
+- **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
+- **Method:** the Rust function `knots_to_ms`, the same result bits as the native library.
+- **Example:**
+
+  ```js
+  console.log(m.f64.knotsToMs(250.0));
+  ```
+
+  ```text
+  128.61111111111111
+  ```
+
+### `feet_to_m`
+
+**In plain words:** Changes a length in feet to metres (0.3048).
+
+- **Call:** `m.f64.feetToM(30000.0)`. Use `m.f32` for single precision.
+- **Inputs:** feet. All inputs must be finite numbers.
+- **Result:** one number in m.
+- **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
+- **Method:** the Rust function `feet_to_m`, the same result bits as the native library.
+- **Example:**
+
+  ```js
+  console.log(m.f64.feetToM(30000.0));
+  ```
+
+  ```text
+  9144
+  ```
+
+### `impact_pressure_at_altitude`
+
+**In plain words:** Gives the impact pressure at a geopotential altitude of the standard atmosphere.
+
+- **Call:** `m.f64.impactPressureAtAltitude(0.8, 5000.0)`. Use `m.f32` for single precision.
+- **Inputs:** Mach number (no unit, 0 or more); altitude in m (inside the range of the standard atmosphere). All inputs must be finite numbers.
+- **Result:** one number in Pa.
+- **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
+- **Method:** the Rust function `impact_pressure_at_altitude`, the same result bits as the native library.
+- **Example:**
+
+  ```js
+  console.log(m.f64.impactPressureAtAltitude(0.8, 5000.0));
+  ```
+
+  ```text
+  28324.801228843924
+  ```
+
+### `cas_from_mach_at_altitude`
+
+**In plain words:** Gives the calibrated airspeed from the Mach number at an altitude of the standard atmosphere.
+
+- **Call:** `m.f64.casFromMachAtAltitude(0.8, 5000.0)`. Use `m.f32` for single precision.
+- **Inputs:** Mach number (no unit, 0 or more); altitude in m (inside the range of the standard atmosphere). All inputs must be finite numbers.
+- **Result:** one number in m/s.
+- **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
+- **Method:** the Rust function `cas_from_mach_at_altitude`, the same result bits as the native library.
+- **Example:**
+
+  ```js
+  console.log(m.f64.casFromMachAtAltitude(0.8, 5000.0));
+  ```
+
+  ```text
+  205.54594124690843
+  ```
+
+### `mach_from_cas_at_altitude`
+
+**In plain words:** Gives the Mach number from the calibrated airspeed at an altitude of the standard atmosphere.
+
+- **Call:** `m.f64.machFromCasAtAltitude(200.0, 5000.0)`. Use `m.f32` for single precision.
+- **Inputs:** cas in m/s (0 or more); altitude in m (inside the range of the standard atmosphere). All inputs must be finite numbers.
+- **Result:** one number in no unit.
+- **Errors:** `AeroBasicError` names the input that is out of range (a Mach number above 10 in the inverse is an error). A call with a wrong count of arguments is a bad call (status 100).
+- **Method:** the Rust function `mach_from_cas_at_altitude`, the same result bits as the native library.
+- **Example:**
+
+  ```js
+  console.log(m.f64.machFromCasAtAltitude(200.0, 5000.0));
+  ```
+
+  ```text
+  0.7795940175612867
+  ```
+
+### `tas_from_mach_at_altitude`
+
+**In plain words:** Gives the true airspeed from the Mach number at an altitude of the standard atmosphere.
+
+- **Call:** `m.f64.tasFromMachAtAltitude(0.8, 5000.0)`. Use `m.f32` for single precision.
+- **Inputs:** Mach number (no unit, 0 or more); altitude in m (inside the range of the standard atmosphere). All inputs must be finite numbers.
+- **Result:** one number in m/s.
+- **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
+- **Method:** the Rust function `tas_from_mach_at_altitude`, the same result bits as the native library.
+- **Example:**
+
+  ```js
+  console.log(m.f64.tasFromMachAtAltitude(0.8, 5000.0));
+  ```
+
+  ```text
+  256.4236057980496
+  ```
+
+### `tas_from_cas_at_altitude`
+
+**In plain words:** Gives the true airspeed from the calibrated airspeed at an altitude of the standard atmosphere.
+
+- **Call:** `m.f64.tasFromCasAtAltitude(200.0, 5000.0)`. Use `m.f32` for single precision.
+- **Inputs:** cas in m/s (0 or more); altitude in m (inside the range of the standard atmosphere). All inputs must be finite numbers.
+- **Result:** one number in m/s.
+- **Errors:** `AeroBasicError` names the input that is out of range (a Mach number above 10 in the inverse is an error). A call with a wrong count of arguments is a bad call (status 100).
+- **Method:** the Rust function `tas_from_cas_at_altitude`, the same result bits as the native library.
+- **Example:**
+
+  ```js
+  console.log(m.f64.tasFromCasAtAltitude(200.0, 5000.0));
+  ```
+
+  ```text
+  249.8828863020664
+  ```
+
+### `cas_from_tas_at_altitude`
+
+**In plain words:** Gives the calibrated airspeed from the true airspeed at an altitude of the standard atmosphere.
+
+- **Call:** `m.f64.casFromTasAtAltitude(250.0, 5000.0)`. Use `m.f32` for single precision.
+- **Inputs:** tas in m/s (0 or more); altitude in m (inside the range of the standard atmosphere). All inputs must be finite numbers.
+- **Result:** one number in m/s.
+- **Errors:** `AeroBasicError` names the input that is out of range (a Mach number above 10 in the inverse is an error). A call with a wrong count of arguments is a bad call (status 100).
+- **Method:** the Rust function `cas_from_tas_at_altitude`, the same result bits as the native library.
+- **Example:**
+
+  ```js
+  console.log(m.f64.casFromTasAtAltitude(250.0, 5000.0));
+  ```
+
+  ```text
+  200.09911936946176
+  ```
+
+### `eas_from_cas_at_altitude`
+
+**In plain words:** Gives the equivalent airspeed from the calibrated airspeed at an altitude of the standard atmosphere.
+
+- **Call:** `m.f64.easFromCasAtAltitude(200.0, 5000.0)`. Use `m.f32` for single precision.
+- **Inputs:** cas in m/s (0 or more); altitude in m (inside the range of the standard atmosphere). All inputs must be finite numbers.
+- **Result:** one number in m/s.
+- **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
+- **Method:** the Rust function `eas_from_cas_at_altitude`, the same result bits as the native library.
+- **Example:**
+
+  ```js
+  console.log(m.f64.easFromCasAtAltitude(200.0, 5000.0));
+  ```
+
+  ```text
+  193.7053240045051
+  ```
+
+### `dynamic_pressure_at_altitude`
+
+**In plain words:** Gives the dynamic pressure from the Mach number at an altitude of the standard atmosphere.
+
+- **Call:** `m.f64.dynamicPressureAtAltitude(0.8, 5000.0)`. Use `m.f32` for single precision.
+- **Inputs:** Mach number (no unit, 0 or more); altitude in m (inside the range of the standard atmosphere). All inputs must be finite numbers.
+- **Result:** one number in Pa.
+- **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
+- **Method:** the Rust function `dynamic_pressure_at_altitude`, the same result bits as the native library.
+- **Example:**
+
+  ```js
+  console.log(m.f64.dynamicPressureAtAltitude(0.8, 5000.0));
+  ```
+
+  ```text
+  24200.920622485402
+  ```
+
+### `sutherland_viscosity`
+
+**In plain words:** Gives the dynamic viscosity of a gas with the law of Sutherland.
+
+- **Call:** `m.f64.sutherlandViscosity(288.15, 1.716e-05, 273.15, 110.4)`. Use `m.f32` for single precision.
+- **Inputs:** t in K (above 0); mu_ref in Pa s (above 0); t_ref in K (above 0); s in K (above 0). All inputs must be finite numbers.
+- **Result:** one number in Pa s.
+- **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
+- **Method:** the Rust function `sutherland_viscosity`, the same result bits as the native library.
+- **Example:**
+
+  ```js
+  console.log(m.f64.sutherlandViscosity(288.15, 1.716e-05, 273.15, 110.4));
+  ```
+
+  ```text
+  0.000017892976260350732
+  ```
+
+### `kinematic_viscosity`
+
+**In plain words:** Gives the kinematic viscosity: the dynamic viscosity divided by the density.
+
+- **Call:** `m.f64.kinematicViscosity(1.8e-05, 1.2)`. Use `m.f32` for single precision.
+- **Inputs:** mu in Pa s (above 0); density in kg/m^3 (above 0). All inputs must be finite numbers.
+- **Result:** one number in m^2/s.
+- **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
+- **Method:** the Rust function `kinematic_viscosity`, the same result bits as the native library.
+- **Example:**
+
+  ```js
+  console.log(m.f64.kinematicViscosity(1.8e-05, 1.2));
+  ```
+
+  ```text
+  0.000015
+  ```
+
+### `reynolds_number`
+
+**In plain words:** Gives the Reynolds number from the density, the speed, a length and the dynamic viscosity.
+
+- **Call:** `m.f64.reynoldsNumber(1.2, 50.0, 2.0, 1.8e-05)`. Use `m.f32` for single precision.
+- **Inputs:** density in kg/m^3 (above 0); speed in m/s (0 or more); length in m (above 0); mu in Pa s (above 0). All inputs must be finite numbers.
+- **Result:** one number in no unit.
+- **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
+- **Method:** the Rust function `reynolds_number`, the same result bits as the native library.
+- **Example:**
+
+  ```js
+  console.log(m.f64.reynoldsNumber(1.2, 50.0, 2.0, 1.8e-05));
+  ```
+
+  ```text
+  6666666.666666666
+  ```
+
+### `reynolds_per_length`
+
+**In plain words:** Gives the Reynolds number for one metre of length from the Mach number, the static pressure, the static temperature and the dynamic viscosity.
+
+- **Call:** `m.f64.reynoldsPerLength(0.8, 95000.0, 260.0, 1.8e-05)`. Use `m.f32` for single precision.
+- **Inputs:** Mach number (no unit, 0 or more); static_pressure in Pa (above 0); temperature in K (above 0); mu in Pa s (above 0). All inputs must be finite numbers.
+- **Result:** one number in 1/m.
+- **Errors:** `AeroBasicError` names the input that is out of range. A call with a wrong count of arguments is a bad call (status 100).
+- **Method:** the Rust function `reynolds_per_length`, the same result bits as the native library.
+- **Example:**
+
+  ```js
+  console.log(m.f64.reynoldsPerLength(0.8, 95000.0, 260.0, 1.8e-05));
+  ```
+
+  ```text
+  18286783.847809743
   ```
 
 ## Measured inputs
