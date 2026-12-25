@@ -8,6 +8,7 @@ Standard library only. Use --self-test to run the self-test.
 """
 import re
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 
 # Work notes that no page links to: path -> reason.
@@ -20,6 +21,7 @@ CITATION_KEYS = ("source", "via", "read", "locator", "note")
 
 
 def faults_in(line: str) -> list[str]:
+    """Return the fault names found in one line."""
     out = []
     if PLAN_ROW.search(line):
         out.append("plan row")
@@ -31,6 +33,7 @@ def faults_in(line: str) -> list[str]:
 
 
 def scan_markdown(text: str) -> list[tuple[int, str, str]]:
+    """Return (line, fault, text) for each fault outside code blocks."""
     hits = []
     fenced = False
     for n, line in enumerate(text.splitlines(), 1):
@@ -39,31 +42,31 @@ def scan_markdown(text: str) -> list[tuple[int, str, str]]:
             continue
         if fenced:
             continue
-        for f in faults_in(line):
-            hits.append((n, f, line.strip()))
+        hits.extend((n, f, line.strip()) for f in faults_in(line))
     return hits
 
 
 def scan_spec(text: str) -> list[tuple[int, str, str]]:
+    """Return (line, fault, text) for each fault in a citation field."""
     hits = []
     key = re.compile(r"^\s*(?:-\s+)?(" + "|".join(CITATION_KEYS) + r"):")
     for n, line in enumerate(text.splitlines(), 1):
         if key.match(line):
-            for f in faults_in(line):
-                hits.append((n, f, line.strip()))
+            hits.extend((n, f, line.strip()) for f in faults_in(line))
     return hits
 
 
 def scan_rust(text: str) -> list[tuple[int, str, str]]:
+    """Return (line, fault, text) for each fault in a doc comment."""
     hits = []
     for n, line in enumerate(text.splitlines(), 1):
         if line.lstrip().startswith(("///", "//!")):
-            for f in faults_in(line):
-                hits.append((n, f, line.strip()))
+            hits.extend((n, f, line.strip()) for f in faults_in(line))
     return hits
 
 
-def targets(root: Path):
+def targets(root: Path) -> Iterator[tuple[Path, object]]:
+    """Yield each (file, scanner) pair that the check reads."""
     md = [root / "README.md", root / "CHANGELOG.md"]
     md += sorted(root.glob("*/README.md"))
     md += sorted((root / "docs").glob("*.md"))
@@ -80,6 +83,7 @@ def targets(root: Path):
 
 
 def check(root: Path) -> list[str]:
+    """Return one message for each fault under root."""
     out = []
     for p, scan in targets(root):
         text = p.read_text(encoding="utf-8")
@@ -103,6 +107,7 @@ SELF_CASES = (
 
 
 def self_test() -> list[str]:
+    """Return one message for each self-test case that gives a wrong result."""
     return [
         f"{scan.__name__} wrong on {text!r}"
         for scan, text, want in SELF_CASES
@@ -111,6 +116,7 @@ def self_test() -> list[str]:
 
 
 def main() -> None:
+    """Run the check or the self-test, and exit with its status."""
     if "--self-test" in sys.argv:
         bad = self_test()
         for b in bad:
