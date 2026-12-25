@@ -111,6 +111,9 @@ package body Ricemath_Aero_Basic.Multi is
       for I in 1 .. Inp.Count loop
          if Inp.Sds (I) > 0.0
            and then (Inp.Values (I) - 2.0 * Inp.Sds (I) < Inp.Lo (I)
+                     or else (Inp.Lo_Open (I)
+                              and then Inp.Values (I) - 2.0 * Inp.Sds (I)
+                                       <= Inp.Lo (I))
                      or else Inp.Values (I) + 2.0 * Inp.Sds (I) > Inp.Hi (I))
          then
             return I;

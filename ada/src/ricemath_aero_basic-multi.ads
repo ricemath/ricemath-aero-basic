@@ -41,12 +41,16 @@ is
    type Name_List is array (Slot) of Name_Text;
    type Bound_List is array (Slot) of Long_Float;
 
+   type Flag_List is array (Slot) of Boolean;
+
    type Inputs is record
       Count  : Slot;
       Names  : Name_List;
       Values : Slopes;
       Sds    : Slopes;
       Lo, Hi : Bound_List;
+      --  True when the lower limit itself is not valid (an open range).
+      Lo_Open : Flag_List := [others => False];
    end record;
 
    --  Name_Text of a plain string (padded with blanks).

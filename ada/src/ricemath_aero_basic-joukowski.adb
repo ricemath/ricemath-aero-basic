@@ -185,7 +185,8 @@ is
        Values => Vs,
        Sds    => Sds,
        Lo     => [0.0, 0.0, -Long_Float'Last, -Long_Float'Last],
-       Hi     => [0.5, 0.5, Long_Float'Last, Long_Float'Last]);
+       Hi     => [0.5, 0.5, Long_Float'Last, Long_Float'Last],
+       Lo_Open => <>);
 
    --  One output with no seam.
    procedure Emit
