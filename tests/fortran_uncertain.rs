@@ -124,5 +124,5 @@ fn every_in_scope_fortran_function_has_a_generic() {
         assert!(module.contains(&generic), "plain generic of {name}");
         assert!(measured.contains(&generic), "measured generic of {name}");
     }
-    assert_eq!(seen, 22); // 17 earlier + 5 Thwaites functions added to the binding
+    assert_eq!(seen, 26); // 22 earlier + 4 airspeed/viscosity functions added to the binding
 }
