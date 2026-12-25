@@ -1,0 +1,96 @@
+# Register of works. One table per work: [firstauthor+year]. See docs/bibliography/README.md.
+# `checked` says where the data of the entry were checked and the date, or "no".
+# Owner decision of 2026-12-25: only public papers, government publications and open source works.
+
+[task-text-2026-12-24]
+kind = "web"
+authors = ["unknown"]
+title = "The task text that asked for the airspeed and atmosphere functions (it quoted two Wikipedia articles)"
+year = 2026
+checked = "no"
+
+[wiki-pitot-2026]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Impact pressure; Calibrated airspeed"
+container = "Wikipedia"
+year = 2026
+checked = "no"
+
+[ussa1976]
+kind = "report"
+authors = ["NOAA", "NASA", "USAF"]
+title = "U.S. Standard Atmosphere, 1976"
+year = 1976
+checked = "no"
+
+[jacobs1933]
+kind = "report"
+authors = ["Jacobs, E. N.", "Ward, K. E.", "Pinkerton, R. M."]
+title = "NACA Report 460, the NACA 4-digit sections (full title not read)"
+container = "NACA Report"
+issue = "460"
+year = 1933
+checked = "no"
+
+[jacobs1935]
+kind = "report"
+authors = ["Jacobs, E. N.", "Pinkerton, R. M."]
+title = "Tests of related airfoils with the maximum camber far forward (as named in PROVENANCE.md)"
+container = "NACA Report"
+issue = "537"
+year = 1935
+checked = "docs/sources/naca-report-537.pdf, 2026-12-22"
+
+[ladson1996]
+kind = "report"
+authors = ["Ladson, C. L.", "Brooks, C. W.", "Hill, A. S.", "Hicks, R. M."]
+title = "Computer program to obtain ordinates for NACA airfoils"
+container = "NASA Technical Memorandum"
+issue = "4741"
+year = 1996
+checked = "docs/sources/nasa-tm-4741.pdf, 2026-12-22"
+
+[abbott1945]
+kind = "report"
+authors = ["Abbott, I. H.", "von Doenhoff, A. E.", "Stivers, L. S."]
+title = "Summary of airfoil data"
+container = "NACA Report"
+issue = "824"
+year = 1945
+checked = "docs/sources/naca-report-824.pdf was fetched 2026-12-22; no text of it was read"
+
+[abbott1949]
+kind = "book"
+authors = ["Abbott, I. H.", "von Doenhoff, A. E."]
+title = "Theory of Wing Sections"
+year = 1949
+checked = "no"
+
+[prandtl1918]
+kind = "paper"
+authors = ["Prandtl, L."]
+title = "Tragflügeltheorie"
+year = 1918
+checked = "no"
+
+[anderson-aero]
+kind = "book"
+authors = ["Anderson, J. D."]
+title = "Fundamentals of Aerodynamics"
+year = "unknown"
+checked = "no"
+
+[katz-plotkin]
+kind = "book"
+authors = ["Katz, J.", "Plotkin, A."]
+title = "Low-Speed Aerodynamics"
+year = "unknown"
+checked = "no"
+
+[joukowski1910]
+kind = "paper"
+authors = ["Joukowski, N. E."]
+title = "the conformal map of a circle to an airfoil (exact title not known)"
+year = 1910
+checked = "no"
