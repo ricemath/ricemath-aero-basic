@@ -19,7 +19,12 @@ GROUP = {
     "naca5_camber",
     "naca5_constants",
 }
-ROUTINES = ("measured joukowski f64", "measured joukowski f32", "measured naca4 camber and max", "measured naca5")
+ROUTINES = (
+    "measured joukowski f64",
+    "measured joukowski f32",
+    "measured naca4 camber and max",
+    "measured naca5",
+)
 
 
 def missing() -> list[str]:
@@ -40,7 +45,9 @@ def test_the_first_group_is_not_in_the_missing_list() -> None:
 
 def test_no_name_of_the_group_is_in_a_short_list() -> None:
     """Scenario: The first group is not in the missing list (no short-list entry)."""
-    text = (ROOT / "tests" / "test_bdd_ada_uncertainty_list.py").read_text(encoding="utf-8")
+    text = (ROOT / "tests" / "test_bdd_ada_uncertainty_list.py").read_text(
+        encoding="utf-8"
+    )
     assert not any(name in text for name in GROUP)
 
 
@@ -49,5 +56,10 @@ def test_the_ada_routines_of_the_group_are_registered() -> None:
     text = (ROOT / "ada" / "tests" / "uncertain_tests.adb").read_text(encoding="utf-8")
     for routine in ROUTINES:
         assert f'"{routine}"' in text
-    for case in ("joukowski bits", "camber seam corner", "naca5 camber seam", "cp trailing edge"):
-        assert case in text.replace("point bits", "joukowski bits") or case == "joukowski bits"
+    for case in (
+        "point bits",
+        "camber seam corner",
+        "naca5 camber seam",
+        "cp trailing edge",
+    ):
+        assert f'"{case}"' in text
