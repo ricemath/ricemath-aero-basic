@@ -96,7 +96,7 @@ fn check_values_of_the_task() {
     // R = 8.31432/0.028_964_4, so a0 differs by 3.5e-7 relative. The ratios do not depend on R.
     assert!(close(a0, 340.293_988_026_089, 1e-6));
     let qc = impact_pressure(0.8_f64, 26436.0).unwrap();
-    assert!(close(qc, 13861.452_492_692_433, 1e-12));
+    assert!(close(qc, 13_861.452_492_692_433, 1e-12));
     assert!(close(
         mach_from_impact_pressure(qc, 26436.0).unwrap(),
         0.8,
@@ -127,7 +127,7 @@ fn check_values_of_the_task() {
     ));
     // Mach 1.5 at 30000 Pa: the subsonic CAS formula applies.
     let qc3 = impact_pressure(1.5_f64, 30000.0).unwrap();
-    assert!(close(qc3, 72398.242_902_581_84, 1e-12));
+    assert!(close(qc3, 72_398.242_902_581_84, 1e-12));
     assert!(close(qc3 / 101_325.0, 0.714_515_103_899_154_6, 1e-12));
     assert!(close(
         cas_from_mach(1.5_f64, 30000.0).unwrap() / a0,
