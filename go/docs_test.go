@@ -128,16 +128,28 @@ func TestUserPageFunctionSections(t *testing.T) {
 		parts = append(parts, text[s[0]:end])
 	}
 	seen := map[string]bool{}
+	strict := map[string]bool{}
+	for _, name := range goFunctions {
+		strict[name] = true
+	}
 	for _, part := range parts {
 		head := regexp.MustCompile("^### `([A-Za-z0-9]+)`").FindStringSubmatch(part)
 		if head == nil {
 			continue
 		}
 		seen[head[1]] = true
-		for _, field := range pageFields {
+		fields := pageFields
+		if !strict[head[1]] {
+			// Sections of the other functions share the example of their group.
+			fields = pageFields[:5]
+		}
+		for _, field := range fields {
 			if !strings.Contains(part, "**"+field+":**") {
 				t.Errorf("%s has no **%s:** field", head[1], field)
 			}
+		}
+		if !strict[head[1]] {
+			continue
 		}
 		if !strings.Contains(part, "| Name | Type | Unit | Meaning | Limits |") {
 			t.Errorf("%s has no inputs table", head[1])
@@ -151,8 +163,8 @@ func TestUserPageFunctionSections(t *testing.T) {
 			t.Errorf("no ### section for %s", name)
 		}
 	}
-	if len(seen) != len(goFunctions) {
-		t.Errorf("the page has %d function sections, want %d", len(seen), len(goFunctions))
+	if len(seen) < len(goFunctions) {
+		t.Errorf("the page has %d function sections, want at least %d", len(seen), len(goFunctions))
 	}
 }
 

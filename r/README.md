@@ -332,6 +332,679 @@ Each function takes plain numbers and gives a number, a vector, a matrix or a na
 
 Not in this language: batch_kernel, elliptic_wing_batch, naca4_camber_batch, naca4_thickness_batch
 
+The sections below describe the functions that this package has and that the sections above do not cover. The words after "In plain words" are the same as in [docs/pages/functions.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/functions.md).
+
+### `vlm_general`
+
+**In plain words:** Like `vlm`, but with options: strips that are narrower near the tips, several rows along the chord, a bent (cambered) wing section, dihedral, and the pitching moment. Call it with `VlmOptions::plain()` first; add options after.
+
+**Call:** `vlm_general(aspect_ratio, taper, sweep, alpha, strips, rows = 1, spacing = "equal", dihedral = 0, camber_slope = numeric(0), moment_ref = c(0, 0))`
+
+**Inputs:** - `aspect_ratio`, `taper`, `sweep`, `alpha`: as in `vlm`. - `strips`: an even number from 2 to 100. `rows`: from 1 to 8 (`strips * rows` at most 200). - `options`: `spacing` (`Equal` or `Cosine`), `dihedral` in radians (from -1.2 to 1.2), `camber_slope` (empty, or the slope of the camber line at each control point, `strips * rows` numbers from -1 to 1) and `moment_ref` (the point `[x, z]` of the moment, span is 2). - `work`: a work buffer of at least `N * (N + 1)` numbers, `N = strips * rows`.
+
+**Result:** three numbers with no unit: lift coefficient, induced drag coefficient and pitching moment coefficient (nose up is positive, reference chord is area divided by span).
+
+**Errors:** an input is out of range (the error names it), the equations have no single answer, or a result is not finite.
+
+**Method:** One horseshoe vortex on each panel; the Biot-Savart law gives the influence; the flow must not pass through the surface at each control point. The derivation is in the module doc.
+
+### `lifting_line_general`
+
+**In plain words:** Give the wing angle at points across its span, including unequal left and right angles. This function gives lift, drag from lift, and the turning effect about the length of the aircraft. A positive turning value means more upward lift on the positive side of the span.
+
+**Call:** `lifting_line_general(aspect_ratio, taper, alpha, a0)`
+
+**Inputs:** Finite aspect ratio greater than zero; tip/root chord ratio from 0 to 10; 1 to 500 finite angles in radians; finite section lift slope greater than zero per radian. For angle index `j`, the span position is `y/b = -cos(pi*(j+1)/(n+1))/2`. Give a work buffer of at least `n*(n+1)` numbers.
+
+**Result:** `[CL, CDi, Cl]`, three numbers with no units: lift, induced drag and rolling moment divided by dynamic pressure, wing area and span. Zero loading gives three zeros.
+
+**Errors:** An input that is not finite or is out of range gives the error of the language.
+
+**Method:** All sine terms of the unswept lifting-line equation. The section lift changes linearly with effective angle. Angles are relative to each section's zero-lift angle.
+
+### `lifting_line_nonlinear`
+
+**In plain words:** Supply your own rule for how a wing section makes lift at each angle. This function repeats the wing calculation until the section lift and the wing circulation agree. You can give different rules at different span points.
+
+**Call:** `lifting_line_nonlinear(aspect_ratio, taper, alpha, section, damping = 0.5, tolerance = 1e-10, max_steps = 2000)`
+
+**Inputs:** The wing and angle inputs follow `lifting_line_general`. The section function takes a point index and effective angle in radians and returns section lift with no units. Give `[damping, tolerance]`: damping greater than zero and at most 1, and a positive tolerance, both finite. The tolerance is the largest allowed difference in circulation divided by `2*b*U`. Give a positive step limit and a work buffer of at least `2*n` numbers.
+
+**Result:** `[CL, CDi, Cl]`, with the same units and signs as `lifting_line_general`.
+
+**Errors:** An input that is not finite or is out of range gives the error of the language.
+
+**Method:** Starts from zero circulation and uses damped updates of the full sine series. It checks the difference before damping. Sweep and section data tables are outside this function.
+
+### `naca5_reflex_camber`
+
+**In plain words:** Gives the height and slope of the mean line of a reflexed NACA 5-digit airfoil (221, 231, 241 or 251) at one place on the chord.
+
+**Call:** `naca5_reflex_camber(designation, design_cl, x)`
+
+**Inputs:** `designation` (221, 231, 241 or 251), `design_cl` (no unit, above 0, at most 2), `x` (fraction of the chord, 0 to 1).
+
+**Result:** two numbers: the height in chord units and the slope.
+
+**Errors:** an input is out of range or not finite. `naca5_reflex_constants` gives `m`, `k1` and `k2/k1`; `naca5_reflex_surface` gives the upper and lower points.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `naca6_mean_line`
+
+**In plain words:** Gives the height and slope of a NACA 6-series mean line for a load that is uniform up to the place `a` on the chord.
+
+**Call:** `naca6_mean_line(a, design_cl, x)`
+
+**Inputs:** `a` (0 up to but not 1), `design_cl` (above 0, at most 2), `x` (above 0, at most 1, fraction of the chord).
+
+**Result:** two numbers: the height in chord units and the slope. `naca6_mean_line_g_h` gives the constants `g` and `h`. The 6-series thickness forms are not available.
+
+**Errors:** an input is out of range or not finite.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `kp_delta_star_ratio`
+
+**In plain words:** Gives the displacement thickness of the boundary layer as a fraction of the layer thickness, for the Karman-Pohlhausen profile.
+
+**Call:** `kp_delta_star_ratio(lambda_)`
+
+**Inputs:** `lambda`, the pressure-gradient number, from -12 to 12 (no unit).
+
+**Result:** one number, the ratio of the displacement thickness to the layer thickness (no unit).
+
+**Errors:** `lambda` is outside [-12, 12] or not finite.
+
+**Example:** see the example of the boundary layer group above.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `kp_theta_ratio`
+
+**In plain words:** Gives the momentum thickness of the boundary layer as a fraction of the layer thickness, for the Karman-Pohlhausen profile.
+
+**Call:** `kp_theta_ratio(lambda_)`
+
+**Inputs:** `lambda`, from -12 to 12 (no unit).
+
+**Result:** one number (no unit).
+
+**Errors:** `lambda` is outside [-12, 12] or not finite.
+
+**Example:** see the example of the boundary layer group above.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `kp_wall_shear_parameter`
+
+**In plain words:** Gives the wall shear of the Karman-Pohlhausen profile as a number without unit.
+
+**Call:** `kp_wall_shear_parameter(lambda_)`
+
+**Inputs:** `lambda`, from -12 to 12 (no unit).
+
+**Result:** one number (no unit).
+
+**Errors:** `lambda` is outside [-12, 12] or not finite.
+
+**Example:** see the example of the boundary layer group above.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `ludwieg_tillmann_cf`
+
+**In plain words:** Gives the skin-friction coefficient of a turbulent boundary layer from its shape factor and its momentum-thickness Reynolds number.
+
+**Call:** `ludwieg_tillmann_cf(h, re_theta)`
+
+**Inputs:** `h`, the shape factor, from 1.2 to 2.8 (no unit); `re_theta`, the Reynolds number from 250 to 10000 (no unit).
+
+**Result:** one number, the skin-friction coefficient (no unit).
+
+**Errors:** an input is out of range or not finite. The field names the bad input.
+
+**Example:** see the example of the boundary layer group above.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `thwaites_lambda`
+
+**In plain words:** Gives the Thwaites pressure-gradient number from the momentum thickness, the viscosity and the change of the edge speed along the wall.
+
+**Call:** `thwaites_lambda(theta, nu, dudx)`
+
+**Inputs:** `theta` in length (not negative), `nu` in length squared per time (above 0), `dudx` in 1 per time.
+
+**Result:** one number (no unit).
+
+**Errors:** an input is not finite, `theta` is negative or `nu` is not above 0.
+
+**Example:** see the example of the boundary layer group above.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `thwaites_theta`
+
+**In plain words:** Gives the momentum thickness at the last station of a surface from the edge speed at each station.
+
+**Call:** `thwaites_theta(x, u, nu)`
+
+**Inputs:** `x` in length (first value 0, strictly increasing), `u` in length per time (above 0, same count as `x`, at least 2), `nu` in length squared per time (above 0).
+
+**Result:** one number, the thickness at the last station, in length. This function has no measured form because its input is a list.
+
+**Errors:** the lists differ in length or have fewer than 2 stations, `x` does not start at 0 or does not increase, `u` or `nu` is not above 0, or a value is not finite.
+
+**Example:** see the example of the boundary layer group above.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `standard_atmosphere`
+
+**In plain words:** Tells you the temperature, pressure, density and speed of sound of standard air at one altitude. You need it to get the air density and the speed of sound for an airfoil example.
+
+**Call:** `standard_atmosphere(h)`
+
+**Inputs:** - `h`: geopotential altitude in metres, from -5000 to 84852.
+
+**Result:** four numbers: temperature in K, pressure in Pa, density in kg/m^3, speed of sound in m/s.
+
+**Errors:** `h` is not a finite number or is outside -5000 to 84852.
+
+**Example:** see the example of the atmosphere group above.
+
+**Method:** It uses the layer equations of the 1976 standard; the base pressures are computed layer by layer.
+
+### `geopotential_altitude`
+
+**In plain words:** Turns a height above the sea into the geopotential altitude that the standard atmosphere uses.
+
+**Call:** `geopotential_altitude(z, r0 = 6356766)`
+
+**Inputs:** - `z`: geometric altitude in metres, above `-r0`. - `r0`: earth radius in metres, above 0.
+
+**Result:** the geopotential altitude in metres.
+
+**Errors:** an input is not finite, `r0` is not above 0, or `z` is not above `-r0`.
+
+**Example:** see the example of the atmosphere group above.
+
+**Method:** It uses the closed formula.
+
+### `geometric_altitude`
+
+**In plain words:** Turns a geopotential altitude back into the height above the sea.
+
+**Call:** `geometric_altitude(h, r0 = 6356766)`
+
+**Inputs:** - `h`: geopotential altitude in metres, below `r0`. - `r0`: earth radius in metres, above 0.
+
+**Result:** the geometric altitude in metres.
+
+**Errors:** an input is not finite, `r0` is not above 0, or `h` is not below `r0`.
+
+**Example:** see the example of the atmosphere group above.
+
+**Method:** It uses the closed formula.
+
+### `pressure_altitude`
+
+**In plain words:** Tells you at which altitude the standard air has a given pressure. An altimeter works this way.
+
+**Call:** `pressure_altitude(p)`
+
+**Inputs:** - `p`: pressure in Pa, from the pressure at 84852 m to the pressure at -5000 m.
+
+**Result:** the geopotential altitude in metres.
+
+**Errors:** `p` is not finite or is outside the range.
+
+**Example:** see the example of the atmosphere group above.
+
+**Method:** It uses the inverse of the layer pressure law.
+
+### `density_altitude`
+
+**In plain words:** Tells you at which altitude the standard air has a given density.
+
+**Call:** `density_altitude(rho)`
+
+**Inputs:** - `rho`: density in kg/m^3, from the density at 84852 m to the density at -5000 m.
+
+**Result:** the geopotential altitude in metres.
+
+**Errors:** `rho` is not finite or is outside the range.
+
+**Example:** see the example of the atmosphere group above.
+
+**Method:** It uses the inverse of the layer density law.
+
+### `prandtl_glauert`
+
+**In plain words:** Corrects a pressure coefficient or a lift slope from slow flow to a faster flow below the speed of sound.
+
+**Call:** `prandtl_glauert(value, mach)`
+
+**Inputs:** - `value`: a pressure coefficient or a lift slope, no unit. - `mach`: Mach number, at least 0 and below 1.
+
+**Result:** the corrected value, same unit as `value`.
+
+**Errors:** `value` is not finite, or `mach` is not in 0 to below 1.
+
+**Example:** see the example of the atmosphere group above.
+
+**Method:** It uses the Prandtl-Glauert rule.
+
+### `impact_pressure_gamma`
+
+**In plain words:** Gives the impact pressure `qc = Pt - P` for a ratio of specific heats `gamma`.
+
+**Call:** `impact_pressure_gamma(mach, static_pressure, gamma)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument; [`Error::NotFinite`] for an overflow.
+
+### `impact_pressure`
+
+**In plain words:** Gives the impact pressure `qc = Pt - P` of air.
+
+**Call:** `impact_pressure(mach, static_pressure)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `mach_from_impact_pressure_gamma`
+
+**In plain words:** Gives the Mach number from the impact pressure, for a ratio of specific heats `gamma`.
+
+**Call:** `mach_from_impact_pressure_gamma(qc, static_pressure, gamma)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument or a Mach number above 10.
+
+### `mach_from_impact_pressure`
+
+**In plain words:** Gives the Mach number from the impact pressure of air.
+
+**Call:** `mach_from_impact_pressure(qc, static_pressure)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument or a Mach number above 10.
+
+### `cas_from_mach`
+
+**In plain words:** Gives the calibrated airspeed from the Mach number and the static pressure.
+
+**Call:** `cas_from_mach(mach, static_pressure)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument or a result above `10 a0`.
+
+### `mach_from_cas`
+
+**In plain words:** Gives the Mach number from the calibrated airspeed and the static pressure.
+
+**Call:** `mach_from_cas(cas, static_pressure)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument or a Mach number above 10.
+
+### `tas_from_mach`
+
+**In plain words:** Gives the true airspeed `TAS = M sqrt(g R T)`.
+
+**Call:** `tas_from_mach(mach, temperature)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `mach_from_tas`
+
+**In plain words:** Gives the Mach number from the true airspeed.
+
+**Call:** `mach_from_tas(tas, temperature)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `cas_from_tas`
+
+**In plain words:** Gives the calibrated airspeed from the true airspeed.
+
+**Call:** `cas_from_tas(tas, static_pressure, temperature)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument or a result above `10 a0`.
+
+### `tas_from_cas`
+
+**In plain words:** Gives the true airspeed from the calibrated airspeed.
+
+**Call:** `tas_from_cas(cas, static_pressure, temperature)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument or a Mach number above 10.
+
+### `eas_from_mach`
+
+**In plain words:** Gives the equivalent airspeed `EAS = a0 M sqrt(P/P0)`.
+
+**Call:** `eas_from_mach(mach, static_pressure)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `eas_from_tas`
+
+**In plain words:** Gives the equivalent airspeed `EAS = TAS sqrt(rho/rho0)`.
+
+**Call:** `eas_from_tas(tas, density)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `tas_from_eas`
+
+**In plain words:** Gives the true airspeed from the equivalent airspeed, `TAS = EAS sqrt(rho0/rho)`.
+
+**Call:** `tas_from_eas(eas, density)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `eas_from_cas`
+
+**In plain words:** Gives the equivalent airspeed from the calibrated airspeed and the static pressure.
+
+**Call:** `eas_from_cas(cas, static_pressure)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument or a Mach number above 10.
+
+### `dynamic_pressure_gamma`
+
+**In plain words:** Gives the dynamic pressure `q = (g/2) P M^2` for a ratio of specific heats `gamma`.
+
+**Call:** `dynamic_pressure_gamma(mach, static_pressure, gamma)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `dynamic_pressure`
+
+**In plain words:** Gives the dynamic pressure `q = (g/2) P M^2` of air.
+
+**Call:** `dynamic_pressure(mach, static_pressure)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `dynamic_pressure_from_tas`
+
+**In plain words:** Gives the dynamic pressure `q = rho V^2 / 2`.
+
+**Call:** `dynamic_pressure_from_tas(tas, density)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `compressibility_ratio`
+
+**In plain words:** Gives the compressibility ratio `qc / q` of air (1 at Mach 0).
+
+**Call:** `compressibility_ratio(mach)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `mach`.
+
+### `total_temperature`
+
+**In plain words:** Gives the total temperature `T (1 + r (g-1)/2 M^2)` of air.
+
+**Call:** `total_temperature(static_temperature, mach, recovery_factor)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `static_temperature`
+
+**In plain words:** Gives the static temperature from the total temperature, `T = Tt / (1 + r (g-1)/2 M^2)`.
+
+**Call:** `static_temperature(total_temperature, mach, recovery_factor)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `knots_to_ms`
+
+**In plain words:** Gives metres per second from knots (1852/3600, exact).
+
+**Call:** `knots_to_ms(knots)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] when `knots` is not finite.
+
+### `feet_to_m`
+
+**In plain words:** Gives metres from feet (0.3048, exact).
+
+**Call:** `feet_to_m(feet)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] when `feet` is not finite.
+
+### `impact_pressure_at_altitude`
+
+**In plain words:** Gives the impact pressure of air at a standard altitude. See [`impact_pressure`].
+
+**Call:** `impact_pressure_at_altitude(mach, altitude)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `mach` or an altitude out of range.
+
+### `cas_from_mach_at_altitude`
+
+**In plain words:** Gives the calibrated airspeed of air at a standard altitude. See [`cas_from_mach`].
+
+**Call:** `cas_from_mach_at_altitude(mach, altitude)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `mach` or an altitude out of range, or a result above `10 a0`.
+
+### `mach_from_cas_at_altitude`
+
+**In plain words:** Gives the Mach number from the calibrated airspeed at a standard altitude.
+
+**Call:** `mach_from_cas_at_altitude(cas, altitude)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `cas`, an altitude out of range or a Mach number above 10.
+
+### `tas_from_mach_at_altitude`
+
+**In plain words:** Gives the true airspeed from the Mach number at a standard altitude.
+
+**Call:** `tas_from_mach_at_altitude(mach, altitude)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `mach` or an altitude out of range.
+
+### `tas_from_cas_at_altitude`
+
+**In plain words:** Gives the true airspeed from the calibrated airspeed at a standard altitude.
+
+**Call:** `tas_from_cas_at_altitude(cas, altitude)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `cas`, an altitude out of range or a Mach number above 10.
+
+### `cas_from_tas_at_altitude`
+
+**In plain words:** Gives the calibrated airspeed from the true airspeed at a standard altitude.
+
+**Call:** `cas_from_tas_at_altitude(tas, altitude)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `tas`, an altitude out of range or a result above `10 a0`.
+
+### `eas_from_cas_at_altitude`
+
+**In plain words:** Gives the equivalent airspeed from the calibrated airspeed at a standard altitude.
+
+**Call:** `eas_from_cas_at_altitude(cas, altitude)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `cas`, an altitude out of range or a Mach number above 10.
+
+### `dynamic_pressure_at_altitude`
+
+**In plain words:** Gives the dynamic pressure of air at a standard altitude. See [`dynamic_pressure`].
+
+**Call:** `dynamic_pressure_at_altitude(mach, altitude)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `mach` or an altitude out of range.
+
+### `sutherland_viscosity`
+
+**In plain words:** Gives the dynamic viscosity from Sutherland's law.
+
+**Call:** `sutherland_viscosity(t, mu_ref, t_ref, s)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `kinematic_viscosity`
+
+**In plain words:** Gives the kinematic viscosity `nu = mu / rho`.
+
+**Call:** `kinematic_viscosity(mu, density)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `reynolds_number`
+
+**In plain words:** Gives the Reynolds number `rho V L / mu`.
+
+**Call:** `reynolds_number(density, speed, length, mu)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `reynolds_per_length`
+
+**In plain words:** Gives the Reynolds number per metre of air, `rho V / mu`, from the Mach number.
+
+**Call:** `reynolds_per_length(mach, static_pressure, temperature, mu)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+
 ## Errors
 When the C library rejects an input, the function stops with an error of class `aerobasic_error`. The message starts with the kind of fault and the name of the input, for example `invalid_input (a): the matrix must be square and fit b`. The error also has the fields `kind`, `field` and `status`. R goes on running, so you can catch the error with `tryCatch`.
 
