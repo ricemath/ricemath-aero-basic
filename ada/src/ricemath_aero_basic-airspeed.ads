@@ -193,7 +193,7 @@ is
    --  input has a deviation (the slope is not finite).
    procedure Mach_From_Impact_Pressure
      (Qc, Static_Pressure : Measured;
-      Corr: Correlation_Matrix;
+      Corr   : Correlation_Matrix;
       Result : out Measured_Result;
       Ok     : out Boolean;
       E      : out Error);
@@ -204,7 +204,7 @@ is
       E      : out Error);
    procedure Cas_From_Mach
      (Mach, Static_Pressure : Measured;
-      Corr: Correlation_Matrix;
+      Corr   : Correlation_Matrix;
       Result : out Measured_Result;
       Ok     : out Boolean;
       E      : out Error);
@@ -215,7 +215,7 @@ is
       E      : out Error);
    procedure Tas_From_Cas
      (Cas, Static_Pressure, Temperature : Measured;
-      Corr: Correlation_Matrix;
+      Corr   : Correlation_Matrix;
       Result : out Measured_Result;
       Ok     : out Boolean;
       E      : out Error);
@@ -226,7 +226,7 @@ is
       E      : out Error);
    procedure Total_Temperature
      (Static_Temperature, Mach, Recovery_Factor : Measured;
-      Corr: Correlation_Matrix;
+      Corr   : Correlation_Matrix;
       Result : out Measured_Result;
       Ok     : out Boolean;
       E      : out Error);

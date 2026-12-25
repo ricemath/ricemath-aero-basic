@@ -751,8 +751,14 @@ is
       Inp   : constant Mu.Inputs :=
         Make_Inputs
           (2,
-           [Mu.Pad ("qc"), Mu.Pad ("static_press"), Mu.Pad (""), Mu.Pad ("")],
-           [Long_Float (Qc.Value), Long_Float (Static_Pressure.Value), 0.0, 0.0],
+           [Mu.Pad ("qc"),
+            Mu.Pad ("static_press"),
+            Mu.Pad (""),
+            Mu.Pad ("")],
+           [Long_Float (Qc.Value),
+            Long_Float (Static_Pressure.Value),
+            0.0,
+            0.0],
            [Long_Float (Qc.Std_Dev),
             Long_Float (Static_Pressure.Std_Dev),
             0.0,
@@ -809,7 +815,10 @@ is
       Inp   : constant Mu.Inputs :=
         Make_Inputs
           (2,
-           [Mu.Pad ("mach"), Mu.Pad ("static_press"), Mu.Pad (""), Mu.Pad ("")],
+           [Mu.Pad ("mach"),
+            Mu.Pad ("static_press"),
+            Mu.Pad (""),
+            Mu.Pad ("")],
            [Long_Float (Mach.Value),
             Long_Float (Static_Pressure.Value),
             0.0,
@@ -911,7 +920,11 @@ is
          Dp : constant Long_Float := Slope_Div (-(X / P), Sm);
       begin
          Finish
-           (Plain, [A * Dc, A * Dp, M * A / (2.0 * T), 0.0], Inp, Corr, Result);
+           (Plain,
+            [A * Dc, A * Dp, M * A / (2.0 * T), 0.0],
+            Inp,
+            Corr,
+            Result);
       end;
    exception
       when Constraint_Error =>
