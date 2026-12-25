@@ -47,7 +47,11 @@ export function impact_pressure(mach: number, static_pressure: number): number {
  * @param gamma Ratio of specific heats, no unit, finite, above 1.
  * @returns Result in Pa.
  */
-export function impact_pressure_gamma(mach: number, static_pressure: number, gamma: number): number {
+export function impact_pressure_gamma(
+  mach: number,
+  static_pressure: number,
+  gamma: number,
+): number {
   return call(() => engine().f64.impactPressureGamma(mach, static_pressure, gamma));
 }
 
@@ -70,7 +74,11 @@ export function mach_from_impact_pressure(qc: number, static_pressure: number): 
  * @param gamma Ratio of specific heats, no unit, finite, above 1.
  * @returns Dimensionless result.
  */
-export function mach_from_impact_pressure_gamma(qc: number, static_pressure: number, gamma: number): number {
+export function mach_from_impact_pressure_gamma(
+  qc: number,
+  static_pressure: number,
+  gamma: number,
+): number {
   return call(() => engine().f64.machFromImpactPressureGamma(qc, static_pressure, gamma));
 }
 
@@ -131,8 +139,15 @@ export function mach_from_tas(tas: number, temperature: number, unit?: string): 
  * @param unit Optional unit text for every speed of this function: "kt", "m/s" (default), "km/h" or "mph".
  * @returns Result in m/s or the unit text.
  */
-export function cas_from_tas(tas: number, static_pressure: number, temperature: number, unit?: string): number {
-  return call(() => fromMs(engine().f64.casFromTas(toMs(tas, unit), static_pressure, temperature), unit));
+export function cas_from_tas(
+  tas: number,
+  static_pressure: number,
+  temperature: number,
+  unit?: string,
+): number {
+  return call(() =>
+    fromMs(engine().f64.casFromTas(toMs(tas, unit), static_pressure, temperature), unit),
+  );
 }
 
 /**
@@ -144,8 +159,15 @@ export function cas_from_tas(tas: number, static_pressure: number, temperature: 
  * @param unit Optional unit text for every speed of this function: "kt", "m/s" (default), "km/h" or "mph".
  * @returns Result in m/s or the unit text.
  */
-export function tas_from_cas(cas: number, static_pressure: number, temperature: number, unit?: string): number {
-  return call(() => fromMs(engine().f64.tasFromCas(toMs(cas, unit), static_pressure, temperature), unit));
+export function tas_from_cas(
+  cas: number,
+  static_pressure: number,
+  temperature: number,
+  unit?: string,
+): number {
+  return call(() =>
+    fromMs(engine().f64.tasFromCas(toMs(cas, unit), static_pressure, temperature), unit),
+  );
 }
 
 /**
@@ -215,7 +237,11 @@ export function dynamic_pressure(mach: number, static_pressure: number): number 
  * @param gamma Ratio of specific heats, no unit, finite, above 1.
  * @returns Result in Pa.
  */
-export function dynamic_pressure_gamma(mach: number, static_pressure: number, gamma: number): number {
+export function dynamic_pressure_gamma(
+  mach: number,
+  static_pressure: number,
+  gamma: number,
+): number {
   return call(() => engine().f64.dynamicPressureGamma(mach, static_pressure, gamma));
 }
 
@@ -249,7 +275,11 @@ export function compressibility_ratio(mach: number): number {
  * @param recovery_factor Recovery factor, no unit, finite, 0 to 1.
  * @returns Result in K.
  */
-export function total_temperature(static_temperature: number, mach: number, recovery_factor: number): number {
+export function total_temperature(
+  static_temperature: number,
+  mach: number,
+  recovery_factor: number,
+): number {
   return call(() => engine().f64.totalTemperature(static_temperature, mach, recovery_factor));
 }
 
@@ -261,7 +291,11 @@ export function total_temperature(static_temperature: number, mach: number, reco
  * @param recovery_factor Recovery factor, no unit, finite, 0 to 1.
  * @returns Result in K.
  */
-export function static_temperature(total_temperature: number, mach: number, recovery_factor: number): number {
+export function static_temperature(
+  total_temperature: number,
+  mach: number,
+  recovery_factor: number,
+): number {
   return call(() => engine().f64.staticTemperature(total_temperature, mach, recovery_factor));
 }
 
@@ -413,7 +447,13 @@ export function kinematic_viscosity(mu: number, density: number): number {
  * @param unit Optional unit text for every speed of this function: "kt", "m/s" (default), "km/h" or "mph".
  * @returns Dimensionless result.
  */
-export function reynolds_number(density: number, speed: number, length: number, mu: number, unit?: string): number {
+export function reynolds_number(
+  density: number,
+  speed: number,
+  length: number,
+  mu: number,
+  unit?: string,
+): number {
   return call(() => engine().f64.reynoldsNumber(density, toMs(speed, unit), length, mu));
 }
 
@@ -426,6 +466,11 @@ export function reynolds_number(density: number, speed: number, length: number, 
  * @param mu Dynamic viscosity, Pa s, finite, above 0.
  * @returns Result in 1/m.
  */
-export function reynolds_per_length(mach: number, static_pressure: number, temperature: number, mu: number): number {
+export function reynolds_per_length(
+  mach: number,
+  static_pressure: number,
+  temperature: number,
+  mu: number,
+): number {
   return call(() => engine().f64.reynoldsPerLength(mach, static_pressure, temperature, mu));
 }

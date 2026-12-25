@@ -19,7 +19,10 @@ await test("every row of the reference file agrees with the formula to a relativ
     const got = table[name]?.(...args.split(",").map(Number));
     const want = Number(value);
     assert.ok(got !== undefined, `${name} is missing`);
-    assert.ok(Math.abs(got - want) <= 1e-12 * Math.abs(want) + 1e-300, `${name}(${args}): ${String(got)} vs ${value}`);
+    assert.ok(
+      Math.abs(got - want) <= 1e-12 * Math.abs(want) + 1e-300,
+      `${name}(${args}): ${String(got)} vs ${value}`,
+    );
     rows += 1;
   }
   assert.ok(rows > 1000);
@@ -38,5 +41,8 @@ await test("the unit text converts speeds with exact factors and defaults to m/s
   assert.equal(air.cas_from_mach(0.5, 95000, "km/h"), ms * 3.6);
   assert.equal(air.cas_from_mach(0.5, 95000, "mph"), ms / 0.44704);
   assert.equal(air.mach_from_cas((ms * 3600) / 1852, 95000, "kt"), air.mach_from_cas(ms, 95000));
-  assert.equal(air.dynamic_pressure_from_tas(36, 1.2, "km/h"), air.dynamic_pressure_from_tas(10, 1.2));
+  assert.equal(
+    air.dynamic_pressure_from_tas(36, 1.2, "km/h"),
+    air.dynamic_pressure_from_tas(10, 1.2),
+  );
 });

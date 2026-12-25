@@ -42,7 +42,9 @@ for (const name of `naca4_thickness naca4_camber naca4_surface naca4_thickness_m
   impact_pressure impact_pressure_gamma mach_from_impact_pressure mach_from_impact_pressure_gamma cas_from_mach mach_from_cas tas_from_mach mach_from_tas cas_from_tas tas_from_cas eas_from_mach eas_from_tas tas_from_eas eas_from_cas dynamic_pressure dynamic_pressure_gamma dynamic_pressure_from_tas compressibility_ratio total_temperature static_temperature knots_to_ms feet_to_m impact_pressure_at_altitude cas_from_mach_at_altitude mach_from_cas_at_altitude tas_from_mach_at_altitude tas_from_cas_at_altitude cas_from_tas_at_altitude eas_from_cas_at_altitude dynamic_pressure_at_altitude sutherland_viscosity kinematic_viscosity reynolds_number reynolds_per_length`.split(
   /\s+/,
 )) {
-  const fn = ({ ...fns, ...air } as Record<string, unknown>)[name] as (...x: number[]) => number[][] | number;
+  const fn = ({ ...fns, ...air } as Record<string, unknown>)[name] as (
+    ...x: number[]
+  ) => number[][] | number;
   bound[name] = (a): number[][] | number => fn(...a);
 }
 function rowsOf(flat: number[]): number[][] {
@@ -65,7 +67,11 @@ await test("every f64 member of the wrapper has one custom function", (): void =
   const members = Object.keys(loaded.f64).filter((name) => name !== "call");
   for (const member of members) {
     const name = member.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
-    assert.equal(typeof ({ ...fns, ...air } as Record<string, unknown>)[name], "function", `missing ${member}`);
+    assert.equal(
+      typeof ({ ...fns, ...air } as Record<string, unknown>)[name],
+      "function",
+      `missing ${member}`,
+    );
     assert.ok(bound[name], `replay does not bind member ${member}`);
   }
 });
@@ -169,7 +175,9 @@ await test("new custom functions reject invalid integer counts and enums", (): v
 });
 
 await test("each bound function has exactly one matching custom function id", async (): Promise<void> => {
-  const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
+  const source =
+    (await readFile(new URL("../src/functions.ts", import.meta.url), "utf8")) +
+    (await readFile(new URL("../src/functions_air.ts", import.meta.url), "utf8"));
   const ids = [...source.matchAll(/@customfunction ([A-Z0-9_]+)/g)].map((match) => match[1]);
   assert.deepEqual(
     ids.sort(),
