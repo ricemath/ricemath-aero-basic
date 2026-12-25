@@ -2043,4 +2043,908 @@ public final class AeroBasic {
     public static UncertainResult ludwiegTillmannCfPropagate(double[] values, double[] stdDevs, double[] correlation) {
         return propagate("ludwieg_tillmann_cf", "h re_theta", 1, null, null, values, stdDevs, correlation);
     }
+    /** Calls the C cas_from_mach function.
+     * @param mach the mach input in SI units
+     * @param staticPressure the static pressure input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static double casFromMach(double mach, double staticPressure) {
+        try (var c = new Call()) {
+            double[] out = new double[1];
+            c.run("cas_from_mach", mach, staticPressure, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C cas_from_mach function in single precision.
+     * @param mach the mach input in SI units
+     * @param staticPressure the static pressure input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static float casFromMach(float mach, float staticPressure) {
+        try (var c = new Call()) {
+            float[] out = new float[1];
+            c.run("cas_from_mach_f32", mach, staticPressure, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C cas_from_mach_at_altitude function.
+     * @param mach the mach input in SI units
+     * @param altitude the altitude input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static double casFromMachAtAltitude(double mach, double altitude) {
+        try (var c = new Call()) {
+            double[] out = new double[1];
+            c.run("cas_from_mach_at_altitude", mach, altitude, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C cas_from_mach_at_altitude function in single precision.
+     * @param mach the mach input in SI units
+     * @param altitude the altitude input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static float casFromMachAtAltitude(float mach, float altitude) {
+        try (var c = new Call()) {
+            float[] out = new float[1];
+            c.run("cas_from_mach_at_altitude_f32", mach, altitude, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C cas_from_tas function.
+     * @param tas the tas input in SI units
+     * @param staticPressure the static pressure input in SI units
+     * @param temperature the temperature input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static double casFromTas(double tas, double staticPressure, double temperature) {
+        try (var c = new Call()) {
+            double[] out = new double[1];
+            c.run("cas_from_tas", tas, staticPressure, temperature, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C cas_from_tas function in single precision.
+     * @param tas the tas input in SI units
+     * @param staticPressure the static pressure input in SI units
+     * @param temperature the temperature input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static float casFromTas(float tas, float staticPressure, float temperature) {
+        try (var c = new Call()) {
+            float[] out = new float[1];
+            c.run("cas_from_tas_f32", tas, staticPressure, temperature, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C cas_from_tas_at_altitude function.
+     * @param tas the tas input in SI units
+     * @param altitude the altitude input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static double casFromTasAtAltitude(double tas, double altitude) {
+        try (var c = new Call()) {
+            double[] out = new double[1];
+            c.run("cas_from_tas_at_altitude", tas, altitude, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C cas_from_tas_at_altitude function in single precision.
+     * @param tas the tas input in SI units
+     * @param altitude the altitude input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static float casFromTasAtAltitude(float tas, float altitude) {
+        try (var c = new Call()) {
+            float[] out = new float[1];
+            c.run("cas_from_tas_at_altitude_f32", tas, altitude, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C compressibility_ratio function.
+     * @param mach the mach input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static double compressibilityRatio(double mach) {
+        try (var c = new Call()) {
+            double[] out = new double[1];
+            c.run("compressibility_ratio", mach, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C compressibility_ratio function in single precision.
+     * @param mach the mach input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static float compressibilityRatio(float mach) {
+        try (var c = new Call()) {
+            float[] out = new float[1];
+            c.run("compressibility_ratio_f32", mach, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C dynamic_pressure function.
+     * @param mach the mach input in SI units
+     * @param staticPressure the static pressure input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static double dynamicPressure(double mach, double staticPressure) {
+        try (var c = new Call()) {
+            double[] out = new double[1];
+            c.run("dynamic_pressure", mach, staticPressure, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C dynamic_pressure function in single precision.
+     * @param mach the mach input in SI units
+     * @param staticPressure the static pressure input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static float dynamicPressure(float mach, float staticPressure) {
+        try (var c = new Call()) {
+            float[] out = new float[1];
+            c.run("dynamic_pressure_f32", mach, staticPressure, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C dynamic_pressure_at_altitude function.
+     * @param mach the mach input in SI units
+     * @param altitude the altitude input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static double dynamicPressureAtAltitude(double mach, double altitude) {
+        try (var c = new Call()) {
+            double[] out = new double[1];
+            c.run("dynamic_pressure_at_altitude", mach, altitude, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C dynamic_pressure_at_altitude function in single precision.
+     * @param mach the mach input in SI units
+     * @param altitude the altitude input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static float dynamicPressureAtAltitude(float mach, float altitude) {
+        try (var c = new Call()) {
+            float[] out = new float[1];
+            c.run("dynamic_pressure_at_altitude_f32", mach, altitude, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C dynamic_pressure_from_tas function.
+     * @param tas the tas input in SI units
+     * @param density the density input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static double dynamicPressureFromTas(double tas, double density) {
+        try (var c = new Call()) {
+            double[] out = new double[1];
+            c.run("dynamic_pressure_from_tas", tas, density, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C dynamic_pressure_from_tas function in single precision.
+     * @param tas the tas input in SI units
+     * @param density the density input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static float dynamicPressureFromTas(float tas, float density) {
+        try (var c = new Call()) {
+            float[] out = new float[1];
+            c.run("dynamic_pressure_from_tas_f32", tas, density, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C dynamic_pressure_gamma function.
+     * @param mach the mach input in SI units
+     * @param staticPressure the static pressure input in SI units
+     * @param gamma the gamma input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static double dynamicPressureGamma(double mach, double staticPressure, double gamma) {
+        try (var c = new Call()) {
+            double[] out = new double[1];
+            c.run("dynamic_pressure_gamma", mach, staticPressure, gamma, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C dynamic_pressure_gamma function in single precision.
+     * @param mach the mach input in SI units
+     * @param staticPressure the static pressure input in SI units
+     * @param gamma the gamma input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static float dynamicPressureGamma(float mach, float staticPressure, float gamma) {
+        try (var c = new Call()) {
+            float[] out = new float[1];
+            c.run("dynamic_pressure_gamma_f32", mach, staticPressure, gamma, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C eas_from_cas function.
+     * @param cas the cas input in SI units
+     * @param staticPressure the static pressure input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static double easFromCas(double cas, double staticPressure) {
+        try (var c = new Call()) {
+            double[] out = new double[1];
+            c.run("eas_from_cas", cas, staticPressure, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C eas_from_cas function in single precision.
+     * @param cas the cas input in SI units
+     * @param staticPressure the static pressure input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static float easFromCas(float cas, float staticPressure) {
+        try (var c = new Call()) {
+            float[] out = new float[1];
+            c.run("eas_from_cas_f32", cas, staticPressure, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C eas_from_cas_at_altitude function.
+     * @param cas the cas input in SI units
+     * @param altitude the altitude input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static double easFromCasAtAltitude(double cas, double altitude) {
+        try (var c = new Call()) {
+            double[] out = new double[1];
+            c.run("eas_from_cas_at_altitude", cas, altitude, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C eas_from_cas_at_altitude function in single precision.
+     * @param cas the cas input in SI units
+     * @param altitude the altitude input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static float easFromCasAtAltitude(float cas, float altitude) {
+        try (var c = new Call()) {
+            float[] out = new float[1];
+            c.run("eas_from_cas_at_altitude_f32", cas, altitude, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C eas_from_mach function.
+     * @param mach the mach input in SI units
+     * @param staticPressure the static pressure input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static double easFromMach(double mach, double staticPressure) {
+        try (var c = new Call()) {
+            double[] out = new double[1];
+            c.run("eas_from_mach", mach, staticPressure, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C eas_from_mach function in single precision.
+     * @param mach the mach input in SI units
+     * @param staticPressure the static pressure input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static float easFromMach(float mach, float staticPressure) {
+        try (var c = new Call()) {
+            float[] out = new float[1];
+            c.run("eas_from_mach_f32", mach, staticPressure, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C eas_from_tas function.
+     * @param tas the tas input in SI units
+     * @param density the density input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static double easFromTas(double tas, double density) {
+        try (var c = new Call()) {
+            double[] out = new double[1];
+            c.run("eas_from_tas", tas, density, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C eas_from_tas function in single precision.
+     * @param tas the tas input in SI units
+     * @param density the density input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static float easFromTas(float tas, float density) {
+        try (var c = new Call()) {
+            float[] out = new float[1];
+            c.run("eas_from_tas_f32", tas, density, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C feet_to_m function.
+     * @param feet the feet input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static double feetToM(double feet) {
+        try (var c = new Call()) {
+            double[] out = new double[1];
+            c.run("feet_to_m", feet, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C feet_to_m function in single precision.
+     * @param feet the feet input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static float feetToM(float feet) {
+        try (var c = new Call()) {
+            float[] out = new float[1];
+            c.run("feet_to_m_f32", feet, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C impact_pressure function.
+     * @param mach the mach input in SI units
+     * @param staticPressure the static pressure input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static double impactPressure(double mach, double staticPressure) {
+        try (var c = new Call()) {
+            double[] out = new double[1];
+            c.run("impact_pressure", mach, staticPressure, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C impact_pressure function in single precision.
+     * @param mach the mach input in SI units
+     * @param staticPressure the static pressure input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static float impactPressure(float mach, float staticPressure) {
+        try (var c = new Call()) {
+            float[] out = new float[1];
+            c.run("impact_pressure_f32", mach, staticPressure, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C impact_pressure_at_altitude function.
+     * @param mach the mach input in SI units
+     * @param altitude the altitude input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static double impactPressureAtAltitude(double mach, double altitude) {
+        try (var c = new Call()) {
+            double[] out = new double[1];
+            c.run("impact_pressure_at_altitude", mach, altitude, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C impact_pressure_at_altitude function in single precision.
+     * @param mach the mach input in SI units
+     * @param altitude the altitude input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static float impactPressureAtAltitude(float mach, float altitude) {
+        try (var c = new Call()) {
+            float[] out = new float[1];
+            c.run("impact_pressure_at_altitude_f32", mach, altitude, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C impact_pressure_gamma function.
+     * @param mach the mach input in SI units
+     * @param staticPressure the static pressure input in SI units
+     * @param gamma the gamma input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static double impactPressureGamma(double mach, double staticPressure, double gamma) {
+        try (var c = new Call()) {
+            double[] out = new double[1];
+            c.run("impact_pressure_gamma", mach, staticPressure, gamma, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C impact_pressure_gamma function in single precision.
+     * @param mach the mach input in SI units
+     * @param staticPressure the static pressure input in SI units
+     * @param gamma the gamma input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static float impactPressureGamma(float mach, float staticPressure, float gamma) {
+        try (var c = new Call()) {
+            float[] out = new float[1];
+            c.run("impact_pressure_gamma_f32", mach, staticPressure, gamma, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C kinematic_viscosity function.
+     * @param mu the mu input in SI units
+     * @param density the density input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static double kinematicViscosity(double mu, double density) {
+        try (var c = new Call()) {
+            double[] out = new double[1];
+            c.run("kinematic_viscosity", mu, density, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C kinematic_viscosity function in single precision.
+     * @param mu the mu input in SI units
+     * @param density the density input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static float kinematicViscosity(float mu, float density) {
+        try (var c = new Call()) {
+            float[] out = new float[1];
+            c.run("kinematic_viscosity_f32", mu, density, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C knots_to_ms function.
+     * @param knots the knots input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static double knotsToMs(double knots) {
+        try (var c = new Call()) {
+            double[] out = new double[1];
+            c.run("knots_to_ms", knots, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C knots_to_ms function in single precision.
+     * @param knots the knots input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static float knotsToMs(float knots) {
+        try (var c = new Call()) {
+            float[] out = new float[1];
+            c.run("knots_to_ms_f32", knots, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C mach_from_cas function.
+     * @param cas the cas input in SI units
+     * @param staticPressure the static pressure input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static double machFromCas(double cas, double staticPressure) {
+        try (var c = new Call()) {
+            double[] out = new double[1];
+            c.run("mach_from_cas", cas, staticPressure, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C mach_from_cas function in single precision.
+     * @param cas the cas input in SI units
+     * @param staticPressure the static pressure input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static float machFromCas(float cas, float staticPressure) {
+        try (var c = new Call()) {
+            float[] out = new float[1];
+            c.run("mach_from_cas_f32", cas, staticPressure, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C mach_from_cas_at_altitude function.
+     * @param cas the cas input in SI units
+     * @param altitude the altitude input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static double machFromCasAtAltitude(double cas, double altitude) {
+        try (var c = new Call()) {
+            double[] out = new double[1];
+            c.run("mach_from_cas_at_altitude", cas, altitude, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C mach_from_cas_at_altitude function in single precision.
+     * @param cas the cas input in SI units
+     * @param altitude the altitude input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static float machFromCasAtAltitude(float cas, float altitude) {
+        try (var c = new Call()) {
+            float[] out = new float[1];
+            c.run("mach_from_cas_at_altitude_f32", cas, altitude, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C mach_from_impact_pressure function.
+     * @param qc the qc input in SI units
+     * @param staticPressure the static pressure input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static double machFromImpactPressure(double qc, double staticPressure) {
+        try (var c = new Call()) {
+            double[] out = new double[1];
+            c.run("mach_from_impact_pressure", qc, staticPressure, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C mach_from_impact_pressure function in single precision.
+     * @param qc the qc input in SI units
+     * @param staticPressure the static pressure input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static float machFromImpactPressure(float qc, float staticPressure) {
+        try (var c = new Call()) {
+            float[] out = new float[1];
+            c.run("mach_from_impact_pressure_f32", qc, staticPressure, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C mach_from_impact_pressure_gamma function.
+     * @param qc the qc input in SI units
+     * @param staticPressure the static pressure input in SI units
+     * @param gamma the gamma input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static double machFromImpactPressureGamma(double qc, double staticPressure, double gamma) {
+        try (var c = new Call()) {
+            double[] out = new double[1];
+            c.run("mach_from_impact_pressure_gamma", qc, staticPressure, gamma, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C mach_from_impact_pressure_gamma function in single precision.
+     * @param qc the qc input in SI units
+     * @param staticPressure the static pressure input in SI units
+     * @param gamma the gamma input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static float machFromImpactPressureGamma(float qc, float staticPressure, float gamma) {
+        try (var c = new Call()) {
+            float[] out = new float[1];
+            c.run("mach_from_impact_pressure_gamma_f32", qc, staticPressure, gamma, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C mach_from_tas function.
+     * @param tas the tas input in SI units
+     * @param temperature the temperature input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static double machFromTas(double tas, double temperature) {
+        try (var c = new Call()) {
+            double[] out = new double[1];
+            c.run("mach_from_tas", tas, temperature, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C mach_from_tas function in single precision.
+     * @param tas the tas input in SI units
+     * @param temperature the temperature input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static float machFromTas(float tas, float temperature) {
+        try (var c = new Call()) {
+            float[] out = new float[1];
+            c.run("mach_from_tas_f32", tas, temperature, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C reynolds_number function.
+     * @param density the density input in SI units
+     * @param speed the speed input in SI units
+     * @param length the length input in SI units
+     * @param mu the mu input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static double reynoldsNumber(double density, double speed, double length, double mu) {
+        try (var c = new Call()) {
+            double[] out = new double[1];
+            c.run("reynolds_number", density, speed, length, mu, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C reynolds_number function in single precision.
+     * @param density the density input in SI units
+     * @param speed the speed input in SI units
+     * @param length the length input in SI units
+     * @param mu the mu input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static float reynoldsNumber(float density, float speed, float length, float mu) {
+        try (var c = new Call()) {
+            float[] out = new float[1];
+            c.run("reynolds_number_f32", density, speed, length, mu, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C reynolds_per_length function.
+     * @param mach the mach input in SI units
+     * @param staticPressure the static pressure input in SI units
+     * @param temperature the temperature input in SI units
+     * @param mu the mu input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static double reynoldsPerLength(double mach, double staticPressure, double temperature, double mu) {
+        try (var c = new Call()) {
+            double[] out = new double[1];
+            c.run("reynolds_per_length", mach, staticPressure, temperature, mu, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C reynolds_per_length function in single precision.
+     * @param mach the mach input in SI units
+     * @param staticPressure the static pressure input in SI units
+     * @param temperature the temperature input in SI units
+     * @param mu the mu input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static float reynoldsPerLength(float mach, float staticPressure, float temperature, float mu) {
+        try (var c = new Call()) {
+            float[] out = new float[1];
+            c.run("reynolds_per_length_f32", mach, staticPressure, temperature, mu, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C static_temperature function.
+     * @param totalTemperature the total temperature input in SI units
+     * @param mach the mach input in SI units
+     * @param recoveryFactor the recovery factor input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static double staticTemperature(double totalTemperature, double mach, double recoveryFactor) {
+        try (var c = new Call()) {
+            double[] out = new double[1];
+            c.run("static_temperature", totalTemperature, mach, recoveryFactor, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C static_temperature function in single precision.
+     * @param totalTemperature the total temperature input in SI units
+     * @param mach the mach input in SI units
+     * @param recoveryFactor the recovery factor input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static float staticTemperature(float totalTemperature, float mach, float recoveryFactor) {
+        try (var c = new Call()) {
+            float[] out = new float[1];
+            c.run("static_temperature_f32", totalTemperature, mach, recoveryFactor, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C sutherland_viscosity function.
+     * @param t the t input in SI units
+     * @param muRef the mu ref input in SI units
+     * @param tRef the t ref input in SI units
+     * @param s the s input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static double sutherlandViscosity(double t, double muRef, double tRef, double s) {
+        try (var c = new Call()) {
+            double[] out = new double[1];
+            c.run("sutherland_viscosity", t, muRef, tRef, s, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C sutherland_viscosity function in single precision.
+     * @param t the t input in SI units
+     * @param muRef the mu ref input in SI units
+     * @param tRef the t ref input in SI units
+     * @param s the s input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static float sutherlandViscosity(float t, float muRef, float tRef, float s) {
+        try (var c = new Call()) {
+            float[] out = new float[1];
+            c.run("sutherland_viscosity_f32", t, muRef, tRef, s, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C tas_from_cas function.
+     * @param cas the cas input in SI units
+     * @param staticPressure the static pressure input in SI units
+     * @param temperature the temperature input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static double tasFromCas(double cas, double staticPressure, double temperature) {
+        try (var c = new Call()) {
+            double[] out = new double[1];
+            c.run("tas_from_cas", cas, staticPressure, temperature, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C tas_from_cas function in single precision.
+     * @param cas the cas input in SI units
+     * @param staticPressure the static pressure input in SI units
+     * @param temperature the temperature input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static float tasFromCas(float cas, float staticPressure, float temperature) {
+        try (var c = new Call()) {
+            float[] out = new float[1];
+            c.run("tas_from_cas_f32", cas, staticPressure, temperature, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C tas_from_cas_at_altitude function.
+     * @param cas the cas input in SI units
+     * @param altitude the altitude input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static double tasFromCasAtAltitude(double cas, double altitude) {
+        try (var c = new Call()) {
+            double[] out = new double[1];
+            c.run("tas_from_cas_at_altitude", cas, altitude, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C tas_from_cas_at_altitude function in single precision.
+     * @param cas the cas input in SI units
+     * @param altitude the altitude input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static float tasFromCasAtAltitude(float cas, float altitude) {
+        try (var c = new Call()) {
+            float[] out = new float[1];
+            c.run("tas_from_cas_at_altitude_f32", cas, altitude, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C tas_from_eas function.
+     * @param eas the eas input in SI units
+     * @param density the density input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static double tasFromEas(double eas, double density) {
+        try (var c = new Call()) {
+            double[] out = new double[1];
+            c.run("tas_from_eas", eas, density, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C tas_from_eas function in single precision.
+     * @param eas the eas input in SI units
+     * @param density the density input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static float tasFromEas(float eas, float density) {
+        try (var c = new Call()) {
+            float[] out = new float[1];
+            c.run("tas_from_eas_f32", eas, density, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C tas_from_mach function.
+     * @param mach the mach input in SI units
+     * @param temperature the temperature input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static double tasFromMach(double mach, double temperature) {
+        try (var c = new Call()) {
+            double[] out = new double[1];
+            c.run("tas_from_mach", mach, temperature, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C tas_from_mach function in single precision.
+     * @param mach the mach input in SI units
+     * @param temperature the temperature input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static float tasFromMach(float mach, float temperature) {
+        try (var c = new Call()) {
+            float[] out = new float[1];
+            c.run("tas_from_mach_f32", mach, temperature, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C tas_from_mach_at_altitude function.
+     * @param mach the mach input in SI units
+     * @param altitude the altitude input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static double tasFromMachAtAltitude(double mach, double altitude) {
+        try (var c = new Call()) {
+            double[] out = new double[1];
+            c.run("tas_from_mach_at_altitude", mach, altitude, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C tas_from_mach_at_altitude function in single precision.
+     * @param mach the mach input in SI units
+     * @param altitude the altitude input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static float tasFromMachAtAltitude(float mach, float altitude) {
+        try (var c = new Call()) {
+            float[] out = new float[1];
+            c.run("tas_from_mach_at_altitude_f32", mach, altitude, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C total_temperature function.
+     * @param staticTemperature the static temperature input in SI units
+     * @param mach the mach input in SI units
+     * @param recoveryFactor the recovery factor input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static double totalTemperature(double staticTemperature, double mach, double recoveryFactor) {
+        try (var c = new Call()) {
+            double[] out = new double[1];
+            c.run("total_temperature", staticTemperature, mach, recoveryFactor, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C total_temperature function in single precision.
+     * @param staticTemperature the static temperature input in SI units
+     * @param mach the mach input in SI units
+     * @param recoveryFactor the recovery factor input in SI units
+     * @return the computed result
+     * @throws AeroBasicException when an input is out of range
+     */
+    public static float totalTemperature(float staticTemperature, float mach, float recoveryFactor) {
+        try (var c = new Call()) {
+            float[] out = new float[1];
+            c.run("total_temperature_f32", staticTemperature, mach, recoveryFactor, c.array(out));
+            return out[0];
+        }
+    }
 }

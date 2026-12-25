@@ -302,7 +302,7 @@ java --enable-native-access=ALL-UNNAMED -Dricemath.aero-basic.lib="$java_native_
 java --enable-native-access=ALL-UNNAMED -Dricemath.aero-basic.lib="$java_native_lib" -cp target/java com.ricemath.aerobasic.LoaderTest "$java_native_lib"
 java --enable-native-access=ALL-UNNAMED -cp target/java com.ricemath.aerobasic.MeasuredTest
 java --enable-native-access=ALL-UNNAMED -Dricemath.aero-basic.lib="$java_native_lib" -cp target/java com.ricemath.aerobasic.PropagateTest
-for java_test in BindingTest ReplayTest AtmosphereTest Example; do
+for java_test in BindingTest ReplayTest AtmosphereTest AirspeedTest Example; do
   java --enable-native-access=ALL-UNNAMED -Dricemath.aero-basic.lib="$java_native_lib" -cp target/java "com.ricemath.aerobasic.$java_test"
 done
 awk '/^<!-- expected output of Java Example -->$/ { m = 1; next }
