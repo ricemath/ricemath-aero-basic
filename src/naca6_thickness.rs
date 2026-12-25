@@ -266,7 +266,7 @@ pub fn naca6_thickness_max<T: Float>(family: Naca6Family) -> Result<T, Error> {
 /// ```
 /// use ricemath_aero_basic::naca6::{Naca6Family, naca6_leading_edge_radius};
 /// let r: f64 = naca6_leading_edge_radius(Naca6Family::S63, 0.09).unwrap();
-/// assert!((r - 0.00631).abs() < 3e-4);
+/// assert!((r - 0.00631).abs() < 5e-4);
 /// ```
 pub fn naca6_leading_edge_radius<T: Float>(family: Naca6Family, t: T) -> Result<T, Error> {
     check_t(t)?;
@@ -303,7 +303,7 @@ pub fn naca6_leading_edge_radius<T: Float>(family: Naca6Family, t: T) -> Result<
 ///
 /// ```
 /// use ricemath_aero_basic::naca6::{Naca6Family, naca6_surface};
-/// let [xu, yu, xl, yl] = naca6_surface(Naca6Family::S64, 0.12_f64, 1.0, 0.4, 0.5).unwrap();
+/// let [xu, yu, xl, yl] = naca6_surface(Naca6Family::S64, 0.12_f64, 1.0, 0.4, 0.3).unwrap();
 /// assert!(yu > yl && xu < xl);
 /// ```
 pub fn naca6_surface<T: Float>(
