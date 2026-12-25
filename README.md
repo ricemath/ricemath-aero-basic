@@ -20,13 +20,15 @@ A native Ada 2022 port is in `ada/` (Alire crate `ricemath_aero_basic`); see [do
 
 ## Install
 
-Perl users can install `Math::RiceMath::AeroBasic` with `cpanm`. See [docs/perl.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/perl.md).
+The Perl module `Math::RiceMath::AeroBasic` is not on CPAN yet. Build it from the source: see [docs/perl.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/perl.md).
+
+The crate is not on crates.io yet. When it is, this command adds it:
 
 ```sh
 cargo add ricemath-aero-basic
 ```
 
-Or add this line to the `[dependencies]` section of your `Cargo.toml`:
+Until then, use a copy of this repository with `cargo add ricemath-aero-basic --path <path of the copy>`. Or add this line to the `[dependencies]` section of your `Cargo.toml`:
 
 ```toml
 ricemath-aero-basic = "0.1"
