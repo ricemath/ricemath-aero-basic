@@ -3,8 +3,8 @@
 
 import importlib.util
 import tempfile
-from types import ModuleType
 from pathlib import Path
+from types import ModuleType
 
 ROOT = Path(__file__).resolve().parents[1]
 TOOL = ROOT / "tools" / "ada_uncertainty_coverage.py"
