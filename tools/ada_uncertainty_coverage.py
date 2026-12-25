@@ -1,5 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""List the functions that have a _u or _propagate form in the C headers but no Measured
+"""List the C uncertain forms that the Ada specs lack.
+
+A function counts when it has a _u or _propagate form in the C headers but no Measured
 overload in the Ada specs. Reads both trees on each run and stores nothing.
 
 usage: ada_uncertainty_coverage.py [HEADER_DIR] [ADA_DIR]
@@ -57,10 +59,12 @@ def ada_functions(ada_dir: Path) -> set[str]:
 
 
 def missing(header_dir: Path, ada_dir: Path) -> list[str]:
+    """Sorted names in the headers that the Ada specs do not have."""
     return sorted(c_functions(header_dir) - ada_functions(ada_dir))
 
 
 def main(argv: list[str]) -> int:
+    """Print the missing names, one per line."""
     header_dir = Path(argv[1]) if len(argv) > 1 else ROOT / "capi" / "include"
     ada_dir = Path(argv[2]) if len(argv) > 2 else ROOT / "ada"
     for name in missing(header_dir, ada_dir):

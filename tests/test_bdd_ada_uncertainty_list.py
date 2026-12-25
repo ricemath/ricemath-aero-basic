@@ -1,9 +1,9 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Scenarios of tests/features/ada_uncertainty_list.feature (tools/ada_uncertainty_coverage.py)."""
 
-import subprocess
-import sys
+import importlib.util
 import tempfile
+from types import ModuleType
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,18 +15,23 @@ int32_t rm_aero_basic_{n}_f32_u(rm_measured_f32 x, rm_measured_out_f32 *out, voi
 """
 
 
+def load_tool() -> ModuleType:
+    """Load the tool module from its path."""
+    spec = importlib.util.spec_from_file_location("ada_uncertainty_coverage", TOOL)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def run_tool(header: str, spec: str) -> list[str]:
+    """Run the tool on temporary header and Ada directories; return the printed names."""
     with tempfile.TemporaryDirectory() as tmp:
         head, ada = Path(tmp, "inc"), Path(tmp, "ada")
         head.mkdir()
         ada.mkdir()
         (head / "x.h").write_text(header, encoding="utf-8")
         (ada / "p-m.ads").write_text(spec, encoding="utf-8")
-        done = subprocess.run(
-            [sys.executable, "-I", str(TOOL), str(head), str(ada)],
-            capture_output=True, text=True, check=True, timeout=30,
-        )
-    return done.stdout.split()
+        return load_tool().missing(head, ada)
 
 
 def test_a_missing_function_is_listed_once() -> None:
