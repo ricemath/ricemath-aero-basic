@@ -862,6 +862,601 @@ module ricemath_aerobasic
     end function c_strlen
   end interface
 
+  interface
+    function rm_aerobasic_cas_from_mach(mach, static_pressure, out, detail) &
+        bind(C, name="rm_aerobasic_cas_from_mach") result(rc)
+      import
+      real(c_double), value :: mach, static_pressure
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_cas_from_mach
+    function rm_aerobasic_cas_from_mach_f32(mach, static_pressure, out, detail) &
+        bind(C, name="rm_aerobasic_cas_from_mach_f32") result(rc)
+      import
+      real(c_float), value :: mach, static_pressure
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_cas_from_mach_f32
+    function rm_aerobasic_cas_from_mach_at_altitude(mach, altitude, out, detail) &
+        bind(C, name="rm_aerobasic_cas_from_mach_at_altitude") result(rc)
+      import
+      real(c_double), value :: mach, altitude
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_cas_from_mach_at_altitude
+    function rm_aerobasic_cas_from_mach_at_altitude_f32(mach, altitude, out, detail) &
+        bind(C, name="rm_aerobasic_cas_from_mach_at_altitude_f32") result(rc)
+      import
+      real(c_float), value :: mach, altitude
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_cas_from_mach_at_altitude_f32
+    function rm_aerobasic_cas_from_tas(tas, static_pressure, temperature, out, detail) &
+        bind(C, name="rm_aerobasic_cas_from_tas") result(rc)
+      import
+      real(c_double), value :: tas, static_pressure, temperature
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_cas_from_tas
+    function rm_aerobasic_cas_from_tas_f32(tas, static_pressure, temperature, out, detail) &
+        bind(C, name="rm_aerobasic_cas_from_tas_f32") result(rc)
+      import
+      real(c_float), value :: tas, static_pressure, temperature
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_cas_from_tas_f32
+    function rm_aerobasic_cas_from_tas_at_altitude(tas, altitude, out, detail) &
+        bind(C, name="rm_aerobasic_cas_from_tas_at_altitude") result(rc)
+      import
+      real(c_double), value :: tas, altitude
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_cas_from_tas_at_altitude
+    function rm_aerobasic_cas_from_tas_at_altitude_f32(tas, altitude, out, detail) &
+        bind(C, name="rm_aerobasic_cas_from_tas_at_altitude_f32") result(rc)
+      import
+      real(c_float), value :: tas, altitude
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_cas_from_tas_at_altitude_f32
+    function rm_aerobasic_compressibility_ratio(mach, out, detail) &
+        bind(C, name="rm_aerobasic_compressibility_ratio") result(rc)
+      import
+      real(c_double), value :: mach
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_compressibility_ratio
+    function rm_aerobasic_compressibility_ratio_f32(mach, out, detail) &
+        bind(C, name="rm_aerobasic_compressibility_ratio_f32") result(rc)
+      import
+      real(c_float), value :: mach
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_compressibility_ratio_f32
+    function rm_aerobasic_dynamic_pressure(mach, static_pressure, out, detail) &
+        bind(C, name="rm_aerobasic_dynamic_pressure") result(rc)
+      import
+      real(c_double), value :: mach, static_pressure
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_dynamic_pressure
+    function rm_aerobasic_dynamic_pressure_f32(mach, static_pressure, out, detail) &
+        bind(C, name="rm_aerobasic_dynamic_pressure_f32") result(rc)
+      import
+      real(c_float), value :: mach, static_pressure
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_dynamic_pressure_f32
+    function rm_aerobasic_dynamic_pressure_at_altitude(mach, altitude, out, detail) &
+        bind(C, name="rm_aerobasic_dynamic_pressure_at_altitude") result(rc)
+      import
+      real(c_double), value :: mach, altitude
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_dynamic_pressure_at_altitude
+    function rm_aerobasic_dynamic_pressure_at_altitude_f32(mach, altitude, out, detail) &
+        bind(C, name="rm_aerobasic_dynamic_pressure_at_altitude_f32") result(rc)
+      import
+      real(c_float), value :: mach, altitude
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_dynamic_pressure_at_altitude_f32
+    function rm_aerobasic_dynamic_pressure_from_tas(tas, density, out, detail) &
+        bind(C, name="rm_aerobasic_dynamic_pressure_from_tas") result(rc)
+      import
+      real(c_double), value :: tas, density
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_dynamic_pressure_from_tas
+    function rm_aerobasic_dynamic_pressure_from_tas_f32(tas, density, out, detail) &
+        bind(C, name="rm_aerobasic_dynamic_pressure_from_tas_f32") result(rc)
+      import
+      real(c_float), value :: tas, density
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_dynamic_pressure_from_tas_f32
+    function rm_aerobasic_dynamic_pressure_gamma(mach, static_pressure, gamma, out, detail) &
+        bind(C, name="rm_aerobasic_dynamic_pressure_gamma") result(rc)
+      import
+      real(c_double), value :: mach, static_pressure, gamma
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_dynamic_pressure_gamma
+    function rm_aerobasic_dynamic_pressure_gamma_f32(mach, static_pressure, gamma, out, detail) &
+        bind(C, name="rm_aerobasic_dynamic_pressure_gamma_f32") result(rc)
+      import
+      real(c_float), value :: mach, static_pressure, gamma
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_dynamic_pressure_gamma_f32
+    function rm_aerobasic_eas_from_cas(cas, static_pressure, out, detail) &
+        bind(C, name="rm_aerobasic_eas_from_cas") result(rc)
+      import
+      real(c_double), value :: cas, static_pressure
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_eas_from_cas
+    function rm_aerobasic_eas_from_cas_f32(cas, static_pressure, out, detail) &
+        bind(C, name="rm_aerobasic_eas_from_cas_f32") result(rc)
+      import
+      real(c_float), value :: cas, static_pressure
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_eas_from_cas_f32
+    function rm_aerobasic_eas_from_cas_at_altitude(cas, altitude, out, detail) &
+        bind(C, name="rm_aerobasic_eas_from_cas_at_altitude") result(rc)
+      import
+      real(c_double), value :: cas, altitude
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_eas_from_cas_at_altitude
+    function rm_aerobasic_eas_from_cas_at_altitude_f32(cas, altitude, out, detail) &
+        bind(C, name="rm_aerobasic_eas_from_cas_at_altitude_f32") result(rc)
+      import
+      real(c_float), value :: cas, altitude
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_eas_from_cas_at_altitude_f32
+    function rm_aerobasic_eas_from_mach(mach, static_pressure, out, detail) &
+        bind(C, name="rm_aerobasic_eas_from_mach") result(rc)
+      import
+      real(c_double), value :: mach, static_pressure
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_eas_from_mach
+    function rm_aerobasic_eas_from_mach_f32(mach, static_pressure, out, detail) &
+        bind(C, name="rm_aerobasic_eas_from_mach_f32") result(rc)
+      import
+      real(c_float), value :: mach, static_pressure
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_eas_from_mach_f32
+    function rm_aerobasic_eas_from_tas(tas, density, out, detail) &
+        bind(C, name="rm_aerobasic_eas_from_tas") result(rc)
+      import
+      real(c_double), value :: tas, density
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_eas_from_tas
+    function rm_aerobasic_eas_from_tas_f32(tas, density, out, detail) &
+        bind(C, name="rm_aerobasic_eas_from_tas_f32") result(rc)
+      import
+      real(c_float), value :: tas, density
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_eas_from_tas_f32
+    function rm_aerobasic_feet_to_m(feet, out, detail) &
+        bind(C, name="rm_aerobasic_feet_to_m") result(rc)
+      import
+      real(c_double), value :: feet
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_feet_to_m
+    function rm_aerobasic_feet_to_m_f32(feet, out, detail) &
+        bind(C, name="rm_aerobasic_feet_to_m_f32") result(rc)
+      import
+      real(c_float), value :: feet
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_feet_to_m_f32
+    function rm_aerobasic_head_entrainment_f_cb(h1, out, detail) &
+        bind(C, name="rm_aerobasic_head_entrainment_f_cb") result(rc)
+      import
+      real(c_double), value :: h1
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_head_entrainment_f_cb
+    function rm_aerobasic_head_entrainment_f_cb_f32(h1, out, detail) &
+        bind(C, name="rm_aerobasic_head_entrainment_f_cb_f32") result(rc)
+      import
+      real(c_float), value :: h1
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_head_entrainment_f_cb_f32
+    function rm_aerobasic_head_h1_cb(h, out, detail) &
+        bind(C, name="rm_aerobasic_head_h1_cb") result(rc)
+      import
+      real(c_double), value :: h
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_head_h1_cb
+    function rm_aerobasic_head_h1_cb_f32(h, out, detail) &
+        bind(C, name="rm_aerobasic_head_h1_cb_f32") result(rc)
+      import
+      real(c_float), value :: h
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_head_h1_cb_f32
+    function rm_aerobasic_impact_pressure(mach, static_pressure, out, detail) &
+        bind(C, name="rm_aerobasic_impact_pressure") result(rc)
+      import
+      real(c_double), value :: mach, static_pressure
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_impact_pressure
+    function rm_aerobasic_impact_pressure_f32(mach, static_pressure, out, detail) &
+        bind(C, name="rm_aerobasic_impact_pressure_f32") result(rc)
+      import
+      real(c_float), value :: mach, static_pressure
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_impact_pressure_f32
+    function rm_aerobasic_impact_pressure_at_altitude(mach, altitude, out, detail) &
+        bind(C, name="rm_aerobasic_impact_pressure_at_altitude") result(rc)
+      import
+      real(c_double), value :: mach, altitude
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_impact_pressure_at_altitude
+    function rm_aerobasic_impact_pressure_at_altitude_f32(mach, altitude, out, detail) &
+        bind(C, name="rm_aerobasic_impact_pressure_at_altitude_f32") result(rc)
+      import
+      real(c_float), value :: mach, altitude
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_impact_pressure_at_altitude_f32
+    function rm_aerobasic_impact_pressure_gamma(mach, static_pressure, gamma, out, detail) &
+        bind(C, name="rm_aerobasic_impact_pressure_gamma") result(rc)
+      import
+      real(c_double), value :: mach, static_pressure, gamma
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_impact_pressure_gamma
+    function rm_aerobasic_impact_pressure_gamma_f32(mach, static_pressure, gamma, out, detail) &
+        bind(C, name="rm_aerobasic_impact_pressure_gamma_f32") result(rc)
+      import
+      real(c_float), value :: mach, static_pressure, gamma
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_impact_pressure_gamma_f32
+    function rm_aerobasic_knots_to_ms(knots, out, detail) &
+        bind(C, name="rm_aerobasic_knots_to_ms") result(rc)
+      import
+      real(c_double), value :: knots
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_knots_to_ms
+    function rm_aerobasic_knots_to_ms_f32(knots, out, detail) &
+        bind(C, name="rm_aerobasic_knots_to_ms_f32") result(rc)
+      import
+      real(c_float), value :: knots
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_knots_to_ms_f32
+    function rm_aerobasic_mach_from_cas(cas, static_pressure, out, detail) &
+        bind(C, name="rm_aerobasic_mach_from_cas") result(rc)
+      import
+      real(c_double), value :: cas, static_pressure
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_mach_from_cas
+    function rm_aerobasic_mach_from_cas_f32(cas, static_pressure, out, detail) &
+        bind(C, name="rm_aerobasic_mach_from_cas_f32") result(rc)
+      import
+      real(c_float), value :: cas, static_pressure
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_mach_from_cas_f32
+    function rm_aerobasic_mach_from_cas_at_altitude(cas, altitude, out, detail) &
+        bind(C, name="rm_aerobasic_mach_from_cas_at_altitude") result(rc)
+      import
+      real(c_double), value :: cas, altitude
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_mach_from_cas_at_altitude
+    function rm_aerobasic_mach_from_cas_at_altitude_f32(cas, altitude, out, detail) &
+        bind(C, name="rm_aerobasic_mach_from_cas_at_altitude_f32") result(rc)
+      import
+      real(c_float), value :: cas, altitude
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_mach_from_cas_at_altitude_f32
+    function rm_aerobasic_mach_from_impact_pressure(qc, static_pressure, out, detail) &
+        bind(C, name="rm_aerobasic_mach_from_impact_pressure") result(rc)
+      import
+      real(c_double), value :: qc, static_pressure
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_mach_from_impact_pressure
+    function rm_aerobasic_mach_from_impact_pressure_f32(qc, static_pressure, out, detail) &
+        bind(C, name="rm_aerobasic_mach_from_impact_pressure_f32") result(rc)
+      import
+      real(c_float), value :: qc, static_pressure
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_mach_from_impact_pressure_f32
+    function rm_aerobasic_mach_from_impact_pressure_gamma(qc, static_pressure, gamma, out, detail) &
+        bind(C, name="rm_aerobasic_mach_from_impact_pressure_gamma") result(rc)
+      import
+      real(c_double), value :: qc, static_pressure, gamma
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_mach_from_impact_pressure_gamma
+    function rm_aerobasic_mach_from_impact_pressure_gamma_f32(qc, static_pressure, gamma, out, detail) &
+        bind(C, name="rm_aerobasic_mach_from_impact_pressure_gamma_f32") result(rc)
+      import
+      real(c_float), value :: qc, static_pressure, gamma
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_mach_from_impact_pressure_gamma_f32
+    function rm_aerobasic_mach_from_tas(tas, temperature, out, detail) &
+        bind(C, name="rm_aerobasic_mach_from_tas") result(rc)
+      import
+      real(c_double), value :: tas, temperature
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_mach_from_tas
+    function rm_aerobasic_mach_from_tas_f32(tas, temperature, out, detail) &
+        bind(C, name="rm_aerobasic_mach_from_tas_f32") result(rc)
+      import
+      real(c_float), value :: tas, temperature
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_mach_from_tas_f32
+    function rm_aerobasic_reynolds_number(density, speed, length, mu, out, detail) &
+        bind(C, name="rm_aerobasic_reynolds_number") result(rc)
+      import
+      real(c_double), value :: density, speed, length, mu
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_reynolds_number
+    function rm_aerobasic_reynolds_number_f32(density, speed, length, mu, out, detail) &
+        bind(C, name="rm_aerobasic_reynolds_number_f32") result(rc)
+      import
+      real(c_float), value :: density, speed, length, mu
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_reynolds_number_f32
+    function rm_aerobasic_reynolds_per_length(mach, static_pressure, temperature, mu, out, detail) &
+        bind(C, name="rm_aerobasic_reynolds_per_length") result(rc)
+      import
+      real(c_double), value :: mach, static_pressure, temperature, mu
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_reynolds_per_length
+    function rm_aerobasic_reynolds_per_length_f32(mach, static_pressure, temperature, mu, out, detail) &
+        bind(C, name="rm_aerobasic_reynolds_per_length_f32") result(rc)
+      import
+      real(c_float), value :: mach, static_pressure, temperature, mu
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_reynolds_per_length_f32
+    function rm_aerobasic_static_temperature(total_temperature, mach, recovery_factor, out, detail) &
+        bind(C, name="rm_aerobasic_static_temperature") result(rc)
+      import
+      real(c_double), value :: total_temperature, mach, recovery_factor
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_static_temperature
+    function rm_aerobasic_static_temperature_f32(total_temperature, mach, recovery_factor, out, detail) &
+        bind(C, name="rm_aerobasic_static_temperature_f32") result(rc)
+      import
+      real(c_float), value :: total_temperature, mach, recovery_factor
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_static_temperature_f32
+    function rm_aerobasic_sutherland_viscosity(t, mu_ref, t_ref, s, out, detail) &
+        bind(C, name="rm_aerobasic_sutherland_viscosity") result(rc)
+      import
+      real(c_double), value :: t, mu_ref, t_ref, s
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_sutherland_viscosity
+    function rm_aerobasic_sutherland_viscosity_f32(t, mu_ref, t_ref, s, out, detail) &
+        bind(C, name="rm_aerobasic_sutherland_viscosity_f32") result(rc)
+      import
+      real(c_float), value :: t, mu_ref, t_ref, s
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_sutherland_viscosity_f32
+    function rm_aerobasic_tas_from_cas(cas, static_pressure, temperature, out, detail) &
+        bind(C, name="rm_aerobasic_tas_from_cas") result(rc)
+      import
+      real(c_double), value :: cas, static_pressure, temperature
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_tas_from_cas
+    function rm_aerobasic_tas_from_cas_f32(cas, static_pressure, temperature, out, detail) &
+        bind(C, name="rm_aerobasic_tas_from_cas_f32") result(rc)
+      import
+      real(c_float), value :: cas, static_pressure, temperature
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_tas_from_cas_f32
+    function rm_aerobasic_tas_from_cas_at_altitude(cas, altitude, out, detail) &
+        bind(C, name="rm_aerobasic_tas_from_cas_at_altitude") result(rc)
+      import
+      real(c_double), value :: cas, altitude
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_tas_from_cas_at_altitude
+    function rm_aerobasic_tas_from_cas_at_altitude_f32(cas, altitude, out, detail) &
+        bind(C, name="rm_aerobasic_tas_from_cas_at_altitude_f32") result(rc)
+      import
+      real(c_float), value :: cas, altitude
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_tas_from_cas_at_altitude_f32
+    function rm_aerobasic_tas_from_eas(eas, density, out, detail) &
+        bind(C, name="rm_aerobasic_tas_from_eas") result(rc)
+      import
+      real(c_double), value :: eas, density
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_tas_from_eas
+    function rm_aerobasic_tas_from_eas_f32(eas, density, out, detail) &
+        bind(C, name="rm_aerobasic_tas_from_eas_f32") result(rc)
+      import
+      real(c_float), value :: eas, density
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_tas_from_eas_f32
+    function rm_aerobasic_tas_from_mach(mach, temperature, out, detail) &
+        bind(C, name="rm_aerobasic_tas_from_mach") result(rc)
+      import
+      real(c_double), value :: mach, temperature
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_tas_from_mach
+    function rm_aerobasic_tas_from_mach_f32(mach, temperature, out, detail) &
+        bind(C, name="rm_aerobasic_tas_from_mach_f32") result(rc)
+      import
+      real(c_float), value :: mach, temperature
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_tas_from_mach_f32
+    function rm_aerobasic_tas_from_mach_at_altitude(mach, altitude, out, detail) &
+        bind(C, name="rm_aerobasic_tas_from_mach_at_altitude") result(rc)
+      import
+      real(c_double), value :: mach, altitude
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_tas_from_mach_at_altitude
+    function rm_aerobasic_tas_from_mach_at_altitude_f32(mach, altitude, out, detail) &
+        bind(C, name="rm_aerobasic_tas_from_mach_at_altitude_f32") result(rc)
+      import
+      real(c_float), value :: mach, altitude
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_tas_from_mach_at_altitude_f32
+    function rm_aerobasic_thwaites_h_cb(lambda, out, detail) &
+        bind(C, name="rm_aerobasic_thwaites_h_cb") result(rc)
+      import
+      real(c_double), value :: lambda
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_thwaites_h_cb
+    function rm_aerobasic_thwaites_h_cb_f32(lambda, out, detail) &
+        bind(C, name="rm_aerobasic_thwaites_h_cb_f32") result(rc)
+      import
+      real(c_float), value :: lambda
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_thwaites_h_cb_f32
+    function rm_aerobasic_thwaites_l_cb(lambda, out, detail) &
+        bind(C, name="rm_aerobasic_thwaites_l_cb") result(rc)
+      import
+      real(c_double), value :: lambda
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_thwaites_l_cb
+    function rm_aerobasic_thwaites_l_cb_f32(lambda, out, detail) &
+        bind(C, name="rm_aerobasic_thwaites_l_cb_f32") result(rc)
+      import
+      real(c_float), value :: lambda
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_thwaites_l_cb_f32
+    function rm_aerobasic_total_temperature(static_temperature, mach, recovery_factor, out, detail) &
+        bind(C, name="rm_aerobasic_total_temperature") result(rc)
+      import
+      real(c_double), value :: static_temperature, mach, recovery_factor
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_total_temperature
+    function rm_aerobasic_total_temperature_f32(static_temperature, mach, recovery_factor, out, detail) &
+        bind(C, name="rm_aerobasic_total_temperature_f32") result(rc)
+      import
+      real(c_float), value :: static_temperature, mach, recovery_factor
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_total_temperature_f32
+  end interface
+
   public :: aerobasic_version, aerobasic_error_kind_name, aerobasic_kind
   public :: aerobasic_solve_dense, aerobasic_lifting_line, aerobasic_vlm
   public :: aerobasic_naca4_nodes, aerobasic_hess_smith
@@ -915,6 +1510,81 @@ module ricemath_aerobasic
   public :: rm_aerobasic_prandtl_glauert, rm_aerobasic_prandtl_glauert_f32
   public :: aerobasic_standard_atmosphere, aerobasic_geopotential_altitude, aerobasic_geometric_altitude
   public :: aerobasic_pressure_altitude, aerobasic_density_altitude, aerobasic_prandtl_glauert
+
+  public :: rm_aerobasic_cas_from_mach, rm_aerobasic_cas_from_mach_f32
+  public :: rm_aerobasic_cas_from_mach_at_altitude, rm_aerobasic_cas_from_mach_at_altitude_f32
+  public :: rm_aerobasic_cas_from_tas, rm_aerobasic_cas_from_tas_f32
+  public :: rm_aerobasic_cas_from_tas_at_altitude, rm_aerobasic_cas_from_tas_at_altitude_f32
+  public :: rm_aerobasic_compressibility_ratio, rm_aerobasic_compressibility_ratio_f32
+  public :: rm_aerobasic_dynamic_pressure, rm_aerobasic_dynamic_pressure_f32
+  public :: rm_aerobasic_dynamic_pressure_at_altitude, rm_aerobasic_dynamic_pressure_at_altitude_f32
+  public :: rm_aerobasic_dynamic_pressure_from_tas, rm_aerobasic_dynamic_pressure_from_tas_f32
+  public :: rm_aerobasic_dynamic_pressure_gamma, rm_aerobasic_dynamic_pressure_gamma_f32
+  public :: rm_aerobasic_eas_from_cas, rm_aerobasic_eas_from_cas_f32
+  public :: rm_aerobasic_eas_from_cas_at_altitude, rm_aerobasic_eas_from_cas_at_altitude_f32
+  public :: rm_aerobasic_eas_from_mach, rm_aerobasic_eas_from_mach_f32
+  public :: rm_aerobasic_eas_from_tas, rm_aerobasic_eas_from_tas_f32
+  public :: rm_aerobasic_feet_to_m, rm_aerobasic_feet_to_m_f32
+  public :: rm_aerobasic_head_entrainment_f_cb, rm_aerobasic_head_entrainment_f_cb_f32
+  public :: rm_aerobasic_head_h1_cb, rm_aerobasic_head_h1_cb_f32
+  public :: rm_aerobasic_impact_pressure, rm_aerobasic_impact_pressure_f32
+  public :: rm_aerobasic_impact_pressure_at_altitude, rm_aerobasic_impact_pressure_at_altitude_f32
+  public :: rm_aerobasic_impact_pressure_gamma, rm_aerobasic_impact_pressure_gamma_f32
+  public :: rm_aerobasic_knots_to_ms, rm_aerobasic_knots_to_ms_f32
+  public :: rm_aerobasic_mach_from_cas, rm_aerobasic_mach_from_cas_f32
+  public :: rm_aerobasic_mach_from_cas_at_altitude, rm_aerobasic_mach_from_cas_at_altitude_f32
+  public :: rm_aerobasic_mach_from_impact_pressure, rm_aerobasic_mach_from_impact_pressure_f32
+  public :: rm_aerobasic_mach_from_impact_pressure_gamma, rm_aerobasic_mach_from_impact_pressure_gamma_f32
+  public :: rm_aerobasic_mach_from_tas, rm_aerobasic_mach_from_tas_f32
+  public :: rm_aerobasic_reynolds_number, rm_aerobasic_reynolds_number_f32
+  public :: rm_aerobasic_reynolds_per_length, rm_aerobasic_reynolds_per_length_f32
+  public :: rm_aerobasic_static_temperature, rm_aerobasic_static_temperature_f32
+  public :: rm_aerobasic_sutherland_viscosity, rm_aerobasic_sutherland_viscosity_f32
+  public :: rm_aerobasic_tas_from_cas, rm_aerobasic_tas_from_cas_f32
+  public :: rm_aerobasic_tas_from_cas_at_altitude, rm_aerobasic_tas_from_cas_at_altitude_f32
+  public :: rm_aerobasic_tas_from_eas, rm_aerobasic_tas_from_eas_f32
+  public :: rm_aerobasic_tas_from_mach, rm_aerobasic_tas_from_mach_f32
+  public :: rm_aerobasic_tas_from_mach_at_altitude, rm_aerobasic_tas_from_mach_at_altitude_f32
+  public :: rm_aerobasic_thwaites_h_cb, rm_aerobasic_thwaites_h_cb_f32
+  public :: rm_aerobasic_thwaites_l_cb, rm_aerobasic_thwaites_l_cb_f32
+  public :: rm_aerobasic_total_temperature, rm_aerobasic_total_temperature_f32
+  public :: aerobasic_cas_from_mach
+  public :: aerobasic_cas_from_mach_at_altitude
+  public :: aerobasic_cas_from_tas
+  public :: aerobasic_cas_from_tas_at_altitude
+  public :: aerobasic_compressibility_ratio
+  public :: aerobasic_dynamic_pressure
+  public :: aerobasic_dynamic_pressure_at_altitude
+  public :: aerobasic_dynamic_pressure_from_tas
+  public :: aerobasic_dynamic_pressure_gamma
+  public :: aerobasic_eas_from_cas
+  public :: aerobasic_eas_from_cas_at_altitude
+  public :: aerobasic_eas_from_mach
+  public :: aerobasic_eas_from_tas
+  public :: aerobasic_feet_to_m
+  public :: aerobasic_head_entrainment_f_cb
+  public :: aerobasic_head_h1_cb
+  public :: aerobasic_impact_pressure
+  public :: aerobasic_impact_pressure_at_altitude
+  public :: aerobasic_impact_pressure_gamma
+  public :: aerobasic_knots_to_ms
+  public :: aerobasic_mach_from_cas
+  public :: aerobasic_mach_from_cas_at_altitude
+  public :: aerobasic_mach_from_impact_pressure
+  public :: aerobasic_mach_from_impact_pressure_gamma
+  public :: aerobasic_mach_from_tas
+  public :: aerobasic_reynolds_number
+  public :: aerobasic_reynolds_per_length
+  public :: aerobasic_static_temperature
+  public :: aerobasic_sutherland_viscosity
+  public :: aerobasic_tas_from_cas
+  public :: aerobasic_tas_from_cas_at_altitude
+  public :: aerobasic_tas_from_eas
+  public :: aerobasic_tas_from_mach
+  public :: aerobasic_tas_from_mach_at_altitude
+  public :: aerobasic_thwaites_h_cb
+  public :: aerobasic_thwaites_l_cb
+  public :: aerobasic_total_temperature
 
   !> Each plain procedure is a specific procedure of a same-name generic; the module
   !> ricemath_aerobasic_uncertain adds the measured form to the same generic names.
@@ -1005,6 +1675,117 @@ module ricemath_aerobasic
   interface aerobasic_thwaites_theta
     module procedure plain_thwaites_theta
   end interface aerobasic_thwaites_theta
+  interface aerobasic_cas_from_mach
+    module procedure plain_cas_from_mach
+  end interface aerobasic_cas_from_mach
+  interface aerobasic_cas_from_mach_at_altitude
+    module procedure plain_cas_from_mach_at_altitude
+  end interface aerobasic_cas_from_mach_at_altitude
+  interface aerobasic_cas_from_tas
+    module procedure plain_cas_from_tas
+  end interface aerobasic_cas_from_tas
+  interface aerobasic_cas_from_tas_at_altitude
+    module procedure plain_cas_from_tas_at_altitude
+  end interface aerobasic_cas_from_tas_at_altitude
+  interface aerobasic_compressibility_ratio
+    module procedure plain_compressibility_ratio
+  end interface aerobasic_compressibility_ratio
+  interface aerobasic_dynamic_pressure
+    module procedure plain_dynamic_pressure
+  end interface aerobasic_dynamic_pressure
+  interface aerobasic_dynamic_pressure_at_altitude
+    module procedure plain_dynamic_pressure_at_altitude
+  end interface aerobasic_dynamic_pressure_at_altitude
+  interface aerobasic_dynamic_pressure_from_tas
+    module procedure plain_dynamic_pressure_from_tas
+  end interface aerobasic_dynamic_pressure_from_tas
+  interface aerobasic_dynamic_pressure_gamma
+    module procedure plain_dynamic_pressure_gamma
+  end interface aerobasic_dynamic_pressure_gamma
+  interface aerobasic_eas_from_cas
+    module procedure plain_eas_from_cas
+  end interface aerobasic_eas_from_cas
+  interface aerobasic_eas_from_cas_at_altitude
+    module procedure plain_eas_from_cas_at_altitude
+  end interface aerobasic_eas_from_cas_at_altitude
+  interface aerobasic_eas_from_mach
+    module procedure plain_eas_from_mach
+  end interface aerobasic_eas_from_mach
+  interface aerobasic_eas_from_tas
+    module procedure plain_eas_from_tas
+  end interface aerobasic_eas_from_tas
+  interface aerobasic_feet_to_m
+    module procedure plain_feet_to_m
+  end interface aerobasic_feet_to_m
+  interface aerobasic_head_entrainment_f_cb
+    module procedure plain_head_entrainment_f_cb
+  end interface aerobasic_head_entrainment_f_cb
+  interface aerobasic_head_h1_cb
+    module procedure plain_head_h1_cb
+  end interface aerobasic_head_h1_cb
+  interface aerobasic_impact_pressure
+    module procedure plain_impact_pressure
+  end interface aerobasic_impact_pressure
+  interface aerobasic_impact_pressure_at_altitude
+    module procedure plain_impact_pressure_at_altitude
+  end interface aerobasic_impact_pressure_at_altitude
+  interface aerobasic_impact_pressure_gamma
+    module procedure plain_impact_pressure_gamma
+  end interface aerobasic_impact_pressure_gamma
+  interface aerobasic_knots_to_ms
+    module procedure plain_knots_to_ms
+  end interface aerobasic_knots_to_ms
+  interface aerobasic_mach_from_cas
+    module procedure plain_mach_from_cas
+  end interface aerobasic_mach_from_cas
+  interface aerobasic_mach_from_cas_at_altitude
+    module procedure plain_mach_from_cas_at_altitude
+  end interface aerobasic_mach_from_cas_at_altitude
+  interface aerobasic_mach_from_impact_pressure
+    module procedure plain_mach_from_impact_pressure
+  end interface aerobasic_mach_from_impact_pressure
+  interface aerobasic_mach_from_impact_pressure_gamma
+    module procedure plain_mach_from_impact_pressure_gamma
+  end interface aerobasic_mach_from_impact_pressure_gamma
+  interface aerobasic_mach_from_tas
+    module procedure plain_mach_from_tas
+  end interface aerobasic_mach_from_tas
+  interface aerobasic_reynolds_number
+    module procedure plain_reynolds_number
+  end interface aerobasic_reynolds_number
+  interface aerobasic_reynolds_per_length
+    module procedure plain_reynolds_per_length
+  end interface aerobasic_reynolds_per_length
+  interface aerobasic_static_temperature
+    module procedure plain_static_temperature
+  end interface aerobasic_static_temperature
+  interface aerobasic_sutherland_viscosity
+    module procedure plain_sutherland_viscosity
+  end interface aerobasic_sutherland_viscosity
+  interface aerobasic_tas_from_cas
+    module procedure plain_tas_from_cas
+  end interface aerobasic_tas_from_cas
+  interface aerobasic_tas_from_cas_at_altitude
+    module procedure plain_tas_from_cas_at_altitude
+  end interface aerobasic_tas_from_cas_at_altitude
+  interface aerobasic_tas_from_eas
+    module procedure plain_tas_from_eas
+  end interface aerobasic_tas_from_eas
+  interface aerobasic_tas_from_mach
+    module procedure plain_tas_from_mach
+  end interface aerobasic_tas_from_mach
+  interface aerobasic_tas_from_mach_at_altitude
+    module procedure plain_tas_from_mach_at_altitude
+  end interface aerobasic_tas_from_mach_at_altitude
+  interface aerobasic_thwaites_h_cb
+    module procedure plain_thwaites_h_cb
+  end interface aerobasic_thwaites_h_cb
+  interface aerobasic_thwaites_l_cb
+    module procedure plain_thwaites_l_cb
+  end interface aerobasic_thwaites_l_cb
+  interface aerobasic_total_temperature
+    module procedure plain_total_temperature
+  end interface aerobasic_total_temperature
 
 contains
 
@@ -1671,5 +2452,523 @@ contains
     call finish(status, det, field)
     out = res(1)
   end subroutine plain_thwaites_theta
+
+  !> cas_from_mach: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_cas_from_mach(mach, static_pressure, out, status, field)
+    real(c_double), intent(in) :: mach, static_pressure
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_cas_from_mach(mach, static_pressure, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_cas_from_mach
+
+  !> cas_from_mach_at_altitude: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_cas_from_mach_at_altitude(mach, altitude, out, status, field)
+    real(c_double), intent(in) :: mach, altitude
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_cas_from_mach_at_altitude(mach, altitude, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_cas_from_mach_at_altitude
+
+  !> cas_from_tas: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_cas_from_tas(tas, static_pressure, temperature, out, status, field)
+    real(c_double), intent(in) :: tas, static_pressure, temperature
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_cas_from_tas(tas, static_pressure, temperature, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_cas_from_tas
+
+  !> cas_from_tas_at_altitude: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_cas_from_tas_at_altitude(tas, altitude, out, status, field)
+    real(c_double), intent(in) :: tas, altitude
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_cas_from_tas_at_altitude(tas, altitude, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_cas_from_tas_at_altitude
+
+  !> compressibility_ratio: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_compressibility_ratio(mach, out, status, field)
+    real(c_double), intent(in) :: mach
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_compressibility_ratio(mach, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_compressibility_ratio
+
+  !> dynamic_pressure: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_dynamic_pressure(mach, static_pressure, out, status, field)
+    real(c_double), intent(in) :: mach, static_pressure
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_dynamic_pressure(mach, static_pressure, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_dynamic_pressure
+
+  !> dynamic_pressure_at_altitude: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_dynamic_pressure_at_altitude(mach, altitude, out, status, field)
+    real(c_double), intent(in) :: mach, altitude
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_dynamic_pressure_at_altitude(mach, altitude, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_dynamic_pressure_at_altitude
+
+  !> dynamic_pressure_from_tas: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_dynamic_pressure_from_tas(tas, density, out, status, field)
+    real(c_double), intent(in) :: tas, density
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_dynamic_pressure_from_tas(tas, density, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_dynamic_pressure_from_tas
+
+  !> dynamic_pressure_gamma: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_dynamic_pressure_gamma(mach, static_pressure, gamma, out, status, field)
+    real(c_double), intent(in) :: mach, static_pressure, gamma
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_dynamic_pressure_gamma(mach, static_pressure, gamma, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_dynamic_pressure_gamma
+
+  !> eas_from_cas: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_eas_from_cas(cas, static_pressure, out, status, field)
+    real(c_double), intent(in) :: cas, static_pressure
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_eas_from_cas(cas, static_pressure, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_eas_from_cas
+
+  !> eas_from_cas_at_altitude: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_eas_from_cas_at_altitude(cas, altitude, out, status, field)
+    real(c_double), intent(in) :: cas, altitude
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_eas_from_cas_at_altitude(cas, altitude, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_eas_from_cas_at_altitude
+
+  !> eas_from_mach: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_eas_from_mach(mach, static_pressure, out, status, field)
+    real(c_double), intent(in) :: mach, static_pressure
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_eas_from_mach(mach, static_pressure, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_eas_from_mach
+
+  !> eas_from_tas: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_eas_from_tas(tas, density, out, status, field)
+    real(c_double), intent(in) :: tas, density
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_eas_from_tas(tas, density, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_eas_from_tas
+
+  !> feet_to_m: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_feet_to_m(feet, out, status, field)
+    real(c_double), intent(in) :: feet
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_feet_to_m(feet, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_feet_to_m
+
+  !> head_entrainment_f_cb: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_head_entrainment_f_cb(h1, out, status, field)
+    real(c_double), intent(in) :: h1
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_head_entrainment_f_cb(h1, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_head_entrainment_f_cb
+
+  !> head_h1_cb: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_head_h1_cb(h, out, status, field)
+    real(c_double), intent(in) :: h
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_head_h1_cb(h, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_head_h1_cb
+
+  !> impact_pressure: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_impact_pressure(mach, static_pressure, out, status, field)
+    real(c_double), intent(in) :: mach, static_pressure
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_impact_pressure(mach, static_pressure, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_impact_pressure
+
+  !> impact_pressure_at_altitude: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_impact_pressure_at_altitude(mach, altitude, out, status, field)
+    real(c_double), intent(in) :: mach, altitude
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_impact_pressure_at_altitude(mach, altitude, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_impact_pressure_at_altitude
+
+  !> impact_pressure_gamma: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_impact_pressure_gamma(mach, static_pressure, gamma, out, status, field)
+    real(c_double), intent(in) :: mach, static_pressure, gamma
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_impact_pressure_gamma(mach, static_pressure, gamma, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_impact_pressure_gamma
+
+  !> knots_to_ms: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_knots_to_ms(knots, out, status, field)
+    real(c_double), intent(in) :: knots
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_knots_to_ms(knots, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_knots_to_ms
+
+  !> mach_from_cas: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_mach_from_cas(cas, static_pressure, out, status, field)
+    real(c_double), intent(in) :: cas, static_pressure
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_mach_from_cas(cas, static_pressure, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_mach_from_cas
+
+  !> mach_from_cas_at_altitude: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_mach_from_cas_at_altitude(cas, altitude, out, status, field)
+    real(c_double), intent(in) :: cas, altitude
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_mach_from_cas_at_altitude(cas, altitude, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_mach_from_cas_at_altitude
+
+  !> mach_from_impact_pressure: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_mach_from_impact_pressure(qc, static_pressure, out, status, field)
+    real(c_double), intent(in) :: qc, static_pressure
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_mach_from_impact_pressure(qc, static_pressure, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_mach_from_impact_pressure
+
+  !> mach_from_impact_pressure_gamma: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_mach_from_impact_pressure_gamma(qc, static_pressure, gamma, out, status, field)
+    real(c_double), intent(in) :: qc, static_pressure, gamma
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_mach_from_impact_pressure_gamma(qc, static_pressure, gamma, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_mach_from_impact_pressure_gamma
+
+  !> mach_from_tas: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_mach_from_tas(tas, temperature, out, status, field)
+    real(c_double), intent(in) :: tas, temperature
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_mach_from_tas(tas, temperature, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_mach_from_tas
+
+  !> reynolds_number: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_reynolds_number(density, speed, length, mu, out, status, field)
+    real(c_double), intent(in) :: density, speed, length, mu
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_reynolds_number(density, speed, length, mu, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_reynolds_number
+
+  !> reynolds_per_length: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_reynolds_per_length(mach, static_pressure, temperature, mu, out, status, field)
+    real(c_double), intent(in) :: mach, static_pressure, temperature, mu
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_reynolds_per_length(mach, static_pressure, temperature, mu, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_reynolds_per_length
+
+  !> static_temperature: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_static_temperature(total_temperature, mach, recovery_factor, out, status, field)
+    real(c_double), intent(in) :: total_temperature, mach, recovery_factor
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_static_temperature(total_temperature, mach, recovery_factor, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_static_temperature
+
+  !> sutherland_viscosity: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_sutherland_viscosity(t, mu_ref, t_ref, s, out, status, field)
+    real(c_double), intent(in) :: t, mu_ref, t_ref, s
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_sutherland_viscosity(t, mu_ref, t_ref, s, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_sutherland_viscosity
+
+  !> tas_from_cas: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_tas_from_cas(cas, static_pressure, temperature, out, status, field)
+    real(c_double), intent(in) :: cas, static_pressure, temperature
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_tas_from_cas(cas, static_pressure, temperature, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_tas_from_cas
+
+  !> tas_from_cas_at_altitude: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_tas_from_cas_at_altitude(cas, altitude, out, status, field)
+    real(c_double), intent(in) :: cas, altitude
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_tas_from_cas_at_altitude(cas, altitude, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_tas_from_cas_at_altitude
+
+  !> tas_from_eas: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_tas_from_eas(eas, density, out, status, field)
+    real(c_double), intent(in) :: eas, density
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_tas_from_eas(eas, density, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_tas_from_eas
+
+  !> tas_from_mach: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_tas_from_mach(mach, temperature, out, status, field)
+    real(c_double), intent(in) :: mach, temperature
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_tas_from_mach(mach, temperature, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_tas_from_mach
+
+  !> tas_from_mach_at_altitude: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_tas_from_mach_at_altitude(mach, altitude, out, status, field)
+    real(c_double), intent(in) :: mach, altitude
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_tas_from_mach_at_altitude(mach, altitude, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_tas_from_mach_at_altitude
+
+  !> thwaites_h_cb: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_thwaites_h_cb(lambda, out, status, field)
+    real(c_double), intent(in) :: lambda
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_thwaites_h_cb(lambda, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_thwaites_h_cb
+
+  !> thwaites_l_cb: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_thwaites_l_cb(lambda, out, status, field)
+    real(c_double), intent(in) :: lambda
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_thwaites_l_cb(lambda, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_thwaites_l_cb
+
+  !> total_temperature: one value in out. Errors give a status and, when asked, the name of the bad input.
+  subroutine plain_total_temperature(static_temperature, mach, recovery_factor, out, status, field)
+    real(c_double), intent(in) :: static_temperature, mach, recovery_factor
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double) :: res(1)
+    type(rm_aerobasic_detail) :: det
+    res = 0.0_c_double
+    status = rm_aerobasic_total_temperature(static_temperature, mach, recovery_factor, res, det)
+    call finish(status, det, field)
+    out = res(1)
+  end subroutine plain_total_temperature
 
 end module ricemath_aerobasic

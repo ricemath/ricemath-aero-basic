@@ -285,6 +285,46 @@ module ricemath_aerobasic_uncertain
       type(rm_aerobasic_detail), intent(inout) :: detail
       integer(c_int32_t) :: rc
     end function c_thwaites_lambda
+    function c_head_entrainment_f_cb(values, std_devs, corr, out, out_grad, detail) &
+        bind(C, name="rm_aerobasic_head_entrainment_f_cb_propagate") result(rc)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: corr
+      type(measured_out_c), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out_grad(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function c_head_entrainment_f_cb
+    function c_head_h1_cb(values, std_devs, corr, out, out_grad, detail) &
+        bind(C, name="rm_aerobasic_head_h1_cb_propagate") result(rc)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: corr
+      type(measured_out_c), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out_grad(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function c_head_h1_cb
+    function c_thwaites_h_cb(values, std_devs, corr, out, out_grad, detail) &
+        bind(C, name="rm_aerobasic_thwaites_h_cb_propagate") result(rc)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: corr
+      type(measured_out_c), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out_grad(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function c_thwaites_h_cb
+    function c_thwaites_l_cb(values, std_devs, corr, out, out_grad, detail) &
+        bind(C, name="rm_aerobasic_thwaites_l_cb_propagate") result(rc)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: corr
+      type(measured_out_c), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out_grad(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function c_thwaites_l_cb
   end interface
 
   private :: c_note_text, c_strlen_u, measured_out_c, finish_u, short_output_u, corr_pointer, unpack, c_text
@@ -309,7 +349,11 @@ module ricemath_aerobasic_uncertain
     measured_kp_theta_ratio, &
     measured_kp_wall_shear_parameter, &
     measured_ludwieg_tillmann_cf, &
-    measured_thwaites_lambda
+    measured_thwaites_lambda, &
+    measured_head_entrainment_f_cb, &
+    measured_head_h1_cb, &
+    measured_thwaites_h_cb, &
+    measured_thwaites_l_cb
   public :: aerobasic_note_text, aerobasic_available
 
   interface aerobasic_naca4_thickness
@@ -378,6 +422,18 @@ module ricemath_aerobasic_uncertain
   interface aerobasic_thwaites_lambda
     module procedure measured_thwaites_lambda
   end interface aerobasic_thwaites_lambda
+  interface aerobasic_head_entrainment_f_cb
+    module procedure measured_head_entrainment_f_cb
+  end interface aerobasic_head_entrainment_f_cb
+  interface aerobasic_head_h1_cb
+    module procedure measured_head_h1_cb
+  end interface aerobasic_head_h1_cb
+  interface aerobasic_thwaites_h_cb
+    module procedure measured_thwaites_h_cb
+  end interface aerobasic_thwaites_h_cb
+  interface aerobasic_thwaites_l_cb
+    module procedure measured_thwaites_l_cb
+  end interface aerobasic_thwaites_l_cb
 
 contains
 
@@ -1150,5 +1206,121 @@ contains
     call finish_u(status, det, field)
     if (status == 0) call unpack(1, 3, co, g, names, out)
   end subroutine measured_thwaites_lambda
+
+  subroutine measured_head_entrainment_f_cb(h1, out, status, field, corr)
+    type(measured), intent(in) :: h1
+    type(measured_result), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(1), s(1), g(1, 1), ctmp(1, 1)
+    type(measured_out_c) :: co(1)
+    type(c_ptr) :: cp
+    type(rm_aerobasic_detail) :: det
+    logical :: ok
+    character(len=16), parameter :: names(1) = [character(len=16) :: "h1"]
+    if (size(out) < 1) then
+      call short_output_u(status, field)
+      return
+    end if
+    v = [h1%value]
+    s = [h1%std_dev]
+    call corr_pointer(corr, 1, ctmp, cp, ok)
+    if (.not. ok) then
+      status = RM_AEROBASIC_INVALID_INPUT
+      if (present(field)) field = 'corr'
+      return
+    end if
+    status = c_head_entrainment_f_cb(v, s, cp, co, g, det)
+    call finish_u(status, det, field)
+    if (status == 0) call unpack(1, 1, co, g, names, out)
+  end subroutine measured_head_entrainment_f_cb
+
+  subroutine measured_head_h1_cb(h, out, status, field, corr)
+    type(measured), intent(in) :: h
+    type(measured_result), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(1), s(1), g(1, 1), ctmp(1, 1)
+    type(measured_out_c) :: co(1)
+    type(c_ptr) :: cp
+    type(rm_aerobasic_detail) :: det
+    logical :: ok
+    character(len=16), parameter :: names(1) = [character(len=16) :: "h"]
+    if (size(out) < 1) then
+      call short_output_u(status, field)
+      return
+    end if
+    v = [h%value]
+    s = [h%std_dev]
+    call corr_pointer(corr, 1, ctmp, cp, ok)
+    if (.not. ok) then
+      status = RM_AEROBASIC_INVALID_INPUT
+      if (present(field)) field = 'corr'
+      return
+    end if
+    status = c_head_h1_cb(v, s, cp, co, g, det)
+    call finish_u(status, det, field)
+    if (status == 0) call unpack(1, 1, co, g, names, out)
+  end subroutine measured_head_h1_cb
+
+  subroutine measured_thwaites_h_cb(lambda, out, status, field, corr)
+    type(measured), intent(in) :: lambda
+    type(measured_result), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(1), s(1), g(1, 1), ctmp(1, 1)
+    type(measured_out_c) :: co(1)
+    type(c_ptr) :: cp
+    type(rm_aerobasic_detail) :: det
+    logical :: ok
+    character(len=16), parameter :: names(1) = [character(len=16) :: "lambda"]
+    if (size(out) < 1) then
+      call short_output_u(status, field)
+      return
+    end if
+    v = [lambda%value]
+    s = [lambda%std_dev]
+    call corr_pointer(corr, 1, ctmp, cp, ok)
+    if (.not. ok) then
+      status = RM_AEROBASIC_INVALID_INPUT
+      if (present(field)) field = 'corr'
+      return
+    end if
+    status = c_thwaites_h_cb(v, s, cp, co, g, det)
+    call finish_u(status, det, field)
+    if (status == 0) call unpack(1, 1, co, g, names, out)
+  end subroutine measured_thwaites_h_cb
+
+  subroutine measured_thwaites_l_cb(lambda, out, status, field, corr)
+    type(measured), intent(in) :: lambda
+    type(measured_result), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(1), s(1), g(1, 1), ctmp(1, 1)
+    type(measured_out_c) :: co(1)
+    type(c_ptr) :: cp
+    type(rm_aerobasic_detail) :: det
+    logical :: ok
+    character(len=16), parameter :: names(1) = [character(len=16) :: "lambda"]
+    if (size(out) < 1) then
+      call short_output_u(status, field)
+      return
+    end if
+    v = [lambda%value]
+    s = [lambda%std_dev]
+    call corr_pointer(corr, 1, ctmp, cp, ok)
+    if (.not. ok) then
+      status = RM_AEROBASIC_INVALID_INPUT
+      if (present(field)) field = 'corr'
+      return
+    end if
+    status = c_thwaites_l_cb(v, s, cp, co, g, det)
+    call finish_u(status, det, field)
+    if (status == 0) call unpack(1, 1, co, g, names, out)
+  end subroutine measured_thwaites_l_cb
 
 end module ricemath_aerobasic_uncertain
