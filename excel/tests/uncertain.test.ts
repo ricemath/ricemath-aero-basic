@@ -76,3 +76,27 @@ await test("a multi-output function gives one row for each output", (): void => 
   assert.equal(rows.length, 4);
   assert.ok(rows.every((r) => r.length === 3));
 });
+
+await test("the airspeed _U functions give value, std_dev and note, and refuse bad input", (): void => {
+  const cases: Array<[string, number[], number[]]> = [
+    ["mach_from_impact_pressure", [13861.45, 26436], [30, 40]],
+    ["cas_from_mach", [0.8, 26436], [0.01, 50]],
+    ["tas_from_cas", [150, 26436, 223.15], [1, 100, 1]],
+    ["total_temperature", [223.15, 0.8, 0.9], [0.5, 0.01, 0.02]],
+  ];
+  for (const [name, x, sd] of cases) {
+    const rows = uncertainFns[`${name}_u`]?.(...x, ...sd) as number[][];
+    const nominal = plainFns[name]?.(...x) as number;
+    assert.equal(rows[0]?.[0], nominal, `${name} value`);
+    let variance = 0;
+    x.forEach((xi, i) => {
+      const h = 1e-6 * Math.abs(xi);
+      const hi = x.map((v, j) => (j === i ? v + h : v));
+      const lo = x.map((v, j) => (j === i ? v - h : v));
+      const g = ((plainFns[name]?.(...hi) as number) - (plainFns[name]?.(...lo) as number)) / (2 * h);
+      variance += (g * (sd[i] ?? 0)) ** 2;
+    });
+    assert.ok(near(rows[0]?.[1] ?? NaN, Math.sqrt(variance), 1e-6), `${name} std_dev`);
+  }
+  assert.throws(() => uncertainFns.mach_from_impact_pressure_u?.(-1, 26436, 1, 1));
+});

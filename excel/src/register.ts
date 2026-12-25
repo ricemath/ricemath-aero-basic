@@ -120,6 +120,10 @@ export const FUNCTION_MAP: Readonly<Record<string, (...args: never[]) => unknown
   NACA5_REFLEX_SURFACE_U: ufns.naca5_reflex_surface_u,
   NACA6_MEAN_LINE_U: ufns.naca6_mean_line_u,
   NACA6_MEAN_LINE_G_H_U: ufns.naca6_mean_line_g_h_u,
+  MACH_FROM_IMPACT_PRESSURE_U: ufns.mach_from_impact_pressure_u,
+  CAS_FROM_MACH_U: ufns.cas_from_mach_u,
+  TAS_FROM_CAS_U: ufns.tas_from_cas_u,
+  TOTAL_TEMPERATURE_U: ufns.total_temperature_u,
 };
 
 const CODES: Readonly<Record<ExcelErrorCode, string>> = {
