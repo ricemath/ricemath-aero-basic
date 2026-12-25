@@ -346,8 +346,6 @@ The sections below describe the functions that this package has and that the sec
 
 **Errors:** an input is out of range (the error names it), the equations have no single answer, or a result is not finite.
 
-**Example:** the call has the form above.
-
 **Method:** One horseshoe vortex on each panel; the Biot-Savart law gives the influence; the flow must not pass through the surface at each control point. The derivation is in the module doc.
 
 ### `lifting_line_general`
@@ -361,8 +359,6 @@ The sections below describe the functions that this package has and that the sec
 **Result:** `[CL, CDi, Cl]`, three numbers with no units: lift, induced drag and rolling moment divided by dynamic pressure, wing area and span. Zero loading gives three zeros.
 
 **Errors:** An input that is not finite or is out of range gives the error of the language.
-
-**Example:** the call has the form above.
 
 **Method:** All sine terms of the unswept lifting-line equation. The section lift changes linearly with effective angle. Angles are relative to each section's zero-lift angle.
 
@@ -378,8 +374,6 @@ The sections below describe the functions that this package has and that the sec
 
 **Errors:** An input that is not finite or is out of range gives the error of the language.
 
-**Example:** the call has the form above.
-
 **Method:** Starts from zero circulation and uses damped updates of the full sine series. It checks the difference before damping. Sweep and section data tables are outside this function.
 
 ### `naca5_reflex_camber`
@@ -394,8 +388,6 @@ The sections below describe the functions that this package has and that the sec
 
 **Errors:** an input is out of range or not finite. `naca5_reflex_constants` gives `m`, `k1` and `k2/k1`; `naca5_reflex_surface` gives the upper and lower points.
 
-**Example:** the call has the form above.
-
 **Method:** The method is the one of docs/pages/functions.md.
 
 ### `naca6_mean_line`
@@ -409,8 +401,6 @@ The sections below describe the functions that this package has and that the sec
 **Result:** two numbers: the height in chord units and the slope. `naca6_mean_line_g_h` gives the constants `g` and `h`. The 6-series thickness forms are not available.
 
 **Errors:** an input is out of range or not finite.
-
-**Example:** the call has the form above.
 
 **Method:** The method is the one of docs/pages/functions.md.
 
@@ -618,10 +608,6 @@ The sections below describe the functions that this package has and that the sec
 
 **Errors:** [`Error::InvalidInput`] for a bad argument; [`Error::NotFinite`] for an overflow.
 
-**Example:** the call has the form above.
-
-**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
-
 ### `impact_pressure`
 
 **In plain words:** Gives the impact pressure `qc = Pt - P` of air.
@@ -633,10 +619,6 @@ The sections below describe the functions that this package has and that the sec
 **Result:** see the units above.
 
 **Errors:** [`Error::InvalidInput`] for a bad argument.
-
-**Example:** the call has the form above.
-
-**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
 ### `mach_from_impact_pressure_gamma`
 
@@ -650,10 +632,6 @@ The sections below describe the functions that this package has and that the sec
 
 **Errors:** [`Error::InvalidInput`] for a bad argument or a Mach number above 10.
 
-**Example:** the call has the form above.
-
-**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
-
 ### `mach_from_impact_pressure`
 
 **In plain words:** Gives the Mach number from the impact pressure of air.
@@ -665,10 +643,6 @@ The sections below describe the functions that this package has and that the sec
 **Result:** see the units above.
 
 **Errors:** [`Error::InvalidInput`] for a bad argument or a Mach number above 10.
-
-**Example:** the call has the form above.
-
-**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
 ### `cas_from_mach`
 
@@ -682,10 +656,6 @@ The sections below describe the functions that this package has and that the sec
 
 **Errors:** [`Error::InvalidInput`] for a bad argument or a result above `10 a0`.
 
-**Example:** the call has the form above.
-
-**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
-
 ### `mach_from_cas`
 
 **In plain words:** Gives the Mach number from the calibrated airspeed and the static pressure.
@@ -697,10 +667,6 @@ The sections below describe the functions that this package has and that the sec
 **Result:** see the units above.
 
 **Errors:** [`Error::InvalidInput`] for a bad argument or a Mach number above 10.
-
-**Example:** the call has the form above.
-
-**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
 ### `tas_from_mach`
 
@@ -714,10 +680,6 @@ The sections below describe the functions that this package has and that the sec
 
 **Errors:** [`Error::InvalidInput`] for a bad argument.
 
-**Example:** the call has the form above.
-
-**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
-
 ### `mach_from_tas`
 
 **In plain words:** Gives the Mach number from the true airspeed.
@@ -729,10 +691,6 @@ The sections below describe the functions that this package has and that the sec
 **Result:** see the units above.
 
 **Errors:** [`Error::InvalidInput`] for a bad argument.
-
-**Example:** the call has the form above.
-
-**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
 ### `cas_from_tas`
 
@@ -746,10 +704,6 @@ The sections below describe the functions that this package has and that the sec
 
 **Errors:** [`Error::InvalidInput`] for a bad argument or a result above `10 a0`.
 
-**Example:** the call has the form above.
-
-**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
-
 ### `tas_from_cas`
 
 **In plain words:** Gives the true airspeed from the calibrated airspeed.
@@ -761,10 +715,6 @@ The sections below describe the functions that this package has and that the sec
 **Result:** see the units above.
 
 **Errors:** [`Error::InvalidInput`] for a bad argument or a Mach number above 10.
-
-**Example:** the call has the form above.
-
-**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
 ### `eas_from_mach`
 
@@ -778,10 +728,6 @@ The sections below describe the functions that this package has and that the sec
 
 **Errors:** [`Error::InvalidInput`] for a bad argument.
 
-**Example:** the call has the form above.
-
-**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
-
 ### `eas_from_tas`
 
 **In plain words:** Gives the equivalent airspeed `EAS = TAS sqrt(rho/rho0)`.
@@ -793,10 +739,6 @@ The sections below describe the functions that this package has and that the sec
 **Result:** see the units above.
 
 **Errors:** [`Error::InvalidInput`] for a bad argument.
-
-**Example:** the call has the form above.
-
-**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
 ### `tas_from_eas`
 
@@ -810,10 +752,6 @@ The sections below describe the functions that this package has and that the sec
 
 **Errors:** [`Error::InvalidInput`] for a bad argument.
 
-**Example:** the call has the form above.
-
-**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
-
 ### `eas_from_cas`
 
 **In plain words:** Gives the equivalent airspeed from the calibrated airspeed and the static pressure.
@@ -825,10 +763,6 @@ The sections below describe the functions that this package has and that the sec
 **Result:** see the units above.
 
 **Errors:** [`Error::InvalidInput`] for a bad argument or a Mach number above 10.
-
-**Example:** the call has the form above.
-
-**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
 ### `dynamic_pressure_gamma`
 
@@ -842,10 +776,6 @@ The sections below describe the functions that this package has and that the sec
 
 **Errors:** [`Error::InvalidInput`] for a bad argument.
 
-**Example:** the call has the form above.
-
-**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
-
 ### `dynamic_pressure`
 
 **In plain words:** Gives the dynamic pressure `q = (g/2) P M^2` of air.
@@ -857,10 +787,6 @@ The sections below describe the functions that this package has and that the sec
 **Result:** see the units above.
 
 **Errors:** [`Error::InvalidInput`] for a bad argument.
-
-**Example:** the call has the form above.
-
-**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
 ### `dynamic_pressure_from_tas`
 
@@ -874,10 +800,6 @@ The sections below describe the functions that this package has and that the sec
 
 **Errors:** [`Error::InvalidInput`] for a bad argument.
 
-**Example:** the call has the form above.
-
-**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
-
 ### `compressibility_ratio`
 
 **In plain words:** Gives the compressibility ratio `qc / q` of air (1 at Mach 0).
@@ -889,10 +811,6 @@ The sections below describe the functions that this package has and that the sec
 **Result:** see the units above.
 
 **Errors:** [`Error::InvalidInput`] for a bad `mach`.
-
-**Example:** the call has the form above.
-
-**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
 ### `total_temperature`
 
@@ -906,10 +824,6 @@ The sections below describe the functions that this package has and that the sec
 
 **Errors:** [`Error::InvalidInput`] for a bad argument.
 
-**Example:** the call has the form above.
-
-**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
-
 ### `static_temperature`
 
 **In plain words:** Gives the static temperature from the total temperature, `T = Tt / (1 + r (g-1)/2 M^2)`.
@@ -921,10 +835,6 @@ The sections below describe the functions that this package has and that the sec
 **Result:** see the units above.
 
 **Errors:** [`Error::InvalidInput`] for a bad argument.
-
-**Example:** the call has the form above.
-
-**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
 ### `knots_to_ms`
 
@@ -938,10 +848,6 @@ The sections below describe the functions that this package has and that the sec
 
 **Errors:** [`Error::InvalidInput`] when `knots` is not finite.
 
-**Example:** the call has the form above.
-
-**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
-
 ### `feet_to_m`
 
 **In plain words:** Gives metres from feet (0.3048, exact).
@@ -953,10 +859,6 @@ The sections below describe the functions that this package has and that the sec
 **Result:** see the units above.
 
 **Errors:** [`Error::InvalidInput`] when `feet` is not finite.
-
-**Example:** the call has the form above.
-
-**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
 ### `impact_pressure_at_altitude`
 
@@ -970,10 +872,6 @@ The sections below describe the functions that this package has and that the sec
 
 **Errors:** [`Error::InvalidInput`] for a bad `mach` or an altitude out of range.
 
-**Example:** the call has the form above.
-
-**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
-
 ### `cas_from_mach_at_altitude`
 
 **In plain words:** Gives the calibrated airspeed of air at a standard altitude. See [`cas_from_mach`].
@@ -985,10 +883,6 @@ The sections below describe the functions that this package has and that the sec
 **Result:** see the units above.
 
 **Errors:** [`Error::InvalidInput`] for a bad `mach` or an altitude out of range, or a result above `10 a0`.
-
-**Example:** the call has the form above.
-
-**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
 ### `mach_from_cas_at_altitude`
 
@@ -1002,10 +896,6 @@ The sections below describe the functions that this package has and that the sec
 
 **Errors:** [`Error::InvalidInput`] for a bad `cas`, an altitude out of range or a Mach number above 10.
 
-**Example:** the call has the form above.
-
-**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
-
 ### `tas_from_mach_at_altitude`
 
 **In plain words:** Gives the true airspeed from the Mach number at a standard altitude.
@@ -1017,10 +907,6 @@ The sections below describe the functions that this package has and that the sec
 **Result:** see the units above.
 
 **Errors:** [`Error::InvalidInput`] for a bad `mach` or an altitude out of range.
-
-**Example:** the call has the form above.
-
-**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
 ### `tas_from_cas_at_altitude`
 
@@ -1034,10 +920,6 @@ The sections below describe the functions that this package has and that the sec
 
 **Errors:** [`Error::InvalidInput`] for a bad `cas`, an altitude out of range or a Mach number above 10.
 
-**Example:** the call has the form above.
-
-**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
-
 ### `cas_from_tas_at_altitude`
 
 **In plain words:** Gives the calibrated airspeed from the true airspeed at a standard altitude.
@@ -1049,10 +931,6 @@ The sections below describe the functions that this package has and that the sec
 **Result:** see the units above.
 
 **Errors:** [`Error::InvalidInput`] for a bad `tas`, an altitude out of range or a result above `10 a0`.
-
-**Example:** the call has the form above.
-
-**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
 ### `eas_from_cas_at_altitude`
 
@@ -1066,10 +944,6 @@ The sections below describe the functions that this package has and that the sec
 
 **Errors:** [`Error::InvalidInput`] for a bad `cas`, an altitude out of range or a Mach number above 10.
 
-**Example:** the call has the form above.
-
-**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
-
 ### `dynamic_pressure_at_altitude`
 
 **In plain words:** Gives the dynamic pressure of air at a standard altitude. See [`dynamic_pressure`].
@@ -1081,10 +955,6 @@ The sections below describe the functions that this package has and that the sec
 **Result:** see the units above.
 
 **Errors:** [`Error::InvalidInput`] for a bad `mach` or an altitude out of range.
-
-**Example:** the call has the form above.
-
-**Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
 ### `sutherland_viscosity`
 
@@ -1098,10 +968,6 @@ The sections below describe the functions that this package has and that the sec
 
 **Errors:** [`Error::InvalidInput`] for a bad argument.
 
-**Example:** the call has the form above.
-
-**Method:** see the module doc of `viscosity` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
-
 ### `kinematic_viscosity`
 
 **In plain words:** Gives the kinematic viscosity `nu = mu / rho`.
@@ -1113,10 +979,6 @@ The sections below describe the functions that this package has and that the sec
 **Result:** see the units above.
 
 **Errors:** [`Error::InvalidInput`] for a bad argument.
-
-**Example:** the call has the form above.
-
-**Method:** see the module doc of `viscosity` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
 ### `reynolds_number`
 
@@ -1130,10 +992,6 @@ The sections below describe the functions that this package has and that the sec
 
 **Errors:** [`Error::InvalidInput`] for a bad argument.
 
-**Example:** the call has the form above.
-
-**Method:** see the module doc of `viscosity` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
-
 ### `reynolds_per_length`
 
 **In plain words:** Gives the Reynolds number per metre of air, `rho V / mu`, from the Mach number.
@@ -1145,10 +1003,6 @@ The sections below describe the functions that this package has and that the sec
 **Result:** see the units above.
 
 **Errors:** [`Error::InvalidInput`] for a bad argument.
-
-**Example:** the call has the form above.
-
-**Method:** see the module doc of `viscosity` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
 
 ## Errors

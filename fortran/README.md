@@ -126,8 +126,6 @@ The sections below describe the functions that this package has and that the sec
 
 **Errors:** `t` or `x` is not a finite number or is out of range.
 
-**Example:** the call has the form above.
-
 **Method:** It uses the polynomial that defines the NACA thickness.
 
 ### `aerobasic_naca4_camber`
@@ -141,8 +139,6 @@ The sections below describe the functions that this package has and that the sec
 **Result:** two numbers: the height of the mean line and its slope. The slope has no unit and is not an angle.
 
 **Errors:** `m`, `p` or `x` is not a finite number or is out of range, or `p` is 0 while `m` is above 0.
-
-**Example:** the call has the form above.
 
 **Method:** It uses two parabolas that join at the place of the largest camber.
 
@@ -158,8 +154,6 @@ The sections below describe the functions that this package has and that the sec
 
 **Errors:** `m`, `p`, `t` or `x` is not a finite number or is out of range.
 
-**Example:** the call has the form above.
-
 **Method:** It adds the half thickness to the mean line along the normal of the mean line.
 
 ### `aerobasic_naca4_thickness_max`
@@ -173,8 +167,6 @@ The sections below describe the functions that this package has and that the sec
 **Result:** two numbers: the place of the largest thickness (about 0.3 of the chord) and the half thickness at that place.
 
 **Errors:** `t` is not a finite number or is out of range.
-
-**Example:** the call has the form above.
 
 **Method:** It finds the place where the slope of the thickness is zero, with a bisection search.
 
@@ -190,8 +182,6 @@ The sections below describe the functions that this package has and that the sec
 
 **Errors:** `design_cl` or `p` is not a finite number or is out of range, or a result is not finite.
 
-**Example:** the call has the form above.
-
 **Method:** It solves the join condition with a bisection search and finds the scale from an integral in closed form.
 
 ### `aerobasic_naca5_camber`
@@ -205,8 +195,6 @@ The sections below describe the functions that this package has and that the sec
 **Result:** two numbers: the height of the mean line and its slope. The slope has no unit.
 
 **Errors:** `design_cl`, `p` or `x` is not a finite number or is out of range, or a result is not finite.
-
-**Example:** the call has the form above.
 
 **Method:** It uses the two cubic parts of the standard mean line.
 
@@ -222,8 +210,6 @@ The sections below describe the functions that this package has and that the sec
 
 **Errors:** `design_cl`, `p`, `t` or `x` is not a finite number or is out of range, or a result is not finite.
 
-**Example:** the call has the form above.
-
 **Method:** It adds the NACA 4-digit half thickness to the 5-digit mean line along the normal of the mean line.
 
 ### `aerobasic_thin_naca4`
@@ -237,8 +223,6 @@ The sections below describe the functions that this package has and that the sec
 **Result:** four numbers with no unit: the angle of zero lift (radians), the lift coefficient, the moment coefficient about the leading edge and the moment coefficient about the quarter chord.
 
 **Errors:** `m`, `p` or `alpha` is not a finite number or is out of range, or a result is not finite.
-
-**Example:** the call has the form above.
 
 **Method:** It uses closed-form integrals of the slope of the mean line from thin airfoil theory.
 
@@ -254,8 +238,6 @@ The sections below describe the functions that this package has and that the sec
 
 **Errors:** `m` or `p` is out of range, `n` is 0 or above 100000, or the result is not finite.
 
-**Example:** the call has the form above.
-
 **Method:** It uses the closed form of the integral of the slope times the cosine of `n` times the angle.
 
 ### `aerobasic_joukowski_point`
@@ -269,8 +251,6 @@ The sections below describe the functions that this package has and that the sec
 **Result:** two numbers, x and y. The back edge is at x = 2, so the chord is not 1.
 
 **Errors:** `mux`, `muy` or `theta` is not a finite number or is out of range, or a result is not finite.
-
-**Example:** the call has the form above.
 
 **Method:** It maps a point of a circle with the Joukowski map `z = zeta + 1/zeta`.
 
@@ -286,8 +266,6 @@ The sections below describe the functions that this package has and that the sec
 
 **Errors:** `mux`, `muy` or `alpha` is not a finite number or is out of range, the search for the front edge does not converge, or a result is not finite.
 
-**Example:** the call has the form above.
-
 **Method:** It uses the Kutta-Joukowski law with the circulation of the circle flow.
 
 ### `aerobasic_joukowski_cp`
@@ -301,8 +279,6 @@ The sections below describe the functions that this package has and that the sec
 **Result:** the pressure coefficient, with no unit. The air speed is 1.
 
 **Errors:** `mux`, `muy`, `alpha` or `theta` is not a finite number or is out of range, or the result is not finite (for example at the back edge).
-
-**Example:** the call has the form above.
 
 **Method:** It computes `1 - (q / d)^2` from the speed `q` on the circle and the stretch `d` of the map.
 
@@ -318,8 +294,6 @@ The sections below describe the functions that this package has and that the sec
 
 **Errors:** `m`, `p` or `t` is out of range, `out` has a wrong length, or a coordinate is not finite. It writes nothing when an input check fails.
 
-**Example:** the call has the form above.
-
 **Method:** It puts the points at cosine spacing and finds each point with the same rule as `naca4_surface`.
 
 ### `aerobasic_hess_smith`
@@ -333,8 +307,6 @@ The sections below describe the functions that this package has and that the sec
 **Result:** three numbers with no unit: the lift coefficient from the circulation, the lift coefficient from the pressure and the moment coefficient about the origin. The function also fills `cp` with the pressure on each panel. The air speed is 1.
 
 **Errors:** there are fewer than 4 points, a coordinate or `alpha` is not finite, a panel has zero length, `work` or `cp` has a wrong size, the equations have no single answer, or a result is not finite.
-
-**Example:** the call has the form above.
 
 **Method:** It puts a source and a vortex on each panel and solves the linear equations for the flow, with the Hess-Smith method.
 
@@ -350,8 +322,6 @@ The sections below describe the functions that this package has and that the sec
 
 **Errors:** an input is not a finite number or is out of range, `work` is too short, the equations have no single answer, or the result is not finite (for example when the lift is zero, so the efficiency has no value).
 
-**Example:** the call has the form above.
-
 **Method:** It solves the linear equations of Prandtl lifting-line theory with a Fourier series.
 
 ### `aerobasic_elliptic_wing`
@@ -365,8 +335,6 @@ The sections below describe the functions that this package has and that the sec
 **Result:** two numbers with no unit: the lift coefficient and the induced drag coefficient. The span efficiency is exactly 1.
 
 **Errors:** `aspect_ratio` or `a0` is not a finite number above 0, `alpha` is not finite, or a result is not finite.
-
-**Example:** the call has the form above.
 
 **Method:** It uses the closed form `CL = a0 alpha / (1 + a0 / (pi AR))` and `CDi = CL^2 / (pi AR)`.
 
@@ -382,8 +350,6 @@ The sections below describe the functions that this package has and that the sec
 
 **Errors:** an input is not a finite number or is out of range, `n` is odd, `work` is too short, the equations have no single answer, or a result is not finite.
 
-**Example:** the call has the form above.
-
 **Method:** It puts one horseshoe vortex on each strip and solves the linear equations for the strength of each vortex.
 
 ### `aerobasic_vlm_general`
@@ -397,8 +363,6 @@ The sections below describe the functions that this package has and that the sec
 **Result:** three numbers with no unit: lift coefficient, induced drag coefficient and pitching moment coefficient (nose up is positive, reference chord is area divided by span).
 
 **Errors:** an input is out of range (the error names it), the equations have no single answer, or a result is not finite.
-
-**Example:** the call has the form above.
 
 **Method:** One horseshoe vortex on each panel; the Biot-Savart law gives the influence; the flow must not pass through the surface at each control point. The derivation is in the module doc.
 
@@ -414,8 +378,6 @@ The sections below describe the functions that this package has and that the sec
 
 **Errors:** An input that is not finite or is out of range gives the error of the language.
 
-**Example:** the call has the form above.
-
 **Method:** All sine terms of the unswept lifting-line equation. The section lift changes linearly with effective angle. Angles are relative to each section's zero-lift angle.
 
 ### `aerobasic_lifting_line_nonlinear`
@@ -429,8 +391,6 @@ The sections below describe the functions that this package has and that the sec
 **Result:** `[CL, CDi, Cl]`, with the same units and signs as `lifting_line_general`.
 
 **Errors:** An input that is not finite or is out of range gives the error of the language.
-
-**Example:** the call has the form above.
 
 **Method:** Starts from zero circulation and uses damped updates of the full sine series. It checks the difference before damping. Sweep and section data tables are outside this function.
 
@@ -446,8 +406,6 @@ The sections below describe the functions that this package has and that the sec
 
 **Errors:** `n` is 0, the length of `a` is not `n * (n + 1)`, a number is not finite, the equations have no single answer, or a result is not finite.
 
-**Example:** the call has the form above.
-
 **Method:** It uses Gaussian elimination with row swaps.
 
 ### `aerobasic_naca5_reflex_camber`
@@ -462,8 +420,6 @@ The sections below describe the functions that this package has and that the sec
 
 **Errors:** an input is out of range or not finite. `naca5_reflex_constants` gives `m`, `k1` and `k2/k1`; `naca5_reflex_surface` gives the upper and lower points.
 
-**Example:** the call has the form above.
-
 **Method:** The method is the one of docs/pages/functions.md.
 
 ### `aerobasic_naca6_mean_line`
@@ -477,8 +433,6 @@ The sections below describe the functions that this package has and that the sec
 **Result:** two numbers: the height in chord units and the slope. `naca6_mean_line_g_h` gives the constants `g` and `h`. The 6-series thickness forms are not available.
 
 **Errors:** an input is out of range or not finite.
-
-**Example:** the call has the form above.
 
 **Method:** The method is the one of docs/pages/functions.md.
 

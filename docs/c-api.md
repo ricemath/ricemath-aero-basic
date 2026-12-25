@@ -2162,8 +2162,6 @@ The sections below describe the functions that this package has and that the sec
 
 **Errors:** an input is out of range (the error names it), the equations have no single answer, or a result is not finite.
 
-**Example:** the call has the form above.
-
 **Method:** One horseshoe vortex on each panel; the Biot-Savart law gives the influence; the flow must not pass through the surface at each control point. The derivation is in the module doc.
 
 ### `lifting_line_general`
@@ -2177,8 +2175,6 @@ The sections below describe the functions that this package has and that the sec
 **Result:** `[CL, CDi, Cl]`, three numbers with no units: lift, induced drag and rolling moment divided by dynamic pressure, wing area and span. Zero loading gives three zeros.
 
 **Errors:** An input that is not finite or is out of range gives the error of the language.
-
-**Example:** the call has the form above.
 
 **Method:** All sine terms of the unswept lifting-line equation. The section lift changes linearly with effective angle. Angles are relative to each section's zero-lift angle.
 
@@ -2194,8 +2190,6 @@ The sections below describe the functions that this package has and that the sec
 
 **Errors:** An input that is not finite or is out of range gives the error of the language.
 
-**Example:** the call has the form above.
-
 **Method:** Starts from zero circulation and uses damped updates of the full sine series. It checks the difference before damping. Sweep and section data tables are outside this function.
 
 ### `naca5_reflex_camber`
@@ -2210,8 +2204,6 @@ The sections below describe the functions that this package has and that the sec
 
 **Errors:** an input is out of range or not finite. `naca5_reflex_constants` gives `m`, `k1` and `k2/k1`; `naca5_reflex_surface` gives the upper and lower points.
 
-**Example:** the call has the form above.
-
 **Method:** The method is the one of docs/pages/functions.md.
 
 ### `naca6_mean_line`
@@ -2225,8 +2217,6 @@ The sections below describe the functions that this package has and that the sec
 **Result:** two numbers: the height in chord units and the slope. `naca6_mean_line_g_h` gives the constants `g` and `h`. The 6-series thickness forms are not available.
 
 **Errors:** an input is out of range or not finite.
-
-**Example:** the call has the form above.
 
 **Method:** The method is the one of docs/pages/functions.md.
 

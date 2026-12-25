@@ -281,7 +281,8 @@ def language_faults(root: Path) -> list[str]:
     if not reference.is_file():
         return errors
     ref = sections(reference.read_text(encoding="utf-8"))
-    plain = {fn: ref[norm(fn)][1] for fn in all_functions(root) if ref[norm(fn)][1]}
+    plain = {fn: ref[norm(fn)][1] or "" for fn in all_functions(root)}
+    plain = {fn: words for fn, words in plain.items() if words}
     for rel in LANGUAGE_PAGES:
         page = root / rel
         if page.is_file():
