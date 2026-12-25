@@ -394,6 +394,12 @@ fn atmosphere_report<T: Float>(function: &str) -> Report {
         } else {
             (rel, abs)
         };
+        if !f64_type && matches!(got, Err(Error::InvalidInput { .. })) {
+            // The f32 rounding of an edge input of the range is outside the range: the error is right.
+            report.rows += 1;
+            report.error_rows += 1;
+            continue;
+        }
         let scale = if abs > 0.0 {
             r.o.abs().max(1.0)
         } else {
