@@ -116,10 +116,10 @@ def initial(tabs):
     return a
 
 
-def fit_family(d, fam, leave=None, pen=1e-3):
+def fit_family(d, fam, leave=None, pen=1e-4):
     tabs = [(k, v) for k, v in sorted(d.items()) if k[0] == fam and k != leave]
     a = initial(tabs)
-    sol = least_squares(residuals, a, args=(tabs, pen), method='trf', x_scale=1.0, max_nfev=40, xtol=1e-10, ftol=1e-10)
+    sol = least_squares(residuals, a, args=(tabs, pen), method='trf', x_scale=1.0, max_nfev=250, xtol=1e-10, ftol=1e-10)
     return full(sol.x), tabs
 
 
