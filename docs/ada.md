@@ -265,6 +265,26 @@ Naca5.Naca5_Camber (0.3, 0.15, 0.3, R, Ok, E);
 
 **Method:** The cubic mean line of the 5-digit family.
 
+### Naca5_Surface
+
+**In plain words:** Tells you the upper and lower surface points of a standard NACA 5-digit airfoil at one place along the chord. You need it when you want the outline of the section.
+
+**Call:** `Naca5.Naca5_Surface (Design_Cl, P, T, X, Edge, Result, Ok, E)`
+
+**Inputs:** `Design_Cl` is more than 0 and at most 2. `P` is a chord fraction, 0.05 to 0.4. `T` is the thickness ratio, more than 0 and at most 1. `X` is a chord fraction, 0 to 1. `Edge` is `Open` or `Closed`.
+
+**Result:** `Result` is `Quad`: xu, yu, xl and yl in chord fractions. With `Measured` inputs, `Result` is a `Unc.Result_List` of four outputs; the seam x = m is a jump of the slope, so an output near it has a `near_limit` note on `x` or is unavailable.
+
+**Errors:** As `Naca5_Constants`, then `Invalid_Input` with name `t` or `x`; `Not_Finite` for a result that is not finite.
+
+**Example:**
+
+```ada
+Naca5.Naca5_Surface (0.3, 0.15, 0.12, 0.5, Open, Q, Ok, E);
+```
+
+**Method:** The NACA 4-digit thickness on the 5-digit mean line.
+
 ### Naca5_Reflexed and Naca6
 
 **In plain words:** The package `Naca5_Reflexed` gives the centre line of a reflexed NACA 5-digit airfoil (221, 231, 241, 251). The package `Naca6` gives the centre line of a 6-series airfoil. Both are written but not yet run on a machine with the Ada tools; the example outputs are not recorded here yet.
