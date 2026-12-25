@@ -12,20 +12,31 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TARGET = ROOT / "python" / "pyo3" / "src" / "keep.rs"
 CRATE = "ricemath_aero_basic_capi"
-# Header file and the Rust path of the module that defines its functions.
-HEADERS = (
-    ("ricemath_aerobasic.h", CRATE),
-    ("ricemath_aero_basic_uncertain.h", f"{CRATE}::uncertain"),
+# Header files, and the source files with the module path in which each defines its functions.
+HEADERS = ("ricemath_aerobasic.h", "ricemath_aero_basic_uncertain.h")
+SOURCES = (
+    ("lib.rs", CRATE),
+    ("uncertain.rs", f"{CRATE}::uncertain"),
+    ("uncertain/exports.rs", f"{CRATE}::uncertain::exports"),
+    ("uncertain/measured.rs", f"{CRATE}::uncertain::measured"),
 )
 DECLARATION = re.compile(r"^[A-Za-z_][\w \*]*?[ \*](rm_\w+)\(", re.MULTILINE)
 
 
 def exports() -> list[str]:
     """Return the Rust paths of the exported functions, in the order of the headers."""
+    sources = [
+        ((ROOT / "capi" / "src" / name).read_text(encoding="utf-8"), module) for name, module in SOURCES
+    ]
     paths = []
-    for header, module in HEADERS:
+    for header in HEADERS:
         text = (ROOT / "capi" / "include" / header).read_text(encoding="utf-8")
-        paths += [f"{module}::{name}" for name in DECLARATION.findall(text)]
+        for name in DECLARATION.findall(text):
+            word = re.compile(rf"\b{name}\b")
+            modules = [module for source, module in sources if word.search(source)]
+            if len(modules) != 1:
+                raise SystemExit(f"gen_keep: {name} is defined in {len(modules)} modules of capi/src")
+            paths.append(f"{modules[0]}::{name}")
     return paths
 
 
