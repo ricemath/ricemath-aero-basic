@@ -77,7 +77,8 @@ is
         + (Vs * Other.Ty - Us * Other.Ny) * Dy;
    end Influence;
 
-   --  True when every value of A is finite. Moved out of Hess_Smith to keep its complexity low.
+   --  True when every value of A is finite. Moved out of Hess_Smith
+   --  to keep its complexity low.
    function All_Finite (A : Real_Array) return Boolean is
    begin
       for V of A loop
@@ -88,8 +89,8 @@ is
       return True;
    end All_Finite;
 
-   --  Longest distance from the first node to a later node. Moved out of Hess_Smith
-   --  to keep its complexity low; N is the panel count.
+   --  Longest distance from the first node to a later node. Moved out
+   --  of Hess_Smith to keep its complexity low; N is the panel count.
    function Chord_Of (Nodes : Real_Array; N : Natural) return Real is
       F0    : constant Natural := Nodes'First;
       Chord : Real := 0.0;
@@ -135,7 +136,8 @@ is
       end loop;
       for J in 0 .. Nn - 2 loop
          if not (Fn.Sqrt
-                   ((X (J + 1) - X (J)) * (X (J + 1) - X (J))
+                   ((X (J + 1) - X (J))
+                    * (X (J + 1) - X (J))
                     + (Y (J + 1) - Y (J)) * (Y (J + 1) - Y (J)))
                  > 0.0)
          then
