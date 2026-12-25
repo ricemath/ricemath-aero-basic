@@ -45,9 +45,9 @@ Values2<double> wing = Aero.EllipticWing(8.0, 2 * Math.PI, 0.05);
 Console.WriteLine($"wing: {wing.V0:F5}, {wing.V1:F5}");
 
 // The plain functions take SI units: change knots and feet with the unit helpers first.
-        double cas = Aero.KnotsToMs(250.0);
-        double altitude = Aero.FeetToM(35000.0);
-        Console.WriteLine($"true airspeed: {Aero.TasFromCasAtAltitude(cas, altitude):F5} m/s");
+double cas = Aero.KnotsToMs(250.0);
+double altitude = Aero.FeetToM(35000.0);
+Console.WriteLine($"true airspeed: {Aero.TasFromCasAtAltitude(cas, altitude):F5} m/s");
 
 // A bad input throws one exception type.
 try

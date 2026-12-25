@@ -60,7 +60,7 @@ On another platform, use the compiler and the library format of that platform. M
 
 ## Quick start
 
-This program calls five functions and prints the results. It is a complete program. Run it after you add the folders to the path.
+This program calls nine functions and prints the results. The last calls change knots and feet to SI units with the unit helpers. It is a complete program. Run it after you add the folders to the path.
 
 <!-- example script: matlab/examples/example.m -->
 ```matlab
@@ -79,6 +79,11 @@ fprintf('single thin airfoil lift: %.12g\n', thin.cl);
 [result, err] = ricemath.aerobasic.naca4_thickness(0, 0.3, 0);
 assert(isempty(result));
 fprintf('error %.12g %s: %s\n', err.status, err.kind_name, err.message);
+% The plain functions take SI units: change knots and feet with the unit helpers first.
+cas = ricemath.aerobasic.knots_to_ms(250);
+altitude = ricemath.aerobasic.feet_to_m(35000);
+tas = ricemath.aerobasic.tas_from_cas_at_altitude(cas, altitude);
+fprintf('true airspeed: %.12g m/s\n', tas);
 ```
 
 This is the exact printed output:
@@ -91,6 +96,7 @@ Joukowski lift: 0.96485869199 chord: 4.03360419291
 wing lift: 0.251225472122 induced drag: 0.00251123573304
 single thin airfoil lift: 0.541954159737
 error 257 invalid_input: invalid input t: must be finite and greater than 0
+true airspeed: 219.791223289 m/s
 ```
 
 To catch an error, use `try` and `catch`. The call below gives a thickness of 0, which is out of range. The error identifier tells you the kind of error.
