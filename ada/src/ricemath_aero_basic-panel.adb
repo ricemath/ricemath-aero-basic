@@ -77,6 +77,60 @@ is
         + (Vs * Other.Ty - Us * Other.Ny) * Dy;
    end Influence;
 
+   --  Input checks of Hess_Smith, moved out to keep its complexity low.
+   --  Good is True when every input is valid; E holds the error otherwise.
+   procedure Check_Input
+     (Nodes    : Real_Array;
+      Alpha    : Real;
+      Work_Len : Natural;
+      Cp_Len   : Natural;
+      E        : out Error;
+      Good     : out Boolean)
+   is
+      Nn : constant Natural := Nodes'Length / 2;
+      F0 : constant Natural := Nodes'First;
+
+      function X (J : Natural) return Real
+      is (Nodes (F0 + 2 * J));
+      function Y (J : Natural) return Real
+      is (Nodes (F0 + 2 * J + 1));
+   begin
+      Good := False;
+      if Nodes'Length mod 2 /= 0 or else Nn < 4 then
+         E := Invalid ("nodes", "must contain at least four points");
+         return;
+      end if;
+      for K in Nodes'Range loop
+         if not Ops.Is_Finite (Nodes (K)) then
+            E := Invalid ("nodes", "every value must be finite");
+            return;
+         end if;
+      end loop;
+      for J in 0 .. Nn - 2 loop
+         if not (Fn.Sqrt
+                   ((X (J + 1) - X (J)) * (X (J + 1) - X (J))
+                    + (Y (J + 1) - Y (J)) * (Y (J + 1) - Y (J)))
+                 > 0.0)
+         then
+            E := Invalid ("nodes", "every panel length must be positive");
+            return;
+         end if;
+      end loop;
+      if not Ops.Is_Finite (Alpha) then
+         E := Invalid ("alpha", "must be finite");
+         return;
+      end if;
+      if Work_Len < Nn * (Nn + 1) then
+         E := Invalid ("work", "buffer too short");
+         return;
+      end if;
+      if Cp_Len /= Nn - 1 then
+         E := Invalid ("cp", "length must equal the panel count");
+         return;
+      end if;
+      Good := True;
+   end Check_Input;
+
    procedure Hess_Smith
      (Nodes  : Real_Array;
       Alpha  : Real;
@@ -100,10 +154,6 @@ is
       is (Nodes (F0 + 2 * J));
       function Y (J : Natural) return Real
       is (Nodes (F0 + 2 * J + 1));
-      function Pan_Dx (J : Natural) return Real
-      is (X (J + 1) - X (J));
-      function Pan_Dy (J : Natural) return Real
-      is (Y (J + 1) - Y (J));
       function Pan (J : Natural) return Panel_Data
       is (Make (X (J), Y (J), X (J + 1), Y (J + 1)));
 
@@ -120,37 +170,12 @@ is
       Q      : Real;
       Px, Py : Real;
       Pc     : Panel_Data;
+      Good   : Boolean;
    begin
       Ok := False;
       Result := [others => 0.0];
-      if Nodes'Length mod 2 /= 0 or else Nn < 4 then
-         E := Invalid ("nodes", "must contain at least four points");
-         return;
-      end if;
-      for K in Nodes'Range loop
-         if not Ops.Is_Finite (Nodes (K)) then
-            E := Invalid ("nodes", "every value must be finite");
-            return;
-         end if;
-      end loop;
-      for J in 0 .. N - 1 loop
-         if not (Fn.Sqrt (Pan_Dx (J) * Pan_Dx (J) + Pan_Dy (J) * Pan_Dy (J))
-                 > 0.0)
-         then
-            E := Invalid ("nodes", "every panel length must be positive");
-            return;
-         end if;
-      end loop;
-      if not Ops.Is_Finite (Alpha) then
-         E := Invalid ("alpha", "must be finite");
-         return;
-      end if;
-      if Work'Length < Len then
-         E := Invalid ("work", "buffer too short");
-         return;
-      end if;
-      if Cp'Length /= N then
-         E := Invalid ("cp", "length must equal the panel count");
+      Check_Input (Nodes, Alpha, Work'Length, Cp'Length, E, Good);
+      if not Good then
          return;
       end if;
       Ux := Fn.Cos (Alpha);
