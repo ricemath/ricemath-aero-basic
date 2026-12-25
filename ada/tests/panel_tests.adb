@@ -1,18 +1,17 @@
-with AUnit.Assertions; use AUnit.Assertions;
+with AUnit.Assertions;      use AUnit.Assertions;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
-with Fixture_Reader; use Fixture_Reader;
-with Fixture_Replay; use Fixture_Replay;
-with Ricemath_Aero_Basic; use Ricemath_Aero_Basic;
+with Fixture_Reader;        use Fixture_Reader;
+with Fixture_Replay;        use Fixture_Replay;
+with Ricemath_Aero_Basic;   use Ricemath_Aero_Basic;
 with Ricemath_Aero_Basic.Nodes;
 with Ricemath_Aero_Basic.Panel;
 
 package body Panel_Tests is
    function Image (E : Error) return String
    is (case E.Kind is
-         when Invalid_Input =>
-           "InvalidInput:" & E.Name (1 .. E.Name_Length),
-         when Singular => "Singular",
-         when Not_Finite => "NotFinite",
+         when Invalid_Input => "InvalidInput:" & E.Name (1 .. E.Name_Length),
+         when Singular      => "Singular",
+         when Not_Finite    => "NotFinite",
          when Not_Converged => "NotConverged");
 
    --  The replay of the naca4_nodes rows.
@@ -22,7 +21,7 @@ package body Panel_Tests is
    procedure Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       package Nd is new Ricemath_Aero_Basic.Nodes (Real);
-      Tab : constant Table :=
+      Tab        : constant Table :=
         Read
           ("tests/fixtures/"
            & (if Real'Digits < 7 then "cases_f32.tsv" else "cases.tsv"));
@@ -65,7 +64,9 @@ package body Panel_Tests is
                declare
                   Msg : constant String :=
                     Check
-                      (C, X, (if Ok then "" else Image (E)),
+                      (C,
+                       X,
+                       (if Ok then "" else Image (E)),
                        Long_Float (Real'Epsilon));
                begin
                   Assert (Msg = "", Msg);
@@ -125,7 +126,9 @@ package body Panel_Tests is
                declare
                   Msg : constant String :=
                     Check
-                      (C, X, (if Ok then "" else Image (E)),
+                      (C,
+                       X,
+                       (if Ok then "" else Image (E)),
                        Long_Float (Real'Epsilon));
                begin
                   Assert (Msg = "", Msg);
@@ -146,7 +149,7 @@ package body Panel_Tests is
         [1.0, 0.0, 0.5, -0.1, 0.0, 0.0, 0.5, 0.1, 1.0, 0.0];
       Wk     : Pn.Real_Array (0 .. 29) := [others => 0.0];
       Cpv    : Pn.Real_Array (0 .. 3) := [others => 0.0];
-      Short  : Pn.Real_Array (0 .. 5) := [others => 0.0];
+      Short  : constant Pn.Real_Array (0 .. 5) := [others => 0.0];
       Res    : Pn.Result_Array;
       Ok     : Boolean;
       E      : Error;
@@ -183,8 +186,11 @@ package body Panel_Tests is
       --  Nodes: symmetric geometry, then the order of the checks.
       Nd.Naca4_Nodes (0.0, 0.0, 0.12, Open, Out_N, Ok, E);
       Assert
-        (Ok and then Out_N (0) = 1.0 and then Out_N (2 * N) = 1.0
-         and then Out_N (N) = 0.0 and then Out_N (N + 1) = 0.0,
+        (Ok
+         and then Out_N (0) = 1.0
+         and then Out_N (2 * N) = 1.0
+         and then Out_N (N) = 0.0
+         and then Out_N (N + 1) = 0.0,
          "symmetric nodes");
       for I in 0 .. N loop
          Assert

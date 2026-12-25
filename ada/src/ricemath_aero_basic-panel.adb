@@ -27,8 +27,16 @@ is
       Ty  : constant Real := Dy / Len;
    begin
       return
-        (X1 => X1, Y1 => Y1, X2 => X2, Y2 => Y2, Tx => Tx, Ty => Ty,
-         Nx => -Ty, Ny => Tx, Mx => (X1 + X2) * 0.5, My => (Y1 + Y2) * 0.5,
+        (X1  => X1,
+         Y1  => Y1,
+         X2  => X2,
+         Y2  => Y2,
+         Tx  => Tx,
+         Ty  => Ty,
+         Nx  => -Ty,
+         Ny  => Tx,
+         Mx  => (X1 + X2) * 0.5,
+         My  => (Y1 + Y2) * 0.5,
          Len => Len);
    end Make;
 
@@ -40,10 +48,10 @@ is
       Dx, Dy      : Real;
       Src, Vtx    : out Real)
    is
-      Ax : constant Real := Self.Mx - Other.X1;
-      Ay : constant Real := Self.My - Other.Y1;
-      Bx : constant Real := Self.Mx - Other.X2;
-      By : constant Real := Self.My - Other.Y2;
+      Ax   : constant Real := Self.Mx - Other.X1;
+      Ay   : constant Real := Self.My - Other.Y1;
+      Bx   : constant Real := Self.Mx - Other.X2;
+      By   : constant Real := Self.My - Other.Y2;
       Lr   : Real;
       Beta : Real;
       Us   : Real;
@@ -60,10 +68,12 @@ is
       Us := Lr / (Pi + Pi);
       Vs := Beta / (Pi + Pi);
       Src :=
-        (Us * Other.Tx + Vs * Other.Nx) * Dx
+        (Us * Other.Tx + Vs * Other.Nx)
+        * Dx
         + (Us * Other.Ty + Vs * Other.Ny) * Dy;
       Vtx :=
-        (Vs * Other.Tx - Us * Other.Nx) * Dx
+        (Vs * Other.Tx - Us * Other.Nx)
+        * Dx
         + (Vs * Other.Ty - Us * Other.Ny) * Dy;
    end Influence;
 
@@ -86,10 +96,12 @@ is
       C   : constant Natural := Cp'First;
       F0  : constant Natural := Nodes'First;
 
-      function X (J : Natural) return Real is (Nodes (F0 + 2 * J));
-      function Y (J : Natural) return Real is (Nodes (F0 + 2 * J + 1));
-      function Pan (J : Natural) return Panel_Data is
-        (Make (X (J), Y (J), X (J + 1), Y (J + 1)));
+      function X (J : Natural) return Real
+      is (Nodes (F0 + 2 * J));
+      function Y (J : Natural) return Real
+      is (Nodes (F0 + 2 * J + 1));
+      function Pan (J : Natural) return Panel_Data
+      is (Make (X (J), Y (J), X (J + 1), Y (J + 1)));
 
       Chord  : Real := 0.0;
       Total  : Real := 0.0;
@@ -198,9 +210,13 @@ is
 
       --  Chord and integrated coefficients.
       for J in 0 .. N loop
-         Chord := Real'Max (Chord, Fn.Sqrt
-           ((X (J) - X (0)) * (X (J) - X (0))
-            + (Y (J) - Y (0)) * (Y (J) - Y (0))));
+         Chord :=
+           Real'Max
+             (Chord,
+              Fn.Sqrt
+                ((X (J) - X (0))
+                 * (X (J) - X (0))
+                 + (Y (J) - Y (0)) * (Y (J) - Y (0))));
       end loop;
       for J in 0 .. N - 1 loop
          Pc := Pan (J);

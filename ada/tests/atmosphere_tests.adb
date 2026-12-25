@@ -1,11 +1,11 @@
-with AUnit.Assertions; use AUnit.Assertions;
+with AUnit.Assertions;      use AUnit.Assertions;
 with Ada.Characters.Handling;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Ada.Directories;
 with Ada.Text_IO;
 with Fixture_Reader;
-with Ricemath_Aero_Basic; use Ricemath_Aero_Basic;
+with Ricemath_Aero_Basic;   use Ricemath_Aero_Basic;
 with Ricemath_Aero_Basic.Airspeed;
 with Ricemath_Aero_Basic.Atmosphere;
 
@@ -60,18 +60,22 @@ package body Atmosphere_Tests is
                Hits := Hits + 1;
             elsif not Single then
                if Func = "geopotential_altitude" then
-                  A.Geopotential_Altitude (Real (Arg.Element (0)), Real (Arg.Element (1)), R, Ok, E);
+                  A.Geopotential_Altitude
+                    (Real (Arg.Element (0)), Real (Arg.Element (1)), R, Ok, E);
                   Got := Long_Float (R);
                   Assert (Ok, Func & ": error on a valid row");
                   Assert
-                    (Close (Got, Want, 1.0E-14) or else abs (Got - Want) < 1.0E-9,
+                    (Close (Got, Want, 1.0E-14)
+                     or else abs (Got - Want) < 1.0E-9,
                      Func);
                elsif Func = "geometric_altitude" then
-                  A.Geometric_Altitude (Real (Arg.Element (0)), Real (Arg.Element (1)), R, Ok, E);
+                  A.Geometric_Altitude
+                    (Real (Arg.Element (0)), Real (Arg.Element (1)), R, Ok, E);
                   Got := Long_Float (R);
                   Assert (Ok, Func & ": error on a valid row");
                   Assert
-                    (Close (Got, Want, 1.0E-14) or else abs (Got - Want) < 1.0E-9,
+                    (Close (Got, Want, 1.0E-14)
+                     or else abs (Got - Want) < 1.0E-9,
                      Func);
                elsif Func = "pressure_altitude" then
                   A.Pressure_Altitude (Real (Arg.Element (0)), R, Ok, E);
@@ -84,7 +88,8 @@ package body Atmosphere_Tests is
                   Assert (Ok, Func & ": error on a valid row");
                   Assert (abs (Got - Want) < 1.0E-7, Func);
                elsif Func = "prandtl_glauert" then
-                  A.Prandtl_Glauert (Real (Arg.Element (0)), Real (Arg.Element (1)), R, Ok, E);
+                  A.Prandtl_Glauert
+                    (Real (Arg.Element (0)), Real (Arg.Element (1)), R, Ok, E);
                   Got := Long_Float (R);
                   Assert (Ok, Func & ": error on a valid row");
                   Assert (Close (Got, Want, 1.0E-14), Func);
@@ -203,11 +208,13 @@ package body Atmosphere_Tests is
    --  The Ada text that every C function of the header must have: the C name
    --  as a procedure or function of the package specifications, or the name
    --  that the C function has in Ada. Each exception has a reason.
-   function Has (Specs, Name : String) return Boolean is
-     (Ada.Strings.Fixed.Index (Specs, "procedure " & Name & " ") > 0
-      or else Ada.Strings.Fixed.Index (Specs, "procedure " & Name & ASCII.LF) > 0
-      or else Ada.Strings.Fixed.Index (Specs, "function " & Name & " ") > 0
-      or else Ada.Strings.Fixed.Index (Specs, "function " & Name & ASCII.LF) > 0);
+   function Has (Specs, Name : String) return Boolean
+   is (Ada.Strings.Fixed.Index (Specs, "procedure " & Name & " ") > 0
+       or else Ada.Strings.Fixed.Index (Specs, "procedure " & Name & ASCII.LF)
+               > 0
+       or else Ada.Strings.Fixed.Index (Specs, "function " & Name & " ") > 0
+       or else Ada.Strings.Fixed.Index (Specs, "function " & Name & ASCII.LF)
+               > 0);
 
    --  Gives the Ada name of a C function that has another name, else "".
    function Other_Name (C : String) return String is
@@ -218,8 +225,10 @@ package body Atmosphere_Tests is
          return "lift";
       elsif C = "joukowski_cp" then
          return "cp";
-      elsif C = "naca4_thickness" or else C = "naca4_camber"
-        or else C = "naca4_surface" or else C = "naca4_thickness_max"
+      elsif C = "naca4_thickness"
+        or else C = "naca4_camber"
+        or else C = "naca4_surface"
+        or else C = "naca4_thickness_max"
       then
          return C (C'First + 6 .. C'Last);
       end if;
@@ -263,7 +272,7 @@ package body Atmosphere_Tests is
       begin
          loop
             declare
-               K : constant Natural :=
+               K    : constant Natural :=
                  Ada.Strings.Fixed.Index (Header, Prefix, From);
                Stop : Natural;
             begin
@@ -276,11 +285,14 @@ package body Atmosphere_Tests is
                end loop;
                From := Stop;
                declare
-                  C : constant String := Header (K + Prefix'Length .. Stop - 1);
-                  Found : constant Boolean := Stop <= Header'Last and then Header (Stop) = '(';
+                  C     : constant String :=
+                    Header (K + Prefix'Length .. Stop - 1);
+                  Found : constant Boolean :=
+                    Stop <= Header'Last and then Header (Stop) = '(';
                begin
                   if Found
-                    and then not (C'Length > 4 and then C (C'Last - 3 .. C'Last) = "_f32")
+                    and then not (C'Length > 4
+                                  and then C (C'Last - 3 .. C'Last) = "_f32")
                   then
                      Seen := Seen + 1;
                      if Reason_Of (C) = ""
@@ -295,8 +307,10 @@ package body Atmosphere_Tests is
             end;
          end loop;
       end;
-      Assert (Seen > 70, "only" & Seen'Image & " functions read from the header");
-      Assert (Length (Miss) = 0, "ada/src has no function for:" & To_String (Miss));
+      Assert
+        (Seen > 70, "only" & Seen'Image & " functions read from the header");
+      Assert
+        (Length (Miss) = 0, "ada/src has no function for:" & To_String (Miss));
    end Header_Coverage;
 
    --  The examples of docs/ada.md: each printed value is checked.
@@ -354,20 +368,24 @@ package body Atmosphere_Tests is
       Expect ("Prandtl_Glauert", R);
    end Doc_Examples;
 
-   overriding function Name (T : Atmosphere_Case) return AUnit.Message_String is
+   overriding
+   function Name (T : Atmosphere_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
       return AUnit.Format ("Atmosphere");
    end Name;
 
-   overriding procedure Register_Tests (T : in out Atmosphere_Case) is
+   overriding
+   procedure Register_Tests (T : in out Atmosphere_Case) is
       use AUnit.Test_Cases.Registration;
    begin
       Register_Routine (T, Replay_Long'Access, "atmosphere replay f64");
       Register_Routine (T, Replay_Float'Access, "atmosphere replay f32");
-      Register_Routine (T, At_Altitude'Access, "at_altitude forms use the atmosphere");
+      Register_Routine
+        (T, At_Altitude'Access, "at_altitude forms use the atmosphere");
       Register_Routine (T, Errors'Access, "atmosphere and at_altitude errors");
       Register_Routine (T, Doc_Examples'Access, "atmosphere page examples");
-      Register_Routine (T, Header_Coverage'Access, "every header function is in ada");
+      Register_Routine
+        (T, Header_Coverage'Access, "every header function is in ada");
    end Register_Tests;
 end Atmosphere_Tests;
