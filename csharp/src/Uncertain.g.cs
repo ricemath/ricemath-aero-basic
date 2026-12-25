@@ -143,6 +143,7 @@ public static unsafe partial class Aero
     }
 
     /// <summary>Gives <c>thwaites_l_cb</c> for measured inputs, in the order of the plain function.</summary>
+    /// <param name="lambda">measured input</param>
     /// <returns>The output with value, standard deviation, gradient and warnings.</returns>
     public static MeasuredOutput ThwaitesLCb(Measured lambda)
     {
@@ -176,6 +177,7 @@ public static unsafe partial class Aero
     }
 
     /// <summary>Gives <c>thwaites_h_cb</c> for measured inputs, in the order of the plain function.</summary>
+    /// <param name="lambda">measured input</param>
     /// <returns>The output with value, standard deviation, gradient and warnings.</returns>
     public static MeasuredOutput ThwaitesHCb(Measured lambda)
     {
@@ -209,6 +211,7 @@ public static unsafe partial class Aero
     }
 
     /// <summary>Gives <c>kp_delta_star_ratio</c> for measured inputs, in the order of the plain function.</summary>
+    /// <param name="lambda">measured input</param>
     /// <returns>The output with value, standard deviation, gradient and warnings.</returns>
     public static MeasuredOutput KpDeltaStarRatio(Measured lambda)
     {
@@ -242,6 +245,7 @@ public static unsafe partial class Aero
     }
 
     /// <summary>Gives <c>kp_theta_ratio</c> for measured inputs, in the order of the plain function.</summary>
+    /// <param name="lambda">measured input</param>
     /// <returns>The output with value, standard deviation, gradient and warnings.</returns>
     public static MeasuredOutput KpThetaRatio(Measured lambda)
     {
@@ -275,6 +279,7 @@ public static unsafe partial class Aero
     }
 
     /// <summary>Gives <c>kp_wall_shear_parameter</c> for measured inputs, in the order of the plain function.</summary>
+    /// <param name="lambda">measured input</param>
     /// <returns>The output with value, standard deviation, gradient and warnings.</returns>
     public static MeasuredOutput KpWallShearParameter(Measured lambda)
     {
@@ -308,6 +313,7 @@ public static unsafe partial class Aero
     }
 
     /// <summary>Gives <c>head_h1_cb</c> for measured inputs, in the order of the plain function.</summary>
+    /// <param name="h">measured input</param>
     /// <returns>The output with value, standard deviation, gradient and warnings.</returns>
     public static MeasuredOutput HeadH1Cb(Measured h)
     {
@@ -341,6 +347,7 @@ public static unsafe partial class Aero
     }
 
     /// <summary>Gives <c>head_entrainment_f_cb</c> for measured inputs, in the order of the plain function.</summary>
+    /// <param name="h1">measured input</param>
     /// <returns>The output with value, standard deviation, gradient and warnings.</returns>
     public static MeasuredOutput HeadEntrainmentFCb(Measured h1)
     {
@@ -374,6 +381,8 @@ public static unsafe partial class Aero
     }
 
     /// <summary>Gives <c>ludwieg_tillmann_cf</c> for measured inputs, in the order of the plain function.</summary>
+    /// <param name="h">measured input</param>
+    /// <param name="reTheta">measured input</param>
     /// <returns>The output with value, standard deviation, gradient and warnings.</returns>
     public static MeasuredOutput LudwiegTillmannCf(Measured h, Measured reTheta)
     {
@@ -407,6 +416,9 @@ public static unsafe partial class Aero
     }
 
     /// <summary>Gives <c>thwaites_lambda</c> for measured inputs, in the order of the plain function.</summary>
+    /// <param name="theta">measured input</param>
+    /// <param name="nu">measured input</param>
+    /// <param name="dudx">measured input</param>
     /// <returns>The output with value, standard deviation, gradient and warnings.</returns>
     public static MeasuredOutput ThwaitesLambda(Measured theta, Measured nu, Measured dudx)
     {
@@ -440,6 +452,10 @@ public static unsafe partial class Aero
     }
 
     /// <summary>Gives <c>joukowski_cp</c> for measured inputs, in the order of the plain function.</summary>
+    /// <param name="mux">measured input</param>
+    /// <param name="muy">measured input</param>
+    /// <param name="alpha">measured input</param>
+    /// <param name="theta">measured input</param>
     /// <returns>The output with value, standard deviation, gradient and warnings.</returns>
     public static MeasuredOutput JoukowskiCp(Measured mux, Measured muy, Measured alpha, Measured theta)
     {
@@ -453,6 +469,7 @@ public static unsafe partial class Aero
     /// <param name="values">The nominal inputs, in the order of the plain function.</param>
     /// <param name="stdDevs">The standard deviations, in the same order. 0 is an exact input.</param>
     /// <param name="corr">The correlation matrix, row by row, or an empty span for independent inputs.</param>
+    /// <param name="n">exact choice, as in the plain function</param>
     /// <returns>The output with value, standard deviation, gradient and warnings.</returns>
     public static MeasuredOutput ThinNaca4FourierPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr, uint n)
     {
@@ -473,6 +490,9 @@ public static unsafe partial class Aero
     }
 
     /// <summary>Gives <c>thin_naca4_fourier</c> for measured inputs, in the order of the plain function.</summary>
+    /// <param name="m">measured input</param>
+    /// <param name="p">measured input</param>
+    /// <param name="n">exact choice, as in the plain function</param>
     /// <returns>The output with value, standard deviation, gradient and warnings.</returns>
     public static MeasuredOutput ThinNaca4Fourier(Measured m, Measured p, uint n)
     {
@@ -486,6 +506,7 @@ public static unsafe partial class Aero
     /// <param name="values">The nominal inputs, in the order of the plain function.</param>
     /// <param name="stdDevs">The standard deviations, in the same order. 0 is an exact input.</param>
     /// <param name="corr">The correlation matrix, row by row, or an empty span for independent inputs.</param>
+    /// <param name="te">exact choice, as in the plain function</param>
     /// <returns>The output with value, standard deviation, gradient and warnings.</returns>
     public static MeasuredOutput Naca4ThicknessPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr, TrailingEdge te)
     {
@@ -506,6 +527,9 @@ public static unsafe partial class Aero
     }
 
     /// <summary>Gives <c>naca4_thickness</c> for measured inputs, in the order of the plain function.</summary>
+    /// <param name="t">measured input</param>
+    /// <param name="x">measured input</param>
+    /// <param name="te">exact choice, as in the plain function</param>
     /// <returns>The output with value, standard deviation, gradient and warnings.</returns>
     public static MeasuredOutput Naca4Thickness(Measured t, Measured x, TrailingEdge te)
     {
@@ -539,6 +563,9 @@ public static unsafe partial class Aero
     }
 
     /// <summary>Gives <c>naca4_camber</c> for measured inputs, in the order of the plain function.</summary>
+    /// <param name="m">measured input</param>
+    /// <param name="p">measured input</param>
+    /// <param name="x">measured input</param>
     /// <returns>The output with value, standard deviation, gradient and warnings.</returns>
     public static (MeasuredOutput Yc, MeasuredOutput Slope) Naca4Camber(Measured m, Measured p, Measured x)
     {
@@ -552,6 +579,7 @@ public static unsafe partial class Aero
     /// <param name="values">The nominal inputs, in the order of the plain function.</param>
     /// <param name="stdDevs">The standard deviations, in the same order. 0 is an exact input.</param>
     /// <param name="corr">The correlation matrix, row by row, or an empty span for independent inputs.</param>
+    /// <param name="te">exact choice, as in the plain function</param>
     /// <returns>The output with value, standard deviation, gradient and warnings.</returns>
     public static (MeasuredOutput Xu, MeasuredOutput Yu, MeasuredOutput Xl, MeasuredOutput Yl) Naca4SurfacePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr, TrailingEdge te)
     {
@@ -572,6 +600,11 @@ public static unsafe partial class Aero
     }
 
     /// <summary>Gives <c>naca4_surface</c> for measured inputs, in the order of the plain function.</summary>
+    /// <param name="m">measured input</param>
+    /// <param name="p">measured input</param>
+    /// <param name="t">measured input</param>
+    /// <param name="x">measured input</param>
+    /// <param name="te">exact choice, as in the plain function</param>
     /// <returns>The output with value, standard deviation, gradient and warnings.</returns>
     public static (MeasuredOutput Xu, MeasuredOutput Yu, MeasuredOutput Xl, MeasuredOutput Yl) Naca4Surface(Measured m, Measured p, Measured t, Measured x, TrailingEdge te)
     {
@@ -585,6 +618,7 @@ public static unsafe partial class Aero
     /// <param name="values">The nominal inputs, in the order of the plain function.</param>
     /// <param name="stdDevs">The standard deviations, in the same order. 0 is an exact input.</param>
     /// <param name="corr">The correlation matrix, row by row, or an empty span for independent inputs.</param>
+    /// <param name="te">exact choice, as in the plain function</param>
     /// <returns>The output with value, standard deviation, gradient and warnings.</returns>
     public static (MeasuredOutput X, MeasuredOutput Y) Naca4ThicknessMaxPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr, TrailingEdge te)
     {
@@ -605,6 +639,8 @@ public static unsafe partial class Aero
     }
 
     /// <summary>Gives <c>naca4_thickness_max</c> for measured inputs, in the order of the plain function.</summary>
+    /// <param name="t">measured input</param>
+    /// <param name="te">exact choice, as in the plain function</param>
     /// <returns>The output with value, standard deviation, gradient and warnings.</returns>
     public static (MeasuredOutput X, MeasuredOutput Y) Naca4ThicknessMax(Measured t, TrailingEdge te)
     {
@@ -638,6 +674,9 @@ public static unsafe partial class Aero
     }
 
     /// <summary>Gives <c>joukowski_point</c> for measured inputs, in the order of the plain function.</summary>
+    /// <param name="mux">measured input</param>
+    /// <param name="muy">measured input</param>
+    /// <param name="theta">measured input</param>
     /// <returns>The output with value, standard deviation, gradient and warnings.</returns>
     public static (MeasuredOutput X, MeasuredOutput Y) JoukowskiPoint(Measured mux, Measured muy, Measured theta)
     {
@@ -671,6 +710,9 @@ public static unsafe partial class Aero
     }
 
     /// <summary>Gives <c>joukowski_lift</c> for measured inputs, in the order of the plain function.</summary>
+    /// <param name="mux">measured input</param>
+    /// <param name="muy">measured input</param>
+    /// <param name="alpha">measured input</param>
     /// <returns>The output with value, standard deviation, gradient and warnings.</returns>
     public static (MeasuredOutput Cl, MeasuredOutput Chord, MeasuredOutput Gamma) JoukowskiLift(Measured mux, Measured muy, Measured alpha)
     {
@@ -704,6 +746,9 @@ public static unsafe partial class Aero
     }
 
     /// <summary>Gives <c>elliptic_wing</c> for measured inputs, in the order of the plain function.</summary>
+    /// <param name="aspectRatio">measured input</param>
+    /// <param name="a0">measured input</param>
+    /// <param name="alpha">measured input</param>
     /// <returns>The output with value, standard deviation, gradient and warnings.</returns>
     public static (MeasuredOutput Cl, MeasuredOutput Cdi) EllipticWing(Measured aspectRatio, Measured a0, Measured alpha)
     {
@@ -737,6 +782,8 @@ public static unsafe partial class Aero
     }
 
     /// <summary>Gives <c>naca5_constants</c> for measured inputs, in the order of the plain function.</summary>
+    /// <param name="designCl">measured input</param>
+    /// <param name="p">measured input</param>
     /// <returns>The output with value, standard deviation, gradient and warnings.</returns>
     public static (MeasuredOutput M, MeasuredOutput K1) Naca5Constants(Measured designCl, Measured p)
     {
@@ -770,6 +817,9 @@ public static unsafe partial class Aero
     }
 
     /// <summary>Gives <c>naca5_camber</c> for measured inputs, in the order of the plain function.</summary>
+    /// <param name="designCl">measured input</param>
+    /// <param name="p">measured input</param>
+    /// <param name="x">measured input</param>
     /// <returns>The output with value, standard deviation, gradient and warnings.</returns>
     public static (MeasuredOutput Yc, MeasuredOutput Slope) Naca5Camber(Measured designCl, Measured p, Measured x)
     {
@@ -783,6 +833,7 @@ public static unsafe partial class Aero
     /// <param name="values">The nominal inputs, in the order of the plain function.</param>
     /// <param name="stdDevs">The standard deviations, in the same order. 0 is an exact input.</param>
     /// <param name="corr">The correlation matrix, row by row, or an empty span for independent inputs.</param>
+    /// <param name="te">exact choice, as in the plain function</param>
     /// <returns>The output with value, standard deviation, gradient and warnings.</returns>
     public static (MeasuredOutput Xu, MeasuredOutput Yu, MeasuredOutput Xl, MeasuredOutput Yl) Naca5SurfacePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr, TrailingEdge te)
     {
@@ -803,6 +854,11 @@ public static unsafe partial class Aero
     }
 
     /// <summary>Gives <c>naca5_surface</c> for measured inputs, in the order of the plain function.</summary>
+    /// <param name="designCl">measured input</param>
+    /// <param name="p">measured input</param>
+    /// <param name="t">measured input</param>
+    /// <param name="x">measured input</param>
+    /// <param name="te">exact choice, as in the plain function</param>
     /// <returns>The output with value, standard deviation, gradient and warnings.</returns>
     public static (MeasuredOutput Xu, MeasuredOutput Yu, MeasuredOutput Xl, MeasuredOutput Yl) Naca5Surface(Measured designCl, Measured p, Measured t, Measured x, TrailingEdge te)
     {
@@ -813,6 +869,7 @@ public static unsafe partial class Aero
     }
 
     /// <summary>Propagates uncertainty through <c>naca5_reflex_camber</c>. 2 output(s), 2 input(s): design_cl, x.</summary>
+    /// <param name="designation">exact choice, as in the plain function</param>
     /// <param name="values">The nominal inputs, in the order of the plain function.</param>
     /// <param name="stdDevs">The standard deviations, in the same order. 0 is an exact input.</param>
     /// <param name="corr">The correlation matrix, row by row, or an empty span for independent inputs.</param>
@@ -836,6 +893,9 @@ public static unsafe partial class Aero
     }
 
     /// <summary>Gives <c>naca5_reflex_camber</c> for measured inputs, in the order of the plain function.</summary>
+    /// <param name="designation">exact choice, as in the plain function</param>
+    /// <param name="designCl">measured input</param>
+    /// <param name="x">measured input</param>
     /// <returns>The output with value, standard deviation, gradient and warnings.</returns>
     public static (MeasuredOutput Yc, MeasuredOutput Slope) Naca5ReflexCamber(int designation, Measured designCl, Measured x)
     {
@@ -846,9 +906,11 @@ public static unsafe partial class Aero
     }
 
     /// <summary>Propagates uncertainty through <c>naca5_reflex_surface</c>. 4 output(s), 3 input(s): design_cl, t, x.</summary>
+    /// <param name="designation">exact choice, as in the plain function</param>
     /// <param name="values">The nominal inputs, in the order of the plain function.</param>
     /// <param name="stdDevs">The standard deviations, in the same order. 0 is an exact input.</param>
     /// <param name="corr">The correlation matrix, row by row, or an empty span for independent inputs.</param>
+    /// <param name="te">exact choice, as in the plain function</param>
     /// <returns>The output with value, standard deviation, gradient and warnings.</returns>
     public static (MeasuredOutput Xu, MeasuredOutput Yu, MeasuredOutput Xl, MeasuredOutput Yl) Naca5ReflexSurfacePropagate(int designation, ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> corr, TrailingEdge te)
     {
@@ -869,6 +931,11 @@ public static unsafe partial class Aero
     }
 
     /// <summary>Gives <c>naca5_reflex_surface</c> for measured inputs, in the order of the plain function.</summary>
+    /// <param name="designation">exact choice, as in the plain function</param>
+    /// <param name="designCl">measured input</param>
+    /// <param name="t">measured input</param>
+    /// <param name="x">measured input</param>
+    /// <param name="te">exact choice, as in the plain function</param>
     /// <returns>The output with value, standard deviation, gradient and warnings.</returns>
     public static (MeasuredOutput Xu, MeasuredOutput Yu, MeasuredOutput Xl, MeasuredOutput Yl) Naca5ReflexSurface(int designation, Measured designCl, Measured t, Measured x, TrailingEdge te)
     {
@@ -902,6 +969,7 @@ public static unsafe partial class Aero
     }
 
     /// <summary>Gives <c>naca6_mean_line_g_h</c> for measured inputs, in the order of the plain function.</summary>
+    /// <param name="a">measured input</param>
     /// <returns>The output with value, standard deviation, gradient and warnings.</returns>
     public static (MeasuredOutput G, MeasuredOutput H) Naca6MeanLineGH(Measured a)
     {
@@ -935,6 +1003,9 @@ public static unsafe partial class Aero
     }
 
     /// <summary>Gives <c>naca6_mean_line</c> for measured inputs, in the order of the plain function.</summary>
+    /// <param name="a">measured input</param>
+    /// <param name="designCl">measured input</param>
+    /// <param name="x">measured input</param>
     /// <returns>The output with value, standard deviation, gradient and warnings.</returns>
     public static (MeasuredOutput Yc, MeasuredOutput Slope) Naca6MeanLine(Measured a, Measured designCl, Measured x)
     {
@@ -968,6 +1039,9 @@ public static unsafe partial class Aero
     }
 
     /// <summary>Gives <c>thin_naca4</c> for measured inputs, in the order of the plain function.</summary>
+    /// <param name="m">measured input</param>
+    /// <param name="p">measured input</param>
+    /// <param name="alpha">measured input</param>
     /// <returns>The output with value, standard deviation, gradient and warnings.</returns>
     public static (MeasuredOutput AlphaL0, MeasuredOutput Cl, MeasuredOutput CmLe, MeasuredOutput CmC4) ThinNaca4(Measured m, Measured p, Measured alpha)
     {

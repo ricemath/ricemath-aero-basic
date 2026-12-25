@@ -43,6 +43,18 @@ results = {}
 for m in re.finditer(r"typedef struct \{([^}]*)\} rm_aero_basic_(\w+)_result;", hdr):
     results[m.group(2)] = re.findall(r"rm_measured_out (\w+);", m.group(1))
 
+DOC = {
+    "values": "The nominal inputs, in the order of the plain function.",
+    "stdDevs": "The standard deviations, in the same order. 0 is an exact input.",
+    "corr": "The correlation matrix, row by row, or an empty span for independent inputs.",
+}
+
+
+def tag(decl: str, text: str) -> str:
+    """Give the param tag of a parameter declaration."""
+    return f'    /// <param name="{decl.split()[-1]}">{text}</param>'
+
+
 CS = {"int32_t": "int", "uint32_t": "uint"}
 nat = [
     "// Uncertain calls. Generated from capi/include/ricemath_aero_basic_uncertain.h.",
@@ -116,9 +128,7 @@ for base, ps in prop.items():
     qs = ", ".join(f'"{n}"' for n in names)
     api += [
         f"    /// <summary>Propagates uncertainty through <c>{base}</c>. {k} output(s), {nin} input(s): {', '.join(names)}.</summary>",
-        "    /// <param name=\"values\">The nominal inputs, in the order of the plain function.</param>",
-        "    /// <param name=\"stdDevs\">The standard deviations, in the same order. 0 is an exact input.</param>",
-        "    /// <param name=\"corr\">The correlation matrix, row by row, or an empty span for independent inputs.</param>",
+        *[tag(x, "exact choice, as in the plain function") if "Span" not in x else tag(x, DOC[x.split()[-1]]) for x in pp],
         f"    /// <returns>The output with value, standard deviation, gradient and warnings.</returns>",
         f"    public static {ret} {meth}Propagate({', '.join(pp)})",
         "    " + LB,
@@ -155,7 +165,8 @@ for base, ps in prop.items():
     vs = ", ".join(camel(n) for n in names)
     api += [
         f"    /// <summary>Gives <c>{base}</c> for measured inputs, in the order of the plain function.</summary>",
-        f"    /// <returns>The output with value, standard deviation, gradient and warnings.</returns>",
+        *[tag(x, "measured input" if x.startswith("Measured") else "exact choice, as in the plain function") for x in ordered],
+        "    /// <returns>The output with value, standard deviation, gradient and warnings.</returns>",
         f"    public static {ret} {meth}({', '.join(ordered)})",
         "    " + LB,
         f"        ReadOnlySpan<Measured> inputs = [{vs}];",
