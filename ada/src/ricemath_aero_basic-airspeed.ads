@@ -171,4 +171,10 @@ is
       Result         : out Real;
       Ok             : out Boolean;
       E              : out Error);
+   --  Gives the qc in Pa (Altitude in m).
+   procedure Impact_Pressure_At_Altitude
+     (Mach, Altitude : Real;
+      Result         : out Real;
+      Ok             : out Boolean;
+      E              : out Error);
 end Ricemath_Aero_Basic.Airspeed;

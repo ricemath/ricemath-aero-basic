@@ -654,4 +654,17 @@ is
          Ok,
          E);
    end Dynamic_Pressure_At_Altitude;
+   procedure Impact_Pressure_At_Altitude
+     (Mach, Altitude : Real;
+      Result         : out Real;
+      Ok             : out Boolean;
+      E              : out Error)
+   is
+      T, P : Long_Float;
+   begin
+      Ok := True;
+      Nonneg ("mach", Mach, Ok, E);
+      Air_At (Altitude, T, P, Ok, E);
+      Output (P * Qc_Ratio (Long_Float (Mach), Air_Gamma), Result, Ok, E);
+   end Impact_Pressure_At_Altitude;
 end Ricemath_Aero_Basic.Airspeed;
