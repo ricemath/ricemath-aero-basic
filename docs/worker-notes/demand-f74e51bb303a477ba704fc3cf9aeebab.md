@@ -1,3 +1,0 @@
-- Plan: fix CHANGELOG.md (add 0.1.2 section, dedupe Unreleased), check tests/tools comparing changelog versions, run focused checks only.
-- Edited CHANGELOG.md: added 0.1.2 section, removed 4 duplicate Unreleased entries. Next: check gate.sh changelog check.
-- Verified: no test/tool compares CHANGELOG content with versions; gate.sh only lists it as allowed package file. Committing.
