@@ -101,3 +101,9 @@ The package has two layers with the same functions, results and exceptions:
 - `naca4_nodes` takes the number of panels `n` and returns `n + 1` nodes.
 - `solve_dense` returns the solution. The Rust function writes it into the matrix.
 - `hess_smith` returns the pressure coefficients in the field `cp`.
+
+## Source package and free-threaded Python
+
+The source package is made by `maturin sdist`. It holds the Rust sources of the core, of `capi/` and of `python/pyo3/`, and it has no built C library: the pyo3 module links the `capi/` crate as a Rust library and keeps every exported C function (`python/pyo3/src/keep.rs`, made by `tools/gen_keep.py`), so the ctypes layer loads the module file as its last choice.
+The free-threaded wheel is built with `--no-default-features --features free-threaded`, which turns off the stable ABI (PyO3 has no free-threaded support below Python 3.14) and declares the module with `gil_used = false`.
+Both are built by `.github/workflows/wheels.yml` as the artifacts `extra-sdist` and `extra-freethreaded-*`; the job `publish` takes only `wheels-*`.
