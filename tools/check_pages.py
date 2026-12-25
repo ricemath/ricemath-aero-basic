@@ -336,11 +336,11 @@ def self_test() -> list[str]:
         elif expect is not None and (expect not in text or "md:" not in text):
             shown = text or "no error"
             failures.append(f"case '{label}' must fail with '{expect}': {shown}")
-    failures += language_self_test(ref, funcs)
+    failures += language_self_test(ref)
     return failures
 
 
-def language_self_test(ref: str, funcs: list[str]) -> list[str]:
+def language_self_test(ref: str) -> list[str]:
     """Check that a language page must have a section or the omitted line for each function."""
     page = "# Lang\n\n### `rafter_length`\n\n" + f"{PLAIN} Tells you a length.\n\n"
     cases = {
