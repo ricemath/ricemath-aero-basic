@@ -150,8 +150,9 @@ SKIP: {
 
     # Given invalid measured inputs, when called, then the errors name the reason.
     {
-        my $e = error_of(
-            sub { naca4_thickness( bless( {}, 'Math::RiceMath::Uncertain' ), 0.3, 1 ) } );
+        my $e
+            = error_of( sub { naca4_thickness( bless( {}, 'Math::RiceMath::Uncertain' ), 0.3, 1 ) }
+            );
         isa_ok(
             $e,
             ['Math::RiceMath::AeroBasic::Error::BadCorrelation'],

@@ -23,10 +23,11 @@ my $text = <$fh>;
 close $fh or croak "close: $!";
 my %names = map { $_ => 1 } $text =~ /\brm_aerobasic_([a-z0-9_]+)\(/msxg;
 ok( keys %names > 100, 'the header has more than 100 functions' );
-my %have = map { $_ => 1 } @Math::RiceMath::AeroBasic::EXPORT_OK;
+my %have    = map       { $_ => 1 } @Math::RiceMath::AeroBasic::EXPORT_OK;
 my @missing = sort grep { !$have{$_} && !exists $exception{$_} } keys %names;
 is( \@missing, [], 'every function of the C header is in Perl' )
     or diag( 'not in Perl: ' . join q{ }, @missing );
+
 for my $name ( sort keys %exception ) {
     ok( $names{$name} && !$have{$name}, "the exception $name is in the header and not in Perl" );
 }
