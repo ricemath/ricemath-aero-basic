@@ -43,7 +43,7 @@ export type LiftingLine = Readonly<{ CL: number; CDi: number; e: number }>;
 export type WingLift = Readonly<{ CL: number; CDi: number }>;
 export type Naca5Constants = Readonly<{ m: number; k1: number }>;
 export type StandardAir = Readonly<{ T: number; P: number; rho: number; a: number }>;
-export type ThinAirfoil =Readonly<{ alpha_l0: number; cl: number; cm_le: number; cm_c4: number }>;
+export type ThinAirfoil = Readonly<{ alpha_l0: number; cl: number; cm_le: number; cm_c4: number }>;
 export type Panel = Readonly<{ cl_circulation: number; cl_pressure: number; cm_origin: number; cp: readonly number[] }>;
 /** A number or a measured record: `{ value, stdDev }`; a plain number is exact. */
 export type Measurable = number | Readonly<{ value: number; stdDev?: number }>;
