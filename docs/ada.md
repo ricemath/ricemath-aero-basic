@@ -94,7 +94,7 @@ Not in this language: batch_kernel, elliptic_wing_batch, naca4_camber_batch, nac
 
 ### Hess_Smith
 
-**In plain words:** Finds the lift, the moment and the surface pressure of an airfoil with any outline. Give it the corner points of the outline. You need [Nodes.Naca4_Nodes](#naca4_nodes) first for a NACA 4-digit airfoil.
+**In plain words:** Finds the lift, the moment and the surface pressure of any airfoil that you describe with corner points. You need it when the airfoil is not a simple standard shape.
 
 **Call:** `Panel.Hess_Smith (Nodes, Alpha, Work, Cp, Result, Ok, E)`
 
@@ -103,6 +103,14 @@ Not in this language: batch_kernel, elliptic_wing_batch, naca4_camber_batch, nac
 **Result:** `Result (0)` is the lift from the circulation, `Result (1)` is the lift from the pressure, and `Result (2)` is the moment about the point (0, 0), positive nose up. `Cp` holds the pressure of each panel.
 
 **Errors:** `Invalid_Input` with the name `nodes` (fewer than four points, a value that is not finite, or a panel of zero length), `alpha`, `work` (too short) or `cp` (length is not `N`). `Singular` and `Not_Finite` are also possible.
+
+**Example:**
+
+```ada
+Panel.Hess_Smith (Nodes, Alpha, Work, Cp, Result, Ok, E);
+```
+
+The three values of `Result` are the lift from the circulation, the lift from the pressure and the moment. Check `Ok` before you read them.
 
 **Method:** It puts a source and a vortex on each panel and solves the linear equations for the flow, with the Hess-Smith method.
 
