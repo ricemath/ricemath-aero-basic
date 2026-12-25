@@ -15,6 +15,14 @@ setEngine(await load(readFileSync(path)));
 type Fn = (...a: number[]) => unknown;
 const plainFns = { ...plain, ...air } as unknown as Record<string, Fn>;
 const uncertainFns = uncertain as unknown as Record<string, Fn>;
+
+function pick(table: Record<string, Fn>, name: string): Fn {
+  const f = table[name];
+  if (f === undefined) {
+    throw new Error(`missing function ${name}`);
+  }
+  return f;
+}
 const near = (a: number, b: number, tol: number): boolean =>
   Math.abs(a - b) <= tol * Math.max(1, Math.abs(b));
 const reference = readFileSync(
@@ -86,8 +94,8 @@ await test("the airspeed _U functions give value, std_dev and note, and refuse b
     ["total_temperature", [223.15, 0.8, 0.9], [0.5, 0.01, 0.02]],
   ];
   for (const [name, x, sd] of cases) {
-    const rows = uncertainFns[`${name}_u`]?.(...x, ...sd) as number[][];
-    const nominal = plainFns[name]?.(...x) as number;
+    const rows = pick(uncertainFns, `${name}_u`)(...x, ...sd) as number[][];
+    const nominal = pick(plainFns, name)(...x) as number;
     assert.equal(rows[0]?.[0], nominal, `${name} value`);
     let variance = 0;
     x.forEach((xi, i) => {
@@ -95,10 +103,11 @@ await test("the airspeed _U functions give value, std_dev and note, and refuse b
       const hi = x.map((v, j) => (j === i ? v + h : v));
       const lo = x.map((v, j) => (j === i ? v - h : v));
       const g =
-        ((plainFns[name]?.(...hi) as number) - (plainFns[name]?.(...lo) as number)) / (2 * h);
+        ((pick(plainFns, name)(...hi) as number) - (pick(plainFns, name)(...lo) as number)) /
+        (2 * h);
       variance += (g * (sd[i] ?? 0)) ** 2;
     });
     assert.ok(near(rows[0][1] ?? NaN, Math.sqrt(variance), 1e-6), `${name} std_dev`);
   }
-  assert.throws(() => uncertainFns.mach_from_impact_pressure_u(-1, 26436, 1, 1));
+  assert.throws(() => pick(uncertainFns, "mach_from_impact_pressure_u")(-1, 26436, 1, 1));
 });
