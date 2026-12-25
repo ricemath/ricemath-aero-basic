@@ -61,6 +61,7 @@ pub mod lifting_line_general;
 pub mod naca5;
 pub mod naca5_reflexed;
 pub mod naca6;
+pub mod naca6_thickness;
 pub mod nodes;
 pub mod panel;
 pub mod thin_airfoil;

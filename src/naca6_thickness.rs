@@ -129,7 +129,7 @@ fn solve_r(a: &[f64; N], t: f64) -> Result<f64, Error> {
         hi *= 2.0;
         k += 1;
         if k > 40 {
-            return Err(Error::NotConverged);
+            return Err(Error::NotConverged { steps: 40 });
         }
     }
     let (mut flo, mut fhi) = (f(lo), f(hi));

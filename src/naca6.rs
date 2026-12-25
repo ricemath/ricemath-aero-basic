@@ -13,10 +13,10 @@
 //! g  = -1/(1-A) [ A^2 (ln(A)/2 - 1/4) + 1/4 ],   h = 1/(1-A) [ (1-A)^2 ln(1-A)/2 - (1-A)^2/4 ] + g
 //! ```
 //!
-//! The slope is the exact derivative of this expression. Valid for `a` in `[0, 1)`; at
-//! `a = 1` the formula has a zero divisor and the function returns an error. The 6-series
-//! thickness forms are not provided: they need the stored tables of the source program
-//! (no data tables in this crate).
+//! The slope is the exact derivative of this expression. Valid for `a` in `[0, 1]` (the constants `g`, `h` need `a < 1`); at
+//! `a = 1` the mean line uses the limit `yc = -(cl/(4 pi)) [(1-x) ln(1-x) + x ln x]`.
+//! The thickness forms of the families 63 to 66 are in `naca6_thickness` (re-exported here):
+//! one list of 32 numbers for each family, see that module and `AGENTS.md`.
 
 use crate::error::{Error, check_finite, check_positive, finite, invalid};
 use crate::float::Float;
@@ -43,6 +43,14 @@ fn check_a<T: Float>(a: T) -> Result<(), Error> {
     Ok(())
 }
 
+fn check_a_mean<T: Float>(a: T) -> Result<(), Error> {
+    check_finite("a", a)?;
+    if a < T::ZERO || a > T::ONE {
+        return Err(invalid("a", "must be in [0, 1]"));
+    }
+    Ok(())
+}
+
 fn g_h_of<T: Float>(a: T) -> [T; 2] {
     let quarter = T::from_f64(0.25);
     let oma = T::ONE - a;
@@ -53,6 +61,9 @@ fn g_h_of<T: Float>(a: T) -> [T; 2] {
 }
 
 mod uncertain_forms;
+pub use crate::naca6_thickness::{
+    Naca6Family, naca6_leading_edge_radius, naca6_surface, naca6_thickness, naca6_thickness_max,
+};
 pub use uncertain_forms::{
     Naca6GhU, Naca6MeanLineU, naca6_mean_line_g_h_propagate, naca6_mean_line_g_h_u,
     naca6_mean_line_propagate, naca6_mean_line_u,
@@ -92,7 +103,7 @@ pub fn naca6_mean_line_g_h<T: Float>(a: T) -> Result<[T; 2], Error> {
 ///
 /// # Usage
 ///
-/// `a` in `[0, 1)`, `design_cl` in `(0, 2]` (dimensionless), `x` in `(0, 1]` (chord units).
+/// `a` in `[0, 1]`, `design_cl` in `(0, 2]` (dimensionless), `x` in `(0, 1]` (chord units).
 /// `yc` is in chord units; `slope` is `dyc/dx`. At `x = 0` the slope is infinite, so `x = 0` is outside the range and the
 /// function returns `InvalidInput`.
 ///
@@ -117,7 +128,7 @@ pub fn naca6_mean_line_g_h<T: Float>(a: T) -> Result<[T; 2], Error> {
 ///
 /// - [`naca6_mean_line_g_h`] — the constants.
 pub fn naca6_mean_line<T: Float>(a: T, design_cl: T, x: T) -> Result<[T; 2], Error> {
-    check_a(a)?;
+    check_a_mean(a)?;
     check_finite("design_cl", design_cl)?;
     check_positive("design_cl", design_cl)?;
     if design_cl > T::TWO {
@@ -126,6 +137,16 @@ pub fn naca6_mean_line<T: Float>(a: T, design_cl: T, x: T) -> Result<[T; 2], Err
     check_positive("x", x)?;
     if x > T::ONE {
         return Err(invalid("x", "must be in (0, 1]"));
+    }
+    if a == T::ONE {
+        // Limit a -> 1 (derived): yc = -(cl / 4 pi) [(1-x) ln(1-x) + x ln x].
+        let pi = T::from_f64(core::f64::consts::PI);
+        let k = design_cl / (T::from_f64(4.0) * pi);
+        let omx = T::ONE - x;
+        let yc = -k * (t_ln_t(omx) + t_ln_t(x));
+        let lo = if omx == T::ZERO { T::ZERO } else { omx.ln() };
+        let slope = k * (lo - x.ln());
+        return Ok([finite(yc)?, finite(slope)?]);
     }
     let quarter = T::from_f64(0.25);
     let [g, h] = g_h_of(a);
