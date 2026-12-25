@@ -14,7 +14,7 @@ LB, RB = "{", "}"
 
 def pascal(n: str) -> str:
     """Give the PascalCase form of a snake_case name."""
-    return "".join(p[:1].upper() + p[1:] for p in n.split("_"))
+    return n.title().replace("_", "")
 
 
 def camel(n: str) -> str:
@@ -28,7 +28,10 @@ def split_params(args: str) -> list[tuple[str, str]]:
     out = []
     for raw in args.split(","):
         a = raw.strip()
-        name = re.search(r"(\w+)$", a).group(1)
+        found = re.search(r"(\w+)$", a)
+        if found is None:
+            raise ValueError(f"no parameter name in {a!r}")
+        name = found.group(1)
         out.append((a[: len(a) - len(name)].strip().replace(" *", "*"), name))
     return out
 
@@ -79,8 +82,8 @@ for base, ps in prop.items():
     names = [n for t, n in meas[base] if t == "rm_measured"]
     exact = [(t, n) for t, n in ps if t not in ("const double*", "double*", "rm_measured_out*", "RmAerobasicErrorDetail*") and not t.startswith("const double")]
     exact = [(CS[t], n) for t, n in exact]
-    outs = results.get(base)
-    k = len(outs) if outs else 1
+    outs = results.get(base) or []
+    k = len(outs) or 1
     nin = len(names)
     # Native declaration, in the order of the C function.
     npar = []
@@ -129,7 +132,7 @@ for base, ps in prop.items():
     api += [
         f"    /// <summary>Propagates uncertainty through <c>{base}</c>. {k} output(s), {nin} input(s): {', '.join(names)}.</summary>",
         *[tag(x, "exact choice, as in the plain function") if "Span" not in x else tag(x, DOC[x.split()[-1]]) for x in pp],
-        f"    /// <returns>The output with value, standard deviation, gradient and warnings.</returns>",
+        "    /// <returns>The output with value, standard deviation, gradient and warnings.</returns>",
         f"    public static {ret} {meth}Propagate({', '.join(pp)})",
         "    " + LB,
         f"        Uncertain.CheckSizes(values.Length, stdDevs.Length, corr.Length, {nin});",
