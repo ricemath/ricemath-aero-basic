@@ -1,0 +1,1 @@
+- plan: make cc/python3/bash-dependent tests skip when tool missing via tool_present helper; gate exports RICEMATH_REPO_TESTS=1; fix clippy print_stderr (review finding) by avoiding eprintln
