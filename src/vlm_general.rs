@@ -411,6 +411,12 @@ fn forces<T: Float>(
 /// # See also
 ///
 /// - [`crate::vlm()`] — the one-row lattice with equal strips.
+///
+/// # References
+///
+/// Method: `docs/methods/vlm.md#vlm_general`.
+///
+/// Not complete: the source was not read with a locator (read: none). Katz and others (unknown), missing; read: none.
 pub fn vlm_general<T: Float>(
     aspect_ratio: T,
     taper: T,

@@ -26,6 +26,12 @@ static FORCE_SCALAR: AtomicBool = AtomicBool::new(false);
 /// ```
 /// # See also
 /// [`crate::batch_kernel`].
+///
+/// # References
+///
+/// Method: `docs/methods/batch.md#force_scalar_kernel`.
+///
+/// Complete: the method page gives the definition.
 pub fn force_scalar_kernel(on: bool) {
     FORCE_SCALAR.store(on, O::Relaxed);
 }

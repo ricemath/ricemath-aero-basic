@@ -70,6 +70,10 @@ fn elliptic_gradients(ar: f64, a0: f64, alpha: f64) -> ([f64; 3], [f64; 3]) {
 /// # See also
 ///
 /// - [`elliptic_wing`] — the plain call.
+///
+/// # References
+///
+/// Same method as `elliptic_wing`. Not complete: `elliptic_wing` is not complete.
 pub fn elliptic_wing_propagate<T: Float>(
     values: &[T; 3],
     std_devs: &[T; 3],
@@ -145,6 +149,10 @@ pub fn elliptic_wing_propagate<T: Float>(
 /// # See also
 ///
 /// - [`elliptic_wing`] — the plain call.
+///
+/// # References
+///
+/// Same method as `elliptic_wing`. Not complete: `elliptic_wing` is not complete.
 pub fn elliptic_wing_u<T: Float>(
     aspect_ratio: Measured<T>,
     a0: Measured<T>,

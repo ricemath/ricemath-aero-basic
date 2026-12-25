@@ -113,6 +113,10 @@ fn range_a() -> Range {
 /// # See also
 ///
 /// - [`naca6_mean_line_g_h`] — the plain call.
+///
+/// # References
+///
+/// Same method as `naca6_mean_line_g_h`.
 pub fn naca6_mean_line_g_h_propagate<T: Float>(
     values: &[T; 1],
     std_devs: &[T; 1],
@@ -168,6 +172,10 @@ pub fn naca6_mean_line_g_h_propagate<T: Float>(
 /// # See also
 ///
 /// - [`naca6_mean_line_g_h`] — the plain call.
+///
+/// # References
+///
+/// Same method as `naca6_mean_line_g_h`.
 pub fn naca6_mean_line_g_h_u<T: Float>(a: Measured<T>) -> Result<Naca6GhU<T>, UncertainError> {
     let [g, h] = naca6_mean_line_g_h_propagate(&[a.value()], &[a.std_dev()], None)?;
     Ok(Naca6GhU {
@@ -241,6 +249,10 @@ fn mean_line_gradients(a: f64, cl: f64, x: f64) -> ([f64; 3], [f64; 3]) {
 /// # See also
 ///
 /// - [`naca6_mean_line`] — the plain call.
+///
+/// # References
+///
+/// Same method as `naca6_mean_line`.
 pub fn naca6_mean_line_propagate<T: Float>(
     values: &[T; 3],
     std_devs: &[T; 3],
@@ -331,6 +343,10 @@ fn mean_line_parts<T: Float>(
 /// # See also
 ///
 /// - [`naca6_mean_line`] — the plain call.
+///
+/// # References
+///
+/// Same method as `naca6_mean_line`.
 pub fn naca6_mean_line_u<T: Float>(
     a: Measured<T>,
     design_cl: Measured<T>,

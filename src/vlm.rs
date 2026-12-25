@@ -218,6 +218,12 @@ fn check<T: Float>(
 /// - [`crate::lifting_line()`] — unswept wing with twist.
 /// - [`crate::elliptic_wing`] — closed form for elliptic loading.
 /// - [`crate::solve_dense`] — underlying linear solve.
+///
+/// # References
+///
+/// Method: `docs/methods/vlm.md#vlm`.
+///
+/// Not complete: the source was not read with a locator (read: none). Falkner (unknown), missing; read: none; Katz and others (unknown), missing; read: none.
 pub fn vlm<T: Float>(
     aspect_ratio: T,
     taper: T,

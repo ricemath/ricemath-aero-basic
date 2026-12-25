@@ -160,6 +160,10 @@ fn camber_parts<T: Float>(
 /// # See also
 ///
 /// - [`naca4_camber`] — the plain call.
+///
+/// # References
+///
+/// Same method as `naca4_camber`. Not complete: `naca4_camber` is not complete.
 pub fn naca4_camber_propagate<T: Float>(
     values: &[T; 3],
     std_devs: &[T; 3],
@@ -201,6 +205,10 @@ pub fn naca4_camber_propagate<T: Float>(
 /// # See also
 ///
 /// - [`naca4_camber`] — the plain call.
+///
+/// # References
+///
+/// Same method as `naca4_camber`. Not complete: `naca4_camber` is not complete.
 pub fn naca4_camber_u<T: Float>(
     m: Measured<T>,
     p: Measured<T>,
@@ -294,6 +302,10 @@ fn surface_parts<T: Float>(
 /// # See also
 ///
 /// - [`naca4_surface`] — the plain call.
+///
+/// # References
+///
+/// Same method as `naca4_surface`. Not complete: `naca4_surface` is not complete.
 pub fn naca4_surface_propagate<T: Float>(
     values: &[T; 4],
     std_devs: &[T; 4],
@@ -338,6 +350,10 @@ pub fn naca4_surface_propagate<T: Float>(
 /// # See also
 ///
 /// - [`naca4_surface`] — the plain call.
+///
+/// # References
+///
+/// Same method as `naca4_surface`. Not complete: `naca4_surface` is not complete.
 pub fn naca4_surface_u<T: Float>(
     m: Measured<T>,
     p: Measured<T>,
@@ -411,6 +427,10 @@ fn max_parts<T: Float>(
 /// # See also
 ///
 /// - [`naca4_thickness_max`] — the plain call.
+///
+/// # References
+///
+/// Same method as `naca4_thickness_max`. Not complete: `naca4_thickness_max` is not complete.
 pub fn naca4_thickness_max_propagate<T: Float>(
     values: &[T; 1],
     std_devs: &[T; 1],
@@ -450,6 +470,10 @@ pub fn naca4_thickness_max_propagate<T: Float>(
 /// # See also
 ///
 /// - [`naca4_thickness_max`] — the plain call.
+///
+/// # References
+///
+/// Same method as `naca4_thickness_max`. Not complete: `naca4_thickness_max` is not complete.
 pub fn naca4_thickness_max_u<T: Float>(
     t: Measured<T>,
     te: TrailingEdge,

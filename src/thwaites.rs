@@ -57,6 +57,12 @@ const LAMBDA_MAX: f64 = 0.1;
 /// # See also
 ///
 /// - [`thwaites_lambda`] — pressure-gradient parameter from theta.
+///
+/// # References
+///
+/// Method: `docs/methods/thwaites.md#thwaites_theta`.
+///
+/// Not complete: the source was not read with a locator (read: none). Thwaites (1949), missing; read: none.
 pub fn thwaites_theta<T: Float>(x: &[T], u: &[T], nu: T) -> Result<T, Error> {
     check_positive("nu", nu)?;
     if x.len() != u.len() || x.len() < 2 {
@@ -129,6 +135,12 @@ pub fn thwaites_theta<T: Float>(x: &[T], u: &[T], nu: T) -> Result<T, Error> {
 ///
 /// - [`thwaites_theta`] — momentum thickness.
 /// - [`thwaites_l_cb`] — shear correlation.
+///
+/// # References
+///
+/// Method: `docs/methods/thwaites.md#thwaites_lambda`.
+///
+/// Complete: the method page gives the definition.
 pub fn thwaites_lambda<T: Float>(theta: T, nu: T, dudx: T) -> Result<T, Error> {
     check_finite("theta", theta)?;
     if theta < T::ZERO {
@@ -173,6 +185,12 @@ pub fn thwaites_lambda<T: Float>(theta: T, nu: T, dudx: T) -> Result<T, Error> {
 ///
 /// - [`thwaites_h_cb`] — shape factor.
 /// - [`thwaites_lambda`] — the parameter.
+///
+/// # References
+///
+/// Method: `docs/methods/thwaites.md#thwaites_l_cb`.
+///
+/// Not complete: the source was not read with a locator (read: none). Cebeci and others (1977), missing; read: none; Thwaites (1949), missing; read: none.
 pub fn thwaites_l_cb<T: Float>(lambda: T) -> Result<T, Error> {
     check_in(
         "lambda",
@@ -224,6 +242,12 @@ pub fn thwaites_l_cb<T: Float>(lambda: T) -> Result<T, Error> {
 ///
 /// - [`thwaites_l_cb`] — shear correlation.
 /// - [`thwaites_lambda`] — the parameter.
+///
+/// # References
+///
+/// Method: `docs/methods/thwaites.md#thwaites_h_cb`.
+///
+/// Not complete: the source was not read with a locator (read: none). Cebeci and others (1977), missing; read: none; Thwaites (1949), missing; read: none.
 pub fn thwaites_h_cb<T: Float>(lambda: T) -> Result<T, Error> {
     check_in(
         "lambda",
@@ -282,6 +306,12 @@ fn kp_check<T: Float>(lambda: T) -> Result<(), Error> {
 /// # See also
 ///
 /// - [`kp_theta_ratio`] — momentum thickness ratio.
+///
+/// # References
+///
+/// Method: `docs/methods/thwaites.md#kp_delta_star_ratio`.
+///
+/// Complete: the method page gives the derivation from stated equations.
 pub fn kp_delta_star_ratio<T: Float>(lambda: T) -> Result<T, Error> {
     kp_check(lambda)?;
     finite(T::from_f64(0.3) - lambda / T::from_f64(120.0))
@@ -320,6 +350,12 @@ pub fn kp_delta_star_ratio<T: Float>(lambda: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`kp_delta_star_ratio`] — displacement ratio.
+///
+/// # References
+///
+/// Method: `docs/methods/thwaites.md#kp_theta_ratio`.
+///
+/// Complete: the method page gives the derivation from stated equations.
 pub fn kp_theta_ratio<T: Float>(lambda: T) -> Result<T, Error> {
     kp_check(lambda)?;
     let v = T::from_f64(37.0 / 315.0)
@@ -361,6 +397,12 @@ pub fn kp_theta_ratio<T: Float>(lambda: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`kp_theta_ratio`] — momentum thickness ratio.
+///
+/// # References
+///
+/// Method: `docs/methods/thwaites.md#kp_wall_shear_parameter`.
+///
+/// Complete: the method page gives the derivation from stated equations.
 pub fn kp_wall_shear_parameter<T: Float>(lambda: T) -> Result<T, Error> {
     kp_check(lambda)?;
     finite(T::TWO + lambda / T::from_f64(6.0))
@@ -404,6 +446,12 @@ fn pow_f<T: Float>(x: T, e: f64) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`head_entrainment_f_cb`] — entrainment function.
+///
+/// # References
+///
+/// Method: `docs/methods/thwaites.md#head_h1_cb`.
+///
+/// Not complete: the source was not read with a locator (read: none). Head (1958), missing; read: none; Cebeci and others (1977), missing; read: none.
 pub fn head_h1_cb<T: Float>(h: T) -> Result<T, Error> {
     check_finite("h", h)?;
     if h <= T::from_f64(1.1) {
@@ -450,6 +498,12 @@ pub fn head_h1_cb<T: Float>(h: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`head_h1_cb`] — the shape relation.
+///
+/// # References
+///
+/// Method: `docs/methods/thwaites.md#head_entrainment_f_cb`.
+///
+/// Not complete: the source was not read with a locator (read: none). Head (1958), missing; read: none; Cebeci and others (1977), missing; read: none.
 pub fn head_entrainment_f_cb<T: Float>(h1: T) -> Result<T, Error> {
     check_finite("h1", h1)?;
     if h1 <= T::from_f64(3.0) {
@@ -491,6 +545,12 @@ pub fn head_entrainment_f_cb<T: Float>(h1: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`head_h1_cb`] — shape relation.
+///
+/// # References
+///
+/// Method: `docs/methods/thwaites.md#ludwieg_tillmann_cf`.
+///
+/// Not complete: the source was not read with a locator (read: none). Ludwieg and others (1949), missing; read: none.
 pub fn ludwieg_tillmann_cf<T: Float>(h: T, re_theta: T) -> Result<T, Error> {
     check_finite("h", h)?;
     if h <= T::ONE {
