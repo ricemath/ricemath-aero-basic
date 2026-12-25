@@ -836,6 +836,10 @@ Each result has a `Note`. `T.Unc.Image (R.Note)` gives its text: `none`, `near_l
 
 Plain calls do not change: their signatures, results and errors are the same, and they need no new package.
 
+### Measured forms of Joukowski
+
+`Joukowski.Point`, `Joukowski.Lift` and `Joukowski.Cp` have same-name overloads for `Measured` inputs, with an optional `Corr` matrix. `Point` and `Lift` give a `Unc.Result_List` (x, y; cl, chord, gamma). `Cp` gives one `Measured_Result`. Near the trailing edge theta = -beta the pressure has no single slope: `Cp` raises `Unavailable_Output`.
+
 ### Uncertain helpers
 
 The package `Ricemath_Aero_Basic.Uncertain` holds the types and the helper subprograms of the measured forms. Each has a section below. A caller uses `Image`, `Get_Value` and `Get_Std_Dev`. The other subprograms are for the packages of the measured forms.
