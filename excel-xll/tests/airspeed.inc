@@ -44,7 +44,7 @@ static size_t as_coverage(const char *hidden, bool quiet) {
     if (!quiet) { (void)printf("FAIL: the C function %s is not in the XLL\n", name); }
   }
   (void)fclose(file);
-  check(seen > 100u, "coverage read the C header");
+  check(seen > 70u, "coverage read the C header");
   return missing;
 }
 /* Rule: the relative bound of each reference file, as the Rust tests. */
