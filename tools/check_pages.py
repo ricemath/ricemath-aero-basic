@@ -175,7 +175,7 @@ def field_faults(name: str, text: str, names: list[str]) -> list[str]:
     return errors
 
 
-def _bars(name: str) -> tuple[str, ...]:
+def _bars() -> tuple[str, ...]:
     """Return the Languages lines that a page may have."""
     return (LANGUAGES,)
 
@@ -185,7 +185,7 @@ def check_page(name: str, text: str, plain: dict[str, str]) -> list[str]:
     errors = []
     matlab = name.endswith("matlab.md")
     excel = name.endswith("docs/excel.md")
-    bars = _bars(name)
+    bars = _bars()
     if not any(bar in text for bar in bars):
         errors.append(f"{name}: the Languages line is missing or differs")
     if FOOTER not in text:
