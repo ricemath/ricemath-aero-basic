@@ -59,9 +59,11 @@ const results = await readResults(resultsPath);
 // The functions that the note of the airspeed task names have no Excel function yet (a later task).
 const later = new Set(
   (await readFile("docs/expansion/airspeed-conversions-and-viscosity-rs.md", "utf8")).match(
-    /(?<=pub fn )[a-z][a-z0-9_]*/g,
+    /(?<=pub fn |`)[a-z][a-z0-9_]*(?=\()/g,
   ) ?? [],
 );
+for (const line of (await readFile("tests/fixtures/airspeed.tsv", "utf8")).split("\n"))
+  later.add(line.split("\t")[0] ?? "");
 const loaded = await load(await readFile(wasmPath));
 setEngine(loaded);
 
