@@ -9,3 +9,4 @@ wasm: docs, test, gate line done; running node tests
 wasm committed. next excel
 fixture_results.rs expanded += 41..47 (replay.mjs needs a line per function); then excel ts+register+json+docs+test
 excel code+docs+tests pass; adding excel coverage test, then ada
+excel done+committed. ada: remaining, turn budget low; trying airspeed seven only, else PARTIAL
