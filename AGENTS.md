@@ -19,6 +19,10 @@
    families (public domain NACA reports), written as constants. No airfoil coordinate database, no
    measured section data (lift curves, drag polars), no standard-atmosphere table and no factor of a
    design standard goes into this crate in 0.1: such data are caller inputs (`PLAN.md`).
+   Exception (task AERO-NACA6-COMPLETE-SECTIONS-RS): `src/naca6_thickness/coeffs.rs` holds 32 numbers for
+   each of the families 63 to 66. They define a shape in few numbers (the coefficients of a conformal
+   map, fitted by `tools/oracle/fit_naca6.py` to the printed coordinates); they are not a coordinate table.
+   The 6-series program of the source needs stored tables, so there is no closed form to write instead.
 5. Dependencies of the library: `libm` only (owner decision 2026-11-28). No other dependency, no
    dev-dependency and no other ricemath crate without the owner's approval. Tests may call `libm`.
 6. Code and comments name no build box, no person other than the copyright holder and the authors of

@@ -1821,3 +1821,58 @@ assert_eq!(r, 0.0);
 **Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
 **Method:** see the module doc of `viscosity` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+
+### naca6_thickness
+
+**In plain words:** Gives the half thickness and slope of a NACA 63, 64, 65 or 66 section at one place on the chord.
+
+**Inputs:** `family` (`Naca6Family`), `t` (0.06 to 0.21, thickness over chord), `x` (0 to 1, fraction of the chord).
+
+**Result:** `[y, slope]`, chord units. Invalid input gives an error.
+
+**Example:**
+
+```rust
+use ricemath_aero_basic::naca6::{Naca6Family, naca6_thickness};
+let [y, _slope] = naca6_thickness(Naca6Family::S64, 0.12_f64, 0.4).unwrap();
+assert!((y - 0.0598).abs() < 1e-3);
+```
+
+### naca6_thickness_max
+
+**In plain words:** Gives the chord place of the largest thickness of a 6-series family.
+
+**Example:**
+
+```rust
+use ricemath_aero_basic::naca6::{Naca6Family, naca6_thickness_max};
+let x: f64 = naca6_thickness_max(Naca6Family::S64).unwrap();
+assert!(x > 0.3 && x < 0.45);
+```
+
+### naca6_leading_edge_radius
+
+**In plain words:** Gives the leading edge radius (chord units) of a 6-series section of thickness `t` (0.06 to 0.21).
+
+**Example:**
+
+```rust
+use ricemath_aero_basic::naca6::{Naca6Family, naca6_leading_edge_radius};
+let r: f64 = naca6_leading_edge_radius(Naca6Family::S63, 0.09).unwrap();
+assert!((r - 0.00631).abs() < 3e-4);
+```
+
+### naca6_surface
+
+**In plain words:** Gives upper and lower surface points `[xu, yu, xl, yl]` of a 6-series section with the mean line of `naca6_mean_line`.
+
+**Inputs:** `family`, `t` (0.06 to 0.21), `a` (0 to 1), `design_cl` (above 0, at most 2), `x` (above 0, at most 1).
+
+**Example:**
+
+```rust
+use ricemath_aero_basic::naca6::{Naca6Family, naca6_surface};
+let [xu, yu, xl, yl] = naca6_surface(Naca6Family::S64, 0.12_f64, 1.0, 0.4, 0.5).unwrap();
+assert!(yu > yl && xu < xl);
+```

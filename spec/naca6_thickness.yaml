@@ -1,0 +1,26 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: naca6_thickness
+module: naca6_thickness
+status: implemented
+row: AERO-NACA6-COMPLETE-SECTIONS-RS
+items: [naca6_thickness, naca6_thickness_max, naca6_leading_edge_radius, naca6_surface]
+signatures: |
+  pub fn naca6_thickness<T: Float>(family: Naca6Family, t: T, x: T) -> Result<[T; 2], Error>
+  pub fn naca6_thickness_max<T: Float>(family: Naca6Family) -> Result<T, Error>
+  pub fn naca6_leading_edge_radius<T: Float>(family: Naca6Family, t: T) -> Result<T, Error>
+  pub fn naca6_surface<T: Float>(family: Naca6Family, t: T, a: T, design_cl: T, x: T) -> Result<[T; 4], Error>
+summary: "NACA 63, 64, 65 and 66 thickness forms from a conformal map with stored coefficients, and the surface points"
+fixture: tests/fixtures/naca6_printed.csv
+formula: "psi = r sum A_n cos(n phi); eps = r sum A_n sin(n phi); X = 2 cosh(psi) cos(phi - eps); Y = 2 sinh(psi) sin(phi - eps); x = (X(0) - X)/c; y = Y/c (derived)"
+range_note: "t in [0.06, 0.21]; x in [0, 1]"
+citations:
+  - source: "Ladson, C. L. et al., NASA TM 4741 (1996) (docs/sources/nasa-tm-4741.pdf)"
+    locator: "6-series conformal map description"
+    read: via
+  - source: "Abbott, I. H., von Doenhoff, A. E. and Stivers, L. S., NACA Report 824 (1945) (docs/sources/naca-report-824.pdf)"
+    locator: "basic thickness forms, printed coordinates"
+    read: via
+validation:
+  - route: X
+    what: "printed coordinates of report 824 replayed; largest thickness equals t; slope against a central difference"
+    test: tests/naca6_thickness.rs
