@@ -408,3 +408,40 @@ Not in this language: `impact_pressure_at_altitude`, `cas_from_mach_at_altitude`
 **In plain words:** Gives the Reynolds number for one metre of length from the Mach number, the static pressure, the static temperature and the dynamic viscosity.
 **Call:** `aerobasic.ReynoldsPerLength(0.8, 95000, 260, 1.8e-05)` **Inputs:** Mach number (no unit, 0 or more); static_pressure in Pa (above 0); temperature in K (above 0); mu in Pa s (above 0). All inputs must be finite numbers. **Result:** one number in 1/m. **Errors:** the error names the input that is not valid. **Example:** `ReynoldsPerLength(0.8, 95000, 260, 1.8e-05)` gives 18286783.8478. **Method:** the Rust function `reynolds_per_length`, translated.
 
+
+## Airspeed at a standard altitude
+
+These functions take a geopotential altitude in m (-5000 to 84852) and read the pressure and temperature from `StandardAtmosphere`. Each function also accepts `float32`.
+
+### `ImpactPressureAtAltitude`
+**In plain words:** Gives the impact pressure from the Mach number and a standard altitude.
+**Call:** `aerobasic.ImpactPressureAtAltitude(0.8, 5000)` **Inputs:** Mach number (no unit, 0 or more); altitude in m (-5000 to 84852). All inputs must be finite numbers. **Result:** one number in Pa. **Errors:** the error names the input that is not valid; an altitude out of range is named `h`. **Example:** `ImpactPressureAtAltitude(0.8, 5000)` gives 28324.8012288. **Method:** the Rust function `impact_pressure_at_altitude`, translated.
+
+### `CasFromMachAtAltitude`
+**In plain words:** Gives the calibrated airspeed from the Mach number and a standard altitude.
+**Call:** `aerobasic.CasFromMachAtAltitude(0.8, 5000)` **Inputs:** Mach number (no unit, 0 or more); altitude in m (-5000 to 84852). All inputs must be finite numbers. **Result:** one number in m/s. **Errors:** the error names the input that is not valid; an altitude out of range is named `h`. **Example:** `CasFromMachAtAltitude(0.8, 5000)` gives 205.545941247. **Method:** the Rust function `cas_from_mach_at_altitude`, translated.
+
+### `MachFromCasAtAltitude`
+**In plain words:** Gives the Mach number from the calibrated airspeed and a standard altitude.
+**Call:** `aerobasic.MachFromCasAtAltitude(200, 5000)` **Inputs:** cas in m/s (0 or more); altitude in m (-5000 to 84852). All inputs must be finite numbers. **Result:** one number in no unit. **Errors:** the error names the input that is not valid; an altitude out of range is named `h`. **Example:** `MachFromCasAtAltitude(200, 5000)` gives 0.779594017561. **Method:** the Rust function `mach_from_cas_at_altitude`, translated.
+
+### `TasFromMachAtAltitude`
+**In plain words:** Gives the true airspeed from the Mach number and a standard altitude.
+**Call:** `aerobasic.TasFromMachAtAltitude(0.8, 5000)` **Inputs:** Mach number (no unit, 0 or more); altitude in m (-5000 to 84852). All inputs must be finite numbers. **Result:** one number in m/s. **Errors:** the error names the input that is not valid; an altitude out of range is named `h`. **Example:** `TasFromMachAtAltitude(0.8, 5000)` gives 256.423605798. **Method:** the Rust function `tas_from_mach_at_altitude`, translated.
+
+### `TasFromCasAtAltitude`
+**In plain words:** Gives the true airspeed from the calibrated airspeed and a standard altitude.
+**Call:** `aerobasic.TasFromCasAtAltitude(200, 5000)` **Inputs:** cas in m/s (0 or more); altitude in m (-5000 to 84852). All inputs must be finite numbers. **Result:** one number in m/s. **Errors:** the error names the input that is not valid; an altitude out of range is named `h`. **Example:** `TasFromCasAtAltitude(200, 5000)` gives 249.882886302. **Method:** the Rust function `tas_from_cas_at_altitude`, translated.
+
+### `CasFromTasAtAltitude`
+**In plain words:** Gives the calibrated airspeed from the true airspeed and a standard altitude.
+**Call:** `aerobasic.CasFromTasAtAltitude(250, 5000)` **Inputs:** tas in m/s (0 or more); altitude in m (-5000 to 84852). All inputs must be finite numbers. **Result:** one number in m/s. **Errors:** the error names the input that is not valid; an altitude out of range is named `h`. **Example:** `CasFromTasAtAltitude(250, 5000)` gives 200.099119369. **Method:** the Rust function `cas_from_tas_at_altitude`, translated.
+
+### `EasFromCasAtAltitude`
+**In plain words:** Gives the equivalent airspeed from the calibrated airspeed and a standard altitude.
+**Call:** `aerobasic.EasFromCasAtAltitude(200, 5000)` **Inputs:** cas in m/s (0 or more); altitude in m (-5000 to 84852). All inputs must be finite numbers. **Result:** one number in m/s. **Errors:** the error names the input that is not valid; an altitude out of range is named `h`. **Example:** `EasFromCasAtAltitude(200, 5000)` gives 193.705324005. **Method:** the Rust function `eas_from_cas_at_altitude`, translated.
+
+### `DynamicPressureAtAltitude`
+**In plain words:** Gives the dynamic pressure from the Mach number and a standard altitude.
+**Call:** `aerobasic.DynamicPressureAtAltitude(0.8, 5000)` **Inputs:** Mach number (no unit, 0 or more); altitude in m (-5000 to 84852). All inputs must be finite numbers. **Result:** one number in Pa. **Errors:** the error names the input that is not valid; an altitude out of range is named `h`. **Example:** `DynamicPressureAtAltitude(0.8, 5000)` gives 24200.9206225. **Method:** the Rust function `dynamic_pressure_at_altitude`, translated.
+
