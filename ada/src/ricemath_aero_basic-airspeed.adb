@@ -731,8 +731,7 @@ is
       Vs, Sd : Mu.Slopes;
       Lo     : Mu.Bound_List;
       Open_L : Mu.Flag_List;
-      Hi     : Mu.Bound_List := [others => Long_Float'Last])
-      return Mu.Inputs
+      Hi     : Mu.Bound_List := [others => Long_Float'Last]) return Mu.Inputs
    is (Count   => Count,
        Names   => Names,
        Values  => Vs,
@@ -751,10 +750,7 @@ is
       Inp   : constant Mu.Inputs :=
         Make_Inputs
           (2,
-           [Mu.Pad ("qc"),
-            Mu.Pad ("static_press"),
-            Mu.Pad (""),
-            Mu.Pad ("")],
+           [Mu.Pad ("qc"), Mu.Pad ("static_press"), Mu.Pad (""), Mu.Pad ("")],
            [Long_Float (Qc.Value),
             Long_Float (Static_Pressure.Value),
             0.0,
