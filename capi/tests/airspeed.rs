@@ -511,12 +511,11 @@ fn check_u3(
     };
     let (mut ou, mut op, mut d) = (blank, blank, D::default());
     let mut g = [0.0_f64; 3];
-    let mk = |i: usize| c::uncertain::RmMeasured {
-        value: v[i],
-        std_dev: s[i],
-    };
+    let [v0, v1, v2] = v;
+    let [s0, s1, s2] = s;
+    let mk = |value, std_dev| c::uncertain::RmMeasured { value, std_dev };
     // SAFETY: local storage is live and disjoint.
-    let cu = unsafe { u_fn(mk(0), mk(1), mk(2), &raw mut ou, &raw mut d) };
+    let cu = unsafe { u_fn(mk(v0, s0), mk(v1, s1), mk(v2, s2), &raw mut ou, &raw mut d) };
     assert_eq!(cu, 0);
     assert_eq!(ou.value.to_bits(), want.value.to_bits());
     assert!(close(ou.std_dev, want.std_dev, 1e-12));
@@ -582,34 +581,19 @@ fn c_uncertain_airspeed_f64_agrees_with_rust() {
     );
 }
 
-/// Given the four uncertain airspeed functions in f32 and invalid inputs, when called,
-/// then f32 agrees with Rust and invalid inputs return the expected error codes.
+/// Given the four uncertain airspeed functions in f32, when called, then they agree with Rust.
 #[test]
-fn c_uncertain_airspeed_f32_and_errors() {
-    use c::uncertain::exports::*;
+fn c_uncertain_airspeed_f32() {
     use c::uncertain::measured::*;
-    use c::uncertain::{
-        Out, RM_AERO_BASIC_BAD_CORRELATION, RM_AERO_BASIC_BAD_STD_DEV, RM_AERO_BASIC_UNAVAILABLE,
-        RmMeasured, RmMeasuredF32,
-    };
+    use c::uncertain::{Out, RmMeasuredF32};
     use ricemath_aero_basic::uncertain::Measured;
     let m32 = |v: f32, s: f32| Measured::new(v, s).unwrap();
     let r32 = |v: f32, s: f32| RmMeasuredF32 {
         value: v,
         std_dev: s,
     };
-    let r64 = |v: f64, s: f64| RmMeasured {
-        value: v,
-        std_dev: s,
-    };
     let mut o32 = Out {
         value: 0.0_f32,
-        std_dev: 0.0,
-        note: 0,
-        reserved: 0,
-    };
-    let mut o64 = Out {
-        value: 0.0_f64,
         std_dev: 0.0,
         note: 0,
         reserved: 0,
@@ -669,6 +653,28 @@ fn c_uncertain_airspeed_f32_and_errors() {
     };
     assert_eq!(rc, 0);
     assert_eq!(o32.value.to_bits(), w4.value.to_bits());
+}
+
+/// Given invalid inputs, when the uncertain airspeed exports run, then they return error codes.
+#[test]
+fn c_uncertain_airspeed_errors() {
+    use c::uncertain::exports::*;
+    use c::uncertain::measured::*;
+    use c::uncertain::{
+        Out, RM_AERO_BASIC_BAD_CORRELATION, RM_AERO_BASIC_BAD_STD_DEV, RM_AERO_BASIC_UNAVAILABLE,
+        RmMeasured,
+    };
+    let r64 = |v: f64, s: f64| RmMeasured {
+        value: v,
+        std_dev: s,
+    };
+    let mut o64 = Out {
+        value: 0.0_f64,
+        std_dev: 0.0,
+        note: 0,
+        reserved: 0,
+    };
+    let mut d = D::default();
 
     // SAFETY: local storage is live.
     let c1 = unsafe {
