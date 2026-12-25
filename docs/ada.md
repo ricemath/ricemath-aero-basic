@@ -87,7 +87,7 @@ invalid input t: must be at most 1
 
 Each package is generic over a float type `Real`. The examples use `Long_Float` and write `Naca4`, `Naca5`, `Joukowski`, `Thin_Airfoil`, `Nodes`, `Linalg`, `Lifting_Line` and `Vlm` for the instances, for example `package Naca4 is new Ricemath_Aero_Basic.Naca4 (Long_Float);`. Each procedure sets `Ok`. When `Ok` is `False`, `E` holds the error and the result is not valid. Angles are in radians. Lengths are chord fractions. A result of more than one value is an array.
 
-Not in this language: batch_kernel, elliptic_wing_batch, hess_smith, naca4_camber_batch, naca4_thickness, naca4_thickness_batch, naca5_surface
+Not in this language: batch_kernel, elliptic_wing_batch, hess_smith, naca4_camber_batch, naca4_thickness, naca4_thickness_batch
 
 ### Naca4_Surface
 
@@ -264,6 +264,26 @@ Naca5.Naca5_Camber (0.3, 0.15, 0.3, R, Ok, E);
 ```
 
 **Method:** The cubic mean line of the 5-digit family.
+
+### Naca5_Surface
+
+**In plain words:** Gives you one point on the top surface and one point on the bottom surface of a standard NACA 5-digit airfoil. You need it when you draw the outline of such a wing section.
+
+**Call:** `Naca5.Naca5_Surface (Design_Cl, P, T, X, Edge, Result, Ok, E)`
+
+**Inputs:** `Design_Cl` is more than 0 and at most 2. `P` is a chord fraction, 0.05 to 0.4. `T` is the thickness ratio, more than 0 and at most 1. `X` is a chord fraction, 0 to 1. `Edge` is `Open` or `Closed`.
+
+**Result:** `Result` is `Quad`: xu, yu, xl and yl in chord fractions. With `Measured` inputs, `Result` is a `Unc.Result_List` of four outputs; the seam x = m is a jump of the slope, so an output near it has a `near_limit` note on `x` or is unavailable.
+
+**Errors:** As `Naca5_Constants`, then `Invalid_Input` with name `t` or `x`; `Not_Finite` for a result that is not finite.
+
+**Example:**
+
+```ada
+Naca5.Naca5_Surface (0.3, 0.15, 0.12, 0.5, Open, Q, Ok, E);
+```
+
+**Method:** The NACA 4-digit thickness on the 5-digit mean line.
 
 ### Naca5_Reflexed and Naca6
 
@@ -890,6 +910,10 @@ Plain calls do not change: their signatures, results and errors are the same, an
 ### Measured forms of Joukowski
 
 `Joukowski.Point`, `Joukowski.Lift` and `Joukowski.Cp` have same-name overloads for `Measured` inputs, with an optional `Corr` matrix. `Point` and `Lift` give a `Unc.Result_List` (x, y; cl, chord, gamma). `Cp` gives one `Measured_Result`. Near the trailing edge theta = -beta the pressure has no single slope: `Cp` raises `Unavailable_Output`.
+
+### Measured forms of the airfoil mean lines and thin-airfoil calls
+
+`Naca5.Naca5_Surface`, `Naca5_Reflexed.Naca5_Reflex_Camber`, `Naca5_Reflexed.Naca5_Reflex_Surface`, `Naca6.Naca6_Mean_Line`, `Naca6.Naca6_Mean_Line_G_H`, `Thin_Airfoil.Thin_Naca4` and `Thin_Airfoil.Thin_Naca4_Fourier` have same-name overloads for `Measured` inputs, with an optional `Corr` matrix. The designation and the order `N` stay exact. The value has the bits of the plain call. The seam x = m (x = a for `Naca6`) gives a `near_limit` note or an unavailable output.
 
 ### Uncertain helpers
 

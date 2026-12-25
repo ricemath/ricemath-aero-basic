@@ -7,6 +7,9 @@ with Ricemath_Aero_Basic.Lifting_Line;
 with Ricemath_Aero_Basic.Naca4;
 with Ricemath_Aero_Basic.Joukowski;
 with Ricemath_Aero_Basic.Naca5;
+with Ricemath_Aero_Basic.Naca5_Reflexed;
+with Ricemath_Aero_Basic.Naca6;
+with Ricemath_Aero_Basic.Thin_Airfoil;
 package body Uncertain_Tests is
    --  Given measured inputs, the overloads keep the plain bits and add the
    --  deviation, the gradient and the note.
@@ -609,6 +612,362 @@ package body Uncertain_Tests is
         (not Ok and then E.Name (1 .. E.Name_Length) = "x", "naca5 error");
    end Check_Naca5;
 
+   --  Given measured inputs of Naca6_Mean_Line_G_H and Naca6_Mean_Line, the
+   --  values keep the plain bits, the gradient matches a central difference
+   --  of the plain call, the correlation changes the deviation, and the
+   --  seam x = a makes the slope unavailable.
+   procedure Check_Naca6 (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package N is new Ricemath_Aero_Basic.Naca6 (Long_Float);
+      use type N.Unc.Note_Kind;
+      H          : constant Long_Float := 1.0E-6;
+      Ok         : Boolean;
+      E          : Error;
+      Pl, Pa, Pb : N.Pair;
+      R, R2      : N.Unc.Result_List (1 .. 2);
+      Cor3       : constant N.Correlation_Matrix :=
+        [[1.0, 0.0, 1.0], [0.0, 1.0, 0.0], [1.0, 0.0, 1.0]];
+   begin
+      N.Naca6_Mean_Line_G_H (0.8, Pl, Ok, E);
+      N.Naca6_Mean_Line_G_H ((0.8, 0.01), R, Ok, E);
+      Assert (Ok, "naca6 g h ok");
+      for K in 0 .. 1 loop
+         Assert (R (K + 1).Value = Pl (K), "g h bits");
+      end loop;
+      N.Naca6_Mean_Line_G_H (0.8 - H, Pa, Ok, E);
+      N.Naca6_Mean_Line_G_H (0.8 + H, Pb, Ok, E);
+      for K in 0 .. 1 loop
+         Assert
+           (abs (R (K + 1).Gradient (1) - (Pb (K) - Pa (K)) / (2.0 * H))
+            < 1.0E-5,
+            "g h gradient");
+      end loop;
+      Assert
+        (abs (R (1).Std_Dev - abs (R (1).Gradient (1)) * 0.01) < 1.0E-12,
+         "g h deviation");
+      N.Naca6_Mean_Line_G_H ((1.5, 0.0), R, Ok, E);
+      Assert
+        (not Ok and then E.Name (1 .. E.Name_Length) = "a", "g h error");
+      N.Naca6_Mean_Line_G_H ((0.99, 0.01), R, Ok, E);
+      Assert (N.Unc.Image (R (1).Note) = "near_limit: a", "g h near");
+      --  Mean line.
+      N.Naca6_Mean_Line (0.8, 0.4, 0.5, Pl, Ok, E);
+      N.Naca6_Mean_Line ((0.8, 0.01), (0.4, 0.01), (0.5, 0.01), R, Ok, E);
+      Assert (Ok, "naca6 line ok");
+      for K in 0 .. 1 loop
+         Assert (R (K + 1).Value = Pl (K), "line bits");
+      end loop;
+      for J in 1 .. 3 loop
+         declare
+            A : array (1 .. 3) of Long_Float := [0.8, 0.4, 0.5];
+            B : array (1 .. 3) of Long_Float := [0.8, 0.4, 0.5];
+         begin
+            A (J) := A (J) - H;
+            B (J) := B (J) + H;
+            N.Naca6_Mean_Line (A (1), A (2), A (3), Pa, Ok, E);
+            N.Naca6_Mean_Line (B (1), B (2), B (3), Pb, Ok, E);
+            for K in 0 .. 1 loop
+               Assert
+                 (abs (R (K + 1).Gradient (J) - (Pb (K) - Pa (K)) / (2.0 * H))
+                  < 1.0E-4,
+                  "naca6 line gradient");
+            end loop;
+         end;
+      end loop;
+      N.Naca6_Mean_Line
+        ((0.8, 0.01), (0.4, 0.01), (0.5, 0.01), Cor3, R2, Ok, E);
+      Assert
+        (Ok
+         and then abs (R2 (1).Std_Dev ** 2 - R (1).Std_Dev ** 2
+           - 2.0 * R (1).Gradient (1) * R (1).Gradient (3) * 0.0001)
+           < 1.0E-12,
+         "naca6 line correlated");
+      --  The seam x = a: the slope is unavailable, yc stays.
+      N.Naca6_Mean_Line ((0.8, 0.0), (0.4, 0.0), (0.805, 0.01), R, Ok, E);
+      Assert
+        (Ok
+         and then R (2).Note.Kind = N.Unc.Unavailable
+         and then R (1).Note.Kind /= N.Unc.Unavailable,
+         "naca6 line seam");
+      N.Naca6_Mean_Line ((0.8, 0.0), (0.4, 0.0), (1.5, 0.0), R, Ok, E);
+      Assert
+        (not Ok and then E.Name (1 .. E.Name_Length) = "x", "naca6 error");
+   end Check_Naca6;
+
+   --  Given measured inputs of Thin_Naca4 and Thin_Naca4_Fourier, the values
+   --  keep the plain bits, the gradient matches a central difference of the
+   --  plain call, the correlation changes the deviation, and a limit warns.
+   procedure Check_Thin (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package N is new Ricemath_Aero_Basic.Thin_Airfoil (Long_Float);
+      H          : constant Long_Float := 1.0E-6;
+      Ok         : Boolean;
+      E          : Error;
+      Pl, Pa, Pb : N.Quad;
+      Fl, Fa, Fb : Long_Float;
+      R, R2      : N.Unc.Result_List (1 .. 4);
+      F, F2      : N.Measured_Result;
+      Cor3       : constant N.Correlation_Matrix :=
+        [[1.0, 0.0, 1.0], [0.0, 1.0, 0.0], [1.0, 0.0, 1.0]];
+      Cor2       : constant N.Correlation_Matrix := [[1.0, 1.0], [1.0, 1.0]];
+   begin
+      N.Thin_Naca4 (0.04, 0.4, 0.05, Pl, Ok, E);
+      N.Thin_Naca4 ((0.04, 0.001), (0.4, 0.01), (0.05, 0.002), R, Ok, E);
+      Assert (Ok, "thin ok");
+      for K in 0 .. 3 loop
+         Assert (R (K + 1).Value = Pl (K), "thin bits");
+      end loop;
+      for J in 1 .. 3 loop
+         declare
+            A : array (1 .. 3) of Long_Float := [0.04, 0.4, 0.05];
+            B : array (1 .. 3) of Long_Float := [0.04, 0.4, 0.05];
+         begin
+            A (J) := A (J) - H;
+            B (J) := B (J) + H;
+            N.Thin_Naca4 (A (1), A (2), A (3), Pa, Ok, E);
+            N.Thin_Naca4 (B (1), B (2), B (3), Pb, Ok, E);
+            for K in 0 .. 3 loop
+               Assert
+                 (abs (R (K + 1).Gradient (J) - (Pb (K) - Pa (K)) / (2.0 * H))
+                  < 1.0E-4,
+                  "thin gradient");
+            end loop;
+         end;
+      end loop;
+      N.Thin_Naca4
+        ((0.04, 0.001), (0.4, 0.01), (0.05, 0.002), Cor3, R2, Ok, E);
+      Assert
+        (Ok
+         and then abs (R2 (2).Std_Dev ** 2 - R (2).Std_Dev ** 2
+           - 2.0 * R (2).Gradient (1) * R (2).Gradient (3) * 0.001 * 0.002)
+           < 1.0E-12,
+         "thin correlated");
+      N.Thin_Naca4 ((0.0, 0.01), (0.4, 0.0), (0.05, 0.0), R, Ok, E);
+      Assert
+        (Ok and then N.Unc.Image (R (2).Note) = "near_limit: m",
+         "thin near limit");
+      N.Thin_Naca4 ((0.8, 0.0), (0.4, 0.0), (0.05, 0.0), R, Ok, E);
+      Assert
+        (not Ok and then E.Name (1 .. E.Name_Length) = "m", "thin error");
+      --  Fourier.
+      for Order in 1 .. 3 loop
+         N.Thin_Naca4_Fourier (0.04, 0.4, Order, Fl, Ok, E);
+         N.Thin_Naca4_Fourier ((0.04, 0.001), (0.4, 0.01), Order, F, Ok, E);
+         Assert (Ok and then F.Value = Fl, "fourier bits");
+         for J in 1 .. 2 loop
+            declare
+               A : array (1 .. 2) of Long_Float := [0.04, 0.4];
+               B : array (1 .. 2) of Long_Float := [0.04, 0.4];
+            begin
+               A (J) := A (J) - H;
+               B (J) := B (J) + H;
+               N.Thin_Naca4_Fourier (A (1), A (2), Order, Fa, Ok, E);
+               N.Thin_Naca4_Fourier (B (1), B (2), Order, Fb, Ok, E);
+               Assert
+                 (abs (F.Gradient (J) - (Fb - Fa) / (2.0 * H)) < 1.0E-4,
+                  "fourier gradient");
+            end;
+         end loop;
+      end loop;
+      N.Thin_Naca4_Fourier ((0.04, 0.001), (0.4, 0.01), 2, F, Ok, E);
+      N.Thin_Naca4_Fourier ((0.04, 0.001), (0.4, 0.01), 2, Cor2, F2, Ok, E);
+      Assert
+        (Ok
+         and then abs (F2.Std_Dev
+           - abs (F.Gradient (1) * 0.001 + F.Gradient (2) * 0.01))
+           < 1.0E-12,
+         "fourier correlated");
+      N.Thin_Naca4_Fourier ((0.04, 0.001), (0.4, 0.01), 0, F, Ok, E);
+      Assert
+        (not Ok and then E.Name (1 .. E.Name_Length) = "n",
+         "fourier error");
+   end Check_Thin;
+
+   --  Given measured inputs of Naca5_Surface, the values keep the plain
+   --  bits, the gradient matches a central difference of the plain call, the
+   --  correlation changes the deviation, and the seam x = m warns or is
+   --  unavailable.
+   procedure Check_Naca5_Surface (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      package N is new Ricemath_Aero_Basic.Naca5 (Long_Float);
+      use type N.Unc.Note_Kind;
+      H          : constant Long_Float := 1.0E-6;
+      Ok         : Boolean;
+      E          : Error;
+      Pl, Pa, Pb : N.Quad;
+      Cn         : N.Pair;
+      R, R2      : N.Unc.Result_List (1 .. 4);
+      type Vec is array (1 .. 4) of Long_Float;
+      Base       : constant Vec := [0.3, 0.15, 0.12, 0.5];
+      Cor4       : constant N.Correlation_Matrix :=
+        [[1.0, 0.0, 0.0, 0.0],
+         [0.0, 1.0, 0.0, 1.0],
+         [0.0, 0.0, 1.0, 0.0],
+         [0.0, 1.0, 0.0, 1.0]];
+   begin
+      N.Naca5_Surface (0.3, 0.15, 0.12, 0.5, Open, Pl, Ok, E);
+      Assert (Ok, "naca5 surface plain");
+      N.Naca5_Surface
+        ((0.3, 0.01), (0.15, 0.005), (0.12, 0.002), (0.5, 0.01), Open, R,
+         Ok, E);
+      Assert (Ok, "naca5 surface ok");
+      for K in 0 .. 3 loop
+         Assert (R (K + 1).Value = Pl (K), "surface bits");
+      end loop;
+      for J in 1 .. 4 loop
+         declare
+            A : Vec := Base;
+            B : Vec := Base;
+         begin
+            A (J) := A (J) - H;
+            B (J) := B (J) + H;
+            N.Naca5_Surface (A (1), A (2), A (3), A (4), Open, Pa, Ok, E);
+            N.Naca5_Surface (B (1), B (2), B (3), B (4), Open, Pb, Ok, E);
+            for K in 0 .. 3 loop
+               Assert
+                 (abs (R (K + 1).Gradient (J) - (Pb (K) - Pa (K)) / (2.0 * H))
+                  < 1.0E-4,
+                  "naca5 surface gradient");
+            end loop;
+         end;
+      end loop;
+      N.Naca5_Surface
+        ((0.3, 0.01), (0.15, 0.005), (0.12, 0.002), (0.5, 0.01), Open, Cor4,
+         R2, Ok, E);
+      Assert
+        (Ok
+         and then abs (R2 (2).Std_Dev ** 2 - R (2).Std_Dev ** 2
+           - 2.0 * R (2).Gradient (2) * R (2).Gradient (4) * 0.005 * 0.01)
+           < 1.0E-12,
+         "naca5 surface correlated");
+      N.Naca5_Constants (0.3, 0.15, Cn, Ok, E);
+      N.Naca5_Surface
+        ((0.3, 0.0), (0.15, 0.0), (0.12, 0.0), (Cn (0) + 0.001, 0.01), Open,
+         R, Ok, E);
+      Assert
+        (Ok
+         and then (for some K in R'Range =>
+                     R (K).Note.Kind /= N.Unc.None),
+         "naca5 surface seam");
+      N.Naca5_Surface
+        ((0.3, 0.0), (0.15, 0.0), (1.5, 0.0), (0.5, 0.0), Open, R, Ok, E);
+      Assert
+        (not Ok and then E.Name (1 .. E.Name_Length) = "t",
+         "naca5 surface error");
+   end Check_Naca5_Surface;
+
+   --  Given measured inputs of Naca5_Reflex_Camber and Naca5_Reflex_Surface,
+   --  the values keep the plain bits, the gradient matches a central
+   --  difference of the plain call, the correlation changes the deviation,
+   --  and the seam x = m warns or is unavailable.
+   procedure Check_Reflex (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package N is new Ricemath_Aero_Basic.Naca5_Reflexed (Long_Float);
+      use type N.Unc.Note_Kind;
+      H          : constant Long_Float := 1.0E-6;
+      Ok         : Boolean;
+      E          : Error;
+      Pl, Pa, Pb : N.Pair;
+      Ql, Qa, Qb : N.Quad;
+      C          : N.Triple;
+      R2         : N.Unc.Result_List (1 .. 2);
+      R, R4      : N.Unc.Result_List (1 .. 4);
+      type Vec is array (1 .. 3) of Long_Float;
+      Base       : constant Vec := [0.3, 0.12, 0.5];
+      Cor2       : constant N.Correlation_Matrix := [[1.0, 1.0], [1.0, 1.0]];
+      Cor3       : constant N.Correlation_Matrix :=
+        [[1.0, 0.0, 1.0], [0.0, 1.0, 0.0], [1.0, 0.0, 1.0]];
+   begin
+      N.Naca5_Reflex_Camber (231, 0.3, 0.5, Pl, Ok, E);
+      N.Naca5_Reflex_Camber (231, (0.3, 0.01), (0.5, 0.01), R2, Ok, E);
+      Assert (Ok, "reflex camber ok");
+      for K in 0 .. 1 loop
+         Assert (R2 (K + 1).Value = Pl (K), "reflex camber bits");
+      end loop;
+      N.Naca5_Reflex_Camber (231, 0.3 - H, 0.5, Pa, Ok, E);
+      N.Naca5_Reflex_Camber (231, 0.3 + H, 0.5, Pb, Ok, E);
+      for K in 0 .. 1 loop
+         Assert
+           (abs (R2 (K + 1).Gradient (1) - (Pb (K) - Pa (K)) / (2.0 * H))
+            < 1.0E-5,
+            "reflex camber gradient cl");
+      end loop;
+      N.Naca5_Reflex_Camber (231, 0.3, 0.5 - H, Pa, Ok, E);
+      N.Naca5_Reflex_Camber (231, 0.3, 0.5 + H, Pb, Ok, E);
+      for K in 0 .. 1 loop
+         Assert
+           (abs (R2 (K + 1).Gradient (2) - (Pb (K) - Pa (K)) / (2.0 * H))
+            < 1.0E-5,
+            "reflex camber gradient x");
+      end loop;
+      declare
+        R3 : N.Unc.Result_List (1 .. 2);
+      begin
+         N.Naca5_Reflex_Camber (231, (0.3, 0.01), (0.5, 0.01), Cor2, R3, Ok, E);
+         Assert
+           (Ok
+            and then abs (R3 (1).Std_Dev
+              - abs (R2 (1).Gradient (1) * 0.01 + R2 (1).Gradient (2) * 0.01))
+              < 1.0E-12,
+            "reflex camber correlated");
+      end;
+      N.Naca5_Reflex_Constants (231, C, Ok, E);
+      N.Naca5_Reflex_Camber (231, (0.3, 0.0), (C (0) + 0.001, 0.01), R2, Ok, E);
+      Assert
+        (Ok
+         and then (R2 (1).Note.Kind /= N.Unc.None
+                   or else R2 (2).Note.Kind /= N.Unc.None),
+         "reflex camber seam");
+      N.Naca5_Reflex_Camber (999, (0.3, 0.0), (0.5, 0.0), R2, Ok, E);
+      Assert
+        (not Ok and then E.Name (1 .. E.Name_Length) = "designation",
+         "reflex camber error");
+      --  Surface.
+      N.Naca5_Reflex_Surface (231, 0.3, 0.12, 0.5, Open, Ql, Ok, E);
+      N.Naca5_Reflex_Surface
+        (231, (0.3, 0.01), (0.12, 0.002), (0.5, 0.01), Open, R, Ok, E);
+      Assert (Ok, "reflex surface ok");
+      for K in 0 .. 3 loop
+         Assert (R (K + 1).Value = Ql (K), "reflex surface bits");
+      end loop;
+      for J in 1 .. 3 loop
+         declare
+            A : Vec := Base;
+            B : Vec := Base;
+         begin
+            A (J) := A (J) - H;
+            B (J) := B (J) + H;
+            N.Naca5_Reflex_Surface (231, A (1), A (2), A (3), Open, Qa, Ok, E);
+            N.Naca5_Reflex_Surface (231, B (1), B (2), B (3), Open, Qb, Ok, E);
+            for K in 0 .. 3 loop
+               Assert
+                 (abs (R (K + 1).Gradient (J) - (Qb (K) - Qa (K)) / (2.0 * H))
+                  < 1.0E-4,
+                  "reflex surface gradient");
+            end loop;
+         end;
+      end loop;
+      N.Naca5_Reflex_Surface
+        (231, (0.3, 0.01), (0.12, 0.002), (0.5, 0.01), Open, Cor3, R4, Ok, E);
+      Assert
+        (Ok
+         and then abs (R4 (2).Std_Dev ** 2 - R (2).Std_Dev ** 2
+           - 2.0 * R (2).Gradient (1) * R (2).Gradient (3) * 0.0001)
+           < 1.0E-12,
+         "reflex surface correlated");
+      N.Naca5_Reflex_Surface
+        (231, (0.3, 0.0), (0.12, 0.0), (C (0) + 0.001, 0.01), Open, R, Ok, E);
+      Assert
+        (Ok and then (for some K in R'Range => R (K).Note.Kind /= N.Unc.None),
+         "reflex surface seam");
+      N.Naca5_Reflex_Surface
+        (231, (0.3, 0.0), (1.5, 0.0), (0.5, 0.0), Open, R, Ok, E);
+      Assert
+        (not Ok and then E.Name (1 .. E.Name_Length) = "t",
+         "reflex surface error");
+   end Check_Reflex;
+
    procedure Check_More_Float is new Check_More (Float);
    procedure Check_More_Long is new Check_More (Long_Float);
    procedure Check_Float is new Check (Float);
@@ -631,6 +990,11 @@ package body Uncertain_Tests is
       Register_Routine
         (T, Check_Naca4_Camber'Access, "measured naca4 camber and max");
       Register_Routine (T, Check_Naca5'Access, "measured naca5");
+      Register_Routine (T, Check_Naca6'Access, "measured naca6");
+      Register_Routine (T, Check_Reflex'Access, "measured naca5 reflexed");
+      Register_Routine
+        (T, Check_Naca5_Surface'Access, "measured naca5 surface");
+      Register_Routine (T, Check_Thin'Access, "measured thin airfoil");
       Register_Routine (T, Check_Joukowski'Access, "measured joukowski f64");
       Register_Routine
         (T, Check_Joukowski_Float'Access, "measured joukowski f32");
