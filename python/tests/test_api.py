@@ -57,11 +57,7 @@ def test_every_c_function_has_a_python_function() -> None:
     """The names equal the exports of the C header, in the same order."""
     header = (ROOT / "capi/include/ricemath_aerobasic.h").read_text(encoding="utf-8")
     prefix = "int32_t rm_aerobasic_"
-    names = [
-        line[len(prefix) :].split("(")[0]
-        for line in header.splitlines()
-        if prefix in line
-    ]
+    names = [line[len(prefix) :].split("(")[0] for line in header.splitlines() if prefix in line]
     # Not in Python yet: a dependent task adds the airspeed and viscosity functions.
     later = {f"{n}{t}" for n in _LATER.split() for t in ("", "_f32")}
     names = [n for n in names if n not in later]
@@ -71,13 +67,9 @@ def test_every_c_function_has_a_python_function() -> None:
 
 def test_layers_and_stub_have_equal_signatures() -> None:
     """The parameters of the pyo3 module, the ctypes layer and the stub file are the same."""
-    stub = ast.parse(
-        (Path(_types.__file__).parent / "__init__.pyi").read_text(encoding="utf-8")
-    )
+    stub = ast.parse((Path(_types.__file__).parent / "__init__.pyi").read_text(encoding="utf-8"))
     stubs = {
-        n.name: [a.arg for a in n.args.args]
-        for n in stub.body
-        if isinstance(n, ast.FunctionDef)
+        n.name: [a.arg for a in n.args.args] for n in stub.body if isinstance(n, ast.FunctionDef)
     }
     assert set(stubs) == set(_types.FORMS)
     for name in _types.FORMS:
@@ -87,9 +79,7 @@ def test_layers_and_stub_have_equal_signatures() -> None:
                 module,
                 name,
             )
-            if module.__name__.endswith("._ctypes") and hasattr(
-                function, "__signature__"
-            ):
+            if module.__name__.endswith("._ctypes") and hasattr(function, "__signature__"):
                 assert isinstance(function.__signature__, inspect.Signature)
             assert function.__doc__, (module, name)
 
@@ -107,9 +97,7 @@ def test_results_are_named(name: str) -> None:
     assert isinstance(panel, aero.Panel)
     assert len(panel.cp) == 24
     assert 0.5 < panel.cl_circulation < 1.2
-    assert isinstance(
-        module.vlm(aspect_ratio=8, taper=1, sweep=0, alpha=0.1, n=4), aero.WingLift
-    )
+    assert isinstance(module.vlm(aspect_ratio=8, taper=1, sweep=0, alpha=0.1, n=4), aero.WingLift)
     for call, kind in (
         (module.naca4_camber(0.02, 0.4, 0.3), aero.Camber),
         (module.naca4_surface(0.02, 0.4, 0.12, 0.3, edge), aero.Surface),
@@ -203,9 +191,7 @@ REFUSED = [
 
 @pytest.mark.parametrize("layer_name", LAYERS)
 @pytest.mark.parametrize(("name", "args", "kind"), REFUSED)
-def test_wrong_python_arguments(
-    layer_name: str, name: str, args: tuple, kind: type
-) -> None:
+def test_wrong_python_arguments(layer_name: str, name: str, args: tuple, kind: type) -> None:
     """A wrong type, count or integer range raises the usual Python exception."""
     with pytest.raises(kind) as caught:
         getattr(layer(layer_name), name)(*args)
@@ -217,9 +203,7 @@ def test_error_kinds_have_the_numbers_of_the_c_library() -> None:
     header = (ROOT / "capi/include/ricemath_aerobasic.h").read_text(encoding="utf-8")
     for kind in aero.ErrorKind:
         assert f"#define RM_AEROBASIC_{kind.name} {kind.value}\n" in header
-    classes = [
-        type(_types.error_of(kind, "", "", None)) for kind in aero.ErrorKind if kind
-    ]
+    classes = [type(_types.error_of(kind, "", "", None)) for kind in aero.ErrorKind if kind]
     assert len(set(classes)) == len(aero.ErrorKind) - 1
     assert _types.error_of(3, "", "x", 9).steps == 9
 
@@ -261,9 +245,7 @@ def test_naca_family_references(name: str) -> None:
                     assert isinstance(values, aero.Naca6MeanLineGH)
                     values = (values.g, values.h)
                 want = float(f[4])
-                assert abs(values[int(f[3])] - want) <= float(f[5]) * eps * max(
-                    0.01, abs(want)
-                )
+                assert abs(values[int(f[3])] - want) <= float(f[5]) * eps * max(0.01, abs(want))
                 count += 1
     assert count > 600
     for suffix in ("", "_f32"):
