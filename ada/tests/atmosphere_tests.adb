@@ -233,8 +233,6 @@ package body Atmosphere_Tests is
          return "the C error code is a C detail; Ada has the Error record";
       elsif C = "version" then
          return "Ada has the constant Version";
-      elsif C = "hess_smith" then
-         return "named under Not in this language on docs/ada.md";
       end if;
       return "";
    end Reason_Of;

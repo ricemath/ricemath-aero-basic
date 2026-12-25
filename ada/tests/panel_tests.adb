@@ -4,6 +4,7 @@ with Fixture_Reader; use Fixture_Reader;
 with Fixture_Replay; use Fixture_Replay;
 with Ricemath_Aero_Basic; use Ricemath_Aero_Basic;
 with Ricemath_Aero_Basic.Nodes;
+with Ricemath_Aero_Basic.Panel;
 
 package body Panel_Tests is
    function Image (E : Error) return String
@@ -77,6 +78,93 @@ package body Panel_Tests is
    procedure Replay_Float is new Replay (Float);
    procedure Replay_Long is new Replay (Long_Float);
 
+   --  The replay of the hess_smith rows: the alpha, then the nodes; the
+   --  index 0 to 2 are the three results, 3 + i is cp (i).
+   generic
+      type Real is digits <>;
+   procedure Hess_Replay (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Hess_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package Pn is new Ricemath_Aero_Basic.Panel (Real);
+      Tab  : constant Table :=
+        Read
+          ("tests/fixtures/"
+           & (if Real'Digits < 7 then "cases_f32.tsv" else "cases.tsv"));
+      Hits : Natural := 0;
+   begin
+      for I in 0 .. Natural (Tab.Rows.Length) - 1 loop
+         declare
+            C     : constant Row := To_Row (Tab, I);
+            Idx   : constant Natural :=
+              Natural'Value (To_String (Tab.Rows (I) (4)));
+            Count : constant Natural := Natural (C.Args.Length) - 1;
+            Pcnt  : constant Natural :=
+              (if Count / 2 >= 1 then Count / 2 - 1 else 0);
+            Pts   : Pn.Real_Array (0 .. Count - 1) := [others => 0.0];
+            Wk    : Pn.Real_Array (0 .. (Pcnt + 1) * (Pcnt + 2) - 1) :=
+              [others => 0.0];
+            Cpv   : Pn.Real_Array (0 .. Pcnt - 1) := [others => 0.0];
+            Res   : Pn.Result_Array;
+            Ok    : Boolean := False;
+            E     : Error;
+            X     : Long_Float := 0.0;
+         begin
+            if To_String (C.Func) = "hess_smith" then
+               Hits := Hits + 1;
+               for K in Pts'Range loop
+                  Pts (K) := Real (C.Args.Element (K + 1));
+               end loop;
+               Pn.Hess_Smith
+                 (Pts, Real (C.Args.Element (0)), Wk, Cpv, Res, Ok, E);
+               if Ok then
+                  X :=
+                    (if Idx <= 2
+                     then Long_Float (Res (Idx))
+                     else Long_Float (Cpv (Idx - 3)));
+               end if;
+               declare
+                  Msg : constant String :=
+                    Check
+                      (C, X, (if Ok then "" else Image (E)),
+                       Long_Float (Real'Epsilon));
+               begin
+                  Assert (Msg = "", Msg);
+               end;
+            end if;
+         end;
+      end loop;
+      Assert (Hits = 58, "hess_smith rows:" & Hits'Image);
+   end Hess_Replay;
+   procedure Hess_Float is new Hess_Replay (Float);
+   procedure Hess_Long is new Hess_Replay (Long_Float);
+
+   --  The invalid inputs of Hess_Smith, each with the error of its name.
+   procedure Hess_Invalid (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package Pn is new Ricemath_Aero_Basic.Panel (Long_Float);
+      Square : constant Pn.Real_Array :=
+        [1.0, 0.0, 0.5, -0.1, 0.0, 0.0, 0.5, 0.1, 1.0, 0.0];
+      Wk     : Pn.Real_Array (0 .. 29) := [others => 0.0];
+      Cpv    : Pn.Real_Array (0 .. 3) := [others => 0.0];
+      Short  : Pn.Real_Array (0 .. 5) := [others => 0.0];
+      Res    : Pn.Result_Array;
+      Ok     : Boolean;
+      E      : Error;
+      procedure Want (Msg : String) is
+      begin
+         Assert (not Ok and then Image (E) = Msg, Msg);
+      end Want;
+   begin
+      Pn.Hess_Smith (Short, 0.0, Wk, Cpv, Res, Ok, E);
+      Want ("InvalidInput:nodes");
+      Pn.Hess_Smith (Square, 0.0, Wk (0 .. 28), Cpv, Res, Ok, E);
+      Want ("InvalidInput:work");
+      Pn.Hess_Smith (Square, 0.0, Wk, Cpv (0 .. 2), Res, Ok, E);
+      Want ("InvalidInput:cp");
+      Pn.Hess_Smith (Square, 0.0, Wk, Cpv, Res, Ok, E);
+      Assert (Ok, "valid 5-point square");
+   end Hess_Invalid;
+
    --  Ports of the Rust tests of nodes.rs (f64).
    procedure Rust_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -130,5 +218,8 @@ package body Panel_Tests is
       Register_Routine (T, Replay_Long'Access, "nodes replay f64");
       Register_Routine (T, Replay_Float'Access, "nodes replay f32");
       Register_Routine (T, Rust_Tests'Access, "nodes Rust tests");
+      Register_Routine (T, Hess_Long'Access, "hess_smith replay f64");
+      Register_Routine (T, Hess_Float'Access, "hess_smith replay f32");
+      Register_Routine (T, Hess_Invalid'Access, "hess_smith invalid input");
    end Register_Tests;
 end Panel_Tests;
