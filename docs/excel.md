@@ -1145,6 +1145,153 @@ Not in this language: lifting_line_nonlinear
 
 **Method:** The Rust NACA section equations through WebAssembly.
 
+### `STANDARD_ATMOSPHERE`
+
+**In plain words:** Gives the 1976 standard atmosphere at a geopotential altitude.
+
+**Call:** `=AEROBASIC.STANDARD_ATMOSPHERE(h)`.
+
+**Inputs:** All inputs must be finite numbers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `h` | number | m | Geopotential altitude | [-5000, 84852] |
+
+**Result:** One row: temperature in K, pressure in Pa, density in kg/m^3, speed of sound in m/s.
+
+**Errors:** Invalid inputs give `#NUM!`; other failures give `#VALUE!`.
+
+**Example:** `=AEROBASIC.STANDARD_ATMOSPHERE(11000)` gives:
+
+```text
+216.650000000000 22632.063973462919 0.363917775912 295.069597353904
+```
+
+**Method:** The Rust atmosphere module through WebAssembly. See [the note](expansion/standard-atmosphere.md).
+
+### `GEOPOTENTIAL_ALTITUDE`
+
+**In plain words:** Turns a geometric altitude into a geopotential altitude.
+
+**Call:** `=AEROBASIC.GEOPOTENTIAL_ALTITUDE(z, r0)`.
+
+**Inputs:** All inputs must be finite numbers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `z` | number | m | Geometric altitude | Above -r0 |
+| `r0` | number | m | Earth radius | Above 0 |
+
+**Result:** A scalar in m.
+
+**Errors:** Invalid inputs give `#NUM!`; other failures give `#VALUE!`.
+
+**Example:** `=AEROBASIC.GEOPOTENTIAL_ALTITUDE(10000, 6356766)` gives:
+
+```text
+9984.293438772525
+```
+
+**Method:** The Rust atmosphere module through WebAssembly. See [the note](expansion/standard-atmosphere.md).
+
+### `GEOMETRIC_ALTITUDE`
+
+**In plain words:** Turns a geopotential altitude into a geometric altitude.
+
+**Call:** `=AEROBASIC.GEOMETRIC_ALTITUDE(h, r0)`.
+
+**Inputs:** All inputs must be finite numbers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `h` | number | m | Geopotential altitude | Below r0 |
+| `r0` | number | m | Earth radius | Above 0 |
+
+**Result:** A scalar in m.
+
+**Errors:** Invalid inputs give `#NUM!`; other failures give `#VALUE!`.
+
+**Example:** `=AEROBASIC.GEOMETRIC_ALTITUDE(9984, 6356766)` gives:
+
+```text
+9999.705637282012
+```
+
+**Method:** The Rust atmosphere module through WebAssembly. See [the note](expansion/standard-atmosphere.md).
+
+### `PRESSURE_ALTITUDE`
+
+**In plain words:** Gives the standard altitude of a static pressure.
+
+**Call:** `=AEROBASIC.PRESSURE_ALTITUDE(p)`.
+
+**Inputs:** All inputs must be finite numbers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | number | Pa | Static pressure | Inside the model range |
+
+**Result:** A scalar in m.
+
+**Errors:** Invalid inputs give `#NUM!`; other failures give `#VALUE!`.
+
+**Example:** `=AEROBASIC.PRESSURE_ALTITUDE(50000)` gives:
+
+```text
+5574.437474514709
+```
+
+**Method:** The Rust atmosphere module through WebAssembly. See [the note](expansion/standard-atmosphere.md).
+
+### `DENSITY_ALTITUDE`
+
+**In plain words:** Gives the standard altitude of an air density.
+
+**Call:** `=AEROBASIC.DENSITY_ALTITUDE(rho)`.
+
+**Inputs:** All inputs must be finite numbers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `rho` | number | kg/m^3 | Air density | Inside the model range |
+
+**Result:** A scalar in m.
+
+**Errors:** Invalid inputs give `#NUM!`; other failures give `#VALUE!`.
+
+**Example:** `=AEROBASIC.DENSITY_ALTITUDE(0.5)` gives:
+
+```text
+8416.810744153723
+```
+
+**Method:** The Rust atmosphere module through WebAssembly. See [the note](expansion/standard-atmosphere.md).
+
+### `PRANDTL_GLAUERT`
+
+**In plain words:** Corrects an incompressible coefficient for Mach number.
+
+**Call:** `=AEROBASIC.PRANDTL_GLAUERT(value, mach)`.
+
+**Inputs:** All inputs must be finite numbers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `value` | number | 1 | Incompressible coefficient | Finite |
+| `mach` | number | 1 | Mach number | Below 1 |
+
+**Result:** A dimensionless scalar.
+
+**Errors:** Invalid inputs give `#NUM!`; other failures give `#VALUE!`.
+
+**Example:** `=AEROBASIC.PRANDTL_GLAUERT(0.5, 0.6)` gives:
+
+```text
+0.625000000000
+```
+
+**Method:** The Rust atmosphere module through WebAssembly. See [the note](expansion/standard-atmosphere.md).
+
 ## Errors
 
 The add-in maps an error of the library to an Excel error:
