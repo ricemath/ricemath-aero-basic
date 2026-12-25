@@ -258,3 +258,43 @@ def test_naca_family_references(name: str) -> None:
         ):
             with pytest.raises(aero.InvalidInputError):
                 getattr(module, function + suffix)(*args)
+
+
+def test_uncertain_airspeed_functions() -> None:
+    """The four uncertain airspeed functions propagate via the C library and reject bad inputs."""
+    import math
+    from pyrmathaerobasic import _ctypes as ct_mod
+
+    class U:
+        def __init__(self, nominal: float, std_dev: float) -> None:
+            self.nominal = nominal
+            self.std_dev = std_dev
+
+        def __sub__(self, other: float) -> "U":
+            return U(self.nominal - other, self.std_dev)
+
+        def __rmul__(self, other: float) -> "U":
+            return U(other * self.nominal, abs(other) * self.std_dev)
+
+        def __radd__(self, other: float) -> "U":
+            return U(other + self.nominal, self.std_dev)
+
+        def __add__(self, other: "U") -> "U":
+            return U(self.nominal + other.nominal, math.hypot(self.std_dev, other.std_dev))
+
+    r1 = ct_mod.mach_from_impact_pressure(U(13861.45, 30.0), U(26436.0, 40.0))
+    assert r1.nominal == ct_mod.mach_from_impact_pressure(13861.45, 26436.0)
+    assert r1.std_dev > 0.0
+    r2 = ct_mod.cas_from_mach(U(0.8, 0.01), U(26436.0, 50.0))
+    assert r2.nominal == ct_mod.cas_from_mach(0.8, 26436.0)
+    assert r2.std_dev > 0.0
+    r3 = ct_mod.tas_from_cas(U(150.0, 1.0), U(26436.0, 100.0), U(223.15, 1.0))
+    assert r3.nominal == ct_mod.tas_from_cas(150.0, 26436.0, 223.15)
+    assert r3.std_dev > 0.0
+    r4 = ct_mod.total_temperature(U(223.15, 0.5), U(0.8, 0.01), U(0.9, 0.02))
+    assert r4.nominal == ct_mod.total_temperature(223.15, 0.8, 0.9)
+    assert r4.std_dev > 0.0
+    with pytest.raises(aero.InvalidInputError):
+        ct_mod.mach_from_impact_pressure(U(-1.0, 1.0), U(26436.0, 1.0))
+    with pytest.raises(aero.NotFiniteError):
+        ct_mod.mach_from_impact_pressure(U(0.0, 1.0), U(26436.0, 1.0))
