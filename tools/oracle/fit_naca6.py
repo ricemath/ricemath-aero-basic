@@ -17,8 +17,9 @@ from scipy.optimize import least_squares, brentq
 N = 31
 HERE = os.path.dirname(os.path.abspath(__file__))
 CSV = os.path.join(HERE, '..', '..', 'tests', 'fixtures', 'naca6_printed.csv')
-PHI = np.concatenate([np.linspace(0, 0.3, 3001)[:-1] ** 1, np.linspace(0.3, np.pi, 6001)])
+PHI = np.concatenate([np.linspace(0, 0.3, 801)[:-1], np.linspace(0.3, np.pi, 1601)])
 NN = np.arange(N + 1)
+CM = np.cos(np.outer(PHI, NN)); SM = np.sin(np.outer(PHI, NN))
 
 
 def full(a):
@@ -28,7 +29,7 @@ def full(a):
 
 
 def shape(A, r, phi=PHI):
-    c = np.cos(np.outer(phi, NN)); s = np.sin(np.outer(phi, NN))
+    c, s = (CM, SM) if phi is PHI else (np.cos(np.outer(phi, NN)), np.sin(np.outer(phi, NN)))
     psi = r * c @ A; eps = r * s @ A
     X = 2 * np.cosh(psi) * np.cos(phi - eps)
     Y = 2 * np.sinh(psi) * np.sin(phi - eps)
@@ -52,7 +53,13 @@ def tmax(A, r):
 
 
 def solve_r(A, t):
-    return brentq(lambda r: tmax(A, r) - t, 1e-6, 0.6, xtol=1e-15, rtol=1e-14)
+    f = lambda r: tmax(A, r) - t
+    lo, hi = 1e-4, 0.05
+    for _ in range(12):
+        if f(lo) < 0 < f(hi):
+            return brentq(f, lo, hi, xtol=1e-15, rtol=1e-14)
+        hi *= 2
+    return float('nan')
 
 
 def le_radius(A, r):
@@ -83,6 +90,8 @@ def residuals(a, tabs, pen):
     A = full(a); res = []
     for (fam, tp), e in tabs:
         r = solve_r(A, tp / 100)
+        if r != r:
+            res.extend([1e3] * (len(e['x']) + (e['rad'] is not None))); continue
         x, y = shape(A, r)
         xs = np.sqrt(np.maximum(x, 0))
         xp = np.array(e['x'])
@@ -110,7 +119,7 @@ def initial(tabs):
 def fit_family(d, fam, leave=None, pen=1e-3):
     tabs = [(k, v) for k, v in sorted(d.items()) if k[0] == fam and k != leave]
     a = initial(tabs)
-    sol = least_squares(residuals, a, args=(tabs, pen), method='trf', x_scale=1.0, max_nfev=60, xtol=1e-12, ftol=1e-12)
+    sol = least_squares(residuals, a, args=(tabs, pen), method='trf', x_scale=1.0, max_nfev=40, xtol=1e-10, ftol=1e-10)
     return full(sol.x), tabs
 
 
