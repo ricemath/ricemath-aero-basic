@@ -126,6 +126,19 @@ void Replay()
         }
     }
 
+    foreach (string line in Rows("tests/fixtures/airspeed.tsv"))
+    {
+        string[] r = line.Split('\t');
+        double[] a = [.. r[2].Split(',').Select(Dispatch.Number)];
+        double want = Dispatch.Number(r[3]);
+        double y = Dispatch.Call(r[0], a, TrailingEdge.Open, 0, false)[0];
+        Check(Math.Abs(y - want) <= 1e-12 * Math.Abs(want) + 1e-300, "airspeed: " + line + " got " + y);
+    }
+
+    var badMach = Assert<AeroBasicException>(() => Aero.ImpactPressure(-1.0, 101325.0));
+    Check(badMach.Kind == ErrorKind.InvalidInput && badMach.Detail.ArgumentPosition == 1, "a negative Mach number is rejected");
+    Check(Math.Abs(Aero.KnotsToMs(250.0f) - Aero.KnotsToMs(250.0)) < 1e-3, "the float form agrees with the double form");
+
     foreach (string file in new[] { "naca5_reflexed", "naca6" })
     {
         foreach (string line in Rows($"tests/data/{file}.tsv"))

@@ -104,6 +104,7 @@ version = "0.1.2"
 dependencies = [
  "pyo3",
  "ricemath-aero-basic",
+ "ricemath-aero-basic-capi",
 ]
 
 [[package]]
@@ -120,6 +121,13 @@ name = "ricemath-aero-basic"
 version = "0.1.2"
 dependencies = [
  "libm",
+]
+
+[[package]]
+name = "ricemath-aero-basic-capi"
+version = "0.1.2"
+dependencies = [
+ "ricemath-aero-basic",
 ]
 
 [[package]]

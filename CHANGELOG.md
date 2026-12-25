@@ -1,6 +1,10 @@
 # Changelog
 
+<<<<<<< HEAD
 - Add the six atmosphere functions to the C library, C#, Java, Python, Perl, MATLAB and Octave, R and Fortran.
+=======
+- Add the airspeed, impact pressure and viscosity functions to the C library, C# and MATLAB and Octave, with tests and pages.
+>>>>>>> origin/dev-001
 - Add the modules `airspeed` and `viscosity`: impact and dynamic pressure, calibrated, true and equivalent airspeed, Mach number, total temperature, Sutherland viscosity and Reynolds number, with standard-altitude and first-order uncertain forms.
 - Add the module `atmosphere`: the 1976 standard atmosphere to 84852 m, the altitude maps, pressure and density altitude, and the Prandtl-Glauert correction.
 - Add C archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 (Linux and Windows); the level builds are replayed against the baseline results.
@@ -11,6 +15,7 @@ All notable changes for users of ricemath-aero-basic. Each release has its own h
 
 ## Unreleased
 
+- Build a Python source package and wheels for free-threaded Python 3.14t in `wheels.yml` (artifacts `extra-*`, not published).
 - Fortran: add the functions kp_delta_star_ratio, kp_theta_ratio, kp_wall_shear_parameter, ludwieg_tillmann_cf, thwaites_lambda and thwaites_theta (measured forms for all but thwaites_theta); COBOL: test call of thwaites_theta; the gate runs the Fortran tests.
 - Docs: the guide page "Numbers with an uncertainty", an uncertainty section in the README, and an uncertain-form line for each function in the functions page. Plain calls do not change.
 - Perl: measured values need a C library newer than 0.1.2; a missing `_propagate` export throws `LibraryNotFound` saying the C library is too old, and the measured tests skip with that reason unless `RICEMATH_AERO_BASIC_REQUIRE` is set.

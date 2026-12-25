@@ -73,4 +73,13 @@ relative 1e-12 (bound of `tests/airspeed.rs`). The round trips Mach to CAS to Ma
 - `_propagate` forms (gradient output) and `_f32` names: the generic `T: Float` serves `f32`; the four `_u`
   forms have analytic slopes, the other functions have a first-order rule that is a one-line product
   (for example `d(TAS)/d(M) = sqrt(g R T)`) and were left for a later task.
-- `capi/` and the language folders: the next tasks.
+- `capi/` and the language folders: task AERO-AIRSPEED-AND-VISCOSITY-C-BINDINGS did C, C# and MATLAB/Octave (see below);
+  the other languages are separate tasks.
+
+## Languages
+
+Task AERO-AIRSPEED-AND-VISCOSITY-C-BINDINGS. These languages have every function of the list above now:
+Rust, C (`capi/`, `rm_aerobasic_` names, `double` and `_f32`), C# (`csharp/`, class `Aero`) and MATLAB and Octave
+(`matlab/`, package `ricemath.aerobasic`). The `_u` forms with `Measured` inputs are Rust only, as in the
+other modules. These seven languages do not have the functions yet: Java, Python, Perl, R, Fortran, COBOL and the Excel XLL.
+Each has its own later task. The C, C# and MATLAB/Octave tests replay `tests/fixtures/airspeed.tsv`.

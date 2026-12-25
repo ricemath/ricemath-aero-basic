@@ -186,6 +186,7 @@ int32_t rm_aerobasic_lifting_line_general_f32(float aspect_ratio, float taper, c
 int32_t rm_aerobasic_lifting_line_nonlinear(double aspect_ratio, double taper, const double *alpha, size_t alpha_len, double (*section)(size_t, double, void *), void *context, double damping, double tolerance, uint32_t max_steps, double *work, size_t work_len, double *out, RmAerobasicErrorDetail *detail);
 /* Writes lift, induced drag and rolling moment to out (3 values); section is called as section(station, angle, context) and returns the section lift; work has `work_len` entries. */
 int32_t rm_aerobasic_lifting_line_nonlinear_f32(float aspect_ratio, float taper, const float *alpha, size_t alpha_len, float (*section)(size_t, float, void *), void *context, float damping, float tolerance, uint32_t max_steps, float *work, size_t work_len, float *out, RmAerobasicErrorDetail *detail);
+<<<<<<< HEAD
 /* Writes temperature K, pressure Pa, density kg/m^3 and speed of sound m/s at geopotential altitude h m to out (4 values). */
 int32_t rm_aerobasic_standard_atmosphere(double h, double *out, RmAerobasicErrorDetail *detail);
 /* Writes temperature K, pressure Pa, density kg/m^3 and speed of sound m/s at geopotential altitude h m to out (4 values). */
@@ -210,6 +211,144 @@ int32_t rm_aerobasic_density_altitude_f32(float rho, float *out, RmAerobasicErro
 int32_t rm_aerobasic_prandtl_glauert(double value, double mach, double *out, RmAerobasicErrorDetail *detail);
 /* Writes the Prandtl-Glauert corrected value for an incompressible value and a Mach number to out (1 value). */
 int32_t rm_aerobasic_prandtl_glauert_f32(float value, float mach, float *out, RmAerobasicErrorDetail *detail);
+=======
+/* Writes the result of `impact_pressure_gamma` (SI units) to out (1 value). */
+int32_t rm_aerobasic_impact_pressure_gamma(double mach, double static_pressure, double gamma, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `impact_pressure_gamma` (SI units) to out (1 value). */
+int32_t rm_aerobasic_impact_pressure_gamma_f32(float mach, float static_pressure, float gamma, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `impact_pressure` (SI units) to out (1 value). */
+int32_t rm_aerobasic_impact_pressure(double mach, double static_pressure, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `impact_pressure` (SI units) to out (1 value). */
+int32_t rm_aerobasic_impact_pressure_f32(float mach, float static_pressure, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `mach_from_impact_pressure_gamma` (SI units) to out (1 value). */
+int32_t rm_aerobasic_mach_from_impact_pressure_gamma(double qc, double static_pressure, double gamma, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `mach_from_impact_pressure_gamma` (SI units) to out (1 value). */
+int32_t rm_aerobasic_mach_from_impact_pressure_gamma_f32(float qc, float static_pressure, float gamma, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `mach_from_impact_pressure` (SI units) to out (1 value). */
+int32_t rm_aerobasic_mach_from_impact_pressure(double qc, double static_pressure, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `mach_from_impact_pressure` (SI units) to out (1 value). */
+int32_t rm_aerobasic_mach_from_impact_pressure_f32(float qc, float static_pressure, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `cas_from_mach` (SI units) to out (1 value). */
+int32_t rm_aerobasic_cas_from_mach(double mach, double static_pressure, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `cas_from_mach` (SI units) to out (1 value). */
+int32_t rm_aerobasic_cas_from_mach_f32(float mach, float static_pressure, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `mach_from_cas` (SI units) to out (1 value). */
+int32_t rm_aerobasic_mach_from_cas(double cas, double static_pressure, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `mach_from_cas` (SI units) to out (1 value). */
+int32_t rm_aerobasic_mach_from_cas_f32(float cas, float static_pressure, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `tas_from_mach` (SI units) to out (1 value). */
+int32_t rm_aerobasic_tas_from_mach(double mach, double temperature, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `tas_from_mach` (SI units) to out (1 value). */
+int32_t rm_aerobasic_tas_from_mach_f32(float mach, float temperature, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `mach_from_tas` (SI units) to out (1 value). */
+int32_t rm_aerobasic_mach_from_tas(double tas, double temperature, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `mach_from_tas` (SI units) to out (1 value). */
+int32_t rm_aerobasic_mach_from_tas_f32(float tas, float temperature, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `cas_from_tas` (SI units) to out (1 value). */
+int32_t rm_aerobasic_cas_from_tas(double tas, double static_pressure, double temperature, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `cas_from_tas` (SI units) to out (1 value). */
+int32_t rm_aerobasic_cas_from_tas_f32(float tas, float static_pressure, float temperature, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `tas_from_cas` (SI units) to out (1 value). */
+int32_t rm_aerobasic_tas_from_cas(double cas, double static_pressure, double temperature, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `tas_from_cas` (SI units) to out (1 value). */
+int32_t rm_aerobasic_tas_from_cas_f32(float cas, float static_pressure, float temperature, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `eas_from_mach` (SI units) to out (1 value). */
+int32_t rm_aerobasic_eas_from_mach(double mach, double static_pressure, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `eas_from_mach` (SI units) to out (1 value). */
+int32_t rm_aerobasic_eas_from_mach_f32(float mach, float static_pressure, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `eas_from_tas` (SI units) to out (1 value). */
+int32_t rm_aerobasic_eas_from_tas(double tas, double density, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `eas_from_tas` (SI units) to out (1 value). */
+int32_t rm_aerobasic_eas_from_tas_f32(float tas, float density, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `tas_from_eas` (SI units) to out (1 value). */
+int32_t rm_aerobasic_tas_from_eas(double eas, double density, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `tas_from_eas` (SI units) to out (1 value). */
+int32_t rm_aerobasic_tas_from_eas_f32(float eas, float density, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `eas_from_cas` (SI units) to out (1 value). */
+int32_t rm_aerobasic_eas_from_cas(double cas, double static_pressure, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `eas_from_cas` (SI units) to out (1 value). */
+int32_t rm_aerobasic_eas_from_cas_f32(float cas, float static_pressure, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `dynamic_pressure_gamma` (SI units) to out (1 value). */
+int32_t rm_aerobasic_dynamic_pressure_gamma(double mach, double static_pressure, double gamma, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `dynamic_pressure_gamma` (SI units) to out (1 value). */
+int32_t rm_aerobasic_dynamic_pressure_gamma_f32(float mach, float static_pressure, float gamma, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `dynamic_pressure` (SI units) to out (1 value). */
+int32_t rm_aerobasic_dynamic_pressure(double mach, double static_pressure, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `dynamic_pressure` (SI units) to out (1 value). */
+int32_t rm_aerobasic_dynamic_pressure_f32(float mach, float static_pressure, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `dynamic_pressure_from_tas` (SI units) to out (1 value). */
+int32_t rm_aerobasic_dynamic_pressure_from_tas(double tas, double density, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `dynamic_pressure_from_tas` (SI units) to out (1 value). */
+int32_t rm_aerobasic_dynamic_pressure_from_tas_f32(float tas, float density, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `compressibility_ratio` (SI units) to out (1 value). */
+int32_t rm_aerobasic_compressibility_ratio(double mach, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `compressibility_ratio` (SI units) to out (1 value). */
+int32_t rm_aerobasic_compressibility_ratio_f32(float mach, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `total_temperature` (SI units) to out (1 value). */
+int32_t rm_aerobasic_total_temperature(double static_temperature, double mach, double recovery_factor, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `total_temperature` (SI units) to out (1 value). */
+int32_t rm_aerobasic_total_temperature_f32(float static_temperature, float mach, float recovery_factor, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `static_temperature` (SI units) to out (1 value). */
+int32_t rm_aerobasic_static_temperature(double total_temperature, double mach, double recovery_factor, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `static_temperature` (SI units) to out (1 value). */
+int32_t rm_aerobasic_static_temperature_f32(float total_temperature, float mach, float recovery_factor, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `knots_to_ms` (SI units) to out (1 value). */
+int32_t rm_aerobasic_knots_to_ms(double knots, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `knots_to_ms` (SI units) to out (1 value). */
+int32_t rm_aerobasic_knots_to_ms_f32(float knots, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `feet_to_m` (SI units) to out (1 value). */
+int32_t rm_aerobasic_feet_to_m(double feet, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `feet_to_m` (SI units) to out (1 value). */
+int32_t rm_aerobasic_feet_to_m_f32(float feet, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `impact_pressure_at_altitude` (SI units) to out (1 value). */
+int32_t rm_aerobasic_impact_pressure_at_altitude(double mach, double altitude, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `impact_pressure_at_altitude` (SI units) to out (1 value). */
+int32_t rm_aerobasic_impact_pressure_at_altitude_f32(float mach, float altitude, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `cas_from_mach_at_altitude` (SI units) to out (1 value). */
+int32_t rm_aerobasic_cas_from_mach_at_altitude(double mach, double altitude, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `cas_from_mach_at_altitude` (SI units) to out (1 value). */
+int32_t rm_aerobasic_cas_from_mach_at_altitude_f32(float mach, float altitude, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `mach_from_cas_at_altitude` (SI units) to out (1 value). */
+int32_t rm_aerobasic_mach_from_cas_at_altitude(double cas, double altitude, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `mach_from_cas_at_altitude` (SI units) to out (1 value). */
+int32_t rm_aerobasic_mach_from_cas_at_altitude_f32(float cas, float altitude, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `tas_from_mach_at_altitude` (SI units) to out (1 value). */
+int32_t rm_aerobasic_tas_from_mach_at_altitude(double mach, double altitude, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `tas_from_mach_at_altitude` (SI units) to out (1 value). */
+int32_t rm_aerobasic_tas_from_mach_at_altitude_f32(float mach, float altitude, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `tas_from_cas_at_altitude` (SI units) to out (1 value). */
+int32_t rm_aerobasic_tas_from_cas_at_altitude(double cas, double altitude, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `tas_from_cas_at_altitude` (SI units) to out (1 value). */
+int32_t rm_aerobasic_tas_from_cas_at_altitude_f32(float cas, float altitude, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `cas_from_tas_at_altitude` (SI units) to out (1 value). */
+int32_t rm_aerobasic_cas_from_tas_at_altitude(double tas, double altitude, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `cas_from_tas_at_altitude` (SI units) to out (1 value). */
+int32_t rm_aerobasic_cas_from_tas_at_altitude_f32(float tas, float altitude, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `eas_from_cas_at_altitude` (SI units) to out (1 value). */
+int32_t rm_aerobasic_eas_from_cas_at_altitude(double cas, double altitude, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `eas_from_cas_at_altitude` (SI units) to out (1 value). */
+int32_t rm_aerobasic_eas_from_cas_at_altitude_f32(float cas, float altitude, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `dynamic_pressure_at_altitude` (SI units) to out (1 value). */
+int32_t rm_aerobasic_dynamic_pressure_at_altitude(double mach, double altitude, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `dynamic_pressure_at_altitude` (SI units) to out (1 value). */
+int32_t rm_aerobasic_dynamic_pressure_at_altitude_f32(float mach, float altitude, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `sutherland_viscosity` (SI units) to out (1 value). */
+int32_t rm_aerobasic_sutherland_viscosity(double t, double mu_ref, double t_ref, double s, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `sutherland_viscosity` (SI units) to out (1 value). */
+int32_t rm_aerobasic_sutherland_viscosity_f32(float t, float mu_ref, float t_ref, float s, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `kinematic_viscosity` (SI units) to out (1 value). */
+int32_t rm_aerobasic_kinematic_viscosity(double mu, double density, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `kinematic_viscosity` (SI units) to out (1 value). */
+int32_t rm_aerobasic_kinematic_viscosity_f32(float mu, float density, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `reynolds_number` (SI units) to out (1 value). */
+int32_t rm_aerobasic_reynolds_number(double density, double speed, double length, double mu, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `reynolds_number` (SI units) to out (1 value). */
+int32_t rm_aerobasic_reynolds_number_f32(float density, float speed, float length, float mu, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `reynolds_per_length` (SI units) to out (1 value). */
+int32_t rm_aerobasic_reynolds_per_length(double mach, double static_pressure, double temperature, double mu, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the result of `reynolds_per_length` (SI units) to out (1 value). */
+int32_t rm_aerobasic_reynolds_per_length_f32(float mach, float static_pressure, float temperature, float mu, float *out, RmAerobasicErrorDetail *detail);
+>>>>>>> origin/dev-001
 /* Extracts the low-byte error kind from a packed code. */
 int32_t rm_aerobasic_error_kind(int32_t code);
 /* Returns a static, zero-terminated error kind name. */
