@@ -160,62 +160,37 @@ is
       Good := True;
    end Check_Input;
 
-   procedure Hess_Smith
-     (Nodes  : Real_Array;
-      Alpha  : Real;
-      Work   : in out Real_Array;
-      Cp     : in out Real_Array;
-      Result : out Result_Array;
-      Ok     : out Boolean;
-      E      : out Error)
-   is
-      Nn  : constant Natural := Nodes'Length / 2;
-      N   : constant Natural := Nn - 1;
-      W   : constant Natural := N + 2;
-      Len : constant Natural := (N + 1) * W;
-      Ux  : Real := 0.0;
-      Uy  : Real := 0.0;
-      B   : constant Natural := Work'First;
-      C   : constant Natural := Cp'First;
-      F0  : constant Natural := Nodes'First;
-
-      function X (J : Natural) return Real
-      is (Nodes (F0 + 2 * J));
-      function Y (J : Natural) return Real
-      is (Nodes (F0 + 2 * J + 1));
-      function Pan (J : Natural) return Panel_Data
-      is (Make (X (J), Y (J), X (J + 1), Y (J + 1)));
-
-      Chord  : Real := 0.0;
-      Total  : Real := 0.0;
-      Fx, Fy : Real := 0.0;
-      Mz     : Real := 0.0;
-      Gv     : Real;
-      Src    : Real;
-      Vtx    : Real;
-      Src1   : Real;
-      Vtx1   : Real;
-      Vt     : Real;
-      Q      : Real;
-      Px, Py : Real;
-      Pc     : Panel_Data;
-      Good   : Boolean;
+   --  Corner pair J of the node list, as one panel.
+   function Pan_At (Nodes : Real_Array; J : Natural) return Panel_Data is
+      F0 : constant Natural := Nodes'First;
    begin
-      Ok := False;
-      Result := [others => 0.0];
-      Check_Input (Nodes, Alpha, Work'Length, Cp'Length, E, Good);
-      if not Good then
-         return;
-      end if;
-      Ux := Fn.Cos (Alpha);
-      Uy := Fn.Sin (Alpha);
+      return
+        Make
+          (Nodes (F0 + 2 * J),
+           Nodes (F0 + 2 * J + 1),
+           Nodes (F0 + 2 * J + 2),
+           Nodes (F0 + 2 * J + 3));
+   end Pan_At;
 
-      --  Assemble: rows 0 .. N - 1 are no-penetration, row N is Kutta.
+   --  Fills the no-penetration rows and the Kutta row of the matrix.
+   procedure Assemble
+     (Nodes : Real_Array;
+      N, W  : Natural;
+      B     : Natural;
+      Ux    : Real;
+      Uy    : Real;
+      Work  : in out Real_Array)
+   is
+      Gv         : Real;
+      Src, Vtx   : Real;
+      Src1, Vtx1 : Real;
+      Pc         : Panel_Data;
+   begin
       for I in 0 .. N - 1 loop
-         Pc := Pan (I);
+         Pc := Pan_At (Nodes, I);
          Gv := 0.0;
          for J in 0 .. N - 1 loop
-            Influence (Pc, Pan (J), I = J, Pc.Nx, Pc.Ny, Src, Vtx);
+            Influence (Pc, Pan_At (Nodes, J), I = J, Pc.Nx, Pc.Ny, Src, Vtx);
             Work (B + I * W + J) := Src;
             Gv := Gv + Vtx;
          end loop;
@@ -223,13 +198,14 @@ is
          Work (B + I * W + N + 1) := -(Ux * Pc.Nx + Uy * Pc.Ny);
       end loop;
       declare
-         F : constant Panel_Data := Pan (0);
-         L : constant Panel_Data := Pan (N - 1);
+         F : constant Panel_Data := Pan_At (Nodes, 0);
+         L : constant Panel_Data := Pan_At (Nodes, N - 1);
       begin
          Gv := 0.0;
          for J in 0 .. N - 1 loop
-            Influence (F, Pan (J), J = 0, F.Tx, F.Ty, Src, Vtx);
-            Influence (L, Pan (J), J = N - 1, L.Tx, L.Ty, Src1, Vtx1);
+            Influence (F, Pan_At (Nodes, J), J = 0, F.Tx, F.Ty, Src, Vtx);
+            Influence
+              (L, Pan_At (Nodes, J), J = N - 1, L.Tx, L.Ty, Src1, Vtx1);
             Work (B + N * W + J) := Src + Src1;
             Gv := Gv + (Vtx + Vtx1);
          end loop;
@@ -237,27 +213,32 @@ is
          Work (B + N * W + N + 1) :=
            -((Ux * F.Tx + Uy * F.Ty) + (Ux * L.Tx + Uy * L.Ty));
       end;
-      if not All_Finite (Work (B .. B + Len - 1)) then
-         E := (Kind => Not_Finite);
-         return;
-      end if;
+   end Assemble;
 
-      --  Solve, then the pressures and the coefficients.
-      declare
-         Sub_Ok : Boolean;
-      begin
-         Lin.Solve_Dense (Work (B .. B + Len - 1), N + 1, Sub_Ok, E);
-         if not Sub_Ok then
-            return;
-         end if;
-      end;
-      Gv := Work (B + Len - 1);
+   --  Pressure coefficient of each panel, from the solved strengths.
+   procedure Surface_Cp
+     (Nodes : Real_Array;
+      N, W  : Natural;
+      B     : Natural;
+      C     : Natural;
+      Ux    : Real;
+      Uy    : Real;
+      Gv    : Real;
+      Work  : Real_Array;
+      Cp    : in out Real_Array;
+      Ok    : out Boolean;
+      E     : out Error)
+   is
+      Vt, Q, Src, Vtx : Real;
+      Pc              : Panel_Data;
+   begin
+      Ok := False;
       for I in 0 .. N - 1 loop
-         Pc := Pan (I);
+         Pc := Pan_At (Nodes, I);
          Vt := Ux * Pc.Tx + Uy * Pc.Ty;
          for J in 0 .. N - 1 loop
             Q := Work (B + J * W + N + 1);
-            Influence (Pc, Pan (J), I = J, Pc.Tx, Pc.Ty, Src, Vtx);
+            Influence (Pc, Pan_At (Nodes, J), I = J, Pc.Tx, Pc.Ty, Src, Vtx);
             Vt := Vt + (Q * Src + Gv * Vtx);
          end loop;
          Q := 1.0 - Vt * Vt;
@@ -267,11 +248,28 @@ is
          end if;
          Cp (C + I) := Q;
       end loop;
+      Ok := True;
+   end Surface_Cp;
 
-      --  Chord and integrated coefficients.
+   --  Lift and moment coefficients from the pressures on the panels.
+   procedure Integrate
+     (Nodes  : Real_Array;
+      N      : Natural;
+      Gv     : Real;
+      Ux     : Real;
+      Uy     : Real;
+      C      : Natural;
+      Cp     : Real_Array;
+      Result : out Result_Array)
+   is
+      Chord, Total, Fx, Fy, Mz : Real := 0.0;
+      Px, Py                   : Real;
+      Pc                       : Panel_Data;
+   begin
+      Result := [others => 0.0];
       Chord := Chord_Of (Nodes, N);
       for J in 0 .. N - 1 loop
-         Pc := Pan (J);
+         Pc := Pan_At (Nodes, J);
          Total := Total + Pc.Len;
          Px := -Cp (C + J) * Pc.Nx * Pc.Len;
          Py := -Cp (C + J) * Pc.Ny * Pc.Len;
@@ -282,6 +280,52 @@ is
       Result (0) := (Gv + Gv) * Total / Chord;
       Result (1) := (Ux * Fy - Uy * Fx) / Chord;
       Result (2) := -Mz / (Chord * Chord);
+   end Integrate;
+
+   procedure Hess_Smith
+     (Nodes  : Real_Array;
+      Alpha  : Real;
+      Work   : in out Real_Array;
+      Cp     : in out Real_Array;
+      Result : out Result_Array;
+      Ok     : out Boolean;
+      E      : out Error)
+   is
+      Nn     : constant Natural := Nodes'Length / 2;
+      N      : constant Natural := Nn - 1;
+      W      : constant Natural := N + 2;
+      Len    : constant Natural := (N + 1) * W;
+      B      : constant Natural := Work'First;
+      C      : constant Natural := Cp'First;
+      Ux     : Real;
+      Uy     : Real;
+      Gv     : Real;
+      Good   : Boolean;
+      Sub_Ok : Boolean;
+   begin
+      Ok := False;
+      Result := [others => 0.0];
+      Check_Input (Nodes, Alpha, Work'Length, Cp'Length, E, Good);
+      if not Good then
+         return;
+      end if;
+      Ux := Fn.Cos (Alpha);
+      Uy := Fn.Sin (Alpha);
+      Assemble (Nodes, N, W, B, Ux, Uy, Work);
+      if not All_Finite (Work (B .. B + Len - 1)) then
+         E := (Kind => Not_Finite);
+         return;
+      end if;
+      Lin.Solve_Dense (Work (B .. B + Len - 1), N + 1, Sub_Ok, E);
+      if not Sub_Ok then
+         return;
+      end if;
+      Gv := Work (B + Len - 1);
+      Surface_Cp (Nodes, N, W, B, C, Ux, Uy, Gv, Work, Cp, Sub_Ok, E);
+      if not Sub_Ok then
+         return;
+      end if;
+      Integrate (Nodes, N, Gv, Ux, Uy, C, Cp, Result);
       for K in Result'Range loop
          if not Ops.Is_Finite (Result (K)) then
             Result := [others => 0.0];
