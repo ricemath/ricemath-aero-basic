@@ -77,6 +77,33 @@ is
         + (Vs * Other.Ty - Us * Other.Ny) * Dy;
    end Influence;
 
+   --  True when every value of A is finite. Moved out of Hess_Smith to keep its complexity low.
+   function All_Finite (A : Real_Array) return Boolean is
+   begin
+      for V of A loop
+         if not Ops.Is_Finite (V) then
+            return False;
+         end if;
+      end loop;
+      return True;
+   end All_Finite;
+
+   --  Longest distance from the first node to a later node. Moved out of Hess_Smith
+   --  to keep its complexity low; N is the panel count.
+   function Chord_Of (Nodes : Real_Array; N : Natural) return Real is
+      F0    : constant Natural := Nodes'First;
+      Chord : Real := 0.0;
+      Dx    : Real;
+      Dy    : Real;
+   begin
+      for J in 0 .. N loop
+         Dx := Nodes (F0 + 2 * J) - Nodes (F0);
+         Dy := Nodes (F0 + 2 * J + 1) - Nodes (F0 + 1);
+         Chord := Real'Max (Chord, Fn.Sqrt (Dx * Dx + Dy * Dy));
+      end loop;
+      return Chord;
+   end Chord_Of;
+
    --  Input checks of Hess_Smith, moved out to keep its complexity low.
    --  Good is True when every input is valid; E holds the error otherwise.
    procedure Check_Input
@@ -208,12 +235,10 @@ is
          Work (B + N * W + N + 1) :=
            -((Ux * F.Tx + Uy * F.Ty) + (Ux * L.Tx + Uy * L.Ty));
       end;
-      for V of Work (B .. B + Len - 1) loop
-         if not Ops.Is_Finite (V) then
-            E := (Kind => Not_Finite);
-            return;
-         end if;
-      end loop;
+      if not All_Finite (Work (B .. B + Len - 1)) then
+         E := (Kind => Not_Finite);
+         return;
+      end if;
 
       --  Solve, then the pressures and the coefficients.
       declare
@@ -242,15 +267,7 @@ is
       end loop;
 
       --  Chord and integrated coefficients.
-      for J in 0 .. N loop
-         Chord :=
-           Real'Max
-             (Chord,
-              Fn.Sqrt
-                ((X (J) - X (0))
-                 * (X (J) - X (0))
-                 + (Y (J) - Y (0)) * (Y (J) - Y (0))));
-      end loop;
+      Chord := Chord_Of (Nodes, N);
       for J in 0 .. N - 1 loop
          Pc := Pan (J);
          Total := Total + Pc.Len;
