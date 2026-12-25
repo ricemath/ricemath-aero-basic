@@ -267,6 +267,8 @@ node --test tools/lint/check-lints.test.mjs
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
+step "Ada uncertainty coverage test and user page test (from the repository root)"
+python3 -m pytest -q -p no:cacheprovider tests/test_bdd_ada_uncertainty_coverage.py tests/test_bdd_ada_uncertainty_docs.py
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
