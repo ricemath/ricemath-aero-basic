@@ -42,6 +42,10 @@ is
       Note     : Note_Record;
    end record;
 
+   --  The outputs of a function with more than one output, in the order of
+   --  the C header.
+   type Result_List is array (Positive range <>) of Measured_Result;
+
    --  The value, or Unavailable_Output when the output has no value.
    function Get_Value (R : Measured_Result) return Real;
    function Get_Std_Dev (R : Measured_Result) return Real;
