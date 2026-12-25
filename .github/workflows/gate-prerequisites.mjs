@@ -299,7 +299,7 @@ test('CI setup installs the gate prerequisites and fetches locked manifests', ()
   const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
   for (const line of [
     'set -euo pipefail',
-    'sudo apt-get install -y build-essential clang-tidy cppcheck gnat gprbuild libaunit-dev gnucobol openjdk-22-jdk-headless dotnet-sdk-10.0',
+    'sudo apt-get install -y build-essential clang-tidy cppcheck gnat gprbuild libaunit-dev gnucobol gfortran fortran-fpm openjdk-22-jdk-headless dotnet-sdk-10.0',
     'rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown',
     'sudo npm install --global typescript@5.9.3',
     'python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0',
@@ -494,7 +494,7 @@ const SETUP_FOR_TOOL = {
   'c++': 'build-essential', 'g++': 'build-essential', gcc: 'build-essential', cc: 'build-essential',
   'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', ruff: 'ruff==', tsc: 'typescript@',
   eslint: 'eslint@', prettier: 'prettier@',
-  cobc: 'gnucobol', gnat: 'gnat', gprbuild: 'gprbuild', gnatformat: 'gnatformat', gnatcheck: 'gnatcheck',
+  cobc: 'gnucobol', fpm: 'fortran-fpm', gfortran: 'gfortran', gnat: 'gnat', gprbuild: 'gprbuild', gnatformat: 'gnatformat', gnatcheck: 'gnatcheck',
   dotnet: 'dotnet-sdk-10.0', jar: 'openjdk-22-jdk', gnatprove: 'gnatprove', java: 'openjdk-22-jdk', javac: 'openjdk-22-jdk', javadoc: 'openjdk-22-jdk',
 };
 

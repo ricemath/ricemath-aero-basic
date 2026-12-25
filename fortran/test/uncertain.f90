@@ -259,6 +259,40 @@ contains
         call agree(r(1)%gradient(1), g(1), 'fourier gradient 1')
         call agree(r(1)%gradient(2), g(2), 'fourier gradient 2')
         call agree(r(1)%std_dev, want_sd, 'fourier std_dev')
+      case ('kp_delta_star_ratio', 'kp_theta_ratio', 'kp_wall_shear_parameter')
+        read (line(t2 + 1:t3 - 1), *) v(1)
+        read (line(t3 + 1:t4 - 1), *) s(1)
+        read (line(t4 + 1:t5 - 1), *) g(1)
+        read (line(t5 + 1:), *) want_sd
+        select case (trim(name))
+        case ('kp_delta_star_ratio')
+          call aerobasic_kp_delta_star_ratio(measured(v(1), s(1)), r, status)
+        case ('kp_theta_ratio')
+          call aerobasic_kp_theta_ratio(measured(v(1), s(1)), r, status)
+        case default
+          call aerobasic_kp_wall_shear_parameter(measured(v(1), s(1)), r, status)
+        end select
+        call agree(r(out + 1)%gradient(1), g(1), 'kp gradient')
+        call agree(r(out + 1)%std_dev, want_sd, 'kp std_dev')
+      case ('ludwieg_tillmann_cf')
+        read (line(t2 + 1:t3 - 1), *) v(1:2)
+        read (line(t3 + 1:t4 - 1), *) s(1:2)
+        read (line(t4 + 1:t5 - 1), *) g(1:2)
+        read (line(t5 + 1:), *) want_sd
+        call aerobasic_ludwieg_tillmann_cf(measured(v(1), s(1)), measured(v(2), s(2)), r, status)
+        call agree(r(out + 1)%gradient(1), g(1), 'ludwieg gradient 1')
+        call agree(r(out + 1)%gradient(2), g(2), 'ludwieg gradient 2')
+        call agree(r(out + 1)%std_dev, want_sd, 'ludwieg std_dev')
+      case ('thwaites_lambda')
+        read (line(t2 + 1:t3 - 1), *) v
+        read (line(t3 + 1:t4 - 1), *) s
+        read (line(t4 + 1:t5 - 1), *) g
+        read (line(t5 + 1:), *) want_sd
+        call aerobasic_thwaites_lambda(measured(v(1), s(1)), measured(v(2), s(2)), measured(v(3), s(3)), r, status)
+        call agree(r(out + 1)%gradient(1), g(1), 'lambda gradient 1')
+        call agree(r(out + 1)%gradient(2), g(2), 'lambda gradient 2')
+        call agree(r(out + 1)%gradient(3), g(3), 'lambda gradient 3')
+        call agree(r(out + 1)%std_dev, want_sd, 'lambda std_dev')
       case default
         cycle
       end select

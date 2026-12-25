@@ -235,6 +235,56 @@ module ricemath_aerobasic_uncertain
       type(rm_aerobasic_detail), intent(inout) :: detail
       integer(c_int32_t) :: rc
     end function c_naca6_mean_line_g_h
+    function c_kp_delta_star_ratio(values, std_devs, corr, out, out_grad, detail) &
+        bind(C, name="rm_aerobasic_kp_delta_star_ratio_propagate") result(rc)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: corr
+      type(measured_out_c), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out_grad(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function c_kp_delta_star_ratio
+    function c_kp_theta_ratio(values, std_devs, corr, out, out_grad, detail) &
+        bind(C, name="rm_aerobasic_kp_theta_ratio_propagate") result(rc)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: corr
+      type(measured_out_c), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out_grad(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function c_kp_theta_ratio
+    function c_kp_wall_shear_parameter(values, std_devs, corr, out, out_grad, detail) &
+        bind(C, name="rm_aerobasic_kp_wall_shear_parameter_propagate") result(rc)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: corr
+      type(measured_out_c), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out_grad(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function c_kp_wall_shear_parameter
+    function c_ludwieg_tillmann_cf(values, std_devs, corr, out, out_grad, detail) &
+        bind(C, name="rm_aerobasic_ludwieg_tillmann_cf_propagate") result(rc)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: corr
+      type(measured_out_c), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out_grad(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function c_ludwieg_tillmann_cf
+    function c_thwaites_lambda(values, std_devs, corr, out, out_grad, detail) &
+        bind(C, name="rm_aerobasic_thwaites_lambda_propagate") result(rc)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: corr
+      type(measured_out_c), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out_grad(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function c_thwaites_lambda
   end interface
 
   private :: c_note_text, c_strlen_u, measured_out_c, finish_u, short_output_u, corr_pointer, unpack, c_text
@@ -254,7 +304,12 @@ module ricemath_aerobasic_uncertain
     measured_naca6_mean_line, &
     measured_naca6_mean_line_g_h, &
     measured_thin_naca4, &
-    measured_thin_naca4_fourier
+    measured_thin_naca4_fourier, &
+    measured_kp_delta_star_ratio, &
+    measured_kp_theta_ratio, &
+    measured_kp_wall_shear_parameter, &
+    measured_ludwieg_tillmann_cf, &
+    measured_thwaites_lambda
   public :: aerobasic_note_text, aerobasic_available
 
   interface aerobasic_naca4_thickness
@@ -308,6 +363,21 @@ module ricemath_aerobasic_uncertain
   interface aerobasic_naca6_mean_line_g_h
     module procedure measured_naca6_mean_line_g_h
   end interface aerobasic_naca6_mean_line_g_h
+  interface aerobasic_kp_delta_star_ratio
+    module procedure measured_kp_delta_star_ratio
+  end interface aerobasic_kp_delta_star_ratio
+  interface aerobasic_kp_theta_ratio
+    module procedure measured_kp_theta_ratio
+  end interface aerobasic_kp_theta_ratio
+  interface aerobasic_kp_wall_shear_parameter
+    module procedure measured_kp_wall_shear_parameter
+  end interface aerobasic_kp_wall_shear_parameter
+  interface aerobasic_ludwieg_tillmann_cf
+    module procedure measured_ludwieg_tillmann_cf
+  end interface aerobasic_ludwieg_tillmann_cf
+  interface aerobasic_thwaites_lambda
+    module procedure measured_thwaites_lambda
+  end interface aerobasic_thwaites_lambda
 
 contains
 
@@ -935,5 +1005,150 @@ contains
     call finish_u(status, det, field)
     if (status == 0) call unpack(2, 1, co, g, names, out)
   end subroutine measured_naca6_mean_line_g_h
+
+  subroutine measured_kp_delta_star_ratio(lambda, out, status, field, corr)
+    type(measured), intent(in) :: lambda
+    type(measured_result), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(1), s(1), g(1, 1), ctmp(1, 1)
+    type(measured_out_c) :: co(1)
+    type(c_ptr) :: cp
+    type(rm_aerobasic_detail) :: det
+    logical :: ok
+    character(len=16), parameter :: names(1) = [character(len=16) :: "lambda"]
+    if (size(out) < 1) then
+      call short_output_u(status, field)
+      return
+    end if
+    v = [lambda%value]
+    s = [lambda%std_dev]
+    call corr_pointer(corr, 1, ctmp, cp, ok)
+    if (.not. ok) then
+      status = RM_AEROBASIC_INVALID_INPUT
+      if (present(field)) field = 'corr'
+      return
+    end if
+    status = c_kp_delta_star_ratio(v, s, cp, co, g, det)
+    call finish_u(status, det, field)
+    if (status == 0) call unpack(1, 1, co, g, names, out)
+  end subroutine measured_kp_delta_star_ratio
+
+  subroutine measured_kp_theta_ratio(lambda, out, status, field, corr)
+    type(measured), intent(in) :: lambda
+    type(measured_result), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(1), s(1), g(1, 1), ctmp(1, 1)
+    type(measured_out_c) :: co(1)
+    type(c_ptr) :: cp
+    type(rm_aerobasic_detail) :: det
+    logical :: ok
+    character(len=16), parameter :: names(1) = [character(len=16) :: "lambda"]
+    if (size(out) < 1) then
+      call short_output_u(status, field)
+      return
+    end if
+    v = [lambda%value]
+    s = [lambda%std_dev]
+    call corr_pointer(corr, 1, ctmp, cp, ok)
+    if (.not. ok) then
+      status = RM_AEROBASIC_INVALID_INPUT
+      if (present(field)) field = 'corr'
+      return
+    end if
+    status = c_kp_theta_ratio(v, s, cp, co, g, det)
+    call finish_u(status, det, field)
+    if (status == 0) call unpack(1, 1, co, g, names, out)
+  end subroutine measured_kp_theta_ratio
+
+  subroutine measured_kp_wall_shear_parameter(lambda, out, status, field, corr)
+    type(measured), intent(in) :: lambda
+    type(measured_result), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(1), s(1), g(1, 1), ctmp(1, 1)
+    type(measured_out_c) :: co(1)
+    type(c_ptr) :: cp
+    type(rm_aerobasic_detail) :: det
+    logical :: ok
+    character(len=16), parameter :: names(1) = [character(len=16) :: "lambda"]
+    if (size(out) < 1) then
+      call short_output_u(status, field)
+      return
+    end if
+    v = [lambda%value]
+    s = [lambda%std_dev]
+    call corr_pointer(corr, 1, ctmp, cp, ok)
+    if (.not. ok) then
+      status = RM_AEROBASIC_INVALID_INPUT
+      if (present(field)) field = 'corr'
+      return
+    end if
+    status = c_kp_wall_shear_parameter(v, s, cp, co, g, det)
+    call finish_u(status, det, field)
+    if (status == 0) call unpack(1, 1, co, g, names, out)
+  end subroutine measured_kp_wall_shear_parameter
+
+  subroutine measured_ludwieg_tillmann_cf(h, re_theta, out, status, field, corr)
+    type(measured), intent(in) :: h, re_theta
+    type(measured_result), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(2), s(2), g(2, 1), ctmp(2, 2)
+    type(measured_out_c) :: co(1)
+    type(c_ptr) :: cp
+    type(rm_aerobasic_detail) :: det
+    logical :: ok
+    character(len=16), parameter :: names(2) = [character(len=16) :: "h", "re_theta"]
+    if (size(out) < 1) then
+      call short_output_u(status, field)
+      return
+    end if
+    v = [h%value, re_theta%value]
+    s = [h%std_dev, re_theta%std_dev]
+    call corr_pointer(corr, 2, ctmp, cp, ok)
+    if (.not. ok) then
+      status = RM_AEROBASIC_INVALID_INPUT
+      if (present(field)) field = 'corr'
+      return
+    end if
+    status = c_ludwieg_tillmann_cf(v, s, cp, co, g, det)
+    call finish_u(status, det, field)
+    if (status == 0) call unpack(1, 2, co, g, names, out)
+  end subroutine measured_ludwieg_tillmann_cf
+
+  subroutine measured_thwaites_lambda(theta, nu, dudx, out, status, field, corr)
+    type(measured), intent(in) :: theta, nu, dudx
+    type(measured_result), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double) :: v(3), s(3), g(3, 1), ctmp(3, 3)
+    type(measured_out_c) :: co(1)
+    type(c_ptr) :: cp
+    type(rm_aerobasic_detail) :: det
+    logical :: ok
+    character(len=16), parameter :: names(3) = [character(len=16) :: "theta", "nu", "dudx"]
+    if (size(out) < 1) then
+      call short_output_u(status, field)
+      return
+    end if
+    v = [theta%value, nu%value, dudx%value]
+    s = [theta%std_dev, nu%std_dev, dudx%std_dev]
+    call corr_pointer(corr, 3, ctmp, cp, ok)
+    if (.not. ok) then
+      status = RM_AEROBASIC_INVALID_INPUT
+      if (present(field)) field = 'corr'
+      return
+    end if
+    status = c_thwaites_lambda(v, s, cp, co, g, det)
+    call finish_u(status, det, field)
+    if (status == 0) call unpack(1, 3, co, g, names, out)
+  end subroutine measured_thwaites_lambda
 
 end module ricemath_aerobasic_uncertain
