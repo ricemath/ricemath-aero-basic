@@ -107,6 +107,8 @@ package body Uncertain_Tests is
       Plain  : Real;
       Ry, Rz : N.Measured_Result;
       Raised : Boolean := False;
+      use type W.Unc.Note_Kind;
+      use type N.Unc.Note_Kind;
       Pi     : constant Real := 3.14159265358979323846;
       Pa     : constant Real := Pi * 8.0;
       D      : constant Real := 1.0 + 6.3 / Pa;
