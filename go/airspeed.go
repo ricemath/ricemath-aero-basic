@@ -284,3 +284,112 @@ func FeetToM[T Float](feet T) (T, error) {
 	}
 	return out64[T](toF64(feet)*0.3048, nil)
 }
+
+// atAltitude gives the temperature (K) and pressure (Pa) of the standard atmosphere at the altitude h (m).
+// It gives an InvalidInputError named h when h is out of range.
+func atAltitude[T Float](h T) (float64, float64, error) {
+	a, err := StandardAtmosphere(h)
+	if err != nil {
+		return 0, 0, err
+	}
+	return toF64(a.Temperature), toF64(a.Pressure), nil
+}
+
+// ImpactPressureAtAltitude gives qc in Pa from a Mach number and a geopotential altitude in m (-5000 to 84852).
+func ImpactPressureAtAltitude[T Float](mach, altitude T) (T, error) {
+	if err := checkMach(mach); err != nil {
+		return 0, err
+	}
+	_, p, err := atAltitude(altitude)
+	if err != nil {
+		return 0, err
+	}
+	return ImpactPressure(mach, fromF64[T](p))
+}
+
+// CasFromMachAtAltitude gives the calibrated airspeed in m/s from a Mach number and a geopotential altitude in m (-5000 to 84852).
+func CasFromMachAtAltitude[T Float](mach, altitude T) (T, error) {
+	if err := checkMach(mach); err != nil {
+		return 0, err
+	}
+	_, p, err := atAltitude(altitude)
+	if err != nil {
+		return 0, err
+	}
+	return out64[T](casFromMach64(toF64(mach), p))
+}
+
+// MachFromCasAtAltitude gives the Mach number from the calibrated airspeed (m/s) and a geopotential altitude in m (-5000 to 84852).
+func MachFromCasAtAltitude[T Float](cas, altitude T) (T, error) {
+	if err := checkNonneg("cas", cas); err != nil {
+		return 0, err
+	}
+	_, p, err := atAltitude(altitude)
+	if err != nil {
+		return 0, err
+	}
+	return out64[T](machFromCas64(toF64(cas), p))
+}
+
+// TasFromMachAtAltitude gives the true airspeed in m/s from a Mach number and a geopotential altitude in m (-5000 to 84852).
+func TasFromMachAtAltitude[T Float](mach, altitude T) (T, error) {
+	if err := checkMach(mach); err != nil {
+		return 0, err
+	}
+	t, _, err := atAltitude(altitude)
+	if err != nil {
+		return 0, err
+	}
+	return out64[T](toF64(mach)*airSound(t), nil)
+}
+
+// TasFromCasAtAltitude gives the true airspeed in m/s from the calibrated airspeed (m/s) and a geopotential altitude in m (-5000 to 84852).
+func TasFromCasAtAltitude[T Float](cas, altitude T) (T, error) {
+	if err := checkNonneg("cas", cas); err != nil {
+		return 0, err
+	}
+	t, p, err := atAltitude(altitude)
+	if err != nil {
+		return 0, err
+	}
+	m, err := machFromCas64(toF64(cas), p)
+	return out64[T](m*airSound(t), err)
+}
+
+// CasFromTasAtAltitude gives the calibrated airspeed in m/s from the true airspeed (m/s) and a geopotential altitude in m (-5000 to 84852).
+func CasFromTasAtAltitude[T Float](tas, altitude T) (T, error) {
+	if err := checkNonneg("tas", tas); err != nil {
+		return 0, err
+	}
+	t, p, err := atAltitude(altitude)
+	if err != nil {
+		return 0, err
+	}
+	return out64[T](casFromMach64(toF64(tas)/airSound(t), p))
+}
+
+// EasFromCasAtAltitude gives the equivalent airspeed in m/s from the calibrated airspeed (m/s) and a geopotential altitude in m (-5000 to 84852).
+func EasFromCasAtAltitude[T Float](cas, altitude T) (T, error) {
+	if err := checkNonneg("cas", cas); err != nil {
+		return 0, err
+	}
+	_, p, err := atAltitude(altitude)
+	if err != nil {
+		return 0, err
+	}
+	m, err := machFromCas64(toF64(cas), p)
+	return out64[T](airA0()*m*math.Sqrt(p/airP0), err)
+}
+
+// DynamicPressureAtAltitude gives q = 0.7 P M^2 in Pa from a Mach number and a geopotential altitude in m (-5000 to 84852).
+func DynamicPressureAtAltitude[T Float](mach, altitude T) (T, error) {
+	if err := checkMach(mach); err != nil {
+		return 0, err
+	}
+	_, p, err := atAltitude(altitude)
+	if err != nil {
+		return 0, err
+	}
+	m := toF64(mach)
+	return out64[T](airGamma/2*p*m*m, nil)
+}

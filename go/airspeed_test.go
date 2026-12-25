@@ -148,3 +148,62 @@ func TestAirspeedInvalidInput(t *testing.T) {
 		t.Errorf("speed: %v", err)
 	}
 }
+
+// TestAirspeedAtAltitudeUsesTheAtmosphere replays the Rust test `at_altitude_forms_use_the_atmosphere`:
+// the reference pressure and temperature at 11000 m come from the atmosphere reference file.
+func TestAirspeedAtAltitudeUsesTheAtmosphere(t *testing.T) {
+	a, err := StandardAtmosphere(11000.0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, tk := a.Pressure, a.Temperature
+	near := func(name string, got, want float64, e error) {
+		t.Helper()
+		if e != nil || math.Abs(got-want) > 1e-12*math.Abs(want)+1e-300 {
+			t.Errorf("%s: got %v want %v (%v)", name, got, want, e)
+		}
+	}
+	g, e := CasFromMachAtAltitude(0.8, 11000.0)
+	w, _ := CasFromMach(0.8, p)
+	near("cas_from_mach", g, w, e)
+	g, e = ImpactPressureAtAltitude(0.8, 11000.0)
+	w, _ = ImpactPressure(0.8, p)
+	near("impact_pressure", g, w, e)
+	g, e = DynamicPressureAtAltitude(0.8, 11000.0)
+	w, _ = DynamicPressure(0.8, p)
+	near("dynamic_pressure", g, w, e)
+	g, e = TasFromMachAtAltitude(0.8, 11000.0)
+	near("tas_from_mach", g, 0.8*a.SpeedOfSound, e)
+	cas, _ := CasFromMach(0.8, p)
+	g, e = MachFromCasAtAltitude(cas, 11000.0)
+	w, _ = MachFromCas(cas, p)
+	near("mach_from_cas", g, w, e)
+	tas, e := TasFromCasAtAltitude(cas, 11000.0)
+	w, _ = TasFromCas(cas, p, tk)
+	near("tas_from_cas", tas, w, e)
+	g, e = CasFromTasAtAltitude(tas, 11000.0)
+	near("cas_from_tas", g, cas, e)
+	g, e = EasFromCasAtAltitude(cas, 11000.0)
+	w, _ = EasFromCas(cas, p)
+	near("eas_from_cas", g, w, e)
+	f32, e := CasFromMachAtAltitude(float32(0.8), float32(11000))
+	if e != nil || math.Abs(float64(f32)-cas) > 1e-5*cas {
+		t.Errorf("f32 %v %v", f32, e)
+	}
+}
+
+func TestAirspeedAtAltitudeInvalidInput(t *testing.T) {
+	var in *InvalidInputError
+	if _, err := CasFromMachAtAltitude(0.8, 90000.0); !errors.As(err, &in) || in.Name != "h" {
+		t.Errorf("altitude: %v", err)
+	}
+	if _, err := TasFromMachAtAltitude(-1.0, 0.0); !errors.As(err, &in) || in.Name != "mach" {
+		t.Errorf("mach: %v", err)
+	}
+	if _, err := MachFromCasAtAltitude(-1.0, 0.0); !errors.As(err, &in) || in.Name != "cas" {
+		t.Errorf("cas: %v", err)
+	}
+	if _, err := CasFromTasAtAltitude(-1.0, 0.0); !errors.As(err, &in) || in.Name != "tas" {
+		t.Errorf("tas: %v", err)
+	}
+}

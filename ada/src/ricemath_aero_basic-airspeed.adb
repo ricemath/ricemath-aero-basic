@@ -1,4 +1,5 @@
 with Ada.Numerics.Generic_Elementary_Functions;
+with Ricemath_Aero_Basic.Atmosphere;
 with Ricemath_Aero_Basic.Float_Ops;
 with Ricemath_Aero_Basic.Solve;
 
@@ -8,6 +9,7 @@ is
    package Ops is new Ricemath_Aero_Basic.Float_Ops (Real);
    package W is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
    package S is new Ricemath_Aero_Basic.Solve (Long_Float);
+   package Atm is new Ricemath_Aero_Basic.Atmosphere (Long_Float);
 
    Air_Gamma : constant Long_Float := 1.4;
    Air_T0    : constant Long_Float := 288.15;
@@ -519,4 +521,150 @@ is
       Output (Long_Float (Feet) * 0.3048, Result, Ok, E);
    end Feet_To_M;
 
+   --  The standard T and P at Altitude (the _at_altitude forms).
+   procedure Air_At
+     (Altitude : Real;
+      T, P     : out Long_Float;
+      Ok       : in out Boolean;
+      E        : in out Error)
+   is
+      S   : Atm.State;
+      Ok2 : Boolean;
+   begin
+      T := 0.0;
+      P := 1.0;
+      if not Ok then
+         return;
+      end if;
+      Atm.Standard_Atmosphere (Long_Float (Altitude), S, Ok2, E);
+      if not Ok2 then
+         Ok := False;
+         return;
+      end if;
+      T := S (0);
+      P := S (1);
+   end Air_At;
+
+   procedure Cas_From_Mach_At_Altitude
+     (Mach, Altitude : Real;
+      Result         : out Real;
+      Ok             : out Boolean;
+      E              : out Error)
+   is
+      T, P, V : Long_Float;
+   begin
+      Ok := True;
+      Nonneg ("mach", Mach, Ok, E);
+      Air_At (Altitude, T, P, Ok, E);
+      V := 0.0;
+      if Ok then
+         Cas_From_Mach_64 (Long_Float (Mach), P, V, Ok, E);
+      end if;
+      Output (V, Result, Ok, E);
+   end Cas_From_Mach_At_Altitude;
+
+   procedure Mach_From_Cas_At_Altitude
+     (Cas, Altitude : Real; Result : out Real; Ok : out Boolean; E : out Error)
+   is
+      T, P, V : Long_Float;
+   begin
+      Ok := True;
+      Nonneg ("cas", Cas, Ok, E);
+      Air_At (Altitude, T, P, Ok, E);
+      V := 0.0;
+      if Ok then
+         Mach_From_Cas_64 (Long_Float (Cas), P, V, Ok, E);
+      end if;
+      Output (V, Result, Ok, E);
+   end Mach_From_Cas_At_Altitude;
+
+   procedure Tas_From_Mach_At_Altitude
+     (Mach, Altitude : Real;
+      Result         : out Real;
+      Ok             : out Boolean;
+      E              : out Error)
+   is
+      T, P : Long_Float;
+   begin
+      Ok := True;
+      Nonneg ("mach", Mach, Ok, E);
+      Air_At (Altitude, T, P, Ok, E);
+      Output (Long_Float (Mach) * Sound (T), Result, Ok, E);
+   end Tas_From_Mach_At_Altitude;
+
+   procedure Tas_From_Cas_At_Altitude
+     (Cas, Altitude : Real; Result : out Real; Ok : out Boolean; E : out Error)
+   is
+      T, P, M : Long_Float;
+   begin
+      Ok := True;
+      Nonneg ("cas", Cas, Ok, E);
+      Air_At (Altitude, T, P, Ok, E);
+      M := 0.0;
+      if Ok then
+         Mach_From_Cas_64 (Long_Float (Cas), P, M, Ok, E);
+      end if;
+      Output (M * Sound (T), Result, Ok, E);
+   end Tas_From_Cas_At_Altitude;
+
+   procedure Cas_From_Tas_At_Altitude
+     (Tas, Altitude : Real; Result : out Real; Ok : out Boolean; E : out Error)
+   is
+      T, P, V : Long_Float;
+   begin
+      Ok := True;
+      Nonneg ("tas", Tas, Ok, E);
+      Air_At (Altitude, T, P, Ok, E);
+      V := 0.0;
+      if Ok then
+         Cas_From_Mach_64 (Long_Float (Tas) / Sound (T), P, V, Ok, E);
+      end if;
+      Output (V, Result, Ok, E);
+   end Cas_From_Tas_At_Altitude;
+
+   procedure Eas_From_Cas_At_Altitude
+     (Cas, Altitude : Real; Result : out Real; Ok : out Boolean; E : out Error)
+   is
+      T, P, M : Long_Float;
+   begin
+      Ok := True;
+      Nonneg ("cas", Cas, Ok, E);
+      Air_At (Altitude, T, P, Ok, E);
+      M := 0.0;
+      if Ok then
+         Mach_From_Cas_64 (Long_Float (Cas), P, M, Ok, E);
+      end if;
+      Output (A0 * M * W.Sqrt (P / Air_P0), Result, Ok, E);
+   end Eas_From_Cas_At_Altitude;
+
+   procedure Dynamic_Pressure_At_Altitude
+     (Mach, Altitude : Real;
+      Result         : out Real;
+      Ok             : out Boolean;
+      E              : out Error)
+   is
+      T, P : Long_Float;
+   begin
+      Ok := True;
+      Nonneg ("mach", Mach, Ok, E);
+      Air_At (Altitude, T, P, Ok, E);
+      Output
+        (Air_Gamma / 2.0 * P * Long_Float (Mach) * Long_Float (Mach),
+         Result,
+         Ok,
+         E);
+   end Dynamic_Pressure_At_Altitude;
+   procedure Impact_Pressure_At_Altitude
+     (Mach, Altitude : Real;
+      Result         : out Real;
+      Ok             : out Boolean;
+      E              : out Error)
+   is
+      T, P : Long_Float;
+   begin
+      Ok := True;
+      Nonneg ("mach", Mach, Ok, E);
+      Air_At (Altitude, T, P, Ok, E);
+      Output (P * Qc_Ratio (Long_Float (Mach), Air_Gamma), Result, Ok, E);
+   end Impact_Pressure_At_Altitude;
 end Ricemath_Aero_Basic.Airspeed;
