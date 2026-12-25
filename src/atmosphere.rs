@@ -25,15 +25,15 @@ use crate::float::Float;
 /// Gravity of the standard, m/s^2.
 const G0: f64 = 9.80665;
 /// Molar mass of air, kg/mol.
-const MOLAR_MASS: f64 = 0.028_964_4;
+pub(crate) const MOLAR_MASS: f64 = 0.028_964_4;
 /// Gas constant of the 1976 standard, J/(mol K) (not the CODATA value).
-const GAS_R: f64 = 8.314_32;
+pub(crate) const GAS_R: f64 = 8.314_32;
 /// Ratio of the specific heats of air.
-const GAMMA: f64 = 1.4;
+pub(crate) const GAMMA: f64 = 1.4;
 /// Sea-level temperature, K.
-const T0: f64 = 288.15;
+pub(crate) const T0: f64 = 288.15;
 /// Sea-level pressure, Pa.
-const P0: f64 = 101_325.0;
+pub(crate) const P0: f64 = 101_325.0;
 /// Lowest altitude, m.
 const H_MIN: f64 = -5000.0;
 /// Top of the model, m.

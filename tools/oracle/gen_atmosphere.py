@@ -142,13 +142,16 @@ def sha(path: pathlib.Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def update_manifest(fixture: pathlib.Path) -> None:
-    """Replace or append only the two atmosphere lines; every other line stays as it is."""
+def update_manifest(
+    fixture: pathlib.Path, name: str = FIXTURE, generator: str = GENERATOR
+) -> None:
+    """Replace or append only the two lines of one fixture; keep every other line."""
     manifest = ROOT / "tests/fixtures/MANIFEST"
-    body = [t for t in fixture.read_text(encoding="utf-8").splitlines() if not t.startswith("#")]
+    lines = fixture.read_text(encoding="utf-8").splitlines()
+    body = [t for t in lines if not t.startswith("#")]
     mine = {
-        FIXTURE: sha(fixture) + "  " + str(len(body) - 1) + "  " + FIXTURE,
-        GENERATOR: sha(ROOT / GENERATOR) + "  0  " + GENERATOR,
+        name: sha(fixture) + "  " + str(len(body) - 1) + "  " + name,
+        generator: sha(ROOT / generator) + "  0  " + generator,
     }
     kept = [
         line
@@ -159,17 +162,22 @@ def update_manifest(fixture: pathlib.Path) -> None:
     manifest.write_text("\n".join(kept) + "\n", encoding="utf-8")
 
 
-def main() -> None:
-    """Write the fixture, and update the MANIFEST lines unless --no-manifest is given."""
-    ap = argparse.ArgumentParser(description="atmosphere oracle fixture writer")
-    ap.add_argument("--out", default=str(ROOT / FIXTURE))
+def main(
+    name: str = FIXTURE,
+    generator: str = GENERATOR,
+    text: Callable[[], str] | None = None,
+    label: str = "atmosphere",
+) -> None:
+    """Write the fixture; update the MANIFEST unless --no-manifest is given."""
+    ap = argparse.ArgumentParser(description=label + " oracle fixture writer")
+    ap.add_argument("--out", default=str(ROOT / name))
     ap.add_argument("--no-manifest", action="store_true")
     opts = ap.parse_args()
     target = pathlib.Path(opts.out)
-    target.write_text(fixture_text(), encoding="utf-8")
+    target.write_text((text or fixture_text)(), encoding="utf-8")
     if opts.no_manifest is False:
-        update_manifest(target)
-    sys.stderr.write("atmosphere: wrote " + str(target) + "\n")
+        update_manifest(target, name, generator)
+    sys.stderr.write(label + ": wrote " + str(target) + "\n")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,34 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: viscosity
+module: viscosity
+status: implemented
+row: AERO-AIRSPEED-CONVERSIONS-AND-VISCOSITY-RS
+items: [sutherland_viscosity, kinematic_viscosity, reynolds_number, reynolds_per_length]
+signatures: |
+  pub fn sutherland_viscosity<T: Float>(t: T, mu_ref: T, t_ref: T, s: T) -> Result<T, Error>
+  pub fn kinematic_viscosity<T: Float>(mu: T, density: T) -> Result<T, Error>
+  pub fn reynolds_number<T: Float>(density: T, speed: T, length: T, mu: T) -> Result<T, Error>
+  pub fn reynolds_per_length<T: Float>(mach: T, static_pressure: T, temperature: T, mu: T) -> Result<T, Error>
+summary: "Sutherland viscosity with the constants as arguments, kinematic viscosity, Reynolds number and Reynolds number per metre of air"
+fixture: airspeed.tsv sutherland_viscosity
+formula: "mu = mu_ref (T/T_ref)^(3/2) (T_ref + S)/(T + S); nu = mu/rho; Re = rho V L/mu; Re/L = (P/(R T)) M sqrt(g R T)/mu"
+range_note: "t, mu_ref, t_ref, density, length, mu, pressure, temperature > 0; s >= 0; speed >= 0; mach >= 0"
+citations:
+  - source: "Wikipedia, Temperature dependence of viscosity (Sutherland's law)"
+    locator: "missing"
+    read: via
+    via: "the task AERO-AIRSPEED-CONVERSIONS-AND-VISCOSITY-RS (text of the task, read 2026-12-24)"
+  - source: "mpmath (BSD-3-Clause), mpmath 1.3.0"
+    locator: "route O values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 50 digits in tools/oracle/gen_airspeed.py (80 temperatures)"
+    test: tests/airspeed.rs
+  - route: X
+    what: "the arithmetic check value of the task text (constants are not from a source)"
+    test: tests/airspeed.rs
+  - route: P
+    what: "monotone in T, zero speed gives Re 0, one invalid input per limited argument"
+    test: tests/airspeed.rs
+types: [f32, f64]
