@@ -5,15 +5,11 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+mod tool_present;
+use tool_present::tool_present;
+
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-}
-
-fn tool_exists(name: &str) -> bool {
-    Command::new(name)
-        .arg("--version")
-        .output()
-        .is_ok_and(|o| o.status.success())
 }
 
 fn read(path: &str) -> String {
@@ -55,7 +51,7 @@ fn build_and_run(source: &str, name: &str, extra: &[&str], lib: &Path) -> String
 
 fn library() -> Option<PathBuf> {
     let lib = root().join("target/release/libricemath_aero_basic_capi.a");
-    (tool_exists("cobc") && lib.exists()).then_some(lib)
+    (tool_present("cobc", "--version") && lib.exists()).then_some(lib)
 }
 
 /// Given the -U copybook and the C library, when the COBOL test program runs, then every in-scope

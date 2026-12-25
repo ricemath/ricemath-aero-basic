@@ -2,6 +2,9 @@
 //! the results, notes, failures, threads and header agree with the plain and propagate calls.
 #![cfg(test)]
 
+mod tool_present;
+use tool_present::tool_present;
+
 use core::ptr::{null, null_mut};
 use ricemath_aero_basic as aero;
 use ricemath_aero_basic_capi::RmAerobasicErrorDetail;

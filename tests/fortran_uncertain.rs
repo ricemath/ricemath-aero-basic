@@ -4,15 +4,11 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+mod tool_present;
+use tool_present::tool_present;
+
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-}
-
-fn tool_exists(name: &str) -> bool {
-    Command::new(name)
-        .arg("--version")
-        .output()
-        .is_ok_and(|o| o.status.success())
 }
 
 fn gfortran(args: &[&str], dir: &Path) {
@@ -33,7 +29,7 @@ fn gfortran(args: &[&str], dir: &Path) {
 #[test]
 fn the_fortran_measured_procedures_pass_their_program() {
     let lib = root().join("target/release/libricemath_aero_basic_capi.a");
-    if !tool_exists("gfortran") || !lib.exists() {
+    if !tool_present("gfortran", "--version") || !lib.exists() {
         eprintln!("skipped: gfortran or the C library is not available");
         return;
     }

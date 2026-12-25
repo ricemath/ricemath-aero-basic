@@ -3,6 +3,9 @@ use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
 
+mod tool_present;
+use tool_present::tool_present;
+
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
@@ -133,6 +136,9 @@ fn manifest_carries_the_oracle_generator_sha() {
 
 #[test]
 fn oracle_output_is_reproducible() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let a = std::env::temp_dir().join("x38_oracle_a.tsv");
     let b = std::env::temp_dir().join("x38_oracle_b.tsv");
     for p in [&a, &b] {
