@@ -94,7 +94,8 @@ await test("the airspeed _U functions give value, std_dev and note, and refuse b
       const h = 1e-6 * Math.abs(xi);
       const hi = x.map((v, j) => (j === i ? v + h : v));
       const lo = x.map((v, j) => (j === i ? v - h : v));
-      const g = ((plainFns[name]?.(...hi) as number) - (plainFns[name]?.(...lo) as number)) / (2 * h);
+      const g =
+        ((plainFns[name]?.(...hi) as number) - (plainFns[name]?.(...lo) as number)) / (2 * h);
       variance += (g * (sd[i] ?? 0)) ** 2;
     });
     assert.ok(near(rows[0][1] ?? NaN, Math.sqrt(variance), 1e-6), `${name} std_dev`);
