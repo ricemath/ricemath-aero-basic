@@ -6,3 +6,5 @@ wasm done+committed (node test pass)
 excel: generator extended to functions_air.ts, 4 _u added+registered, functions.json regen; now docs/excel.md sections + other docs + ada
 excel done+committed; next ada, then docs pages (functions.md, go/ada/wasm pages, CHANGELOG)
 ada: already has 4 Measured forms+test; no change. next docs
+docs done (functions.md, go.md, wasm.md, ada.md, excel.md, CHANGELOG); next run focused checks and commit
+final: focused checks green (go test, wasm lib+node, excel tests, tsc, check_pages/specs/fixtures). committing
