@@ -728,6 +728,448 @@ static int32_t rm_mex_buffer_lifting_line_general(const mxArray *p[], int single
   *result = rm_pack(out, 3, keys, NULL);
   return code;
 }
+static int32_t rm_mex_impact_pressure_gamma(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_impact_pressure_gamma((double)a[0], (double)a[1], (double)a[2], out, d);
+}
+
+static int32_t rm_mex_impact_pressure_gamma_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_impact_pressure_gamma_f32((float)a[0], (float)a[1], (float)a[2], out, d);
+}
+
+static const char *const rm_mex_fields_impact_pressure_gamma[] = {"value"};
+static int32_t rm_mex_impact_pressure(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_impact_pressure((double)a[0], (double)a[1], out, d);
+}
+
+static int32_t rm_mex_impact_pressure_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_impact_pressure_f32((float)a[0], (float)a[1], out, d);
+}
+
+static const char *const rm_mex_fields_impact_pressure[] = {"value"};
+static int32_t rm_mex_mach_from_impact_pressure_gamma(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_mach_from_impact_pressure_gamma((double)a[0], (double)a[1], (double)a[2], out, d);
+}
+
+static int32_t rm_mex_mach_from_impact_pressure_gamma_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_mach_from_impact_pressure_gamma_f32((float)a[0], (float)a[1], (float)a[2], out, d);
+}
+
+static const char *const rm_mex_fields_mach_from_impact_pressure_gamma[] = {"value"};
+static int32_t rm_mex_mach_from_impact_pressure(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_mach_from_impact_pressure((double)a[0], (double)a[1], out, d);
+}
+
+static int32_t rm_mex_mach_from_impact_pressure_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_mach_from_impact_pressure_f32((float)a[0], (float)a[1], out, d);
+}
+
+static const char *const rm_mex_fields_mach_from_impact_pressure[] = {"value"};
+static int32_t rm_mex_cas_from_mach(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_cas_from_mach((double)a[0], (double)a[1], out, d);
+}
+
+static int32_t rm_mex_cas_from_mach_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_cas_from_mach_f32((float)a[0], (float)a[1], out, d);
+}
+
+static const char *const rm_mex_fields_cas_from_mach[] = {"value"};
+static int32_t rm_mex_mach_from_cas(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_mach_from_cas((double)a[0], (double)a[1], out, d);
+}
+
+static int32_t rm_mex_mach_from_cas_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_mach_from_cas_f32((float)a[0], (float)a[1], out, d);
+}
+
+static const char *const rm_mex_fields_mach_from_cas[] = {"value"};
+static int32_t rm_mex_tas_from_mach(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_tas_from_mach((double)a[0], (double)a[1], out, d);
+}
+
+static int32_t rm_mex_tas_from_mach_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_tas_from_mach_f32((float)a[0], (float)a[1], out, d);
+}
+
+static const char *const rm_mex_fields_tas_from_mach[] = {"value"};
+static int32_t rm_mex_mach_from_tas(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_mach_from_tas((double)a[0], (double)a[1], out, d);
+}
+
+static int32_t rm_mex_mach_from_tas_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_mach_from_tas_f32((float)a[0], (float)a[1], out, d);
+}
+
+static const char *const rm_mex_fields_mach_from_tas[] = {"value"};
+static int32_t rm_mex_cas_from_tas(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_cas_from_tas((double)a[0], (double)a[1], (double)a[2], out, d);
+}
+
+static int32_t rm_mex_cas_from_tas_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_cas_from_tas_f32((float)a[0], (float)a[1], (float)a[2], out, d);
+}
+
+static const char *const rm_mex_fields_cas_from_tas[] = {"value"};
+static int32_t rm_mex_tas_from_cas(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_tas_from_cas((double)a[0], (double)a[1], (double)a[2], out, d);
+}
+
+static int32_t rm_mex_tas_from_cas_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_tas_from_cas_f32((float)a[0], (float)a[1], (float)a[2], out, d);
+}
+
+static const char *const rm_mex_fields_tas_from_cas[] = {"value"};
+static int32_t rm_mex_eas_from_mach(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_eas_from_mach((double)a[0], (double)a[1], out, d);
+}
+
+static int32_t rm_mex_eas_from_mach_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_eas_from_mach_f32((float)a[0], (float)a[1], out, d);
+}
+
+static const char *const rm_mex_fields_eas_from_mach[] = {"value"};
+static int32_t rm_mex_eas_from_tas(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_eas_from_tas((double)a[0], (double)a[1], out, d);
+}
+
+static int32_t rm_mex_eas_from_tas_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_eas_from_tas_f32((float)a[0], (float)a[1], out, d);
+}
+
+static const char *const rm_mex_fields_eas_from_tas[] = {"value"};
+static int32_t rm_mex_tas_from_eas(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_tas_from_eas((double)a[0], (double)a[1], out, d);
+}
+
+static int32_t rm_mex_tas_from_eas_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_tas_from_eas_f32((float)a[0], (float)a[1], out, d);
+}
+
+static const char *const rm_mex_fields_tas_from_eas[] = {"value"};
+static int32_t rm_mex_eas_from_cas(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_eas_from_cas((double)a[0], (double)a[1], out, d);
+}
+
+static int32_t rm_mex_eas_from_cas_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_eas_from_cas_f32((float)a[0], (float)a[1], out, d);
+}
+
+static const char *const rm_mex_fields_eas_from_cas[] = {"value"};
+static int32_t rm_mex_dynamic_pressure_gamma(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_dynamic_pressure_gamma((double)a[0], (double)a[1], (double)a[2], out, d);
+}
+
+static int32_t rm_mex_dynamic_pressure_gamma_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_dynamic_pressure_gamma_f32((float)a[0], (float)a[1], (float)a[2], out, d);
+}
+
+static const char *const rm_mex_fields_dynamic_pressure_gamma[] = {"value"};
+static int32_t rm_mex_dynamic_pressure(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_dynamic_pressure((double)a[0], (double)a[1], out, d);
+}
+
+static int32_t rm_mex_dynamic_pressure_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_dynamic_pressure_f32((float)a[0], (float)a[1], out, d);
+}
+
+static const char *const rm_mex_fields_dynamic_pressure[] = {"value"};
+static int32_t rm_mex_dynamic_pressure_from_tas(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_dynamic_pressure_from_tas((double)a[0], (double)a[1], out, d);
+}
+
+static int32_t rm_mex_dynamic_pressure_from_tas_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_dynamic_pressure_from_tas_f32((float)a[0], (float)a[1], out, d);
+}
+
+static const char *const rm_mex_fields_dynamic_pressure_from_tas[] = {"value"};
+static int32_t rm_mex_compressibility_ratio(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_compressibility_ratio((double)a[0], out, d);
+}
+
+static int32_t rm_mex_compressibility_ratio_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_compressibility_ratio_f32((float)a[0], out, d);
+}
+
+static const char *const rm_mex_fields_compressibility_ratio[] = {"value"};
+static int32_t rm_mex_total_temperature(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_total_temperature((double)a[0], (double)a[1], (double)a[2], out, d);
+}
+
+static int32_t rm_mex_total_temperature_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_total_temperature_f32((float)a[0], (float)a[1], (float)a[2], out, d);
+}
+
+static const char *const rm_mex_fields_total_temperature[] = {"value"};
+static int32_t rm_mex_static_temperature(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_static_temperature((double)a[0], (double)a[1], (double)a[2], out, d);
+}
+
+static int32_t rm_mex_static_temperature_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_static_temperature_f32((float)a[0], (float)a[1], (float)a[2], out, d);
+}
+
+static const char *const rm_mex_fields_static_temperature[] = {"value"};
+static int32_t rm_mex_knots_to_ms(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_knots_to_ms((double)a[0], out, d);
+}
+
+static int32_t rm_mex_knots_to_ms_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_knots_to_ms_f32((float)a[0], out, d);
+}
+
+static const char *const rm_mex_fields_knots_to_ms[] = {"value"};
+static int32_t rm_mex_feet_to_m(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_feet_to_m((double)a[0], out, d);
+}
+
+static int32_t rm_mex_feet_to_m_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_feet_to_m_f32((float)a[0], out, d);
+}
+
+static const char *const rm_mex_fields_feet_to_m[] = {"value"};
+static int32_t rm_mex_impact_pressure_at_altitude(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_impact_pressure_at_altitude((double)a[0], (double)a[1], out, d);
+}
+
+static int32_t rm_mex_impact_pressure_at_altitude_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_impact_pressure_at_altitude_f32((float)a[0], (float)a[1], out, d);
+}
+
+static const char *const rm_mex_fields_impact_pressure_at_altitude[] = {"value"};
+static int32_t rm_mex_cas_from_mach_at_altitude(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_cas_from_mach_at_altitude((double)a[0], (double)a[1], out, d);
+}
+
+static int32_t rm_mex_cas_from_mach_at_altitude_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_cas_from_mach_at_altitude_f32((float)a[0], (float)a[1], out, d);
+}
+
+static const char *const rm_mex_fields_cas_from_mach_at_altitude[] = {"value"};
+static int32_t rm_mex_mach_from_cas_at_altitude(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_mach_from_cas_at_altitude((double)a[0], (double)a[1], out, d);
+}
+
+static int32_t rm_mex_mach_from_cas_at_altitude_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_mach_from_cas_at_altitude_f32((float)a[0], (float)a[1], out, d);
+}
+
+static const char *const rm_mex_fields_mach_from_cas_at_altitude[] = {"value"};
+static int32_t rm_mex_tas_from_mach_at_altitude(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_tas_from_mach_at_altitude((double)a[0], (double)a[1], out, d);
+}
+
+static int32_t rm_mex_tas_from_mach_at_altitude_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_tas_from_mach_at_altitude_f32((float)a[0], (float)a[1], out, d);
+}
+
+static const char *const rm_mex_fields_tas_from_mach_at_altitude[] = {"value"};
+static int32_t rm_mex_tas_from_cas_at_altitude(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_tas_from_cas_at_altitude((double)a[0], (double)a[1], out, d);
+}
+
+static int32_t rm_mex_tas_from_cas_at_altitude_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_tas_from_cas_at_altitude_f32((float)a[0], (float)a[1], out, d);
+}
+
+static const char *const rm_mex_fields_tas_from_cas_at_altitude[] = {"value"};
+static int32_t rm_mex_cas_from_tas_at_altitude(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_cas_from_tas_at_altitude((double)a[0], (double)a[1], out, d);
+}
+
+static int32_t rm_mex_cas_from_tas_at_altitude_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_cas_from_tas_at_altitude_f32((float)a[0], (float)a[1], out, d);
+}
+
+static const char *const rm_mex_fields_cas_from_tas_at_altitude[] = {"value"};
+static int32_t rm_mex_eas_from_cas_at_altitude(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_eas_from_cas_at_altitude((double)a[0], (double)a[1], out, d);
+}
+
+static int32_t rm_mex_eas_from_cas_at_altitude_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_eas_from_cas_at_altitude_f32((float)a[0], (float)a[1], out, d);
+}
+
+static const char *const rm_mex_fields_eas_from_cas_at_altitude[] = {"value"};
+static int32_t rm_mex_dynamic_pressure_at_altitude(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_dynamic_pressure_at_altitude((double)a[0], (double)a[1], out, d);
+}
+
+static int32_t rm_mex_dynamic_pressure_at_altitude_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_dynamic_pressure_at_altitude_f32((float)a[0], (float)a[1], out, d);
+}
+
+static const char *const rm_mex_fields_dynamic_pressure_at_altitude[] = {"value"};
+static int32_t rm_mex_sutherland_viscosity(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_sutherland_viscosity((double)a[0], (double)a[1], (double)a[2], (double)a[3], out, d);
+}
+
+static int32_t rm_mex_sutherland_viscosity_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_sutherland_viscosity_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], out, d);
+}
+
+static const char *const rm_mex_fields_sutherland_viscosity[] = {"value"};
+static int32_t rm_mex_kinematic_viscosity(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_kinematic_viscosity((double)a[0], (double)a[1], out, d);
+}
+
+static int32_t rm_mex_kinematic_viscosity_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_kinematic_viscosity_f32((float)a[0], (float)a[1], out, d);
+}
+
+static const char *const rm_mex_fields_kinematic_viscosity[] = {"value"};
+static int32_t rm_mex_reynolds_number(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_reynolds_number((double)a[0], (double)a[1], (double)a[2], (double)a[3], out, d);
+}
+
+static int32_t rm_mex_reynolds_number_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_reynolds_number_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], out, d);
+}
+
+static const char *const rm_mex_fields_reynolds_number[] = {"value"};
+static int32_t rm_mex_reynolds_per_length(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_reynolds_per_length((double)a[0], (double)a[1], (double)a[2], (double)a[3], out, d);
+}
+
+static int32_t rm_mex_reynolds_per_length_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_reynolds_per_length_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], out, d);
+}
+
+static const char *const rm_mex_fields_reynolds_per_length[] = {"value"};
 typedef struct { mxArray *fn; int failed; char text[192]; } RmSectionContext;
 static double rm_section_value(size_t station, double angle, RmSectionContext *ctx)
 {
@@ -798,7 +1240,7 @@ static int32_t rm_mex_buffer_lifting_line_nonlinear(const mxArray *p[], int sing
   *result = rm_pack(out, 3, keys, NULL);
   return code;
 }
-#define RM_MEX_COUNT 27
+#define RM_MEX_COUNT 61
 static const RmMexEntry rm_mex_table[] = {
   {"naca4_thickness", 3, "ddi", 1, rm_mex_fields_naca4_thickness, rm_mex_naca4_thickness, rm_mex_naca4_thickness_f32},
   {"naca4_camber", 3, "ddd", 2, rm_mex_fields_naca4_camber, rm_mex_naca4_camber, rm_mex_naca4_camber_f32},
@@ -827,6 +1269,40 @@ static const RmMexEntry rm_mex_table[] = {
   {"head_h1_cb", 1, "d", 1, rm_mex_fields_head_h1_cb, rm_mex_head_h1_cb, rm_mex_head_h1_cb_f32},
   {"head_entrainment_f_cb", 1, "d", 1, rm_mex_fields_head_entrainment_f_cb, rm_mex_head_entrainment_f_cb, rm_mex_head_entrainment_f_cb_f32},
   {"ludwieg_tillmann_cf", 2, "dd", 1, rm_mex_fields_ludwieg_tillmann_cf, rm_mex_ludwieg_tillmann_cf, rm_mex_ludwieg_tillmann_cf_f32},
+  {"impact_pressure_gamma", 3, "ddd", 1, rm_mex_fields_impact_pressure_gamma, rm_mex_impact_pressure_gamma, rm_mex_impact_pressure_gamma_f32},
+  {"impact_pressure", 2, "dd", 1, rm_mex_fields_impact_pressure, rm_mex_impact_pressure, rm_mex_impact_pressure_f32},
+  {"mach_from_impact_pressure_gamma", 3, "ddd", 1, rm_mex_fields_mach_from_impact_pressure_gamma, rm_mex_mach_from_impact_pressure_gamma, rm_mex_mach_from_impact_pressure_gamma_f32},
+  {"mach_from_impact_pressure", 2, "dd", 1, rm_mex_fields_mach_from_impact_pressure, rm_mex_mach_from_impact_pressure, rm_mex_mach_from_impact_pressure_f32},
+  {"cas_from_mach", 2, "dd", 1, rm_mex_fields_cas_from_mach, rm_mex_cas_from_mach, rm_mex_cas_from_mach_f32},
+  {"mach_from_cas", 2, "dd", 1, rm_mex_fields_mach_from_cas, rm_mex_mach_from_cas, rm_mex_mach_from_cas_f32},
+  {"tas_from_mach", 2, "dd", 1, rm_mex_fields_tas_from_mach, rm_mex_tas_from_mach, rm_mex_tas_from_mach_f32},
+  {"mach_from_tas", 2, "dd", 1, rm_mex_fields_mach_from_tas, rm_mex_mach_from_tas, rm_mex_mach_from_tas_f32},
+  {"cas_from_tas", 3, "ddd", 1, rm_mex_fields_cas_from_tas, rm_mex_cas_from_tas, rm_mex_cas_from_tas_f32},
+  {"tas_from_cas", 3, "ddd", 1, rm_mex_fields_tas_from_cas, rm_mex_tas_from_cas, rm_mex_tas_from_cas_f32},
+  {"eas_from_mach", 2, "dd", 1, rm_mex_fields_eas_from_mach, rm_mex_eas_from_mach, rm_mex_eas_from_mach_f32},
+  {"eas_from_tas", 2, "dd", 1, rm_mex_fields_eas_from_tas, rm_mex_eas_from_tas, rm_mex_eas_from_tas_f32},
+  {"tas_from_eas", 2, "dd", 1, rm_mex_fields_tas_from_eas, rm_mex_tas_from_eas, rm_mex_tas_from_eas_f32},
+  {"eas_from_cas", 2, "dd", 1, rm_mex_fields_eas_from_cas, rm_mex_eas_from_cas, rm_mex_eas_from_cas_f32},
+  {"dynamic_pressure_gamma", 3, "ddd", 1, rm_mex_fields_dynamic_pressure_gamma, rm_mex_dynamic_pressure_gamma, rm_mex_dynamic_pressure_gamma_f32},
+  {"dynamic_pressure", 2, "dd", 1, rm_mex_fields_dynamic_pressure, rm_mex_dynamic_pressure, rm_mex_dynamic_pressure_f32},
+  {"dynamic_pressure_from_tas", 2, "dd", 1, rm_mex_fields_dynamic_pressure_from_tas, rm_mex_dynamic_pressure_from_tas, rm_mex_dynamic_pressure_from_tas_f32},
+  {"compressibility_ratio", 1, "d", 1, rm_mex_fields_compressibility_ratio, rm_mex_compressibility_ratio, rm_mex_compressibility_ratio_f32},
+  {"total_temperature", 3, "ddd", 1, rm_mex_fields_total_temperature, rm_mex_total_temperature, rm_mex_total_temperature_f32},
+  {"static_temperature", 3, "ddd", 1, rm_mex_fields_static_temperature, rm_mex_static_temperature, rm_mex_static_temperature_f32},
+  {"knots_to_ms", 1, "d", 1, rm_mex_fields_knots_to_ms, rm_mex_knots_to_ms, rm_mex_knots_to_ms_f32},
+  {"feet_to_m", 1, "d", 1, rm_mex_fields_feet_to_m, rm_mex_feet_to_m, rm_mex_feet_to_m_f32},
+  {"impact_pressure_at_altitude", 2, "dd", 1, rm_mex_fields_impact_pressure_at_altitude, rm_mex_impact_pressure_at_altitude, rm_mex_impact_pressure_at_altitude_f32},
+  {"cas_from_mach_at_altitude", 2, "dd", 1, rm_mex_fields_cas_from_mach_at_altitude, rm_mex_cas_from_mach_at_altitude, rm_mex_cas_from_mach_at_altitude_f32},
+  {"mach_from_cas_at_altitude", 2, "dd", 1, rm_mex_fields_mach_from_cas_at_altitude, rm_mex_mach_from_cas_at_altitude, rm_mex_mach_from_cas_at_altitude_f32},
+  {"tas_from_mach_at_altitude", 2, "dd", 1, rm_mex_fields_tas_from_mach_at_altitude, rm_mex_tas_from_mach_at_altitude, rm_mex_tas_from_mach_at_altitude_f32},
+  {"tas_from_cas_at_altitude", 2, "dd", 1, rm_mex_fields_tas_from_cas_at_altitude, rm_mex_tas_from_cas_at_altitude, rm_mex_tas_from_cas_at_altitude_f32},
+  {"cas_from_tas_at_altitude", 2, "dd", 1, rm_mex_fields_cas_from_tas_at_altitude, rm_mex_cas_from_tas_at_altitude, rm_mex_cas_from_tas_at_altitude_f32},
+  {"eas_from_cas_at_altitude", 2, "dd", 1, rm_mex_fields_eas_from_cas_at_altitude, rm_mex_eas_from_cas_at_altitude, rm_mex_eas_from_cas_at_altitude_f32},
+  {"dynamic_pressure_at_altitude", 2, "dd", 1, rm_mex_fields_dynamic_pressure_at_altitude, rm_mex_dynamic_pressure_at_altitude, rm_mex_dynamic_pressure_at_altitude_f32},
+  {"sutherland_viscosity", 4, "dddd", 1, rm_mex_fields_sutherland_viscosity, rm_mex_sutherland_viscosity, rm_mex_sutherland_viscosity_f32},
+  {"kinematic_viscosity", 2, "dd", 1, rm_mex_fields_kinematic_viscosity, rm_mex_kinematic_viscosity, rm_mex_kinematic_viscosity_f32},
+  {"reynolds_number", 4, "dddd", 1, rm_mex_fields_reynolds_number, rm_mex_reynolds_number, rm_mex_reynolds_number_f32},
+  {"reynolds_per_length", 4, "dddd", 1, rm_mex_fields_reynolds_per_length, rm_mex_reynolds_per_length, rm_mex_reynolds_per_length_f32},
 };
 typedef struct { const char *name; int nreal; const char *const *names;
   int32_t (*call)(const double *, const double *, const double *,

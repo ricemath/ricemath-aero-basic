@@ -175,6 +175,40 @@ The examples in the sections below go inside `main` of a program that starts wit
 | [`rm_aerobasic_elliptic_wing`](#elliptic_wing) | Tells you the lift and the induced drag of a wing that has an elliptic lift spread. |
 | [`rm_aerobasic_vlm`](#vlm) | Tells you the lift and the induced drag of a flat wing that can taper and sweep back. |
 | [`rm_aerobasic_solve_dense`](#solve_dense) | Solves a set of linear equations. |
+| [`rm_aerobasic_impact_pressure_gamma`](#impact_pressure_gamma) | Tells you the pressure that a pitot probe reads above the static pressure, for a gas with any ratio of specific heats. |
+| [`rm_aerobasic_impact_pressure`](#impact_pressure) | Tells you the pressure that a pitot probe reads above the static pressure, for air. |
+| [`rm_aerobasic_mach_from_impact_pressure_gamma`](#mach_from_impact_pressure_gamma) | Tells you the Mach number from the impact pressure, for a gas with any ratio of specific heats. |
+| [`rm_aerobasic_mach_from_impact_pressure`](#mach_from_impact_pressure) | Tells you the Mach number from the impact pressure, for air. |
+| [`rm_aerobasic_cas_from_mach`](#cas_from_mach) | Tells you the calibrated airspeed for a Mach number and a static pressure. |
+| [`rm_aerobasic_mach_from_cas`](#mach_from_cas) | Tells you the Mach number for a calibrated airspeed and a static pressure. |
+| [`rm_aerobasic_tas_from_mach`](#tas_from_mach) | Tells you the true airspeed for a Mach number and a temperature. |
+| [`rm_aerobasic_mach_from_tas`](#mach_from_tas) | Tells you the Mach number for a true airspeed and a temperature. |
+| [`rm_aerobasic_cas_from_tas`](#cas_from_tas) | Tells you the calibrated airspeed for a true airspeed, a static pressure and a temperature. |
+| [`rm_aerobasic_tas_from_cas`](#tas_from_cas) | Tells you the true airspeed for a calibrated airspeed, a static pressure and a temperature. |
+| [`rm_aerobasic_eas_from_mach`](#eas_from_mach) | Tells you the equivalent airspeed for a Mach number and a static pressure. |
+| [`rm_aerobasic_eas_from_tas`](#eas_from_tas) | Tells you the equivalent airspeed for a true airspeed and a density. |
+| [`rm_aerobasic_tas_from_eas`](#tas_from_eas) | Tells you the true airspeed for an equivalent airspeed and a density. |
+| [`rm_aerobasic_eas_from_cas`](#eas_from_cas) | Tells you the equivalent airspeed for a calibrated airspeed and a static pressure. |
+| [`rm_aerobasic_dynamic_pressure_gamma`](#dynamic_pressure_gamma) | Tells you the dynamic pressure for a Mach number, a static pressure and a ratio of specific heats. |
+| [`rm_aerobasic_dynamic_pressure`](#dynamic_pressure) | Tells you the dynamic pressure for a Mach number and a static pressure, for air. |
+| [`rm_aerobasic_dynamic_pressure_from_tas`](#dynamic_pressure_from_tas) | Tells you the dynamic pressure for a true airspeed and a density. |
+| [`rm_aerobasic_compressibility_ratio`](#compressibility_ratio) | Tells you the ratio of the impact pressure to the dynamic pressure at a Mach number. |
+| [`rm_aerobasic_total_temperature`](#total_temperature) | Tells you the total temperature that a probe reads for a static temperature and a Mach number. |
+| [`rm_aerobasic_static_temperature`](#static_temperature) | Tells you the static temperature for a total temperature and a Mach number. |
+| [`rm_aerobasic_knots_to_ms`](#knots_to_ms) | Changes a speed from knots to metres per second. |
+| [`rm_aerobasic_feet_to_m`](#feet_to_m) | Changes a length from feet to metres. |
+| [`rm_aerobasic_impact_pressure_at_altitude`](#impact_pressure_at_altitude) | Tells you the impact pressure for a Mach number at an altitude of the standard atmosphere. |
+| [`rm_aerobasic_cas_from_mach_at_altitude`](#cas_from_mach_at_altitude) | Tells you the calibrated airspeed for a Mach number at an altitude of the standard atmosphere. |
+| [`rm_aerobasic_mach_from_cas_at_altitude`](#mach_from_cas_at_altitude) | Tells you the Mach number for a calibrated airspeed at an altitude of the standard atmosphere. |
+| [`rm_aerobasic_tas_from_mach_at_altitude`](#tas_from_mach_at_altitude) | Tells you the true airspeed for a Mach number at an altitude of the standard atmosphere. |
+| [`rm_aerobasic_tas_from_cas_at_altitude`](#tas_from_cas_at_altitude) | Tells you the true airspeed for a calibrated airspeed at an altitude of the standard atmosphere. |
+| [`rm_aerobasic_cas_from_tas_at_altitude`](#cas_from_tas_at_altitude) | Tells you the calibrated airspeed for a true airspeed at an altitude of the standard atmosphere. |
+| [`rm_aerobasic_eas_from_cas_at_altitude`](#eas_from_cas_at_altitude) | Tells you the equivalent airspeed for a calibrated airspeed at an altitude of the standard atmosphere. |
+| [`rm_aerobasic_dynamic_pressure_at_altitude`](#dynamic_pressure_at_altitude) | Tells you the dynamic pressure for a Mach number at an altitude of the standard atmosphere. |
+| [`rm_aerobasic_sutherland_viscosity`](#sutherland_viscosity) | Tells you the dynamic viscosity of a gas at a temperature, by the law of Sutherland. |
+| [`rm_aerobasic_kinematic_viscosity`](#kinematic_viscosity) | Tells you the kinematic viscosity from the dynamic viscosity and the density. |
+| [`rm_aerobasic_reynolds_number`](#reynolds_number) | Tells you the Reynolds number for a density, a speed, a length and a dynamic viscosity. |
+| [`rm_aerobasic_reynolds_per_length`](#reynolds_per_length) | Tells you the Reynolds number for each metre of length, from a Mach number, a static pressure, a temperature and a viscosity. |
 
 | Fixed function | Result |
 |---|---|
@@ -876,6 +910,1240 @@ The examples in the sections below go inside `main` of a program that starts wit
 
   ```text
   code 0, solution 1 3
+  ```
+
+### `impact_pressure_gamma`
+
+**In plain words:** Tells you the pressure that a pitot probe reads above the static pressure, for a gas with any ratio of specific heats. The result is the impact pressure in Pa.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_impact_pressure_gamma(double mach, double static_pressure, double gamma, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_impact_pressure_gamma_f32(float mach, float static_pressure, float gamma, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `mach` | `double` | none | Mach number. | 0 or more |
+  | `static_pressure` | `double` | Pa | Static pressure of the air. | above 0 |
+  | `gamma` | `double` | none | Ratio of specific heats of the gas. | above 1 |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 1 value(s) to `out`, in this order: `out[0]` = value. the impact pressure in Pa.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. An input is out of range or is not a finite number.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** Isentropic stagnation in the subsonic case and the normal shock in the supersonic case.
+- **Example:**
+
+  ```c
+  double out[1];
+  int32_t code = rm_aerobasic_impact_pressure_gamma(0.8, 26436.0, 1.4, out, NULL);
+  printf("code %d, value %.15g\n", (int)code, out[0]);
+  ```
+
+  ```text
+  code 0, value 13861.4524926924
+  ```
+
+### `impact_pressure`
+
+**In plain words:** Tells you the pressure that a pitot probe reads above the static pressure, for air. The result is the impact pressure in Pa.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_impact_pressure(double mach, double static_pressure, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_impact_pressure_f32(float mach, float static_pressure, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `mach` | `double` | none | Mach number. | 0 or more |
+  | `static_pressure` | `double` | Pa | Static pressure of the air. | above 0 |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 1 value(s) to `out`, in this order: `out[0]` = value. the impact pressure in Pa.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. An input is out of range or is not a finite number.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** The same as the gamma form with gamma 1.4.
+- **Example:**
+
+  ```c
+  double out[1];
+  int32_t code = rm_aerobasic_impact_pressure(0.8, 26436.0, out, NULL);
+  printf("code %d, value %.15g\n", (int)code, out[0]);
+  ```
+
+  ```text
+  code 0, value 13861.4524926924
+  ```
+
+### `mach_from_impact_pressure_gamma`
+
+**In plain words:** Tells you the Mach number from the impact pressure, for a gas with any ratio of specific heats. The result is the Mach number.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_mach_from_impact_pressure_gamma(double qc, double static_pressure, double gamma, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_mach_from_impact_pressure_gamma_f32(float qc, float static_pressure, float gamma, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `qc` | `double` | Pa | Impact pressure (pitot pressure minus static pressure). | 0 or more |
+  | `static_pressure` | `double` | Pa | Static pressure of the air. | above 0 |
+  | `gamma` | `double` | none | Ratio of specific heats of the gas. | above 1 |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 1 value(s) to `out`, in this order: `out[0]` = value. the Mach number.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. An input is out of range or is not a finite number.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** A closed form in the subsonic case and a bisection in the supersonic case.
+- **Example:**
+
+  ```c
+  double out[1];
+  int32_t code = rm_aerobasic_mach_from_impact_pressure_gamma(9000.0, 26436.0, 1.4, out, NULL);
+  printf("code %d, value %.15g\n", (int)code, out[0]);
+  ```
+
+  ```text
+  code 0, value 0.660752086389986
+  ```
+
+### `mach_from_impact_pressure`
+
+**In plain words:** Tells you the Mach number from the impact pressure, for air. The result is the Mach number.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_mach_from_impact_pressure(double qc, double static_pressure, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_mach_from_impact_pressure_f32(float qc, float static_pressure, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `qc` | `double` | Pa | Impact pressure (pitot pressure minus static pressure). | 0 or more |
+  | `static_pressure` | `double` | Pa | Static pressure of the air. | above 0 |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 1 value(s) to `out`, in this order: `out[0]` = value. the Mach number.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. An input is out of range or is not a finite number.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** The same as the gamma form with gamma 1.4.
+- **Example:**
+
+  ```c
+  double out[1];
+  int32_t code = rm_aerobasic_mach_from_impact_pressure(9000.0, 26436.0, out, NULL);
+  printf("code %d, value %.15g\n", (int)code, out[0]);
+  ```
+
+  ```text
+  code 0, value 0.660752086389986
+  ```
+
+### `cas_from_mach`
+
+**In plain words:** Tells you the calibrated airspeed for a Mach number and a static pressure. The result is the calibrated airspeed in m/s.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_cas_from_mach(double mach, double static_pressure, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_cas_from_mach_f32(float mach, float static_pressure, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `mach` | `double` | none | Mach number. | 0 or more |
+  | `static_pressure` | `double` | Pa | Static pressure of the air. | above 0 |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 1 value(s) to `out`, in this order: `out[0]` = value. the calibrated airspeed in m/s.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. An input is out of range or is not a finite number.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** The speed at sea level that gives the same impact pressure.
+- **Example:**
+
+  ```c
+  double out[1];
+  int32_t code = rm_aerobasic_cas_from_mach(0.8, 26436.0, out, NULL);
+  printf("code %d, value %.15g\n", (int)code, out[0]);
+  ```
+
+  ```text
+  code 0, value 146.984377336469
+  ```
+
+### `mach_from_cas`
+
+**In plain words:** Tells you the Mach number for a calibrated airspeed and a static pressure. The result is the Mach number.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_mach_from_cas(double cas, double static_pressure, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_mach_from_cas_f32(float cas, float static_pressure, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `cas` | `double` | m/s | Calibrated airspeed. | 0 or more |
+  | `static_pressure` | `double` | Pa | Static pressure of the air. | above 0 |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 1 value(s) to `out`, in this order: `out[0]` = value. the Mach number.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. An input is out of range or is not a finite number.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** The inverse of cas_from_mach.
+- **Example:**
+
+  ```c
+  double out[1];
+  int32_t code = rm_aerobasic_mach_from_cas(200.0, 26436.0, out, NULL);
+  printf("code %d, value %.15g\n", (int)code, out[0]);
+  ```
+
+  ```text
+  code 0, value 1.05055470351109
+  ```
+
+### `tas_from_mach`
+
+**In plain words:** Tells you the true airspeed for a Mach number and a temperature. The result is the true airspeed in m/s.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_tas_from_mach(double mach, double temperature, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_tas_from_mach_f32(float mach, float temperature, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `mach` | `double` | none | Mach number. | 0 or more |
+  | `temperature` | `double` | K | Static air temperature. | above 0 |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 1 value(s) to `out`, in this order: `out[0]` = value. the true airspeed in m/s.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. An input is out of range or is not a finite number.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** Mach number times the speed of sound.
+- **Example:**
+
+  ```c
+  double out[1];
+  int32_t code = rm_aerobasic_tas_from_mach(0.8, 223.15, out, NULL);
+  printf("code %d, value %.15g\n", (int)code, out[0]);
+  ```
+
+  ```text
+  code 0, value 239.570616212554
+  ```
+
+### `mach_from_tas`
+
+**In plain words:** Tells you the Mach number for a true airspeed and a temperature. The result is the Mach number.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_mach_from_tas(double tas, double temperature, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_mach_from_tas_f32(float tas, float temperature, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `tas` | `double` | m/s | True airspeed. | 0 or more |
+  | `temperature` | `double` | K | Static air temperature. | above 0 |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 1 value(s) to `out`, in this order: `out[0]` = value. the Mach number.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. An input is out of range or is not a finite number.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** The inverse of tas_from_mach.
+- **Example:**
+
+  ```c
+  double out[1];
+  int32_t code = rm_aerobasic_mach_from_tas(240.0, 223.15, out, NULL);
+  printf("code %d, value %.15g\n", (int)code, out[0]);
+  ```
+
+  ```text
+  code 0, value 0.801433844581556
+  ```
+
+### `cas_from_tas`
+
+**In plain words:** Tells you the calibrated airspeed for a true airspeed, a static pressure and a temperature. The result is the calibrated airspeed in m/s.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_cas_from_tas(double tas, double static_pressure, double temperature, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_cas_from_tas_f32(float tas, float static_pressure, float temperature, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `tas` | `double` | m/s | True airspeed. | 0 or more |
+  | `static_pressure` | `double` | Pa | Static pressure of the air. | above 0 |
+  | `temperature` | `double` | K | Static air temperature. | above 0 |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 1 value(s) to `out`, in this order: `out[0]` = value. the calibrated airspeed in m/s.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. An input is out of range or is not a finite number.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** True airspeed to Mach number, then to calibrated airspeed.
+- **Example:**
+
+  ```c
+  double out[1];
+  int32_t code = rm_aerobasic_cas_from_tas(240.0, 26436.0, 223.15, out, NULL);
+  printf("code %d, value %.15g\n", (int)code, out[0]);
+  ```
+
+  ```text
+  code 0, value 147.275187808473
+  ```
+
+### `tas_from_cas`
+
+**In plain words:** Tells you the true airspeed for a calibrated airspeed, a static pressure and a temperature. The result is the true airspeed in m/s.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_tas_from_cas(double cas, double static_pressure, double temperature, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_tas_from_cas_f32(float cas, float static_pressure, float temperature, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `cas` | `double` | m/s | Calibrated airspeed. | 0 or more |
+  | `static_pressure` | `double` | Pa | Static pressure of the air. | above 0 |
+  | `temperature` | `double` | K | Static air temperature. | above 0 |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 1 value(s) to `out`, in this order: `out[0]` = value. the true airspeed in m/s.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. An input is out of range or is not a finite number.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** Calibrated airspeed to Mach number, then to true airspeed.
+- **Example:**
+
+  ```c
+  double out[1];
+  int32_t code = rm_aerobasic_tas_from_cas(200.0, 26436.0, 223.15, out, NULL);
+  printf("code %d, value %.15g\n", (int)code, out[0]);
+  ```
+
+  ```text
+  code 0, value 314.602547106435
+  ```
+
+### `eas_from_mach`
+
+**In plain words:** Tells you the equivalent airspeed for a Mach number and a static pressure. The result is the equivalent airspeed in m/s.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_eas_from_mach(double mach, double static_pressure, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_eas_from_mach_f32(float mach, float static_pressure, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `mach` | `double` | none | Mach number. | 0 or more |
+  | `static_pressure` | `double` | Pa | Static pressure of the air. | above 0 |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 1 value(s) to `out`, in this order: `out[0]` = value. the equivalent airspeed in m/s.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. An input is out of range or is not a finite number.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** Sea-level speed of sound times Mach times the square root of the pressure ratio.
+- **Example:**
+
+  ```c
+  double out[1];
+  int32_t code = rm_aerobasic_eas_from_mach(0.8, 26436.0, out, NULL);
+  printf("code %d, value %.15g\n", (int)code, out[0]);
+  ```
+
+  ```text
+  code 0, value 139.054158651254
+  ```
+
+### `eas_from_tas`
+
+**In plain words:** Tells you the equivalent airspeed for a true airspeed and a density. The result is the equivalent airspeed in m/s.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_eas_from_tas(double tas, double density, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_eas_from_tas_f32(float tas, float density, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `tas` | `double` | m/s | True airspeed. | 0 or more |
+  | `density` | `double` | kg/m^3 | Air density. | above 0 |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 1 value(s) to `out`, in this order: `out[0]` = value. the equivalent airspeed in m/s.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. An input is out of range or is not a finite number.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** True airspeed times the square root of the density ratio.
+- **Example:**
+
+  ```c
+  double out[1];
+  int32_t code = rm_aerobasic_eas_from_tas(240.0, 0.4135, out, NULL);
+  printf("code %d, value %.15g\n", (int)code, out[0]);
+  ```
+
+  ```text
+  code 0, value 139.437986836764
+  ```
+
+### `tas_from_eas`
+
+**In plain words:** Tells you the true airspeed for an equivalent airspeed and a density. The result is the true airspeed in m/s.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_tas_from_eas(double eas, double density, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_tas_from_eas_f32(float eas, float density, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `eas` | `double` | m/s | Equivalent airspeed. | 0 or more |
+  | `density` | `double` | kg/m^3 | Air density. | above 0 |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 1 value(s) to `out`, in this order: `out[0]` = value. the true airspeed in m/s.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. An input is out of range or is not a finite number.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** The inverse of eas_from_tas.
+- **Example:**
+
+  ```c
+  double out[1];
+  int32_t code = rm_aerobasic_tas_from_eas(150.0, 0.4135, out, NULL);
+  printf("code %d, value %.15g\n", (int)code, out[0]);
+  ```
+
+  ```text
+  code 0, value 258.179286840566
+  ```
+
+### `eas_from_cas`
+
+**In plain words:** Tells you the equivalent airspeed for a calibrated airspeed and a static pressure. The result is the equivalent airspeed in m/s.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_eas_from_cas(double cas, double static_pressure, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_eas_from_cas_f32(float cas, float static_pressure, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `cas` | `double` | m/s | Calibrated airspeed. | 0 or more |
+  | `static_pressure` | `double` | Pa | Static pressure of the air. | above 0 |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 1 value(s) to `out`, in this order: `out[0]` = value. the equivalent airspeed in m/s.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. An input is out of range or is not a finite number.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** Calibrated airspeed to Mach number, then to equivalent airspeed.
+- **Example:**
+
+  ```c
+  double out[1];
+  int32_t code = rm_aerobasic_eas_from_cas(200.0, 26436.0, out, NULL);
+  printf("code %d, value %.15g\n", (int)code, out[0]);
+  ```
+
+  ```text
+  code 0, value 182.605000517315
+  ```
+
+### `dynamic_pressure_gamma`
+
+**In plain words:** Tells you the dynamic pressure for a Mach number, a static pressure and a ratio of specific heats. The result is the dynamic pressure in Pa.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_dynamic_pressure_gamma(double mach, double static_pressure, double gamma, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_dynamic_pressure_gamma_f32(float mach, float static_pressure, float gamma, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `mach` | `double` | none | Mach number. | 0 or more |
+  | `static_pressure` | `double` | Pa | Static pressure of the air. | above 0 |
+  | `gamma` | `double` | none | Ratio of specific heats of the gas. | above 1 |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 1 value(s) to `out`, in this order: `out[0]` = value. the dynamic pressure in Pa.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. An input is out of range or is not a finite number.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** Half of gamma times the static pressure times the Mach number squared.
+- **Example:**
+
+  ```c
+  double out[1];
+  int32_t code = rm_aerobasic_dynamic_pressure_gamma(0.8, 26436.0, 1.4, out, NULL);
+  printf("code %d, value %.15g\n", (int)code, out[0]);
+  ```
+
+  ```text
+  code 0, value 11843.328
+  ```
+
+### `dynamic_pressure`
+
+**In plain words:** Tells you the dynamic pressure for a Mach number and a static pressure, for air. The result is the dynamic pressure in Pa.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_dynamic_pressure(double mach, double static_pressure, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_dynamic_pressure_f32(float mach, float static_pressure, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `mach` | `double` | none | Mach number. | 0 or more |
+  | `static_pressure` | `double` | Pa | Static pressure of the air. | above 0 |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 1 value(s) to `out`, in this order: `out[0]` = value. the dynamic pressure in Pa.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. An input is out of range or is not a finite number.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** The same as the gamma form with gamma 1.4.
+- **Example:**
+
+  ```c
+  double out[1];
+  int32_t code = rm_aerobasic_dynamic_pressure(0.8, 26436.0, out, NULL);
+  printf("code %d, value %.15g\n", (int)code, out[0]);
+  ```
+
+  ```text
+  code 0, value 11843.328
+  ```
+
+### `dynamic_pressure_from_tas`
+
+**In plain words:** Tells you the dynamic pressure for a true airspeed and a density. The result is the dynamic pressure in Pa.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_dynamic_pressure_from_tas(double tas, double density, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_dynamic_pressure_from_tas_f32(float tas, float density, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `tas` | `double` | m/s | True airspeed. | 0 or more |
+  | `density` | `double` | kg/m^3 | Air density. | above 0 |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 1 value(s) to `out`, in this order: `out[0]` = value. the dynamic pressure in Pa.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. An input is out of range or is not a finite number.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** Half of the density times the speed squared.
+- **Example:**
+
+  ```c
+  double out[1];
+  int32_t code = rm_aerobasic_dynamic_pressure_from_tas(240.0, 0.4135, out, NULL);
+  printf("code %d, value %.15g\n", (int)code, out[0]);
+  ```
+
+  ```text
+  code 0, value 11908.8
+  ```
+
+### `compressibility_ratio`
+
+**In plain words:** Tells you the ratio of the impact pressure to the dynamic pressure at a Mach number. The result is the ratio, no unit.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_compressibility_ratio(double mach, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_compressibility_ratio_f32(float mach, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `mach` | `double` | none | Mach number. | 0 or more |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 1 value(s) to `out`, in this order: `out[0]` = value. the ratio, no unit.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. An input is out of range or is not a finite number.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** It is 1 at Mach 0 and grows with the Mach number.
+- **Example:**
+
+  ```c
+  double out[1];
+  int32_t code = rm_aerobasic_compressibility_ratio(0.8, out, NULL);
+  printf("code %d, value %.15g\n", (int)code, out[0]);
+  ```
+
+  ```text
+  code 0, value 1.17040180705055
+  ```
+
+### `total_temperature`
+
+**In plain words:** Tells you the total temperature that a probe reads for a static temperature and a Mach number. The result is the total temperature in K.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_total_temperature(double static_temperature, double mach, double recovery_factor, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_total_temperature_f32(float static_temperature, float mach, float recovery_factor, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `static_temperature` | `double` | K | Static temperature. | above 0 |
+  | `mach` | `double` | none | Mach number. | 0 or more |
+  | `recovery_factor` | `double` | none | Recovery factor of the probe. | 0 to 1 |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 1 value(s) to `out`, in this order: `out[0]` = value. the total temperature in K.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. An input is out of range or is not a finite number.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** Static temperature times one plus the recovery factor times 0.2 Mach squared.
+- **Example:**
+
+  ```c
+  double out[1];
+  int32_t code = rm_aerobasic_total_temperature(223.15, 0.8, 1.0, out, NULL);
+  printf("code %d, value %.15g\n", (int)code, out[0]);
+  ```
+
+  ```text
+  code 0, value 251.7132
+  ```
+
+### `static_temperature`
+
+**In plain words:** Tells you the static temperature for a total temperature and a Mach number. The result is the static temperature in K.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_static_temperature(double total_temperature, double mach, double recovery_factor, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_static_temperature_f32(float total_temperature, float mach, float recovery_factor, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `total_temperature` | `double` | K | Total temperature. | above 0 |
+  | `mach` | `double` | none | Mach number. | 0 or more |
+  | `recovery_factor` | `double` | none | Recovery factor of the probe. | 0 to 1 |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 1 value(s) to `out`, in this order: `out[0]` = value. the static temperature in K.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. An input is out of range or is not a finite number.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** The inverse of total_temperature.
+- **Example:**
+
+  ```c
+  double out[1];
+  int32_t code = rm_aerobasic_static_temperature(256.0, 0.8, 1.0, out, NULL);
+  printf("code %d, value %.15g\n", (int)code, out[0]);
+  ```
+
+  ```text
+  code 0, value 226.950354609929
+  ```
+
+### `knots_to_ms`
+
+**In plain words:** Changes a speed from knots to metres per second. The result is the speed in m/s.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_knots_to_ms(double knots, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_knots_to_ms_f32(float knots, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `knots` | `double` | kn | Speed in knots. | finite |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 1 value(s) to `out`, in this order: `out[0]` = value. the speed in m/s.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. An input is out of range or is not a finite number.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** Multiplies by 1852 and divides by 3600.
+- **Example:**
+
+  ```c
+  double out[1];
+  int32_t code = rm_aerobasic_knots_to_ms(100.0, out, NULL);
+  printf("code %d, value %.15g\n", (int)code, out[0]);
+  ```
+
+  ```text
+  code 0, value 51.4444444444444
+  ```
+
+### `feet_to_m`
+
+**In plain words:** Changes a length from feet to metres. The result is the length in m.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_feet_to_m(double feet, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_feet_to_m_f32(float feet, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `feet` | `double` | ft | Length in feet. | finite |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 1 value(s) to `out`, in this order: `out[0]` = value. the length in m.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. An input is out of range or is not a finite number.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** Multiplies by 0.3048.
+- **Example:**
+
+  ```c
+  double out[1];
+  int32_t code = rm_aerobasic_feet_to_m(30000.0, out, NULL);
+  printf("code %d, value %.15g\n", (int)code, out[0]);
+  ```
+
+  ```text
+  code 0, value 9144
+  ```
+
+### `impact_pressure_at_altitude`
+
+**In plain words:** Tells you the impact pressure for a Mach number at an altitude of the standard atmosphere. The result is the impact pressure in Pa.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_impact_pressure_at_altitude(double mach, double altitude, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_impact_pressure_at_altitude_f32(float mach, float altitude, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `mach` | `double` | none | Mach number. | 0 or more |
+  | `altitude` | `double` | m | Geopotential altitude in the standard atmosphere. | inside the range of the atmosphere functions |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 1 value(s) to `out`, in this order: `out[0]` = value. the impact pressure in Pa.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. An input is out of range or is not a finite number.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** It reads the static pressure of the standard atmosphere, then calls impact_pressure.
+- **Example:**
+
+  ```c
+  double out[1];
+  int32_t code = rm_aerobasic_impact_pressure_at_altitude(0.8, 9144.0, out, NULL);
+  printf("code %d, value %.15g\n", (int)code, out[0]);
+  ```
+
+  ```text
+  code 0, value 15777.1749917116
+  ```
+
+### `cas_from_mach_at_altitude`
+
+**In plain words:** Tells you the calibrated airspeed for a Mach number at an altitude of the standard atmosphere. The result is the calibrated airspeed in m/s.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_cas_from_mach_at_altitude(double mach, double altitude, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_cas_from_mach_at_altitude_f32(float mach, float altitude, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `mach` | `double` | none | Mach number. | 0 or more |
+  | `altitude` | `double` | m | Geopotential altitude in the standard atmosphere. | inside the range of the atmosphere functions |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 1 value(s) to `out`, in this order: `out[0]` = value. the calibrated airspeed in m/s.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. An input is out of range or is not a finite number.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** It reads the static pressure of the standard atmosphere, then calls cas_from_mach.
+- **Example:**
+
+  ```c
+  double out[1];
+  int32_t code = rm_aerobasic_cas_from_mach_at_altitude(0.8, 9144.0, out, NULL);
+  printf("code %d, value %.15g\n", (int)code, out[0]);
+  ```
+
+  ```text
+  code 0, value 156.338098684063
+  ```
+
+### `mach_from_cas_at_altitude`
+
+**In plain words:** Tells you the Mach number for a calibrated airspeed at an altitude of the standard atmosphere. The result is the Mach number.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_mach_from_cas_at_altitude(double cas, double altitude, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_mach_from_cas_at_altitude_f32(float cas, float altitude, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `cas` | `double` | m/s | Calibrated airspeed. | 0 or more |
+  | `altitude` | `double` | m | Geopotential altitude in the standard atmosphere. | inside the range of the atmosphere functions |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 1 value(s) to `out`, in this order: `out[0]` = value. the Mach number.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. An input is out of range or is not a finite number.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** It reads the static pressure of the standard atmosphere, then calls mach_from_cas.
+- **Example:**
+
+  ```c
+  double out[1];
+  int32_t code = rm_aerobasic_mach_from_cas_at_altitude(200.0, 9144.0, out, NULL);
+  printf("code %d, value %.15g\n", (int)code, out[0]);
+  ```
+
+  ```text
+  code 0, value 0.997307670956425
+  ```
+
+### `tas_from_mach_at_altitude`
+
+**In plain words:** Tells you the true airspeed for a Mach number at an altitude of the standard atmosphere. The result is the true airspeed in m/s.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_tas_from_mach_at_altitude(double mach, double altitude, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_tas_from_mach_at_altitude_f32(float mach, float altitude, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `mach` | `double` | none | Mach number. | 0 or more |
+  | `altitude` | `double` | m | Geopotential altitude in the standard atmosphere. | inside the range of the atmosphere functions |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 1 value(s) to `out`, in this order: `out[0]` = value. the true airspeed in m/s.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. An input is out of range or is not a finite number.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** It reads the temperature of the standard atmosphere, then calls tas_from_mach.
+- **Example:**
+
+  ```c
+  double out[1];
+  int32_t code = rm_aerobasic_tas_from_mach_at_altitude(0.8, 9144.0, out, NULL);
+  printf("code %d, value %.15g\n", (int)code, out[0]);
+  ```
+
+  ```text
+  code 0, value 242.53894215749
+  ```
+
+### `tas_from_cas_at_altitude`
+
+**In plain words:** Tells you the true airspeed for a calibrated airspeed at an altitude of the standard atmosphere. The result is the true airspeed in m/s.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_tas_from_cas_at_altitude(double cas, double altitude, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_tas_from_cas_at_altitude_f32(float cas, float altitude, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `cas` | `double` | m/s | Calibrated airspeed. | 0 or more |
+  | `altitude` | `double` | m | Geopotential altitude in the standard atmosphere. | inside the range of the atmosphere functions |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 1 value(s) to `out`, in this order: `out[0]` = value. the true airspeed in m/s.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. An input is out of range or is not a finite number.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** It reads pressure and temperature of the standard atmosphere, then calls tas_from_cas.
+- **Example:**
+
+  ```c
+  double out[1];
+  int32_t code = rm_aerobasic_tas_from_cas_at_altitude(200.0, 9144.0, out, NULL);
+  printf("code %d, value %.15g\n", (int)code, out[0]);
+  ```
+
+  ```text
+  code 0, value 302.357434399152
+  ```
+
+### `cas_from_tas_at_altitude`
+
+**In plain words:** Tells you the calibrated airspeed for a true airspeed at an altitude of the standard atmosphere. The result is the calibrated airspeed in m/s.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_cas_from_tas_at_altitude(double tas, double altitude, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_cas_from_tas_at_altitude_f32(float tas, float altitude, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `tas` | `double` | m/s | True airspeed. | 0 or more |
+  | `altitude` | `double` | m | Geopotential altitude in the standard atmosphere. | inside the range of the atmosphere functions |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 1 value(s) to `out`, in this order: `out[0]` = value. the calibrated airspeed in m/s.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. An input is out of range or is not a finite number.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** It reads pressure and temperature of the standard atmosphere, then calls cas_from_tas.
+- **Example:**
+
+  ```c
+  double out[1];
+  int32_t code = rm_aerobasic_cas_from_tas_at_altitude(240.0, 9144.0, out, NULL);
+  printf("code %d, value %.15g\n", (int)code, out[0]);
+  ```
+
+  ```text
+  code 0, value 154.544548258017
+  ```
+
+### `eas_from_cas_at_altitude`
+
+**In plain words:** Tells you the equivalent airspeed for a calibrated airspeed at an altitude of the standard atmosphere. The result is the equivalent airspeed in m/s.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_eas_from_cas_at_altitude(double cas, double altitude, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_eas_from_cas_at_altitude_f32(float cas, float altitude, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `cas` | `double` | m/s | Calibrated airspeed. | 0 or more |
+  | `altitude` | `double` | m | Geopotential altitude in the standard atmosphere. | inside the range of the atmosphere functions |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 1 value(s) to `out`, in this order: `out[0]` = value. the equivalent airspeed in m/s.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. An input is out of range or is not a finite number.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** It reads the static pressure of the standard atmosphere, then calls eas_from_cas.
+- **Example:**
+
+  ```c
+  double out[1];
+  int32_t code = rm_aerobasic_eas_from_cas_at_altitude(200.0, 9144.0, out, NULL);
+  printf("code %d, value %.15g\n", (int)code, out[0]);
+  ```
+
+  ```text
+  code 0, value 184.941086644872
+  ```
+
+### `dynamic_pressure_at_altitude`
+
+**In plain words:** Tells you the dynamic pressure for a Mach number at an altitude of the standard atmosphere. The result is the dynamic pressure in Pa.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_dynamic_pressure_at_altitude(double mach, double altitude, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_dynamic_pressure_at_altitude_f32(float mach, float altitude, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `mach` | `double` | none | Mach number. | 0 or more |
+  | `altitude` | `double` | m | Geopotential altitude in the standard atmosphere. | inside the range of the atmosphere functions |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 1 value(s) to `out`, in this order: `out[0]` = value. the dynamic pressure in Pa.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. An input is out of range or is not a finite number.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** It reads the static pressure of the standard atmosphere, then calls dynamic_pressure.
+- **Example:**
+
+  ```c
+  double out[1];
+  int32_t code = rm_aerobasic_dynamic_pressure_at_altitude(0.8, 9144.0, out, NULL);
+  printf("code %d, value %.15g\n", (int)code, out[0]);
+  ```
+
+  ```text
+  code 0, value 13480.135536932
+  ```
+
+### `sutherland_viscosity`
+
+**In plain words:** Tells you the dynamic viscosity of a gas at a temperature, by the law of Sutherland. The result is the dynamic viscosity in Pa s.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_sutherland_viscosity(double t, double mu_ref, double t_ref, double s, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_sutherland_viscosity_f32(float t, float mu_ref, float t_ref, float s, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | `double` | K | Temperature. | above 0 |
+  | `mu_ref` | `double` | Pa s | Reference viscosity. | above 0 |
+  | `t_ref` | `double` | K | Reference temperature. | above 0 |
+  | `s` | `double` | K | Sutherland temperature. | above 0 |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 1 value(s) to `out`, in this order: `out[0]` = value. the dynamic viscosity in Pa s.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. An input is out of range or is not a finite number.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** mu = mu_ref (t/t_ref)^1.5 (t_ref + s)/(t + s). You give the constants of your gas.
+- **Example:**
+
+  ```c
+  double out[1];
+  int32_t code = rm_aerobasic_sutherland_viscosity(250.0, 1.716e-05, 273.15, 110.4, out, NULL);
+  printf("code %d, value %.15g\n", (int)code, out[0]);
+  ```
+
+  ```text
+  code 0, value 1.59905239435734e-05
+  ```
+
+### `kinematic_viscosity`
+
+**In plain words:** Tells you the kinematic viscosity from the dynamic viscosity and the density. The result is the kinematic viscosity in m^2/s.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_kinematic_viscosity(double mu, double density, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_kinematic_viscosity_f32(float mu, float density, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `mu` | `double` | Pa s | Dynamic viscosity. | above 0 |
+  | `density` | `double` | kg/m^3 | Air density. | above 0 |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 1 value(s) to `out`, in this order: `out[0]` = value. the kinematic viscosity in m^2/s.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. An input is out of range or is not a finite number.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** The dynamic viscosity divided by the density.
+- **Example:**
+
+  ```c
+  double out[1];
+  int32_t code = rm_aerobasic_kinematic_viscosity(1.6e-05, 0.4135, out, NULL);
+  printf("code %d, value %.15g\n", (int)code, out[0]);
+  ```
+
+  ```text
+  code 0, value 3.86940749697703e-05
+  ```
+
+### `reynolds_number`
+
+**In plain words:** Tells you the Reynolds number for a density, a speed, a length and a dynamic viscosity. The result is the Reynolds number, no unit.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_reynolds_number(double density, double speed, double length, double mu, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_reynolds_number_f32(float density, float speed, float length, float mu, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `density` | `double` | kg/m^3 | Air density. | above 0 |
+  | `speed` | `double` | m/s | Speed. | 0 or more |
+  | `length` | `double` | m | Reference length. | above 0 |
+  | `mu` | `double` | Pa s | Dynamic viscosity. | above 0 |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 1 value(s) to `out`, in this order: `out[0]` = value. the Reynolds number, no unit.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. An input is out of range or is not a finite number.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** Density times speed times length divided by the viscosity.
+- **Example:**
+
+  ```c
+  double out[1];
+  int32_t code = rm_aerobasic_reynolds_number(0.4135, 240.0, 1.5, 1.6e-05, out, NULL);
+  printf("code %d, value %.15g\n", (int)code, out[0]);
+  ```
+
+  ```text
+  code 0, value 9303750
+  ```
+
+### `reynolds_per_length`
+
+**In plain words:** Tells you the Reynolds number for each metre of length, from a Mach number, a static pressure, a temperature and a viscosity. The result is the Reynolds number per metre, in 1/m.
+
+- **Call:**
+
+  ```c
+  int32_t rm_aerobasic_reynolds_per_length(double mach, double static_pressure, double temperature, double mu, double *out, RmAerobasicErrorDetail *detail);
+  int32_t rm_aerobasic_reynolds_per_length_f32(float mach, float static_pressure, float temperature, float mu, float *out, RmAerobasicErrorDetail *detail);
+  ```
+- **Inputs:** the last argument is `detail`. The pointer arguments are in the table.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `mach` | `double` | none | Mach number. | 0 or more |
+  | `static_pressure` | `double` | Pa | Static pressure of the air. | above 0 |
+  | `temperature` | `double` | K | Static air temperature. | above 0 |
+  | `mu` | `double` | Pa s | Dynamic viscosity. | above 0 |
+  | `out` | `double *` | none | Your buffer for the result. Not null. The caller owns it. | at least the number of values in the Result |
+  | `detail` | `RmAerobasicErrorDetail *` | none | Error detail record. May be null. The caller owns it. | null or a valid pointer |
+- **Result:** Return code. The call writes 1 value(s) to `out`, in this order: `out[0]` = value. the Reynolds number per metre, in 1/m.
+- **Errors:** the call returns a code that is not 0, and writes nothing to `out`. An input is out of range or is not a finite number.
+  - `RM_AEROBASIC_NOT_FINITE`: An input or a result is not a finite number (NaN or infinity). Give finite numbers. If a result is not finite, change the inputs so that it has a value.
+  - `RM_AEROBASIC_INVALID_INPUT`: An input is out of range, or a length or a size is wrong. Read the limits in the Inputs table and correct the input. The error field names the argument.
+- **Single precision:** the `_f32` form takes `float` in place of `double` for every real argument and buffer. The meaning is the same.
+- **Method:** Density from the ideal gas law, speed from the Mach number and the temperature.
+- **Example:**
+
+  ```c
+  double out[1];
+  int32_t code = rm_aerobasic_reynolds_per_length(0.8, 26436.0, 223.15, 1.6e-05, out, NULL);
+  printf("code %d, value %.15g\n", (int)code, out[0]);
+  ```
+
+  ```text
+  code 0, value 6179455.65864609
   ```
 
 ## Errors

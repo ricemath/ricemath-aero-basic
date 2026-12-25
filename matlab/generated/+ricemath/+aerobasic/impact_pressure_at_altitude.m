@@ -1,0 +1,15 @@
+function varargout = impact_pressure_at_altitude(mach, altitude)
+%IMPACT_PRESSURE_AT_ALTITUDE Calls the C library.
+%   result = ricemath.aerobasic.impact_pressure_at_altitude(mach, altitude)
+%   [result, err] = ricemath.aerobasic.impact_pressure_at_altitude(mach, altitude)
+%   mach: Mach number. Unit: none.
+%   altitude: Geopotential altitude in the standard atmosphere. Unit: m.
+%   The call writes 1 value(s) to `out`, in this order: `out[0]` = value. the impact pressure in Pa.
+%   Output fields: value.
+%   Real arrays of one size or scalars broadcast; input shape is kept.
+%   Single input calls the single precision C export and gives single.
+%   Errors: result = f(...) throws ricemath:aerobasic:<kind>; [result, err] = f(...) gives
+%   result = [] and err with status, kind_name, message and detail fields.
+%   Copyright (c) 2026 Kevin J. Rice
+  [varargout{1:max(nargout, 1)}] = ricemath_aerobasic_call('impact_pressure_at_altitude', mach, altitude);
+end
