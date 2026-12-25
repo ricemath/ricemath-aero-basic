@@ -119,6 +119,12 @@ The package exports `load`, `STATUS` and `AeroBasicError`. `load(source?)` gives
 | [`headH1Cb`](#head_h1_cb) | Gives you the entrainment shape parameter of a turbulent boundary layer from its shape factor. |
 | [`headEntrainmentFCb`](#head_entrainment_f_cb) | Gives you the entrainment rate of a turbulent boundary layer from its shape parameter H1. |
 | [`ludwiegTillmannCf`](#ludwieg_tillmann_cf) | Gives you the skin-friction coefficient of a turbulent boundary layer. |
+| [`standardAtmosphere`](#standard_atmosphere) | Gives you the temperature, pressure, density and speed of sound of the standard air at an altitude. |
+| [`geopotentialAltitude`](#geopotential_altitude) | Turns a geometric altitude into the geopotential altitude. |
+| [`geometricAltitude`](#geometric_altitude) | Turns a geopotential altitude into the geometric altitude. |
+| [`pressureAltitude`](#pressure_altitude) | Gives you the altitude of the standard air at a pressure. |
+| [`densityAltitude`](#density_altitude) | Gives you the altitude of the standard air at a density. |
+| [`prandtlGlauert`](#prandtl_glauert) | Corrects a pressure coefficient or a lift slope for compressibility. |
 | [`solveDense`](#solve_dense) | Solves a set of linear equations. |
 | `call(name, args)` | Calls a function by its name in `functionNames` and gives a list. |
 

@@ -42,7 +42,8 @@ export type JoukowskiLift = Readonly<{ cl: number; chord: number; gamma: number 
 export type LiftingLine = Readonly<{ CL: number; CDi: number; e: number }>;
 export type WingLift = Readonly<{ CL: number; CDi: number }>;
 export type Naca5Constants = Readonly<{ m: number; k1: number }>;
-export type ThinAirfoil = Readonly<{ alpha_l0: number; cl: number; cm_le: number; cm_c4: number }>;
+export type StandardAir = Readonly<{ T: number; P: number; rho: number; a: number }>;
+export type ThinAirfoil =Readonly<{ alpha_l0: number; cl: number; cm_le: number; cm_c4: number }>;
 export type Panel = Readonly<{ cl_circulation: number; cl_pressure: number; cm_origin: number; cp: readonly number[] }>;
 /** A number or a measured record: `{ value, stdDev }`; a plain number is exact. */
 export type Measurable = number | Readonly<{ value: number; stdDev?: number }>;
@@ -127,7 +128,7 @@ export interface Functions {
   headEntrainmentFCb(h1: Measurable): MeasuredValue;
   ludwiegTillmannCf(h: number, re_theta: number): number;
   ludwiegTillmannCf(h: Measurable, re_theta: Measurable): MeasuredValue;
-  standardAtmosphere(h: number): { T: number; P: number; rho: number; a: number };
+  standardAtmosphere(h: number): StandardAir;
   geopotentialAltitude(z: number, r0: number): number;
   geometricAltitude(h: number, r0: number): number;
   pressureAltitude(p: number): number;
