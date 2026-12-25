@@ -2,8 +2,8 @@
 """Scenarios of tests/features/ada_uncertainty_docs.feature."""
 
 import importlib.util
-from types import ModuleType
 from pathlib import Path
+from types import ModuleType
 
 ROOT = Path(__file__).resolve().parents[1]
 

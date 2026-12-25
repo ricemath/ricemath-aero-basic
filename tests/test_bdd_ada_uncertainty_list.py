@@ -2,7 +2,6 @@
 """Scenarios of tests/features/ada_uncertainty_list.feature (tools/ada_uncertainty_coverage.py)."""
 
 import importlib.util
-from types import ModuleType
 import tempfile
 from pathlib import Path
 from types import ModuleType

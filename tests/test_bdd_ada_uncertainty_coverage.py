@@ -5,10 +5,10 @@ The tool keeps no short list: every C uncertain form has an Ada form, so the lis
 """
 
 import importlib.util
-from types import ModuleType
 import shutil
 import tempfile
 from pathlib import Path
+from types import ModuleType
 
 from test_bdd_ada_uncertainty_forms import missing
 
