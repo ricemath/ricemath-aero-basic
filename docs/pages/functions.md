@@ -1756,7 +1756,7 @@ assert!((r.value - 0.8).abs() < 1e-6 && r.std_dev > 0.0);
 
 **It fails when:** `Plain` with the error of the plain call; `Unavailable` at Mach 0.
 
-**Uncertain form:** this function is the uncertain form. Available in C (`rm_aero_basic_mach_from_impact_pressure_u` and `_propagate`, double and float), C#, Java, Python (in `_uncertain` over C; plain Python airspeed wrappers are added separately), Perl, MATLAB and Octave, R, Fortran, COBOL, and Excel XLL (`AEROBASIC.MACH_FROM_IMPACT_PRESSURE_U`).
+**Uncertain form:** this function is the uncertain form. Available in C (`rm_aero_basic_mach_from_impact_pressure_u` and `_propagate`, double and float), C#, Java, Python (in `_uncertain` over C; plain Python airspeed wrappers are added separately), Perl, MATLAB and Octave, R, Fortran, COBOL, and Excel XLL (`AEROBASIC.MACH_FROM_IMPACT_PRESSURE_U`), Go (`MachFromImpactPressureU`), Ada (the `Measured` form of `Mach_From_Impact_Pressure`), JavaScript and WebAssembly (`machFromImpactPressure` with `{ value, stdDev }` records) and the Excel add-in over JavaScript (`MACH_FROM_IMPACT_PRESSURE_U`).
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
@@ -1783,7 +1783,7 @@ assert!((r.value - 146.984325607764).abs() < 1e-3 && r.std_dev > 0.0);
 
 **It fails when:** `Plain` with the error of the plain call; `Unavailable` at Mach 0.
 
-**Uncertain form:** this function is the uncertain form. Available in C (`rm_aero_basic_cas_from_mach_u` and `_propagate`, double and float), C#, Java, Python (in `_uncertain` over C; plain Python airspeed wrappers are added separately), Perl, MATLAB and Octave, R, Fortran, COBOL, and Excel XLL (`AEROBASIC.CAS_FROM_MACH_U`).
+**Uncertain form:** this function is the uncertain form. Available in C (`rm_aero_basic_cas_from_mach_u` and `_propagate`, double and float), C#, Java, Python (in `_uncertain` over C; plain Python airspeed wrappers are added separately), Perl, MATLAB and Octave, R, Fortran, COBOL, and Excel XLL (`AEROBASIC.CAS_FROM_MACH_U`), Go (`CasFromMachU`), Ada (the `Measured` form of `Cas_From_Mach`), JavaScript and WebAssembly (`casFromMach` with `{ value, stdDev }` records) and the Excel add-in over JavaScript (`CAS_FROM_MACH_U`).
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
@@ -1810,7 +1810,7 @@ assert!(r.value > 150.0 && r.std_dev > 0.0);
 
 **It fails when:** `Plain` with the error of the plain call; `Unavailable` at Mach 0.
 
-**Uncertain form:** this function is the uncertain form. Available in C (`rm_aero_basic_tas_from_cas_u` and `_propagate`, double and float), C#, Java, Python (in `_uncertain` over C; plain Python airspeed wrappers are added separately), Perl, MATLAB and Octave, R, Fortran, COBOL, and Excel XLL (`AEROBASIC.TAS_FROM_CAS_U`).
+**Uncertain form:** this function is the uncertain form. Available in C (`rm_aero_basic_tas_from_cas_u` and `_propagate`, double and float), C#, Java, Python (in `_uncertain` over C; plain Python airspeed wrappers are added separately), Perl, MATLAB and Octave, R, Fortran, COBOL, and Excel XLL (`AEROBASIC.TAS_FROM_CAS_U`), Go (`TasFromCasU`), Ada (the `Measured` form of `Tas_From_Cas`), JavaScript and WebAssembly (`tasFromCas` with `{ value, stdDev }` records) and the Excel add-in over JavaScript (`TAS_FROM_CAS_U`).
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
@@ -1837,7 +1837,7 @@ assert!((r.value - 251.7132).abs() < 1e-9 && r.std_dev > 0.0);
 
 **It fails when:** `Plain` with the error of the plain call.
 
-**Uncertain form:** this function is the uncertain form. Available in C (`rm_aero_basic_total_temperature_u` and `_propagate`, double and float), C#, Java, Python (in `_uncertain` over C; plain Python airspeed wrappers are added separately), Perl, MATLAB and Octave, R, Fortran, COBOL, and Excel XLL (`AEROBASIC.TOTAL_TEMPERATURE_U`).
+**Uncertain form:** this function is the uncertain form. Available in C (`rm_aero_basic_total_temperature_u` and `_propagate`, double and float), C#, Java, Python (in `_uncertain` over C; plain Python airspeed wrappers are added separately), Perl, MATLAB and Octave, R, Fortran, COBOL, and Excel XLL (`AEROBASIC.TOTAL_TEMPERATURE_U`), Go (`TotalTemperatureU`), Ada (the `Measured` form of `Total_Temperature`), JavaScript and WebAssembly (`totalTemperature` with `{ value, stdDev }` records) and the Excel add-in over JavaScript (`TOTAL_TEMPERATURE_U`).
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
