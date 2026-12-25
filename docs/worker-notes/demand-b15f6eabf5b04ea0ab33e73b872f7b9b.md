@@ -2,3 +2,4 @@ Plan: read AGENTS/PLAN, add src/airspeed.rs + viscosity.rs, oracle gen, tests, d
 step: made atmosphere consts pub(crate); writing src/airspeed.rs, viscosity.rs (air_viscosity left out: no cited constants)
 - 2026-12-25T00:32:05Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-b15f6eabf5b04ea0ab33e73b872f7b9b.md, src/atmosphere.rs.
 step: wrote airspeed.rs viscosity.rs, lib.rs mods; next build + tests + generator + docs
+step: specs, docs, page, CHANGELOG, PROVENANCE done; next PLAN later list + gate
