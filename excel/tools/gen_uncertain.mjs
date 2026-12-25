@@ -5,7 +5,9 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-const src = readFileSync(join(root, "excel/src/functions.ts"), "utf8");
+const src =
+  readFileSync(join(root, "excel/src/functions.ts"), "utf8") +
+  readFileSync(join(root, "excel/src/functions_air.ts"), "utf8");
 const js = readFileSync(join(root, "wasm/js/aero-basic.js"), "utf8");
 const dts = readFileSync(join(root, "wasm/js/aero-basic.d.ts"), "utf8");
 const members = new Map();
