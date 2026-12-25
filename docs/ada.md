@@ -87,7 +87,7 @@ invalid input t: must be at most 1
 
 Each package is generic over a float type `Real`. The examples use `Long_Float` and write `Naca4`, `Naca5`, `Joukowski`, `Thin_Airfoil`, `Nodes`, `Linalg`, `Lifting_Line` and `Vlm` for the instances, for example `package Naca4 is new Ricemath_Aero_Basic.Naca4 (Long_Float);`. Each procedure sets `Ok`. When `Ok` is `False`, `E` holds the error and the result is not valid. Angles are in radians. Lengths are chord fractions. A result of more than one value is an array.
 
-Not in this language: batch_kernel, elliptic_wing_batch, hess_smith, naca4_camber, naca4_camber_batch, naca4_thickness, naca4_thickness_batch, naca4_thickness_max, naca5_surface
+Not in this language: batch_kernel, elliptic_wing_batch, hess_smith, naca4_camber_batch, naca4_thickness, naca4_thickness_batch, naca5_surface
 
 ### Naca4_Surface
 
@@ -154,6 +154,57 @@ FALSE
 ```
 
 **Method:** Range tests only.
+
+### Naca4_Camber
+
+**In plain words:** Tells you the height and the slope of the curved centre line of a NACA 4-digit airfoil at one place along the chord. You need it when you want the curve without the thickness.
+
+**Call:** `Naca4.Camber (M, P, X, Result, Ok, E)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| M | Real | chord fraction | maximum camber | 0 to 0.5 |
+| P | Real | chord fraction | place of maximum camber | 0 to less than 1; more than 0 when M is more than 0 |
+| X | Real | chord fraction | position on the chord | 0 to 1 |
+
+**Result:** `Result` is `Pair`: yc and slope. With `Measured` inputs, `Result` is a `Unc.Result_List` of two outputs; a step at the seam x = p gives a `near_limit: x` note, or no output for a jump.
+
+**Errors:** `Invalid_Input` with name `m`, `p` or `x`; `Not_Finite`.
+
+**Example:**
+
+```ada
+Naca4.Camber (0.04, 0.4, 0.7, R, Ok, E);
+```
+
+**Method:** Two parabolas that meet at x = p.
+
+### Naca4_Thickness_Max
+
+**In plain words:** Tells you where a NACA 4-digit airfoil is thickest and how thick it is there. You need it to check or to label a section.
+
+**Call:** `Naca4.Thickness_Max (T, Edge, Result, Ok, E)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| T | Real | chord fraction | thickness | more than 0, up to 1 |
+| Edge | Trailing_Edge | none | open or closed trailing edge | Open or Closed |
+
+**Result:** `Result` is `Pair`: x and y. With a `Measured` T, `Result` is a `Unc.Result_List` of two outputs; the place x has deviation 0.
+
+**Errors:** `Invalid_Input` with name `t`; `Not_Converged`; `Not_Finite`.
+
+**Example:**
+
+```ada
+Naca4.Thickness_Max (0.12, Open, R, Ok, E);
+```
+
+**Method:** Bisection of the slope of the thickness in 0.1 to 0.5.
 
 ### Naca5_Constants
 
@@ -835,6 +886,10 @@ T.Thwaites_L_Cb ((Value => 0.02, Std_Dev => 0.001), R, Ok, E);  --  measured
 Each result has a `Note`. `T.Unc.Image (R.Note)` gives its text: `none`, `near_limit: <input>` when the two-standard-deviation interval of that input leaves its range (the value is still valid), or `unavailable: <reason>`. Near a seam where the formula changes, a small step gives a larger deviation and a `near_limit` note; a large step (a jump) leaves no output, and the call raises `Unavailable_Output` with the reason. `T.Unc.Get_Value (R)` raises the same exception for an unavailable output.
 
 Plain calls do not change: their signatures, results and errors are the same, and they need no new package.
+
+### Measured forms of Joukowski
+
+`Joukowski.Point`, `Joukowski.Lift` and `Joukowski.Cp` have same-name overloads for `Measured` inputs, with an optional `Corr` matrix. `Point` and `Lift` give a `Unc.Result_List` (x, y; cl, chord, gamma). `Cp` gives one `Measured_Result`. Near the trailing edge theta = -beta the pressure has no single slope: `Cp` raises `Unavailable_Output`.
 
 ### Uncertain helpers
 
