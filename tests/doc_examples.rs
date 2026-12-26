@@ -108,11 +108,89 @@ fn readme_examples_require_closed_blocks_and_output() {
     }
 }
 
+/// Map a target triple to the operating system name of `std::env::consts::OS`.
+fn triple_os(triple: &str) -> &'static str {
+    if triple.contains("darwin") {
+        "macos"
+    } else if triple.contains("linux") {
+        "linux"
+    } else if triple.contains("windows") {
+        "windows"
+    } else {
+        "other"
+    }
+}
+
+/// Compare the `host:` line of `rustc -vV` with the running program.
+/// Returns `Ok(true)` when rustc builds for this processor and system, and an error when there is no host line.
+fn rustc_builds_for_this_system(verbose: &str, arch: &str, os: &str) -> Result<bool, &'static str> {
+    let host = verbose
+        .lines()
+        .find_map(|line| line.strip_prefix("host: "))
+        .ok_or("rustc -vV has no host line")?
+        .trim();
+    let host_arch = host.split('-').next().unwrap_or_default();
+    Ok(host_arch == arch && triple_os(host) == os)
+}
+
+/// Given rustc -vV output and a running system, when compared, then only a matching host is yes.
+#[test]
+fn rustc_host_comparison_decides_skip() {
+    let linux = "release: 1.100.1\nhost: x86_64-unknown-linux-gnu\n";
+    let darwin = "host: x86_64-apple-darwin\n";
+    assert_eq!(
+        rustc_builds_for_this_system(linux, "x86_64", "linux"),
+        Ok(true)
+    );
+    assert_eq!(
+        rustc_builds_for_this_system(linux, "aarch64", "linux"),
+        Ok(false)
+    );
+    assert_eq!(
+        rustc_builds_for_this_system(darwin, "x86_64", "linux"),
+        Ok(false)
+    );
+    assert_eq!(
+        rustc_builds_for_this_system(darwin, "x86_64", "macos"),
+        Ok(true)
+    );
+    assert!(rustc_builds_for_this_system("release: 1.100.1\n", "x86_64", "linux").is_err());
+}
+
+/// Return true when rustc builds for this processor and system; otherwise print the skip line,
+/// or fail when `RICEMATH_REPO_TESTS=1` is set.
+fn native_system() -> Result<bool, Box<dyn core::error::Error>> {
+    use std::process::Command;
+    let verbose = Command::new("rustc").arg("-vV").output()?;
+    let verbose = String::from_utf8(verbose.stdout)?;
+    if !rustc_builds_for_this_system(&verbose, std::env::consts::ARCH, std::env::consts::OS)? {
+        let host = verbose
+            .lines()
+            .find_map(|line| line.strip_prefix("host: "))
+            .unwrap_or_default();
+        if std::env::var_os("RICEMATH_REPO_TESTS").is_some_and(|value| value == "1") {
+            return Err(
+                format!("examples skipped under RICEMATH_REPO_TESTS=1 (host {host})").into(),
+            );
+        }
+        println!(
+            "skipped: rustc builds for {host}; this program runs on {} {}",
+            std::env::consts::ARCH,
+            std::env::consts::OS
+        );
+        return Ok(false);
+    }
+    Ok(true)
+}
+
 /// Given every README example, when compiled and run, then stdout equals its next output block.
 #[test]
 fn readme_examples_print_documented_results() -> Result<(), Box<dyn core::error::Error>> {
     use std::process::Command;
     if !tool_present::tool_present("cc", "--version") {
+        return Ok(());
+    }
+    if !native_system()? {
         return Ok(());
     }
 
