@@ -21,6 +21,10 @@ coefficients per family in `src/naca6_thickness/coeffs.rs`, made by `tools/oracl
 `tests/fixtures/naca6_printed.csv`. The CSV was transcribed from the page images of report 824 (the text layer is
 unreadable); each column was checked to rise to one maximum and fall (the script of the check asserted it).
 
+## Languages
+
+The four thickness functions are in Rust, Go, Ada, WebAssembly and JavaScript, and Excel (`NACA6_THICKNESS`, `NACA6_THICKNESS_MAX`, `NACA6_LEADING_EDGE_RADIUS`, `NACA6_SURFACE`; the family is the number 63, 64, 65 or 66).
+
 ## Measured accuracy (state of this task)
 
 - Printed coordinates (24 tables: 006, 009, 010, 012, 015, 018, 021 of family 63; 006, 009, 010, 012, 015, 018, 021 of 64;
