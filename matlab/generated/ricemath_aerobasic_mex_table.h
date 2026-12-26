@@ -408,6 +408,58 @@ static int32_t rm_mex_u_naca6_mean_line_g_h(const double *v, const double *s, co
   return rm_aerobasic_naca6_mean_line_g_h_propagate(v, s, NULL, out, grad, d);
 }
 
+static int32_t rm_mex_naca6_thickness(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_naca6_thickness((int32_t)a[0], (double)a[1], (double)a[2], out, d);
+}
+
+static int32_t rm_mex_naca6_thickness_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_naca6_thickness_f32((int32_t)a[0], (float)a[1], (float)a[2], out, d);
+}
+
+static const char *const rm_mex_fields_naca6_thickness[] = {"y", "slope"};
+static int32_t rm_mex_naca6_thickness_max(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_naca6_thickness_max((int32_t)a[0], out, d);
+}
+
+static int32_t rm_mex_naca6_thickness_max_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_naca6_thickness_max_f32((int32_t)a[0], out, d);
+}
+
+static const char *const rm_mex_fields_naca6_thickness_max[] = {"value"};
+static int32_t rm_mex_naca6_leading_edge_radius(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_naca6_leading_edge_radius((int32_t)a[0], (double)a[1], out, d);
+}
+
+static int32_t rm_mex_naca6_leading_edge_radius_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_naca6_leading_edge_radius_f32((int32_t)a[0], (float)a[1], out, d);
+}
+
+static const char *const rm_mex_fields_naca6_leading_edge_radius[] = {"value"};
+static int32_t rm_mex_naca6_surface(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_naca6_surface((int32_t)a[0], (double)a[1], (double)a[2], (double)a[3], (double)a[4], out, d);
+}
+
+static int32_t rm_mex_naca6_surface_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_naca6_surface_f32((int32_t)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], out, d);
+}
+
+static const char *const rm_mex_fields_naca6_surface[] = {"xu", "yu", "xl", "yl"};
 static int32_t rm_mex_thin_naca4(const double *a, double *out,
     RmAerobasicErrorDetail *d)
 {
@@ -1350,7 +1402,7 @@ static int32_t rm_mex_buffer_lifting_line_nonlinear(const mxArray *p[], int sing
   *result = rm_pack(out, 3, keys, NULL);
   return code;
 }
-#define RM_MEX_COUNT 67
+#define RM_MEX_COUNT 71
 static const RmMexEntry rm_mex_table[] = {
   {"naca4_thickness", 3, "ddi", 1, rm_mex_fields_naca4_thickness, rm_mex_naca4_thickness, rm_mex_naca4_thickness_f32},
   {"naca4_camber", 3, "ddd", 2, rm_mex_fields_naca4_camber, rm_mex_naca4_camber, rm_mex_naca4_camber_f32},
@@ -1368,6 +1420,10 @@ static const RmMexEntry rm_mex_table[] = {
   {"naca5_reflex_surface", 5, "idddi", 4, rm_mex_fields_naca5_reflex_surface, rm_mex_naca5_reflex_surface, rm_mex_naca5_reflex_surface_f32},
   {"naca6_mean_line", 3, "ddd", 2, rm_mex_fields_naca6_mean_line, rm_mex_naca6_mean_line, rm_mex_naca6_mean_line_f32},
   {"naca6_mean_line_g_h", 1, "d", 2, rm_mex_fields_naca6_mean_line_g_h, rm_mex_naca6_mean_line_g_h, rm_mex_naca6_mean_line_g_h_f32},
+  {"naca6_thickness", 3, "idd", 2, rm_mex_fields_naca6_thickness, rm_mex_naca6_thickness, rm_mex_naca6_thickness_f32},
+  {"naca6_thickness_max", 1, "i", 1, rm_mex_fields_naca6_thickness_max, rm_mex_naca6_thickness_max, rm_mex_naca6_thickness_max_f32},
+  {"naca6_leading_edge_radius", 2, "id", 1, rm_mex_fields_naca6_leading_edge_radius, rm_mex_naca6_leading_edge_radius, rm_mex_naca6_leading_edge_radius_f32},
+  {"naca6_surface", 5, "idddd", 4, rm_mex_fields_naca6_surface, rm_mex_naca6_surface, rm_mex_naca6_surface_f32},
   {"thin_naca4", 3, "ddd", 4, rm_mex_fields_thin_naca4, rm_mex_thin_naca4, rm_mex_thin_naca4_f32},
   {"thin_naca4_fourier", 3, "ddu", 1, rm_mex_fields_thin_naca4_fourier, rm_mex_thin_naca4_fourier, rm_mex_thin_naca4_fourier_f32},
   {"thwaites_lambda", 3, "ddd", 1, rm_mex_fields_thwaites_lambda, rm_mex_thwaites_lambda, rm_mex_thwaites_lambda_f32},
