@@ -1,2 +1,2 @@
 ebc3c4692dd964dcf706a47d0ff2f0c7949e6353fd0e4b3851ba6f0b2228b7aa  tests/data/naca6_thickness.tsv
-a152d970d68519da374e1310c834bbab8d4a4a6e0dcb54f8e7bf422e78eeb401  tools/oracle/gen_naca6_thickness.py
+f1cb886cb6175930029cb29a5ec77efe55f86db56162cc91a2eedb459021a377  tools/oracle/gen_naca6_thickness.py

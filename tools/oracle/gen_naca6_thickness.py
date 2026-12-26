@@ -29,14 +29,15 @@ def render() -> str:
     return "\n".join(out) + "\n"
 
 
-def main() -> None:
-    """Write data and the hashes of data and generator."""
+def write_outputs() -> None:
+    """Write the TSV and a hash file that lists the TSV and this generator."""
     data = ROOT / "tests/data/naca6_thickness.tsv"
     data.write_text(render(), encoding="utf-8")
-    paths = [data, pathlib.Path(__file__).resolve()]
-    lines = [hashlib.sha256(p.read_bytes()).hexdigest() + "  " + str(p.relative_to(ROOT)) for p in paths]
-    (data.parent / "naca6_thickness.sha256").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    me = pathlib.Path(__file__).resolve()
+    hashes = {str(q.relative_to(ROOT)): hashlib.sha256(q.read_bytes()).hexdigest() for q in (data, me)}
+    text = "".join(f"{h}  {name}\n" for name, h in hashes.items())
+    data.with_suffix(".sha256").write_text(text, encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main()
+    write_outputs()
