@@ -553,7 +553,6 @@ test('platform workflows own jobs and use portable runners and pinned actions', 
 
 const platformValues = {
   LIB_CRATE: 'ricemath-aero-basic',
-  LIB_CAPI_TESTS: "'airspeed atmosphere general naca6_thickness naca_families replay mutants_1_text_error mutants_6_solve x38_boundary_layer'",
   LIB_CAPI_PACKAGE: 'ricemath-aero-basic-capi',
   LIB_CAPI_FILE: 'ricemath_aero_basic_capi',
   LIB_HEADER: 'ricemath_aerobasic.h',
@@ -562,12 +561,15 @@ const platformValues = {
   LIB_REPLAY_EXAMPLE: 'fixture_results',
 };
 
+const capiTests = "'airspeed atmosphere general naca6_thickness naca_families replay mutants_1_text_error mutants_6_solve x38_boundary_layer'";
+
 // Given the pinned template, when adapted, then the C and platform jobs keep its contents.
 test('platform and C workflows match the template outside library env values', () => {
   for (const name of ['release-ci.yml', 'c-release.yml']) {
     const template = readFileSync(join(root, 'docs/sources/ci-template', name), 'utf8');
     let expected = template.replace(/^  (LIB_\w+): .+$/gm,
-      (line, key) => key in platformValues ? `  ${key}: ${platformValues[key]}` : line);
+      (line, key) => key in platformValues ? `  ${key}: ${platformValues[key]}`
+        : key === 'LIB_CAPI_TESTS' ? line.replace(/: .*$/, `: ${capiTests}`) : line);
     if (name === 'c-release.yml') {
       // The only local addition: the optional uncertainty header goes into each C archive.
       const header = `  LIB_HEADER: ${platformValues.LIB_HEADER}\n`;
