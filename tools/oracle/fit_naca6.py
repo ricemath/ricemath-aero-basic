@@ -23,7 +23,7 @@ N = 31
 
 def rust_lit(v: float) -> str:
     """Shortest round-trip decimal of v, fraction digits in groups of three (clippy readable)."""
-    mant, _, exp = repr(float(v)).partition("e")
+    mant, _, exp = float.__repr__(v).partition("e")
     ip, _, fp = mant.partition(".")
     fp = "_".join((fp or "0")[k : k + 3] for k in range(0, len(fp or "0"), 3))
     return f"{ip}.{fp}" + (f"e{exp}" if exp else "")

@@ -1,0 +1,1 @@
+- fixed FURB123 in fit_naca6.py rust_lit via float.__repr__(v)
