@@ -83,4 +83,17 @@ await test("NACA family references and invalid inputs", async (): Promise<void> 
   assert.throws((): unknown => fns.naca5_reflex_surface(221, 0.3, 0, 0.5, 0), /t/);
   assert.throws((): unknown => fns.naca6_mean_line(0.5, 0.3, 0), /x/);
   assert.throws((): unknown => fns.naca6_mean_line_g_h(1), /a/);
+  assert.throws((): unknown => fns.naca6_thickness(62, 0.12, 0.5), /family/);
+  assert.throws((): unknown => fns.naca6_thickness(64, 0.3, 0.5), /t/);
+  const naca6 = await readFile("tests/data/naca6_thickness.tsv", "utf8");
+  let rows = 0;
+  for (const line of naca6.trim().split("\n")) {
+    if (line.startsWith("#") || line.startsWith("function")) continue;
+    const f = line.split("\t");
+    const [fam, th, px] = (f[2] ?? "").split(",").map(Number);
+    const got = fns.naca6_thickness(fam ?? 0, (th ?? 0) / 100, (px ?? 0) / 100)[0]?.[0] ?? NaN;
+    assert.ok(Math.abs(got - Number(f[4])) <= Number(f[5]) * 1e-5, line);
+    rows += 1;
+  }
+  assert.equal(rows, 650);
 });

@@ -14,7 +14,7 @@ pub const RM_AEROBASIC_WASM_BAD_CALL: i32 = 100;
 pub const MAX_VALUES: usize = 16_777_216;
 /// Function names; the index is the function number (the order of the C export lines).
 #[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 75] = [
+pub const FUNCTION_NAMES: [&CStr; 79] = [
     c"solve_dense", c"naca4_thickness", c"naca4_camber", c"naca4_surface", c"naca4_thickness_max",
     c"joukowski_point", c"joukowski_lift", c"joukowski_cp", c"lifting_line", c"elliptic_wing",
     c"naca5_constants", c"naca5_camber", c"naca5_surface", c"naca4_nodes", c"hess_smith",
@@ -27,10 +27,11 @@ pub const FUNCTION_NAMES: [&CStr; 75] = [
     c"standard_atmosphere", c"geopotential_altitude", c"geometric_altitude", c"pressure_altitude",
     c"density_altitude", c"prandtl_glauert",
     c"impact_pressure_gamma", c"impact_pressure", c"mach_from_impact_pressure_gamma", c"mach_from_impact_pressure", c"cas_from_mach", c"mach_from_cas", c"tas_from_mach", c"mach_from_tas", c"cas_from_tas", c"tas_from_cas", c"eas_from_mach", c"eas_from_tas", c"tas_from_eas", c"eas_from_cas", c"dynamic_pressure_gamma", c"dynamic_pressure", c"dynamic_pressure_from_tas", c"compressibility_ratio", c"total_temperature", c"static_temperature", c"knots_to_ms", c"feet_to_m", c"impact_pressure_at_altitude", c"cas_from_mach_at_altitude", c"mach_from_cas_at_altitude", c"tas_from_mach_at_altitude", c"tas_from_cas_at_altitude", c"cas_from_tas_at_altitude", c"eas_from_cas_at_altitude", c"dynamic_pressure_at_altitude", c"sutherland_viscosity", c"kinematic_viscosity", c"reynolds_number", c"reynolds_per_length",
+    c"naca6_thickness", c"naca6_thickness_max", c"naca6_leading_edge_radius", c"naca6_surface",
 ];
 /// C parameter names per function number; a core error gets the C code of its parameter.
 #[rustfmt::skip]
-const PARAMS: [&[&str]; 75] = [
+const PARAMS: [&[&str]; 79] = [
     &["a", "a_len", "n", "out"], &["t", "x", "te", "out"], &["m", "p", "x", "out"],
     &["m", "p", "t", "x", "te", "out"], &["t", "te", "out"], &["mux", "muy", "theta", "out"],
     &["mux", "muy", "alpha", "out"], &["mux", "muy", "alpha", "theta", "out"],
@@ -85,6 +86,10 @@ const PARAMS: [&[&str]; 75] = [
     &["mu", "density"],
     &["density", "speed", "length", "mu"],
     &["mach", "static_pressure", "temperature", "mu"],
+    &["family", "t", "x"],
+    &["family"],
+    &["family", "t"],
+    &["family", "t", "a", "design_cl", "x"],
 ];
 /// Failure of [`call`].
 #[derive(Debug)]
@@ -120,6 +125,21 @@ fn edge(v: f64) -> Result<TrailingEdge, Error> {
     let bad = Error::InvalidInput { name: "te", reason: "must be 0 (open) or 1 (closed)" };
     [TrailingEdge::Open, TrailingEdge::Closed].get(whole(v).unwrap_or(2)).copied().ok_or(bad)
 }
+fn family(v: f64) -> Result<aero::naca6::Naca6Family, Error> {
+    use aero::naca6::Naca6Family::{S63, S64, S65, S66};
+    let bad = Error::InvalidInput {
+        name: "family",
+        reason: "must be 63, 64, 65 or 66",
+    };
+    match whole(v) {
+        Some(63) => Ok(S63),
+        Some(64) => Ok(S64),
+        Some(65) => Ok(S65),
+        Some(66) => Ok(S66),
+        _ => Err(bad),
+    }
+}
+#[rustfmt::skip]
 fn designation(v: f64) -> Result<u16, Error> {
     whole(v)
         .and_then(|n| u16::try_from(n).ok())
@@ -209,6 +229,10 @@ fn body<T: Float>(f: usize, args: &[f64], out: &mut Vec<f64>) -> Result<(), Inne
         39 => scalar!(args, out, [rho] => [aero::atmosphere::density_altitude::<T>(g(rho))?]),
         40 => scalar!(args, out, [v, mach] => [aero::atmosphere::prandtl_glauert::<T>(g(v), g(mach))?]),
         41..=74 => airspeed::<T>(f, args, out)?,
+        75 => scalar!(args, out, [fam, t, x] => aero::naca6::naca6_thickness::<T>(family(fam)?, g(t), g(x))?),
+        76 => scalar!(args, out, [fam] => [aero::naca6::naca6_thickness_max::<T>(family(fam)?)?]),
+        77 => scalar!(args, out, [fam, t] => [aero::naca6::naca6_leading_edge_radius::<T>(family(fam)?, g(t))?]),
+        78 => scalar!(args, out, [fam, t, a, cl, x] => aero::naca6::naca6_surface::<T>(family(fam)?, g(t), g(a), g(cl), g(x))?),
         _ => return Err(Inner::Bad("unknown function number")),
     }
     Ok(())
@@ -561,7 +585,7 @@ mod tests {
         let mut out = vec![1.0];
         assert!(matches!(call::<f64>(0, &vec![0.0; MAX_VALUES + 1], &mut out), Err(Fault::BadCall(_))) && out.is_empty());
         assert_eq!(rm_aerobasic_wasm_args(u32::try_from(MAX_VALUES + 1).unwrap()), 0);
-        assert_eq!(rm_aerobasic_wasm_function_name(75), 0);
+        assert_eq!(rm_aerobasic_wasm_function_name(79), 0);
     }
     #[test]
     fn function_names_count_the_c_export_lines() {
@@ -588,13 +612,13 @@ mod tests {
         let doc = include_str!("../../docs/wasm.md");
         assert!(expected.remove("lifting_line_nonlinear"));
         assert!(doc.contains("Not in this language: lifting_line_nonlinear"));
-        // The 6-series thickness forms are not in the module yet; the page says so.
+        // The four 6-series thickness forms are function numbers 75 to 78 of the module.
         for name in ["naca6_thickness", "naca6_thickness_max", "naca6_leading_edge_radius", "naca6_surface"] {
-            assert!(expected.remove(name), "{name}");
-            assert!(doc.contains(&format!("Not in this language: {name}")), "{name}");
+            assert!(names.contains(name), "{name}");
+            assert!(!doc.contains(&format!("Not in this language: {name}")), "{name}");
         }
         assert_eq!(names, expected);
-        assert_eq!((FUNCTION_NAMES.len(), rm_aerobasic_wasm_function_count()), (names.len(), 75));
+        assert_eq!((FUNCTION_NAMES.len(), rm_aerobasic_wasm_function_count()), (names.len(), 79));
         // Existing function numbers stay stable as C exports and bindings grow.
         assert_eq!(FUNCTION_NAMES[28..30], [c"lifting_line_general", c"vlm_general"]);
     }

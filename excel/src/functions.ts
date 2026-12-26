@@ -1,5 +1,5 @@
 import { AeroBasicError, STATUS } from "../../wasm/js/aero-basic.js";
-import type { TrailingEdge } from "../../wasm/js/aero-basic.js";
+import type { Naca6Family, TrailingEdge } from "../../wasm/js/aero-basic.js";
 import { call, engine } from "./engine.ts";
 
 export function invalid(name: string, reason: string): never {
@@ -81,6 +81,10 @@ function integer(name: string, value: number): number {
 }
 
 // Field order is explicit at each call, independent of object property order.
+function naca6Family(family: number): Naca6Family {
+  if (family === 63 || family === 64 || family === 65 || family === 66) return family;
+  return invalid("family", "must be 63, 64, 65 or 66");
+}
 function row<T>(value: T, ...fields: (keyof T)[]): T[keyof T][][] {
   return [fields.map((field) => value[field])];
 }
@@ -537,6 +541,61 @@ export function naca5_reflex_surface(
  */
 export function naca6_mean_line(a: number, design_cl: number, x: number): number[][] {
   return call(() => row(engine().f64.naca6MeanLine(a, design_cl, x), "yc", "slope"));
+}
+
+/**
+ * Returns the half thickness and slope of a NACA 63, 64, 65 or 66 section.
+ * @customfunction NACA6_THICKNESS
+ * @param family Family number: 63, 64, 65 or 66.
+ * @param t Thickness/chord, finite in [0.06, 0.21].
+ * @param x Position in chord units, finite in [0, 1].
+ * @returns One row: y in chord units, dimensionless slope.
+ */
+export function naca6_thickness(family: number, t: number, x: number): number[][] {
+  return call(() => row(engine().f64.naca6Thickness(naca6Family(family), t, x), "y", "slope"));
+}
+
+/**
+ * Returns the position of the largest thickness of a NACA 6-series section at t = 0.12.
+ * @customfunction NACA6_THICKNESS_MAX
+ * @param family Family number: 63, 64, 65 or 66.
+ * @returns Position in chord units.
+ */
+export function naca6_thickness_max(family: number): number {
+  return call(() => engine().f64.naca6ThicknessMax(naca6Family(family)));
+}
+
+/**
+ * Returns the leading edge radius of a NACA 6-series section.
+ * @customfunction NACA6_LEADING_EDGE_RADIUS
+ * @param family Family number: 63, 64, 65 or 66.
+ * @param t Thickness/chord, finite in [0.06, 0.21].
+ * @returns Radius in chord units.
+ */
+export function naca6_leading_edge_radius(family: number, t: number): number {
+  return call(() => engine().f64.naca6LeadingEdgeRadius(naca6Family(family), t));
+}
+
+/**
+ * Returns upper and lower surface points of a NACA 6-series section.
+ * @customfunction NACA6_SURFACE
+ * @param family Family number: 63, 64, 65 or 66.
+ * @param t Thickness/chord, finite in [0.06, 0.21].
+ * @param a Dimensionless loaded chord fraction, finite in [0, 1].
+ * @param design_cl Dimensionless design lift, finite in (0, 2].
+ * @param x Position in chord units, finite in (0, 1].
+ * @returns One row: xu, yu, xl, yl in chord units.
+ */
+export function naca6_surface(
+  family: number,
+  t: number,
+  a: number,
+  design_cl: number,
+  x: number,
+): number[][] {
+  return call(() =>
+    row(engine().f64.naca6Surface(naca6Family(family), t, a, design_cl, x), "xu", "yu", "xl", "yl"),
+  );
 }
 
 /**
