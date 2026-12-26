@@ -30,7 +30,8 @@ def split_params(args: str) -> list[tuple[str, str]]:
         a = raw.strip()
         found = re.search(r"(\w+)$", a)
         if found is None:
-            raise ValueError(f"no parameter name in {a!r}")
+            msg = f"no parameter name in {a!r}"
+            raise ValueError(msg)
         name = found.group(1)
         out.append((a[: len(a) - len(name)].strip().replace(" *", "*"), name))
     return out
@@ -55,7 +56,7 @@ DOC = {
 
 def tag(decl: str, text: str) -> str:
     """Give the param tag of a parameter declaration."""
-    return f'    /// <param name="{decl.split()[-1]}">{text}</param>'
+    return f'    /// <param name="{decl.rsplit(None, 1)[-1]}">{text}</param>'
 
 
 CS = {"int32_t": "int", "uint32_t": "uint"}
@@ -80,7 +81,10 @@ api = [
 ]
 for base, ps in prop.items():
     names = [n for t, n in meas[base] if t == "rm_measured"]
-    exact = [(t, n) for t, n in ps if t not in ("const double*", "double*", "rm_measured_out*", "RmAerobasicErrorDetail*") and not t.startswith("const double")]
+    skip = ("const double*", "double*", "rm_measured_out*", "RmAerobasicErrorDetail*")
+    exact = [
+        (t, n) for t, n in ps if t not in skip and not t.startswith("const double")
+    ]
     exact = [(CS[t], n) for t, n in exact]
     outs = results.get(base) or []
     k = len(outs) or 1
@@ -117,7 +121,10 @@ for base, ps in prop.items():
         if t.startswith("const double*"):
             role = {"values": "values", "std_devs": "stdDevs", "corr": "corr"}[n]
             pp.append(f"ReadOnlySpan<double> {role}")
-            call.append("p" + role[:1].upper() + role[1:] if role != "corr" else "(corr.IsEmpty ? null : pCorr)")
+            if role != "corr":
+                call.append("p" + role[:1].upper() + role[1:])
+            else:
+                call.append("(corr.IsEmpty ? null : pCorr)")
         elif t in ("int32_t", "uint32_t"):
             ty = "TrailingEdge" if n == "te" else CS[t]
             pp.append(f"{ty} {camel(n)}")
@@ -130,9 +137,20 @@ for base, ps in prop.items():
             call.append("&detail")
     qs = ", ".join(f'"{n}"' for n in names)
     api += [
-        f"    /// <summary>Propagates uncertainty through <c>{base}</c>. {k} output(s), {nin} input(s): {', '.join(names)}.</summary>",
-        *[tag(x, "exact choice, as in the plain function") if "Span" not in x else tag(x, DOC[x.split()[-1]]) for x in pp],
-        "    /// <returns>The output with value, standard deviation, gradient and warnings.</returns>",
+        (
+            f"    /// <summary>Propagates uncertainty through <c>{base}</c>. "
+            f"{k} output(s), {nin} input(s): {', '.join(names)}.</summary>"
+        ),
+        *[
+            tag(x, "exact choice, as in the plain function")
+            if "Span" not in x
+            else tag(x, DOC[x.split()[-1]])
+            for x in pp
+        ],
+        (
+            "    /// <returns>The output with value, standard deviation, "
+            "gradient and warnings.</returns>"
+        ),
         f"    public static {ret} {meth}Propagate({', '.join(pp)})",
         "    " + LB,
         f"        Uncertain.CheckSizes(values.Length, stdDevs.Length, corr.Length, {nin});",
@@ -140,7 +158,11 @@ for base, ps in prop.items():
         f"        var grad = new double[{k * nin}];",
         "        NativeDetail detail = default;",
         "        int code;",
-        "        fixed (double* pValues = &MemoryMarshal.GetReference(values), pStdDevs = &MemoryMarshal.GetReference(stdDevs), pCorr = &MemoryMarshal.GetReference(corr), pGrad = grad)",
+        (
+            "        fixed (double* pValues = &MemoryMarshal.GetReference(values), "
+            "pStdDevs = &MemoryMarshal.GetReference(stdDevs), "
+            "pCorr = &MemoryMarshal.GetReference(corr), pGrad = grad)"
+        ),
         "        fixed (NativeMeasuredOut* pOut = o)",
         "        " + LB,
         f"            code = Native.rm_aerobasic_{base}_propagate({', '.join(call)});",
@@ -167,9 +189,23 @@ for base, ps in prop.items():
             forward.append(camel(n))
     vs = ", ".join(camel(n) for n in names)
     api += [
-        f"    /// <summary>Gives <c>{base}</c> for measured inputs, in the order of the plain function.</summary>",
-        *[tag(x, "measured input" if x.startswith("Measured") else "exact choice, as in the plain function") for x in ordered],
-        "    /// <returns>The output with value, standard deviation, gradient and warnings.</returns>",
+        (
+            f"    /// <summary>Gives <c>{base}</c> for measured inputs, "
+            "in the order of the plain function.</summary>"
+        ),
+        *[
+            tag(
+                x,
+                "measured input"
+                if x.startswith("Measured")
+                else "exact choice, as in the plain function",
+            )
+            for x in ordered
+        ],
+        (
+            "    /// <returns>The output with value, standard deviation, "
+            "gradient and warnings.</returns>"
+        ),
         f"    public static {ret} {meth}({', '.join(ordered)})",
         "    " + LB,
         f"        ReadOnlySpan<Measured> inputs = [{vs}];",

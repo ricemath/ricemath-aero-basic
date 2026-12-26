@@ -32,7 +32,7 @@ func ReynoldsNumber[T Float](density, speed, length, mu T) (T, error) {
 	return finite(density * speed * length / mu)
 }
 
-// ReynoldsPerLength gives the Reynolds number per metre for air from a Mach number, the static pressure (Pa),
+// ReynoldsPerLength gives the Reynolds number per meter for air from a Mach number, the static pressure (Pa),
 // the temperature (K) and mu (Pa s); the density is P/(R T).
 func ReynoldsPerLength[T Float](mach, staticPressure, temperature, mu T) (T, error) {
 	if err := check(checkNonneg("mach", mach), checkPositive("static_pressure", staticPressure), checkPositive("temperature", temperature), checkPositive("mu", mu)); err != nil {

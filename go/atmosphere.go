@@ -38,7 +38,7 @@ type Atmosphere[T Float] struct {
 	SpeedOfSound T // m/s
 }
 
-func atmAdvance(t, p, l, dh float64) (float64, float64) {
+func atmAdvance(t, p, l, dh float64) (tNext, pNext float64) {
 	t1 := t + l*dh
 	if math.Abs(l) <= 0 {
 		return t1, p * math.Exp(-atmG0*atmMolarMass*dh/(atmGasR*t))
@@ -57,7 +57,7 @@ func atmBase(i int) (hb, l, t, p float64) {
 	return cur[0], cur[1], t, p
 }
 
-func atmStateAt(h float64) (float64, float64) {
+func atmStateAt(h float64) (temperature, pressure float64) {
 	idx := 0
 	for i, ly := range atmLayers {
 		if ly[0] <= h {
