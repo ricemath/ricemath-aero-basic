@@ -194,6 +194,12 @@ fn check_t<T: Float>(t: T) -> Result<(), Error> {
 /// let [y, _slope] = naca6_thickness(Naca6Family::S64, 0.12_f64, 0.4).unwrap();
 /// assert!((y - 0.0598).abs() < 1e-3);
 /// ```
+///
+/// # References
+///
+/// Method: `docs/methods/naca6.md#naca6_thickness`.
+///
+/// Complete: the method page gives the derivation from stated equations.
 pub fn naca6_thickness<T: Float>(family: Naca6Family, t: T, x: T) -> Result<[T; 2], Error> {
     check_t(t)?;
     check_finite("x", x)?;
@@ -245,6 +251,12 @@ fn thickness_f64(a: &[f64; N], r: f64, x: f64) -> [f64; 2] {
 /// let x: f64 = naca6_thickness_max(Naca6Family::S64).unwrap();
 /// assert!(x > 0.3 && x < 0.45);
 /// ```
+///
+/// # References
+///
+/// Method: `docs/methods/naca6.md#naca6_thickness_max`.
+///
+/// Complete: the method page gives the derivation from stated equations.
 pub fn naca6_thickness_max<T: Float>(family: Naca6Family) -> Result<T, Error> {
     let a = coeffs_of(family);
     let r = solve_r(a, 0.12)?;
@@ -269,6 +281,12 @@ pub fn naca6_thickness_max<T: Float>(family: Naca6Family) -> Result<T, Error> {
 /// let r: f64 = naca6_leading_edge_radius(Naca6Family::S63, 0.09).unwrap();
 /// assert!((r - 0.00631).abs() < 5e-4);
 /// ```
+///
+/// # References
+///
+/// Method: `docs/methods/naca6.md#naca6_leading_edge_radius`.
+///
+/// Complete: the method page gives the derivation from stated equations.
 pub fn naca6_leading_edge_radius<T: Float>(family: Naca6Family, t: T) -> Result<T, Error> {
     check_t(t)?;
     let a = coeffs_of(family);
@@ -308,6 +326,12 @@ pub fn naca6_leading_edge_radius<T: Float>(family: Naca6Family, t: T) -> Result<
 /// let [xu, yu, xl, yl] = naca6_surface(Naca6Family::S64, 0.12_f64, 1.0, 0.4, 0.3).unwrap();
 /// assert!(yu > yl && xu < xl);
 /// ```
+///
+/// # References
+///
+/// Method: `docs/methods/naca6.md#naca6_surface`.
+///
+/// Complete: the method page gives the derivation from stated equations.
 pub fn naca6_surface<T: Float>(
     family: Naca6Family,
     t: T,
