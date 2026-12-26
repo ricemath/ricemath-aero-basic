@@ -109,7 +109,7 @@ public final class BindingTest {
     }
 
     private static final class SetHolder {
-        static final java.util.Set<String> UTILITY = java.util.Set.of("errorKind", "errorKindName", "version");
+        static final java.util.Set<String> UTILITY = java.util.Set.of("errorKind", "errorKindName", "version", "naca6ThicknessMax");
     }
 
     static String camel(String name) {
