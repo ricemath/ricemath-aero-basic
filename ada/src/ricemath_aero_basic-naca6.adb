@@ -21,6 +21,15 @@ is
       end if;
    end Check_A;
 
+   procedure Check_A_Mean (A : Real; Ok : out Boolean; E : out Error) is
+   begin
+      Ops.Check_Finite ("a", A, Ok, E);
+      if Ok and then (A < 0.0 or else A > 1.0) then
+         Ok := False;
+         E := Invalid ("a", "must be in [0, 1]");
+      end if;
+   end Check_A_Mean;
+
    function T_Ln (T : Real) return Real
    is (if T = 0.0 then 0.0 else T * Ops.Ln (T));
 
@@ -66,7 +75,7 @@ is
       E               : out Error) is
    begin
       Result := [0.0, 0.0];
-      Check_A (A, Ok, E);
+      Check_A_Mean (A, Ok, E);
       if Ok then
          Ops.Check_Positive ("design_cl", Design_Cl, Ok, E);
       end if;
@@ -82,6 +91,18 @@ is
          E := Invalid ("x", "must be in (0, 1]");
       end if;
       if not Ok then
+         return;
+      end if;
+      if A = 1.0 then
+         --  The limit A -> 1: yc = -(cl / 4 pi) [(1-x) ln(1-x) + x ln x].
+         declare
+            K   : constant Real := Design_Cl / (4.0 * Real (Ada.Numerics.Pi));
+            Omx : constant Real := 1.0 - X;
+            Lo  : constant Real := (if Omx = 0.0 then 0.0 else Ops.Ln (Omx));
+         begin
+            Result := [-K * (T_Ln (Omx) + T_Ln (X)), K * (Lo - Ops.Ln (X))];
+         end;
+         Finish (Result, Ok, E);
          return;
       end if;
       declare
