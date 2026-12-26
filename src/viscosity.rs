@@ -40,6 +40,12 @@ use crate::float::Float;
 /// # See also
 ///
 /// - [`kinematic_viscosity`] — divide by the density.
+///
+/// # References
+///
+/// Method: `docs/methods/viscosity.md#sutherland_viscosity`.
+///
+/// Not complete: the source was not read with a locator (read: via). Wikipedia contributors (2026), missing; read: via.
 pub fn sutherland_viscosity<T: Float>(t: T, mu_ref: T, t_ref: T, s: T) -> Result<T, Error> {
     check_positive("t", t)?;
     check_positive("mu_ref", mu_ref)?;
@@ -79,6 +85,12 @@ pub fn sutherland_viscosity<T: Float>(t: T, mu_ref: T, t_ref: T, s: T) -> Result
 /// # See also
 ///
 /// - [`reynolds_number`] — uses `mu` and the density.
+///
+/// # References
+///
+/// Method: `docs/methods/viscosity.md#kinematic_viscosity`.
+///
+/// Complete: the method page gives the definition.
 pub fn kinematic_viscosity<T: Float>(mu: T, density: T) -> Result<T, Error> {
     check_positive("mu", mu)?;
     check_positive("density", density)?;
@@ -110,6 +122,12 @@ pub fn kinematic_viscosity<T: Float>(mu: T, density: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`reynolds_per_length`] — from the Mach number.
+///
+/// # References
+///
+/// Method: `docs/methods/viscosity.md#reynolds_number`.
+///
+/// Complete: the method page gives the definition.
 pub fn reynolds_number<T: Float>(density: T, speed: T, length: T, mu: T) -> Result<T, Error> {
     check_positive("density", density)?;
     check_finite("speed", speed)?;
@@ -148,6 +166,12 @@ pub fn reynolds_number<T: Float>(density: T, speed: T, length: T, mu: T) -> Resu
 /// # See also
 ///
 /// - [`reynolds_number`] — from the speed.
+///
+/// # References
+///
+/// Method: `docs/methods/viscosity.md#reynolds_per_length`.
+///
+/// Not complete: `standard_atmosphere` is not complete.
 pub fn reynolds_per_length<T: Float>(
     mach: T,
     static_pressure: T,

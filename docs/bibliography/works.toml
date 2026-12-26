@@ -94,3 +94,70 @@ authors = ["Joukowski, N. E."]
 title = "the conformal map of a circle to an airfoil (exact title not known)"
 year = 1910
 checked = "no"
+
+[pohlhausen1921]
+kind = "paper"
+authors = ["Pohlhausen, K."]
+title = "Zur naeherungsweisen Integration der Differentialgleichung der laminaren Grenzschicht"
+container = "Zeitschrift fuer Angewandte Mathematik und Mechanik"
+volume = "1"
+pages = "252-290"
+year = 1921
+checked = "no"
+
+[thwaites1949]
+kind = "paper"
+authors = ["Thwaites, B."]
+title = "Approximate calculation of the laminar boundary layer"
+container = "Aeronautical Quarterly"
+volume = "1"
+pages = "245-280"
+year = 1949
+checked = "no"
+
+[cebeci1977]
+kind = "book"
+authors = ["Cebeci, T.", "Bradshaw, P."]
+title = "Momentum Transfer in Boundary Layers"
+year = 1977
+checked = "no"
+
+[head1958]
+kind = "report"
+authors = ["Head, M. R."]
+title = "Entrainment in the turbulent boundary layer"
+container = "Aeronautical Research Council Reports and Memoranda"
+issue = "3152"
+year = 1958
+checked = "no"
+
+[ludwieg1949]
+kind = "paper"
+authors = ["Ludwieg, H.", "Tillmann, W."]
+title = "Untersuchungen ueber die Wandschubspannung in turbulenten Reibungsschichten"
+container = "Ingenieur-Archiv"
+volume = "17"
+year = 1949
+checked = "no"
+
+[wiki-sutherland-2026]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Temperature dependence of viscosity (Sutherland's law)"
+container = "Wikipedia"
+year = 2026
+checked = "no"
+
+[hess-smith-1960s]
+kind = "report"
+authors = ["Hess, J. L.", "Smith, A. M. O."]
+title = "the source panel method of the Douglas Aircraft Company (exact title and year not known)"
+year = "unknown"
+checked = "no"
+
+[falkner-1940s]
+kind = "report"
+authors = ["Falkner, V. M."]
+title = "the vortex-lattice method (exact title and year not known; cited in textbooks)"
+year = "unknown"
+checked = "no"

@@ -277,6 +277,8 @@ let [_, cl, _, _] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
 
 **Method:** It uses closed-form integrals of the slope of the mean line from thin airfoil theory.
 
+**Sources:** Not complete: the source was not read with a locator (read: none). Abbott and others (1949), missing; read: none; Anderson (unknown), missing; read: none. Method: [docs/methods/thin_airfoil.md#thin_naca4](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/thin_airfoil.md).
+
 ### thin_naca4_fourier
 
 **In plain words:** Gives you one Fourier coefficient of the slope of the centre line of a NACA 4-digit airfoil. A Fourier coefficient is one term in a sum of cosine waves that describes the curve. You need it when you study the curve term by term.
@@ -297,6 +299,8 @@ let [_, cl, _, _] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
 **Uncertain form:** `thin_naca4_fourier_u` takes a measured number (value and standard deviation) for each real input, in the order of the plain call; `thin_naca4_fourier_propagate` also gives the gradient. A `near_limit` warning names an input that is within two standard deviations of its limit. Limits: camber m,p limits; exact n in 1..=100000. Corners and jumps: B: m=0; n=1 versus n>=2 is exact mode selection. At a jump that output is unavailable, with the reason, and the other outputs are normal. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** It uses the closed form of the integral of the slope times the cosine of `n` times the angle.
+
+**Sources:** Not complete: the source was not read with a locator (read: none). Abbott and others (1949), missing; read: none; Anderson (unknown), missing; read: none. Method: [docs/methods/thin_airfoil.md#thin_naca4_fourier](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/thin_airfoil.md).
 
 ## Joukowski airfoil
 
@@ -419,6 +423,8 @@ let [_, cl, _, _] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
 
 **Method:** It puts a source and a vortex on each panel and solves the linear equations for the flow, with the Hess-Smith method.
 
+**Sources:** Not complete: the source was not read with a locator (read: none). Hess and others (unknown), missing; read: none; Katz and others (unknown), missing; read: none. Method: [docs/methods/panel.md#hess_smith](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/panel.md).
+
 ## Finite wings
 
 ### lifting_line
@@ -495,6 +501,8 @@ let [_, cl, _, _] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
 
 **Method:** It puts one horseshoe vortex on each strip and solves the linear equations for the strength of each vortex.
 
+**Sources:** Not complete: the source was not read with a locator (read: none). Falkner (unknown), missing; read: none; Katz and others (unknown), missing; read: none. Method: [docs/methods/vlm.md#vlm](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/vlm.md).
+
 ### vlm_general
 
 **Availability:** Rust only.
@@ -518,6 +526,8 @@ let [_, cl, _, _] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
 **Uncertain form:** none. This function takes plain numbers only.
 
 **Method:** One horseshoe vortex on each panel; the Biot-Savart law gives the influence; the flow must not pass through the surface at each control point. The derivation is in the module doc.
+
+**Sources:** Not complete: the source was not read with a locator (read: none). Katz and others (unknown), missing; read: none. Method: [docs/methods/vlm.md#vlm_general](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/vlm.md).
 
 ### lifting_line_general
 
@@ -1866,6 +1876,8 @@ assert!((mu - 1.8459162511975804e-5).abs() < 1e-17);
 
 **Method:** see the module doc of `viscosity` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
+**Sources:** Not complete: the source was not read with a locator (read: via). Wikipedia contributors (2026), missing; read: via. Method: [docs/methods/viscosity.md#sutherland_viscosity](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/viscosity.md).
+
 ### kinematic_viscosity
 
 **In plain words:** Gives the kinematic viscosity `nu = mu / rho`.
@@ -1887,6 +1899,8 @@ assert_eq!(kinematic_viscosity(2.0e-5_f64, 2.0).unwrap(), 1.0e-5);
 **Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
 **Method:** see the module doc of `viscosity` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Sources:** Complete: the method page gives the definition. Method: [docs/methods/viscosity.md#kinematic_viscosity](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/viscosity.md).
 
 ### reynolds_number
 
@@ -1911,6 +1925,8 @@ assert!((re - 3.402777777777778e6).abs() < 1e-3);
 
 **Method:** see the module doc of `viscosity` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
+**Sources:** Complete: the method page gives the definition. Method: [docs/methods/viscosity.md#reynolds_number](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/viscosity.md).
+
 ### reynolds_per_length
 
 **In plain words:** Gives the Reynolds number per metre of air, `rho V / mu`, from the Mach number.
@@ -1934,6 +1950,8 @@ assert_eq!(r, 0.0);
 
 **Method:** see the module doc of `viscosity` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
+
+**Sources:** Not complete: `standard_atmosphere` is not complete. Method: [docs/methods/viscosity.md#reynolds_per_length](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/viscosity.md).
 
 ### naca6_thickness
 

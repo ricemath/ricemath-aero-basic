@@ -138,6 +138,10 @@ fn surface_parts<T: Float>(
 /// # See also
 ///
 /// - [`naca5_reflex_surface`] — the plain call.
+///
+/// # References
+///
+/// Same method as `naca5_reflex_surface`. Not complete: `naca5_reflex_surface` is not complete.
 pub fn naca5_reflex_surface_propagate<T: Float>(
     designation: u16,
     values: &[T; 3],
@@ -191,6 +195,10 @@ pub fn naca5_reflex_surface_propagate<T: Float>(
 /// # See also
 ///
 /// - [`naca5_reflex_surface`] — the plain call.
+///
+/// # References
+///
+/// Same method as `naca5_reflex_surface`. Not complete: `naca5_reflex_surface` is not complete.
 pub fn naca5_reflex_surface_u<T: Float>(
     designation: u16,
     design_cl: Measured<T>,
@@ -294,6 +302,10 @@ fn reflex_parts<T: Float>(
 /// # See also
 ///
 /// - [`naca5_reflex_camber`] — the plain call.
+///
+/// # References
+///
+/// Same method as `naca5_reflex_camber`.
 pub fn naca5_reflex_camber_propagate<T: Float>(
     designation: u16,
     values: &[T; 2],
@@ -334,6 +346,10 @@ pub fn naca5_reflex_camber_propagate<T: Float>(
 /// # See also
 ///
 /// - [`naca5_reflex_camber`] — the plain call.
+///
+/// # References
+///
+/// Same method as `naca5_reflex_camber`.
 pub fn naca5_reflex_camber_u<T: Float>(
     designation: u16,
     design_cl: Measured<T>,

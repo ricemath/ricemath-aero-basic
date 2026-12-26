@@ -124,6 +124,10 @@ fn point_parts<T: Float>(
 /// # See also
 ///
 /// - [`joukowski_point`] — the plain call.
+///
+/// # References
+///
+/// Same method as `joukowski_point`.
 pub fn joukowski_point_propagate<T: Float>(
     values: &[T; 3],
     std_devs: &[T; 3],
@@ -163,6 +167,10 @@ pub fn joukowski_point_propagate<T: Float>(
 /// # See also
 ///
 /// - [`joukowski_point`] — the plain call.
+///
+/// # References
+///
+/// Same method as `joukowski_point`.
 pub fn joukowski_point_u<T: Float>(
     mux: Measured<T>,
     muy: Measured<T>,
@@ -250,6 +258,10 @@ fn lift_parts<T: Float>(
 /// # See also
 ///
 /// - [`joukowski_lift`] — the plain call.
+///
+/// # References
+///
+/// Same method as `joukowski_lift`.
 pub fn joukowski_lift_propagate<T: Float>(
     values: &[T; 3],
     std_devs: &[T; 3],
@@ -289,6 +301,10 @@ pub fn joukowski_lift_propagate<T: Float>(
 /// # See also
 ///
 /// - [`joukowski_lift`] — the plain call.
+///
+/// # References
+///
+/// Same method as `joukowski_lift`.
 pub fn joukowski_lift_u<T: Float>(
     mux: Measured<T>,
     muy: Measured<T>,
@@ -388,6 +404,10 @@ fn cp_parts<T: Float>(
 /// # See also
 ///
 /// - [`joukowski_cp`] — the plain call.
+///
+/// # References
+///
+/// Same method as `joukowski_cp`.
 pub fn joukowski_cp_propagate<T: Float>(
     values: &[T; 4],
     std_devs: &[T; 4],
@@ -429,6 +449,10 @@ pub fn joukowski_cp_propagate<T: Float>(
 /// # See also
 ///
 /// - [`joukowski_cp`] — the plain call.
+///
+/// # References
+///
+/// Same method as `joukowski_cp`.
 pub fn joukowski_cp_u<T: Float>(
     mux: Measured<T>,
     muy: Measured<T>,

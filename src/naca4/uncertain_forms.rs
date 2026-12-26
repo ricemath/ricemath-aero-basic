@@ -93,6 +93,10 @@ fn naca4_thickness_core<T: Float>(
 /// # See also
 ///
 /// - [`naca4_thickness`] — the plain call.
+///
+/// # References
+///
+/// Same method as `naca4_thickness`. Not complete: `naca4_thickness` is not complete.
 pub fn naca4_thickness_propagate<T: Float>(
     values: &[T; 2],
     std_devs: &[T; 2],
@@ -137,6 +141,10 @@ pub fn naca4_thickness_propagate<T: Float>(
 /// # See also
 ///
 /// - [`naca4_thickness`] — the plain call.
+///
+/// # References
+///
+/// Same method as `naca4_thickness`. Not complete: `naca4_thickness` is not complete.
 pub fn naca4_thickness_u<T: Float>(
     t: Measured<T>,
     x: Measured<T>,
