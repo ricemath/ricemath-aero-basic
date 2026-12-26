@@ -169,6 +169,18 @@ func TestAirspeedAtAltitudeUsesTheAtmosphere(t *testing.T) {
 		t.Fatal(err)
 	}
 	p, tk := a.Pressure, a.Temperature
+	ok := func(e error) {
+		t.Helper()
+		if e != nil {
+			t.Fatal(e)
+		}
+	}
+	okErr := func(e error) {
+		t.Helper()
+		if e != nil {
+			t.Fatal(e)
+		}
+	}
 	near := func(name string, got, want float64, e error) {
 		t.Helper()
 		if e != nil || math.Abs(got-want) > 1e-12*math.Abs(want)+1e-300 {
@@ -176,27 +188,34 @@ func TestAirspeedAtAltitudeUsesTheAtmosphere(t *testing.T) {
 		}
 	}
 	g, e := CasFromMachAtAltitude(0.8, 11000.0)
-	w, _ := CasFromMach(0.8, p)
+	w, we := CasFromMach(0.8, p)
+	okErr(we)
 	near("cas_from_mach", g, w, e)
 	g, e = ImpactPressureAtAltitude(0.8, 11000.0)
-	w, _ = ImpactPressure(0.8, p)
+	w, we = ImpactPressure(0.8, p)
+	okErr(we)
 	near("impact_pressure", g, w, e)
 	g, e = DynamicPressureAtAltitude(0.8, 11000.0)
-	w, _ = DynamicPressure(0.8, p)
+	w, we = DynamicPressure(0.8, p)
+	okErr(we)
 	near("dynamic_pressure", g, w, e)
 	g, e = TasFromMachAtAltitude(0.8, 11000.0)
 	near("tas_from_mach", g, 0.8*a.SpeedOfSound, e)
-	cas, _ := CasFromMach(0.8, p)
+	cas, we := CasFromMach(0.8, p)
+	okErr(we)
 	g, e = MachFromCasAtAltitude(cas, 11000.0)
-	w, _ = MachFromCas(cas, p)
+	w, we = MachFromCas(cas, p)
+	okErr(we)
 	near("mach_from_cas", g, w, e)
 	tas, e := TasFromCasAtAltitude(cas, 11000.0)
-	w, _ = TasFromCas(cas, p, tk)
+	w, we = TasFromCas(cas, p, tk)
+	okErr(we)
 	near("tas_from_cas", tas, w, e)
 	g, e = CasFromTasAtAltitude(tas, 11000.0)
 	near("cas_from_tas", g, cas, e)
 	g, e = EasFromCasAtAltitude(cas, 11000.0)
-	w, _ = EasFromCas(cas, p)
+	w, we = EasFromCas(cas, p)
+	okErr(we)
 	near("eas_from_cas", g, w, e)
 	f32, e := CasFromMachAtAltitude(float32(0.8), float32(11000))
 	if e != nil || math.Abs(float64(f32)-cas) > 1e-5*cas {
