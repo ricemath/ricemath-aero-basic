@@ -8,7 +8,7 @@
 //! pub fn naca6_surface<T: Float>(family, t, a, design_cl, x) -> Result<[T; 4], Error>
 //! ```
 //!
-//! Method (derived; `read: via` AERO-NACA6-COMPLETE-SECTIONS-RS from NASA TM 4741 and NACA
+//! Method (derived; `read: via` the request text, from NASA TM 4741 and NACA
 //! report 824). A circle is mapped to the section with
 //!
 //! ```text

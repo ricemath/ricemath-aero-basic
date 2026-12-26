@@ -17,11 +17,11 @@ citations:
   - source: "Ladson, C. L. et al., NASA TM 4741 (1996) (docs/sources/nasa-tm-4741.pdf)"
     locator: "6-series conformal map description"
     read: via
-    via: "task AERO-NACA6-COMPLETE-SECTIONS-RS (the task text gives the equations; the formulas are derived)"
+    via: "the text that asked for this function gives the equations; the formulas are derived"
   - source: "Abbott, I. H., von Doenhoff, A. E. and Stivers, L. S., NACA Report 824 (1945) (docs/sources/naca-report-824.pdf)"
     locator: "basic thickness forms, printed coordinates"
     read: via
-    via: "task AERO-NACA6-COMPLETE-SECTIONS-RS (the task text gives the equations; the formulas are derived)"
+    via: "the text that asked for this function gives the equations; the formulas are derived"
 validation:
   - route: O
     what: "not done in this task: the mpmath evaluation of the map constants is open (docs/expansion/naca6-complete-sections.md); the printed coordinates of report 824 are the reference values"
