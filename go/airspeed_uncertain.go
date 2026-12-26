@@ -16,7 +16,7 @@ func qcRatioSlope(m float64) float64 {
 	return (qcRatio(m, g) + 1) * (g/(g-1)*dlnA + db/b)
 }
 
-func airRanges(n int, openFrom int) []Range {
+func airRanges(n, openFrom int) []Range {
 	r := make([]Range, n)
 	for i := range r {
 		r[i] = rg(0, math.Inf(1), i >= openFrom)

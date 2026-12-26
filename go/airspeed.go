@@ -287,7 +287,7 @@ func FeetToM[T Float](feet T) (T, error) {
 
 // atAltitude gives the temperature (K) and pressure (Pa) of the standard atmosphere at the altitude h (m).
 // It gives an InvalidInputError named h when h is out of range.
-func atAltitude[T Float](h T) (float64, float64, error) {
+func atAltitude[T Float](h T) (tempK, pressPa float64, err error) {
 	a, err := StandardAtmosphere(h)
 	if err != nil {
 		return 0, 0, err
