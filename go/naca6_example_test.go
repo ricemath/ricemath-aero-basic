@@ -18,7 +18,7 @@ func ExampleNaca6Thickness() {
 	fmt.Println(err)
 	// Output:
 	// y=0.0598
-	// invalid input "t": is outside its stated range
+	// invalid input t: is outside its stated range
 }
 
 // docs:naca6:end

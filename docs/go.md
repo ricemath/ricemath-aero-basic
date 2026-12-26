@@ -45,6 +45,11 @@ Each function is generic over the type set `Float` (`float32` and `float64`). An
 | `naca5_reflex_surface` | `Naca5ReflexSurface` |
 | `naca6_mean_line` | `Naca6MeanLine` |
 | `naca6_mean_line_g_h` | `Naca6MeanLineGH` |
+| `naca6_thickness` | `Naca6Thickness` |
+| `naca6_thickness_max` | `Naca6ThicknessMax` |
+| `naca6_leading_edge_radius` | `Naca6LeadingEdgeRadius` |
+| `naca6_surface` | `Naca6Surface` |
+| `Naca6Family` | `Naca6Family`, `Naca6S63` to `Naca6S66` |
 | `thin_naca4` | `ThinNaca4` |
 | `thin_naca4_fourier` | `ThinNaca4Fourier` |
 | `joukowski_point` | `JoukowskiPoint` |
@@ -64,6 +69,80 @@ Each function is generic over the type set `Float` (`float32` and `float64`). An
 | `Error::NotFinite` | `NotFiniteError`, `ErrNotFinite` |
 | `Error::NotConverged` | `NotConvergedError`, `ErrNotConverged` |
 | `Error::Singular` | `SingularError`, `ErrSingular` |
+
+## NACA 6-series thickness forms
+
+These four functions have the results of the Rust functions of the same name (families 63 to 66). Call one with plain numbers first.
+
+### `Naca6Thickness`
+
+**In plain words:** Gives the half thickness and the slope of a NACA 63, 64, 65 or 66 section at one place on the chord.
+
+**Call:** `func Naca6Thickness[T Float](family Naca6Family, t, x T) ([2]T, error)`
+
+**Inputs:** `family` (`Naca6S63`, `Naca6S64`, `Naca6S65` or `Naca6S66`), `t` (0.06 to 0.21, thickness over chord), `x` (0 to 1, fraction of the chord).
+
+**Result:** `[y, slope]`; `y` is in chord units. At `x = 0` the slope is infinity.
+
+**Errors:** `InvalidInputError` names `family`, `t` or `x`.
+
+**Example:**
+
+```go
+v, err := aerobasic.Naca6Thickness(aerobasic.Naca6S64, 0.12, 0.4)
+if err != nil {
+	fmt.Println(err)
+	return
+}
+fmt.Printf("y=%.4f\n", v[0])
+_, err = aerobasic.Naca6Thickness(aerobasic.Naca6S64, 0.5, 0.4)
+fmt.Println(err)
+```
+
+```text
+y=0.0598
+invalid input t: is outside its stated range
+```
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `Naca6ThicknessMax`
+
+**In plain words:** Gives the chord place of the largest thickness of a 6-series family, found at `t = 0.12`.
+
+**Call:** `func Naca6ThicknessMax[T Float](family Naca6Family) (T, error)`
+
+**Inputs:** `family` only.
+
+**Result:** one number, a fraction of the chord.
+
+**Errors:** `InvalidInputError` names `family`.
+
+**Example:** `x, err := aerobasic.Naca6ThicknessMax[float64](aerobasic.Naca6S64)` gives a place between 0.3 and 0.45.
+
+### `Naca6LeadingEdgeRadius`
+
+**In plain words:** Gives the leading edge radius of a 6-series section.
+
+**Call:** `func Naca6LeadingEdgeRadius[T Float](family Naca6Family, t T) (T, error)`
+
+**Inputs:** `family`, `t` (0.06 to 0.21).
+
+**Result:** one number, in chord units.
+
+**Errors:** `InvalidInputError` names `family` or `t`.
+
+### `Naca6Surface`
+
+**In plain words:** Gives the upper and lower surface points of a 6-series section with the mean line of `Naca6MeanLine`.
+
+**Call:** `func Naca6Surface[T Float](family Naca6Family, t, a, designCl, x T) ([4]T, error)`
+
+**Inputs:** `family`, `t` (0.06 to 0.21), `a` (0 to 1), `design_cl` (above 0, at most 2), `x` (above 0, at most 1).
+
+**Result:** `[xu, yu, xl, yl]` in chord units.
+
+**Errors:** `InvalidInputError` names `t`, `a`, `design_cl` or `x`.
 
 ## Errors
 
