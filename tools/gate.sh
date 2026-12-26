@@ -463,6 +463,7 @@ cargo run --offline --locked $J --quiet -p ricemath-aero-basic-wasm --example fi
 node wasm/tests/replay.mjs target/wasm/ricemath_aero_basic_wasm.wasm target/wasm/expanded_results.tsv
 node wasm/tests/atmosphere.mjs target/wasm/ricemath_aero_basic_wasm.wasm
 node wasm/tests/airspeed.mjs target/wasm/ricemath_aero_basic_wasm.wasm
+node wasm/tests/naca6.mjs target/wasm/ricemath_aero_basic_wasm.wasm
 node --test wasm/tests/readme.mjs wasm/tests/general.mjs
 node --test wasm/tests/measured.mjs
 
