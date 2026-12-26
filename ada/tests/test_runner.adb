@@ -13,6 +13,7 @@ with Vlm_Tests;
 with Doc_Tests;
 with Thwaites_Tests;
 with Reflex6_Tests;
+with Naca6_Thickness_Tests;
 with Uncertain_Tests;
 with Airspeed_Tests;
 with Atmosphere_Tests;
@@ -31,6 +32,7 @@ procedure Test_Runner is
    D  : aliased Doc_Tests.Doc_Case;
    BL : aliased Thwaites_Tests.Thwaites_Case;
    RX : aliased Reflex6_Tests.Reflex6_Case;
+   NT : aliased Naca6_Thickness_Tests.Naca6_Thickness_Case;
    UN : aliased Uncertain_Tests.Uncertain_Case;
    AS : aliased Airspeed_Tests.Airspeed_Case;
    AM : aliased Atmosphere_Tests.Atmosphere_Case;
@@ -51,6 +53,7 @@ procedure Test_Runner is
       S.Add_Test (D'Unchecked_Access);
       S.Add_Test (BL'Unchecked_Access);
       S.Add_Test (RX'Unchecked_Access);
+      S.Add_Test (NT'Unchecked_Access);
       S.Add_Test (UN'Unchecked_Access);
       S.Add_Test (AS'Unchecked_Access);
       S.Add_Test (AM'Unchecked_Access);
