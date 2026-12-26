@@ -891,6 +891,90 @@ Use the `_f32` suffix for single precision. Both backends allocate their own wor
   Naca6MeanLineGH(g=-0.20171320486001365, h=-0.5)
   ```
 
+### `naca6_thickness`
+
+**In plain words:** Gives the half thickness and slope of a NACA 63, 64, 65 or 66 section at one place on the chord.
+
+- **Call:** `aero.naca6_thickness(64, 0.12, 0.4)` first. Add `_f32` to the name for single precision.
+- **Inputs:** `family` (the whole number 63, 64, 65 or 66), `t` (0.06 to 0.21, thickness over chord), `x` (0 to 1, fraction of the chord).
+- **Result:** A named tuple `Naca6Thickness(y, slope)` in chord units.
+- **Errors:** Invalid inputs, such as the family 62, raise `InvalidInputError`; nonfinite results raise `NotFiniteError`.
+- **Method:** The conformal map of the Rust function (see docs/methods/naca6.md).
+- **Example:**
+
+  ```python
+  import pyrmathaerobasic as aero
+
+  print(aero.naca6_thickness(64, 0.12, 0.4))
+  ```
+
+  ```text
+  Naca6Thickness(y=0.05981709819519492, slope=-0.016580628245844522)
+  ```
+
+### `naca6_thickness_max`
+
+**In plain words:** Gives the chord place of the largest thickness of a 6-series family.
+
+- **Call:** `aero.naca6_thickness_max(64)` first. Add `_f32` to the name for single precision.
+- **Inputs:** `family` (63, 64, 65 or 66).
+- **Result:** One number: the chord place of the largest thickness at `t` = 0.12.
+- **Errors:** Invalid inputs, such as the family 62, raise `InvalidInputError`; nonfinite results raise `NotFiniteError`.
+- **Method:** The conformal map of the Rust function (see docs/methods/naca6.md).
+- **Example:**
+
+  ```python
+  import pyrmathaerobasic as aero
+
+  print(aero.naca6_thickness_max(64))
+  ```
+
+  ```text
+  0.3769972956901573
+  ```
+
+### `naca6_leading_edge_radius`
+
+**In plain words:** Gives the leading edge radius (chord units) of a 6-series section of thickness `t` (0.06 to 0.21).
+
+- **Call:** `aero.naca6_leading_edge_radius(63, 0.09)` first. Add `_f32` to the name for single precision.
+- **Inputs:** `family` (63, 64, 65 or 66), `t` (0.06 to 0.21).
+- **Result:** One number: the radius in chord units.
+- **Errors:** Invalid inputs, such as the family 62, raise `InvalidInputError`; nonfinite results raise `NotFiniteError`.
+- **Method:** The conformal map of the Rust function (see docs/methods/naca6.md).
+- **Example:**
+
+  ```python
+  import pyrmathaerobasic as aero
+
+  print(aero.naca6_leading_edge_radius(63, 0.09))
+  ```
+
+  ```text
+  0.00599461595306455
+  ```
+
+### `naca6_surface`
+
+**In plain words:** Gives upper and lower surface points `[xu, yu, xl, yl]` of a 6-series section with the mean line of `naca6_mean_line`.
+
+- **Call:** `aero.naca6_surface(64, 0.12, 1.0, 0.4, 0.3)` first. Add `_f32` to the name for single precision.
+- **Inputs:** `family`, `t` (0.06 to 0.21), `a` (0 to 1), `design_cl` (above 0, at most 2), `x` (above 0, at most 1).
+- **Result:** A named tuple `Surface(xu, yu, xl, yl)` in chord units.
+- **Errors:** Invalid inputs, such as the family 62, raise `InvalidInputError`; nonfinite results raise `NotFiniteError`.
+- **Method:** The conformal map of the Rust function (see docs/methods/naca6.md).
+- **Example:**
+
+  ```python
+  import pyrmathaerobasic as aero
+
+  print(aero.naca6_surface(64, 0.12, 1.0, 0.4, 0.3))
+  ```
+
+  ```text
+  Surface(xu=0.29842444768529086, yu=0.07786240209355098, xl=0.3015755523147091, yl=-0.03897357280138421)
+  ```
+
 The sections below describe the functions that this package has and that the sections above do not cover. The words after "In plain words" are the same as in [docs/pages/functions.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/functions.md).
 
 **Example for the boundary layer group:**
@@ -1218,7 +1302,7 @@ If something is wrong or unclear, open a ticket on the [issues page](https://git
 The [Python document](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/python.md) has the technical details. The Rust crate [ricemath-aero-basic](https://crates.io/crates/ricemath-aero-basic) holds the core.
 
 The batch functions and `batch_kernel` are available only in the Rust library.
-Not in this language: naca4_thickness_batch, naca4_camber_batch, elliptic_wing_batch, batch_kernel, naca6_thickness, naca6_thickness_max, naca6_leading_edge_radius, naca6_surface
+Not in this language: naca4_thickness_batch, naca4_camber_batch, elliptic_wing_batch, batch_kernel
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
