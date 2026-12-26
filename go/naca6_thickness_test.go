@@ -28,10 +28,14 @@ func TestNaca6ThicknessReferenceRows(t *testing.T) {
 	n := 0
 	for _, r := range dataRows(t, "naca6_thickness.tsv") {
 		f := strings.Split(r[1], ",")
-		x, _ := strconv.ParseFloat(f[2], 64)
-		th, _ := strconv.ParseFloat(f[1], 64)
-		o, _ := strconv.ParseFloat(r[3], 64)
-		k, _ := strconv.ParseFloat(r[4], 64)
+		x, errx := strconv.ParseFloat(f[2], 64)
+		require(t, errx == nil, errx)
+		th, errth := strconv.ParseFloat(f[1], 64)
+		require(t, errth == nil, errth)
+		o, erro := strconv.ParseFloat(r[3], 64)
+		require(t, erro == nil, erro)
+		k, errk := strconv.ParseFloat(r[4], 64)
+		require(t, errk == nil, errk)
 		v, err := Naca6Thickness(naca6FamilyOf(t, f[0]), th/100, x/100)
 		require(t, err == nil, err)
 		if math.Abs(v[0]-o) > k*1e-5 {
