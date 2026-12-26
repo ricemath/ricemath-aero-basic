@@ -39,6 +39,10 @@ FUNCTION_NAMES = (
     "naca5_reflex_surface",
     "naca6_mean_line",
     "naca6_mean_line_g_h",
+    "naca6_thickness",
+    "naca6_thickness_max",
+    "naca6_leading_edge_radius",
+    "naca6_surface",
     "vlm_general",
     "lifting_line_general",
     "lifting_line_nonlinear",
@@ -67,6 +71,7 @@ CLASSES = (
     "NearLimitWarning",
     "Naca5ReflexConstants",
     "Naca6MeanLineGH",
+    "Naca6Thickness",
     "NotConvergedError",
     "NotFiniteError",
     "NullPointerError",
@@ -284,3 +289,10 @@ class Naca6MeanLineGH(NamedTuple):
 
     g: float
     h: float
+
+
+class Naca6Thickness(NamedTuple):
+    """The half thickness and slope of a NACA 6-series section (chord units)."""
+
+    y: float
+    slope: float
