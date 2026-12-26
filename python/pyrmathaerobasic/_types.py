@@ -54,7 +54,7 @@ FUNCTION_NAMES = (
     "prandtl_glauert",
 )
 # Keep native replay numbers stable while following the C declaration order for exports.
-_C_ORDER = FUNCTION_NAMES[:15] + FUNCTION_NAMES[28:38] + FUNCTION_NAMES[15:28] + FUNCTION_NAMES[38:]
+_C_ORDER = FUNCTION_NAMES[:15] + FUNCTION_NAMES[28:37] + FUNCTION_NAMES[15:28] + FUNCTION_NAMES[37:]
 FORMS = tuple(name + suffix for name in _C_ORDER for suffix in ("", "_f32"))
 
 # The public classes of this file.
