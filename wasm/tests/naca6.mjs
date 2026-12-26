@@ -25,8 +25,7 @@ const radius = m.f32.naca6LeadingEdgeRadius(63, 0.09);
 assert.ok(radius > 0.001 && radius < 0.02);
 const s = m.f64.naca6Surface(64, 0.12, 1, 0.4, 0.3);
 assert.ok(s.yu > s.yl && s.xu < s.xl);
-for (const call of [() => m.f64.naca6Thickness(67, 0.12, 0.4), () => m.f64.naca6Thickness(64, 0.5, 0.4)]) {
-  assert.throws(call, (e) => e instanceof AeroBasicError && e.status === 257);
+for (const [call, input] of [[() => m.f64.naca6Thickness(67, 0.12, 0.4), 'family'], [() => m.f64.naca6Thickness(64, 0.5, 0.4), 't']]) {
+  assert.throws(call, (e) => e instanceof AeroBasicError && e.code === 'invalid_input' && e.input === input);
 }
-assert.throws(() => m.f64.naca6Thickness(64, 0.5, 0.4), (e) => e instanceof AeroBasicError && e.input === 't');
 console.log(`naca6 thickness: ${rows} rows ok`);
