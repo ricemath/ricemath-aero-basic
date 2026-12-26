@@ -295,4 +295,4 @@ class Naca6Thickness(NamedTuple):
     """The half thickness and slope of a NACA 6-series section (chord units)."""
 
     y: float
-    slope: float
+    slope: float  # noqa: vulture field of the result tuple
