@@ -4,7 +4,7 @@
 
 Each public function lists where its method comes from and how it works inside. A gap stays visible until it is closed.
 
-Public functions: 132. Complete: 54. In the gap list: 78. The method of each function is in `docs/methods/`.
+Public functions: 128. Complete: 50. In the gap list: 78. The method of each function is in `docs/methods/`.
 
 ## Summary of airfoil data
 

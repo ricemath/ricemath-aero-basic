@@ -304,7 +304,7 @@ pub(super) fn u1<T: Float, const N: usize>(
 /// Builds the measured pair of input `i` (the propagate call validated the inputs).
 pub(super) fn m<T: Float>(v: &[T], s: &[T], i: usize) -> Result<Measured<T>, UncertainError> {
     match (v.get(i), s.get(i)) {
-        (Some(v), Some(s)) => Measured::new(*v, *s),
+        (Some(v), Some(s)) => Ok(Measured::new(*v, *s)?),
         _ => Err(NO_PARTIAL),
     }
 }

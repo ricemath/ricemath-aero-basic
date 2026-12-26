@@ -80,7 +80,7 @@ fn bad_correlation_and_std_dev_are_refused() {
         assert!(matches!(r, Err(UncertainError::BadCorrelation { .. })));
     }
     assert_eq!(
-        Measured::new(1.0_f64, -1.0),
+        Measured::new(1.0_f64, -1.0).map_err(UncertainError::from),
         Err(UncertainError::BadStdDev { input: "" })
     );
     assert!(Measured::new(1.0_f64, f64::NAN).is_err());

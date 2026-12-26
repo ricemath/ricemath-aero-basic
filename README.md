@@ -1191,7 +1191,7 @@ No source text was read to write these methods. No upstream code was copied.
 mpmath, numpy and scipy supplied reference values only.
 They are not library dependencies.
 The code was written from the mathematics and independently checked values.
-Bibliography status: 132 public functions; 54 have a complete source entry; 78 are in the gap list. See [the bibliography page](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/bibliography.md).
+Bibliography status: 128 public functions; 50 have a complete source entry; 78 are in the gap list. See [the bibliography page](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/bibliography.md).
 See [PROVENANCE.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/PROVENANCE.md) for sources, licences and read status.
 See [NOTICE](https://github.com/ricemath/ricemath-aero-basic/blob/main/NOTICE) for attribution notices.
 
@@ -1204,6 +1204,8 @@ See the [calls, units and examples](https://github.com/ricemath/ricemath-aero-ba
 The functions are available through that Rust module; language bindings follow separately.
 
 ## Numbers with an uncertainty
+
+The measured-value types of the `_u` functions are shared by the ricemath libraries (they come from the `ricemath-core` crate and are re-exported in `uncertain`).
 
 This section is optional. Everything above works without it. If you measured your inputs and want a standard deviation for the answer, give a measured number (value and standard deviation) for each input, in the same order. The plain call is on the first line and the uncertain call is on the second line:
 
