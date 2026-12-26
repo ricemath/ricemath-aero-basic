@@ -553,6 +553,7 @@ test('platform workflows own jobs and use portable runners and pinned actions', 
 
 const platformValues = {
   LIB_CRATE: 'ricemath-aero-basic',
+  LIB_CAPI_TESTS: "'airspeed atmosphere general naca6_thickness naca_families replay mutants_1_text_error mutants_6_solve x38_boundary_layer'",
   LIB_CAPI_PACKAGE: 'ricemath-aero-basic-capi',
   LIB_CAPI_FILE: 'ricemath_aero_basic_capi',
   LIB_HEADER: 'ricemath_aerobasic.h',
