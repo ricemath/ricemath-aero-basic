@@ -269,6 +269,8 @@ try:
     env = {key: value for key, value in os.environ.items() if key not in ("CARGO_TARGET_DIR",)}
     env["PATH"] = str(bindir)
     env["CARGO_TARGET_DIR"] = str(repo / "target" / "package-test")
+    # A kept build would hold the folder of an earlier run in env!("CARGO_MANIFEST_DIR").
+    shutil.rmtree(repo / "target" / "package-test", ignore_errors=True)
     result = run(["cargo", "test", "--offline", *patch], cwd=roots[0], env=env)
     if result.returncode != 0:
         print(result.stdout)
