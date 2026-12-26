@@ -148,6 +148,10 @@ fn ranges_mp() -> [Range; 2] {
 /// # See also
 ///
 /// - [`thin_naca4`] — the plain call.
+///
+/// # References
+///
+/// Same method as `thin_naca4`. Not complete: `thin_naca4` is not complete.
 pub fn thin_naca4_propagate<T: Float>(
     values: &[T; 3],
     std_devs: &[T; 3],
@@ -253,6 +257,10 @@ fn thin_parts<T: Float>(
 /// # See also
 ///
 /// - [`thin_naca4`] — the plain call.
+///
+/// # References
+///
+/// Same method as `thin_naca4`. Not complete: `thin_naca4` is not complete.
 pub fn thin_naca4_u<T: Float>(
     m: Measured<T>,
     p: Measured<T>,
@@ -340,6 +348,10 @@ fn fourier_core<T: Float>(
 /// # See also
 ///
 /// - [`thin_naca4_fourier`] — the plain call.
+///
+/// # References
+///
+/// Same method as `thin_naca4_fourier`. Not complete: `thin_naca4_fourier` is not complete.
 pub fn thin_naca4_fourier_propagate<T: Float>(
     values: &[T; 2],
     std_devs: &[T; 2],
@@ -381,6 +393,10 @@ pub fn thin_naca4_fourier_propagate<T: Float>(
 /// # See also
 ///
 /// - [`thin_naca4_fourier`] — the plain call.
+///
+/// # References
+///
+/// Same method as `thin_naca4_fourier`. Not complete: `thin_naca4_fourier` is not complete.
 pub fn thin_naca4_fourier_u<T: Float>(
     m: Measured<T>,
     p: Measured<T>,

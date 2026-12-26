@@ -4,7 +4,7 @@
 
 Each public function lists where its method comes from and how it works inside. A gap stays visible until it is closed.
 
-Public functions: 128. Complete: 24. In the gap list: 104. The method of each function is in `docs/methods/`.
+Public functions: 128. Complete: 50. In the gap list: 78. The method of each function is in `docs/methods/`.
 
 ## Summary of airfoil data
 
@@ -18,14 +18,42 @@ Public functions: 128. Complete: 24. In the gap list: 104. The method of each fu
 - Key: `abbott1949`; kind: book; authors: Abbott, I. H., von Doenhoff, A. E.; year: 1949.
 - Checked: no.
 - What was read: No text of this work was read. The entry only records that the method is attributed to it.
-- Functions that use it: `naca4_camber`, `naca4_thickness`, `naca5_camber`, `naca5_constants`.
+- Functions that use it: `naca4_camber`, `naca4_thickness`, `naca5_camber`, `naca5_constants`, `thin_naca4`, `thin_naca4_fourier`.
 
 ## Fundamentals of Aerodynamics
 
 - Key: `anderson-aero`; kind: book; authors: Anderson, J. D.; year: unknown.
 - Checked: no.
 - What was read: No text of this work was read. The entry only records that the method is attributed to it.
-- Functions that use it: `elliptic_wing`, `lifting_line`.
+- Functions that use it: `elliptic_wing`, `lifting_line`, `thin_naca4`, `thin_naca4_fourier`.
+
+## Momentum Transfer in Boundary Layers
+
+- Key: `cebeci1977`; kind: book; authors: Cebeci, T., Bradshaw, P.; year: 1977.
+- Checked: no.
+- What was read: No text of this work was read. The entry only records that the method is attributed to it.
+- Functions that use it: `head_entrainment_f_cb`, `head_h1_cb`, `thwaites_h_cb`, `thwaites_l_cb`.
+
+## the vortex-lattice method (exact title and year not known; cited in textbooks)
+
+- Key: `falkner-1940s`; kind: report; authors: Falkner, V. M.; year: unknown.
+- Checked: no.
+- What was read: No text of this work was read. The entry only records that the method is attributed to it.
+- Functions that use it: `vlm`.
+
+## Entrainment in the turbulent boundary layer
+
+- Key: `head1958`; kind: report; authors: Head, M. R.; year: 1958.
+- Checked: no.
+- What was read: No text of this work was read. The entry only records that the method is attributed to it.
+- Functions that use it: `head_entrainment_f_cb`, `head_h1_cb`.
+
+## the source panel method of the Douglas Aircraft Company (exact title and year not known)
+
+- Key: `hess-smith-1960s`; kind: report; authors: Hess, J. L., Smith, A. M. O.; year: unknown.
+- Checked: no.
+- What was read: No text of this work was read. The entry only records that the method is attributed to it.
+- Functions that use it: `hess_smith`.
 
 ## NACA Report 460, the NACA 4-digit sections (full title not read)
 
@@ -53,7 +81,7 @@ Public functions: 128. Complete: 24. In the gap list: 104. The method of each fu
 - Key: `katz-plotkin`; kind: book; authors: Katz, J., Plotkin, A.; year: unknown.
 - Checked: no.
 - What was read: No text of this work was read. The entry only records that the method is attributed to it.
-- Functions that use it: `joukowski_cp`, `joukowski_lift`, `joukowski_point`.
+- Functions that use it: `hess_smith`, `joukowski_cp`, `joukowski_lift`, `joukowski_point`, `vlm`, `vlm_general`.
 
 ## Computer program to obtain ordinates for NACA airfoils
 
@@ -61,6 +89,20 @@ Public functions: 128. Complete: 24. In the gap list: 104. The method of each fu
 - Checked: docs/sources/nasa-tm-4741.pdf, 2026-12-22.
 - What was read: The author of the code read this work (see the locator of each function).
 - Functions that use it: `naca5_reflex_camber`, `naca5_reflex_constants`, `naca6_mean_line`, `naca6_mean_line_g_h`.
+
+## Untersuchungen ueber die Wandschubspannung in turbulenten Reibungsschichten
+
+- Key: `ludwieg1949`; kind: paper; authors: Ludwieg, H., Tillmann, W.; year: 1949.
+- Checked: no.
+- What was read: No text of this work was read. The entry only records that the method is attributed to it.
+- Functions that use it: `ludwieg_tillmann_cf`.
+
+## Zur naeherungsweisen Integration der Differentialgleichung der laminaren Grenzschicht
+
+- Key: `pohlhausen1921`; kind: paper; authors: Pohlhausen, K.; year: 1921.
+- Checked: no.
+- What was read: No text of this work was read. The entry only records that the method is attributed to it.
+- Functions that use it: `kp_delta_star_ratio`, `kp_theta_ratio`, `kp_wall_shear_parameter`.
 
 ## Tragflügeltheorie
 
@@ -76,6 +118,13 @@ Public functions: 128. Complete: 24. In the gap list: 104. The method of each fu
 - What was read: No text of this work was read. The entry only records that the method is attributed to it.
 - Functions that use it: none.
 
+## Approximate calculation of the laminar boundary layer
+
+- Key: `thwaites1949`; kind: paper; authors: Thwaites, B.; year: 1949.
+- Checked: no.
+- What was read: No text of this work was read. The entry only records that the method is attributed to it.
+- Functions that use it: `thwaites_h_cb`, `thwaites_l_cb`, `thwaites_lambda`, `thwaites_theta`.
+
 ## U.S. Standard Atmosphere, 1976
 
 - Key: `ussa1976`; kind: report; authors: NOAA, NASA, USAF; year: 1976.
@@ -89,6 +138,13 @@ Public functions: 128. Complete: 24. In the gap list: 104. The method of each fu
 - Checked: no.
 - What was read: Not read itself. It was known only through: unknown (2026). No locator was checked.
 - Functions that use it: `cas_from_mach`, `cas_from_tas`, `compressibility_ratio`, `eas_from_cas`, `impact_pressure_gamma`, `mach_from_cas`, `mach_from_impact_pressure_gamma`, `tas_from_cas`.
+
+## Temperature dependence of viscosity (Sutherland's law)
+
+- Key: `wiki-sutherland-2026`; kind: web; authors: Wikipedia contributors; year: 2026.
+- Checked: no.
+- What was read: Not read itself. It was known only through: unknown (2026). No locator was checked.
+- Functions that use it: `sutherland_viscosity`.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

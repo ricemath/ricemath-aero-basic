@@ -228,6 +228,12 @@ fn loading<T: Float>(alpha: T, mean: T, first: T, second: T, gap: T) -> [T; 4] {
 ///
 /// - [`thin_naca4_fourier`]: the Fourier coefficient behind these values.
 /// - [`crate::naca4_camber`]: the mean-line height and slope.
+///
+/// # References
+///
+/// Method: `docs/methods/thin_airfoil.md#thin_naca4`.
+///
+/// Not complete: the source was not read with a locator (read: none). Abbott and others (1949), missing; read: none; Anderson (unknown), missing; read: none.
 pub fn thin_naca4<T: Float>(m: T, p: T, alpha: T) -> Result<[T; 4], Error> {
     check_mp(m, p)?;
     check_finite("alpha", alpha)?;
@@ -299,6 +305,12 @@ pub fn thin_naca4<T: Float>(m: T, p: T, alpha: T) -> Result<[T; 4], Error> {
 ///
 /// - [`thin_naca4`]: the section coefficients built from these modes.
 /// - [`crate::naca4_camber`]: the mean-line height and slope.
+///
+/// # References
+///
+/// Method: `docs/methods/thin_airfoil.md#thin_naca4_fourier`.
+///
+/// Not complete: the source was not read with a locator (read: none). Abbott and others (1949), missing; read: none; Anderson (unknown), missing; read: none.
 pub fn thin_naca4_fourier<T: Float>(m: T, p: T, n: u32) -> Result<T, Error> {
     check_mp(m, p)?;
     check_order(n)?;

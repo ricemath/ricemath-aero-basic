@@ -368,6 +368,10 @@ fn lambda_grad(theta: f64, nu: f64, dudx: f64) -> [f64; 3] {
 /// # See also
 ///
 /// - [`thwaites_lambda`] — the plain call.
+///
+/// # References
+///
+/// Same method as `thwaites_lambda`.
 pub fn thwaites_lambda_propagate<T: Float>(
     values: &[T; 3],
     std_devs: &[T; 3],
@@ -437,6 +441,10 @@ pub fn thwaites_lambda_propagate<T: Float>(
 /// # See also
 ///
 /// - [`thwaites_lambda`] — the plain call.
+///
+/// # References
+///
+/// Same method as `thwaites_lambda`.
 pub fn thwaites_lambda_u<T: Float>(
     theta: Measured<T>,
     nu: Measured<T>,
@@ -478,6 +486,10 @@ pub fn thwaites_lambda_u<T: Float>(
 /// # See also
 ///
 /// - [`ludwieg_tillmann_cf`] — the plain call.
+///
+/// # References
+///
+/// Same method as `ludwieg_tillmann_cf`. Not complete: `ludwieg_tillmann_cf` is not complete.
 pub fn ludwieg_tillmann_cf_propagate<T: Float>(
     values: &[T; 2],
     std_devs: &[T; 2],
@@ -544,6 +556,10 @@ pub fn ludwieg_tillmann_cf_propagate<T: Float>(
 /// # See also
 ///
 /// - [`ludwieg_tillmann_cf`] — the plain call.
+///
+/// # References
+///
+/// Same method as `ludwieg_tillmann_cf`. Not complete: `ludwieg_tillmann_cf` is not complete.
 pub fn ludwieg_tillmann_cf_u<T: Float>(
     h: Measured<T>,
     re_theta: Measured<T>,

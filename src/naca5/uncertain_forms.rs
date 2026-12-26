@@ -145,6 +145,10 @@ fn constants_parts<T: Float>(
 /// # See also
 ///
 /// - [`naca5_constants`] — the plain call.
+///
+/// # References
+///
+/// Same method as `naca5_constants`. Not complete: `naca5_constants` is not complete.
 pub fn naca5_constants_propagate<T: Float>(
     values: &[T; 2],
     std_devs: &[T; 2],
@@ -184,6 +188,10 @@ pub fn naca5_constants_propagate<T: Float>(
 /// # See also
 ///
 /// - [`naca5_constants`] — the plain call.
+///
+/// # References
+///
+/// Same method as `naca5_constants`. Not complete: `naca5_constants` is not complete.
 pub fn naca5_constants_u<T: Float>(
     design_cl: Measured<T>,
     p: Measured<T>,
@@ -267,6 +275,10 @@ fn camber_parts<T: Float>(
 /// # See also
 ///
 /// - [`naca5_camber`] — the plain call.
+///
+/// # References
+///
+/// Same method as `naca5_camber`. Not complete: `naca5_camber` is not complete.
 pub fn naca5_camber_propagate<T: Float>(
     values: &[T; 3],
     std_devs: &[T; 3],
@@ -306,6 +318,10 @@ pub fn naca5_camber_propagate<T: Float>(
 /// # See also
 ///
 /// - [`naca5_camber`] — the plain call.
+///
+/// # References
+///
+/// Same method as `naca5_camber`. Not complete: `naca5_camber` is not complete.
 pub fn naca5_camber_u<T: Float>(
     design_cl: Measured<T>,
     p: Measured<T>,
@@ -399,6 +415,10 @@ fn surface_parts<T: Float>(
 /// # See also
 ///
 /// - [`naca5_surface`] — the plain call.
+///
+/// # References
+///
+/// Same method as `naca5_surface`. Not complete: `naca5_surface` is not complete.
 pub fn naca5_surface_propagate<T: Float>(
     values: &[T; 4],
     std_devs: &[T; 4],
@@ -441,6 +461,10 @@ pub fn naca5_surface_propagate<T: Float>(
 /// # See also
 ///
 /// - [`naca5_surface`] — the plain call.
+///
+/// # References
+///
+/// Same method as `naca5_surface`. Not complete: `naca5_surface` is not complete.
 pub fn naca5_surface_u<T: Float>(
     design_cl: Measured<T>,
     p: Measured<T>,
