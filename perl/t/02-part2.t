@@ -28,7 +28,7 @@ my @fields = (
     [qw(x thickness)], [qw(x y)], [qw(cl chord gamma)], [],
     [qw(cl cdi e)],    [qw(cl cdi)]
 );
-is( scalar @Math::RiceMath::AeroBasic::EXPORT_OK, 152, 'public functions and f32 twins' );
+is( scalar @Math::RiceMath::AeroBasic::EXPORT_OK, 160, 'public functions and f32 twins' );
 
 sub replay_results {
     my %seen;
