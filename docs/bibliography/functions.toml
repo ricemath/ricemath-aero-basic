@@ -334,12 +334,12 @@ note = "Derived: the root of the slope of the thickness polynomial."
 kind = "published"
 method = "docs/methods/naca5.md#naca5_constants"
 refs = [{ work = "jacobs1935", locator = "missing", read = "none", role = "formula" }, { work = "abbott1949", locator = "missing", read = "none", role = "see-also" }]
-note = "Solves for m and k1 of the 5-digit mean line."
+note = "Solves for m and k1 of the 5-digit mean line. Gap kept: Report 537 (read 2026-12-26) gives only the two conditions in words (m set for the maximum camber position p, k1 set for a theoretical lift coefficient of 0.3 at the ideal angle) and Table I (p. 522) of m and k1; it does not give the equation m (1 - sqrt(m/3)) = p or the closed form of I1, and the OCR of Table I was not clean enough to compare digits."
 
 ["naca5_camber"]
 kind = "published"
 method = "docs/methods/naca5.md#naca5_camber"
-refs = [{ work = "jacobs1935", locator = "missing", read = "none", role = "formula" }, { work = "abbott1949", locator = "missing", read = "none", role = "see-also" }]
+refs = [{ work = "jacobs1935", locator = "p. 521, the simple mean line equations: nose y = k1/6 [x^3 - 3 m x^2 + m^2 (3 - m) x], tail y = k1/6 m^3 (1 - x)", read = "direct", role = "formula" }, { work = "abbott1949", locator = "missing", read = "none", role = "see-also" }]
 note = "The cubic mean line."
 
 ["naca5_surface"]

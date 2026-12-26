@@ -278,7 +278,7 @@ fn camber_parts<T: Float>(
 ///
 /// # References
 ///
-/// Same method as `naca5_camber`. Not complete: `naca5_camber` is not complete.
+/// Same method as `naca5_camber`.
 pub fn naca5_camber_propagate<T: Float>(
     values: &[T; 3],
     std_devs: &[T; 3],
@@ -321,7 +321,7 @@ pub fn naca5_camber_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method as `naca5_camber`. Not complete: `naca5_camber` is not complete.
+/// Same method as `naca5_camber`.
 pub fn naca5_camber_u<T: Float>(
     design_cl: Measured<T>,
     p: Measured<T>,

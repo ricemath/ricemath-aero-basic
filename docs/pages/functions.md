@@ -229,7 +229,7 @@ let [_, cl, _, _] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
 
 **Method:** It uses the two cubic parts of the standard mean line.
 
-**Sources:** Not complete: the source was not read with a locator (read: none). Jacobs and others (1935), missing; read: none; Abbott and others (1949), missing; read: none. Method: [docs/methods/naca5.md#naca5_camber](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/naca5.md).
+**Sources:** Complete. Jacobs and others (1935), p. 521, the simple mean line equations: nose y = k1/6 [x^3 - 3 m x^2 + m^2 (3 - m) x], tail y = k1/6 m^3 (1 - x); read: direct; Abbott and others (1949), missing; read: none. Method: [docs/methods/naca5.md#naca5_camber](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/naca5.md).
 
 ### naca5_surface
 
