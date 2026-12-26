@@ -1193,7 +1193,7 @@ No source text was read to write these methods. No upstream code was copied.
 mpmath, numpy and scipy supplied reference values only.
 They are not library dependencies.
 The code was written from the mathematics and independently checked values.
-Bibliography status: 132 public functions; 54 have a complete source entry; 78 are in the gap list. See [the bibliography page](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/bibliography.md).
+Bibliography status: 128 public functions; 50 have a complete source entry; 78 are in the gap list. See [the bibliography page](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/bibliography.md).
 See [PROVENANCE.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/PROVENANCE.md) for sources, licences and read status.
 See [NOTICE](https://github.com/ricemath/ricemath-aero-basic/blob/main/NOTICE) for attribution notices.
 

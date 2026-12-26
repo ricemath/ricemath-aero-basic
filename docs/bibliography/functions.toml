@@ -577,30 +577,6 @@ kind = "same-as"
 of = "thwaites_lambda"
 note = "Value of the plain function plus a first-order propagation of the standard deviations."
 
-["Measured::new"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measurednew"
-refs = []
-note = "Stores a value and a standard deviation; refuses a negative, infinite or NaN standard deviation."
-
-["Measured::exact"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measuredexact"
-refs = []
-note = "A value with standard deviation 0."
-
-["Measured::value"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measuredvalue"
-refs = []
-note = "Accessor of the stored value."
-
-["Measured::std_dev"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measuredstd_dev"
-refs = []
-note = "Accessor of the stored standard deviation."
-
 ["force_scalar_kernel"]
 kind = "definition"
 method = "docs/methods/batch.md#force_scalar_kernel"

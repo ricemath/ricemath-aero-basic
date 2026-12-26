@@ -1,7 +1,7 @@
 //! The measured-value types are those of the shared number crate.
 
-use num_core::measured::Measured;
 use num_core::Fraction;
+use num_core::measured::Measured;
 use ricemath_aero_basic::naca4::{TrailingEdge, naca4_thickness_max_u};
 use ricemath_aero_basic::uncertain::UncertainError;
 

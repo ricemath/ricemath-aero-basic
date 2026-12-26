@@ -1,8 +1,4 @@
 # Names that were in the gap list at the start of the bibliography work. Only shorter.
-Measured::exact
-Measured::new
-Measured::std_dev
-Measured::value
 VlmOptions::plain
 cas_from_mach
 cas_from_mach_at_altitude
