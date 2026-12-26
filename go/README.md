@@ -104,7 +104,7 @@ Every function takes `float64` or `float32` (the type `T`). All the numbers of o
 | [`EllipticWing`](#ellipticwing) | Tells you the lift and the induced drag of a wing that has an elliptic lift spread. |
 | [`SolveDense`](#solvedense) | Solves a set of linear equations. |
 
-Not in this language: vlm, naca4_thickness_batch, naca4_camber_batch, elliptic_wing_batch, batch_kernel, naca6_thickness, naca6_thickness_max, naca6_leading_edge_radius, naca6_surface
+Not in this language: vlm, naca4_thickness_batch, naca4_camber_batch, elliptic_wing_batch, batch_kernel
 
 The type `TrailingEdge` has two values: `aerobasic.TrailingEdgeOpen` and `aerobasic.TrailingEdgeClosed`.
 
@@ -1012,7 +1012,7 @@ The sections below describe the functions that this package has and that the sec
 
 ### `Naca6Thickness`
 
-**In plain words:** Gives the half thickness and the slope of a NACA 63, 64, 65 or 66 section at one place on the chord.
+**In plain words:** Gives the half thickness and slope of a NACA 63, 64, 65 or 66 section at one place on the chord.
 
 **Call:** `func Naca6Thickness[T Float](family Naca6Family, t, x T) ([2]T, error)`
 
@@ -1044,7 +1044,7 @@ invalid input t: is outside its stated range
 
 ### `Naca6ThicknessMax`
 
-**In plain words:** Gives the chord place of the largest thickness of a 6-series family, found at `t = 0.12`.
+**In plain words:** Gives the chord place of the largest thickness of a 6-series family.
 
 **Call:** `func Naca6ThicknessMax[T Float](family Naca6Family) (T, error)`
 
@@ -1058,7 +1058,7 @@ invalid input t: is outside its stated range
 
 ### `Naca6LeadingEdgeRadius`
 
-**In plain words:** Gives the leading edge radius of a 6-series section.
+**In plain words:** Gives the leading edge radius (chord units) of a 6-series section of thickness `t` (0.06 to 0.21).
 
 **Call:** `func Naca6LeadingEdgeRadius[T Float](family Naca6Family, t T) (T, error)`
 
@@ -1070,7 +1070,7 @@ invalid input t: is outside its stated range
 
 ### `Naca6Surface`
 
-**In plain words:** Gives the upper and lower surface points of a 6-series section with the mean line of `Naca6MeanLine`.
+**In plain words:** Gives upper and lower surface points `[xu, yu, xl, yl]` of a 6-series section with the mean line of `naca6_mean_line`.
 
 **Call:** `func Naca6Surface[T Float](family Naca6Family, t, a, designCl, x T) ([4]T, error)`
 
