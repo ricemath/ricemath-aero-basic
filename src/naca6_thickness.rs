@@ -195,6 +195,11 @@ fn check_t<T: Float>(t: T) -> Result<(), Error> {
 /// assert!((y - 0.0598).abs() < 1e-3);
 /// ```
 ///
+/// # See also
+///
+/// - [`naca6_thickness_max`] — chord position of the largest thickness.
+/// - [`naca6_surface`] — section points with the mean line.
+///
 /// # References
 ///
 /// Method: `docs/methods/naca6.md#naca6_thickness`.
@@ -252,6 +257,11 @@ fn thickness_f64(a: &[f64; N], r: f64, x: f64) -> [f64; 2] {
 /// assert!(x > 0.3 && x < 0.45);
 /// ```
 ///
+/// # See also
+///
+/// - [`naca6_thickness`] — half thickness and slope at a chord position.
+/// - [`naca6_leading_edge_radius`] — leading edge radius.
+///
 /// # References
 ///
 /// Method: `docs/methods/naca6.md#naca6_thickness_max`.
@@ -281,6 +291,11 @@ pub fn naca6_thickness_max<T: Float>(family: Naca6Family) -> Result<T, Error> {
 /// let r: f64 = naca6_leading_edge_radius(Naca6Family::S63, 0.09).unwrap();
 /// assert!((r - 0.00631).abs() < 5e-4);
 /// ```
+///
+/// # See also
+///
+/// - [`naca6_thickness`] — half thickness and slope at a chord position.
+/// - [`naca6_thickness_max`] — chord position of the largest thickness.
 ///
 /// # References
 ///
@@ -326,6 +341,11 @@ pub fn naca6_leading_edge_radius<T: Float>(family: Naca6Family, t: T) -> Result<
 /// let [xu, yu, xl, yl] = naca6_surface(Naca6Family::S64, 0.12_f64, 1.0, 0.4, 0.3).unwrap();
 /// assert!(yu > yl && xu < xl);
 /// ```
+///
+/// # See also
+///
+/// - [`naca6_thickness`] — half thickness and slope at a chord position.
+/// - [`naca6_leading_edge_radius`] — leading edge radius.
 ///
 /// # References
 ///

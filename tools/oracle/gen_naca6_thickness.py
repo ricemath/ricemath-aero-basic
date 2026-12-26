@@ -16,7 +16,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 def render() -> str:
     """Return the deterministic TSV text."""
-    out = ["# generator: tools/oracle/gen_naca6_thickness.py 1; source tests/fixtures/naca6_printed.csv",
+    out = ["# generator: tools/oracle/gen_naca6_thickness.py 1; "
+           "source tests/fixtures/naca6_printed.csv",
            "# bound: printed-value tolerance, o is a fraction of the chord",
            "function\tmethod\targs\tindex\to\tk"]
     with (ROOT / "tests/fixtures/naca6_printed.csv").open(encoding="utf-8", newline="") as fh:
@@ -34,7 +35,9 @@ def write_outputs() -> None:
     data = ROOT / "tests/data/naca6_thickness.tsv"
     data.write_text(render(), encoding="utf-8")
     me = pathlib.Path(__file__).resolve()
-    hashes = {str(q.relative_to(ROOT)): hashlib.sha256(q.read_bytes()).hexdigest() for q in (data, me)}
+    hashes = {
+        str(q.relative_to(ROOT)): hashlib.sha256(q.read_bytes()).hexdigest() for q in (data, me)
+    }
     text = "".join(f"{h}  {name}\n" for name, h in hashes.items())
     data.with_suffix(".sha256").write_text(text, encoding="utf-8")
 
