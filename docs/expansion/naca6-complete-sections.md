@@ -33,6 +33,10 @@ unreadable); each column was checked to rise to one maximum and fall (the script
   mpmath second route of the map, the sample section 64412 of TM 4741, the `_u`, `_propagate` and `_f32` forms, spec file
   checks, and the language pages ("Not in this language" lines).
 
+## Languages
+
+The four functions are in Rust, C (double and float), C#, Java, Python (ctypes and pyo3), Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL (`AEROBASIC.NACA6_THICKNESS`, `AEROBASIC.NACA6_THICKNESS_MAX`, `AEROBASIC.NACA6_LEADING_EDGE_RADIUS`, `AEROBASIC.NACA6_SURFACE`; the family is the number 63, 64, 65 or 66). Each has tests that replay `tests/data/naca6_thickness.tsv` and test an invalid family. Go, Ada and WebAssembly are not in this task.
+
 ## Left out
 
 6A sections, 67 and 747A, and the forms with a comma in the name (for example 64,2-015).
