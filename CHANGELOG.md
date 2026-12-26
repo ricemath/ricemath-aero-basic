@@ -1,5 +1,6 @@
 # Changelog
 - Build the Go package `go/cgo` only with the tag `ricemath_capi`, so `go build ./...` and `go test ./...` of the released module `ricemath.com/aero-basic` work without the C library; the gate runs the C comparison with `-tags ricemath_capi`.
+- Add the NACA 6-series thickness forms of the families 63, 64, 65 and 66 (`naca6_thickness`, `naca6_thickness_max`, `naca6_leading_edge_radius`, `naca6_surface`) and the mean line for `a = 1`.
 - Add the airspeed functions for numbers with an uncertainty (`mach_from_impact_pressure_u`, `cas_from_mach_u`, `tas_from_cas_u`, `total_temperature_u`) to Go, WebAssembly/JavaScript and the Excel add-in over JavaScript; Ada already had them (checked, no change).
 - Add Ada `Measured` overloads of `Mach_From_Impact_Pressure`, `Cas_From_Mach`, `Tas_From_Cas` and `Total_Temperature`, so the Ada coverage test passes for the four new C uncertain forms.
 - Add C uncertainty exports (`_u` and `_propagate`, double and float) and bindings with tests for `mach_from_impact_pressure_u`, `cas_from_mach_u`, `tas_from_cas_u` and `total_temperature_u` across C, C#, Java, Python, Perl, MATLAB/Octave, R, Fortran, COBOL and Excel XLL.

@@ -28,7 +28,7 @@ def check_entry(rel: str, path: pathlib.Path, digest: str, rows: str) -> list[st
     errors = []
     if hashlib.sha256(data).hexdigest() != digest:
         errors.append(f"{rel}: sha256 differs from MANIFEST (hand edit, or generator not run)")
-    if path.parent == FIX:
+    if path.parent == FIX and path.suffix == ".tsv":
         text = data.decode("utf-8").splitlines()
         if not text or not text[0].startswith(HEADER):
             errors.append(f"{rel}: first line is not the generator header")
@@ -41,7 +41,7 @@ def check_entry(rel: str, path: pathlib.Path, digest: str, rows: str) -> list[st
 def check_general() -> list[str]:
     """Verify the separate generated full-span data and its generator hashes."""
     errors = []
-    for name in ("lifting_line_general", "naca5_reflexed", "naca6"):
+    for name in ("lifting_line_general", "naca5_reflexed", "naca6", "naca6_thickness"):
         manifest = ROOT / f"tests/data/{name}.sha256"
         for line in manifest.read_text(encoding="utf-8").splitlines():
             digest, rel = line.split(None, 1)

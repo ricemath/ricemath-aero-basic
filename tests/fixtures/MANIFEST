@@ -10,3 +10,4 @@ e97a1fdd811762ac6fa22b85b426433132d892a70ca5833ff878ea819db118be  0  tools/oracl
 6f053770e34608c297e8885fd3f0a0ece4d1dee28efa9250a04c26af37b5ba2e  0  tools/oracle/gen_atmosphere.py
 dc261177c95d949f684728553ba87cf7c6c979ad92044147c9f1bd0a9a77d7a7  1359  tests/fixtures/airspeed.tsv
 c2ffd74fdb93ba78b1e5c1e6dd60e1e5bda28e072866cb15e72329e881512fb4  0  tools/oracle/gen_airspeed.py
+73aefafc2c1cc57bb60b95769b98c236c46ed8b3d1e4b6d6eba56a9c87133b38  0  tests/fixtures/naca6_printed.csv
