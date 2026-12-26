@@ -155,8 +155,8 @@ func Naca6Thickness[T Float](family Naca6Family, t, x T) ([2]T, error) {
 	if err != nil {
 		return [2]T{}, err
 	}
-	if err = firstErr(checkNaca6T(t), checkIn("x", x, 0, 1)); err != nil {
-		return [2]T{}, err
+	if cerr := firstErr(checkNaca6T(t), checkIn("x", x, 0, 1)); cerr != nil {
+		return [2]T{}, cerr
 	}
 	r, err := naca6SolveR(a, float64(t))
 	if err != nil {
@@ -189,8 +189,8 @@ func Naca6LeadingEdgeRadius[T Float](family Naca6Family, t T) (T, error) {
 	if err != nil {
 		return 0, err
 	}
-	if err = checkNaca6T(t); err != nil {
-		return 0, err
+	if cerr := checkNaca6T(t); cerr != nil {
+		return 0, cerr
 	}
 	r, err := naca6SolveR(a, float64(t))
 	if err != nil {
