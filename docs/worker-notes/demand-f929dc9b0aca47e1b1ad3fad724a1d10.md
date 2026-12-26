@@ -1,1 +1,0 @@
-- fixed 9 go lint sites (errcheck via must helper, named results, param combine); go vet/test/golangci-lint green
