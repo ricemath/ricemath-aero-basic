@@ -56,8 +56,11 @@ func Naca6MeanLineGH[T Float](a T) ([2]T, error) {
 // InvalidInputError checks a, design_cl, x in that order; nonfinite output
 // returns NotFiniteError.
 func Naca6MeanLine[T Float](a, designCl, x T) ([2]T, error) {
-	if err := checkNaca6A(a); err != nil {
+	if err := checkFinite("a", a); err != nil {
 		return [2]T{}, err
+	}
+	if a < 0 || a > 1 {
+		return [2]T{}, &InvalidInputError{Name: "a", Reason: "must be in [0, 1]"}
 	}
 	if err := checkPositive("design_cl", designCl); err != nil {
 		return [2]T{}, err
@@ -70,6 +73,17 @@ func Naca6MeanLine[T Float](a, designCl, x T) ([2]T, error) {
 	}
 	if x > 1 {
 		return [2]T{}, &InvalidInputError{Name: "x", Reason: "must be in (0, 1]"}
+	}
+	if a == 1 {
+		// The limit a -> 1: yc = -(cl / 4 pi) [(1-x) ln(1-x) + x ln x].
+		k := designCl / T(4*math.Pi)
+		omx := 1 - x
+		var lo T
+		if omx != 0 {
+			lo = ln(omx)
+		}
+		v := [2]T{-k * T(naca6TLn(omx)+naca6TLn(x)), k * (lo - ln(x))}
+		return v, allFinite(v[:])
 	}
 	q := T(0.25)
 	gh := naca6GHOf(a)
