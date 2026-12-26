@@ -156,13 +156,19 @@ nonfinite results raise `NotFiniteError`.
 | `naca5_reflex_surface`, `naca5_reflex_surface_f32` | designation, design_cl, t, x, te | Surface |
 | `naca6_mean_line`, `naca6_mean_line_f32` | a, design_cl, x | Camber |
 | `naca6_mean_line_g_h`, `naca6_mean_line_g_h_f32` | a | Naca6MeanLineGH |
+| `naca6_thickness`, `naca6_thickness_f32` | family, t, x | Naca6Thickness |
+| `naca6_thickness_max`, `naca6_thickness_max_f32` | family | float |
+| `naca6_leading_edge_radius`, `naca6_leading_edge_radius_f32` | family, t | float |
+| `naca6_surface`, `naca6_surface_f32` | family, t, a, design_cl, x | Surface |
 | `Naca5ReflexConstants` | `m`, `k1`, `k2k1` | dimensionless constants |
 | `Naca6MeanLineGH` | `g`, `h` | dimensionless constants |
+| `Naca6Thickness` | `y`, `slope` | chord units, dimensionless |
 
 Designation is 221, 231, 241 or 251. Design lift is dimensionless and in (0,2].
 For reflexed mean lines x is in [0,1]; for the 6-series x is in (0,1].
 Thickness t is in (0,1]; te is 0 (open) or 1 (closed). Coordinates and thickness
 use chord units; slopes and a have no units. The 6-series a is in [0,1).
+The family is 63, 64, 65 or 66. An unknown family raises `InvalidInputError`.
 
 ## Numbers with a standard deviation
 
