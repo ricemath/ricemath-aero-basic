@@ -9,7 +9,7 @@ use ricemath_aero_basic::uncertain::UncertainError;
 fn shared_measured_goes_into_u_function() {
     let m: Measured<f64> = Measured::new(0.12, 0.01).unwrap();
     let r = naca4_thickness_max_u(m, TrailingEdge::Open).unwrap();
-    assert!(r.std_dev >= 0.0);
+    assert!(r.x.unwrap().std_dev >= 0.0);
 }
 
 #[test]
@@ -17,7 +17,7 @@ fn from_fraction_has_no_uncertainty() {
     let m = Measured::<f64>::from_fraction(Fraction::new(1, 8).unwrap()).unwrap();
     assert_eq!((m.value(), m.std_dev()), (0.125, 0.0));
     let r = naca4_thickness_max_u(m, TrailingEdge::Open).unwrap();
-    assert_eq!(r.std_dev, 0.0);
+    assert_eq!(r.x.unwrap().std_dev, 0.0);
 }
 
 #[test]
