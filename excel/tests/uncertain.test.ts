@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { load } from "../../wasm/js/aero-basic.js";
 import { setEngine } from "../src/engine.ts";
+import * as air from "../src/functions_air.ts";
 import * as plain from "../src/functions.ts";
 import * as uncertain from "../src/functions_u.ts";
 
@@ -12,8 +13,16 @@ assert.ok(path, "RICEMATH_AERO_BASIC_WASM must name the wasm module");
 setEngine(await load(readFileSync(path)));
 
 type Fn = (...a: number[]) => unknown;
-const plainFns = plain as unknown as Record<string, Fn>;
+const plainFns = { ...plain, ...air } as unknown as Record<string, Fn>;
 const uncertainFns = uncertain as unknown as Record<string, Fn>;
+
+function pick(table: Record<string, Fn>, name: string): Fn {
+  const f = table[name];
+  if (f === undefined) {
+    throw new Error(`missing function ${name}`);
+  }
+  return f;
+}
 const near = (a: number, b: number, tol: number): boolean =>
   Math.abs(a - b) <= tol * Math.max(1, Math.abs(b));
 const reference = readFileSync(
@@ -75,4 +84,30 @@ await test("a multi-output function gives one row for each output", (): void => 
   const rows = uncertain.naca4_surface_u(0.02, 0.4, 0.12, 0.3, 0, 0.001, 0, 0, 0);
   assert.equal(rows.length, 4);
   assert.ok(rows.every((r) => r.length === 3));
+});
+
+await test("the airspeed _U functions give value, std_dev and note, and refuse bad input", (): void => {
+  const cases: [string, number[], number[]][] = [
+    ["mach_from_impact_pressure", [13861.45, 26436], [30, 40]],
+    ["cas_from_mach", [0.8, 26436], [0.01, 50]],
+    ["tas_from_cas", [150, 26436, 223.15], [1, 100, 1]],
+    ["total_temperature", [223.15, 0.8, 0.9], [0.5, 0.01, 0.02]],
+  ];
+  for (const [name, x, sd] of cases) {
+    const rows = pick(uncertainFns, `${name}_u`)(...x, ...sd) as number[][];
+    const nominal = pick(plainFns, name)(...x) as number;
+    assert.equal(rows.at(0)?.at(0), nominal, `${name} value`);
+    let variance = 0;
+    x.forEach((xi, i) => {
+      const h = 1e-6 * Math.abs(xi);
+      const hi = x.map((v, j) => (j === i ? v + h : v));
+      const lo = x.map((v, j) => (j === i ? v - h : v));
+      const g =
+        ((pick(plainFns, name)(...hi) as number) - (pick(plainFns, name)(...lo) as number)) /
+        (2 * h);
+      variance += (g * (sd[i] ?? 0)) ** 2;
+    });
+    assert.ok(near(rows.at(0)?.at(1) ?? NaN, Math.sqrt(variance), 1e-6), `${name} std_dev`);
+  }
+  assert.throws(() => pick(uncertainFns, "mach_from_impact_pressure_u")(-1, 26436, 1, 1));
 });

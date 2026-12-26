@@ -301,7 +301,36 @@ contains
     end do
     close (unit)
     call check(rows >= 20, 'reference rows were read')
+    call airspeed_uncertain()
   end subroutine reference_file
+
+  subroutine airspeed_uncertain()
+    type(measured_result) :: r(1)
+    real(c_double) :: p
+    integer(c_int32_t) :: st
+    call aerobasic_mach_from_impact_pressure(13861.45_c_double, 26436.0_c_double, p, st)
+    call aerobasic_mach_from_impact_pressure(measured(13861.45_c_double, 30.0_c_double), &
+        measured(26436.0_c_double, 40.0_c_double), r, st)
+    call check(st == RM_AEROBASIC_OK .and. same(r(1)%value, p) .and. r(1)%std_dev > 0.0_c_double, 'mach_u')
+    call aerobasic_cas_from_mach(0.8_c_double, 26436.0_c_double, p, st)
+    call aerobasic_cas_from_mach(measured(0.8_c_double, 0.01_c_double), &
+        measured(26436.0_c_double, 50.0_c_double), r, st)
+    call check(st == RM_AEROBASIC_OK .and. same(r(1)%value, p) .and. r(1)%std_dev > 0.0_c_double, 'cas_u')
+    call aerobasic_tas_from_cas(150.0_c_double, 26436.0_c_double, 223.15_c_double, p, st)
+    call aerobasic_tas_from_cas(measured(150.0_c_double, 1.0_c_double), &
+        measured(26436.0_c_double, 100.0_c_double), measured(223.15_c_double, 1.0_c_double), r, st)
+    call check(st == RM_AEROBASIC_OK .and. same(r(1)%value, p) .and. r(1)%std_dev > 0.0_c_double, 'tas_u')
+    call aerobasic_total_temperature(223.15_c_double, 0.8_c_double, 0.9_c_double, p, st)
+    call aerobasic_total_temperature(measured(223.15_c_double, 0.5_c_double), &
+        measured(0.8_c_double, 0.01_c_double), measured(0.9_c_double, 0.02_c_double), r, st)
+    call check(st == RM_AEROBASIC_OK .and. same(r(1)%value, p) .and. r(1)%std_dev > 0.0_c_double, 'tt_u')
+    call aerobasic_mach_from_impact_pressure(measured(-1.0_c_double, 1.0_c_double), &
+        measured(26436.0_c_double, 1.0_c_double), r, st)
+    call check(iand(st, 255_c_int32_t) == RM_AEROBASIC_INVALID_INPUT, 'mach_u invalid')
+    call aerobasic_mach_from_impact_pressure(measured(0.0_c_double, 1.0_c_double), &
+        measured(26436.0_c_double, 1.0_c_double), r, st)
+    call check(iand(st, 255_c_int32_t) == AEROBASIC_UNAVAILABLE, 'mach_u unavailable')
+  end subroutine airspeed_uncertain
 
   logical function same(a, b)
     real(c_double), intent(in) :: a, b

@@ -34,10 +34,26 @@ def _later(label: str) -> str:
     return f"[{label} (under construction)]({CONSTRUCTION}{LATER[label]})"
 
 
+DONE = {
+    "Go": "go/README.md",
+    "Perl": "docs/perl.md",
+    "Ada": "docs/ada.md",
+    "Fortran": "fortran/README.md",
+    "MATLAB and Octave": "docs/matlab.md",
+    "Excel": "docs/excel.md",
+}
+
+
+def _entry(label: str) -> str:
+    if label in DONE:
+        return f"[{label}]({BASE}{DONE[label]})"
+    return _later(label)
+
+
 LANGUAGES = "**Languages:** " + " | ".join(
     [
         f"[Rust]({BASE}README.md)",
-        _later("Go"),
+        _entry("Go"),
         f"[Python]({BASE}python/README.md)",
         f"[JavaScript and TypeScript]({BASE}wasm/js/README.md)",
         f"[C]({BASE}docs/c-api.md)",
@@ -47,18 +63,12 @@ LANGUAGES = "**Languages:** " + " | ".join(
             if label == "Java"
             else f"[C# and .NET]({BASE}csharp/README.md)"
             if label == "C# and .NET"
-            else _later(label)
+            else _entry(label)
             for label in list(LATER)[2:]
         ],
+        f"[COBOL]({BASE}cobol/README.md)",
     ]
 )
-MATLAB_BAR = LANGUAGES.replace(
-    _later("MATLAB and Octave"), f"[MATLAB and Octave]({BASE}docs/matlab.md)"
-)
-GO_BAR = LANGUAGES.replace(_later("Go"), f"[Go]({BASE}go/README.md)")
-EXCEL_BAR = LANGUAGES.replace(_later("Excel"), f"[Excel]({BASE}docs/excel.md)")
-ADA_BAR = LANGUAGES.replace(_later("Ada"), f"[Ada]({BASE}docs/ada.md)")
-COBOL_BAR = LANGUAGES + f" | [COBOL]({BASE}cobol/README.md)"
 FIELDS = ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method")
 FOOTER = (
     "---\n"
@@ -94,6 +104,16 @@ PAGE_GLOBS = (
     "docs/guide/numbers-with-an-uncertainty.md",
 )
 FUNCTIONS = "docs/pages/functions.md"
+# These pages must have a section for every function of FUNCTIONS, or its name
+# on the line "Not in this language". They are checked even without MARK.
+LANGUAGE_PAGES = (
+    "python/README.md",
+    "docs/c-api.md",
+    "r/README.md",
+    "csharp/README.md",
+    "fortran/README.md",
+    "go/README.md",
+)
 PLAIN = "**In plain words:**"
 
 
@@ -165,19 +185,9 @@ def field_faults(name: str, text: str, names: list[str]) -> list[str]:
     return errors
 
 
-def _bars(name: str) -> tuple[str, ...]:
+def _bars() -> tuple[str, ...]:
     """Return the Languages lines that a page may have."""
-    if name == "go/README.md":
-        return (GO_BAR,)
-    if name == "cobol/README.md":
-        return (COBOL_BAR,)
-    if name.endswith("docs/excel.md"):
-        return (EXCEL_BAR,)
-    if name == "docs/ada.md":
-        return (ADA_BAR,)
-    if name.endswith("matlab.md"):
-        return (MATLAB_BAR,)
-    return (LANGUAGES, MATLAB_BAR)
+    return (LANGUAGES,)
 
 
 def check_page(name: str, text: str, plain: dict[str, str]) -> list[str]:
@@ -185,13 +195,18 @@ def check_page(name: str, text: str, plain: dict[str, str]) -> list[str]:
     errors = []
     matlab = name.endswith("matlab.md")
     excel = name.endswith("docs/excel.md")
-    bars = _bars(name)
+    bars = _bars()
     if not any(bar in text for bar in bars):
         errors.append(f"{name}: the Languages line is missing or differs")
     if FOOTER not in text:
         errors.append(f"{name}: the footer text is missing or differs")
     own = name.endswith(
-        ("functions.md", "under-construction.md", "numbers-with-an-uncertainty.md")
+        (
+            "functions.md",
+            "under-construction.md",
+            "numbers-with-an-uncertainty.md",
+            "bibliography.md",
+        )
     )
     if not own and "\n## Release notes" not in "\n" + text:
         errors.append(f"{name}: the '## Release notes' section is missing")
@@ -210,6 +225,35 @@ def check_page(name: str, text: str, plain: dict[str, str]) -> list[str]:
         elif entry is not None and entry[1] != words:
             errors.append(f"{name}: the plain words of {fn} differ from {FUNCTIONS}")
     return errors
+
+
+def all_functions(root: Path) -> list[str]:
+    """Return every function with a ### header and a plain-words paragraph."""
+    text = (root / FUNCTIONS).read_text(encoding="utf-8")
+    ref = sections(text)
+    names = re.findall(r"^### +`?([A-Za-z_][A-Za-z0-9_]*)", text, re.MULTILINE)
+    seen = {}
+    for name in names:
+        entry = ref.get(norm(name))
+        if entry and entry[0] == 3 and entry[1] and not name.endswith("_u"):
+            seen.setdefault(norm(name), name)
+    return list(seen.values())
+
+
+def coverage_faults(name: str, text: str, plain: dict[str, str]) -> list[str]:
+    """Return the functions that have no section and are not on the omitted line."""
+    found, skip = sections(text), omitted(text)
+    faults = []
+    for fn, words in plain.items():
+        key = norm(fn)
+        entry = None
+        for prefix in ("", "new", "aerobasic", "rmaerobasic"):
+            entry = entry or found.get(prefix + key)
+        if entry is None and key not in skip:
+            faults.append(f"{name}: no section for {fn} and no 'Not in this language' line")
+        elif entry is not None and entry[1] != words:
+            faults.append(f"{name}: the plain words of {fn} differ from {FUNCTIONS}")
+    return faults
 
 
 def check_root(root: Path, functions: list[str]) -> list[str]:
@@ -231,6 +275,23 @@ def check_root(root: Path, functions: list[str]) -> list[str]:
         text = page.read_text(encoding="utf-8")
         if MARK in text:
             errors += check_page(page.relative_to(root).as_posix(), text, plain)
+    errors += language_faults(root)
+    return errors
+
+
+def language_faults(root: Path) -> list[str]:
+    """Check the language pages against every function of FUNCTIONS."""
+    reference = root / FUNCTIONS
+    errors: list[str] = []
+    if not reference.is_file():
+        return errors
+    ref = sections(reference.read_text(encoding="utf-8"))
+    plain = {fn: ref[norm(fn)][1] or "" for fn in all_functions(root)}
+    plain = {fn: words for fn, words in plain.items() if words}
+    for rel in LANGUAGE_PAGES:
+        page = root / rel
+        if page.is_file():
+            errors += coverage_faults(rel, page.read_text(encoding="utf-8"), plain)
     return errors
 
 
@@ -280,6 +341,34 @@ def self_test() -> list[str]:
         elif expect is not None and (expect not in text or "md:" not in text):
             shown = text or "no error"
             failures.append(f"case '{label}' must fail with '{expect}': {shown}")
+    failures += language_self_test(ref)
+    return failures
+
+
+def language_self_test(ref: str) -> list[str]:
+    """Check that a language page must have a section or the omitted line for each function."""
+    page = "# Lang\n\n### `rafter_length`\n\n" + f"{PLAIN} Tells you a length.\n\n"
+    cases = {
+        "language page complete": (page + "Not in this language: roof_pitch.\n", None),
+        "language page missing": (page, "no section for roof_pitch"),
+        "language page words": (
+            page.replace("a length", "a size") + "Not in this language: roof_pitch.\n",
+            "plain words of rafter_length",
+        ),
+    }
+    failures = []
+    for label, (body, expect) in cases.items():
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs" / "pages").mkdir(parents=True)
+            (root / "python").mkdir()
+            (root / FUNCTIONS).write_text(ref, encoding="utf-8")
+            (root / "python" / "README.md").write_text(body, encoding="utf-8")
+            text = "\n".join(language_faults(root))
+        if expect is None and text:
+            failures.append(f"case '{label}' must pass: {text}")
+        elif expect is not None and expect not in text:
+            failures.append(f"case '{label}' must fail with '{expect}': {text or 'no error'}")
     return failures
 
 

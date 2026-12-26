@@ -151,6 +151,74 @@ static int run(int fn, const double *a, size_t na, double *out, size_t *nout, Rm
     *nout = 1; return rm_aerobasic_density_altitude(a[0], out, d);
   case 40: if (na != 2) return STATUS_BAD_CALL;
     *nout = 1; return rm_aerobasic_prandtl_glauert(a[0], a[1], out, d);
+  case 41: if (na != 3) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_impact_pressure_gamma(a[0], a[1], a[2], out, d);
+  case 42: if (na != 2) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_impact_pressure(a[0], a[1], out, d);
+  case 43: if (na != 3) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_mach_from_impact_pressure_gamma(a[0], a[1], a[2], out, d);
+  case 44: if (na != 2) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_mach_from_impact_pressure(a[0], a[1], out, d);
+  case 45: if (na != 2) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_cas_from_mach(a[0], a[1], out, d);
+  case 46: if (na != 2) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_mach_from_cas(a[0], a[1], out, d);
+  case 47: if (na != 2) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_tas_from_mach(a[0], a[1], out, d);
+  case 48: if (na != 2) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_mach_from_tas(a[0], a[1], out, d);
+  case 49: if (na != 3) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_cas_from_tas(a[0], a[1], a[2], out, d);
+  case 50: if (na != 3) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_tas_from_cas(a[0], a[1], a[2], out, d);
+  case 51: if (na != 2) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_eas_from_mach(a[0], a[1], out, d);
+  case 52: if (na != 2) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_eas_from_tas(a[0], a[1], out, d);
+  case 53: if (na != 2) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_tas_from_eas(a[0], a[1], out, d);
+  case 54: if (na != 2) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_eas_from_cas(a[0], a[1], out, d);
+  case 55: if (na != 3) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_dynamic_pressure_gamma(a[0], a[1], a[2], out, d);
+  case 56: if (na != 2) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_dynamic_pressure(a[0], a[1], out, d);
+  case 57: if (na != 2) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_dynamic_pressure_from_tas(a[0], a[1], out, d);
+  case 58: if (na != 1) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_compressibility_ratio(a[0], out, d);
+  case 59: if (na != 3) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_total_temperature(a[0], a[1], a[2], out, d);
+  case 60: if (na != 3) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_static_temperature(a[0], a[1], a[2], out, d);
+  case 61: if (na != 1) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_knots_to_ms(a[0], out, d);
+  case 62: if (na != 1) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_feet_to_m(a[0], out, d);
+  case 63: if (na != 2) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_impact_pressure_at_altitude(a[0], a[1], out, d);
+  case 64: if (na != 2) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_cas_from_mach_at_altitude(a[0], a[1], out, d);
+  case 65: if (na != 2) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_mach_from_cas_at_altitude(a[0], a[1], out, d);
+  case 66: if (na != 2) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_tas_from_mach_at_altitude(a[0], a[1], out, d);
+  case 67: if (na != 2) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_tas_from_cas_at_altitude(a[0], a[1], out, d);
+  case 68: if (na != 2) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_cas_from_tas_at_altitude(a[0], a[1], out, d);
+  case 69: if (na != 2) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_eas_from_cas_at_altitude(a[0], a[1], out, d);
+  case 70: if (na != 2) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_dynamic_pressure_at_altitude(a[0], a[1], out, d);
+  case 71: if (na != 4) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_sutherland_viscosity(a[0], a[1], a[2], a[3], out, d);
+  case 72: if (na != 2) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_kinematic_viscosity(a[0], a[1], out, d);
+  case 73: if (na != 4) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_reynolds_number(a[0], a[1], a[2], a[3], out, d);
+  case 74: if (na != 4) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_reynolds_per_length(a[0], a[1], a[2], a[3], out, d);
   default: return STATUS_BAD_CALL;
   }
 }
@@ -272,6 +340,8 @@ static const PropRow prop_rows[] = {
   ROW(kp_wall_shear_parameter, 0, 1), ROW(head_h1_cb, 0, 1), ROW(head_entrainment_f_cb, 0, 1),
   ROW(ludwieg_tillmann_cf, 0, 1), ROW(naca5_reflex_camber, 1, 2), ROW(naca5_reflex_surface, 3, 4),
   ROW(naca6_mean_line, 0, 2), ROW(naca6_mean_line_g_h, 0, 2),
+  ROW(mach_from_impact_pressure, 0, 1), ROW(cas_from_mach, 0, 1),
+  ROW(tas_from_cas, 0, 1), ROW(total_temperature, 0, 1),
   {NULL, 0, 0, NULL}
 };
 

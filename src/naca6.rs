@@ -89,6 +89,12 @@ pub use uncertain_forms::{
 /// # See also
 ///
 /// - [`naca6_mean_line`] — the mean line.
+///
+/// # References
+///
+/// Method: `docs/methods/naca6.md#naca6_mean_line_g_h`.
+///
+/// Complete. Ladson and others (1996), p. 8, the 6-series equation with g and h; read: direct; Abbott and others (1945), listed as the origin of the mean lines; equations taken from TM 4741; read: none.
 pub fn naca6_mean_line_g_h<T: Float>(a: T) -> Result<[T; 2], Error> {
     check_a(a)?;
     let [g, h] = g_h_of(a);
@@ -127,6 +133,12 @@ pub fn naca6_mean_line_g_h<T: Float>(a: T) -> Result<[T; 2], Error> {
 /// # See also
 ///
 /// - [`naca6_mean_line_g_h`] — the constants.
+///
+/// # References
+///
+/// Method: `docs/methods/naca6.md#naca6_mean_line`.
+///
+/// Complete. Ladson and others (1996), p. 8, the 6-series equation with g and h; read: direct; Abbott and others (1945), listed as the origin of the mean lines; equations taken from TM 4741; read: none.
 pub fn naca6_mean_line<T: Float>(a: T, design_cl: T, x: T) -> Result<[T; 2], Error> {
     check_a_mean(a)?;
     check_finite("design_cl", design_cl)?;

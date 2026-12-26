@@ -1,5 +1,18 @@
 # Changelog
 - Add the NACA 6-series thickness forms of the families 63, 64, 65 and 66 (`naca6_thickness`, `naca6_thickness_max`, `naca6_leading_edge_radius`, `naca6_surface`) and the mean line for `a = 1`.
+- Add the airspeed functions for numbers with an uncertainty (`mach_from_impact_pressure_u`, `cas_from_mach_u`, `tas_from_cas_u`, `total_temperature_u`) to Go, WebAssembly/JavaScript and the Excel add-in over JavaScript; Ada already had them (checked, no change).
+- Add Ada `Measured` overloads of `Mach_From_Impact_Pressure`, `Cas_From_Mach`, `Tas_From_Cas` and `Total_Temperature`, so the Ada coverage test passes for the four new C uncertain forms.
+- Add C uncertainty exports (`_u` and `_propagate`, double and float) and bindings with tests for `mach_from_impact_pressure_u`, `cas_from_mach_u`, `tas_from_cas_u` and `total_temperature_u` across C, C#, Java, Python, Perl, MATLAB/Octave, R, Fortran, COBOL and Excel XLL.
+- The gate step "Ada: gnatcheck" removes the old `gnatcheck.out`, and when gnatcheck fails it prints each finding (file, line, column and rule text) of that report, or its output and the report path when there is none.
+- Add the 40 airspeed, atmosphere, unit and viscosity functions (`cas_from_mach` to `total_temperature`, `standard_atmosphere`) to the Excel XLL, with a replay of `tests/fixtures/airspeed.tsv` and `tests/fixtures/atmosphere.tsv`, an invalid-input test for each, and a coverage test that reads the C header.
+- Add the 37 airspeed, temperature, unit, viscosity and boundary-layer correlation functions (`cas_from_mach` to `total_temperature`, `thwaites_l_cb`, `head_h1_cb`), `kinematic_viscosity` and four measured forms to Fortran, with `test/airspeed.f90` (replay of `tests/fixtures/airspeed.tsv` and `x38_boundary_layer.tsv`) and `test/coverage.f90` (header coverage).
+- Add the 34 airspeed, temperature, unit and viscosity functions (`cas_from_mach` to `total_temperature`) to Java, with `AirspeedTest`, which replays `tests/fixtures/airspeed.tsv`, and the header coverage test of `BindingTest` without an exception list.
+- Add the 34 airspeed, temperature, unit and viscosity functions (`cas_from_mach` to `total_temperature`) to Perl, with a replay test of `tests/fixtures/airspeed.tsv` and a test that reads the C header and fails when a function is not in Perl.
+- Add the 34 airspeed, temperature, unit and viscosity functions (`cas_from_mach` to `total_temperature`) to R, with a replay test of `tests/fixtures/airspeed.tsv` and a test that reads the C header and fails when a function is not in R.
+- Add eight `_at_altitude` airspeed functions (impact pressure, calibrated, true and equivalent airspeed, Mach number, dynamic pressure) to Go, Ada, WebAssembly and Excel, with header coverage tests.
+- Add the Ada package `Atmosphere` (standard atmosphere, geopotential and geometric altitude, pressure and density altitude, Prandtl-Glauert) and the eight `_at_altitude` airspeed procedures, with a replay test and a header coverage test (`ada/tests/atmosphere_tests.adb`).
+- Add the airspeed, impact pressure and viscosity functions to Go, Ada, JavaScript (WebAssembly) and the Excel add-in (with an optional unit text for speeds), with tests that replay `tests/fixtures/airspeed.tsv`, and pages.
+- Add `hess_smith` (Hess-Smith panel method, lift, moment and surface pressure) to Ada as `Panel.Hess_Smith`, with replay and invalid-input tests in `ada/tests/panel_tests.adb`.
 - Add the Ada uncertainty forms for every C function that has one, the coverage test `tests/test_bdd_ada_uncertainty_coverage.py` (run by `tools/gate.sh`) and the Ada user page examples of a plain call and a call with an uncertainty.
 - Add the measured-input overload of `Naca4.Surface` to Ada (four outputs, seam and near-limit notes), with `Uncertain.Result_List` for functions with more than one output.
 - Add measured-input overloads of `Lifting_Line.Elliptic_Wing` and `Naca4.Thickness` to Ada, and `tools/ada_uncertainty_coverage.py`, which lists the functions that the C header has and ada/ lacks.
@@ -47,9 +60,16 @@ All notable changes for users of ricemath-aero-basic. Each release has its own h
 - Add Rust `vlm_general` and `VlmOptions`: vortex lattice with cosine strips, chordwise rows, camber slopes, dihedral and the pitching moment (`CL`, `CDi`, `CM`).
 - Add Rust full-span asymmetric lifting line with rolling moment and a nonlinear section-curve callback.
 
-- Add Rust batch thickness, camber and elliptic-wing functions with scalar results.
-- Add typed batch length errors and scalar kernel identification.
-- Plain-words pages for the library and for every function: `docs/pages/functions.md`.
+## 0.1.2 (2026-12-14, Rust and Python)
+
+- JavaScript and TypeScript (npm) 0.1.2: 2026-12-17
+- Go 0.1.2: 2026-12-24
+- C library archives 0.1.2: 2026-12-17
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example: `docs/pages/functions.md`.
+- Rust: new batch functions `naca4_thickness_batch`, `naca4_camber_batch` and `elliptic_wing_batch`. Each one computes its function for many inputs in one call. Each result has the same bits as the function for one input, or its error.
+- Rust: if a slice has the wrong length, a batch call gives `BatchError` and writes nothing. `batch_kernel` gives the name of the code that the batch functions use.
+- Rust: the opt-in feature `simd` lets the batch functions use AVX2 or NEON processor steps. The default build does not use it and has no unsafe code.
+- Python: no change to the functions or their results.
 - A page `docs/pages/under-construction.md` for the languages that have no package yet.
 
 ## 0.1.1 (2026-12-08 on crates.io, Rust)

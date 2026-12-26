@@ -2,6 +2,7 @@ import { load } from "../../wasm/js/aero-basic.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import type { ExcelErrorCode } from "./engine.ts";
 import * as fns from "./functions.ts";
+import * as air from "./functions_air.ts";
 import * as ufns from "./functions_u.ts";
 
 // The few Office.js declarations this page needs (no typings package).
@@ -59,6 +60,40 @@ export const FUNCTION_MAP: Readonly<Record<string, (...args: never[]) => unknown
   PRESSURE_ALTITUDE: fns.pressure_altitude,
   DENSITY_ALTITUDE: fns.density_altitude,
   PRANDTL_GLAUERT: fns.prandtl_glauert,
+  IMPACT_PRESSURE_GAMMA: air.impact_pressure_gamma,
+  IMPACT_PRESSURE: air.impact_pressure,
+  MACH_FROM_IMPACT_PRESSURE_GAMMA: air.mach_from_impact_pressure_gamma,
+  MACH_FROM_IMPACT_PRESSURE: air.mach_from_impact_pressure,
+  CAS_FROM_MACH: air.cas_from_mach,
+  MACH_FROM_CAS: air.mach_from_cas,
+  TAS_FROM_MACH: air.tas_from_mach,
+  MACH_FROM_TAS: air.mach_from_tas,
+  CAS_FROM_TAS: air.cas_from_tas,
+  TAS_FROM_CAS: air.tas_from_cas,
+  EAS_FROM_MACH: air.eas_from_mach,
+  EAS_FROM_TAS: air.eas_from_tas,
+  TAS_FROM_EAS: air.tas_from_eas,
+  EAS_FROM_CAS: air.eas_from_cas,
+  DYNAMIC_PRESSURE_GAMMA: air.dynamic_pressure_gamma,
+  DYNAMIC_PRESSURE: air.dynamic_pressure,
+  DYNAMIC_PRESSURE_FROM_TAS: air.dynamic_pressure_from_tas,
+  COMPRESSIBILITY_RATIO: air.compressibility_ratio,
+  TOTAL_TEMPERATURE: air.total_temperature,
+  STATIC_TEMPERATURE: air.static_temperature,
+  KNOTS_TO_MS: air.knots_to_ms,
+  FEET_TO_M: air.feet_to_m,
+  IMPACT_PRESSURE_AT_ALTITUDE: air.impact_pressure_at_altitude,
+  CAS_FROM_MACH_AT_ALTITUDE: air.cas_from_mach_at_altitude,
+  MACH_FROM_CAS_AT_ALTITUDE: air.mach_from_cas_at_altitude,
+  TAS_FROM_MACH_AT_ALTITUDE: air.tas_from_mach_at_altitude,
+  TAS_FROM_CAS_AT_ALTITUDE: air.tas_from_cas_at_altitude,
+  CAS_FROM_TAS_AT_ALTITUDE: air.cas_from_tas_at_altitude,
+  EAS_FROM_CAS_AT_ALTITUDE: air.eas_from_cas_at_altitude,
+  DYNAMIC_PRESSURE_AT_ALTITUDE: air.dynamic_pressure_at_altitude,
+  SUTHERLAND_VISCOSITY: air.sutherland_viscosity,
+  KINEMATIC_VISCOSITY: air.kinematic_viscosity,
+  REYNOLDS_NUMBER: air.reynolds_number,
+  REYNOLDS_PER_LENGTH: air.reynolds_per_length,
   NACA4_THICKNESS_U: ufns.naca4_thickness_u,
   NACA4_CAMBER_U: ufns.naca4_camber_u,
   NACA4_SURFACE_U: ufns.naca4_surface_u,
@@ -85,6 +120,10 @@ export const FUNCTION_MAP: Readonly<Record<string, (...args: never[]) => unknown
   NACA5_REFLEX_SURFACE_U: ufns.naca5_reflex_surface_u,
   NACA6_MEAN_LINE_U: ufns.naca6_mean_line_u,
   NACA6_MEAN_LINE_G_H_U: ufns.naca6_mean_line_g_h_u,
+  MACH_FROM_IMPACT_PRESSURE_U: ufns.mach_from_impact_pressure_u,
+  CAS_FROM_MACH_U: ufns.cas_from_mach_u,
+  TAS_FROM_CAS_U: ufns.tas_from_cas_u,
+  TOTAL_TEMPERATURE_U: ufns.total_temperature_u,
 };
 
 const CODES: Readonly<Record<ExcelErrorCode, string>> = {

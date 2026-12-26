@@ -14,6 +14,7 @@ my %form = map { $_ => 1 } qw(
     thwaites_lambda thwaites_l_cb thwaites_h_cb kp_delta_star_ratio kp_theta_ratio
     kp_wall_shear_parameter head_h1_cb head_entrainment_f_cb ludwieg_tillmann_cf
     naca5_reflex_camber naca5_reflex_surface naca6_mean_line naca6_mean_line_g_h
+    mach_from_impact_pressure cas_from_mach tas_from_cas total_temperature
 );
 my %exact      = map { $_ => 1 } qw(te designation n);
 my %native     = ();

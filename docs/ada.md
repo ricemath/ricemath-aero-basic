@@ -1,21 +1,24 @@
 # ricemath_aero_basic for Ada
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-aero-basic/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-aero-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-aero-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-aero-basic/blob/main/r/README.md) | [Perl (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#perl) | [Java](https://github.com/ricemath/ricemath-aero-basic/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET](https://github.com/ricemath/ricemath-aero-basic/blob/main/csharp/README.md) | [Excel (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-aero-basic/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-aero-basic/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-aero-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-aero-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-aero-basic/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-aero-basic/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-aero-basic/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-aero-basic/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-aero-basic/blob/main/cobol/README.md)
 
 This library does basic math for the shape and the lift of wings. A wing, or an airfoil (the shape of a wing seen from the side), makes lift when air flows past it. Lift is the force that holds an aircraft up. You give a few numbers, and the library gives you the outline of the wing and how much lift it gives. This Ada package is a native Ada 2022 port. It has no C library and no other package. It gives the same results as the Rust crate, to the last few bits.
 
 ## Install
 
-Add the crate to your Alire project:
+The library is not in the Alire index yet, so `alr with ricemath_aero_basic` alone does not work. Use a copy of this repository:
 
 ```sh
-alr with ricemath_aero_basic
+git clone https://github.com/ricemath/ricemath-aero-basic ../ricemath-aero-basic
+alr with ricemath_aero_basic --use=../ricemath-aero-basic/ada
 ```
 
-Or use a clone of the repository:
+The crate name in `ada/alire.toml` is `ricemath_aero_basic`. The option `--use=<path of the copy>/ada` points Alire at the folder `ada/` of the copy.
+
+You can also build without Alire. Use the project file `ada/ricemath_aero_basic.gpr` with `gprbuild`:
 
 ```sh
-alr with ricemath_aero_basic --use=../ricemath-aero-basic/ada
+gprbuild -P ../ricemath-aero-basic/ada/ricemath_aero_basic.gpr
 ```
 
 ## Quick start
@@ -87,7 +90,29 @@ invalid input t: must be at most 1
 
 Each package is generic over a float type `Real`. The examples use `Long_Float` and write `Naca4`, `Naca5`, `Joukowski`, `Thin_Airfoil`, `Nodes`, `Linalg`, `Lifting_Line` and `Vlm` for the instances, for example `package Naca4 is new Ricemath_Aero_Basic.Naca4 (Long_Float);`. Each procedure sets `Ok`. When `Ok` is `False`, `E` holds the error and the result is not valid. Angles are in radians. Lengths are chord fractions. A result of more than one value is an array.
 
-Not in this language: batch_kernel, elliptic_wing_batch, hess_smith, naca4_camber_batch, naca4_thickness, naca4_thickness_batch
+Not in this language: batch_kernel, elliptic_wing_batch, naca4_camber_batch, naca4_thickness, naca4_thickness_batch
+
+### Hess_Smith
+
+**In plain words:** Finds the lift, the moment and the surface pressure of any airfoil that you describe with corner points. You need it when the airfoil is not a simple standard shape.
+
+**Call:** `Panel.Hess_Smith (Nodes, Alpha, Work, Cp, Result, Ok, E)`
+
+**Inputs:** `Nodes` holds `N + 1` points as `x0, y0, x1, y1, ...`, from the trailing edge along the lower surface to the leading edge and back along the upper surface. `Alpha` is the angle of attack in radians. `Work` needs `(N + 1) * (N + 2)` values. `Cp` needs `N` values, where `N` is the panel count.
+
+**Result:** `Result (0)` is the lift from the circulation, `Result (1)` is the lift from the pressure, and `Result (2)` is the moment about the point (0, 0), positive nose up. `Cp` holds the pressure of each panel.
+
+**Errors:** `Invalid_Input` with the name `nodes` (fewer than four points, a value that is not finite, or a panel of zero length), `alpha`, `work` (too short) or `cp` (length is not `N`). `Singular` and `Not_Finite` are also possible.
+
+**Example:**
+
+```ada
+Panel.Hess_Smith (Nodes, Alpha, Work, Cp, Result, Ok, E);
+```
+
+The three values of `Result` are the lift from the circulation, the lift from the pressure and the moment. Check `Ok` before you read them.
+
+**Method:** It puts a source and a vortex on each panel and solves the linear equations for the flow, with the Hess-Smith method.
 
 ### Naca4_Surface
 
@@ -915,6 +940,8 @@ Plain calls do not change: their signatures, results and errors are the same, an
 
 `Naca5.Naca5_Surface`, `Naca5_Reflexed.Naca5_Reflex_Camber`, `Naca5_Reflexed.Naca5_Reflex_Surface`, `Naca6.Naca6_Mean_Line`, `Naca6.Naca6_Mean_Line_G_H`, `Thin_Airfoil.Thin_Naca4` and `Thin_Airfoil.Thin_Naca4_Fourier` have same-name overloads for `Measured` inputs, with an optional `Corr` matrix. The designation and the order `N` stay exact. The value has the bits of the plain call. The seam x = m (x = a for `Naca6`) gives a `near_limit` note or an unavailable output.
 
+The package `Ricemath_Aero_Basic.Airspeed` has `Measured` forms of `Mach_From_Impact_Pressure`, `Cas_From_Mach`, `Tas_From_Cas` and `Total_Temperature`. At Mach 0, `Mach_From_Impact_Pressure` raises `Unavailable_Output` on value access, because the slope is not finite.
+
 ### Example: a plain call and a call with an uncertainty
 
 Every function named in the sections above has the plain call and the measured form. This example uses `Naca4.Camber`.
@@ -980,6 +1007,898 @@ The package `Ricemath_Aero_Basic.Uncertain` holds the types and the helper subpr
 ### Seam_One
 
 `Seam_One` handles a seam of one input: it gives the total deviation and the gradient of the winning side. A step of at most 0.01 times the deviation is a corner; a larger step is a jump.
+
+## Airspeed and viscosity
+
+These functions have the same results as the Rust functions of the same name. They are in the generic packages `Airspeed` and `Viscosity`, for example `package A is new Ricemath_Aero_Basic.Airspeed (Long_Float);`. Call one with plain numbers first: `A.Impact_Pressure (0.8, 95000.0, R, Ok, E);`. Each call is a procedure. It sets `Result`, and `Ok` is `True` when there is a result. When `Ok` is `False`, `E` names the input that is out of range. Every function gives one number, so no result record is needed. All work is done in `Long_Float`, and the result is rounded once to `Real`.
+
+The `_at_altitude` forms take a geopotential altitude in m (-5000 to 84852) and read the temperature and pressure from `Standard_Atmosphere`. An altitude out of range gives the error name `h`. `Mach_From_Impact_Pressure`, `Cas_From_Mach`, `Tas_From_Cas` and `Total_Temperature` have same-name overloads for `Measured` inputs, with an optional `Corr` matrix. Each gives one `Measured_Result`. The value is the plain result. At Mach 0 the slope of the inverse is not finite, so `Mach_From_Impact_Pressure` raises `Unavailable_Output` when an input has a deviation. The other airspeed forms have no measured form.
+
+A callback error cannot cross a C call. The functions below take no callback from the caller. The test `airspeed C call callback` shows that an exception in a callback of `Solve.Bisect` stays inside a call with convention C and becomes a status.
+
+### Impact_Pressure
+
+**In plain words:** Gives the impact pressure qc, the pressure that a Pitot tube reads above the static pressure.
+
+**Call:** `A.Impact_Pressure (0.8, 95000.0, R, Ok, E);`
+
+**Inputs:** Mach number (no unit, 0 or more); static_pressure in Pa (above 0). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in Pa.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+A.Impact_Pressure (0.8, 95000.0, R, Ok, E);
+```
+
+The result `R` gives `49812.3009081`.
+
+**Method:** the Rust function `impact_pressure`, translated to Ada.
+
+### Impact_Pressure_Gamma
+
+**In plain words:** Gives the impact pressure for a gas with the ratio of specific heats gamma.
+
+**Call:** `A.Impact_Pressure_Gamma (0.8, 95000.0, 1.3, R, Ok, E);`
+
+**Inputs:** Mach number (no unit, 0 or more); static_pressure in Pa (above 0); gamma, no unit (above 1). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in Pa.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+A.Impact_Pressure_Gamma (0.8, 95000.0, 1.3, R, Ok, E);
+```
+
+The result `R` gives `46330.5361833`.
+
+**Method:** the Rust function `impact_pressure_gamma`, translated to Ada.
+
+### Mach_From_Impact_Pressure
+
+**In plain words:** Gives the Mach number from the impact pressure qc and the static pressure.
+
+**Call:** `A.Mach_From_Impact_Pressure (12000.0, 95000.0, R, Ok, E);`
+
+**Inputs:** qc in Pa (0 or more); static_pressure in Pa (above 0). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in no unit.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+A.Mach_From_Impact_Pressure (12000.0, 95000.0, R, Ok, E);
+```
+
+The result `R` gives `0.41575474349`.
+
+**Method:** the Rust function `mach_from_impact_pressure`, translated to Ada.
+
+### Mach_From_Impact_Pressure_Gamma
+
+**In plain words:** Gives the Mach number from qc and the static pressure for a gas with gamma.
+
+**Call:** `A.Mach_From_Impact_Pressure_Gamma (12000.0, 95000.0, 1.3, R, Ok, E);`
+
+**Inputs:** qc in Pa (0 or more); static_pressure in Pa (above 0); gamma, no unit (above 1). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in no unit.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+A.Mach_From_Impact_Pressure_Gamma (12000.0, 95000.0, 1.3, R, Ok, E);
+```
+
+The result `R` gives `0.430741091158`.
+
+**Method:** the Rust function `mach_from_impact_pressure_gamma`, translated to Ada.
+
+### Cas_From_Mach
+
+**In plain words:** Gives the calibrated airspeed (CAS) from the Mach number and the static pressure.
+
+**Call:** `A.Cas_From_Mach (0.8, 95000.0, R, Ok, E);`
+
+**Inputs:** Mach number (no unit, 0 or more); static_pressure in Pa (above 0). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in m/s.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+A.Cas_From_Mach (0.8, 95000.0, R, Ok, E);
+```
+
+The result `R` gives `264.71525605`.
+
+**Method:** the Rust function `cas_from_mach`, translated to Ada.
+
+### Mach_From_Cas
+
+**In plain words:** Gives the Mach number from the calibrated airspeed and the static pressure.
+
+**Call:** `A.Mach_From_Cas (200.0, 95000.0, R, Ok, E);`
+
+**Inputs:** cas in m/s (0 or more); static_pressure in Pa (above 0). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in no unit.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+A.Mach_From_Cas (200.0, 95000.0, R, Ok, E);
+```
+
+The result `R` gives `0.605407628991`.
+
+**Method:** the Rust function `mach_from_cas`, translated to Ada.
+
+### Tas_From_Mach
+
+**In plain words:** Gives the true airspeed (TAS) from the Mach number and the static temperature.
+
+**Call:** `A.Tas_From_Mach (0.8, 260.0, R, Ok, E);`
+
+**Inputs:** Mach number (no unit, 0 or more); temperature in K (above 0). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in m/s.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+A.Tas_From_Mach (0.8, 260.0, R, Ok, E);
+```
+
+The result `R` gives `258.595985398`.
+
+**Method:** the Rust function `tas_from_mach`, translated to Ada.
+
+### Mach_From_Tas
+
+**In plain words:** Gives the Mach number from the true airspeed and the static temperature.
+
+**Call:** `A.Mach_From_Tas (250.0, 260.0, R, Ok, E);`
+
+**Inputs:** tas in m/s (0 or more); temperature in K (above 0). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in no unit.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+A.Mach_From_Tas (250.0, 260.0, R, Ok, E);
+```
+
+The result `R` gives `0.773407211608`.
+
+**Method:** the Rust function `mach_from_tas`, translated to Ada.
+
+### Cas_From_Tas
+
+**In plain words:** Gives the calibrated airspeed from the true airspeed, the static pressure and the static temperature.
+
+**Call:** `A.Cas_From_Tas (250.0, 95000.0, 260.0, R, Ok, E);`
+
+**Inputs:** tas in m/s (0 or more); static_pressure in Pa (above 0); temperature in K (above 0). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in m/s.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+A.Cas_From_Tas (250.0, 95000.0, 260.0, R, Ok, E);
+```
+
+The result `R` gives `255.855865275`.
+
+**Method:** the Rust function `cas_from_tas`, translated to Ada.
+
+### Tas_From_Cas
+
+**In plain words:** Gives the true airspeed from the calibrated airspeed, the static pressure and the static temperature.
+
+**Call:** `A.Tas_From_Cas (200.0, 95000.0, 260.0, R, Ok, E);`
+
+**Inputs:** cas in m/s (0 or more); static_pressure in Pa (above 0); temperature in K (above 0). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in m/s.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+A.Tas_From_Cas (200.0, 95000.0, 260.0, R, Ok, E);
+```
+
+The result `R` gives `195.694977983`.
+
+**Method:** the Rust function `tas_from_cas`, translated to Ada.
+
+### Eas_From_Mach
+
+**In plain words:** Gives the equivalent airspeed (EAS) from the Mach number and the static pressure.
+
+**Call:** `A.Eas_From_Mach (0.8, 95000.0, R, Ok, E);`
+
+**Inputs:** Mach number (no unit, 0 or more); static_pressure in Pa (above 0). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in m/s.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+A.Eas_From_Mach (0.8, 95000.0, R, Ok, E);
+```
+
+The result `R` gives `263.601521555`.
+
+**Method:** the Rust function `eas_from_mach`, translated to Ada.
+
+### Eas_From_Tas
+
+**In plain words:** Gives the equivalent airspeed from the true airspeed and the air density.
+
+**Call:** `A.Eas_From_Tas (250.0, 1.0, R, Ok, E);`
+
+**Inputs:** tas in m/s (0 or more); density in kg/m^3 (above 0). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in m/s.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+A.Eas_From_Tas (250.0, 1.0, R, Ok, E);
+```
+
+The result `R` gives `225.877053549`.
+
+**Method:** the Rust function `eas_from_tas`, translated to Ada.
+
+### Tas_From_Eas
+
+**In plain words:** Gives the true airspeed from the equivalent airspeed and the air density.
+
+**Call:** `A.Tas_From_Eas (200.0, 1.0, R, Ok, E);`
+
+**Inputs:** eas in m/s (0 or more); density in kg/m^3 (above 0). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in m/s.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+A.Tas_From_Eas (200.0, 1.0, R, Ok, E);
+```
+
+The result `R` gives `221.359359946`.
+
+**Method:** the Rust function `tas_from_eas`, translated to Ada.
+
+### Eas_From_Cas
+
+**In plain words:** Gives the equivalent airspeed from the calibrated airspeed and the static pressure.
+
+**Call:** `A.Eas_From_Cas (200.0, 95000.0, R, Ok, E);`
+
+**Inputs:** cas in m/s (0 or more); static_pressure in Pa (above 0). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in m/s.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+A.Eas_From_Cas (200.0, 95000.0, R, Ok, E);
+```
+
+The result `R` gives `199.482965204`.
+
+**Method:** the Rust function `eas_from_cas`, translated to Ada.
+
+### Dynamic_Pressure
+
+**In plain words:** Gives the dynamic pressure from the Mach number and the static pressure.
+
+**Call:** `A.Dynamic_Pressure (0.8, 95000.0, R, Ok, E);`
+
+**Inputs:** Mach number (no unit, 0 or more); static_pressure in Pa (above 0). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in Pa.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+A.Dynamic_Pressure (0.8, 95000.0, R, Ok, E);
+```
+
+The result `R` gives `42560`.
+
+**Method:** the Rust function `dynamic_pressure`, translated to Ada.
+
+### Dynamic_Pressure_Gamma
+
+**In plain words:** Gives the dynamic pressure from the Mach number, the static pressure and gamma.
+
+**Call:** `A.Dynamic_Pressure_Gamma (0.8, 95000.0, 1.3, R, Ok, E);`
+
+**Inputs:** Mach number (no unit, 0 or more); static_pressure in Pa (above 0); gamma, no unit (above 1). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in Pa.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+A.Dynamic_Pressure_Gamma (0.8, 95000.0, 1.3, R, Ok, E);
+```
+
+The result `R` gives `39520`.
+
+**Method:** the Rust function `dynamic_pressure_gamma`, translated to Ada.
+
+### Dynamic_Pressure_From_Tas
+
+**In plain words:** Gives the dynamic pressure from the true airspeed and the air density.
+
+**Call:** `A.Dynamic_Pressure_From_Tas (250.0, 1.0, R, Ok, E);`
+
+**Inputs:** tas in m/s (0 or more); density in kg/m^3 (above 0). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in Pa.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+A.Dynamic_Pressure_From_Tas (250.0, 1.0, R, Ok, E);
+```
+
+The result `R` gives `31250`.
+
+**Method:** the Rust function `dynamic_pressure_from_tas`, translated to Ada.
+
+### Compressibility_Ratio
+
+**In plain words:** Gives the ratio of the impact pressure to the dynamic pressure; it is 1 at Mach 0.
+
+**Call:** `A.Compressibility_Ratio (0.8, R, Ok, E);`
+
+**Inputs:** Mach number (no unit, 0 or more). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in no unit.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+A.Compressibility_Ratio (0.8, R, Ok, E);
+```
+
+The result `R` gives `1.17040180705`.
+
+**Method:** the Rust function `compressibility_ratio`, translated to Ada.
+
+### Total_Temperature
+
+**In plain words:** Gives the total temperature from the static temperature, the Mach number and the recovery factor.
+
+**Call:** `A.Total_Temperature (260.0, 0.8, 0.9, R, Ok, E);`
+
+**Inputs:** static_temperature in K (above 0); Mach number (no unit, 0 or more); recovery_factor, no unit (0 to 1). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in K.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+A.Total_Temperature (260.0, 0.8, 0.9, R, Ok, E);
+```
+
+The result `R` gives `289.952`.
+
+**Method:** the Rust function `total_temperature`, translated to Ada.
+
+### Static_Temperature
+
+**In plain words:** Gives the static temperature from the total temperature, the Mach number and the recovery factor.
+
+**Call:** `A.Static_Temperature (280.0, 0.8, 0.9, R, Ok, E);`
+
+**Inputs:** total_temperature in K (above 0); Mach number (no unit, 0 or more); recovery_factor, no unit (0 to 1). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in K.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+A.Static_Temperature (280.0, 0.8, 0.9, R, Ok, E);
+```
+
+The result `R` gives `251.076040172`.
+
+**Method:** the Rust function `static_temperature`, translated to Ada.
+
+### Knots_To_Ms
+
+**In plain words:** Changes a speed in knots to metres per second (1852/3600).
+
+**Call:** `A.Knots_To_Ms (250.0, R, Ok, E);`
+
+**Inputs:** knots. All inputs must be finite numbers.
+
+**Result:** `Result`, one number in m/s.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+A.Knots_To_Ms (250.0, R, Ok, E);
+```
+
+The result `R` gives `128.611111111`.
+
+**Method:** the Rust function `knots_to_ms`, translated to Ada.
+
+### Feet_To_M
+
+**In plain words:** Changes a length in feet to metres (0.3048).
+
+**Call:** `A.Feet_To_M (30000.0, R, Ok, E);`
+
+**Inputs:** feet. All inputs must be finite numbers.
+
+**Result:** `Result`, one number in m.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+A.Feet_To_M (30000.0, R, Ok, E);
+```
+
+The result `R` gives `9144`.
+
+**Method:** the Rust function `feet_to_m`, translated to Ada.
+
+### Sutherland_Viscosity
+
+**In plain words:** Gives the dynamic viscosity of a gas with the law of Sutherland.
+
+**Call:** `V.Sutherland_Viscosity (288.15, 1.716E-05, 273.15, 110.4, R, Ok, E);`
+
+**Inputs:** t in K (above 0); mu_ref in Pa s (above 0); t_ref in K (above 0); s in K (above 0). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in Pa s.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+V.Sutherland_Viscosity (288.15, 1.716E-05, 273.15, 110.4, R, Ok, E);
+```
+
+The result `R` gives `1.78929762604e-05`.
+
+**Method:** the Rust function `sutherland_viscosity`, translated to Ada.
+
+### Kinematic_Viscosity
+
+**In plain words:** Gives the kinematic viscosity: the dynamic viscosity divided by the density.
+
+**Call:** `V.Kinematic_Viscosity (1.8E-05, 1.2, R, Ok, E);`
+
+**Inputs:** mu in Pa s (above 0); density in kg/m^3 (above 0). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in m^2/s.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+V.Kinematic_Viscosity (1.8E-05, 1.2, R, Ok, E);
+```
+
+The result `R` gives `1.5e-05`.
+
+**Method:** the Rust function `kinematic_viscosity`, translated to Ada.
+
+### Reynolds_Number
+
+**In plain words:** Gives the Reynolds number from the density, the speed, a length and the dynamic viscosity.
+
+**Call:** `V.Reynolds_Number (1.2, 50.0, 2.0, 1.8E-05, R, Ok, E);`
+
+**Inputs:** density in kg/m^3 (above 0); speed in m/s (0 or more); length in m (above 0); mu in Pa s (above 0). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in no unit.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+V.Reynolds_Number (1.2, 50.0, 2.0, 1.8E-05, R, Ok, E);
+```
+
+The result `R` gives `6666666.66667`.
+
+**Method:** the Rust function `reynolds_number`, translated to Ada.
+
+### Reynolds_Per_Length
+
+**In plain words:** Gives the Reynolds number for one metre of length from the Mach number, the static pressure, the static temperature and the dynamic viscosity.
+
+**Call:** `V.Reynolds_Per_Length (0.8, 95000.0, 260.0, 1.8E-05, R, Ok, E);`
+
+**Inputs:** Mach number (no unit, 0 or more); static_pressure in Pa (above 0); temperature in K (above 0); mu in Pa s (above 0). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in 1/m.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+V.Reynolds_Per_Length (0.8, 95000.0, 260.0, 1.8E-05, R, Ok, E);
+```
+
+The result `R` gives `18286783.8478`.
+
+**Method:** the Rust function `reynolds_per_length`, translated to Ada.
+
+### Impact_Pressure_At_Altitude
+
+**In plain words:** Gives the impact pressure of air at a standard altitude. See [`impact_pressure`].
+
+**Call:** `A.Impact_Pressure_At_Altitude (0.8, 5000.0, R, Ok, E);`
+
+**Inputs:** Mach number (no unit, 0 or more); Altitude in m (geopotential, -5000 to 84852). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in Pa.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), an altitude out of range is named `h`, or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+A.Impact_Pressure_At_Altitude (0.8, 5000.0, R, Ok, E);
+```
+
+The result `R` gives `28324.8012288`.
+
+**Method:** the Rust function `impact_pressure_at_altitude`, translated to Ada.
+
+### Cas_From_Mach_At_Altitude
+
+**In plain words:** Gives the calibrated airspeed of air at a standard altitude. See [`cas_from_mach`].
+
+**Call:** `A.Cas_From_Mach_At_Altitude (0.8, 5000.0, R, Ok, E);`
+
+**Inputs:** Mach number (no unit, 0 or more); Altitude in m (geopotential, -5000 to 84852). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in m/s.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), an altitude out of range is named `h`, or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+A.Cas_From_Mach_At_Altitude (0.8, 5000.0, R, Ok, E);
+```
+
+The result `R` gives `205.545941247`.
+
+**Method:** the Rust function `cas_from_mach_at_altitude`, translated to Ada.
+
+### Mach_From_Cas_At_Altitude
+
+**In plain words:** Gives the Mach number from the calibrated airspeed at a standard altitude.
+
+**Call:** `A.Mach_From_Cas_At_Altitude (200.0, 5000.0, R, Ok, E);`
+
+**Inputs:** cas in m/s (0 or more); Altitude in m (geopotential, -5000 to 84852). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in no unit.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), an altitude out of range is named `h`, or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+A.Mach_From_Cas_At_Altitude (200.0, 5000.0, R, Ok, E);
+```
+
+The result `R` gives `0.779594017561`.
+
+**Method:** the Rust function `mach_from_cas_at_altitude`, translated to Ada.
+
+### Tas_From_Mach_At_Altitude
+
+**In plain words:** Gives the true airspeed from the Mach number at a standard altitude.
+
+**Call:** `A.Tas_From_Mach_At_Altitude (0.8, 5000.0, R, Ok, E);`
+
+**Inputs:** Mach number (no unit, 0 or more); Altitude in m (geopotential, -5000 to 84852). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in m/s.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), an altitude out of range is named `h`, or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+A.Tas_From_Mach_At_Altitude (0.8, 5000.0, R, Ok, E);
+```
+
+The result `R` gives `256.423605798`.
+
+**Method:** the Rust function `tas_from_mach_at_altitude`, translated to Ada.
+
+### Tas_From_Cas_At_Altitude
+
+**In plain words:** Gives the true airspeed from the calibrated airspeed at a standard altitude.
+
+**Call:** `A.Tas_From_Cas_At_Altitude (200.0, 5000.0, R, Ok, E);`
+
+**Inputs:** cas in m/s (0 or more); Altitude in m (geopotential, -5000 to 84852). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in m/s.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), an altitude out of range is named `h`, or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+A.Tas_From_Cas_At_Altitude (200.0, 5000.0, R, Ok, E);
+```
+
+The result `R` gives `249.882886302`.
+
+**Method:** the Rust function `tas_from_cas_at_altitude`, translated to Ada.
+
+### Cas_From_Tas_At_Altitude
+
+**In plain words:** Gives the calibrated airspeed from the true airspeed at a standard altitude.
+
+**Call:** `A.Cas_From_Tas_At_Altitude (250.0, 5000.0, R, Ok, E);`
+
+**Inputs:** tas in m/s (0 or more); Altitude in m (geopotential, -5000 to 84852). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in m/s.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), an altitude out of range is named `h`, or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+A.Cas_From_Tas_At_Altitude (250.0, 5000.0, R, Ok, E);
+```
+
+The result `R` gives `200.099119369`.
+
+**Method:** the Rust function `cas_from_tas_at_altitude`, translated to Ada.
+
+### Eas_From_Cas_At_Altitude
+
+**In plain words:** Gives the equivalent airspeed from the calibrated airspeed at a standard altitude.
+
+**Call:** `A.Eas_From_Cas_At_Altitude (200.0, 5000.0, R, Ok, E);`
+
+**Inputs:** cas in m/s (0 or more); Altitude in m (geopotential, -5000 to 84852). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in m/s.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), an altitude out of range is named `h`, or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+A.Eas_From_Cas_At_Altitude (200.0, 5000.0, R, Ok, E);
+```
+
+The result `R` gives `193.705324005`.
+
+**Method:** the Rust function `eas_from_cas_at_altitude`, translated to Ada.
+
+### Dynamic_Pressure_At_Altitude
+
+**In plain words:** Gives the dynamic pressure of air at a standard altitude. See [`dynamic_pressure`].
+
+**Call:** `A.Dynamic_Pressure_At_Altitude (0.8, 5000.0, R, Ok, E);`
+
+**Inputs:** Mach number (no unit, 0 or more); Altitude in m (geopotential, -5000 to 84852). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in Pa.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), an altitude out of range is named `h`, or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+A.Dynamic_Pressure_At_Altitude (0.8, 5000.0, R, Ok, E);
+```
+
+The result `R` gives `24200.9206225`.
+
+**Method:** the Rust function `dynamic_pressure_at_altitude`, translated to Ada.
+
+## Atmosphere
+
+The generic package `Atmosphere` has the 1976 standard atmosphere and the altitude maps, for example `package M is new Ricemath_Aero_Basic.Atmosphere (Long_Float);`. Each call is a procedure with `Ok` and `E` as in the airspeed functions. All work is done in `Long_Float`, and the result is rounded once to `Real`. The gas constant is 8.31432 J/(mol K), the value of the 1976 standard.
+
+### Standard_Atmosphere
+
+**In plain words:** Tells you the temperature, pressure, density and speed of sound of standard air at one altitude. You need it to get the air density and the speed of sound for an airfoil example.
+
+**Call:** `M.Standard_Atmosphere (5000.0, S, Ok, E);`
+
+**Inputs:** h, the geopotential altitude in m (-5000 to 84852). All inputs must be finite numbers.
+
+**Result:** `Result`, an array of 4 numbers: temperature in K, pressure in Pa, density in kg/m^3 and speed of sound in m/s.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), `h` when the altitude is out of range, or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+M.Standard_Atmosphere (5000.0, S, Ok, E);
+```
+
+The result `S (1)` gives `54019.9121038`.
+
+**Method:** the Rust function `standard_atmosphere`, translated to Ada.
+
+### Geopotential_Altitude
+
+**In plain words:** Turns a height above the sea into the geopotential altitude that the standard atmosphere uses.
+
+**Call:** `M.Geopotential_Altitude (10000.0, 6356766.0, R, Ok, E);`
+
+**Inputs:** z in m (above -r0); r0 in m (above 0). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in m.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+M.Geopotential_Altitude (10000.0, 6356766.0, R, Ok, E);
+```
+
+The result `R` gives `9984.29343877`.
+
+**Method:** the Rust function `geopotential_altitude`, translated to Ada.
+
+### Geometric_Altitude
+
+**In plain words:** Turns a geopotential altitude back into the height above the sea.
+
+**Call:** `M.Geometric_Altitude (9984.3, 6356766.0, R, Ok, E);`
+
+**Inputs:** h in m (below r0); r0 in m (above 0). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in m.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+M.Geometric_Altitude (9984.3, 6356766.0, R, Ok, E);
+```
+
+The result `R` gives `10000.0065819`.
+
+**Method:** the Rust function `geometric_altitude`, translated to Ada.
+
+### Pressure_Altitude
+
+**In plain words:** Tells you at which altitude the standard air has a given pressure. An altimeter works this way.
+
+**Call:** `M.Pressure_Altitude (54048.0, R, Ok, E);`
+
+**Inputs:** p in Pa (from the pressure at 84852 m to the pressure at -5000 m). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in m.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), `p` when the pressure is out of range, or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+M.Pressure_Altitude (54048.0, R, Ok, E);
+```
+
+The result `R` gives `4996.10989563`.
+
+**Method:** the Rust function `pressure_altitude`, translated to Ada.
+
+### Density_Altitude
+
+**In plain words:** Tells you at which altitude the standard air has a given density.
+
+**Call:** `M.Density_Altitude (0.7364, R, Ok, E);`
+
+**Inputs:** rho in kg/m^3 (from the density at 84852 m to the density at -5000 m). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in m.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), `rho` when the density is out of range, or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+M.Density_Altitude (0.7364, R, Ok, E);
+```
+
+The result `R` gives `4996.42696996`.
+
+**Method:** the Rust function `density_altitude`, translated to Ada.
+
+### Prandtl_Glauert
+
+**In plain words:** Corrects a pressure coefficient or a lift slope from slow flow to a faster flow below the speed of sound.
+
+**Call:** `M.Prandtl_Glauert (-0.6, 0.6, R, Ok, E);`
+
+**Inputs:** value, a pressure coefficient or a lift slope; Mach number (0 or more, less than 1). All inputs must be finite numbers.
+
+**Result:** `Result`, one number in no unit.
+
+**Errors:** `Ok` is `False` and `E` is `Invalid_Input` with the name of the input that is not valid (`E.Name`), `mach` when it is not below 1, or `Not_Finite` when the result is not finite.
+
+**Example:**
+
+```ada
+M.Prandtl_Glauert (-0.6, 0.6, R, Ok, E);
+```
+
+The result `R` gives `-0.75`.
+
+**Method:** the Rust function `prandtl_glauert`, translated to Ada.
 
 ## Errors
 

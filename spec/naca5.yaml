@@ -14,9 +14,11 @@ formula: "yc = (k1/6)(x^3 - 3 m x^2 + m^2 (3 - m) x) for x < m, (k1 m^3/6)(1 - x
 range_note: "design_cl in (0, 2]; p in [0.05, 0.4]; t in (0, 1]; x in [0, 1]; scale floor design_cl/10 (mean line), 1 (surface)"
 citations:
   - source: "Jacobs, E. N. and Pinkerton, R. M., NACA Report 537 (1935), the NACA 5-digit mean lines (public domain; not on this machine)"
+    work: jacobs1935
     locator: "missing"
     read: none
   - source: "Abbott, I. H. and von Doenhoff, A. E., Theory of Wing Sections (book; not on this machine)"
+    work: abbott1949
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"

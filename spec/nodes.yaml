@@ -12,6 +12,7 @@ formula: "x_k = sin^2(pi k / n); node i <= n/2: lower point at k = n/2 - i; node
 range_note: "m, p, t as naca4_surface; out.len() - 1 even, in 4..=100000; scale floor 1"
 citations:
   - source: "Jacobs, E. N., Ward, K. E. and Pinkerton, R. M., NACA Report 460 (1933), the NACA 4-digit sections (public domain; not on this machine)"
+    work: jacobs1933
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"

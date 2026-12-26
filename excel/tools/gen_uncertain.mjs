@@ -5,7 +5,9 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-const src = readFileSync(join(root, "excel/src/functions.ts"), "utf8");
+const src =
+  readFileSync(join(root, "excel/src/functions.ts"), "utf8") +
+  readFileSync(join(root, "excel/src/functions_air.ts"), "utf8");
 const js = readFileSync(join(root, "wasm/js/aero-basic.js"), "utf8");
 const dts = readFileSync(join(root, "wasm/js/aero-basic.d.ts"), "utf8");
 const members = new Map();
@@ -82,6 +84,8 @@ for (const m of src.matchAll(blocks)) {
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean)
+    // An optional unit text is not in the _U form: it works in SI units (m/s, Pa, K).
+    .filter((s) => !s.split(":")[0].includes("?"))
     .map((s) => s.split(":")[0].trim());
   const measured = params.filter((p) => !EXACT.has(p));
   const fields = info.fields;

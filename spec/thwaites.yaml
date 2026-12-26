@@ -1,0 +1,45 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: thwaites
+module: thwaites
+status: implemented
+row: AERO-VALIDATION-REPORT-HAS-EVERY-FUNCTION
+items: [thwaites_theta, thwaites_lambda, thwaites_l_cb, thwaites_h_cb, kp_delta_star_ratio, kp_theta_ratio, kp_wall_shear_parameter, head_h1_cb, head_entrainment_f_cb, ludwieg_tillmann_cf]
+signatures: |
+  pub fn thwaites_theta<T: Float>(x: &[T], u: &[T], nu: T) -> Result<T, Error>
+  pub fn thwaites_lambda<T: Float>(theta: T, nu: T, dudx: T) -> Result<T, Error>
+  pub fn thwaites_l_cb<T: Float>(lambda: T) -> Result<T, Error>
+  pub fn thwaites_h_cb<T: Float>(lambda: T) -> Result<T, Error>
+  pub fn kp_delta_star_ratio<T: Float>(lambda: T) -> Result<T, Error>
+  pub fn kp_theta_ratio<T: Float>(lambda: T) -> Result<T, Error>
+  pub fn kp_wall_shear_parameter<T: Float>(lambda: T) -> Result<T, Error>
+  pub fn head_h1_cb<T: Float>(h: T) -> Result<T, Error>
+  pub fn head_entrainment_f_cb<T: Float>(h1: T) -> Result<T, Error>
+  pub fn ludwieg_tillmann_cf<T: Float>(h: T, re_theta: T) -> Result<T, Error>
+summary: "laminar boundary layer by the method of Thwaites (momentum thickness, pressure-gradient parameter, shear and shape fits), the Karman-Pohlhausen quartic ratios, the Head shape relations and the Ludwieg-Tillmann skin friction"
+fixture: x38_boundary_layer.tsv ludwieg_tillmann_cf interior
+formula: "theta^2 = 0.45 nu U^-6 integral(U^5 dx); lambda = theta^2 U'/nu; Karman-Pohlhausen quartic: delta*/delta = 3/10 - lambda/120, theta/delta = 37/315 - lambda/945 - lambda^2/9072, shear parameter 2 + lambda/6; Ludwieg-Tillmann: cf = 0.246 * 10^(-0.678 H) * Re_theta^(-0.268)"
+range_note: "thwaites_l_cb and thwaites_h_cb: lambda in [-0.09, 0.1]; Karman-Pohlhausen functions: lambda in [-12, 12]; head_h1_cb: H > 1 in the fit range; ludwieg_tillmann_cf: H > 1 and re_theta > 0; thwaites_theta: nu > 0, u > 0, at least 2 stations"
+citations:
+  - source: "B. Thwaites, Approximate calculation of the laminar boundary layer, Aeronautical Quarterly 1 (1949) 245-280"
+    locator: "read: none"
+    read: none
+  - source: "T. Cebeci and P. Bradshaw, Momentum Transfer in Boundary Layers (1977), the fits for l and H"
+    locator: "read: none"
+    read: none
+  - source: "H. Ludwieg and W. Tillmann, Untersuchungen ueber die Wandschubspannung in turbulenten Reibungsschichten, Ing.-Arch. 17 (1949)"
+    locator: "read: none"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.3.0"
+    locator: "route O values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 50 digits in tools/oracle/x38_boundary_layer.py (rows of ludwieg_tillmann_cf, thwaites_l_cb, head_h1_cb, head_entrainment_f_cb); the other functions have no reference rows"
+    test: tests/thwaites_kph.rs
+  - route: X
+    what: "the exact ratios of the Karman-Pohlhausen quartic at lambda 0 (3/10, 37/315, 2)"
+    test: tests/thwaites_kph.rs
+  - route: P
+    what: "range errors, shape errors, flat-plate momentum thickness; the fixture file, its manifest and its provenance entry"
+    test: tests/x38_boundary_layer_oracle.rs
+types: [f32, f64]

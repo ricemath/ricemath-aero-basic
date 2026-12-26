@@ -251,6 +251,8 @@ try {
 
 The measured form of a member takes `{ value, stdDev }` records and plain numbers in the order of the plain arguments. The wrapper checks for a record only after the plain path finds a nonnumeric argument, so plain calls keep their signatures, errors, result bits and speed. The module exports `rm_aerobasic_wasm_measured` and `rm_aerobasic_wasm_measured_f32` (the argument list holds the lead exact values, the values, the deviations and the tail exact values), `rm_aerobasic_wasm_measured_info` and `rm_aerobasic_wasm_note_text`. They call the `_propagate` functions of the C library with independent inputs. The result list holds, for each output, the value, the deviation, the encoded note and the gradient. The member gives `{ value, stdDev, gradient }` for each output, with `warnings` (`near_limit`, also written with `console.warn`) and `unavailable` (the reason for an output with no deviation). Status 8 (`bad_std_dev`), 9 (`bad_correlation`) and 10 (`unavailable`) are the new kinds. Tests: `wasm/tests/measured.mjs`.
 
+The measured form also exists for `machFromImpactPressure`, `casFromMach`, `tasFromCas` and `totalTemperature`. Each gives one `{ value, stdDev, gradient }` result. At Mach 0, `machFromImpactPressure` throws `unavailable`, because the slope is not finite.
+
 ## Tests and proof of equal bits
 
 The gate step "WebAssembly: module builds; types check and fixture replay under Node, same bits as
@@ -369,3 +371,5 @@ Not in this language: lifting_line_nonlinear
 The packed `call` ABI appends function 28 `lifting_line_general` with arguments `[AR,taper,a0,...alpha]`, and function 29 `vlm_general` with `[AR,taper,sweep,alpha,strips,rows,spacing,dihedral,xref,zref,...slopes]`. Counts and spacing remain f64 numbers even for f32 calls. The earlier function numbers and results are unchanged.
 
 The WebAssembly module has the six standard atmosphere functions as function numbers 35 to 40: `standard_atmosphere` (result `T`, `P`, `rho`, `a`), `geopotential_altitude`, `geometric_altitude`, `pressure_altitude`, `density_altitude` and `prandtl_glauert`. They have no measured form.
+
+The module has the 34 airspeed and viscosity functions as function numbers 41 to 74, in the order of the C export lines from `impact_pressure_gamma` to `reynolds_per_length`. Each has one result and no measured form. The JavaScript page `wasm/js/README.md` has a section with a checked example for each.

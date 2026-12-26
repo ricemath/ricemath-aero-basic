@@ -47,6 +47,10 @@ _SCALAR = {
     "head_h1_cb": ("h", float),
     "head_entrainment_f_cb": ("h1", float),
     "ludwieg_tillmann_cf": ("h re_theta", float),
+    "mach_from_impact_pressure": ("qc static_pressure", float),
+    "cas_from_mach": ("mach static_pressure", float),
+    "tas_from_cas": ("cas static_pressure temperature", float),
+    "total_temperature": ("static_temperature mach recovery_factor", float),
 }
 # Functions that keep plain numbers only: a measured argument gets a clear `TypeError`.
 _PLAIN_ONLY = (

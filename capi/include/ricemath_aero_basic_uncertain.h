@@ -162,6 +162,22 @@ int32_t rm_aerobasic_naca6_mean_line_propagate_f32(const float *values, const fl
 int32_t rm_aerobasic_thin_naca4_propagate(const double *values, const double *std_devs, const double *corr, rm_measured_out *out, double *out_grad, RmAerobasicErrorDetail *detail);
 /* Propagates uncertainty through `thin_naca4` (4 outputs: `alpha_l0`, cl, `cm_le`, `cm_c4`; inputs m, p, alpha). */
 int32_t rm_aerobasic_thin_naca4_propagate_f32(const float *values, const float *std_devs, const float *corr, rm_measured_out_f32 *out, float *out_grad, RmAerobasicErrorDetail *detail);
+/* Propagates uncertainty through `mach_from_impact_pressure` (1 output; inputs qc, `static_pressure`). */
+int32_t rm_aerobasic_mach_from_impact_pressure_propagate(const double *values, const double *std_devs, const double *corr, rm_measured_out *out, double *out_grad, RmAerobasicErrorDetail *detail);
+/* Propagates uncertainty through `mach_from_impact_pressure` (1 output; inputs qc, `static_pressure`). */
+int32_t rm_aerobasic_mach_from_impact_pressure_propagate_f32(const float *values, const float *std_devs, const float *corr, rm_measured_out_f32 *out, float *out_grad, RmAerobasicErrorDetail *detail);
+/* Propagates uncertainty through `cas_from_mach` (1 output; inputs mach, `static_pressure`). */
+int32_t rm_aerobasic_cas_from_mach_propagate(const double *values, const double *std_devs, const double *corr, rm_measured_out *out, double *out_grad, RmAerobasicErrorDetail *detail);
+/* Propagates uncertainty through `cas_from_mach` (1 output; inputs mach, `static_pressure`). */
+int32_t rm_aerobasic_cas_from_mach_propagate_f32(const float *values, const float *std_devs, const float *corr, rm_measured_out_f32 *out, float *out_grad, RmAerobasicErrorDetail *detail);
+/* Propagates uncertainty through `tas_from_cas` (1 output; inputs cas, `static_pressure`, temperature). */
+int32_t rm_aerobasic_tas_from_cas_propagate(const double *values, const double *std_devs, const double *corr, rm_measured_out *out, double *out_grad, RmAerobasicErrorDetail *detail);
+/* Propagates uncertainty through `tas_from_cas` (1 output; inputs cas, `static_pressure`, temperature). */
+int32_t rm_aerobasic_tas_from_cas_propagate_f32(const float *values, const float *std_devs, const float *corr, rm_measured_out_f32 *out, float *out_grad, RmAerobasicErrorDetail *detail);
+/* Propagates uncertainty through `total_temperature` (1 output; inputs `static_temperature`, mach, `recovery_factor`). */
+int32_t rm_aerobasic_total_temperature_propagate(const double *values, const double *std_devs, const double *corr, rm_measured_out *out, double *out_grad, RmAerobasicErrorDetail *detail);
+/* Propagates uncertainty through `total_temperature` (1 output; inputs `static_temperature`, mach, `recovery_factor`). */
+int32_t rm_aerobasic_total_temperature_propagate_f32(const float *values, const float *std_devs, const float *corr, rm_measured_out_f32 *out, float *out_grad, RmAerobasicErrorDetail *detail);
 /* Measured call of `thwaites_l_cb` (1 output). */
 int32_t rm_aero_basic_thwaites_l_cb_u(rm_measured lambda, rm_measured_out *out, RmAerobasicErrorDetail *detail);
 /* Measured call of `thwaites_l_cb` (1 output). */
@@ -396,6 +412,22 @@ typedef struct {
 } rm_aero_basic_thin_naca4_result_f32;
 /* Measured call of `thin_naca4` (4 outputs: `alpha_l0`, cl, `cm_le`, `cm_c4`; inputs m, p, alpha). */
 int32_t rm_aero_basic_thin_naca4_f32_u(rm_measured_f32 m, rm_measured_f32 p, rm_measured_f32 alpha, rm_aero_basic_thin_naca4_result_f32 *out, RmAerobasicErrorDetail *detail);
+/* Measured call of `mach_from_impact_pressure` (1 output; inputs qc, `static_pressure`). */
+int32_t rm_aero_basic_mach_from_impact_pressure_u(rm_measured qc, rm_measured static_pressure, rm_measured_out *out, RmAerobasicErrorDetail *detail);
+/* Measured call of `mach_from_impact_pressure` (1 output; inputs qc, `static_pressure`). */
+int32_t rm_aero_basic_mach_from_impact_pressure_f32_u(rm_measured_f32 qc, rm_measured_f32 static_pressure, rm_measured_out_f32 *out, RmAerobasicErrorDetail *detail);
+/* Measured call of `cas_from_mach` (1 output; inputs mach, `static_pressure`). */
+int32_t rm_aero_basic_cas_from_mach_u(rm_measured mach, rm_measured static_pressure, rm_measured_out *out, RmAerobasicErrorDetail *detail);
+/* Measured call of `cas_from_mach` (1 output; inputs mach, `static_pressure`). */
+int32_t rm_aero_basic_cas_from_mach_f32_u(rm_measured_f32 mach, rm_measured_f32 static_pressure, rm_measured_out_f32 *out, RmAerobasicErrorDetail *detail);
+/* Measured call of `tas_from_cas` (1 output; inputs cas, `static_pressure`, temperature). */
+int32_t rm_aero_basic_tas_from_cas_u(rm_measured cas, rm_measured static_pressure, rm_measured temperature, rm_measured_out *out, RmAerobasicErrorDetail *detail);
+/* Measured call of `tas_from_cas` (1 output; inputs cas, `static_pressure`, temperature). */
+int32_t rm_aero_basic_tas_from_cas_f32_u(rm_measured_f32 cas, rm_measured_f32 static_pressure, rm_measured_f32 temperature, rm_measured_out_f32 *out, RmAerobasicErrorDetail *detail);
+/* Measured call of `total_temperature` (1 output; inputs `static_temperature`, mach, `recovery_factor`). */
+int32_t rm_aero_basic_total_temperature_u(rm_measured static_temperature, rm_measured mach, rm_measured recovery_factor, rm_measured_out *out, RmAerobasicErrorDetail *detail);
+/* Measured call of `total_temperature` (1 output; inputs `static_temperature`, mach, `recovery_factor`). */
+int32_t rm_aero_basic_total_temperature_f32_u(rm_measured_f32 static_temperature, rm_measured_f32 mach, rm_measured_f32 recovery_factor, rm_measured_out_f32 *out, RmAerobasicErrorDetail *detail);
 /* Static zero-terminated text for a note; never null, never freed. */
 const char *rm_aero_basic_note_text(uint32_t note);
 #ifdef __cplusplus

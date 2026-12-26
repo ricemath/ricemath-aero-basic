@@ -9,6 +9,9 @@ use ricemath_aero_basic_capi::RmAerobasicErrorDetail;
 use ricemath_aero_basic_capi::uncertain::exports::*;
 use ricemath_aero_basic_capi::uncertain::{Out, RmMeasured, RmMeasuredF32};
 
+mod tool_present;
+use tool_present::tool_present;
+
 const BLANK: Out<f64> = Out {
     value: -7.0,
     std_dev: -7.0,
@@ -77,6 +80,9 @@ int main(void) {\n\
         (1, "ricemath_aero_basic_uncertain.h", "other.h"),
     ] {
         for (cc, std, ext) in [("cc", "-std=c99", "c"), ("c++", "-std=c++11", "cpp")] {
+            if !tool_present(cc, "--version") {
+                continue;
+            }
             let src = dir.join(format!("t{order}.{ext}"));
             let text = format!(
                 "#include \"{first}\"\n#include \"{second}\"\n{}",
@@ -487,6 +493,6 @@ fn header_covers_every_export() {
         assert!(!plain.contains(name), "{name} in the plain header");
         n += 1;
     }
-    assert_eq!(n, 52);
+    assert_eq!(n, 60);
     assert!(header.contains("const char *rm_aero_basic_note_text(uint32_t note);"));
 }

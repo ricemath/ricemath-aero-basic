@@ -1,25 +1,30 @@
 # ricemath-aero-basic for C# and .NET
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-aero-basic/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-aero-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-aero-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-aero-basic/blob/main/r/README.md) | [Perl (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#perl) | [Java](https://github.com/ricemath/ricemath-aero-basic/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET](https://github.com/ricemath/ricemath-aero-basic/blob/main/csharp/README.md) | [Excel (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-aero-basic/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-aero-basic/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-aero-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-aero-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-aero-basic/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-aero-basic/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-aero-basic/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-aero-basic/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-aero-basic/blob/main/cobol/README.md)
 
 This library computes airfoil shapes, wing lift and induced drag. It models incompressible, inviscid flow. It does not predict stall or viscous drag. The boundary-layer functions are included. The package is the assembly `RiceMath.AeroBasic` for `net10.0`. It calls the C library of this project and uses no other package.
 
 ## Install
 
-Add the package. It holds the C library for each platform, so you install no C library:
+The package is not on NuGet yet. Until then, build it from the source. Do these steps in a copy of this repository:
 
-```text
-dotnet add package RiceMath.AeroBasic
-```
-
-The package has `runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. The platform win-arm64 is not built, because the C archive workflow does not build it. On win-arm64 build the C library yourself and set the variable below.
-
-To build from the source instead, build the C library once (`cargo build --release -p ricemath-aero-basic-capi`). Then build the assembly and add a reference to it:
+1. Build the C library: `cargo build --release -p ricemath-aero-basic-capi`.
+2. Build the assembly, and add a reference to it in your project:
 
 ```text
 dotnet build csharp/src/RiceMath.AeroBasic.csproj -c Release
 dotnet add reference csharp/src/RiceMath.AeroBasic.csproj
 ```
+
+3. Set the environment variable `RICEMATH_AERO_BASIC_LIB` to the full path of the C library file (for example `target/release/libricemath_aero_basic_capi.so`).
+
+When the package is on NuGet, this command installs it:
+
+```text
+dotnet add package RiceMath.AeroBasic
+```
+
+The package will have `runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. The platform win-arm64 is not built, because the C archive workflow does not build it. On win-arm64 build the C library yourself and set the variable above.
 
 The assembly finds the C library in this order:
 
@@ -96,6 +101,417 @@ Module Program
     End Sub
 End Module
 ```
+
+The sections below describe the functions that this package has and that the sections above do not cover. The words after "In plain words" are the same as in [docs/pages/functions.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/functions.md).
+
+### `ImpactPressureGamma`
+
+**In plain words:** Gives the impact pressure `qc = Pt - P` for a ratio of specific heats `gamma`.
+
+**Call:** `double Aero.ImpactPressureGamma(double mach, double staticPressure, double gamma)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument; [`Error::NotFinite`] for an overflow.
+
+### `ImpactPressure`
+
+**In plain words:** Gives the impact pressure `qc = Pt - P` of air.
+
+**Call:** `double Aero.ImpactPressure(double mach, double staticPressure)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `MachFromImpactPressureGamma`
+
+**In plain words:** Gives the Mach number from the impact pressure, for a ratio of specific heats `gamma`.
+
+**Call:** `double Aero.MachFromImpactPressureGamma(double qc, double staticPressure, double gamma)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument or a Mach number above 10.
+
+### `MachFromImpactPressure`
+
+**In plain words:** Gives the Mach number from the impact pressure of air.
+
+**Call:** `double Aero.MachFromImpactPressure(double qc, double staticPressure)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument or a Mach number above 10.
+
+### `CasFromMach`
+
+**In plain words:** Gives the calibrated airspeed from the Mach number and the static pressure.
+
+**Call:** `double Aero.CasFromMach(double mach, double staticPressure)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument or a result above `10 a0`.
+
+### `MachFromCas`
+
+**In plain words:** Gives the Mach number from the calibrated airspeed and the static pressure.
+
+**Call:** `double Aero.MachFromCas(double cas, double staticPressure)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument or a Mach number above 10.
+
+### `TasFromMach`
+
+**In plain words:** Gives the true airspeed `TAS = M sqrt(g R T)`.
+
+**Call:** `double Aero.TasFromMach(double mach, double temperature)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `MachFromTas`
+
+**In plain words:** Gives the Mach number from the true airspeed.
+
+**Call:** `double Aero.MachFromTas(double tas, double temperature)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `CasFromTas`
+
+**In plain words:** Gives the calibrated airspeed from the true airspeed.
+
+**Call:** `double Aero.CasFromTas(double tas, double staticPressure, double temperature)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument or a result above `10 a0`.
+
+### `TasFromCas`
+
+**In plain words:** Gives the true airspeed from the calibrated airspeed.
+
+**Call:** `double Aero.TasFromCas(double cas, double staticPressure, double temperature)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument or a Mach number above 10.
+
+### `EasFromMach`
+
+**In plain words:** Gives the equivalent airspeed `EAS = a0 M sqrt(P/P0)`.
+
+**Call:** `double Aero.EasFromMach(double mach, double staticPressure)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `EasFromTas`
+
+**In plain words:** Gives the equivalent airspeed `EAS = TAS sqrt(rho/rho0)`.
+
+**Call:** `double Aero.EasFromTas(double tas, double density)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `TasFromEas`
+
+**In plain words:** Gives the true airspeed from the equivalent airspeed, `TAS = EAS sqrt(rho0/rho)`.
+
+**Call:** `double Aero.TasFromEas(double eas, double density)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `EasFromCas`
+
+**In plain words:** Gives the equivalent airspeed from the calibrated airspeed and the static pressure.
+
+**Call:** `double Aero.EasFromCas(double cas, double staticPressure)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument or a Mach number above 10.
+
+### `DynamicPressureGamma`
+
+**In plain words:** Gives the dynamic pressure `q = (g/2) P M^2` for a ratio of specific heats `gamma`.
+
+**Call:** `double Aero.DynamicPressureGamma(double mach, double staticPressure, double gamma)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `DynamicPressure`
+
+**In plain words:** Gives the dynamic pressure `q = (g/2) P M^2` of air.
+
+**Call:** `double Aero.DynamicPressure(double mach, double staticPressure)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `DynamicPressureFromTas`
+
+**In plain words:** Gives the dynamic pressure `q = rho V^2 / 2`.
+
+**Call:** `double Aero.DynamicPressureFromTas(double tas, double density)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `CompressibilityRatio`
+
+**In plain words:** Gives the compressibility ratio `qc / q` of air (1 at Mach 0).
+
+**Call:** `double Aero.CompressibilityRatio(double mach)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `mach`.
+
+### `TotalTemperature`
+
+**In plain words:** Gives the total temperature `T (1 + r (g-1)/2 M^2)` of air.
+
+**Call:** `double Aero.TotalTemperature(double staticTemperature, double mach, double recoveryFactor)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `StaticTemperature`
+
+**In plain words:** Gives the static temperature from the total temperature, `T = Tt / (1 + r (g-1)/2 M^2)`.
+
+**Call:** `double Aero.StaticTemperature(double totalTemperature, double mach, double recoveryFactor)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `KnotsToMs`
+
+**In plain words:** Gives metres per second from knots (1852/3600, exact).
+
+**Call:** `double Aero.KnotsToMs(double knots)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] when `knots` is not finite.
+
+### `FeetToM`
+
+**In plain words:** Gives metres from feet (0.3048, exact).
+
+**Call:** `double Aero.FeetToM(double feet)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] when `feet` is not finite.
+
+### `ImpactPressureAtAltitude`
+
+**In plain words:** Gives the impact pressure of air at a standard altitude. See [`impact_pressure`].
+
+**Call:** `double Aero.ImpactPressureAtAltitude(double mach, double altitude)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `mach` or an altitude out of range.
+
+### `CasFromMachAtAltitude`
+
+**In plain words:** Gives the calibrated airspeed of air at a standard altitude. See [`cas_from_mach`].
+
+**Call:** `double Aero.CasFromMachAtAltitude(double mach, double altitude)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `mach` or an altitude out of range, or a result above `10 a0`.
+
+### `MachFromCasAtAltitude`
+
+**In plain words:** Gives the Mach number from the calibrated airspeed at a standard altitude.
+
+**Call:** `double Aero.MachFromCasAtAltitude(double cas, double altitude)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `cas`, an altitude out of range or a Mach number above 10.
+
+### `TasFromMachAtAltitude`
+
+**In plain words:** Gives the true airspeed from the Mach number at a standard altitude.
+
+**Call:** `double Aero.TasFromMachAtAltitude(double mach, double altitude)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `mach` or an altitude out of range.
+
+### `TasFromCasAtAltitude`
+
+**In plain words:** Gives the true airspeed from the calibrated airspeed at a standard altitude.
+
+**Call:** `double Aero.TasFromCasAtAltitude(double cas, double altitude)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `cas`, an altitude out of range or a Mach number above 10.
+
+### `CasFromTasAtAltitude`
+
+**In plain words:** Gives the calibrated airspeed from the true airspeed at a standard altitude.
+
+**Call:** `double Aero.CasFromTasAtAltitude(double tas, double altitude)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `tas`, an altitude out of range or a result above `10 a0`.
+
+### `EasFromCasAtAltitude`
+
+**In plain words:** Gives the equivalent airspeed from the calibrated airspeed at a standard altitude.
+
+**Call:** `double Aero.EasFromCasAtAltitude(double cas, double altitude)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `cas`, an altitude out of range or a Mach number above 10.
+
+### `DynamicPressureAtAltitude`
+
+**In plain words:** Gives the dynamic pressure of air at a standard altitude. See [`dynamic_pressure`].
+
+**Call:** `double Aero.DynamicPressureAtAltitude(double mach, double altitude)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `mach` or an altitude out of range.
+
+### `SutherlandViscosity`
+
+**In plain words:** Gives the dynamic viscosity from Sutherland's law.
+
+**Call:** `double Aero.SutherlandViscosity(double t, double muRef, double tRef, double s)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `KinematicViscosity`
+
+**In plain words:** Gives the kinematic viscosity `nu = mu / rho`.
+
+**Call:** `double Aero.KinematicViscosity(double mu, double density)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `ReynoldsNumber`
+
+**In plain words:** Gives the Reynolds number `rho V L / mu`.
+
+**Call:** `double Aero.ReynoldsNumber(double density, double speed, double length, double mu)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `ReynoldsPerLength`
+
+**In plain words:** Gives the Reynolds number per metre of air, `rho V / mu`, from the Mach number.
+
+**Call:** `double Aero.ReynoldsPerLength(double mach, double staticPressure, double temperature, double mu)`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
 
 ## Errors
 
@@ -322,7 +738,7 @@ Angles are radians. Airfoil lengths are fractions of the chord. Wing coefficient
 
 ### StandardAtmosphere
 
-**In plain words:** Gives the air temperature, pressure, density and speed of sound of the 1976 standard atmosphere at one altitude.
+**In plain words:** Tells you the temperature, pressure, density and speed of sound of standard air at one altitude. You need it to get the air density and the speed of sound for an airfoil example.
 
 **Inputs:** `h`, the geopotential altitude in m, from -5000 to 84852.
 
@@ -334,31 +750,31 @@ Angles are radians. Airfoil lengths are fractions of the chord. Wing coefficient
 
 ### GeopotentialAltitude
 
-**In plain words:** Turns a geometric altitude into a geopotential altitude. **Inputs:** `z` (m) and the earth radius `r0` (m). **Result:** metres. **Errors:** an input is not finite or `z` is out of range.
+**In plain words:** Turns a height above the sea into the geopotential altitude that the standard atmosphere uses.
 
 **Call:** `double Aero.GeopotentialAltitude(double z, double r0)`.
 
 ### GeometricAltitude
 
-**In plain words:** Turns a geopotential altitude into a geometric altitude; it is the inverse of `geopotentialAltitude`. **Inputs:** `h` (m) and `r0` (m). **Result:** metres. **Errors:** an input is not finite or out of range.
+**In plain words:** Turns a geopotential altitude back into the height above the sea.
 
 **Call:** `double Aero.GeometricAltitude(double h, double r0)`.
 
 ### PressureAltitude
 
-**In plain words:** Gives the altitude where the standard atmosphere has a given pressure. **Inputs:** `p` in Pa, above 0. **Result:** geopotential altitude in m. **Errors:** `p` is not finite or is out of the range of the model.
+**In plain words:** Tells you at which altitude the standard air has a given pressure. An altimeter works this way.
 
 **Call:** `double Aero.PressureAltitude(double p)`.
 
 ### DensityAltitude
 
-**In plain words:** Gives the altitude where the standard atmosphere has a given density. **Inputs:** `rho` in kg/m^3, above 0. **Result:** geopotential altitude in m. **Errors:** `rho` is not finite or is out of the range of the model.
+**In plain words:** Tells you at which altitude the standard air has a given density.
 
 **Call:** `double Aero.DensityAltitude(double rho)`.
 
 ### PrandtlGlauert
 
-**In plain words:** Corrects a low-speed coefficient for compressibility. It holds for thin bodies below the critical Mach number, not near Mach 1. **Inputs:** `value` (no unit) and `mach`, from 0 up to but not including 1. **Result:** the corrected value, same unit as `value`. **Errors:** `value` is not finite or `mach` is out of range.
+**In plain words:** Corrects a pressure coefficient or a lift slope from slow flow to a faster flow below the speed of sound.
 
 **Call:** `double Aero.PrandtlGlauert(double value, double mach)`. Example: a value of -0.6 at Mach 0.6 gives -0.75.
 
@@ -489,7 +905,7 @@ Not in this language: batch_kernel — not exported by the C header.
 
 **Call:** `double Aero.ThwaitesTheta(ReadOnlySpan<double> x, ReadOnlySpan<double> u, int len, double nu)`.
 
-**In plain words:** Writes the momentum thickness at the last station; x and u have `len` entries.
+**In plain words:** Gives the momentum thickness at the last station of a surface from the edge speed at each station.
 
 **Inputs and units:** x stations and theta are lengths; u is speed; nu is kinematic viscosity. x and u need equal lengths.
 
@@ -499,7 +915,7 @@ Not in this language: batch_kernel — not exported by the C header.
 
 **Call:** `double Aero.ThwaitesLambda(double theta, double nu, double dudx)`.
 
-**In plain words:** Writes the Thwaites pressure-gradient parameter.
+**In plain words:** Gives the Thwaites pressure-gradient number from the momentum thickness, the viscosity and the change of the edge speed along the wall.
 
 **Inputs and units:** theta is momentum thickness, nu is kinematic viscosity, dudx is the speed gradient. The result has no unit.
 
@@ -529,7 +945,7 @@ Not in this language: batch_kernel — not exported by the C header.
 
 **Call:** `double Aero.KpDeltaStarRatio(double lambda)`.
 
-**In plain words:** Writes the displacement thickness ratio of the quartic profile.
+**In plain words:** Gives the displacement thickness of the boundary layer as a fraction of the layer thickness, for the Karman-Pohlhausen profile.
 
 **Inputs and units:** The arguments and result are dimensionless boundary-layer correlation values.
 
@@ -539,7 +955,7 @@ Not in this language: batch_kernel — not exported by the C header.
 
 **Call:** `double Aero.KpThetaRatio(double lambda)`.
 
-**In plain words:** Writes the momentum thickness ratio of the quartic profile.
+**In plain words:** Gives the momentum thickness of the boundary layer as a fraction of the layer thickness, for the Karman-Pohlhausen profile.
 
 **Inputs and units:** The arguments and result are dimensionless boundary-layer correlation values.
 
@@ -549,7 +965,7 @@ Not in this language: batch_kernel — not exported by the C header.
 
 **Call:** `double Aero.KpWallShearParameter(double lambda)`.
 
-**In plain words:** Writes the wall shear parameter of the quartic profile.
+**In plain words:** Gives the wall shear of the Karman-Pohlhausen profile as a number without unit.
 
 **Inputs and units:** The arguments and result are dimensionless boundary-layer correlation values.
 
@@ -579,13 +995,15 @@ Not in this language: batch_kernel — not exported by the C header.
 
 **Call:** `double Aero.LudwiegTillmannCf(double h, double reTheta)`.
 
-**In plain words:** Writes the Ludwieg-Tillmann skin-friction coefficient.
+**In plain words:** Gives the skin-friction coefficient of a turbulent boundary layer from its shape factor and its momentum-thickness Reynolds number.
 
 **Inputs and units:** h is the dimensionless shape factor; reTheta is the dimensionless momentum-thickness Reynolds number.
 
 **Result:** a scalar correlation value. **Errors:** invalid or nonfinite inputs raise AeroBasicException.
 
 ### VlmGeneral
+
+**In plain words:** Like `vlm`, but with options: strips that are narrower near the tips, several rows along the chord, a bent (cambered) wing section, dihedral, and the pitching moment. Call it with `VlmOptions::plain()` first; add options after.
 
 **Call:** `Values3<double> Aero.VlmGeneral(double aspectRatio, double taper, double sweep, double alpha, int strips, int rows, Spacing spacing, double dihedral, ReadOnlySpan<double> camberSlope, ReadOnlySpan<double> momentRef, Span<double> work)`.
 
@@ -601,6 +1019,8 @@ Use float arguments and arrays for `WingMomentF`.
 
 ### LiftingLineGeneral
 
+**In plain words:** Give the wing angle at points across its span, including unequal left and right angles. This function gives lift, drag from lift, and the turning effect about the length of the aircraft. A positive turning value means more upward lift on the positive side of the span.
+
 **Call:** `Values3<double> Aero.LiftingLineGeneral(double aspectRatio, double taper, ReadOnlySpan<double> alpha, double a0, Span<double> work)`.
 
 Computes full-span wing lift, induced drag and rolling moment. The example above prints `Full span: 0.530973 0.011218 -0.000000`.
@@ -611,6 +1031,8 @@ Invalid inputs or short work raise `AeroBasicException`; nonfinite results and s
 Float arguments and arrays select `WingMomentF`.
 
 ### LiftingLineNonlinear
+
+**In plain words:** Supply your own rule for how a wing section makes lift at each angle. This function repeats the wing calculation until the section lift and the wing circulation agree. You can give different rules at different span points.
 
 **Call:** `Values3<double> Aero.LiftingLineNonlinear(double aspectRatio, double taper, ReadOnlySpan<double> alpha, Func<int, double, double> section, double damping, double tolerance, uint maxSteps, Span<double> work)`.
 
@@ -637,7 +1059,7 @@ Float arguments and a `SectionF` callback select `WingMomentF`.
 
 ### Naca5ReflexCamber
 
-**In plain words:** Height and slope of a reflexed NACA 5-digit mean line at one place along the chord.
+**In plain words:** Gives the height and slope of the mean line of a reflexed NACA 5-digit airfoil (221, 231, 241 or 251) at one place on the chord.
 
 **Inputs:** `designation` (221, 231, 241 or 251), `designCl` (above 0, at most 2), `x` (0 to 1, fraction of the chord).
 
@@ -657,7 +1079,7 @@ Float arguments and a `SectionF` callback select `WingMomentF`.
 
 ### Naca6MeanLine
 
-**In plain words:** Height and slope of a NACA 6-series mean line (type `a`) at one place along the chord.
+**In plain words:** Gives the height and slope of a NACA 6-series mean line for a load that is uniform up to the place `a` on the chord.
 
 **Inputs:** `a` (from 0 up to but not including 1), `designCl` (above 0, at most 2), `x` (above 0, at most 1; the slope at 0 is infinite).
 

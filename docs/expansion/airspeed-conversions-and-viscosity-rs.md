@@ -79,7 +79,7 @@ relative 1e-12 (bound of `tests/airspeed.rs`). The round trips Mach to CAS to Ma
 ## Languages
 
 Task AERO-AIRSPEED-AND-VISCOSITY-C-BINDINGS. These languages have every function of the list above now:
-Rust, C (`capi/`, `rm_aerobasic_` names, `double` and `_f32`), C# (`csharp/`, class `Aero`) and MATLAB and Octave
+Rust, C (`capi/`, `rm_aerobasic_` names, `double` and `_f32`), C# (`csharp/`, class `Aero`), Go (`go/`, generic functions such as `ImpactPressure`; described in `docs/go.md`), Ada (`ada/`, generic packages `Airspeed` and `Viscosity`; described in `docs/ada.md`) and MATLAB and Octave
 (`matlab/`, package `ricemath.aerobasic`). The `_u` forms with `Measured` inputs are Rust only, as in the
-other modules. These seven languages do not have the functions yet: Java, Python, Perl, R, Fortran, COBOL and the Excel XLL.
+other modules. Go and Ada do not have the `_at_altitude` forms and the `_u` forms. JavaScript (`wasm/`, function numbers 41 to 74; described in `wasm/js/README.md`) and the Excel add-in (`excel/`, with an optional unit text `kt`, `m/s`, `km/h` or `mph` for speeds; described in `docs/excel.md`) have every listed function except the `_u` forms. Go, Ada, JavaScript and Excel have the functions now. These languages do not have the functions yet: Java, Python, Perl, R, Fortran and COBOL. The Excel XLL (`excel-xll/`) has the 40 plain functions that the C header lists (`harness.c` replays `tests/fixtures/airspeed.tsv`); it has no `_U` form for them, because the C library has none.
 Each has its own later task. The C, C# and MATLAB/Octave tests replay `tests/fixtures/airspeed.tsv`.

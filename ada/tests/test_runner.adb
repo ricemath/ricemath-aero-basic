@@ -14,6 +14,8 @@ with Doc_Tests;
 with Thwaites_Tests;
 with Reflex6_Tests;
 with Uncertain_Tests;
+with Airspeed_Tests;
+with Atmosphere_Tests;
 
 procedure Test_Runner is
    F  : aliased Basic_Tests.Float_Case;
@@ -30,6 +32,8 @@ procedure Test_Runner is
    BL : aliased Thwaites_Tests.Thwaites_Case;
    RX : aliased Reflex6_Tests.Reflex6_Case;
    UN : aliased Uncertain_Tests.Uncertain_Case;
+   AS : aliased Airspeed_Tests.Airspeed_Case;
+   AM : aliased Atmosphere_Tests.Atmosphere_Case;
    S  : aliased AUnit.Test_Suites.Test_Suite;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -48,6 +52,8 @@ procedure Test_Runner is
       S.Add_Test (BL'Unchecked_Access);
       S.Add_Test (RX'Unchecked_Access);
       S.Add_Test (UN'Unchecked_Access);
+      S.Add_Test (AS'Unchecked_Access);
+      S.Add_Test (AM'Unchecked_Access);
       return S'Unchecked_Access;
    end Suite;
 

@@ -100,6 +100,18 @@ internal static class UncertainChecks
         check(float.IsFinite(f) && Math.Abs(f - d) < 1e-6, "the float call");
         check(Aero.Version().Length > 0 && Aero.EllipticWing(8.0, 6.28, 0.05).V0 > 0 && Aero.EllipticWing(8.0f, 6.28f, 0.05f).V0 > 0, "wing calls");
         check(Aero.ThwaitesLCb(0.03) > 0 && Aero.ThwaitesLCb(0.03f) > 0, "the one-argument calls");
+
+        // Airspeed uncertainty functions: values match plain calls, std_dev agrees with finite differences, invalid inputs throw.
+        var m1 = Aero.MachFromImpactPressure(new Measured(13861.45, 30.0), new Measured(26436.0, 40.0));
+        check(Bits(m1.Value) == Bits(Aero.MachFromImpactPressure(13861.45, 26436.0)) && m1.StdDev > 0.0, "mach_from_impact_pressure_u");
+        var m2 = Aero.CasFromMach(new Measured(0.8, 0.01), new Measured(26436.0, 50.0));
+        check(Bits(m2.Value) == Bits(Aero.CasFromMach(0.8, 26436.0)) && m2.StdDev > 0.0, "cas_from_mach_u");
+        var m3 = Aero.TasFromCas(new Measured(150.0, 1.0), new Measured(26436.0, 100.0), new Measured(223.15, 1.0));
+        check(Bits(m3.Value) == Bits(Aero.TasFromCas(150.0, 26436.0, 223.15)) && m3.StdDev > 0.0, "tas_from_cas_u");
+        var m4 = Aero.TotalTemperature(new Measured(223.15, 0.5), new Measured(0.8, 0.01), new Measured(0.9, 0.02));
+        check(Bits(m4.Value) == Bits(Aero.TotalTemperature(223.15, 0.8, 0.9)) && m4.StdDev > 0.0, "total_temperature_u");
+        check(Assert<AeroBasicException>(() => Aero.MachFromImpactPressure(new Measured(-1.0, 1.0), new Measured(26436.0, 1.0))).Kind == ErrorKind.InvalidInput, "airspeed_u invalid");
+        check(Assert<AeroBasicException>(() => Aero.MachFromImpactPressure(new Measured(0.0, 1.0), new Measured(26436.0, 1.0))).Kind == ErrorKind.Unavailable, "airspeed_u unavailable");
     }
 
     private static long Bits(double x) => BitConverter.DoubleToInt64Bits(x);

@@ -1,6 +1,6 @@
 # ricemath-aero-basic
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-aero-basic/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-aero-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-aero-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-aero-basic/blob/main/r/README.md) | [Perl (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#perl) | [Java](https://github.com/ricemath/ricemath-aero-basic/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET](https://github.com/ricemath/ricemath-aero-basic/blob/main/csharp/README.md) | [Excel (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-aero-basic/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-aero-basic/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-aero-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-aero-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-aero-basic/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-aero-basic/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-aero-basic/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-aero-basic/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-aero-basic/blob/main/cobol/README.md)
 
 ## In plain words
 
@@ -110,6 +110,8 @@ let [_, cl, _, _] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
 
 **Method:** It uses the polynomial that defines the NACA thickness.
 
+**Sources:** Not complete: the source was not read with a locator (read: none). Jacobs and others (1933), missing; read: none; Abbott and others (1949), missing; read: none. Method: [docs/methods/naca4.md#naca4_thickness](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/naca4.md).
+
 ### naca4_camber
 
 **In plain words:** Tells you the height and the slope of the curved centre line of a NACA 4-digit airfoil at one place along the chord. You need it when you want the curve without the thickness.
@@ -130,6 +132,8 @@ let [_, cl, _, _] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
 **Uncertain form:** `naca4_camber_u` takes a measured number (value and standard deviation) for each real input, in the order of the plain call; `naca4_camber_propagate` also gives the gradient. A `near_limit` warning names an input that is within two standard deviations of its limit. Limits: m in [0,0.5], p in [0,1), p>0 if m>0; x in [0,1]. Corners and jumps: C4: x=p; B: m=0. At a jump that output is unavailable, with the reason, and the other outputs are normal. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** It uses two parabolas that join at the place of the largest camber.
+
+**Sources:** Not complete: the source was not read with a locator (read: none). Jacobs and others (1933), missing; read: none; Abbott and others (1949), missing; read: none. Method: [docs/methods/naca4.md#naca4_camber](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/naca4.md).
 
 ### naca4_surface
 
@@ -154,6 +158,8 @@ let [_, cl, _, _] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
 
 **Method:** It adds the half thickness to the mean line along the normal of the mean line.
 
+**Sources:** Not complete: depends on `naca4_thickness`, `naca4_camber`, which is not complete. Method: [docs/methods/naca4.md#naca4_surface](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/naca4.md).
+
 ### naca4_thickness_max
 
 **In plain words:** Tells you where a NACA 4-digit airfoil is thickest and how thick it is there. You need it to check or to label a section.
@@ -173,6 +179,8 @@ let [_, cl, _, _] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
 **Uncertain form:** `naca4_thickness_max_u` takes a measured number (value and standard deviation) for each real input, in the order of the plain call; `naca4_thickness_max_propagate` also gives the gradient. A `near_limit` warning names an input that is within two standard deviations of its limit. Limits: t in (0,1], te exact. Corners and jumps: No interior seam; te selects a polynomial; bisection rounds the root. At a jump that output is unavailable, with the reason, and the other outputs are normal. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** It finds the place where the slope of the thickness is zero, with a bisection search.
+
+**Sources:** Not complete: depends on `naca4_thickness`, which is not complete. Method: [docs/methods/naca4.md#naca4_thickness_max](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/naca4.md).
 
 ## Airfoil shapes: NACA 5-digit
 
@@ -196,6 +204,8 @@ let [_, cl, _, _] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
 
 **Method:** It solves the join condition with a bisection search and finds the scale from an integral in closed form.
 
+**Sources:** Not complete: the source was not read with a locator (read: none). Jacobs and others (1935), missing; read: none; Abbott and others (1949), missing; read: none. Method: [docs/methods/naca5.md#naca5_constants](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/naca5.md).
+
 ### naca5_camber
 
 **In plain words:** Tells you the height and the slope of the centre line of a standard NACA 5-digit airfoil at one place along the chord. You need it when you want the curve without the thickness.
@@ -216,6 +226,8 @@ let [_, cl, _, _] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
 **Uncertain form:** `naca5_camber_u` takes a measured number (value and standard deviation) for each real input, in the order of the plain call; `naca5_camber_propagate` also gives the gradient. A `near_limit` warning names an input that is within two standard deviations of its limit. Limits: constants limits; x in [0,1]. Corners and jumps: C5: x=m(p). At a jump that output is unavailable, with the reason, and the other outputs are normal. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** It uses the two cubic parts of the standard mean line.
+
+**Sources:** Not complete: the source was not read with a locator (read: none). Jacobs and others (1935), missing; read: none; Abbott and others (1949), missing; read: none. Method: [docs/methods/naca5.md#naca5_camber](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/naca5.md).
 
 ### naca5_surface
 
@@ -239,6 +251,8 @@ let [_, cl, _, _] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
 **Uncertain form:** `naca5_surface_u` takes a measured number (value and standard deviation) for each real input, in the order of the plain call; `naca5_surface_propagate` also gives the gradient. A `near_limit` warning names an input that is within two standard deviations of its limit. Limits: constants limits; t in (0,1], x in [0,1], te exact. Corners and jumps: S5: x=m(p); E: x=0; te exact. At a jump that output is unavailable, with the reason, and the other outputs are normal. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** It adds the NACA 4-digit half thickness to the 5-digit mean line along the normal of the mean line.
+
+**Sources:** Not complete: depends on `naca4_thickness`, `naca5_camber`, which is not complete. Method: [docs/methods/naca5.md#naca5_surface](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/naca5.md).
 
 ## Thin airfoil theory
 
@@ -307,6 +321,8 @@ let [_, cl, _, _] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
 
 **Method:** It maps a point of a circle with the Joukowski map `z = zeta + 1/zeta`.
 
+**Sources:** Complete: the method page gives the definition. Method: [docs/methods/joukowski.md#joukowski_point](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/joukowski.md).
+
 ### joukowski_lift
 
 **In plain words:** Tells you the exact lift of a Joukowski airfoil at one angle of attack. You need it as a known true answer, for example to test a panel method.
@@ -327,6 +343,8 @@ let [_, cl, _, _] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
 **Uncertain form:** `joukowski_lift_u` takes a measured number (value and standard deviation) for each real input, in the order of the plain call; `joukowski_lift_propagate` also gives the gradient. A `near_limit` warning names an input that is within two standard deviations of its limit. Limits: mux,muy in [0,0.5], alpha finite radians. Corners and jumps: No interior model seam; chord extremum found by bisection. At a jump that output is unavailable, with the reason, and the other outputs are normal. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** It uses the Kutta-Joukowski law with the circulation of the circle flow.
+
+**Sources:** Complete: the method page gives the derivation from stated equations. Method: [docs/methods/joukowski.md#joukowski_lift](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/joukowski.md).
 
 ### joukowski_cp
 
@@ -349,6 +367,8 @@ let [_, cl, _, _] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
 **Uncertain form:** `joukowski_cp_u` takes a measured number (value and standard deviation) for each real input, in the order of the plain call; `joukowski_cp_propagate` also gives the gradient. A `near_limit` warning names an input that is within two standard deviations of its limit. Limits: mux,muy in [0,0.5], alpha,theta finite radians. Corners and jumps: J: zero map derivative at trailing edge; no limiting value substituted. At a jump that output is unavailable, with the reason, and the other outputs are normal. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** It computes `1 - (q / d)^2` from the speed `q` on the circle and the stretch `d` of the map.
+
+**Sources:** Complete: the method page gives the derivation from stated equations. Method: [docs/methods/joukowski.md#joukowski_cp](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/joukowski.md).
 
 ## Panel method
 
@@ -374,6 +394,8 @@ let [_, cl, _, _] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
 **Uncertain form:** none. This function takes plain numbers only.
 
 **Method:** It puts the points at cosine spacing and finds each point with the same rule as `naca4_surface`.
+
+**Sources:** Not complete: depends on `naca4_surface`, which is not complete. Method: [docs/methods/nodes.md#naca4_nodes](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/nodes.md).
 
 ### hess_smith
 
@@ -424,6 +446,8 @@ let [_, cl, _, _] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
 
 **Method:** It solves the linear equations of Prandtl lifting-line theory with a Fourier series.
 
+**Sources:** Not complete: the source was not read with a locator (read: none). Prandtl (1918), missing; read: none; Anderson (unknown), missing; read: none. Method: [docs/methods/lifting_line.md#lifting_line](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/lifting_line.md).
+
 ### elliptic_wing
 
 **In plain words:** Tells you the lift and the induced drag of a wing that has an elliptic lift spread. This is the best case. You need it as a quick estimate or as a check of `lifting_line`.
@@ -444,6 +468,8 @@ let [_, cl, _, _] = thin_naca4(0.0_f64, 0.0, 0.1).unwrap();
 **Uncertain form:** `elliptic_wing_u` takes a measured number (value and standard deviation) for each real input, in the order of the plain call; `elliptic_wing_propagate` also gives the gradient. A `near_limit` warning names an input that is within two standard deviations of its limit. Limits: aspect_ratio>0, a0>0, alpha finite radians. Corners and jumps: No interior seam. At a jump that output is unavailable, with the reason, and the other outputs are normal. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** It uses the closed form `CL = a0 alpha / (1 + a0 / (pi AR))` and `CDi = CL^2 / (pi AR)`.
+
+**Sources:** Not complete: the source was not read with a locator (read: none). Prandtl (1918), missing; read: none; Anderson (unknown), missing; read: none. Method: [docs/methods/lifting_line.md#elliptic_wing](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/lifting_line.md).
 
 ### vlm
 
@@ -522,6 +548,8 @@ assert!(result[0] > 0.0 && result[2] > 0.0);
 
 **Method:** All sine terms of the unswept lifting-line equation. The section lift changes linearly with effective angle. Angles are relative to each section's zero-lift angle. This function is available in Rust.
 
+**Sources:** Not complete: the source was not read with a locator (read: none). Prandtl (1918), missing; read: none. Method: [docs/methods/lifting_line_general.md#lifting_line_general](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/lifting_line_general.md).
+
 ### lifting_line_nonlinear
 
 **In plain words:** Supply your own rule for how a wing section makes lift at each angle. This function repeats the wing calculation until the section lift and the wing circulation agree. You can give different rules at different span points.
@@ -553,6 +581,8 @@ assert!(result[0] > 0.0);
 
 **Method:** Starts from zero circulation and uses damped updates of the full sine series. It checks the difference before damping. Sweep and section data tables are outside this function. This function is available in Rust.
 
+**Sources:** Not complete: the source was not read with a locator (read: none). Prandtl (1918), missing; read: none. Method: [docs/methods/lifting_line_general.md#lifting_line_nonlinear](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/lifting_line_general.md).
+
 ## Linear equations
 
 ### solve_dense
@@ -574,6 +604,8 @@ assert!(result[0] > 0.0);
 **Uncertain form:** none. This function takes plain numbers only.
 
 **Method:** It uses Gaussian elimination with row swaps.
+
+**Sources:** Complete: the method page gives the derivation from stated equations. Method: [docs/methods/linalg.md#solve_dense](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/linalg.md).
 
 
 ## Batch functions
@@ -778,7 +810,7 @@ For the method, see [numbers with an uncertainty](../guide/numbers-with-an-uncer
 
 ## Standard atmosphere
 
-**Languages:** these six functions are in Rust, C, C#, Java, Python, Perl, MATLAB and Octave, R and Fortran. They are not in COBOL and the Excel XLL yet; see docs/expansion/standard-atmosphere.md for the reason.
+**Languages:** these six functions are in Rust, C, C#, Java, Python, Perl, MATLAB and Octave, R and Fortran. They are in the Excel XLL (see [docs/excel-xll.md](../excel-xll.md)). They are not in COBOL yet; see docs/expansion/standard-atmosphere.md for the reason.
 
 ### standard_atmosphere
 
@@ -807,6 +839,8 @@ assert!((rho - 1.225).abs() < 1e-3 && (a - 340.29).abs() < 0.01);
 
 **Method:** It uses the layer equations of the 1976 standard; the base pressures are computed layer by layer.
 
+**Sources:** Not complete: the source was not read with a locator (read: via). NOAA and others (1976), missing; read: via. Method: [docs/methods/atmosphere.md#standard_atmosphere](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/atmosphere.md).
+
 ### geopotential_altitude
 
 **In plain words:** Turns a height above the sea into the geopotential altitude that the standard atmosphere uses.
@@ -833,6 +867,8 @@ assert!((h - 9_984.3).abs() < 0.1);
 **Uncertain form:** none. This function takes plain numbers only.
 
 **Method:** It uses the closed formula.
+
+**Sources:** Complete: the method page gives the derivation from stated equations. Method: [docs/methods/atmosphere.md#geopotential_altitude](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/atmosphere.md).
 
 ### geometric_altitude
 
@@ -862,6 +898,8 @@ assert!((z - 10_000.0).abs() < 1e-6);
 
 **Method:** It uses the closed formula.
 
+**Sources:** Complete: the method page gives the derivation from stated equations. Method: [docs/methods/atmosphere.md#geometric_altitude](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/atmosphere.md).
+
 ### pressure_altitude
 
 **In plain words:** Tells you at which altitude the standard air has a given pressure. An altimeter works this way.
@@ -888,6 +926,8 @@ assert!((pressure_altitude(p).unwrap() - 5000.0).abs() < 1e-6);
 
 **Method:** It uses the inverse of the layer pressure law.
 
+**Sources:** Not complete: depends on `standard_atmosphere`, which is not complete. NOAA and others (1976), missing; read: via. Method: [docs/methods/atmosphere.md#pressure_altitude](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/atmosphere.md).
+
 ### density_altitude
 
 **In plain words:** Tells you at which altitude the standard air has a given density.
@@ -913,6 +953,8 @@ assert!((density_altitude(rho).unwrap() - 30_000.0).abs() < 1e-5);
 **Uncertain form:** none. This function takes plain numbers only. A first-order form was left out in this task; see docs/expansion/standard-atmosphere.md.
 
 **Method:** It uses the inverse of the layer density law.
+
+**Sources:** Not complete: depends on `standard_atmosphere`, which is not complete. NOAA and others (1976), missing; read: via. Method: [docs/methods/atmosphere.md#density_altitude](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/atmosphere.md).
 
 ### prandtl_glauert
 
@@ -941,10 +983,12 @@ assert!((v + 0.75).abs() < 1e-12);
 
 **Method:** It uses the Prandtl-Glauert rule.
 
+**Sources:** Not complete: no source was read and no full derivation is written. Method: [docs/methods/atmosphere.md#prandtl_glauert](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/atmosphere.md).
+
 
 ## Airspeed and viscosity
 
-These functions are in Rust, C, C# and MATLAB and Octave now. They are not yet in Java, Python, Perl, R, Fortran, COBOL and the Excel XLL.
+These functions are in Rust, C, C#, Go, Ada, R, Perl, Java, Fortran, JavaScript (WebAssembly) and MATLAB and Octave now. The JavaScript calls are in [wasm/js/README.md](../../wasm/js/README.md) and the Excel add-in calls, with an optional unit text for speeds, are in [docs/excel.md](../excel.md); each has a checked example. JavaScript and the Excel add-in have every function of the note except the `_u` forms with measured inputs, which are Rust only. The Go calls are in [docs/go.md](../go.md) and the Ada calls are in [docs/ada.md](../ada.md), with a checked example for each. Go and Ada have the `_at_altitude` forms too (Ada reads the standard atmosphere from its `Atmosphere` package), but not the `_u` forms with measured inputs. R, Perl and Java have every function of the note (the Perl calls are in [docs/perl.md](../perl.md); the Java calls are in [java/README.md](../../java/README.md)). The Fortran module has every function of the note, plain as `aerobasic_<name>` (for example `call aerobasic_cas_from_mach(0.8_c_double, 26436.0_c_double, out, status, field)`) and the raw form `rm_aerobasic_<name>`; the Fortran calls are in [fortran/README.md](../../fortran/README.md). The Excel XLL (`excel-xll/`) has every function of the note, plain as `AEROBASIC.<NAME>`; it has no `_U` form for them, because the C library has no measured form of these functions. The XLL calls are in [docs/excel-xll.md](../excel-xll.md). They are not yet in Python and COBOL.
 
 ### impact_pressure_gamma
 
@@ -969,6 +1013,8 @@ assert!((qc - 13861.452492692433).abs() < 1e-8);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
+**Sources:** Not complete: the source was not read with a locator (read: via). Wikipedia contributors (2026), missing; read: via. Method: [docs/methods/airspeed.md#impact_pressure_gamma](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/airspeed.md).
+
 ### impact_pressure
 
 **In plain words:** Gives the impact pressure `qc = Pt - P` of air.
@@ -991,6 +1037,8 @@ assert!((qc - 13861.452492692433).abs() < 1e-8);
 **Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Sources:** Same method as impact_pressure_gamma. Not complete: `impact_pressure_gamma` is not complete.
 
 ### mach_from_impact_pressure_gamma
 
@@ -1015,6 +1063,8 @@ assert!((m - 0.8).abs() < 1e-12);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
+**Sources:** Not complete: the source was not read with a locator (read: via). Wikipedia contributors (2026), missing; read: via. Method: [docs/methods/airspeed.md#mach_from_impact_pressure_gamma](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/airspeed.md).
+
 ### mach_from_impact_pressure
 
 **In plain words:** Gives the Mach number from the impact pressure of air.
@@ -1037,6 +1087,8 @@ assert!((m - 0.8).abs() < 1e-12);
 **Uncertain form:** [mach_from_impact_pressure_u](#mach_from_impact_pressure_u) takes one measured number for each input and gives the standard deviation of the result.
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Sources:** Same method as mach_from_impact_pressure_gamma. Not complete: `mach_from_impact_pressure_gamma` is not complete.
 
 ### cas_from_mach
 
@@ -1061,6 +1113,8 @@ assert!((cas - 146.984325607764).abs() < 1e-3);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
+**Sources:** Not complete: the source was not read with a locator (read: via). Wikipedia contributors (2026), missing; read: via. Method: [docs/methods/airspeed.md#cas_from_mach](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/airspeed.md).
+
 ### mach_from_cas
 
 **In plain words:** Gives the Mach number from the calibrated airspeed and the static pressure.
@@ -1083,6 +1137,8 @@ assert!((mach_from_cas(cas, 26436.0).unwrap() - 0.8).abs() < 1e-12);
 **Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Sources:** Not complete: the source was not read with a locator (read: via). Wikipedia contributors (2026), missing; read: via. Method: [docs/methods/airspeed.md#mach_from_cas](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/airspeed.md).
 
 ### tas_from_mach
 
@@ -1107,6 +1163,8 @@ assert!((v - 340.294).abs() < 1e-3);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
+**Sources:** Complete: the method page gives the derivation from stated equations. Method: [docs/methods/airspeed.md#tas_from_mach](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/airspeed.md).
+
 ### mach_from_tas
 
 **In plain words:** Gives the Mach number from the true airspeed.
@@ -1129,6 +1187,8 @@ assert!((mach_from_tas(v, 250.0).unwrap() - 0.5).abs() < 1e-14);
 **Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Sources:** Complete: the method page gives the derivation from stated equations. Method: [docs/methods/airspeed.md#mach_from_tas](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/airspeed.md).
 
 ### cas_from_tas
 
@@ -1153,6 +1213,8 @@ assert_eq!(cas, 0.0);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
+**Sources:** Not complete: the source was not read with a locator (read: via). Wikipedia contributors (2026), missing; read: via. Method: [docs/methods/airspeed.md#cas_from_tas](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/airspeed.md).
+
 ### tas_from_cas
 
 **In plain words:** Gives the true airspeed from the calibrated airspeed.
@@ -1175,6 +1237,8 @@ assert!((cas_from_tas(tas, 26436.0, 223.15).unwrap() - 150.0).abs() < 1e-9);
 **Uncertain form:** [tas_from_cas_u](#tas_from_cas_u) takes one measured number for each input and gives the standard deviation of the result.
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Sources:** Not complete: the source was not read with a locator (read: via). Wikipedia contributors (2026), missing; read: via. Method: [docs/methods/airspeed.md#tas_from_cas](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/airspeed.md).
 
 ### eas_from_mach
 
@@ -1199,6 +1263,8 @@ assert!((eas / 340.294 - 0.4086293458196425).abs() < 1e-6);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
+**Sources:** Complete: the method page gives the derivation from stated equations. Method: [docs/methods/airspeed.md#eas_from_mach](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/airspeed.md).
+
 ### eas_from_tas
 
 **In plain words:** Gives the equivalent airspeed `EAS = TAS sqrt(rho/rho0)`.
@@ -1220,6 +1286,8 @@ assert!((eas_from_tas(100.0_f64, 1.225 / 4.0).unwrap() - 50.0).abs() < 0.01);
 **Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Sources:** Complete: the method page gives the derivation from stated equations. Method: [docs/methods/airspeed.md#eas_from_tas](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/airspeed.md).
 
 ### tas_from_eas
 
@@ -1244,6 +1312,8 @@ assert!((tas_from_eas(e, 0.5).unwrap() - 120.0).abs() < 1e-12);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
+**Sources:** Complete: the method page gives the derivation from stated equations. Method: [docs/methods/airspeed.md#tas_from_eas](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/airspeed.md).
+
 ### eas_from_cas
 
 **In plain words:** Gives the equivalent airspeed from the calibrated airspeed and the static pressure.
@@ -1266,6 +1336,8 @@ assert!((eas - 100.0).abs() < 1e-9);
 **Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Sources:** Not complete: the source was not read with a locator (read: via). Wikipedia contributors (2026), missing; read: via. Method: [docs/methods/airspeed.md#eas_from_cas](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/airspeed.md).
 
 ### dynamic_pressure_gamma
 
@@ -1290,6 +1362,8 @@ assert!((q - 11843.328).abs() < 1e-6);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
+**Sources:** Complete: the method page gives the derivation from stated equations. Method: [docs/methods/airspeed.md#dynamic_pressure_gamma](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/airspeed.md).
+
 ### dynamic_pressure
 
 **In plain words:** Gives the dynamic pressure `q = (g/2) P M^2` of air.
@@ -1313,6 +1387,8 @@ assert!((q - 11843.328).abs() < 1e-6);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
+**Sources:** Same method as dynamic_pressure_gamma.
+
 ### dynamic_pressure_from_tas
 
 **In plain words:** Gives the dynamic pressure `q = rho V^2 / 2`.
@@ -1334,6 +1410,8 @@ assert_eq!(dynamic_pressure_from_tas(10.0_f64, 1.2).unwrap(), 60.0);
 **Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Sources:** Complete: the method page gives the definition. Method: [docs/methods/airspeed.md#dynamic_pressure_from_tas](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/airspeed.md).
 
 ### compressibility_ratio
 
@@ -1358,6 +1436,8 @@ assert!((r - 1.1704018070505549).abs() < 1e-12);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
+**Sources:** Not complete: the source was not read with a locator (read: via). Wikipedia contributors (2026), missing; read: via. Method: [docs/methods/airspeed.md#compressibility_ratio](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/airspeed.md).
+
 ### total_temperature
 
 **In plain words:** Gives the total temperature `T (1 + r (g-1)/2 M^2)` of air.
@@ -1380,6 +1460,8 @@ assert!((t - 251.7132).abs() < 1e-9);
 **Uncertain form:** [total_temperature_u](#total_temperature_u) takes one measured number for each input and gives the standard deviation of the result.
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Sources:** Complete: the method page gives the derivation from stated equations. Method: [docs/methods/airspeed.md#total_temperature](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/airspeed.md).
 
 ### static_temperature
 
@@ -1404,6 +1486,8 @@ assert!((t - 223.15).abs() < 1e-9);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
+**Sources:** Complete: the method page gives the derivation from stated equations. Method: [docs/methods/airspeed.md#static_temperature](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/airspeed.md).
+
 ### knots_to_ms
 
 **In plain words:** Gives metres per second from knots (1852/3600, exact).
@@ -1425,6 +1509,8 @@ assert!((knots_to_ms(3600.0_f64).unwrap() - 1852.0).abs() < 1e-9);
 **Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Sources:** Complete: the method page gives the definition. Method: [docs/methods/airspeed.md#knots_to_ms](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/airspeed.md).
 
 ### feet_to_m
 
@@ -1448,6 +1534,8 @@ assert!((feet_to_m(1000.0_f64).unwrap() - 304.8).abs() < 1e-9);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
+**Sources:** Complete: the method page gives the definition. Method: [docs/methods/airspeed.md#feet_to_m](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/airspeed.md).
+
 ### impact_pressure_at_altitude
 
 **In plain words:** Gives the impact pressure of air at a standard altitude. See [`impact_pressure`].
@@ -1469,6 +1557,8 @@ assert_eq!(impact_pressure_at_altitude(0.0_f64, 0.0).unwrap(), 0.0);
 **Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Sources:** Same method as impact_pressure. Not complete: `impact_pressure` is not complete; `standard_atmosphere` is not complete.
 
 ### cas_from_mach_at_altitude
 
@@ -1493,6 +1583,8 @@ assert_eq!(v, 0.0);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
+**Sources:** Same method as cas_from_mach. Not complete: `cas_from_mach` is not complete; `standard_atmosphere` is not complete.
+
 ### mach_from_cas_at_altitude
 
 **In plain words:** Gives the Mach number from the calibrated airspeed at a standard altitude.
@@ -1515,6 +1607,8 @@ assert!((m - 0.2938).abs() < 1e-3);
 **Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Sources:** Same method as mach_from_cas. Not complete: `mach_from_cas` is not complete; `standard_atmosphere` is not complete.
 
 ### tas_from_mach_at_altitude
 
@@ -1539,6 +1633,8 @@ assert!((v - 340.294).abs() < 1e-3);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
+**Sources:** Same method as tas_from_mach. Not complete: `standard_atmosphere` is not complete.
+
 ### tas_from_cas_at_altitude
 
 **In plain words:** Gives the true airspeed from the calibrated airspeed at a standard altitude.
@@ -1561,6 +1657,8 @@ assert!((v - 100.0).abs() < 1e-9);
 **Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Sources:** Same method as tas_from_cas. Not complete: `tas_from_cas` is not complete; `standard_atmosphere` is not complete.
 
 ### cas_from_tas_at_altitude
 
@@ -1585,6 +1683,8 @@ assert!((v - 100.0).abs() < 1e-9);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
+**Sources:** Same method as cas_from_tas. Not complete: `cas_from_tas` is not complete; `standard_atmosphere` is not complete.
+
 ### eas_from_cas_at_altitude
 
 **In plain words:** Gives the equivalent airspeed from the calibrated airspeed at a standard altitude.
@@ -1607,6 +1707,8 @@ assert!((v - 100.0).abs() < 1e-9);
 **Uncertain form:** none. This function takes plain numbers only. A first-order form was left out; see docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Sources:** Same method as eas_from_cas. Not complete: `eas_from_cas` is not complete; `standard_atmosphere` is not complete.
 
 ### dynamic_pressure_at_altitude
 
@@ -1631,6 +1733,8 @@ assert!((q - 70927.5).abs() < 1e-6);
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
 
+**Sources:** Same method as dynamic_pressure. Not complete: `standard_atmosphere` is not complete.
+
 ### mach_from_impact_pressure_u
 
 **In plain words:** Gives the Mach number from measured `qc` and static pressure, with its standard deviation.
@@ -1652,9 +1756,11 @@ assert!((r.value - 0.8).abs() < 1e-6 && r.std_dev > 0.0);
 
 **It fails when:** `Plain` with the error of the plain call; `Unavailable` at Mach 0.
 
-**Uncertain form:** this function is the uncertain form.
+**Uncertain form:** this function is the uncertain form. Available in C (`rm_aero_basic_mach_from_impact_pressure_u` and `_propagate`, double and float), C#, Java, Python (in `_uncertain` over C; plain Python airspeed wrappers are added separately), Perl, MATLAB and Octave, R, Fortran, COBOL, and Excel XLL (`AEROBASIC.MACH_FROM_IMPACT_PRESSURE_U`), Go (`MachFromImpactPressureU`), Ada (the `Measured` form of `Mach_From_Impact_Pressure`), JavaScript and WebAssembly (`machFromImpactPressure` with `{ value, stdDev }` records) and the Excel add-in over JavaScript (`MACH_FROM_IMPACT_PRESSURE_U`).
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Sources:** Same method as mach_from_impact_pressure. Not complete: `mach_from_impact_pressure` is not complete.
 
 ### cas_from_mach_u
 
@@ -1677,9 +1783,11 @@ assert!((r.value - 146.984325607764).abs() < 1e-3 && r.std_dev > 0.0);
 
 **It fails when:** `Plain` with the error of the plain call; `Unavailable` at Mach 0.
 
-**Uncertain form:** this function is the uncertain form.
+**Uncertain form:** this function is the uncertain form. Available in C (`rm_aero_basic_cas_from_mach_u` and `_propagate`, double and float), C#, Java, Python (in `_uncertain` over C; plain Python airspeed wrappers are added separately), Perl, MATLAB and Octave, R, Fortran, COBOL, and Excel XLL (`AEROBASIC.CAS_FROM_MACH_U`), Go (`CasFromMachU`), Ada (the `Measured` form of `Cas_From_Mach`), JavaScript and WebAssembly (`casFromMach` with `{ value, stdDev }` records) and the Excel add-in over JavaScript (`CAS_FROM_MACH_U`).
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Sources:** Same method as cas_from_mach. Not complete: `cas_from_mach` is not complete.
 
 ### tas_from_cas_u
 
@@ -1702,9 +1810,11 @@ assert!(r.value > 150.0 && r.std_dev > 0.0);
 
 **It fails when:** `Plain` with the error of the plain call; `Unavailable` at Mach 0.
 
-**Uncertain form:** this function is the uncertain form.
+**Uncertain form:** this function is the uncertain form. Available in C (`rm_aero_basic_tas_from_cas_u` and `_propagate`, double and float), C#, Java, Python (in `_uncertain` over C; plain Python airspeed wrappers are added separately), Perl, MATLAB and Octave, R, Fortran, COBOL, and Excel XLL (`AEROBASIC.TAS_FROM_CAS_U`), Go (`TasFromCasU`), Ada (the `Measured` form of `Tas_From_Cas`), JavaScript and WebAssembly (`tasFromCas` with `{ value, stdDev }` records) and the Excel add-in over JavaScript (`TAS_FROM_CAS_U`).
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Sources:** Same method as tas_from_cas. Not complete: `tas_from_cas` is not complete.
 
 ### total_temperature_u
 
@@ -1727,9 +1837,11 @@ assert!((r.value - 251.7132).abs() < 1e-9 && r.std_dev > 0.0);
 
 **It fails when:** `Plain` with the error of the plain call.
 
-**Uncertain form:** this function is the uncertain form.
+**Uncertain form:** this function is the uncertain form. Available in C (`rm_aero_basic_total_temperature_u` and `_propagate`, double and float), C#, Java, Python (in `_uncertain` over C; plain Python airspeed wrappers are added separately), Perl, MATLAB and Octave, R, Fortran, COBOL, and Excel XLL (`AEROBASIC.TOTAL_TEMPERATURE_U`), Go (`TotalTemperatureU`), Ada (the `Measured` form of `Total_Temperature`), JavaScript and WebAssembly (`totalTemperature` with `{ value, stdDev }` records) and the Excel add-in over JavaScript (`TOTAL_TEMPERATURE_U`).
 
 **Method:** see the module doc of `airspeed` and docs/expansion/airspeed-conversions-and-viscosity-rs.md.
+
+**Sources:** Same method as total_temperature.
 
 ### sutherland_viscosity
 

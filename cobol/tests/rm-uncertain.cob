@@ -327,6 +327,42 @@
                      BY VALUE RM-NO-CORR-U
                      BY REFERENCE RM-OUT-TABLE-U RM-GRAD-TABLE-U RM-ERROR
                RETURNING WS-RC
+           PERFORM EXPECT-OK
+           MOVE "mach_from_impact_pressure" TO WS-NAME
+           MOVE "13861.45,26436.0" TO WS-IN-TXT
+           PERFORM LOAD-INPUTS
+           CALL STATIC "rm_aerobasic_mach_from_impact_pressure_propagate"
+               USING BY REFERENCE RM-VALUES-TABLE-U RM-STD-DEVS-TABLE-U
+                     BY VALUE RM-NO-CORR-U
+                     BY REFERENCE RM-OUT-TABLE-U RM-GRAD-TABLE-U RM-ERROR
+               RETURNING WS-RC
+           PERFORM EXPECT-OK
+           MOVE "cas_from_mach" TO WS-NAME
+           MOVE "0.8,26436.0" TO WS-IN-TXT
+           PERFORM LOAD-INPUTS
+           CALL STATIC "rm_aerobasic_cas_from_mach_propagate"
+               USING BY REFERENCE RM-VALUES-TABLE-U RM-STD-DEVS-TABLE-U
+                     BY VALUE RM-NO-CORR-U
+                     BY REFERENCE RM-OUT-TABLE-U RM-GRAD-TABLE-U RM-ERROR
+               RETURNING WS-RC
+           PERFORM EXPECT-OK
+           MOVE "tas_from_cas" TO WS-NAME
+           MOVE "150.0,26436.0,223.15" TO WS-IN-TXT
+           PERFORM LOAD-INPUTS
+           CALL STATIC "rm_aerobasic_tas_from_cas_propagate"
+               USING BY REFERENCE RM-VALUES-TABLE-U RM-STD-DEVS-TABLE-U
+                     BY VALUE RM-NO-CORR-U
+                     BY REFERENCE RM-OUT-TABLE-U RM-GRAD-TABLE-U RM-ERROR
+               RETURNING WS-RC
+           PERFORM EXPECT-OK
+           MOVE "total_temperature" TO WS-NAME
+           MOVE "223.15,0.8,0.9" TO WS-IN-TXT
+           PERFORM LOAD-INPUTS
+           CALL STATIC "rm_aerobasic_total_temperature_propagate"
+               USING BY REFERENCE RM-VALUES-TABLE-U RM-STD-DEVS-TABLE-U
+                     BY VALUE RM-NO-CORR-U
+                     BY REFERENCE RM-OUT-TABLE-U RM-GRAD-TABLE-U RM-ERROR
+               RETURNING WS-RC
            PERFORM EXPECT-OK.
 
        CHECK-PLAIN-BITS.

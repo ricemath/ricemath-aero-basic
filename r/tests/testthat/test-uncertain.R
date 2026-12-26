@@ -116,4 +116,23 @@ test_that("R reports unavailable outputs", {
   expect_true(is.character(attr(r, "unavailable")))
 })
 
+test_that("R uncertain airspeed functions match plain values and reject invalid inputs", {
+  r1 <- mach_from_impact_pressure(u_new(13861.45, 30.0), u_new(26436.0, 40.0))
+  expect_identical(nominal(r1), mach_from_impact_pressure(13861.45, 26436.0))
+  expect_gt(std_dev(r1), 0)
+  r2 <- cas_from_mach(u_new(0.8, 0.01), u_new(26436.0, 50.0))
+  expect_identical(nominal(r2), cas_from_mach(0.8, 26436.0))
+  expect_gt(std_dev(r2), 0)
+  r3 <- tas_from_cas(u_new(150.0, 1.0), u_new(26436.0, 100.0), u_new(223.15, 1.0))
+  expect_identical(nominal(r3), tas_from_cas(150.0, 26436.0, 223.15))
+  expect_gt(std_dev(r3), 0)
+  r4 <- total_temperature(u_new(223.15, 0.5), u_new(0.8, 0.01), u_new(0.9, 0.02))
+  expect_identical(nominal(r4), total_temperature(223.15, 0.8, 0.9))
+  expect_gt(std_dev(r4), 0)
+  expect_error(mach_from_impact_pressure(u_new(-1.0, 1.0), u_new(26436.0, 1.0)),
+               class = "aerobasic_error")
+  expect_error(mach_from_impact_pressure(u_new(0.0, 1.0), u_new(26436.0, 1.0)),
+               class = "aerobasic_error")
+})
+
 rm(list = c("nominal", "std_dev", "covariance"), envir = globalenv())

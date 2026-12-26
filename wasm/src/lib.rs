@@ -14,7 +14,7 @@ pub const RM_AEROBASIC_WASM_BAD_CALL: i32 = 100;
 pub const MAX_VALUES: usize = 16_777_216;
 /// Function names; the index is the function number (the order of the C export lines).
 #[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 41] = [
+pub const FUNCTION_NAMES: [&CStr; 75] = [
     c"solve_dense", c"naca4_thickness", c"naca4_camber", c"naca4_surface", c"naca4_thickness_max",
     c"joukowski_point", c"joukowski_lift", c"joukowski_cp", c"lifting_line", c"elliptic_wing",
     c"naca5_constants", c"naca5_camber", c"naca5_surface", c"naca4_nodes", c"hess_smith",
@@ -26,10 +26,11 @@ pub const FUNCTION_NAMES: [&CStr; 41] = [
     c"naca6_mean_line", c"naca6_mean_line_g_h",
     c"standard_atmosphere", c"geopotential_altitude", c"geometric_altitude", c"pressure_altitude",
     c"density_altitude", c"prandtl_glauert",
+    c"impact_pressure_gamma", c"impact_pressure", c"mach_from_impact_pressure_gamma", c"mach_from_impact_pressure", c"cas_from_mach", c"mach_from_cas", c"tas_from_mach", c"mach_from_tas", c"cas_from_tas", c"tas_from_cas", c"eas_from_mach", c"eas_from_tas", c"tas_from_eas", c"eas_from_cas", c"dynamic_pressure_gamma", c"dynamic_pressure", c"dynamic_pressure_from_tas", c"compressibility_ratio", c"total_temperature", c"static_temperature", c"knots_to_ms", c"feet_to_m", c"impact_pressure_at_altitude", c"cas_from_mach_at_altitude", c"mach_from_cas_at_altitude", c"tas_from_mach_at_altitude", c"tas_from_cas_at_altitude", c"cas_from_tas_at_altitude", c"eas_from_cas_at_altitude", c"dynamic_pressure_at_altitude", c"sutherland_viscosity", c"kinematic_viscosity", c"reynolds_number", c"reynolds_per_length",
 ];
 /// C parameter names per function number; a core error gets the C code of its parameter.
 #[rustfmt::skip]
-const PARAMS: [&[&str]; 41] = [
+const PARAMS: [&[&str]; 75] = [
     &["a", "a_len", "n", "out"], &["t", "x", "te", "out"], &["m", "p", "x", "out"],
     &["m", "p", "t", "x", "te", "out"], &["t", "te", "out"], &["mux", "muy", "theta", "out"],
     &["mux", "muy", "alpha", "out"], &["mux", "muy", "alpha", "theta", "out"],
@@ -50,6 +51,40 @@ const PARAMS: [&[&str]; 41] = [
     &["a", "design_cl", "x", "out"], &["a", "out"],
     &["h", "out"], &["z", "r0", "out"], &["h", "r0", "out"], &["p", "out"], &["rho", "out"],
     &["value", "mach", "out"],
+    &["mach", "static_pressure", "gamma"],
+    &["mach", "static_pressure"],
+    &["qc", "static_pressure", "gamma"],
+    &["qc", "static_pressure"],
+    &["mach", "static_pressure"],
+    &["cas", "static_pressure"],
+    &["mach", "temperature"],
+    &["tas", "temperature"],
+    &["tas", "static_pressure", "temperature"],
+    &["cas", "static_pressure", "temperature"],
+    &["mach", "static_pressure"],
+    &["tas", "density"],
+    &["eas", "density"],
+    &["cas", "static_pressure"],
+    &["mach", "static_pressure", "gamma"],
+    &["mach", "static_pressure"],
+    &["tas", "density"],
+    &["mach"],
+    &["static_temperature", "mach", "recovery_factor"],
+    &["total_temperature", "mach", "recovery_factor"],
+    &["knots"],
+    &["feet"],
+    &["mach", "altitude"],
+    &["mach", "altitude"],
+    &["cas", "altitude"],
+    &["mach", "altitude"],
+    &["cas", "altitude"],
+    &["tas", "altitude"],
+    &["cas", "altitude"],
+    &["mach", "altitude"],
+    &["t", "mu_ref", "t_ref", "s"],
+    &["mu", "density"],
+    &["density", "speed", "length", "mu"],
+    &["mach", "static_pressure", "temperature", "mu"],
 ];
 /// Failure of [`call`].
 #[derive(Debug)]
@@ -173,6 +208,49 @@ fn body<T: Float>(f: usize, args: &[f64], out: &mut Vec<f64>) -> Result<(), Inne
         38 => scalar!(args, out, [p] => [aero::atmosphere::pressure_altitude::<T>(g(p))?]),
         39 => scalar!(args, out, [rho] => [aero::atmosphere::density_altitude::<T>(g(rho))?]),
         40 => scalar!(args, out, [v, mach] => [aero::atmosphere::prandtl_glauert::<T>(g(v), g(mach))?]),
+        41..=74 => airspeed::<T>(f, args, out)?,
+        _ => return Err(Inner::Bad("unknown function number")),
+    }
+    Ok(())
+}
+/// Functions 41 to 74: the airspeed and viscosity functions, each with scalar inputs and one result.
+#[rustfmt::skip]
+fn airspeed<T: Float>(f: usize, args: &[f64], out: &mut Vec<f64>) -> Result<(), Inner> {
+    match f {
+        41 => scalar!(args, out, [mach, static_pressure, gamma] => [aero::airspeed::impact_pressure_gamma::<T>(g(mach), g(static_pressure), g(gamma))?]),
+        42 => scalar!(args, out, [mach, static_pressure] => [aero::airspeed::impact_pressure::<T>(g(mach), g(static_pressure))?]),
+        43 => scalar!(args, out, [qc, static_pressure, gamma] => [aero::airspeed::mach_from_impact_pressure_gamma::<T>(g(qc), g(static_pressure), g(gamma))?]),
+        44 => scalar!(args, out, [qc, static_pressure] => [aero::airspeed::mach_from_impact_pressure::<T>(g(qc), g(static_pressure))?]),
+        45 => scalar!(args, out, [mach, static_pressure] => [aero::airspeed::cas_from_mach::<T>(g(mach), g(static_pressure))?]),
+        46 => scalar!(args, out, [cas, static_pressure] => [aero::airspeed::mach_from_cas::<T>(g(cas), g(static_pressure))?]),
+        47 => scalar!(args, out, [mach, temperature] => [aero::airspeed::tas_from_mach::<T>(g(mach), g(temperature))?]),
+        48 => scalar!(args, out, [tas, temperature] => [aero::airspeed::mach_from_tas::<T>(g(tas), g(temperature))?]),
+        49 => scalar!(args, out, [tas, static_pressure, temperature] => [aero::airspeed::cas_from_tas::<T>(g(tas), g(static_pressure), g(temperature))?]),
+        50 => scalar!(args, out, [cas, static_pressure, temperature] => [aero::airspeed::tas_from_cas::<T>(g(cas), g(static_pressure), g(temperature))?]),
+        51 => scalar!(args, out, [mach, static_pressure] => [aero::airspeed::eas_from_mach::<T>(g(mach), g(static_pressure))?]),
+        52 => scalar!(args, out, [tas, density] => [aero::airspeed::eas_from_tas::<T>(g(tas), g(density))?]),
+        53 => scalar!(args, out, [eas, density] => [aero::airspeed::tas_from_eas::<T>(g(eas), g(density))?]),
+        54 => scalar!(args, out, [cas, static_pressure] => [aero::airspeed::eas_from_cas::<T>(g(cas), g(static_pressure))?]),
+        55 => scalar!(args, out, [mach, static_pressure, gamma] => [aero::airspeed::dynamic_pressure_gamma::<T>(g(mach), g(static_pressure), g(gamma))?]),
+        56 => scalar!(args, out, [mach, static_pressure] => [aero::airspeed::dynamic_pressure::<T>(g(mach), g(static_pressure))?]),
+        57 => scalar!(args, out, [tas, density] => [aero::airspeed::dynamic_pressure_from_tas::<T>(g(tas), g(density))?]),
+        58 => scalar!(args, out, [mach] => [aero::airspeed::compressibility_ratio::<T>(g(mach))?]),
+        59 => scalar!(args, out, [static_temperature, mach, recovery_factor] => [aero::airspeed::total_temperature::<T>(g(static_temperature), g(mach), g(recovery_factor))?]),
+        60 => scalar!(args, out, [total_temperature, mach, recovery_factor] => [aero::airspeed::static_temperature::<T>(g(total_temperature), g(mach), g(recovery_factor))?]),
+        61 => scalar!(args, out, [knots] => [aero::airspeed::knots_to_ms::<T>(g(knots))?]),
+        62 => scalar!(args, out, [feet] => [aero::airspeed::feet_to_m::<T>(g(feet))?]),
+        63 => scalar!(args, out, [mach, altitude] => [aero::airspeed::impact_pressure_at_altitude::<T>(g(mach), g(altitude))?]),
+        64 => scalar!(args, out, [mach, altitude] => [aero::airspeed::cas_from_mach_at_altitude::<T>(g(mach), g(altitude))?]),
+        65 => scalar!(args, out, [cas, altitude] => [aero::airspeed::mach_from_cas_at_altitude::<T>(g(cas), g(altitude))?]),
+        66 => scalar!(args, out, [mach, altitude] => [aero::airspeed::tas_from_mach_at_altitude::<T>(g(mach), g(altitude))?]),
+        67 => scalar!(args, out, [cas, altitude] => [aero::airspeed::tas_from_cas_at_altitude::<T>(g(cas), g(altitude))?]),
+        68 => scalar!(args, out, [tas, altitude] => [aero::airspeed::cas_from_tas_at_altitude::<T>(g(tas), g(altitude))?]),
+        69 => scalar!(args, out, [cas, altitude] => [aero::airspeed::eas_from_cas_at_altitude::<T>(g(cas), g(altitude))?]),
+        70 => scalar!(args, out, [mach, altitude] => [aero::airspeed::dynamic_pressure_at_altitude::<T>(g(mach), g(altitude))?]),
+        71 => scalar!(args, out, [t, mu_ref, t_ref, s] => [aero::viscosity::sutherland_viscosity::<T>(g(t), g(mu_ref), g(t_ref), g(s))?]),
+        72 => scalar!(args, out, [mu, density] => [aero::viscosity::kinematic_viscosity::<T>(g(mu), g(density))?]),
+        73 => scalar!(args, out, [density, speed, length, mu] => [aero::viscosity::reynolds_number::<T>(g(density), g(speed), g(length), g(mu))?]),
+        74 => scalar!(args, out, [mach, static_pressure, temperature, mu] => [aero::viscosity::reynolds_per_length::<T>(g(mach), g(static_pressure), g(temperature), g(mu))?]),
         _ => return Err(Inner::Bad("unknown function number")),
     }
     Ok(())
@@ -483,7 +561,7 @@ mod tests {
         let mut out = vec![1.0];
         assert!(matches!(call::<f64>(0, &vec![0.0; MAX_VALUES + 1], &mut out), Err(Fault::BadCall(_))) && out.is_empty());
         assert_eq!(rm_aerobasic_wasm_args(u32::try_from(MAX_VALUES + 1).unwrap()), 0);
-        assert_eq!(rm_aerobasic_wasm_function_name(41), 0);
+        assert_eq!(rm_aerobasic_wasm_function_name(75), 0);
     }
     #[test]
     fn function_names_count_the_c_export_lines() {
@@ -510,13 +588,8 @@ mod tests {
         assert!(expected.remove("lifting_line_nonlinear"));
         assert!(include_str!("../../docs/wasm.md")
             .contains("Not in this language: lifting_line_nonlinear"));
-        // The airspeed and viscosity exports are not in this language yet (a dependent task adds them).
-        let later = ["cas_from_mach", "cas_from_mach_at_altitude", "cas_from_tas", "cas_from_tas_at_altitude", "compressibility_ratio", "dynamic_pressure", "dynamic_pressure_at_altitude", "dynamic_pressure_from_tas", "dynamic_pressure_gamma", "eas_from_cas", "eas_from_cas_at_altitude", "eas_from_mach", "eas_from_tas", "feet_to_m", "impact_pressure", "impact_pressure_at_altitude", "impact_pressure_gamma", "kinematic_viscosity", "knots_to_ms", "mach_from_cas", "mach_from_cas_at_altitude", "mach_from_impact_pressure", "mach_from_impact_pressure_gamma", "mach_from_tas", "reynolds_number", "reynolds_per_length", "static_temperature", "sutherland_viscosity", "tas_from_cas", "tas_from_cas_at_altitude", "tas_from_eas", "tas_from_mach", "tas_from_mach_at_altitude", "total_temperature"];
-        for name in later {
-            assert!(expected.remove(name), "{name}");
-        }
         assert_eq!(names, expected);
-        assert_eq!((FUNCTION_NAMES.len(), rm_aerobasic_wasm_function_count()), (names.len(), 41));
+        assert_eq!((FUNCTION_NAMES.len(), rm_aerobasic_wasm_function_count()), (names.len(), 75));
         // Existing function numbers stay stable as C exports and bindings grow.
         assert_eq!(FUNCTION_NAMES[28..30], [c"lifting_line_general", c"vlm_general"]);
     }

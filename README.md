@@ -1,6 +1,6 @@
 # ricemath-aero-basic
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-aero-basic/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-aero-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-aero-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-aero-basic/blob/main/r/README.md) | [Perl (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#perl) | [Java](https://github.com/ricemath/ricemath-aero-basic/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET](https://github.com/ricemath/ricemath-aero-basic/blob/main/csharp/README.md) | [Excel (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-aero-basic/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-aero-basic/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-aero-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-aero-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-aero-basic/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-aero-basic/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-aero-basic/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-aero-basic/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-aero-basic/blob/main/cobol/README.md)
 
 This library does basic math for the shape and the lift of wings. A wing, or an airfoil (the shape of a wing seen from the side), makes lift when air flows past it. Lift is the force that holds an aircraft up. A person who designs a model glider, a drone wing or a wind turbine blade needs to know the outline of the wing and how much lift it gives. This library gives you the outline and the lift from a few numbers. For example, you give the thickness and the curve of a standard wing shape, and the library gives you the points of its top and bottom surface. Then you give the angle of the wing to the air, and the library tells you the lift. All the functions run without a network and without extra packages.
 
@@ -10,7 +10,7 @@ A native Ada 2022 port is in `ada/` (Alire crate `ricemath_aero_basic`); see [do
 
 - `no_std`: disable the default `std` feature.
 - No allocation: the caller supplies the output and work buffers.
-- No unsafe code (`#![forbid(unsafe_code)]`).
+- No unsafe code in the default build (`#![forbid(unsafe_code)]`). The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only.
 - Each function accepts `f32` or `f64`.
 - The same bits on every platform: all transcendental functions go through the sole dependency, `libm`.
 - Perl: see [docs/perl.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/perl.md).
@@ -20,13 +20,15 @@ A native Ada 2022 port is in `ada/` (Alire crate `ricemath_aero_basic`); see [do
 
 ## Install
 
-Perl users can install `Math::RiceMath::AeroBasic` with `cpanm`. See [docs/perl.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/perl.md).
+The Perl module `Math::RiceMath::AeroBasic` is not on CPAN yet. Build it from the source: see [docs/perl.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/perl.md).
+
+The crate is not on crates.io yet. When it is, this command adds it:
 
 ```sh
 cargo add ricemath-aero-basic
 ```
 
-Or add this line to the `[dependencies]` section of your `Cargo.toml`:
+Until then, use a copy of this repository with `cargo add ricemath-aero-basic --path <path of the copy>`. Or add this line to the `[dependencies]` section of your `Cargo.toml`:
 
 ```toml
 ricemath-aero-basic = "0.1"
@@ -1189,6 +1191,7 @@ No source text was read to write these methods. No upstream code was copied.
 mpmath, numpy and scipy supplied reference values only.
 They are not library dependencies.
 The code was written from the mathematics and independently checked values.
+Bibliography status: 128 public functions; 24 have a complete source entry; 104 are in the gap list. See [the bibliography page](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/bibliography.md).
 See [PROVENANCE.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/PROVENANCE.md) for sources, licences and read status.
 See [NOTICE](https://github.com/ricemath/ricemath-aero-basic/blob/main/NOTICE) for attribution notices.
 

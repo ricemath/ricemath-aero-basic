@@ -1,12 +1,33 @@
 # ricemath-aero-basic for Java
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-aero-basic/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-aero-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-aero-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-aero-basic/blob/main/r/README.md) | [Perl (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#perl) | [Java](https://github.com/ricemath/ricemath-aero-basic/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET](https://github.com/ricemath/ricemath-aero-basic/blob/main/csharp/README.md) | [Excel (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-aero-basic/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-aero-basic/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-aero-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-aero-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-aero-basic/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-aero-basic/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-aero-basic/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-aero-basic/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-aero-basic/blob/main/cobol/README.md)
 
 This library computes airfoil shapes, wing lift and induced drag. It models incompressible, inviscid flow. It does not predict stall or viscous drag. Boundary-layer functions are also available through the C library.
 
-## Maven and Gradle
+## Install and run
 
-One dependency holds the Java classes and the native library for each platform. No C library is needed.
+The package is not on Maven Central yet. Until then, build it from the source.
+
+Use Java 22 or later. The package is `com.ricemath.aerobasic`. It uses the final Foreign Function and Memory API. No JNI or third-party Java library is needed.
+
+Get the [Java source and examples](https://github.com/ricemath/ricemath-aero-basic/tree/main/java). Build the C library and compile the Java sources from the repository folder:
+
+```sh
+cargo build --offline --locked --release -j 2 --manifest-path capi/Cargo.toml
+mkdir -p target/java
+javac --release 22 -Xlint:all -Werror -d target/java java/src/main/java/com/ricemath/aerobasic/*.java java/src/test/java/com/ricemath/aerobasic/Example.java
+java --enable-native-access=ALL-UNNAMED -Dricemath.aero-basic.lib="$PWD/target/release/libricemath_aero_basic_capi.so" -cp target/java com.ricemath.aerobasic.Example
+```
+
+To make a jar of the classes, run `jar --create --file target/ricemath-aero-basic.jar -C target/java .` after `javac`. To use the C library, set the system property `ricemath.aero-basic.lib` to its full path (the example above does it with `-Dricemath.aero-basic.lib`). The environment variable `RICEMATH_AERO_BASIC_LIB` also works.
+
+On macOS the native file is `libricemath_aero_basic_capi.dylib`. On Windows it is `ricemath_aero_basic_capi.dll`. The Java classes work on each platform with its matching native library.
+
+The loader tries the file named by `ricemath.aero-basic.lib`, then `RICEMATH_AERO_BASIC_LIB`, then the jar resource `/native/<os>-<arch>/<native file name>`, then `java.library.path`. An unavailable candidate allows the next choice. Packaged native files are extracted to a private temporary directory and deleted on process exit. If loading fails, the error names the property and the expected file.
+
+## Maven and Gradle (later)
+
+When the package is on Maven Central, this command installs it. One dependency holds the Java classes and the native library for each platform. No C library is needed.
 
 ```xml
 <dependency>
@@ -27,23 +48,6 @@ Run Java with `--enable-native-access=ALL-UNNAMED`. The jar holds `native/<os>-<
 - windows-x86_64
 
 On another platform the loader error names the platform and the `ricemath.aero-basic.lib` property. Set that property to your own library file to use it.
-
-## Install and run
-
-Use Java 22 or later. The package is `com.ricemath.aerobasic`. It uses the final Foreign Function and Memory API. No JNI, Maven package or third-party Java library is needed.
-
-Get the [Java source and examples](https://github.com/ricemath/ricemath-aero-basic/tree/main/java). Build the C library and compile the Java sources from the repository folder:
-
-```sh
-cargo build --offline --locked --release -j 2 --manifest-path capi/Cargo.toml
-mkdir -p target/java
-javac --release 22 -Xlint:all -Werror -d target/java java/src/main/java/com/ricemath/aerobasic/*.java java/src/test/java/com/ricemath/aerobasic/Example.java
-java --enable-native-access=ALL-UNNAMED -Dricemath.aero-basic.lib="$PWD/target/release/libricemath_aero_basic_capi.so" -cp target/java com.ricemath.aerobasic.Example
-```
-
-On macOS the native file is `libricemath_aero_basic_capi.dylib`. On Windows it is `ricemath_aero_basic_capi.dll`. The Java classes work on each platform with its matching native library.
-
-The loader tries the file named by `ricemath.aero-basic.lib`, then `RICEMATH_AERO_BASIC_LIB`, then the jar resource `/native/<os>-<arch>/<native file name>`, then `java.library.path`. An unavailable candidate allows the next choice. Packaged native files are extracted to a private temporary directory and deleted on process exit. If loading fails, the error names the property and the expected file.
 
 ## Example
 
@@ -704,6 +708,214 @@ Not offered: the 6-series thickness and the 16-series, because Rust does not hav
 ### version
 
 `AeroBasic.version()` returns the native library version as a String.
+
+### Airspeed, temperature, unit and viscosity functions
+
+These 34 functions take plain numbers in SI units (m/s, Pa, K, kg/m^3, m) and return one number. Each has a `double` form and a `float` form. They have no form with an uncertainty in the C library, so Java has none. An input that is not finite or is out of range throws `AeroBasicException` with kind `INVALID_INPUT`. The calls are checked against the reference values of `airspeed.tsv` by `AirspeedTest`. The `_at_altitude` forms take a geopotential altitude in m and read the standard atmosphere.
+
+#### casFromMach
+
+**In plain words:** Calls the C function `cas_from_mach`. **Inputs:** `mach`, `staticPressure`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+
+**Call:** `double AeroBasic.casFromMach(double mach, double staticPressure)`; the `float` form has the same name.
+
+#### casFromMachAtAltitude
+
+**In plain words:** Calls the C function `cas_from_mach_at_altitude`. **Inputs:** `mach`, `altitude`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+
+**Call:** `double AeroBasic.casFromMachAtAltitude(double mach, double altitude)`; the `float` form has the same name.
+
+#### casFromTas
+
+**In plain words:** Calls the C function `cas_from_tas`. **Inputs:** `tas`, `staticPressure`, `temperature`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+
+**Call:** `double AeroBasic.casFromTas(double tas, double staticPressure, double temperature)`; the `float` form has the same name.
+
+#### casFromTasAtAltitude
+
+**In plain words:** Calls the C function `cas_from_tas_at_altitude`. **Inputs:** `tas`, `altitude`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+
+**Call:** `double AeroBasic.casFromTasAtAltitude(double tas, double altitude)`; the `float` form has the same name.
+
+#### compressibilityRatio
+
+**In plain words:** Calls the C function `compressibility_ratio`. **Inputs:** `mach`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+
+**Call:** `double AeroBasic.compressibilityRatio(double mach)`; the `float` form has the same name.
+
+#### dynamicPressure
+
+**In plain words:** Calls the C function `dynamic_pressure`. **Inputs:** `mach`, `staticPressure`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+
+**Call:** `double AeroBasic.dynamicPressure(double mach, double staticPressure)`; the `float` form has the same name.
+
+#### dynamicPressureAtAltitude
+
+**In plain words:** Calls the C function `dynamic_pressure_at_altitude`. **Inputs:** `mach`, `altitude`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+
+**Call:** `double AeroBasic.dynamicPressureAtAltitude(double mach, double altitude)`; the `float` form has the same name.
+
+#### dynamicPressureFromTas
+
+**In plain words:** Calls the C function `dynamic_pressure_from_tas`. **Inputs:** `tas`, `density`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+
+**Call:** `double AeroBasic.dynamicPressureFromTas(double tas, double density)`; the `float` form has the same name.
+
+#### dynamicPressureGamma
+
+**In plain words:** Calls the C function `dynamic_pressure_gamma`. **Inputs:** `mach`, `staticPressure`, `gamma`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+
+**Call:** `double AeroBasic.dynamicPressureGamma(double mach, double staticPressure, double gamma)`; the `float` form has the same name.
+
+#### easFromCas
+
+**In plain words:** Calls the C function `eas_from_cas`. **Inputs:** `cas`, `staticPressure`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+
+**Call:** `double AeroBasic.easFromCas(double cas, double staticPressure)`; the `float` form has the same name.
+
+#### easFromCasAtAltitude
+
+**In plain words:** Calls the C function `eas_from_cas_at_altitude`. **Inputs:** `cas`, `altitude`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+
+**Call:** `double AeroBasic.easFromCasAtAltitude(double cas, double altitude)`; the `float` form has the same name.
+
+#### easFromMach
+
+**In plain words:** Calls the C function `eas_from_mach`. **Inputs:** `mach`, `staticPressure`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+
+**Call:** `double AeroBasic.easFromMach(double mach, double staticPressure)`; the `float` form has the same name.
+
+#### easFromTas
+
+**In plain words:** Calls the C function `eas_from_tas`. **Inputs:** `tas`, `density`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+
+**Call:** `double AeroBasic.easFromTas(double tas, double density)`; the `float` form has the same name.
+
+#### feetToM
+
+**In plain words:** Calls the C function `feet_to_m`. **Inputs:** `feet`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+
+**Call:** `double AeroBasic.feetToM(double feet)`; the `float` form has the same name.
+
+#### impactPressure
+
+**In plain words:** Calls the C function `impact_pressure`. **Inputs:** `mach`, `staticPressure`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+
+**Call:** `double AeroBasic.impactPressure(double mach, double staticPressure)`; the `float` form has the same name.
+
+#### impactPressureAtAltitude
+
+**In plain words:** Calls the C function `impact_pressure_at_altitude`. **Inputs:** `mach`, `altitude`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+
+**Call:** `double AeroBasic.impactPressureAtAltitude(double mach, double altitude)`; the `float` form has the same name.
+
+#### impactPressureGamma
+
+**In plain words:** Calls the C function `impact_pressure_gamma`. **Inputs:** `mach`, `staticPressure`, `gamma`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+
+**Call:** `double AeroBasic.impactPressureGamma(double mach, double staticPressure, double gamma)`; the `float` form has the same name.
+
+#### kinematicViscosity
+
+**In plain words:** Calls the C function `kinematic_viscosity`. **Inputs:** `mu`, `density`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+
+**Call:** `double AeroBasic.kinematicViscosity(double mu, double density)`; the `float` form has the same name.
+
+#### knotsToMs
+
+**In plain words:** Calls the C function `knots_to_ms`. **Inputs:** `knots`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+
+**Call:** `double AeroBasic.knotsToMs(double knots)`; the `float` form has the same name.
+
+#### machFromCas
+
+**In plain words:** Calls the C function `mach_from_cas`. **Inputs:** `cas`, `staticPressure`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+
+**Call:** `double AeroBasic.machFromCas(double cas, double staticPressure)`; the `float` form has the same name.
+
+#### machFromCasAtAltitude
+
+**In plain words:** Calls the C function `mach_from_cas_at_altitude`. **Inputs:** `cas`, `altitude`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+
+**Call:** `double AeroBasic.machFromCasAtAltitude(double cas, double altitude)`; the `float` form has the same name.
+
+#### machFromImpactPressure
+
+**In plain words:** Calls the C function `mach_from_impact_pressure`. **Inputs:** `qc`, `staticPressure`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+
+**Call:** `double AeroBasic.machFromImpactPressure(double qc, double staticPressure)`; the `float` form has the same name.
+
+#### machFromImpactPressureGamma
+
+**In plain words:** Calls the C function `mach_from_impact_pressure_gamma`. **Inputs:** `qc`, `staticPressure`, `gamma`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+
+**Call:** `double AeroBasic.machFromImpactPressureGamma(double qc, double staticPressure, double gamma)`; the `float` form has the same name.
+
+#### machFromTas
+
+**In plain words:** Calls the C function `mach_from_tas`. **Inputs:** `tas`, `temperature`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+
+**Call:** `double AeroBasic.machFromTas(double tas, double temperature)`; the `float` form has the same name.
+
+#### reynoldsNumber
+
+**In plain words:** Calls the C function `reynolds_number`. **Inputs:** `density`, `speed`, `length`, `mu`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+
+**Call:** `double AeroBasic.reynoldsNumber(double density, double speed, double length, double mu)`; the `float` form has the same name.
+
+#### reynoldsPerLength
+
+**In plain words:** Calls the C function `reynolds_per_length`. **Inputs:** `mach`, `staticPressure`, `temperature`, `mu`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+
+**Call:** `double AeroBasic.reynoldsPerLength(double mach, double staticPressure, double temperature, double mu)`; the `float` form has the same name.
+
+#### staticTemperature
+
+**In plain words:** Calls the C function `static_temperature`. **Inputs:** `totalTemperature`, `mach`, `recoveryFactor`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+
+**Call:** `double AeroBasic.staticTemperature(double totalTemperature, double mach, double recoveryFactor)`; the `float` form has the same name.
+
+#### sutherlandViscosity
+
+**In plain words:** Calls the C function `sutherland_viscosity`. **Inputs:** `t`, `muRef`, `tRef`, `s`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+
+**Call:** `double AeroBasic.sutherlandViscosity(double t, double muRef, double tRef, double s)`; the `float` form has the same name.
+
+#### tasFromCas
+
+**In plain words:** Calls the C function `tas_from_cas`. **Inputs:** `cas`, `staticPressure`, `temperature`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+
+**Call:** `double AeroBasic.tasFromCas(double cas, double staticPressure, double temperature)`; the `float` form has the same name.
+
+#### tasFromCasAtAltitude
+
+**In plain words:** Calls the C function `tas_from_cas_at_altitude`. **Inputs:** `cas`, `altitude`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+
+**Call:** `double AeroBasic.tasFromCasAtAltitude(double cas, double altitude)`; the `float` form has the same name.
+
+#### tasFromEas
+
+**In plain words:** Calls the C function `tas_from_eas`. **Inputs:** `eas`, `density`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+
+**Call:** `double AeroBasic.tasFromEas(double eas, double density)`; the `float` form has the same name.
+
+#### tasFromMach
+
+**In plain words:** Calls the C function `tas_from_mach`. **Inputs:** `mach`, `temperature`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+
+**Call:** `double AeroBasic.tasFromMach(double mach, double temperature)`; the `float` form has the same name.
+
+#### tasFromMachAtAltitude
+
+**In plain words:** Calls the C function `tas_from_mach_at_altitude`. **Inputs:** `mach`, `altitude`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+
+**Call:** `double AeroBasic.tasFromMachAtAltitude(double mach, double altitude)`; the `float` form has the same name.
+
+#### totalTemperature
+
+**In plain words:** Calls the C function `total_temperature`. **Inputs:** `staticTemperature`, `mach`, `recoveryFactor`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+
+**Call:** `double AeroBasic.totalTemperature(double staticTemperature, double mach, double recoveryFactor)`; the `float` form has the same name.
 
 ## C coverage and exceptions
 

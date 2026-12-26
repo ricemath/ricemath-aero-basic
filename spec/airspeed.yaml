@@ -45,9 +45,10 @@ formula: "qc/P = (1 + (g-1)/2 M^2)^(g/(g-1)) - 1 for M <= 1; Pt2/P = [(g+1)^2 M^
 range_note: "mach >= 0; pressure, temperature, density > 0; gamma > 1; 0 <= r <= 1; results up to Mach 10 in the inverse of the impact pressure"
 citations:
   - source: "Wikipedia, Impact pressure and Calibrated airspeed (isentropic and Rayleigh pitot relations, air g = 1.4)"
+    work: wiki-pitot-2026
     locator: "missing"
     read: via
-    via: "the task AERO-AIRSPEED-CONVERSIONS-AND-VISCOSITY-RS (text of the task, read 2026-12-24); the NASA and NACA primary reports were not read"
+    via: "the text that asked for this function, read 2026-12-24; the NASA and NACA primary reports were not read"
   - source: "Equivalent airspeed, dynamic pressure, total temperature and the true airspeed (derived in the task text)"
     locator: "missing"
     read: none

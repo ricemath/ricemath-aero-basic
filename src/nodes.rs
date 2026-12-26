@@ -91,6 +91,12 @@ use crate::{TrailingEdge, naca4_surface};
 ///
 /// - [`crate::naca4_surface`] — individual surface points.
 /// - [`crate::hess_smith`] — flow solution using this node order.
+///
+/// # References
+///
+/// Method: `docs/methods/nodes.md#naca4_nodes`.
+///
+/// Not complete: depends on `naca4_surface`, which is not complete.
 pub fn naca4_nodes<T: Float>(
     m: T,
     p: T,

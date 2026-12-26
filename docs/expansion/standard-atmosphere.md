@@ -51,7 +51,9 @@ six functions now. Go replays `tests/fixtures/atmosphere.tsv` in place and tests
 (`excel/`) has them too (`STANDARD_ATMOSPHERE` and five more; the replay of `excel/tests/replay.test.ts` covers them through the
 wasm results). Ada (`ada/`) does not have them yet: a dependent continuation task must add them.
 
-Not done yet, with the reason: COBOL (`cobol/`) and the Excel XLL (`excel-xll/`). Their tables and tests
+The Excel XLL (`excel-xll/`) has the six functions now: `harness.c` replays `tests/fixtures/atmosphere.tsv` through them.
+
+Not done yet, with the reason: COBOL (`cobol/`). Its tables and tests
 did not fit in the time of the run; a dependent continuation task must add them. The tests of R, MATLAB,
 Octave and Fortran were written but not run in this run; the gate runs them where the tools exist.
 The six functions have no uncertain form in any language.

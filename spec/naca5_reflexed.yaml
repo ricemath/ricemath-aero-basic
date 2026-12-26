@@ -14,9 +14,11 @@ formula: "K = k2/k1 = (3 (m - p)^2 - m^3) / (1 - m)^3; yc = (k1/6)[(x-m)^3 - K (
 range_note: "designation in {221, 231, 241, 251}; design_cl in (0, 2]; t in (0, 1]; x in [0, 1]; scale floor 0.01"
 citations:
   - source: "Jacobs, E. N. and Pinkerton, R. M., NACA Report 537 (1935), reflexed mean line equations and Table I (docs/sources/naca-report-537.pdf; work of the US Government)"
+    work: jacobs1935
     locator: "p. 522, the reflexed mean line equations, the ratio k2/k1 and Table I (m, k1)"
     read: direct
   - source: "Ladson, C. L. et al., NASA TM 4741 (1996), 3-digit reflex camber line (docs/sources/nasa-tm-4741.pdf)"
+    work: ladson1996
     locator: "p. 8, the 3-digit reflex equations and the table of m, r, k1, k2/k1"
     read: direct
   - source: "mpmath (BSD-3-Clause), mpmath 1.3.0"

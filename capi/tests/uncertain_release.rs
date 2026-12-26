@@ -3,6 +3,9 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+mod tool_present;
+use tool_present::tool_present;
+
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
 }
@@ -41,6 +44,9 @@ fn packaged_consumers_compile() {
     let second = "#include \"ricemath_aero_basic_uncertain.h\"\n";
     std::fs::write(dir.join("second.h"), second).unwrap();
     for (cc, std, ext) in [("cc", "-std=c99", "c"), ("c++", "-std=c++11", "cpp")] {
+        if !tool_present(cc, "--version") {
+            continue;
+        }
         for (name, body) in [("plain", plain_only), ("both", both)] {
             let src = dir.join(format!("{name}.{ext}"));
             std::fs::write(&src, body).unwrap();
@@ -64,6 +70,9 @@ fn packaged_consumers_compile() {
 /// Given the example program, when it is built with C99 and run, then it shows the note checks.
 #[test]
 fn example_checks_status_and_note() {
+    if !tool_present("cc", "--version") {
+        return;
+    }
     let lib = root().join("target/debug/libricemath_aero_basic_capi.a");
     if !lib.exists() {
         let status = Command::new(env!("CARGO"))

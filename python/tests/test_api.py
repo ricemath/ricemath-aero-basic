@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pyrmathaerobasic as aero
 import pytest
-from pyrmathaerobasic import _types
+from pyrmathaerobasic import _types, _uncertain
 from support import LAYERS, ROOT, layer
 
 SYSTEM = [[2.0, 1.0, 3.0], [1.0, 3.0, 5.0]]
@@ -258,3 +258,50 @@ def test_naca_family_references(name: str) -> None:
         ):
             with pytest.raises(aero.InvalidInputError):
                 getattr(module, function + suffix)(*args)
+
+
+def test_uncertain_airspeed_functions() -> None:
+    """The four uncertain airspeed functions propagate via the C library and reject bad inputs."""
+
+    class U:
+        def __init__(self, nominal: float, std_dev: float) -> None:
+            self.nominal = nominal
+            self.std_dev = std_dev
+
+        def __sub__(self, other: float) -> "U":
+            return U(self.nominal - other, self.std_dev)
+
+        def __rmul__(self, other: float) -> "U":
+            return U(other * self.nominal, abs(other) * self.std_dev)
+
+        def __radd__(self, other: float) -> "U":
+            return U(other + self.nominal, self.std_dev)
+
+        def __add__(self, other: "U") -> "U":
+            return U(self.nominal + other.nominal, math.hypot(self.std_dev, other.std_dev))
+
+    def plain_reject(*_args: object, **_kwargs: object) -> object:
+        raise TypeError
+
+    m1 = _uncertain.wrap("mach_from_impact_pressure", plain_reject)(
+        U(13861.45, 30.0), U(26436.0, 40.0)
+    )
+    assert abs(m1.nominal - 0.8) < 1e-6
+    assert m1.std_dev > 0.0
+    m2 = _uncertain.wrap("cas_from_mach", plain_reject)(U(0.8, 0.01), U(26436.0, 50.0))
+    assert abs(m2.nominal - 146.9843256) < 1e-3
+    assert m2.std_dev > 0.0
+    m3 = _uncertain.wrap("tas_from_cas", plain_reject)(
+        U(150.0, 1.0), U(26436.0, 100.0), U(223.15, 1.0)
+    )
+    assert m3.nominal > 150.0
+    assert m3.std_dev > 0.0
+    m4 = _uncertain.wrap("total_temperature", plain_reject)(
+        U(223.15, 0.5), U(0.8, 0.01), U(0.9, 0.02)
+    )
+    assert abs(m4.nominal - 248.85688) < 1e-4
+    assert m4.std_dev > 0.0
+    with pytest.raises(aero.InvalidInputError):
+        _uncertain.wrap("mach_from_impact_pressure", plain_reject)(U(-1.0, 1.0), U(26436.0, 1.0))
+    with pytest.raises(aero.NotFiniteError):
+        _uncertain.wrap("mach_from_impact_pressure", plain_reject)(U(0.0, 1.0), U(26436.0, 1.0))
