@@ -52,7 +52,7 @@ sub close_to {
 
 sub replay_naca5 {
     my ($r) = @_;
-    my @a = split /,/msx, $r->{args};
+    my @a   = split /,/msx, $r->{args};
     my $got
         = $r->{function} eq 'naca5_reflex_constants' ? naca5_reflex_constants( $a[0] )
         : $r->{function} eq 'naca5_reflex_camber'    ? naca5_reflex_camber(@a)
@@ -73,7 +73,7 @@ sub replay_naca5 {
 replay_naca5($_) for rows('naca5_reflexed.tsv');
 
 sub replay_naca6 {
-    my ($r) = @_;
+    my ($r)  = @_;
     my @a    = split /,/msx, $r->{args};
     my $g    = $r->{function} eq 'naca6_mean_line_g_h';
     my $got  = $g ? naca6_mean_line_g_h( $a[0] ) : naca6_mean_line(@a);
@@ -111,7 +111,7 @@ sub replay_lifting_line {
 replay_lifting_line($_) for rows('lifting_line_general.tsv');
 
 sub replay_vlm {
-    my ($r) = @_;
+    my ($r)    = @_;
     my @f      = split /,/msx, $r->{args};
     my @slopes = $f[10] eq q{-} ? () : split /;/msx, $f[10];
     my $n      = $f[5] * $f[6];
@@ -139,10 +139,10 @@ sub replay_thickness {
     return;
 }
 replay_thickness($_) for rows('naca6_thickness.tsv');
-ok( naca6_thickness_max(64) > 0.3, 'naca6_thickness_max is above 0.3' );
-ok( naca6_leading_edge_radius( 63, 0.09 ) > 0, 'the radius is positive' );
+ok( naca6_thickness_max(64) > 0.3,                      'naca6_thickness_max is above 0.3' );
+ok( naca6_leading_edge_radius( 63, 0.09 ) > 0,          'the radius is positive' );
 ok( naca6_surface( 64, 0.12, 1.0, 0.4, 0.5 )->{yu} > 0, 'the upper surface is above 0' );
-ok( dies { naca6_thickness( 62, 0.12, 0.5 ) }, 'family 62 is refused' );
+ok( dies { naca6_thickness( 62, 0.12, 0.5 ) },          'family 62 is refused' );
 
 # A bad input gives the error of the language.
 ok( dies { naca5_reflex_constants(210) }, 'reflex designation 210 is refused' );
