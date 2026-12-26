@@ -91,9 +91,12 @@ package body Naca6_Thickness_Tests is
       Xm : Long_Float;
       Rd : Long_Float;
       Q  : N6T.Quad;
+      P  : N6T.Pair;
       Ok : Boolean;
       E  : Error;
    begin
+      N6T.Naca6_Thickness (N6T.S64, 0.12, 0.4, P, Ok, E);
+      Assert (Ok and then abs (P (0) - 0.0598) < 1.0E-3, "docs example");
       for F in N6T.Family loop
          N6T.Naca6_Thickness_Max (F, Xm, Ok, E);
          Assert (Ok and then Xm > 0.3 and then Xm < 0.5, "max place");

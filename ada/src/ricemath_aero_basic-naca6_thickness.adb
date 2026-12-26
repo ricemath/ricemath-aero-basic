@@ -242,15 +242,11 @@ is
    end Naca6_Thickness_Max;
 
    procedure Naca6_Leading_Edge_Radius
-     (F      : Family;
-      T      : Real;
-      Result : out Real;
-      Ok     : out Boolean;
-      E      : out Error)
+     (F : Family; T : Real; Result : out Real; Ok : out Boolean; E : out Error)
    is
-      A                 : constant List := Coeffs_Of (F);
-      R                 : Long_Float;
-      Psi0, E1, S2, Nf  : Long_Float := 0.0;
+      A                : constant List := Coeffs_Of (F);
+      R                : Long_Float;
+      Psi0, E1, S2, Nf : Long_Float := 0.0;
    begin
       Result := 0.0;
       Check_T (T, Ok, E);
