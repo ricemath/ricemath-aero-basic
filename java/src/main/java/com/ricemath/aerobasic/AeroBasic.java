@@ -135,9 +135,15 @@ public final class AeroBasic {
      * @param speedOfSound the speed of sound in m/s
      */
     public record AtmosphereF(float temperature, float pressure, float density, float speedOfSound) {}
-    /** Half thickness and slope of a NACA 6-series section. */
+    /** Half thickness and slope of a NACA 6-series section.
+     * @param y the half thickness
+     * @param slope the slope
+     */
     public record Thickness6(double y, double slope) {}
-    /** Single precision half thickness and slope of a NACA 6-series section. */
+    /** Single precision half thickness and slope of a NACA 6-series section.
+     * @param y the half thickness
+     * @param slope the slope
+     */
     public record Thickness6F(float y, float slope) {}
     /** Result values in the order of the C output.
      * @param yc the yc component
@@ -935,7 +941,7 @@ public final class AeroBasic {
      * @param family the C family argument
      * @return the computed result
      */
-    public static float naca6ThicknessMax(int family) {
+    public static float naca6ThicknessMaxF32(int family) {
         try (var c = new Call()) {
             float[] out = new float[1];
             c.run("naca6_thickness_max_f32", family, c.array(out));

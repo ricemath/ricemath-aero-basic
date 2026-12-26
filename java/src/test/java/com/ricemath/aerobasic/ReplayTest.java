@@ -72,6 +72,26 @@ public final class ReplayTest {
                 }
             }
         }
+        for (String line : Files.readAllLines(Path.of("tests/data/naca6_thickness.tsv"))) {
+            if (line.startsWith("#") || line.startsWith("function") || line.isBlank()) continue;
+            String[] r = line.split("\t");
+            String[] v = r[2].split(",");
+            int family = Integer.parseInt(v[0]);
+            double t = Double.parseDouble(v[1]) / 100, x = Double.parseDouble(v[2]) / 100;
+            double want = Double.parseDouble(r[4]), tol = Double.parseDouble(r[5]) * 1e-5;
+            BindingTest.check(Math.abs(AeroBasic.naca6Thickness(family, t, x).y() - want) <= tol, "naca6 thickness " + line);
+            BindingTest.check(Math.abs(AeroBasic.naca6Thickness(family, (float) t, (float) x).y() - want) <= tol + 1e-6, "naca6 thickness f32 " + line);
+            count++;
+        }
+        BindingTest.check(AeroBasic.naca6ThicknessMax(64) > 0.3, "naca6 thickness max");
+        BindingTest.check(AeroBasic.naca6LeadingEdgeRadius(63, 0.09) > 0, "naca6 radius");
+        BindingTest.check(AeroBasic.naca6Surface(64, 0.12, 1.0, 0.4, 0.5).yu() > 0, "naca6 surface");
+        try {
+            AeroBasic.naca6Thickness(62, 0.12, 0.5);
+            throw new AssertionError("unknown 6-series family accepted");
+        } catch (AeroBasicException e) {
+            BindingTest.check(e.kind().name().equals("INVALID_INPUT"), "invalid family error");
+        }
         try {
             AeroBasic.naca5ReflexConstants(210);
             throw new AssertionError("unsupported reflexed designation accepted");
