@@ -212,6 +212,71 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PY
 
+step "crates.io package: unpack and run its tests as a user gets it (no python3, node or git)"
+python3 -I - "$PWD" <<'PY'
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+from pathlib import Path
+
+repo = Path(sys.argv[1])
+CRATE = "ricemath-aero-basic"
+
+
+def fail(message):
+    raise SystemExit(f"gate: ERROR: package test: {message}")
+
+
+def run(command, **kwargs):
+    return subprocess.run(command, capture_output=True, text=True, check=False, **kwargs)
+
+
+made = run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline"], cwd=repo)
+if made.returncode != 0:
+    fail(f"cargo package failed (exit {made.returncode}): {made.stderr.strip()}")
+crates = sorted((repo / "target" / "package").glob(f"{CRATE}-*.crate"))
+if len(crates) != 1:
+    fail(f"expected exactly one .crate file of {CRATE}, found {len(crates)}")
+work = Path(tempfile.mkdtemp(prefix="aero-package-test-"))
+try:
+    unpacked = work / "unpacked"
+    unpacked.mkdir()
+    with tarfile.open(crates[0], "r:gz") as tar:
+        tar.extractall(unpacked)
+    roots = [p for p in unpacked.iterdir() if p.is_dir()]
+    if len(roots) != 1:
+        fail("the package has not exactly one top folder")
+    bindir = work / "bin"
+    bindir.mkdir()
+    for name in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+        found = shutil.which(name)
+        if found is None:
+            fail(f"required tool {name} is not installed")
+        os.symlink(found, bindir / name)
+    for name in ("python3", "node", "git"):
+        stub = bindir / name
+        stub.write_text(f"#!/bin/sh\necho 'gate: {name} is not available in the package test' >&2\nexit 127\n")
+        stub.chmod(0o755)
+    env = {key: value for key, value in os.environ.items() if key not in ("CARGO_TARGET_DIR",)}
+    env["PATH"] = str(bindir)
+    env["CARGO_TARGET_DIR"] = str(repo / "target" / "package-test")
+    result = run(["cargo", "test", "--offline"], cwd=roots[0], env=env)
+    if result.returncode != 0:
+        print(result.stdout)
+        print(result.stderr, file=sys.stderr)
+        fail(f"cargo test in the unpacked package failed (exit {result.returncode})")
+    total = sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", result.stdout))
+    print(f"package test: {total} tests passed in the unpacked package")
+    if total == 0:
+        fail("no test ran in the unpacked package")
+finally:
+    shutil.rmtree(work, ignore_errors=True)
+PY
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
