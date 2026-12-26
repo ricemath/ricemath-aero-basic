@@ -32,8 +32,8 @@ end
 
 %!test
 %! % Given valid inputs, when the other forms run, then the values are positive.
-%! assert(ricemath.aerobasic.naca6_thickness_max(64).value > 0.3);
-%! assert(ricemath.aerobasic.naca6_leading_edge_radius(63, 0.09).value > 0);
+%! assert(ricemath.aerobasic.naca6_thickness_max(64) > 0.3);
+%! assert(ricemath.aerobasic.naca6_leading_edge_radius(63, 0.09) > 0);
 %! s = ricemath.aerobasic.naca6_surface(64, 0.12, 1, 0.4, 0.5);
 %! assert(s.yu > 0);
 
