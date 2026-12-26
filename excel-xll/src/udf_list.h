@@ -75,3 +75,7 @@ UDF(tas_from_eas, "TAS_FROM_EAS", SHAPE_D2_SCALAR, "QBB$", "eas,density", "True 
 UDF(tas_from_mach, "TAS_FROM_MACH", SHAPE_D2_SCALAR, "QBB$", "mach,temperature", "True air speed in m/s. mach dimensionless; temperature in K.")
 UDF(tas_from_mach_at_altitude, "TAS_FROM_MACH_AT_ALTITUDE", SHAPE_D2_SCALAR, "QBB$", "mach,altitude", "True air speed in m/s in the standard atmosphere. mach dimensionless; altitude geopotential in m.")
 UDF(total_temperature, "TOTAL_TEMPERATURE", SHAPE_D3_REAL_SCALAR, "QBBB$", "static_temperature,mach,recovery_factor", "Total temperature in K. static_temperature in K; mach dimensionless; recovery_factor dimensionless.")
+UDF(naca6_thickness, "NACA6_THICKNESS", SHAPE_FAM2_ROW2, "QBBB$", "family,t,x", "NACA 6-series half thickness: one row y, slope (chord units, dimensionless). family 63, 64, 65 or 66; t thickness ratio; x in [0,1].")
+UDF(naca6_thickness_max, "NACA6_THICKNESS_MAX", SHAPE_FAM0, "QB$", "family", "NACA 6-series x of the maximum thickness at t = 0.12 (chord units). family 63, 64, 65 or 66.")
+UDF(naca6_leading_edge_radius, "NACA6_LEADING_EDGE_RADIUS", SHAPE_FAM1, "QBB$", "family,t", "NACA 6-series leading edge radius (chord units). family 63, 64, 65 or 66; t thickness ratio.")
+UDF(naca6_surface, "NACA6_SURFACE", SHAPE_FAM4_ROW4, "QBBBBB$", "family,t,a,design_cl,x", "NACA 6-series surface point: one row xu, yu, xl, yl (chord units). family 63, 64, 65 or 66; t thickness ratio; a loaded fraction of chord; design_cl design lift coefficient; x in [0,1].")
