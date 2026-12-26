@@ -29,6 +29,10 @@ internal static partial class Dispatch
             case "naca5_reflex_surface": return Flat(Aero.Naca5ReflexSurface((int)a[0], (double)a[1], (double)a[2], (double)a[3], te));
             case "naca6_mean_line": return Flat(Aero.Naca6MeanLine((double)a[0], (double)a[1], (double)a[2]));
             case "naca6_mean_line_g_h": return Flat(Aero.Naca6MeanLineGH((double)a[0]));
+            case "naca6_thickness": return Flat(Aero.Naca6Thickness((int)a[0], (double)a[1], (double)a[2]));
+            case "naca6_thickness_max": return Flat(Aero.Naca6ThicknessMax((int)a[0]));
+            case "naca6_leading_edge_radius": return Flat(Aero.Naca6LeadingEdgeRadius((int)a[0], (double)a[1]));
+            case "naca6_surface": return Flat(Aero.Naca6Surface((int)a[0], (double)a[1], (double)a[2], (double)a[3], (double)a[4]));
             case "thin_naca4": return Flat(Aero.ThinNaca4((double)a[0], (double)a[1], (double)a[2]));
             case "thin_naca4_fourier": return Flat(Aero.ThinNaca4Fourier((double)a[0], (double)a[1], (uint)n));
             case "vlm": return Flat(Aero.Vlm((double)a[0], (double)a[1], (double)a[2], (double)a[3], n, new double[n * (n + 1)]));
@@ -109,6 +113,10 @@ internal static partial class Dispatch
             case "naca5_reflex_surface": return Flat(Aero.Naca5ReflexSurface((int)a[0], (float)a[1], (float)a[2], (float)a[3], te));
             case "naca6_mean_line": return Flat(Aero.Naca6MeanLine((float)a[0], (float)a[1], (float)a[2]));
             case "naca6_mean_line_g_h": return Flat(Aero.Naca6MeanLineGH((float)a[0]));
+            case "naca6_thickness": return Flat(Aero.Naca6Thickness((int)a[0], (float)a[1], (float)a[2]));
+            case "naca6_thickness_max": return Flat(Aero.Naca6ThicknessMaxF32((int)a[0]));
+            case "naca6_leading_edge_radius": return Flat(Aero.Naca6LeadingEdgeRadius((int)a[0], (float)a[1]));
+            case "naca6_surface": return Flat(Aero.Naca6Surface((int)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4]));
             case "thin_naca4": return Flat(Aero.ThinNaca4((float)a[0], (float)a[1], (float)a[2]));
             case "thin_naca4_fourier": return Flat(Aero.ThinNaca4Fourier((float)a[0], (float)a[1], (uint)n));
             case "vlm": return Flat(Aero.Vlm((float)a[0], (float)a[1], (float)a[2], (float)a[3], n, new float[n * (n + 1)]));

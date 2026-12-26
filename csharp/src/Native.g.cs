@@ -170,6 +170,38 @@ internal static unsafe partial class Native
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_naca6_thickness(int family, double t, double x, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_naca6_thickness_f32(int family, float t, float x, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_naca6_thickness_max(int family, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_naca6_thickness_max_f32(int family, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_naca6_leading_edge_radius(int family, double t, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_naca6_leading_edge_radius_f32(int family, float t, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_naca6_surface(int family, double t, double a, double designCl, double x, double* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_aerobasic_naca6_surface_f32(int family, float t, float a, float designCl, float x, float* @out, NativeDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     internal static partial int rm_aerobasic_thin_naca4(double m, double p, double alpha, double* @out, NativeDetail* detail);
 
     [LibraryImport(Library)]

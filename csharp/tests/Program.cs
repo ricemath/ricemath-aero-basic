@@ -157,6 +157,23 @@ void Replay()
         }
     }
 
+    foreach (string line in Rows("tests/data/naca6_thickness.tsv"))
+    {
+        string[] r = line.Split('\t');
+        double[] a = [.. r[2].Split(',').Select(Dispatch.Number)];
+        double want = Dispatch.Number(r[4]);
+        double tol = Dispatch.Number(r[5]) * 1e-5;
+        double y = Aero.Naca6Thickness((int)a[0], a[1] / 100, a[2] / 100).V0;
+        Check(Math.Abs(y - want) <= tol, "naca6 thickness: " + line);
+        float yf = Aero.Naca6Thickness((int)a[0], (float)(a[1] / 100), (float)(a[2] / 100)).V0;
+        Check(Math.Abs(yf - want) <= tol + 1e-6, "naca6 thickness f32: " + line);
+    }
+    Check(Aero.Naca6ThicknessMax(64) > 0.3, "naca6 thickness max");
+    Check(Aero.Naca6LeadingEdgeRadius(63, 0.09) > 0, "naca6 radius");
+    Check(Aero.Naca6Surface(64, 0.12, 1.0, 0.4, 0.5).V1 > 0, "naca6 surface");
+    var badFamily = Assert<AeroBasicException>(() => Aero.Naca6Thickness(62, 0.12, 0.5));
+    Check(badFamily.Kind == ErrorKind.InvalidInput, "an unknown 6-series family is rejected");
+
     double[] xs = [0, 0.5, 1];
     double[] us = [1, 1, 1];
     Check(Math.Abs(Aero.ThwaitesTheta(xs, us, 3, 1e-5) - Aero.ThwaitesTheta(xs, us, 3, 1e-5)) == 0, "thwaites theta repeats");
