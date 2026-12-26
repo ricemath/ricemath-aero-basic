@@ -585,9 +585,14 @@ mod tests {
             .collect();
         // The import-free wasm ABI cannot pass a section callback; the page explains it.
         let mut expected = exports;
+        let doc = include_str!("../../docs/wasm.md");
         assert!(expected.remove("lifting_line_nonlinear"));
-        assert!(include_str!("../../docs/wasm.md")
-            .contains("Not in this language: lifting_line_nonlinear"));
+        assert!(doc.contains("Not in this language: lifting_line_nonlinear"));
+        // The 6-series thickness forms are not in the module yet; the page says so.
+        for name in ["naca6_thickness", "naca6_thickness_max", "naca6_leading_edge_radius", "naca6_surface"] {
+            assert!(expected.remove(name), "{name}");
+            assert!(doc.contains(&format!("Not in this language: {name}")), "{name}");
+        }
         assert_eq!(names, expected);
         assert_eq!((FUNCTION_NAMES.len(), rm_aerobasic_wasm_function_count()), (names.len(), 75));
         // Existing function numbers stay stable as C exports and bindings grow.

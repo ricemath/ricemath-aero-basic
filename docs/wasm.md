@@ -373,3 +373,19 @@ The packed `call` ABI appends function 28 `lifting_line_general` with arguments 
 The WebAssembly module has the six standard atmosphere functions as function numbers 35 to 40: `standard_atmosphere` (result `T`, `P`, `rho`, `a`), `geopotential_altitude`, `geometric_altitude`, `pressure_altitude`, `density_altitude` and `prandtl_glauert`. They have no measured form.
 
 The module has the 34 airspeed and viscosity functions as function numbers 41 to 74, in the order of the C export lines from `impact_pressure_gamma` to `reynolds_per_length`. Each has one result and no measured form. The JavaScript page `wasm/js/README.md` has a section with a checked example for each.
+
+Not in this language: naca6_thickness
+
+`naca6_thickness` is not in the WebAssembly module yet. The function numbers of the module stay stable, and no number is set for it. Use the C library or another language page.
+
+Not in this language: naca6_thickness_max
+
+`naca6_thickness_max` is not in the WebAssembly module yet. The function numbers of the module stay stable, and no number is set for it. Use the C library or another language page.
+
+Not in this language: naca6_leading_edge_radius
+
+`naca6_leading_edge_radius` is not in the WebAssembly module yet. The function numbers of the module stay stable, and no number is set for it. Use the C library or another language page.
+
+Not in this language: naca6_surface
+
+`naca6_surface` is not in the WebAssembly module yet. The function numbers of the module stay stable, and no number is set for it. Use the C library or another language page.
