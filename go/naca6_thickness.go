@@ -189,7 +189,7 @@ func Naca6LeadingEdgeRadius[T Float](family Naca6Family, t T) (T, error) {
 	if err != nil {
 		return 0, err
 	}
-	if err := checkNaca6T(t); err != nil {
+	if err = checkNaca6T(t); err != nil {
 		return 0, err
 	}
 	r, err := naca6SolveR(a, float64(t))
@@ -218,7 +218,7 @@ func Naca6Surface[T Float](family Naca6Family, t, a, designCl, x T) ([4]T, error
 	if _, err := naca6CoeffsOf(family); err != nil {
 		return [4]T{}, err
 	}
-	if err := checkNaca6T(t); err != nil {
+	if err = checkNaca6T(t); err != nil {
 		return [4]T{}, err
 	}
 	mean, err := Naca6MeanLine(a, designCl, x)
