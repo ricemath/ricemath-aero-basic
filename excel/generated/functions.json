@@ -1014,6 +1014,116 @@
       }
     },
     {
+      "id": "NACA6_THICKNESS",
+      "name": "NACA6_THICKNESS",
+      "description": "Returns the half thickness and slope of a NACA 63, 64, 65 or 66 section.",
+      "parameters": [
+        {
+          "name": "family",
+          "description": "Family number: 63, 64, 65 or 66.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Thickness/chord, finite in [0.06, 0.21].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Position in chord units, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NACA6_THICKNESS_MAX",
+      "name": "NACA6_THICKNESS_MAX",
+      "description": "Returns the position of the largest thickness of a NACA 6-series section at t = 0.12.",
+      "parameters": [
+        {
+          "name": "family",
+          "description": "Family number: 63, 64, 65 or 66.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NACA6_LEADING_EDGE_RADIUS",
+      "name": "NACA6_LEADING_EDGE_RADIUS",
+      "description": "Returns the leading edge radius of a NACA 6-series section.",
+      "parameters": [
+        {
+          "name": "family",
+          "description": "Family number: 63, 64, 65 or 66.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Thickness/chord, finite in [0.06, 0.21].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NACA6_SURFACE",
+      "name": "NACA6_SURFACE",
+      "description": "Returns upper and lower surface points of a NACA 6-series section.",
+      "parameters": [
+        {
+          "name": "family",
+          "description": "Family number: 63, 64, 65 or 66.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Thickness/chord, finite in [0.06, 0.21].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Dimensionless loaded chord fraction, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "design_cl",
+          "description": "Dimensionless design lift, finite in (0, 2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Position in chord units, finite in (0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "NACA6_MEAN_LINE_G_H",
       "name": "NACA6_MEAN_LINE_G_H",
       "description": "Returns the dimensionless g and h of a 6-series mean line.",

@@ -1,5 +1,5 @@
 import { AeroBasicError, STATUS } from "../../wasm/js/aero-basic.js";
-import type { TrailingEdge } from "../../wasm/js/aero-basic.js";
+import type { Naca6Family, TrailingEdge } from "../../wasm/js/aero-basic.js";
 import { call, engine } from "./engine.ts";
 
 export function invalid(name: string, reason: string): never {
@@ -83,7 +83,7 @@ function integer(name: string, value: number): number {
 // Field order is explicit at each call, independent of object property order.
 function naca6Family(family: number): Naca6Family {
   if (family === 63 || family === 64 || family === 65 || family === 66) return family;
-  throw errorCell("#NUM!", "family must be 63, 64, 65 or 66");
+  return invalid("family", "must be 63, 64, 65 or 66");
 }
 function row<T>(value: T, ...fields: (keyof T)[]): T[keyof T][][] {
   return [fields.map((field) => value[field])];
