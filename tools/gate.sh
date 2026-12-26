@@ -761,7 +761,9 @@ fi
 if have_go "Go tests"; then
 step "Go: tests with the race detector, benchmarks once"
 if command -v cc >/dev/null 2>&1; then
-  (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
+  # The C comparison needs the tag ricemath_capi; without it the cgo files are left out and the tests would skip silently.
+  test -n "$(cd go && go list -tags ricemath_capi -f '{{join .CgoFiles " "}}' ./cgo)" || fail "go/cgo has no cgo files with the tag ricemath_capi"
+  (cd go && CGO_ENABLED=1 go test -tags ricemath_capi -race -count=1 ./... && CGO_ENABLED=1 go test -tags ricemath_capi -run '^$' -bench . -benchtime 1x ./...)
 else
   echo "SKIPPED: cc is not installed; Go race detector and cgo package"
   (cd go && CGO_ENABLED=0 go test -count=1 ./... && CGO_ENABLED=0 go test -run '^$' -bench . -benchtime 1x ./...)
