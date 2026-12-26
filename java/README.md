@@ -695,7 +695,49 @@ Float arguments and a `SectionF` callback select `WingMomentF`.
 
 **Call:** `Naca6GH AeroBasic.naca6MeanLineGH(double a)`.
 
-Not offered: the 6-series thickness and the 16-series, because Rust does not have them.
+### naca6Thickness
+
+**In plain words:** Half thickness and slope of a NACA 6-series section at one place along the chord.
+
+**Inputs:** `family` (63, 64, 65 or 66), `t` (thickness, fraction of the chord), `x` (fraction of the chord).
+
+**Result:** two numbers: half thickness `y` and `slope`. **Errors:** a family or value out of range raises `AeroBasicException`.
+
+**Example:** `AeroBasic.naca6Thickness(64, 0.12, 0.5).y()` is checked against the reference file `tests/data/naca6_thickness.tsv` by `ReplayTest`.
+
+**Call:** `Thickness6 AeroBasic.naca6Thickness(int family, double t, double x)`. A `float` form exists.
+
+### naca6ThicknessMax
+
+**In plain words:** The place of the largest thickness of a NACA 6-series family at t = 0.12.
+
+**Inputs:** `family` (63, 64, 65 or 66).
+
+**Result:** one number, x as a fraction of the chord. **Errors:** a wrong family raises `AeroBasicException`.
+
+**Call:** `double AeroBasic.naca6ThicknessMax(int family)`. The `float` form is `naca6ThicknessMaxF32`.
+
+### naca6LeadingEdgeRadius
+
+**In plain words:** The leading edge radius of a NACA 6-series section.
+
+**Inputs:** `family` (63, 64, 65 or 66), `t` (thickness, fraction of the chord).
+
+**Result:** one number, as a fraction of the chord. **Errors:** a value out of range raises `AeroBasicException`.
+
+**Call:** `double AeroBasic.naca6LeadingEdgeRadius(int family, double t)`. A `float` form exists.
+
+### naca6Surface
+
+**In plain words:** Upper and lower surface points of a NACA 6-series section at one place along the chord.
+
+**Inputs:** `family` (63, 64, 65 or 66), `t`, `a` (mean line type a), `designCl`, `x`.
+
+**Result:** four numbers: `xu`, `yu`, `xl`, `yl`. **Errors:** a value out of range raises `AeroBasicException`.
+
+**Call:** `Surface AeroBasic.naca6Surface(int family, double t, double a, double designCl, double x)`. A `float` form exists.
+
+Not offered: the 16-series, because Rust does not have it.
 
 ### errorKind
 

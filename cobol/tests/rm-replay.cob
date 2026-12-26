@@ -80,6 +80,9 @@
            MOVE "tests/data/naca6.tsv" TO WS-FILE-NAME
            MOVE 2 TO WS-LAYOUT
            PERFORM REPLAY-FILE
+           MOVE "tests/data/naca6_thickness.tsv" TO WS-FILE-NAME
+           MOVE 4 TO WS-LAYOUT
+           PERFORM REPLAY-FILE
            MOVE "tests/data/vlm_general.tsv" TO WS-FILE-NAME
            MOVE 3 TO WS-LAYOUT
            PERFORM REPLAY-FILE
@@ -123,6 +126,7 @@
                    MOVE WS-F(6) TO WS-TXT
                    MOVE WS-F(8) TO WS-K-TXT
                WHEN 2
+               WHEN 4
                    MOVE WS-F(3) TO WS-ARGS
                    MOVE WS-F(4) TO WS-IDX-TXT
                    MOVE WS-F(5) TO WS-TXT
@@ -183,6 +187,15 @@
                        USING BY VALUE RM-NUM(1)
                              BY REFERENCE RM-OUT-TABLE RM-ERROR
                        RETURNING WS-RC
+               WHEN "naca6_thickness"
+      *> the file holds thickness and place in percent of the chord
+                   MOVE RM-NUM(1) TO WS-D
+                   COMPUTE RM-NUM(2) = RM-NUM(2) / 100
+                   COMPUTE RM-NUM(3) = RM-NUM(3) / 100
+                   CALL STATIC "rm_aerobasic_naca6_thickness"
+                       USING BY VALUE WS-D RM-NUM(2) RM-NUM(3)
+                             BY REFERENCE RM-OUT-TABLE RM-ERROR
+                       RETURNING WS-RC
                WHEN "vlm_general"
                    PERFORM CALL-VLM-GENERAL
                WHEN OTHER
@@ -220,10 +233,14 @@
                END-IF
                COMPUTE WS-BOUND = 1.0E-10 * WS-ABS
            ELSE
-               IF WS-ABS < 0.01
-                   MOVE 0.01 TO WS-ABS
+               IF WS-LAYOUT = 4
+                   COMPUTE WS-BOUND = WS-K * 1.0E-5
+               ELSE
+                   IF WS-ABS < 0.01
+                       MOVE 0.01 TO WS-ABS
+                   END-IF
+                   COMPUTE WS-BOUND = WS-K * WS-EPS * WS-ABS
                END-IF
-               COMPUTE WS-BOUND = WS-K * WS-EPS * WS-ABS
            END-IF
            IF WS-DIFF > WS-BOUND
                DISPLAY "DBG " WS-DIFF " " WS-BOUND " " WS-K " " WS-ABS
@@ -354,6 +371,20 @@
               OR RM-FIELD(1:12) NOT = "aspect_ratio"
                DISPLAY "invalid input check failed"
                ADD 1 TO WS-FAILS
+           END-IF
+      *> family 62 is no 6-series family: kind INVALID-INPUT
+           MOVE 62 TO WS-D
+           MOVE 0.12 TO RM-NUM(2)
+           MOVE 0.5 TO RM-NUM(3)
+           CALL STATIC "rm_aerobasic_naca6_thickness"
+               USING BY VALUE WS-D RM-NUM(2) RM-NUM(3)
+                     BY REFERENCE RM-OUT-TABLE RM-ERROR
+               RETURNING WS-RC
+           CALL STATIC "rm_aerobasic_error_kind" USING BY VALUE WS-RC
+               RETURNING WS-D
+           IF WS-D NOT = RM-INVALID-INPUT
+               DISPLAY "naca6 invalid family check failed"
+               ADD 1 TO WS-FAILS
            END-IF.
 
        CHECK-THETA.
@@ -396,6 +427,40 @@
            END-IF.
 
        CHECK-OTHERS.
+      *> the other 6-series forms give a positive result for a valid input
+           MOVE 64 TO WS-D
+           CALL STATIC "rm_aerobasic_naca6_thickness_max"
+               USING BY VALUE WS-D
+                     BY REFERENCE RM-OUT-TABLE RM-ERROR
+               RETURNING WS-RC
+           IF WS-RC NOT = 0 OR RM-OUT(1) < 0.3
+               DISPLAY "naca6_thickness_max check failed"
+               ADD 1 TO WS-FAILS
+           END-IF
+           MOVE 63 TO WS-D
+           MOVE 0.09 TO RM-NUM(2)
+           CALL STATIC "rm_aerobasic_naca6_leading_edge_radius"
+               USING BY VALUE WS-D RM-NUM(2)
+                     BY REFERENCE RM-OUT-TABLE RM-ERROR
+               RETURNING WS-RC
+           IF WS-RC NOT = 0 OR RM-OUT(1) <= 0
+               DISPLAY "naca6_leading_edge_radius check failed"
+               ADD 1 TO WS-FAILS
+           END-IF
+           MOVE 64 TO WS-D
+           MOVE 0.12 TO RM-NUM(2)
+           MOVE 1 TO RM-NUM(3)
+           MOVE 0.4 TO RM-NUM(4)
+           MOVE 0.5 TO RM-NUM(5)
+           CALL STATIC "rm_aerobasic_naca6_surface"
+               USING BY VALUE WS-D RM-NUM(2) RM-NUM(3) RM-NUM(4)
+                                RM-NUM(5)
+                     BY REFERENCE RM-OUT-TABLE RM-ERROR
+               RETURNING WS-RC
+           IF WS-RC NOT = 0 OR RM-OUT(2) <= 0
+               DISPLAY "naca6_surface check failed"
+               ADD 1 TO WS-FAILS
+           END-IF
       *> the version text; the f32 functions are named in cobol/README.md
            CALL STATIC "rm_aerobasic_version" RETURNING WS-VERSION-PTR
            IF WS-VERSION-PTR = NULL

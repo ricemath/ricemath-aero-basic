@@ -41,6 +41,21 @@ test_that("NACA 6-series mean line functions meet the bound of the reference fil
   }
 })
 
+test_that("NACA 6-series thickness meets the bound of the reference file", {
+  d <- data_file("naca6_thickness.tsv")
+  expect_gt(nrow(d), 500)
+  for (i in seq_len(nrow(d))) {
+    a <- nums(d$args[i])
+    got <- naca6_thickness(a[1], a[2] / 100, a[3] / 100)$y
+    expect_lte(abs(got - as.numeric(d$o[i])), as.numeric(d$k[i]) * 1e-5)
+  }
+  expect_gt(naca6_thickness_max(64), 0.3)
+  expect_gt(naca6_leading_edge_radius(63, 0.09), 0)
+  expect_gt(naca6_surface(64, 0.12, 1, 0.4, 0.5)$yu, 0)
+  e <- tryCatch(naca6_thickness(62, 0.12, 0.5), error = function(e) e)
+  expect_equal(e$kind, "invalid_input")
+})
+
 test_that("lifting_line_general and lifting_line_nonlinear meet the bound of the reference file", {
   d <- data_file("lifting_line_general.tsv")
   expect_gt(nrow(d), 0)

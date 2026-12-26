@@ -528,6 +528,84 @@ module ricemath_aerobasic
       type(rm_aerobasic_detail), intent(inout) :: detail
       integer(c_int32_t) :: rc
     end function rm_aerobasic_naca6_mean_line_g_h_f32
+    function rm_aerobasic_naca6_thickness(family, t, x, out, detail) &
+        bind(C, name="rm_aerobasic_naca6_thickness") result(rc)
+      import
+      integer(c_int32_t), value :: family
+      real(c_double), value :: t
+      real(c_double), value :: x
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_naca6_thickness
+    function rm_aerobasic_naca6_thickness_f32(family, t, x, out, detail) &
+        bind(C, name="rm_aerobasic_naca6_thickness_f32") result(rc)
+      import
+      integer(c_int32_t), value :: family
+      real(c_float), value :: t
+      real(c_float), value :: x
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_naca6_thickness_f32
+    function rm_aerobasic_naca6_thickness_max(family, out, detail) &
+        bind(C, name="rm_aerobasic_naca6_thickness_max") result(rc)
+      import
+      integer(c_int32_t), value :: family
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_naca6_thickness_max
+    function rm_aerobasic_naca6_thickness_max_f32(family, out, detail) &
+        bind(C, name="rm_aerobasic_naca6_thickness_max_f32") result(rc)
+      import
+      integer(c_int32_t), value :: family
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_naca6_thickness_max_f32
+    function rm_aerobasic_naca6_leading_edge_radius(family, t, out, detail) &
+        bind(C, name="rm_aerobasic_naca6_leading_edge_radius") result(rc)
+      import
+      integer(c_int32_t), value :: family
+      real(c_double), value :: t
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_naca6_leading_edge_radius
+    function rm_aerobasic_naca6_leading_edge_radius_f32(family, t, out, detail) &
+        bind(C, name="rm_aerobasic_naca6_leading_edge_radius_f32") result(rc)
+      import
+      integer(c_int32_t), value :: family
+      real(c_float), value :: t
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_naca6_leading_edge_radius_f32
+    function rm_aerobasic_naca6_surface(family, t, a, design_cl, x, out, detail) &
+        bind(C, name="rm_aerobasic_naca6_surface") result(rc)
+      import
+      integer(c_int32_t), value :: family
+      real(c_double), value :: t
+      real(c_double), value :: a
+      real(c_double), value :: design_cl
+      real(c_double), value :: x
+      real(c_double), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_naca6_surface
+    function rm_aerobasic_naca6_surface_f32(family, t, a, design_cl, x, out, detail) &
+        bind(C, name="rm_aerobasic_naca6_surface_f32") result(rc)
+      import
+      integer(c_int32_t), value :: family
+      real(c_float), value :: t
+      real(c_float), value :: a
+      real(c_float), value :: design_cl
+      real(c_float), value :: x
+      real(c_float), intent(inout) :: out(*)
+      type(rm_aerobasic_detail), intent(inout) :: detail
+      integer(c_int32_t) :: rc
+    end function rm_aerobasic_naca6_surface_f32
     function rm_aerobasic_standard_atmosphere(h, out, detail) &
         bind(C, name="rm_aerobasic_standard_atmosphere") result(rc)
       import
@@ -1489,6 +1567,12 @@ module ricemath_aerobasic
   public :: rm_aerobasic_naca5_reflex_surface, rm_aerobasic_naca5_reflex_surface_f32
   public :: rm_aerobasic_naca6_mean_line, rm_aerobasic_naca6_mean_line_f32
   public :: rm_aerobasic_naca6_mean_line_g_h, rm_aerobasic_naca6_mean_line_g_h_f32
+  public :: rm_aerobasic_naca6_thickness, rm_aerobasic_naca6_thickness_f32
+  public :: rm_aerobasic_naca6_thickness_max, rm_aerobasic_naca6_thickness_max_f32
+  public :: rm_aerobasic_naca6_leading_edge_radius, rm_aerobasic_naca6_leading_edge_radius_f32
+  public :: rm_aerobasic_naca6_surface, rm_aerobasic_naca6_surface_f32
+  public :: aerobasic_naca6_thickness, aerobasic_naca6_thickness_max
+  public :: aerobasic_naca6_leading_edge_radius, aerobasic_naca6_surface
   public :: rm_aerobasic_vlm_general, rm_aerobasic_vlm_general_f32
   public :: rm_aerobasic_lifting_line_general, rm_aerobasic_lifting_line_general_f32
   public :: rm_aerobasic_lifting_line_nonlinear, rm_aerobasic_lifting_line_nonlinear_f32
@@ -1661,6 +1745,18 @@ module ricemath_aerobasic
   interface aerobasic_naca6_mean_line_g_h
     module procedure plain_naca6_mean_line_g_h
   end interface aerobasic_naca6_mean_line_g_h
+  interface aerobasic_naca6_thickness
+    module procedure plain_naca6_thickness
+  end interface aerobasic_naca6_thickness
+  interface aerobasic_naca6_thickness_max
+    module procedure plain_naca6_thickness_max
+  end interface aerobasic_naca6_thickness_max
+  interface aerobasic_naca6_leading_edge_radius
+    module procedure plain_naca6_leading_edge_radius
+  end interface aerobasic_naca6_leading_edge_radius
+  interface aerobasic_naca6_surface
+    module procedure plain_naca6_surface
+  end interface aerobasic_naca6_surface
   interface aerobasic_standard_atmosphere
     module procedure plain_standard_atmosphere
   end interface aerobasic_standard_atmosphere
@@ -2215,6 +2311,65 @@ contains
     status = rm_aerobasic_naca6_mean_line_g_h(a, out, det)
     call finish(status, det, field)
   end subroutine plain_naca6_mean_line_g_h
+
+  subroutine plain_naca6_thickness(family, t, x, out, status, field)
+    integer(c_int32_t), intent(in) :: family
+    real(c_double), intent(in) :: t, x
+    real(c_double), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    type(rm_aerobasic_detail) :: det
+    if (size(out) < 2) then
+      call short_output(status, field)
+      return
+    end if
+    status = rm_aerobasic_naca6_thickness(family, t, x, out, det)
+    call finish(status, det, field)
+  end subroutine plain_naca6_thickness
+
+  subroutine plain_naca6_thickness_max(family, out, status, field)
+    integer(c_int32_t), intent(in) :: family
+    real(c_double), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    type(rm_aerobasic_detail) :: det
+    if (size(out) < 1) then
+      call short_output(status, field)
+      return
+    end if
+    status = rm_aerobasic_naca6_thickness_max(family, out, det)
+    call finish(status, det, field)
+  end subroutine plain_naca6_thickness_max
+
+  subroutine plain_naca6_leading_edge_radius(family, t, out, status, field)
+    integer(c_int32_t), intent(in) :: family
+    real(c_double), intent(in) :: t
+    real(c_double), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    type(rm_aerobasic_detail) :: det
+    if (size(out) < 1) then
+      call short_output(status, field)
+      return
+    end if
+    status = rm_aerobasic_naca6_leading_edge_radius(family, t, out, det)
+    call finish(status, det, field)
+  end subroutine plain_naca6_leading_edge_radius
+
+  subroutine plain_naca6_surface(family, t, a, design_cl, x, out, status, field)
+    integer(c_int32_t), intent(in) :: family
+    real(c_double), intent(in) :: t, a, design_cl, x
+    real(c_double), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    character(len=*), intent(out), optional :: field
+    type(rm_aerobasic_detail) :: det
+    if (size(out) < 4) then
+      call short_output(status, field)
+      return
+    end if
+    status = rm_aerobasic_naca6_surface(family, t, a, design_cl, x, out, det)
+    call finish(status, det, field)
+  end subroutine plain_naca6_surface
 
   subroutine plain_standard_atmosphere(h, out, status, field)
     real(c_double), intent(in) :: h

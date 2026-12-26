@@ -293,6 +293,61 @@ Each function of the C library has a name that starts with `rm_aerobasic_`. The 
 
 **It fails when:** `design_cl`, `p`, `t` or `x` is not a finite number or is out of range, or a result is not finite.
 
+### naca6_thickness
+
+**In plain words:** Gives the half thickness and slope of a NACA 63, 64, 65 or 66 section at one place on the chord.
+
+**Call:** `CALL STATIC "rm_aerobasic_naca6_thickness"`. The f32 form is `rm_aerobasic_naca6_thickness_f32`, with COMP-1 in place of COMP-2.
+
+**Inputs:** - `family`: the whole number 63, 64, 65 or 66 (`PIC S9(9) COMP-5`).
+- `t`: thickness over chord, 0.06 to 0.21.
+- `x`: place on the chord, 0 to 1.
+
+**Result:** two numbers: the half thickness `y` and the slope, in chord units.
+
+**It fails when:** the family is not 63, 64, 65 or 66, an input is not a finite number or is out of range.
+
+### naca6_thickness_max
+
+**In plain words:** Gives the chord place of the largest thickness of a 6-series family.
+
+**Call:** `CALL STATIC "rm_aerobasic_naca6_thickness_max"`. The f32 form is `rm_aerobasic_naca6_thickness_max_f32`, with COMP-1 in place of COMP-2.
+
+**Inputs:** - `family`: the whole number 63, 64, 65 or 66.
+
+**Result:** one number: the chord place of the largest thickness at `t` = 0.12.
+
+**It fails when:** the family is not 63, 64, 65 or 66, an input is not a finite number or is out of range.
+
+### naca6_leading_edge_radius
+
+**In plain words:** Gives the leading edge radius (chord units) of a 6-series section of thickness `t` (0.06 to 0.21).
+
+**Call:** `CALL STATIC "rm_aerobasic_naca6_leading_edge_radius"`. The f32 form is `rm_aerobasic_naca6_leading_edge_radius_f32`, with COMP-1 in place of COMP-2.
+
+**Inputs:** - `family`: the whole number 63, 64, 65 or 66.
+- `t`: thickness over chord, 0.06 to 0.21.
+
+**Result:** one number: the radius in chord units.
+
+**It fails when:** the family is not 63, 64, 65 or 66, an input is not a finite number or is out of range.
+
+### naca6_surface
+
+**In plain words:** Gives upper and lower surface points `[xu, yu, xl, yl]` of a 6-series section with the mean line of `naca6_mean_line`.
+
+**Call:** `CALL STATIC "rm_aerobasic_naca6_surface"`. The f32 form is `rm_aerobasic_naca6_surface_f32`, with COMP-1 in place of COMP-2.
+
+**Inputs:** - `family`: the whole number 63, 64, 65 or 66.
+- `t`: thickness over chord, 0.06 to 0.21.
+- `a`: loaded chord fraction, 0 to 1.
+- `design_cl`: design lift coefficient, above 0 and at most 2.
+- `x`: place on the chord, above 0 and at most 1.
+
+**Result:** four numbers: `xu`, `yu`, `xl`, `yl`, in chord units.
+
+**It fails when:** the family is not 63, 64, 65 or 66, an input is not a finite number or is out of range.
+
 ### solve_dense
 
 **In plain words:** Solves a set of linear equations. You need it when you have your own equations with `n` unknowns and you want the unknowns.
@@ -441,6 +496,10 @@ The test program replays the test data of the repository for the functions that 
 - `rm_aerobasic_naca5_surface_f32`: same call as the f64 form with COMP-1, and no test data replays it.
 - `rm_aerobasic_naca6_mean_line_f32`: same call as the f64 form with COMP-1, and no test data replays it.
 - `rm_aerobasic_naca6_mean_line_g_h_f32`: same call as the f64 form with COMP-1, and no test data replays it.
+- `rm_aerobasic_naca6_thickness_f32`: same call as the f64 form with COMP-1, and no test data replays it.
+- `rm_aerobasic_naca6_thickness_max_f32`: same call as the f64 form with COMP-1, and no test data replays it.
+- `rm_aerobasic_naca6_leading_edge_radius_f32`: same call as the f64 form with COMP-1, and no test data replays it.
+- `rm_aerobasic_naca6_surface_f32`: same call as the f64 form with COMP-1, and no test data replays it.
 - `rm_aerobasic_solve_dense`: the call is the same as in the example, and no test data replays it.
 - `rm_aerobasic_solve_dense_f32`: same call as the f64 form with COMP-1, and no test data replays it.
 - `rm_aerobasic_thin_naca4`: the call is the same as in the example, and no test data replays it.

@@ -122,6 +122,22 @@ int32_t rm_aerobasic_naca6_mean_line_f32(float a, float design_cl, float x, floa
 int32_t rm_aerobasic_naca6_mean_line_g_h(double a, double *out, RmAerobasicErrorDetail *detail);
 /* Writes g and h of a NACA 6-series mean line to out (2 values). */
 int32_t rm_aerobasic_naca6_mean_line_g_h_f32(float a, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the half thickness and slope of a NACA 6-series section at x to out (2 values); family is 63, 64, 65 or 66. */
+int32_t rm_aerobasic_naca6_thickness(int32_t family, double t, double x, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the half thickness and slope of a NACA 6-series section at x to out (2 values); family is 63, 64, 65 or 66. */
+int32_t rm_aerobasic_naca6_thickness_f32(int32_t family, float t, float x, float *out, RmAerobasicErrorDetail *detail);
+/* Writes x of the maximum thickness of a NACA 6-series family at t = 0.12 to out (1 value). */
+int32_t rm_aerobasic_naca6_thickness_max(int32_t family, double *out, RmAerobasicErrorDetail *detail);
+/* Writes x of the maximum thickness of a NACA 6-series family at t = 0.12 to out (1 value). */
+int32_t rm_aerobasic_naca6_thickness_max_f32(int32_t family, float *out, RmAerobasicErrorDetail *detail);
+/* Writes the leading edge radius of a NACA 6-series section to out (1 value). */
+int32_t rm_aerobasic_naca6_leading_edge_radius(int32_t family, double t, double *out, RmAerobasicErrorDetail *detail);
+/* Writes the leading edge radius of a NACA 6-series section to out (1 value). */
+int32_t rm_aerobasic_naca6_leading_edge_radius_f32(int32_t family, float t, float *out, RmAerobasicErrorDetail *detail);
+/* Writes xu, yu, xl, yl of a NACA 6-series section at x to out (4 values). */
+int32_t rm_aerobasic_naca6_surface(int32_t family, double t, double a, double design_cl, double x, double *out, RmAerobasicErrorDetail *detail);
+/* Writes xu, yu, xl, yl of a NACA 6-series section at x to out (4 values). */
+int32_t rm_aerobasic_naca6_surface_f32(int32_t family, float t, float a, float design_cl, float x, float *out, RmAerobasicErrorDetail *detail);
 /* Writes the thin-airfoil results to out (4 values). */
 int32_t rm_aerobasic_thin_naca4(double m, double p, double alpha, double *out, RmAerobasicErrorDetail *detail);
 /* Writes the thin-airfoil results to out (4 values). */

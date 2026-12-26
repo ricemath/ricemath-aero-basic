@@ -219,6 +219,14 @@ static int run(int fn, const double *a, size_t na, double *out, size_t *nout, Rm
     *nout = 1; return rm_aerobasic_reynolds_number(a[0], a[1], a[2], a[3], out, d);
   case 74: if (na != 4) return STATUS_BAD_CALL;
     *nout = 1; return rm_aerobasic_reynolds_per_length(a[0], a[1], a[2], a[3], out, d);
+  case 75: if (na != 3 || !whole(a[0], 2147483647.0, &k)) return STATUS_BAD_CALL;
+    *nout = 2; return rm_aerobasic_naca6_thickness((int32_t)k, a[1], a[2], out, d);
+  case 76: if (na != 1 || !whole(a[0], 2147483647.0, &k)) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_naca6_thickness_max((int32_t)k, out, d);
+  case 77: if (na != 2 || !whole(a[0], 2147483647.0, &k)) return STATUS_BAD_CALL;
+    *nout = 1; return rm_aerobasic_naca6_leading_edge_radius((int32_t)k, a[1], out, d);
+  case 78: if (na != 5 || !whole(a[0], 2147483647.0, &k)) return STATUS_BAD_CALL;
+    *nout = 4; return rm_aerobasic_naca6_surface((int32_t)k, a[1], a[2], a[3], a[4], out, d);
   default: return STATUS_BAD_CALL;
   }
 }

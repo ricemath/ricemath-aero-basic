@@ -13,6 +13,7 @@ program reference
   rows = 0
   call run_file('../tests/data/naca6.tsv', 1)
   call run_file('../tests/data/naca5_reflexed.tsv', 2)
+  call run_file('../tests/data/naca6_thickness.tsv', 6)
   call run_file('../tests/data/vlm_general.tsv', 3)
   call run_file('../tests/data/lifting_line_general.tsv', 4)
   call run_file('../tests/fixtures/atmosphere.tsv', 5)
@@ -87,6 +88,7 @@ contains
       case (3); call row_vlm(trim(line))
       case (4); call row_lifting(trim(line))
       case (5); call row_atmosphere(trim(line))
+      case (6); call row_naca6_thickness(trim(line))
       end select
     end do
     close (unit)
@@ -98,6 +100,24 @@ contains
     rows = rows + 1
     call check(abs(got - want) <= bound, text)
   end subroutine compare
+
+  subroutine row_naca6_thickness(line)
+    character(len=*), intent(in) :: line
+    character(len=2048) :: f(16), a(32)
+    integer :: nf, na
+    real(c_double) :: v(3), o, k, out(2)
+    integer(c_int32_t) :: status
+    call split(line, achar(9), f, nf)
+    call split(trim(f(3)), ',', a, na)
+    read (a(1), *) v(1)
+    read (a(2), *) v(2)
+    read (a(3), *) v(3)
+    read (f(5), *) o
+    read (f(6), *) k
+    call aerobasic_naca6_thickness(int(v(1), c_int32_t), v(2) / 100.0_c_double, v(3) / 100.0_c_double, out, status)
+    call check(status == RM_AEROBASIC_OK, 'naca6_thickness status')
+    call compare(out(1), o, k * 1.0e-5_c_double, trim(line))
+  end subroutine row_naca6_thickness
 
   subroutine row_naca6(line)
     character(len=*), intent(in) :: line
@@ -283,6 +303,14 @@ contains
     call check(aerobasic_kind(status) == RM_AEROBASIC_INVALID_INPUT, 'prandtl_glauert bad mach')
     call aerobasic_naca6_mean_line_g_h(-1.0_c_double, out, status, field)
     call check(aerobasic_kind(status) == RM_AEROBASIC_INVALID_INPUT, 'naca6_mean_line_g_h bad a')
+    call aerobasic_naca6_thickness(62_c_int32_t, 0.12_c_double, 0.5_c_double, out, status, field)
+    call check(aerobasic_kind(status) == RM_AEROBASIC_INVALID_INPUT, 'naca6_thickness bad family')
+    call aerobasic_naca6_thickness_max(64_c_int32_t, out, status, field)
+    call check(status == RM_AEROBASIC_OK .and. out(1) > 0.3_c_double, 'naca6_thickness_max')
+    call aerobasic_naca6_leading_edge_radius(63_c_int32_t, 0.09_c_double, out, status, field)
+    call check(status == RM_AEROBASIC_OK .and. out(1) > 0.0_c_double, 'naca6_leading_edge_radius')
+    call aerobasic_naca6_surface(64_c_int32_t, 0.12_c_double, 1.0_c_double, 0.4_c_double, 0.5_c_double, out, status, field)
+    call check(status == RM_AEROBASIC_OK .and. out(2) > 0.0_c_double, 'naca6_surface')
     call aerobasic_naca5_reflex_constants(999_c_int32_t, out, status, field)
     call check(aerobasic_kind(status) == RM_AEROBASIC_INVALID_INPUT, 'naca5_reflex_constants bad designation')
     call aerobasic_naca5_reflex_camber(221_c_int32_t, 0.3_c_double, 1.5_c_double, out, status, field)

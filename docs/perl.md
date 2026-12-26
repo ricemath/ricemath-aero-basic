@@ -127,6 +127,10 @@ Each function has a section below. The `_f32` twin of each function has the same
 | [`naca5_reflex_surface`](#naca5_reflex_surface) | Gives a top and a bottom surface point of a reflexed NACA 5-digit airfoil. |
 | [`naca6_mean_line`](#naca6_mean_line) | Gives the height and slope of a NACA 6-series centre line. |
 | [`naca6_mean_line_g_h`](#naca6_mean_line_g_h) | Gives the two constants of a NACA 6-series centre line. |
+| [`naca6_thickness`](#naca6_thickness) | Gives the half thickness and slope of a NACA 63, 64, 65 or 66 section. |
+| [`naca6_thickness_max`](#naca6_thickness_max) | Gives the chord place of the largest thickness of a 6-series family. |
+| [`naca6_leading_edge_radius`](#naca6_leading_edge_radius) | Gives the leading edge radius of a 6-series section. |
+| [`naca6_surface`](#naca6_surface) | Gives a top and a bottom surface point of a 6-series section. |
 | [`vlm_general`](#vlm_general) | Like `vlm`, with cosine strips, rows, camber, dihedral and moment. |
 | [`lifting_line_general`](#lifting_line_general) | Gives lift, induced drag and roll for different angles across the span. |
 | [`lifting_line_nonlinear`](#lifting_line_nonlinear) | Like `lifting_line_general`, with your own section lift curve. |
@@ -1410,6 +1414,127 @@ printf "g=%.6f h=%.6f\n", $r->{g}, $r->{h};
 Output: `g=-0.201713 h=-0.500000`
 
 **Method:** The closed form of the NACA 6-series constants.
+
+### `naca6_thickness`
+
+**In plain words:** Gives the half thickness and slope of a NACA 63, 64, 65 or 66 section at one place on the chord.
+
+**Call:** `naca6_thickness(family, t, x)`. The single precision twin is `naca6_thickness_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `family` | whole number | none | the section family. | 63, 64, 65 or 66. |
+| `t` | number | chord fraction | thickness over chord. | 0.06 to 0.21. |
+| `x` | number | chord fraction | place on the chord. | 0 to 1. |
+
+**Result:** A hash reference with `y` (chord units) and `slope` (no unit).
+
+**Errors:** `InvalidInput` when `family` is not 63, 64, 65 or 66, or an input is out of range.
+
+**Example:**
+
+```perl
+use Math::RiceMath::AeroBasic qw(naca6_thickness);
+
+my $r = naca6_thickness(64, 0.12, 0.4);
+printf "y=%.6f slope=%.6f\n", $r->{y}, $r->{slope};
+```
+
+Output: `y=0.059817 slope=-0.016581`
+
+**Method:** The conformal map of the NACA 6-series thickness forms. See [the note](expansion/naca6-complete-sections.md).
+
+### `naca6_thickness_max`
+
+**In plain words:** Gives the chord place of the largest thickness of a 6-series family at `t` = 0.12.
+
+**Call:** `naca6_thickness_max(family)`. The single precision twin is `naca6_thickness_max_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `family` | whole number | none | the section family. | 63, 64, 65 or 66. |
+
+**Result:** A number: the chord fraction.
+
+**Errors:** `InvalidInput` when `family` is not 63, 64, 65 or 66, or an input is out of range.
+
+**Example:**
+
+```perl
+use Math::RiceMath::AeroBasic qw(naca6_thickness_max);
+
+printf "x=%.6f\n", naca6_thickness_max(64);
+```
+
+Output: `x=0.376997`
+
+**Method:** The conformal map of the NACA 6-series thickness forms. See [the note](expansion/naca6-complete-sections.md).
+
+### `naca6_leading_edge_radius`
+
+**In plain words:** Gives the leading edge radius of a 6-series section.
+
+**Call:** `naca6_leading_edge_radius(family, t)`. The single precision twin is `naca6_leading_edge_radius_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `family` | whole number | none | the section family. | 63, 64, 65 or 66. |
+| `t` | number | chord fraction | thickness over chord. | 0.06 to 0.21. |
+
+**Result:** A number in chord units.
+
+**Errors:** `InvalidInput` when `family` is not 63, 64, 65 or 66, or an input is out of range.
+
+**Example:**
+
+```perl
+use Math::RiceMath::AeroBasic qw(naca6_leading_edge_radius);
+
+printf "r=%.6f\n", naca6_leading_edge_radius(63, 0.09);
+```
+
+Output: `r=0.005995`
+
+**Method:** The conformal map of the NACA 6-series thickness forms. See [the note](expansion/naca6-complete-sections.md).
+
+### `naca6_surface`
+
+**In plain words:** Gives a top and a bottom surface point of a 6-series section with the mean line of `naca6_mean_line`.
+
+**Call:** `naca6_surface(family, t, loading, design_cl, x)`. The single precision twin is `naca6_surface_f32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `family` | whole number | none | the section family. | 63, 64, 65 or 66. |
+| `t` | number | chord fraction | thickness over chord. | 0.06 to 0.21. |
+| `loading` | number | chord fraction | extent of the design loading (`a`). | 0 to 1. |
+| `design_cl` | number | none | design lift coefficient. | above 0, at most 2. |
+| `x` | number | chord fraction | place on the chord. | above 0, at most 1. |
+
+**Result:** A hash reference with `xu`, `yu`, `xl` and `yl`, in chord units.
+
+**Errors:** `InvalidInput` when `family` is not 63, 64, 65 or 66, or an input is out of range.
+
+**Example:**
+
+```perl
+use Math::RiceMath::AeroBasic qw(naca6_surface);
+
+my $r = naca6_surface(64, 0.12, 1.0, 0.4, 0.5);
+printf "xu=%.6f yu=%.6f xl=%.6f yl=%.6f\n", @{$r}{qw(xu yu xl yl)};
+```
+
+Output: `xu=0.500000 yu=0.076894 xl=0.500000 yl=-0.032767`
+
+**Method:** The conformal map of the NACA 6-series thickness forms. See [the note](expansion/naca6-complete-sections.md).
 
 ### `vlm_general`
 

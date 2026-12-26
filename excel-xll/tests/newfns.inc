@@ -88,6 +88,29 @@ static size_t nf_naca_file(const char *dir, const char *name, size_t *diffs) {
   (void)fclose(file);
   return rows;
 }
+/* Given naca6_thickness.tsv, when XLL_NACA6_THICKNESS is called, then y is within k * 1e-5 of the printed value (args family, t and x in percent). */
+static size_t nf_thickness_file(const char *dir, size_t *diffs) {
+  FILE *file = nf_open(dir, "naca6_thickness.tsv");
+  if (file == NULL) { return 0; }
+  FARPROC proc = GetProcAddress(g_xll, "xll_naca6_thickness");
+  check(proc != NULL, "xll_naca6_thickness");
+  static char line[NF_LINE];
+  size_t rows = 0;
+  while (proc != NULL && fgets(line, (int)sizeof line, file) != NULL) {
+    char *f[NF_FIELDS] = {0};
+    if (line[0] == '#' || strncmp(line, "function", 8) == 0 || nf_fields(line, f) < 6u) { continue; }
+    char *tok[NF_TOK_CAP] = {0};
+    if (nf_tokens(f[2], ',', tok) != 3u) { continue; }
+    const double a[3] = {strtod(tok[0], NULL), strtod(tok[1], NULL) / 100.0, strtod(tok[2], NULL) / 100.0};
+    double got = 0.0;
+    const bool ok = nf_value(call_doubles(proc, a, 3u), strtoul(f[3], NULL, 10), &got);
+    check(ok, "naca6_thickness row");
+    if (ok) { (void)nf_row_ok("naca6_thickness", f[2], got, strtod(f[4], NULL), strtod(f[5], NULL) * 1e-5, diffs); }
+    rows++;
+  }
+  (void)fclose(file);
+  return rows;
+}
 /* Lifting line file: function, method, case, args, index, o, x, k; args ar, taper, slope, beta, alpha... */
 static size_t nf_ll_file(const char *dir, size_t *diffs) {
   FILE *file = nf_open(dir, "lifting_line_general.tsv");
@@ -200,16 +223,42 @@ static void nf_error_cases(void) {
   check(is_err(vlm(6.0, 0.5, 0.3, 0.05, 8.0, 2.0, 0.0, 0.0, &range, &missing, 272.0), xlerrNum), "vlm_general wrong slope count");
   check(is_err(vlm(6.0, 0.5, 0.3, 0.05, 8.0, 2.0, 0.0, 0.0, &missing, &range, 272.0), xlerrValue), "vlm_general three moment values");
 }
+/* Given the four 6-series UDFs, when called, then they equal the C library bits and an invalid family gives #NUM!. */
+static void nf_naca6_new_cases(void) {
+  FnD1 tmax = NULL;
+  FnD2 radius = NULL;
+  FnD3 thick = NULL;
+  FnD5 surf = NULL;
+  if (symbol("xll_naca6_thickness_max", sizeof tmax, (void *)&tmax) == NULL ||
+      symbol("xll_naca6_leading_edge_radius", sizeof radius, (void *)&radius) == NULL ||
+      symbol("xll_naca6_thickness", sizeof thick, (void *)&thick) == NULL ||
+      symbol("xll_naca6_surface", sizeof surf, (void *)&surf) == NULL) { return; }
+  double row[4] = {0};
+  const double a1[1] = {64.0};
+  bits_case("xll_naca6_thickness_max", rm_aerobasic_naca6_thickness_max(64, row, NULL), row, 1, a1, 1);
+  const double a2[2] = {63.0, 0.09};
+  bits_case("xll_naca6_leading_edge_radius", rm_aerobasic_naca6_leading_edge_radius(63, 0.09, row, NULL), row, 1, a2, 2);
+  const double a3[3] = {65.0, 0.12, 0.4};
+  bits_case("xll_naca6_thickness", rm_aerobasic_naca6_thickness(65, 0.12, 0.4, row, NULL), row, 2, a3, 3);
+  const double a5[5] = {66.0, 0.12, 0.5, 0.3, 0.4};
+  bits_case("xll_naca6_surface", rm_aerobasic_naca6_surface(66, 0.12, 0.5, 0.3, 0.4, row, NULL), row, 4, a5, 5);
+  check(is_err(tmax(62.0), xlerrNum), "naca6 thickness_max invalid family");
+  check(is_err(radius(67.0, 0.1), xlerrNum), "naca6 radius invalid family");
+  check(is_err(thick(60.0, 0.1, 0.5), xlerrNum), "naca6 thickness invalid family");
+  check(is_err(surf(63.5, 0.1, 0.5, 0.3, 0.4), xlerrNum), "naca6 surface fractional family");
+}
 /* Given the reference files, when each new UDF is called, then the values meet the Rust test bounds. */
 static void new_function_replay(const char *dir) {
   size_t diffs = 0;
   const size_t reflex = nf_naca_file(dir, "naca5_reflexed.tsv", &diffs);
   const size_t six = nf_naca_file(dir, "naca6.tsv", &diffs);
+  const size_t thick = nf_thickness_file(dir, &diffs);
   const size_t ll = nf_ll_file(dir, &diffs);
   const size_t vlm = nf_vlm_file(dir, &diffs);
   (void)printf("new functions: %d reflex rows, %d naca6 rows, %d lifting-line rows, %d vlm rows, %d differences\n",
                (int)reflex, (int)six, (int)ll, (int)vlm, (int)diffs);
   check(reflex > 0u && six > 0u, "naca reference rows replayed");
+  check(thick > 500u, "naca6 thickness rows replayed");
   check(ll == 63u, "all 63 lifting-line rows replayed");
   check(vlm == 30u, "all 30 vlm_general rows replayed");
   check(diffs == 0u, "new functions equal the reference files");
@@ -218,4 +267,5 @@ static void new_function_replay(const char *dir) {
   const double surface[5] = {221.0, 0.3, 0.12, 0.5, 0.0};
   bits_case("xll_naca5_reflex_surface", rm_aerobasic_naca5_reflex_surface(221, 0.3, 0.12, 0.5, 0, row, NULL), row, 4, surface, 5);
   nf_error_cases();
+  nf_naca6_new_cases();
 }
