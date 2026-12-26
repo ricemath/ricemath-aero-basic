@@ -21,7 +21,7 @@ include = [
     "!/tests/cobol_uncertain.rs", "!/tests/fortran_uncertain.rs", "!/tests/go_module_alone.rs",
     "!/tests/x38_boundary_layer_oracle.rs", "!/tests/x38_boundary_layer_doc.rs",
     "!/tests/uncertain_docs_order.rs", "!/tests/validation_report_coverage.rs",
-    "!/tests/doc_links.rs", "!/tests/test_*.py", "!/tests/features/**", "!/tests/bibliography/**",
+    "!/tests/doc_links.rs", "!/tests/plain_api_unchanged.rs", "!/tests/test_*.py", "!/tests/features/**", "!/tests/bibliography/**",
 ]
 
 [lib]
