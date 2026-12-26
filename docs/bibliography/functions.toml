@@ -752,3 +752,27 @@ method = "docs/methods/naca6.md#naca6_surface"
 uses = ["naca6_thickness", "naca6_mean_line"]
 refs = []
 note = "Derived from the offset along the normal of the mean line."
+
+["naca6_thickness"]
+kind = "derived"
+method = "docs/methods/naca6.md#naca6_thickness"
+refs = []
+note = "Derived from the conformal map of a circle to a 6-series section, as described in NASA TM 4741; read via the task text."
+
+["naca6_thickness_max"]
+kind = "derived"
+method = "docs/methods/naca6.md#naca6_thickness_max"
+refs = []
+note = "Derived from the conformal map of a circle to a 6-series section, as described in NASA TM 4741; read via the task text."
+
+["naca6_leading_edge_radius"]
+kind = "derived"
+method = "docs/methods/naca6.md#naca6_leading_edge_radius"
+refs = []
+note = "Derived from the conformal map of a circle to a 6-series section, as described in NASA TM 4741; read via the task text."
+
+["naca6_surface"]
+kind = "derived"
+method = "docs/methods/naca6.md#naca6_surface"
+refs = []
+note = "Derived from the conformal map of a circle to a 6-series section, as described in NASA TM 4741; read via the task text."
