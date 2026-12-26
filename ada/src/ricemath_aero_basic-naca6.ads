@@ -23,6 +23,7 @@ is
      (A : Real; Result : out Pair; Ok : out Boolean; E : out Error);
 
    --  Naca6_Mean_Line: [yc, slope] at X (chord fractions; slope is dyc/dx).
+   --  A is in [0, 1]; at A = 1 the limit formula is used.
    --  Errors, in this order: Invalid_Input "a", "design_cl" (not in
    --  (0, 2]), "x" (not in (0, 1]); Not_Finite.
    procedure Naca6_Mean_Line

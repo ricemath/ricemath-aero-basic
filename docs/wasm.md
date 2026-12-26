@@ -62,7 +62,7 @@
 **In plain words:** Gives the height and slope of a 6-series mean line.
 
 - **Call:** `m.f64.naca6MeanLine(0.5, 0.3, 0.5)`. Use `m.f32` for single precision.
-- **Inputs:** a in [0,1) and design_cl in (0,2], with no units; x in (0,1] in chord units. All numeric inputs must be finite.
+- **Inputs:** a in [0,1] and design_cl in (0,2], with no units; x in (0,1] in chord units. All numeric inputs must be finite.
 - **Result:** yc is in chord units; slope has no units.
 - **Errors:** `AeroBasicError` names an invalid input or a nonfinite result.
 - **Method:** NACA 6-series logarithmic mean-line equations.
@@ -93,6 +93,82 @@
 
   ```text
   {"g":-0.20171320486001365,"h":-0.5}
+  ```
+
+### `naca6_thickness`
+
+**In plain words:** Gives the half thickness and slope of a NACA 63, 64, 65 or 66 section at one place on the chord.
+
+- **Call:** `m.f64.naca6Thickness(64, 0.12, 0.4)`. Use `m.f32` for single precision.
+- **Inputs:** family is the number 63, 64, 65 or 66; t in [0.06, 0.21], the full thickness over chord, with no unit; x in [0,1] in chord units. All numeric inputs must be finite.
+- **Result:** y is in chord units; slope has no unit. At x = 0 the slope is Infinity.
+- **Errors:** `AeroBasicError` names an invalid input (`family`, `t`, `a`, `design_cl` or `x`) or a nonfinite result.
+- **Method:** Conformal map of the family, see docs/pages/functions.md.
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.naca6Thickness(64, 0.12, 0.4)));
+  ```
+
+  ```text
+  {"y":0.05981709819519492,"slope":-0.016580628245844522}
+  ```
+
+### `naca6_thickness_max`
+
+**In plain words:** Gives the chord place of the largest thickness of a 6-series family, found at t = 0.12.
+
+- **Call:** `m.f64.naca6ThicknessMax(64)`. Use `m.f32` for single precision.
+- **Inputs:** family is the number 63, 64, 65 or 66. All numeric inputs must be finite.
+- **Result:** One number in chord units.
+- **Errors:** `AeroBasicError` names an invalid input (`family`, `t`, `a`, `design_cl` or `x`) or a nonfinite result.
+- **Method:** Conformal map of the family, see docs/pages/functions.md.
+- **Example:**
+
+  ```js
+  console.log(m.f64.naca6ThicknessMax(64));
+  ```
+
+  ```text
+  0.3769972956901573
+  ```
+
+### `naca6_leading_edge_radius`
+
+**In plain words:** Gives the leading edge radius of a 6-series section.
+
+- **Call:** `m.f64.naca6LeadingEdgeRadius(63, 0.09)`. Use `m.f32` for single precision.
+- **Inputs:** family is the number 63, 64, 65 or 66; t in [0.06, 0.21], with no unit. All numeric inputs must be finite.
+- **Result:** One number in chord units.
+- **Errors:** `AeroBasicError` names an invalid input (`family`, `t`, `a`, `design_cl` or `x`) or a nonfinite result.
+- **Method:** Conformal map of the family, see docs/pages/functions.md.
+- **Example:**
+
+  ```js
+  console.log(m.f64.naca6LeadingEdgeRadius(63, 0.09));
+  ```
+
+  ```text
+  0.00599461595306455
+  ```
+
+### `naca6_surface`
+
+**In plain words:** Gives the upper and lower surface points of a 6-series section with the mean line of naca6_mean_line.
+
+- **Call:** `m.f64.naca6Surface(64, 0.12, 1, 0.4, 0.3)`. Use `m.f32` for single precision.
+- **Inputs:** family is the number 63, 64, 65 or 66; t in [0.06, 0.21]; a in [0,1]; design_cl in (0,2]; x in (0,1] in chord units. All numeric inputs must be finite.
+- **Result:** xu, yu, xl and yl are in chord units.
+- **Errors:** `AeroBasicError` names an invalid input (`family`, `t`, `a`, `design_cl` or `x`) or a nonfinite result.
+- **Method:** Thickness at a right angle to the mean line, see docs/pages/functions.md.
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.naca6Surface(64, 0.12, 1, 0.4, 0.3)));
+  ```
+
+  ```text
+  {"xu":0.29842444768529086,"yu":0.07786240209355098,"xl":0.3015755523147091,"yl":-0.03897357280138421}
   ```
 
 ## Status

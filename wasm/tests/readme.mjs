@@ -100,8 +100,8 @@ test('a line that names the old repository fails the check, and the failure name
 
 test('every function has its own section with an example', () => {
   const names = functionExamples(readme).map(([n]) => n);
-  assert.equal(names.length, 75);
-  assert.equal(new Set(names).size, 75);
+  assert.equal(names.length, 79);
+  assert.equal(new Set(names).size, 79);
   for (const part of readme.split('\n## Functions\n')[1].split('\n## ')[0].split(/^### /m).slice(1)) {
     for (const label of ['**In plain words:**', '**Call:**', '**Inputs:**', '**Result:**', '**Errors:**', '**Example:**', '**Method:**']) {
       assert.ok(part.includes(label), `${part.split('\n')[0]} lacks ${label}`);

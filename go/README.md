@@ -104,7 +104,7 @@ Every function takes `float64` or `float32` (the type `T`). All the numbers of o
 | [`EllipticWing`](#ellipticwing) | Tells you the lift and the induced drag of a wing that has an elliptic lift spread. |
 | [`SolveDense`](#solvedense) | Solves a set of linear equations. |
 
-Not in this language: vlm, naca4_thickness_batch, naca4_camber_batch, elliptic_wing_batch, batch_kernel, naca6_thickness, naca6_thickness_max, naca6_leading_edge_radius, naca6_surface
+Not in this language: vlm, naca4_thickness_batch, naca4_camber_batch, elliptic_wing_batch, batch_kernel
 
 The type `TrailingEdge` has two values: `aerobasic.TrailingEdgeOpen` and `aerobasic.TrailingEdgeClosed`.
 
@@ -1002,13 +1002,83 @@ The sections below describe the functions that this package has and that the sec
 
 **Call:** `func Naca6MeanLine[T Float](a, designCl, x T) ([2]T, error)`
 
-**Inputs:** `a` (0 up to but not 1), `design_cl` (above 0, at most 2), `x` (above 0, at most 1, fraction of the chord).
+**Inputs:** `a` (0 to 1), `design_cl` (above 0, at most 2), `x` (above 0, at most 1, fraction of the chord).
 
-**Result:** two numbers: the height in chord units and the slope. `naca6_mean_line_g_h` gives the constants `g` and `h`. The 6-series thickness forms are not available.
+**Result:** two numbers: the height in chord units and the slope. `naca6_mean_line_g_h` gives the constants `g` and `h`. The thickness forms are `Naca6Thickness`, `Naca6ThicknessMax`, `Naca6LeadingEdgeRadius` and `Naca6Surface`.
 
 **Errors:** an input is out of range or not finite.
 
 **Method:** The method is the one of docs/pages/functions.md.
+
+### `Naca6Thickness`
+
+**In plain words:** Gives the half thickness and slope of a NACA 63, 64, 65 or 66 section at one place on the chord.
+
+**Call:** `func Naca6Thickness[T Float](family Naca6Family, t, x T) ([2]T, error)`
+
+**Inputs:** `family` (`Naca6S63`, `Naca6S64`, `Naca6S65` or `Naca6S66`), `t` (0.06 to 0.21, thickness over chord), `x` (0 to 1, fraction of the chord).
+
+**Result:** `[y, slope]`; `y` is in chord units. At `x = 0` the slope is infinity.
+
+**Errors:** `InvalidInputError` names `family`, `t` or `x`.
+
+**Example:**
+
+```go
+v, err := aerobasic.Naca6Thickness(aerobasic.Naca6S64, 0.12, 0.4)
+if err != nil {
+	fmt.Println(err)
+	return
+}
+fmt.Printf("y=%.4f\n", v[0])
+_, err = aerobasic.Naca6Thickness(aerobasic.Naca6S64, 0.5, 0.4)
+fmt.Println(err)
+```
+
+```text
+y=0.0598
+invalid input t: is outside its stated range
+```
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `Naca6ThicknessMax`
+
+**In plain words:** Gives the chord place of the largest thickness of a 6-series family.
+
+**Call:** `func Naca6ThicknessMax[T Float](family Naca6Family) (T, error)`
+
+**Inputs:** `family` only.
+
+**Result:** one number, a fraction of the chord.
+
+**Errors:** `InvalidInputError` names `family`.
+
+**Example:** `x, err := aerobasic.Naca6ThicknessMax[float64](aerobasic.Naca6S64)` gives a place between 0.3 and 0.45.
+
+### `Naca6LeadingEdgeRadius`
+
+**In plain words:** Gives the leading edge radius (chord units) of a 6-series section of thickness `t` (0.06 to 0.21).
+
+**Call:** `func Naca6LeadingEdgeRadius[T Float](family Naca6Family, t T) (T, error)`
+
+**Inputs:** `family`, `t` (0.06 to 0.21).
+
+**Result:** one number, in chord units.
+
+**Errors:** `InvalidInputError` names `family` or `t`.
+
+### `Naca6Surface`
+
+**In plain words:** Gives upper and lower surface points `[xu, yu, xl, yl]` of a 6-series section with the mean line of `naca6_mean_line`.
+
+**Call:** `func Naca6Surface[T Float](family Naca6Family, t, a, designCl, x T) ([4]T, error)`
+
+**Inputs:** `family`, `t` (0.06 to 0.21), `a` (0 to 1), `design_cl` (above 0, at most 2), `x` (above 0, at most 1).
+
+**Result:** `[xu, yu, xl, yl]` in chord units.
+
+**Errors:** `InvalidInputError` names `t`, `a`, `design_cl` or `x`.
 
 ### `KpDeltaStarRatio`
 

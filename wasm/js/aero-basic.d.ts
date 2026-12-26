@@ -64,7 +64,10 @@ export type FullSpanLift = Readonly<{ CL: number; CDi: number; Cl: number }>;
 export type LatticeLift = Readonly<{ CL: number; CDi: number; CM: number }>;
 
 export type ReflexConstants = Readonly<{ m: number; k1: number; k2k1: number }>;
+export type Thickness = Readonly<{ y: number; slope: number }>;
 export type MeanLineGH = Readonly<{ g: number; h: number }>;
+/** The 6-series family: the number 63, 64, 65 or 66. */
+export type Naca6Family = 63 | 64 | 65 | 66;
 export interface Functions {
   naca5ReflexConstants(designation: number): ReflexConstants;
   naca5ReflexCamber(designation: number, design_cl: number, x: number): Camber;
@@ -75,6 +78,10 @@ export interface Functions {
   naca6MeanLine(a: Measurable, design_cl: Measurable, x: Measurable): MeasuredFields<'yc' | 'slope'>;
   naca6MeanLineGH(a: number): MeanLineGH;
   naca6MeanLineGH(a: Measurable): MeasuredFields<'g' | 'h'>;
+  naca6Thickness(family: Naca6Family, t: number, x: number): Thickness;
+  naca6ThicknessMax(family: Naca6Family): number;
+  naca6LeadingEdgeRadius(family: Naca6Family, t: number): number;
+  naca6Surface(family: Naca6Family, t: number, a: number, design_cl: number, x: number): Surface;
   liftingLineGeneral(aspect_ratio: number, taper: number, a0: number, alpha: ArrayLike<number>): FullSpanLift;
   vlmGeneral(aspect_ratio: number, taper: number, sweep: number, alpha: number, strips: number, rows: number, spacing?: number, dihedral?: number, xref?: number, zref?: number, camber_slope?: ArrayLike<number>): LatticeLift;
   call(name: string, args: ArrayLike<Arg>): readonly number[];

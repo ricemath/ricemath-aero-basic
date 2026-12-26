@@ -1145,6 +1145,109 @@ Not in this language: lifting_line_nonlinear
 
 **Method:** The Rust NACA section equations through WebAssembly.
 
+### `NACA6_THICKNESS`
+
+**In plain words:** Gives the half thickness and slope of a NACA 63, 64, 65 or 66 section at one place on the chord.
+
+**Call:** `=AEROBASIC.NACA6_THICKNESS(64, 0.12, 0.4)`.
+
+**Inputs:** All numeric inputs must be finite. `family` is the number 63, 64, 65 or 66.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `family` | number | none | Family number | 63, 64, 65 or 66 |
+| `t` | number | chord | Thickness over chord | [0.06,0.21] |
+| `x` | number | chord | Position | [0,1] |
+
+**Result:** One row: the half thickness in chord units and the slope.
+
+**Errors:** Invalid inputs give `#NUM!`; other failures give `#VALUE!`.
+
+**Example:** `=AEROBASIC.NACA6_THICKNESS(64, 0.12, 0.4)` gives:
+
+```text
+0.059817098195 -0.016580628246
+```
+
+**Method:** The Rust NACA section equations through WebAssembly.
+
+### `NACA6_THICKNESS_MAX`
+
+**In plain words:** Gives the chord place of the largest thickness of a 6-series family at t = 0.12.
+
+**Call:** `=AEROBASIC.NACA6_THICKNESS_MAX(64)`.
+
+**Inputs:** All numeric inputs must be finite. `family` is the number 63, 64, 65 or 66.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `family` | number | none | Family number | 63, 64, 65 or 66 |
+
+**Result:** One number: the place in chord units.
+
+**Errors:** Invalid inputs give `#NUM!`; other failures give `#VALUE!`.
+
+**Example:** `=AEROBASIC.NACA6_THICKNESS_MAX(64)` gives:
+
+```text
+0.376997296376
+```
+
+**Method:** The Rust NACA section equations through WebAssembly.
+
+### `NACA6_LEADING_EDGE_RADIUS`
+
+**In plain words:** Gives the leading edge radius of a 6-series section.
+
+**Call:** `=AEROBASIC.NACA6_LEADING_EDGE_RADIUS(63, 0.09)`.
+
+**Inputs:** All numeric inputs must be finite. `family` is the number 63, 64, 65 or 66.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `family` | number | none | Family number | 63, 64, 65 or 66 |
+| `t` | number | chord | Thickness over chord | [0.06,0.21] |
+
+**Result:** One number: the radius in chord units.
+
+**Errors:** Invalid inputs give `#NUM!`; other failures give `#VALUE!`.
+
+**Example:** `=AEROBASIC.NACA6_LEADING_EDGE_RADIUS(63, 0.09)` gives:
+
+```text
+0.005994615953
+```
+
+**Method:** The Rust NACA section equations through WebAssembly.
+
+### `NACA6_SURFACE`
+
+**In plain words:** Gives upper and lower surface points of a 6-series section with the mean line of `NACA6_MEAN_LINE`.
+
+**Call:** `=AEROBASIC.NACA6_SURFACE(64, 0.12, 1, 0.4, 0.3)`.
+
+**Inputs:** All numeric inputs must be finite. `family` is the number 63, 64, 65 or 66.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `family` | number | none | Family number | 63, 64, 65 or 66 |
+| `t` | number | chord | Thickness over chord | [0.06,0.21] |
+| `a` | number | none | Loaded chord fraction | [0,1] |
+| `design_cl` | number | none | Design lift coefficient | (0,2] |
+| `x` | number | chord | Position | (0,1] |
+
+**Result:** One row: xu, yu, xl, yl in chord units.
+
+**Errors:** Invalid inputs give `#NUM!`; other failures give `#VALUE!`.
+
+**Example:** `=AEROBASIC.NACA6_SURFACE(64, 0.12, 1, 0.4, 0.3)` gives:
+
+```text
+0.298424447685 0.077862402094 0.301575552315 -0.038973572801
+```
+
+**Method:** The Rust NACA section equations through WebAssembly.
+
 ### `STANDARD_ATMOSPHERE`
 
 **In plain words:** Gives the 1976 standard atmosphere at a geopotential altitude.

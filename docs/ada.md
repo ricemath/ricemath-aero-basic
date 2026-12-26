@@ -92,6 +92,8 @@ Each package is generic over a float type `Real`. The examples use `Long_Float` 
 
 Not in this language: batch_kernel, elliptic_wing_batch, naca4_camber_batch, naca4_thickness, naca4_thickness_batch
 
+The 6-series thickness forms `naca6_thickness`, `naca6_thickness_max`, `naca6_leading_edge_radius` and `naca6_surface` are in the generic package `Naca6_Thickness`. `Naca6_Mean_Line` takes `A` up to and including 1.
+
 ### Hess_Smith
 
 **In plain words:** Finds the lift, the moment and the surface pressure of any airfoil that you describe with corner points. You need it when the airfoil is not a simple standard shape.
@@ -343,6 +345,64 @@ See "Naca5_Reflexed and Naca6" above for the inputs, the result, the errors and 
 ### Naca6_Mean_Line_G_H
 
 See "Naca5_Reflexed and Naca6" above for the inputs, the result, the errors and the method.
+
+### Naca6_Thickness
+
+**In plain words:** Gives the half thickness and the slope of a NACA 63, 64, 65 or 66 section at one place on the chord.
+
+**Call:** `Naca6_Thickness.Naca6_Thickness (F, T, X, Result, Ok, E)`
+
+**Inputs:** `F` (`Family`: `S63`, `S64`, `S65` or `S66`), `T` (`Real`, 0.06 to 0.21, thickness over chord), `X` (`Real`, 0 to 1, fraction of the chord).
+
+**Result:** `Result` is two `Real` values: the half thickness `y` in chord units and the slope. At `X = 0` the slope is `Real'Last`, which stands for infinity.
+
+**Errors:** `Invalid_Input` names `t` or `x`; `Not_Finite` when the result is not finite.
+
+**Example:** `Naca6_Thickness.Naca6_Thickness (S64, 0.12, 0.4, R, Ok, E)` gives `R (0)` near 0.0598 (checked in `ada/tests/naca6_thickness_tests.adb`).
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### Naca6_Thickness_Max
+
+**In plain words:** Gives the chord place of the largest thickness of a 6-series family, found at `T = 0.12`.
+
+**Call:** `Naca6_Thickness.Naca6_Thickness_Max (F, Result, Ok, E)`
+
+**Inputs:** `F` (`Family`).
+
+**Result:** `Result` is one `Real`, a fraction of the chord.
+
+**Errors:** `Not_Converged` cannot happen for the stored lists.
+
+**Example:** for `S64` the result is between 0.3 and 0.45.
+
+### Naca6_Leading_Edge_Radius
+
+**In plain words:** Gives the leading edge radius of a 6-series section.
+
+**Call:** `Naca6_Thickness.Naca6_Leading_Edge_Radius (F, T, Result, Ok, E)`
+
+**Inputs:** `F` (`Family`), `T` (`Real`, 0.06 to 0.21).
+
+**Result:** `Result` is one `Real`, in chord units.
+
+**Errors:** `Invalid_Input` names `t`.
+
+**Example:** for `S63` and `T = 0.09` the result is near 0.0063.
+
+### Naca6_Surface
+
+**In plain words:** Gives the upper and lower surface points of a 6-series section with the mean line of `Naca6_Mean_Line`.
+
+**Call:** `Naca6_Thickness.Naca6_Surface (F, T, A, Design_Cl, X, Result, Ok, E)`
+
+**Inputs:** `F`, `T` (0.06 to 0.21), `A` (0 to 1), `Design_Cl` (above 0, at most 2), `X` (above 0, at most 1).
+
+**Result:** `Result` is four `Real` values: `xu`, `yu`, `xl`, `yl` in chord units.
+
+**Errors:** `Invalid_Input` names `t`, `a`, `design_cl` or `x`, in that order.
+
+**Example:** for `S64`, `T = 0.12`, `A = 1`, `Design_Cl = 0.4` and `X = 0.3`, `yu` is larger than `yl`.
 
 ### Thin_Naca4
 
