@@ -97,8 +97,11 @@ func TestAtmosphereReplayFloat32(t *testing.T) {
 		if r[0] != "standard_atmosphere" {
 			continue
 		}
-		h, _ := strconv.ParseFloat(r[2], 64)
-		want, _ := strconv.ParseFloat(r[3], 64)
+		h, errH := strconv.ParseFloat(r[2], 64)
+		want, errW := strconv.ParseFloat(r[3], 64)
+		if errH != nil || errW != nil {
+			t.Fatalf("bad row %v: %v %v", r, errH, errW)
+		}
 		s, err := StandardAtmosphere(float32(h))
 		if err != nil {
 			t.Fatal(err)
