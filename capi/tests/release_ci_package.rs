@@ -57,7 +57,9 @@ fn windows_path_goes_through_cygpath() {
     let Some(jobs) = jobs(&text) else {
         panic!("release-ci.yml has no native, musl and emulated jobs");
     };
-    assert!(jobs[0].contains("if [ \"$RUNNER_OS\" = Windows ]; then pkg_dir=\"$(cygpath -u \"$pkg_dir\")\"; fi"));
+    assert!(jobs[0].contains(
+        "if [ \"$RUNNER_OS\" = Windows ]; then pkg_dir=\"$(cygpath -u \"$pkg_dir\")\"; fi"
+    ));
 }
 
 /// Given the cross settings, when reading them, then QEMU 5.1.0 targets use the native runner.
@@ -71,12 +73,25 @@ fn cross_settings_name_every_emulated_target() {
     let Some(jobs) = jobs(&text) else {
         panic!("release-ci.yml has no native, musl and emulated jobs");
     };
-    for line in jobs[2].lines().filter(|l| l.starts_with("          - ") && l.contains("-unknown-")) {
+    for line in jobs[2]
+        .lines()
+        .filter(|l| l.starts_with("          - ") && l.contains("-unknown-"))
+    {
         let target = line.trim_start_matches("          - ").trim();
-        assert!(cross.contains(&format!("[target.{target}]")), "cross.toml lacks {target}");
+        assert!(
+            cross.contains(&format!("[target.{target}]")),
+            "cross.toml lacks {target}"
+        );
     }
     for target in ["s390x-unknown-linux-gnu", "powerpc64le-unknown-linux-gnu"] {
-        let (_, table) = cross.split_once(&format!("[target.{target}]\n")).unwrap_or_default();
-        assert!(table.lines().next().is_some_and(|l| l == "runner = \"native\""));
+        let (_, table) = cross
+            .split_once(&format!("[target.{target}]\n"))
+            .unwrap_or_default();
+        assert!(
+            table
+                .lines()
+                .next()
+                .is_some_and(|l| l == "runner = \"native\"")
+        );
     }
 }
