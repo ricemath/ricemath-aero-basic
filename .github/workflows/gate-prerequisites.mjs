@@ -283,7 +283,7 @@ test('release check: malformed Zenodo JSON fails', () => {
 test('CI runs setup, prerequisite tests, and the offline gate in order', () => {
   const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
   for (const line of [
-    'name: gate', 'on: [push, pull_request]', '  contents: read', '  gate:',
+    'name: gate', 'on:', '  contents: read', '  gate:',
     '    runs-on: ubuntu-24.04', '          toolchain: 1.100.1',
     '          components: clippy, rustfmt', '          node-version: 22',
   ]) assert.ok(workflow.split('\n').includes(line), line);

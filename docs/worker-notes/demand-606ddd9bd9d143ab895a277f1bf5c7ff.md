@@ -1,0 +1,1 @@
+- 05:29 start: apply ci.yml trigger text, update old-line assertion in gate-prerequisites.mjs line 286 (owner permission), add CHANGELOG line, run tools/gate.sh
