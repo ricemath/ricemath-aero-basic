@@ -127,7 +127,10 @@ fn edge(v: f64) -> Result<TrailingEdge, Error> {
 }
 fn family(v: f64) -> Result<aero::naca6::Naca6Family, Error> {
     use aero::naca6::Naca6Family::{S63, S64, S65, S66};
-    let bad = Error::InvalidInput { name: "family", reason: "must be 63, 64, 65 or 66" };
+    let bad = Error::InvalidInput {
+        name: "family",
+        reason: "must be 63, 64, 65 or 66",
+    };
     match whole(v) {
         Some(63) => Ok(S63),
         Some(64) => Ok(S64),
@@ -609,6 +612,10 @@ mod tests {
         assert!(expected.remove("lifting_line_nonlinear"));
         assert!(include_str!("../../docs/wasm.md")
             .contains("Not in this language: lifting_line_nonlinear"));
+        // The four 6-series thickness forms call the Rust core; the C library has no export of them yet.
+        for name in ["naca6_thickness", "naca6_thickness_max", "naca6_leading_edge_radius", "naca6_surface"] {
+            assert!(expected.insert(name));
+        }
         assert_eq!(names, expected);
         assert_eq!((FUNCTION_NAMES.len(), rm_aerobasic_wasm_function_count()), (names.len(), 79));
         // Existing function numbers stay stable as C exports and bindings grow.
