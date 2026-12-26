@@ -24,7 +24,8 @@ if (status /= RM_AEROBASIC_OK) print *, trim(aerobasic_error_kind_name(status)),
 A status of zero is success. `aerobasic_kind(status)` is the error kind and `field` is the input at
 fault. Functions: `aerobasic_naca4_thickness`, `_camber`, `_surface`, `_thickness_max`,
 `aerobasic_naca5_constants`, `_camber`, `_surface`, `aerobasic_naca5_reflex_camber`, `_surface`,
-`aerobasic_naca6_mean_line`, `_g_h`, `aerobasic_thin_naca4`, `_fourier`, `aerobasic_joukowski_point`,
+`aerobasic_naca6_mean_line`, `_g_h`, `aerobasic_naca6_thickness`, `_thickness_max`,
+`_leading_edge_radius`, `_surface`, `aerobasic_thin_naca4`, `_fourier`, `aerobasic_joukowski_point`,
 `_lift`, `_cp`, `aerobasic_elliptic_wing`, and the wing and panel solvers.
 
 ## Standard atmosphere and Prandtl-Glauert
@@ -451,9 +452,65 @@ The sections below describe the functions that this package has and that the sec
 
 **Inputs:** `a` (0 up to but not 1), `design_cl` (above 0, at most 2), `x` (above 0, at most 1, fraction of the chord).
 
-**Result:** two numbers: the height in chord units and the slope. `naca6_mean_line_g_h` gives the constants `g` and `h`. The 6-series thickness forms are not available.
+**Result:** two numbers: the height in chord units and the slope. `naca6_mean_line_g_h` gives the constants `g` and `h`.
 
 **Errors:** an input is out of range or not finite.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `aerobasic_naca6_thickness`
+
+**In plain words:** Gives the half thickness and slope of a NACA 63, 64, 65 or 66 section at one place on the chord.
+
+**Call:** `call aerobasic_naca6_thickness(family, t, x, out, status[, field])`
+
+**Inputs:** `family` (the integer 63, 64, 65 or 66), `t` (0.06 to 0.21, thickness over chord), `x` (0 to 1, fraction of the chord).
+
+**Result:** two numbers in `out`: `y` and `slope`, in chord units. `out` holds at least 2 values.
+
+**Errors:** an input is out of range or not finite, or the family is not 63, 64, 65 or 66. `aerobasic_kind(status)` is then the invalid input kind and `field` names the input.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `aerobasic_naca6_thickness_max`
+
+**In plain words:** Gives the chord place of the largest thickness of a 6-series family.
+
+**Call:** `call aerobasic_naca6_thickness_max(family, out, status[, field])`
+
+**Inputs:** `family` (63, 64, 65 or 66).
+
+**Result:** one number in `out`: the chord place at `t` = 0.12.
+
+**Errors:** an input is out of range or not finite, or the family is not 63, 64, 65 or 66. `aerobasic_kind(status)` is then the invalid input kind and `field` names the input.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `aerobasic_naca6_leading_edge_radius`
+
+**In plain words:** Gives the leading edge radius (chord units) of a 6-series section of thickness `t` (0.06 to 0.21).
+
+**Call:** `call aerobasic_naca6_leading_edge_radius(family, t, out, status[, field])`
+
+**Inputs:** `family` (63, 64, 65 or 66), `t` (0.06 to 0.21).
+
+**Result:** one number in `out`: the radius in chord units.
+
+**Errors:** an input is out of range or not finite, or the family is not 63, 64, 65 or 66. `aerobasic_kind(status)` is then the invalid input kind and `field` names the input.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `aerobasic_naca6_surface`
+
+**In plain words:** Gives upper and lower surface points `[xu, yu, xl, yl]` of a 6-series section with the mean line of `naca6_mean_line`.
+
+**Call:** `call aerobasic_naca6_surface(family, t, a, design_cl, x, out, status[, field])`
+
+**Inputs:** `family`, `t` (0.06 to 0.21), `a` (0 to 1), `design_cl` (above 0, at most 2), `x` (above 0, at most 1).
+
+**Result:** four numbers in `out`: `xu`, `yu`, `xl`, `yl`, in chord units.
+
+**Errors:** an input is out of range or not finite, or the family is not 63, 64, 65 or 66. `aerobasic_kind(status)` is then the invalid input kind and `field` names the input.
 
 **Method:** The method is the one of docs/pages/functions.md.
 
@@ -651,5 +708,3 @@ The sections below describe the functions that this package has and that the sec
 
 Not in this language: `naca4_thickness_batch`, `naca4_camber_batch`, `elliptic_wing_batch`, `batch_kernel`, `impact_pressure_gamma`, `impact_pressure`, `mach_from_impact_pressure_gamma`, `mach_from_impact_pressure`, `cas_from_mach`, `mach_from_cas`, `tas_from_mach`, `mach_from_tas`, `cas_from_tas`, `tas_from_cas`, `eas_from_mach`, `eas_from_tas`, `tas_from_eas`, `eas_from_cas`, `dynamic_pressure_gamma`, `dynamic_pressure`, `dynamic_pressure_from_tas`, `compressibility_ratio`, `total_temperature`, `static_temperature`, `knots_to_ms`, `feet_to_m`, `impact_pressure_at_altitude`, `cas_from_mach_at_altitude`, `mach_from_cas_at_altitude`, `tas_from_mach_at_altitude`, `tas_from_cas_at_altitude`, `cas_from_tas_at_altitude`, `eas_from_cas_at_altitude`, `dynamic_pressure_at_altitude`, `sutherland_viscosity`, `kinematic_viscosity`, `reynolds_number`, `reynolds_per_length`.
 
-
-Not in this language: naca6_thickness, naca6_thickness_max, naca6_leading_edge_radius, naca6_surface
