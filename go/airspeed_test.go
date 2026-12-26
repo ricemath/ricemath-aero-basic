@@ -169,12 +169,6 @@ func TestAirspeedAtAltitudeUsesTheAtmosphere(t *testing.T) {
 		t.Fatal(err)
 	}
 	p, tk := a.Pressure, a.Temperature
-	ok := func(e error) {
-		t.Helper()
-		if e != nil {
-			t.Fatal(e)
-		}
-	}
 	okErr := func(e error) {
 		t.Helper()
 		if e != nil {
