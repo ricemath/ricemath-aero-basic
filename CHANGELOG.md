@@ -33,6 +33,7 @@ All notable changes for users of ricemath-aero-basic. Each release has its own h
 
 ## Unreleased
 
+- The GitHub `gate` workflow runs for pushes to `main`, `dev-*` and `release/**` and for tags, not for each `task/...` branch; the task branches keep their gate on the local computer.
 - Build a Python source package and wheels for free-threaded Python 3.14t in `wheels.yml` (artifacts `extra-*`, not published).
 - Fortran: add the functions kp_delta_star_ratio, kp_theta_ratio, kp_wall_shear_parameter, ludwieg_tillmann_cf, thwaites_lambda and thwaites_theta (measured forms for all but thwaites_theta); COBOL: test call of thwaites_theta; the gate runs the Fortran tests.
 - Docs: the guide page "Numbers with an uncertainty", an uncertainty section in the README, and an uncertain-form line for each function in the functions page. Plain calls do not change.
