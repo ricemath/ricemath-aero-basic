@@ -12,8 +12,8 @@ Usage: fit_naca6.py [--leave-out FAMILY:T] [--rust]   (needs numpy, scipy)
 
 import csv
 import math
-import os
 import sys
+from pathlib import Path
 
 import numpy as np
 from scipy.optimize import brentq, least_squares
@@ -21,7 +21,7 @@ from scipy.optimize import brentq, least_squares
 N = 31
 
 
-def rust_lit(v):
+def rust_lit(v: float) -> str:
     """Shortest round-trip decimal of v, fraction digits in groups of three (clippy readable)."""
     mant, _, exp = repr(float(v)).partition("e")
     ip, _, fp = mant.partition(".")
@@ -29,21 +29,22 @@ def rust_lit(v):
     return f"{ip}.{fp}" + (f"e{exp}" if exp else "")
 
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-CSV = os.path.join(HERE, "..", "..", "tests", "fixtures", "naca6_printed.csv")
+HERE = Path(__file__).resolve().parent
+CSV = HERE / ".." / ".." / "tests" / "fixtures" / "naca6_printed.csv"
 PHI = np.concatenate([np.linspace(0, 0.3, 801)[:-1], np.linspace(0.3, np.pi, 1601)])
 NN = np.arange(N + 1)
 CM = np.cos(np.outer(PHI, NN))
 SM = np.sin(np.outer(PHI, NN))
 
 
-def full(a):
-    """a = A_1..A_N -> A_0..A_N with the sharp-trailing-edge rule."""
+def full(a: np.ndarray) -> np.ndarray:
+    """Extend A_1..A_N to A_0..A_N with the sharp-trailing-edge rule."""
     a0 = -np.sum(a * (-1.0) ** np.arange(1, N + 1))
     return np.concatenate([[a0], a])
 
 
-def shape(A, r, phi=PHI):
+def shape(A: np.ndarray, r: float, phi: np.ndarray = PHI) -> tuple[np.ndarray, np.ndarray]:
+    """Return the section x and y (chord units) for the list A and the number r."""
     c, s = (
         (CM, SM)
         if phi is PHI
@@ -57,7 +58,8 @@ def shape(A, r, phi=PHI):
     return (X[0] - X) / ch, Y / ch
 
 
-def tmax(A, r):
+def tmax(A: np.ndarray, r: float) -> float:
+    """Return the largest thickness 2 max(y), refined by a parabola through three points."""
     x, y = shape(A, r)
     k = int(np.argmax(y))
     if 0 < k < len(y) - 1:
@@ -70,12 +72,16 @@ def tmax(A, r):
         if a < 0:
             xv = -b / (2 * a)
             yv = y1 + (a * (xv * xv - x1 * x1) + b * (xv - x1))
-            return 2 * yv
-    return 2 * y[k]
+            return float(2 * yv)
+    return float(2 * y[k])
 
 
-def solve_r(A, t):
-    f = lambda r: tmax(A, r) - t
+def solve_r(A: np.ndarray, t: float) -> float:
+    """Find r so that the largest thickness is t; NaN when no bracket is found."""
+
+    def f(r: float) -> float:
+        return tmax(A, r) - t
+
     lo, hi = 1e-4, 0.05
     for _ in range(12):
         if f(lo) < 0 < f(hi):
@@ -85,18 +91,20 @@ def solve_r(A, t):
     return float("nan")
 
 
-def le_radius(A, r):
+def le_radius(A: np.ndarray, r: float) -> float:
+    """Return the leading edge radius in chord units."""
     psi0 = r * A.sum()
     e1 = r * (NN * A).sum()
     s2 = r * (NN**2 * A).sum()
     ch = 2 * np.cosh(psi0) + 2
     k = (1 - e1) ** 2
-    return 2 * np.sinh(psi0) ** 2 * k / ((np.sinh(psi0) * s2 + np.cosh(psi0) * k) * ch)
+    return float(2 * np.sinh(psi0) ** 2 * k / ((np.sinh(psi0) * s2 + np.cosh(psi0) * k) * ch))
 
 
-def load():
-    d = {}
-    with open(CSV) as f:
+def load() -> dict:
+    """Read the printed coordinates and radii, keyed by (family, thickness percent)."""
+    d: dict = {}
+    with CSV.open(encoding="utf-8") as f:
         for row in csv.DictReader(f):
             key = (row["family"], int(row["thickness_percent"]))
             e = d.setdefault(key, {"x": [], "y": [], "rad": None})
@@ -112,10 +120,11 @@ YW = 1.0 / 2e-5  # weight of a coordinate residual
 RW = 1.0 / 2e-4  # weight of a radius residual (chord units)
 
 
-def residuals(a, tabs, pen):
+def residuals(a: np.ndarray, tabs: list, pen: float) -> np.ndarray:
+    """Return the weighted residuals of the fit for the list a."""
     A = full(a)
     res = []
-    for (fam, tp), e in tabs:
+    for (_fam, tp), e in tabs:
         r = solve_r(A, tp / 100)
         if math.isnan(r):
             res.extend([1e3] * (len(e["x"]) + (e["rad"] is not None)))
@@ -131,11 +140,12 @@ def residuals(a, tabs, pen):
     return np.array(res)
 
 
-def initial(tabs):
+def initial(tabs: list) -> np.ndarray:
+    """Return a start list from the small-thickness linearisation."""
     # small-thickness linearisation: psi(phi) = 2 y / sin(phi)
     ph = []
     ps = []
-    for (fam, tp), e in tabs:
+    for (_fam, tp), e in tabs:
         x = np.array(e["x"][1:-1])
         y = np.array(e["y"][1:-1])
         p = np.arccos(1 - 2 * x)
@@ -150,7 +160,10 @@ def initial(tabs):
     return a
 
 
-def fit_family(d, fam, leave=None, pen=1e-4):
+def fit_family(
+    d: dict, fam: str, leave: tuple | None = None, pen: float = 1e-4
+) -> tuple[np.ndarray, list]:
+    """Fit the list A_n of one family, leaving one printed thickness out when asked."""
     tabs = [(k, v) for k, v in sorted(d.items()) if k[0] == fam and k != leave]
     a = initial(tabs)
     sol = least_squares(
@@ -166,7 +179,8 @@ def fit_family(d, fam, leave=None, pen=1e-4):
     return full(sol.x), tabs
 
 
-def report(d, fam, A):
+def report(d: dict, fam: str, A: np.ndarray) -> float:
+    """Print the error of each printed thickness of a family; return the worst."""
     worst = 0
     for (f, tp), e in sorted(d.items()):
         if f != fam:
@@ -177,13 +191,16 @@ def report(d, fam, A):
         err = np.max(np.abs(ym - np.array(e["y"])))
         worst = max(worst, err)
         rr = le_radius(A, r)
+        pr = None if e["rad"] is None else e["rad"] * 100
         print(
-            f"  {f}-{tp:03d}: max|dy| = {err:.2e} chord, r = {r:.12f}, radius model {rr * 100:.4f} printed {None if e['rad'] is None else e['rad'] * 100} (percent c)"
+            f"  {f}-{tp:03d}: max|dy| = {err:.2e} chord, r = {r:.12f}, "
+            f"radius model {rr * 100:.4f} printed {pr} (percent c)"
         )
     return worst
 
 
-def main():
+def main() -> None:
+    """Fit the four families and print the report, and the Rust constants with --rust."""
     d = load()
     leave = None
     if "--leave-out" in sys.argv:
