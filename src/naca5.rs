@@ -237,7 +237,7 @@ pub fn naca5_constants<T: Float>(design_cl: T, p: T) -> Result<[T; 2], Error> {
 ///
 /// Method: `docs/methods/naca5.md#naca5_camber`.
 ///
-/// Not complete: the source was not read with a locator (read: none). Jacobs and others (1935), missing; read: none; Abbott and others (1949), missing; read: none.
+/// Complete. Jacobs and others (1935), p. 521, the simple mean line equations: nose y = k1/6 [x^3 - 3 m x^2 + m^2 (3 - m) x], tail y = k1/6 m^3 (1 - x); read: direct; Abbott and others (1949), missing; read: none.
 pub fn naca5_camber<T: Float>(design_cl: T, p: T, x: T) -> Result<[T; 2], Error> {
     check_design_cl(design_cl)?;
     check_p(p)?;
