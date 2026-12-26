@@ -1226,3 +1226,5 @@ Not in this language: naca4_thickness_batch, naca4_camber_batch, elliptic_wing_b
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-aero-basic/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-aero-basic/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+Not in this language: naca6_thickness, naca6_thickness_max, naca6_leading_edge_radius, naca6_surface
