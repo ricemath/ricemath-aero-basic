@@ -277,7 +277,7 @@ func KnotsToMs[T Float](knots T) (T, error) {
 	return out64[T](toF64(knots)*1852.0/3600.0, nil)
 }
 
-// FeetToM converts feet to metres (0.3048).
+// FeetToM converts feet to meters (0.3048).
 func FeetToM[T Float](feet T) (T, error) {
 	if err := checkFinite("feet", feet); err != nil {
 		return 0, err

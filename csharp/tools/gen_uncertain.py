@@ -137,15 +137,20 @@ for base, ps in prop.items():
             call.append("&detail")
     qs = ", ".join(f'"{n}"' for n in names)
     api += [
-        f"    /// <summary>Propagates uncertainty through <c>{base}</c>. "
-        f"{k} output(s), {nin} input(s): {', '.join(names)}.</summary>",
+        (
+            f"    /// <summary>Propagates uncertainty through <c>{base}</c>. "
+            f"{k} output(s), {nin} input(s): {', '.join(names)}.</summary>"
+        ),
         *[
             tag(x, "exact choice, as in the plain function")
             if "Span" not in x
             else tag(x, DOC[x.split()[-1]])
             for x in pp
         ],
-        "    /// <returns>The output with value, standard deviation, gradient and warnings.</returns>",
+        (
+            "    /// <returns>The output with value, standard deviation, "
+            "gradient and warnings.</returns>"
+        ),
         f"    public static {ret} {meth}Propagate({', '.join(pp)})",
         "    " + LB,
         f"        Uncertain.CheckSizes(values.Length, stdDevs.Length, corr.Length, {nin});",
@@ -153,9 +158,11 @@ for base, ps in prop.items():
         f"        var grad = new double[{k * nin}];",
         "        NativeDetail detail = default;",
         "        int code;",
-        "        fixed (double* pValues = &MemoryMarshal.GetReference(values), "
-        "pStdDevs = &MemoryMarshal.GetReference(stdDevs), "
-        "pCorr = &MemoryMarshal.GetReference(corr), pGrad = grad)",
+        (
+            "        fixed (double* pValues = &MemoryMarshal.GetReference(values), "
+            "pStdDevs = &MemoryMarshal.GetReference(stdDevs), "
+            "pCorr = &MemoryMarshal.GetReference(corr), pGrad = grad)"
+        ),
         "        fixed (NativeMeasuredOut* pOut = o)",
         "        " + LB,
         f"            code = Native.rm_aerobasic_{base}_propagate({', '.join(call)});",
@@ -182,8 +189,10 @@ for base, ps in prop.items():
             forward.append(camel(n))
     vs = ", ".join(camel(n) for n in names)
     api += [
-        f"    /// <summary>Gives <c>{base}</c> for measured inputs, "
-        "in the order of the plain function.</summary>",
+        (
+            f"    /// <summary>Gives <c>{base}</c> for measured inputs, "
+            "in the order of the plain function.</summary>"
+        ),
         *[
             tag(
                 x,
@@ -193,7 +202,10 @@ for base, ps in prop.items():
             )
             for x in ordered
         ],
-        "    /// <returns>The output with value, standard deviation, gradient and warnings.</returns>",
+        (
+            "    /// <returns>The output with value, standard deviation, "
+            "gradient and warnings.</returns>"
+        ),
         f"    public static {ret} {meth}({', '.join(ordered)})",
         "    " + LB,
         f"        ReadOnlySpan<Measured> inputs = [{vs}];",

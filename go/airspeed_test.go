@@ -92,31 +92,43 @@ func TestAirspeedMatchesTheReferenceFile(t *testing.T) {
 	}
 }
 
+// mustVal returns a function that fails the test on an error and gives the value otherwise.
+func mustVal[V any](t *testing.T) func(V, error) V {
+	t.Helper()
+	return func(v V, err error) V {
+		t.Helper()
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		return v
+	}
+}
+
 func TestAirspeedOtherFunctions(t *testing.T) {
-	if v, _ := KnotsToMs(3600.0); math.Abs(v-1852) > 1e-9 {
+	if v := mustVal(t)(KnotsToMs(3600.0)); math.Abs(v-1852) > 1e-9 {
 		t.Errorf("knots %v", v)
 	}
-	if v, _ := FeetToM(1.0); math.Abs(v-0.3048) > 1e-15 {
+	if v := mustVal(t)(FeetToM(1.0)); math.Abs(v-0.3048) > 1e-15 {
 		t.Errorf("feet %v", v)
 	}
 	// Round trip through CAS above and below Mach 1.
 	for _, m := range []float64{0.3, 0.9, 1.5, 3} {
-		c, _ := CasFromMach(m, 50000.0)
+		c := mustVal(t)(CasFromMach(m, 50000.0))
 		back, err := MachFromCas(c, 50000.0)
 		if err != nil || math.Abs(back-m) > 1e-12*m {
 			t.Errorf("round trip %v: %v %v", m, back, err)
 		}
 	}
-	q, _ := ImpactPressureGamma(0.5, 101325.0, 1.4)
-	q2, _ := ImpactPressure(0.5, 101325.0)
-	m, _ := MachFromImpactPressureGamma(q, 101325.0, 1.4)
+	q := mustVal(t)(ImpactPressureGamma(0.5, 101325.0, 1.4))
+	q2 := mustVal(t)(ImpactPressure(0.5, 101325.0))
+	m := mustVal(t)(MachFromImpactPressureGamma(q, 101325.0, 1.4))
 	if q != q2 || math.Abs(m-0.5) > 1e-12 {
 		t.Errorf("gamma forms %v %v %v", q, q2, m)
 	}
-	if v, _ := DynamicPressureGamma(2.0, 1000.0, 1.4); math.Abs(v-2800) > 1e-9 {
+	if v := mustVal(t)(DynamicPressureGamma(2.0, 1000.0, 1.4)); math.Abs(v-2800) > 1e-9 {
 		t.Errorf("q %v", v)
 	}
-	if v, _ := StaticTemperature(300.0, 0.0, 1.0); v != 300 {
+	if v := mustVal(t)(StaticTemperature(300.0, 0.0, 1.0)); v != 300 {
 		t.Errorf("static %v", v)
 	}
 	f32, err := ImpactPressure(float32(0.5), float32(101325))
