@@ -86,6 +86,31 @@ static XLOPER12 *shape_d2i_row2(D2IFn fn, double t, double te) {
   if (!checked_int32(te, &edge)) { return error_result(xlerrNum); }
   return publish(fn(t, edge, t_out, NULL), 1, 2);
 }
+typedef int32_t (*FamOutFn)(int32_t, double *, RmAerobasicErrorDetail *);
+typedef int32_t (*Fam1Fn)(int32_t, double, double *, RmAerobasicErrorDetail *);
+typedef int32_t (*Fam2Fn)(int32_t, double, double, double *, RmAerobasicErrorDetail *);
+typedef int32_t (*Fam4Fn)(int32_t, double, double, double, double, double *, RmAerobasicErrorDetail *);
+/* The family cell holds 63, 64, 65 or 66; the C library rejects other values. */
+static XLOPER12 *shape_fam0(FamOutFn fn, double fam) {
+  int32_t family = 0;
+  if (!checked_int32(fam, &family)) { return error_result(xlerrNum); }
+  return publish(fn(family, t_out, NULL), 0, 1);
+}
+static XLOPER12 *shape_fam1(Fam1Fn fn, double fam, double a) {
+  int32_t family = 0;
+  if (!checked_int32(fam, &family)) { return error_result(xlerrNum); }
+  return publish(fn(family, a, t_out, NULL), 0, 1);
+}
+static XLOPER12 *shape_fam2_row2(Fam2Fn fn, double fam, double a, double b) {
+  int32_t family = 0;
+  if (!checked_int32(fam, &family)) { return error_result(xlerrNum); }
+  return publish(fn(family, a, b, t_out, NULL), 1, 2);
+}
+static XLOPER12 *shape_fam4_row4(Fam4Fn fn, double fam, double a, double b, double c, double d) {
+  int32_t family = 0;
+  if (!checked_int32(fam, &family)) { return error_result(xlerrNum); }
+  return publish(fn(family, a, b, c, d, t_out, NULL), 1, 4);
+}
 static XLOPER12 *shape_d2_row2(D2Fn fn, double a, double b) { return publish(fn(a, b, t_out, NULL), 1, 2); }
 static XLOPER12 *shape_d4_scalar(D4Fn fn, double a, double b, double c, double d) { return publish(fn(a, b, c, d, t_out, NULL), 0, 1); }
 static XLOPER12 *shape_d2u_scalar(D2UFn fn, double m, double p, double nd) {
@@ -277,6 +302,14 @@ static XLOPER12 *shape_vlm_general(VlmGeneralFn fn, const VlmArgs *in, XLOPER12 
   if (moment_count != 0u && moment_count != 2u) { return error_result(xlerrValue); }
   return publish(fn(in->ar, in->taper, in->sweep, in->alpha, strips, rows, spacing, in->dihedral, t_nodes, slope_count, t_cp, t_matrix, work, t_out, NULL), 1, 3);
 }
+#define SHAPE_FAM0_ARGS double a
+#define SHAPE_FAM0_CALL(f) shape_fam0(f, a)
+#define SHAPE_FAM1_ARGS double a, double b
+#define SHAPE_FAM1_CALL(f) shape_fam1(f, a, b)
+#define SHAPE_FAM2_ROW2_ARGS double a, double b, double c
+#define SHAPE_FAM2_ROW2_CALL(f) shape_fam2_row2(f, a, b, c)
+#define SHAPE_FAM4_ROW4_ARGS double a, double b, double c, double d, double e
+#define SHAPE_FAM4_ROW4_CALL(f) shape_fam4_row4(f, a, b, c, d, e)
 #define SHAPE_D1_ROW2_ARGS double a
 #define SHAPE_D1_ROW2_CALL(f) shape_d1_row2(f, a)
 #define SHAPE_D1_ROW4_ARGS double a

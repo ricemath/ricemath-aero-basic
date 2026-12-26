@@ -398,9 +398,65 @@ The sections below describe the functions that this package has and that the sec
 
 **Inputs:** `a` (0 up to but not 1), `design_cl` (above 0, at most 2), `x` (above 0, at most 1, fraction of the chord).
 
-**Result:** two numbers: the height in chord units and the slope. `naca6_mean_line_g_h` gives the constants `g` and `h`. The 6-series thickness forms are not available.
+**Result:** two numbers: the height in chord units and the slope. `naca6_mean_line_g_h` gives the constants `g` and `h`.
 
 **Errors:** an input is out of range or not finite.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `naca6_thickness`
+
+**In plain words:** Gives the half thickness and slope of a NACA 63, 64, 65 or 66 section at one place on the chord.
+
+**Call:** `naca6_thickness(family, t, x)`
+
+**Inputs:** `family` (63, 64, 65 or 66), `t` (0.06 to 0.21, thickness over chord), `x` (0 to 1, fraction of the chord).
+
+**Result:** two numbers, `y` and `slope`, in chord units. Example: `naca6_thickness(64, 0.12, 0.4)` gives `y = 0.0598171`.
+
+**Errors:** an input is out of range or not finite, or the family is not 63, 64, 65 or 66; the call stops with an `aerobasic_error` of kind `invalid_input`.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `naca6_thickness_max`
+
+**In plain words:** Gives the chord place of the largest thickness of a 6-series family.
+
+**Call:** `naca6_thickness_max(family)`
+
+**Inputs:** `family` (63, 64, 65 or 66).
+
+**Result:** one number, the chord place at `t` = 0.12. Example: `naca6_thickness_max(64)` gives 0.3769973.
+
+**Errors:** an input is out of range or not finite, or the family is not 63, 64, 65 or 66; the call stops with an `aerobasic_error` of kind `invalid_input`.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `naca6_leading_edge_radius`
+
+**In plain words:** Gives the leading edge radius (chord units) of a 6-series section of thickness `t` (0.06 to 0.21).
+
+**Call:** `naca6_leading_edge_radius(family, t)`
+
+**Inputs:** `family` (63, 64, 65 or 66), `t` (0.06 to 0.21).
+
+**Result:** one number, the radius in chord units. Example: `naca6_leading_edge_radius(63, 0.09)` gives 0.005994616.
+
+**Errors:** an input is out of range or not finite, or the family is not 63, 64, 65 or 66; the call stops with an `aerobasic_error` of kind `invalid_input`.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `naca6_surface`
+
+**In plain words:** Gives upper and lower surface points `[xu, yu, xl, yl]` of a 6-series section with the mean line of `naca6_mean_line`.
+
+**Call:** `naca6_surface(family, t, a, design_cl, x)`
+
+**Inputs:** `family`, `t` (0.06 to 0.21), `a` (0 to 1), `design_cl` (above 0, at most 2), `x` (above 0, at most 1).
+
+**Result:** four numbers, `xu`, `yu`, `xl`, `yl`, in chord units.
+
+**Errors:** an input is out of range or not finite, or the family is not 63, 64, 65 or 66; the call stops with an `aerobasic_error` of kind `invalid_input`.
 
 **Method:** The method is the one of docs/pages/functions.md.
 
@@ -1044,6 +1100,10 @@ These calls return a named list. A bad input gives an `aerobasic_error`.
 | `naca5_reflex_surface(designation, design_cl, t, x, te = "open")` | as above, thickness | `xu`, `yu`, `xl`, `yl` |
 | `naca6_mean_line(a, design_cl, x)` | loading fraction `a`, lift coefficient, chord fraction | `yc`, `slope` |
 | `naca6_mean_line_g_h(a)` | loading fraction `a` | `g`, `h` |
+| `naca6_thickness(family, t, x)` | family 63 to 66, thickness, chord fraction | `y`, `slope` |
+| `naca6_thickness_max(family)` | family 63 to 66 | chord place of the maximum |
+| `naca6_leading_edge_radius(family, t)` | family, thickness | radius in chord units |
+| `naca6_surface(family, t, a, design_cl, x)` | family, thickness, loading, lift, chord fraction | `xu`, `yu`, `xl`, `yl` |
 | `standard_atmosphere(h)` | geopotential altitude in m, -5000 to 84852 | `temperature` K, `pressure` Pa, `density` kg/m^3, `speed_of_sound` m/s |
 | `geopotential_altitude(z, r0 = 6356766)` | geometric altitude m, earth radius m | altitude in m |
 | `geometric_altitude(h, r0 = 6356766)` | geopotential altitude m, earth radius m | altitude in m |
@@ -1113,5 +1173,3 @@ tracked <- naca4_thickness(t, 0.3)    # call with an uncertain number
 Plain calls do not change.
 
 For when to use uncertain numbers, how a warning looks and which outputs can be unavailable, see the [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/guide/numbers-with-an-uncertainty.md).
-
-Not in this language: naca6_thickness, naca6_thickness_max, naca6_leading_edge_radius, naca6_surface

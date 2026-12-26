@@ -69,6 +69,7 @@ sub argument_type {
     my %fixed = (
         te          => 'sint32',
         designation => 'sint32',
+        family      => 'sint32',
         spacing     => 'sint32',
         strips      => 'size_t',
         rows        => 'size_t',

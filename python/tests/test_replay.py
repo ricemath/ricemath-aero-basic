@@ -13,7 +13,8 @@ def test_every_fixture_row_has_the_bits_of_the_core(name: str) -> None:
     """Each row gives the result bits, or the status and the argument name, of the core."""
     module = layer(name)
     lines = rows()
-    # test_general.py replays the expanded wings and test_atmosphere.py the atmosphere.
+    # test_general.py replays the expanded wings, test_atmosphere.py the atmosphere and
+    # test_naca6_thickness.py the 6-series thickness forms.
     expanded = {
         n + suffix
         for n in (
@@ -26,6 +27,10 @@ def test_every_fixture_row_has_the_bits_of_the_core(name: str) -> None:
             "pressure_altitude",
             "density_altitude",
             "prandtl_glauert",
+            "naca6_thickness",
+            "naca6_thickness_max",
+            "naca6_leading_edge_radius",
+            "naca6_surface",
         )
         for suffix in ("", "_f32")
     }

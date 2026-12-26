@@ -49,6 +49,10 @@ The C column links to the double precision export described in [the C API](c-api
 | `AEROBASIC.NACA5_REFLEX_SURFACE` | `designation`, `design_cl` (1), `t` (1), `x` (chord), `te` enum | `rm_aerobasic_naca5_reflex_surface` |
 | `AEROBASIC.NACA6_MEAN_LINE` | `a` (chord), `design_cl` (1), `x` (chord) | `rm_aerobasic_naca6_mean_line` |
 | `AEROBASIC.NACA6_MEAN_LINE_G_H` | `a` (chord) | `rm_aerobasic_naca6_mean_line_g_h` |
+| `AEROBASIC.NACA6_THICKNESS` | `family` (63, 64, 65 or 66), `t` (1), `x` (chord) | `rm_aerobasic_naca6_thickness` |
+| `AEROBASIC.NACA6_THICKNESS_MAX` | `family` (63, 64, 65 or 66) | `rm_aerobasic_naca6_thickness_max` |
+| `AEROBASIC.NACA6_LEADING_EDGE_RADIUS` | `family` (63, 64, 65 or 66), `t` (1) | `rm_aerobasic_naca6_leading_edge_radius` |
+| `AEROBASIC.NACA6_SURFACE` | `family` (63, 64, 65 or 66), `t` (1), `a` (chord), `design_cl` (1), `x` (chord) | `rm_aerobasic_naca6_surface` |
 | `AEROBASIC.LIFTING_LINE_GENERAL` | `aspect_ratio`, `taper` (1), `alpha` range (rad), `a0` (rad⁻¹), `work` count | `rm_aerobasic_lifting_line_general` |
 | `AEROBASIC.LIFTING_LINE_NONLINEAR` | `aspect_ratio`, `taper` (1), `alpha` range (rad), `slope` (rad⁻¹), `beta` (rad⁻²), `damping`, `tolerance`, `max_steps`, `work` count | `rm_aerobasic_lifting_line_nonlinear` |
 | `AEROBASIC.VLM_GENERAL` | `aspect_ratio`, `taper` (1), `sweep`, `alpha`, `dihedral` (rad), `strips` (even), `rows`, `spacing` enum, `camber_slope` range or empty, `moment_ref` x,z (chord) or empty, `work` count | `rm_aerobasic_vlm_general` |

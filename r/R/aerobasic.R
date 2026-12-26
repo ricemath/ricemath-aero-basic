@@ -216,3 +216,9 @@ sutherland_viscosity <- function(t, mu_ref, t_ref, s) .call(71, t, mu_ref, t_ref
 kinematic_viscosity <- function(mu, density) .call(72, mu, density)[[1]]
 reynolds_number <- function(density, speed, length, mu) .call(73, density, speed, length, mu)[[1]]
 reynolds_per_length <- function(mach, static_pressure, temperature, mu) .call(74, mach, static_pressure, temperature, mu)[[1]]
+
+# NACA 6-series sections: the family is 63, 64, 65 or 66; t and x are fractions of the chord.
+naca6_thickness <- function(family, t, x) .named(.call(75, family, t, x), c("y", "slope"))
+naca6_thickness_max <- function(family) .call(76, family)[[1]]
+naca6_leading_edge_radius <- function(family, t) .call(77, family, t)[[1]]
+naca6_surface <- function(family, t, a, design_cl, x) .named(.call(78, family, t, a, design_cl, x), c("xu", "yu", "xl", "yl"))

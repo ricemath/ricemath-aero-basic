@@ -1099,7 +1099,55 @@ Float arguments and a `SectionF` callback select `WingMomentF`.
 
 **Call:** `Values2<double> Aero.Naca6MeanLineGH(double a)`.
 
-Not offered: the 6-series thickness and the 16-series, because Rust does not have them.
+### Naca6Thickness
+
+**In plain words:** Gives the half thickness and slope of a NACA 63, 64, 65 or 66 section at one place on the chord.
+
+**Call:** `Values2<double> Aero.Naca6Thickness(int family, double t, double x)`. The single precision twin has `float` in place of `double` (`Naca6ThicknessMaxF32` for the maximum).
+
+**Inputs:** `family` (63, 64, 65 or 66), `t` (0.06 to 0.21, thickness over chord), `x` (0 to 1, fraction of the chord).
+
+**Result:** two numbers: `y` and the slope. **Errors:** a value out of range, such as the family 62, raises `AeroBasicException`.
+
+**Example:** `Aero.Naca6Thickness(64, 0.12, 0.4).V0` gives about 0.0598 (reference file `tests/data/naca6_thickness.tsv`; the test program checks it).
+
+### Naca6ThicknessMax
+
+**In plain words:** Gives the chord place of the largest thickness of a 6-series family.
+
+**Call:** `double Aero.Naca6ThicknessMax(int family)`. The single precision twin has `float` in place of `double` (`Naca6ThicknessMaxF32` for the maximum).
+
+**Inputs:** `family` (63, 64, 65 or 66).
+
+**Result:** one number. **Errors:** a value out of range, such as the family 62, raises `AeroBasicException`.
+
+**Example:** `Aero.Naca6ThicknessMax(64)` gives about 0.377 (reference file `tests/data/naca6_thickness.tsv`; the test program checks it).
+
+### Naca6LeadingEdgeRadius
+
+**In plain words:** Gives the leading edge radius (chord units) of a 6-series section of thickness `t` (0.06 to 0.21).
+
+**Call:** `double Aero.Naca6LeadingEdgeRadius(int family, double t)`. The single precision twin has `float` in place of `double` (`Naca6ThicknessMaxF32` for the maximum).
+
+**Inputs:** `family` (63, 64, 65 or 66), `t` (0.06 to 0.21).
+
+**Result:** one number, the radius in chord units. **Errors:** a value out of range, such as the family 62, raises `AeroBasicException`.
+
+**Example:** `Aero.Naca6LeadingEdgeRadius(63, 0.09)` gives about 0.0060 (reference file `tests/data/naca6_thickness.tsv`; the test program checks it).
+
+### Naca6Surface
+
+**In plain words:** Gives upper and lower surface points `[xu, yu, xl, yl]` of a 6-series section with the mean line of `naca6_mean_line`.
+
+**Call:** `Values4<double> Aero.Naca6Surface(int family, double t, double a, double designCl, double x)`. The single precision twin has `float` in place of `double` (`Naca6ThicknessMaxF32` for the maximum).
+
+**Inputs:** `family`, `t` (0.06 to 0.21), `a` (0 to 1), `designCl` (above 0, at most 2), `x` (above 0, at most 1).
+
+**Result:** four numbers: `xu`, `yu`, `xl`, `yl`. **Errors:** a value out of range, such as the family 62, raises `AeroBasicException`.
+
+**Example:** `Aero.Naca6Surface(64, 0.12, 1.0, 0.4, 0.3).V1` gives about 0.0779 (reference file `tests/data/naca6_thickness.tsv`; the test program checks it).
+
+Not offered: the 16-series, because Rust does not have it.
 
 ## Release notes
 
@@ -1113,5 +1161,3 @@ Link to this page in the repository: https://github.com/ricemath/ricemath-aero-b
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-aero-basic/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-aero-basic/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-Not in this language: naca6_thickness, naca6_thickness_max, naca6_leading_edge_radius, naca6_surface

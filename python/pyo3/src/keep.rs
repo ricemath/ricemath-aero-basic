@@ -7,7 +7,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// Pointers to the exported C functions; the static is never read.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 276] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 284] = [
     AtomicPtr::new(ricemath_aero_basic_capi::rm_aerobasic_solve_dense as *mut ()),
     AtomicPtr::new(ricemath_aero_basic_capi::rm_aerobasic_solve_dense_f32 as *mut ()),
     AtomicPtr::new(ricemath_aero_basic_capi::rm_aerobasic_naca4_thickness as *mut ()),
@@ -48,6 +48,14 @@ pub(crate) static KEEP: [AtomicPtr<()>; 276] = [
     AtomicPtr::new(ricemath_aero_basic_capi::rm_aerobasic_naca6_mean_line_f32 as *mut ()),
     AtomicPtr::new(ricemath_aero_basic_capi::rm_aerobasic_naca6_mean_line_g_h as *mut ()),
     AtomicPtr::new(ricemath_aero_basic_capi::rm_aerobasic_naca6_mean_line_g_h_f32 as *mut ()),
+    AtomicPtr::new(ricemath_aero_basic_capi::rm_aerobasic_naca6_thickness as *mut ()),
+    AtomicPtr::new(ricemath_aero_basic_capi::rm_aerobasic_naca6_thickness_f32 as *mut ()),
+    AtomicPtr::new(ricemath_aero_basic_capi::rm_aerobasic_naca6_thickness_max as *mut ()),
+    AtomicPtr::new(ricemath_aero_basic_capi::rm_aerobasic_naca6_thickness_max_f32 as *mut ()),
+    AtomicPtr::new(ricemath_aero_basic_capi::rm_aerobasic_naca6_leading_edge_radius as *mut ()),
+    AtomicPtr::new(ricemath_aero_basic_capi::rm_aerobasic_naca6_leading_edge_radius_f32 as *mut ()),
+    AtomicPtr::new(ricemath_aero_basic_capi::rm_aerobasic_naca6_surface as *mut ()),
+    AtomicPtr::new(ricemath_aero_basic_capi::rm_aerobasic_naca6_surface_f32 as *mut ()),
     AtomicPtr::new(ricemath_aero_basic_capi::rm_aerobasic_thin_naca4 as *mut ()),
     AtomicPtr::new(ricemath_aero_basic_capi::rm_aerobasic_thin_naca4_f32 as *mut ()),
     AtomicPtr::new(ricemath_aero_basic_capi::rm_aerobasic_thin_naca4_fourier as *mut ()),

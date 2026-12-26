@@ -2214,9 +2214,65 @@ The sections below describe the functions that this package has and that the sec
 
 **Inputs:** `a` (0 up to but not 1), `design_cl` (above 0, at most 2), `x` (above 0, at most 1, fraction of the chord).
 
-**Result:** two numbers: the height in chord units and the slope. `naca6_mean_line_g_h` gives the constants `g` and `h`. The 6-series thickness forms are not available.
+**Result:** two numbers: the height in chord units and the slope. `naca6_mean_line_g_h` gives the constants `g` and `h`.
 
 **Errors:** an input is out of range or not finite.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `naca6_thickness`
+
+**In plain words:** Gives the half thickness and slope of a NACA 63, 64, 65 or 66 section at one place on the chord.
+
+**Call:** `int32_t rm_aerobasic_naca6_thickness(int32_t family, double t, double x, double *out, RmAerobasicErrorDetail *detail);` The single precision twin is `rm_aerobasic_naca6_thickness_f32`.
+
+**Inputs:** `family` (63, 64, 65 or 66), `t` (0.06 to 0.21, thickness over chord), `x` (0 to 1, fraction of the chord).
+
+**Result:** two numbers: `y` and the slope, in chord units.
+
+**Errors:** an input is out of range or not finite, or the family is not 63, 64, 65 or 66.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `naca6_thickness_max`
+
+**In plain words:** Gives the chord place of the largest thickness of a 6-series family.
+
+**Call:** `int32_t rm_aerobasic_naca6_thickness_max(int32_t family, double *out, RmAerobasicErrorDetail *detail);` The single precision twin is `rm_aerobasic_naca6_thickness_max_f32`.
+
+**Inputs:** `family` (63, 64, 65 or 66).
+
+**Result:** one number, in chord units.
+
+**Errors:** an input is out of range or not finite, or the family is not 63, 64, 65 or 66.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `naca6_leading_edge_radius`
+
+**In plain words:** Gives the leading edge radius (chord units) of a 6-series section of thickness `t` (0.06 to 0.21).
+
+**Call:** `int32_t rm_aerobasic_naca6_leading_edge_radius(int32_t family, double t, double *out, RmAerobasicErrorDetail *detail);` The single precision twin is `rm_aerobasic_naca6_leading_edge_radius_f32`.
+
+**Inputs:** `family` (63, 64, 65 or 66), `t` (0.06 to 0.21).
+
+**Result:** one number, in chord units.
+
+**Errors:** an input is out of range or not finite, or the family is not 63, 64, 65 or 66.
+
+**Method:** The method is the one of docs/pages/functions.md.
+
+### `naca6_surface`
+
+**In plain words:** Gives upper and lower surface points `[xu, yu, xl, yl]` of a 6-series section with the mean line of `naca6_mean_line`.
+
+**Call:** `int32_t rm_aerobasic_naca6_surface(int32_t family, double t, double a, double design_cl, double x, double *out, RmAerobasicErrorDetail *detail);` The single precision twin is `rm_aerobasic_naca6_surface_f32`.
+
+**Inputs:** `family`, `t` (0.06 to 0.21), `a` (0 to 1), `design_cl` (above 0, at most 2), `x` (above 0, at most 1).
+
+**Result:** four numbers: `xu`, `yu`, `xl`, `yl`, in chord units.
+
+**Errors:** an input is out of range or not finite, or the family is not 63, 64, 65 or 66.
 
 **Method:** The method is the one of docs/pages/functions.md.
 
@@ -2577,5 +2633,3 @@ Each function also has a lower-level export `rm_aerobasic_<name>_propagate` (and
 - `out_grad`: optional, row-major, one row for each output and one column for each input. It holds the full derivatives of each output with respect to each input. Null means that you do not want them.
 
 Errors are the same as for the measured calls, plus code 9 for a bad correlation matrix. A partial jump needs a null `corr`; the affected outputs and every gradient row are then NaN.
-
-Not in this language: naca6_thickness, naca6_thickness_max, naca6_leading_edge_radius, naca6_surface

@@ -100,6 +100,7 @@ def documentation() -> dict[str, Any]:
     family_inputs = {
         "designation": "Reflexed designation. Unit: none. 221, 231, 241 or 251.",
         "design_cl": "Design lift coefficient. Unit: none. Finite in (0, 2].",
+        "family": "Family. Unit: none. 63, 64, 65 or 66.",
         "x": "Chord position. Unit: chord. [0, 1] for reflexed; (0, 1] for 6-series.",
         "t": "Thickness ratio. Unit: chord. Finite in (0, 1].",
         "te": "Trailing edge. Unit: none. 0 open or 1 closed.",
@@ -127,6 +128,26 @@ def documentation() -> dict[str, Any]:
             "6-series mean-line height (chord) and slope (dimensionless).",
         ),
         ("naca6_mean_line_g_h", ["g", "h"], "6-series constants, dimensionless."),
+        (
+            "naca6_thickness",
+            ["y", "slope"],
+            "6-series half thickness (chord) and slope (dimensionless).",
+        ),
+        (
+            "naca6_thickness_max",
+            ["value"],
+            "6-series x of the maximum thickness at t = 0.12, in chord.",
+        ),
+        (
+            "naca6_leading_edge_radius",
+            ["value"],
+            "6-series leading edge radius in chord.",
+        ),
+        (
+            "naca6_surface",
+            ["xu", "yu", "xl", "yl"],
+            "6-series surface coordinates in chord units.",
+        ),
     ):
         info[name] = (family_inputs, fields, text)
     r0 = "Earth radius. Unit: m. Positive, finite; the standard uses 6356766."

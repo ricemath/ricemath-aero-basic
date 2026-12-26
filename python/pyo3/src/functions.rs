@@ -71,6 +71,19 @@ macro_rules! functions {
     };
 }
 
+fn family6(code: i32) -> Result<aero::naca6::Naca6Family, aero::Error> {
+    use aero::naca6::Naca6Family as F;
+    match code {
+        63 => Ok(F::S63),
+        64 => Ok(F::S64),
+        65 => Ok(F::S65),
+        66 => Ok(F::S66),
+        _ => Err(aero::Error::InvalidInput {
+            name: "family",
+            reason: "must be 63, 64, 65 or 66",
+        }),
+    }
+}
 fn designation(code: i32) -> Result<u16, aero::Error> {
     u16::try_from(code).map_err(|_| aero::Error::InvalidInput {
         name: "designation",
@@ -98,6 +111,22 @@ functions! {
     "Constants g and h of a 6-series mean line."
     naca6_mean_line_g_h naca6_mean_line_g_h_f32 (a: real) ["a", "out"]
     {} => aero::naca6::naca6_mean_line_g_h(a), convert::named("Naca6MeanLineGH");
+
+    "Half thickness and slope of a 63, 64, 65 or 66 section; family is 63, 64, 65 or 66."
+    naca6_thickness naca6_thickness_f32 (family: code, t: real, x: real) ["family", "t", "x", "out"]
+    {} => aero::naca6::naca6_thickness(family6(family)?, t, x), convert::named("Naca6Thickness");
+
+    "Chord place of the largest thickness of a 6-series family at t = 0.12."
+    naca6_thickness_max naca6_thickness_max_f32 (family: code) ["family", "out"]
+    {} => aero::naca6::naca6_thickness_max::<Real>(family6(family)?), convert::float;
+
+    "Leading edge radius (chord) of a 6-series section."
+    naca6_leading_edge_radius naca6_leading_edge_radius_f32 (family: code, t: real) ["family", "t", "out"]
+    {} => aero::naca6::naca6_leading_edge_radius(family6(family)?, t), convert::float;
+
+    "Surface points (chord) of a 6-series section."
+    naca6_surface naca6_surface_f32 (family: code, t: real, a: real, design_cl: real, x: real) ["family", "t", "a", "design_cl", "x", "out"]
+    {} => aero::naca6::naca6_surface(family6(family)?, t, a, design_cl, x), convert::named("Surface");
 
     "Solve a dense linear system.\n\n`a` holds `n` rows of `n + 1` values (the last one is the right side), as rows or flat. Returns the `n` solution values. `a` is not changed."
     solve_dense solve_dense_f32 (a: list, n: size) ["a", "a_len", "n", "out"]

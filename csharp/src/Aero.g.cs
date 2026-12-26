@@ -430,6 +430,86 @@ public static unsafe partial class Aero
         return new Values2<float>(pOut[0], pOut[1]);
     }
 
+    /// <summary>Writes the half thickness and slope of a NACA 6-series section at x to out (2 values); family is 63, 64, 65 or 66.</summary>
+    public static Values2<double> Naca6Thickness(int family, double t, double x)
+    {
+        double* pOut = stackalloc double[2];
+        NativeDetail detail = default;
+        int code = Native.rm_aerobasic_naca6_thickness(family, t, x, pOut, &detail);
+        AeroBasicException.ThrowIfError(code, in detail);
+        return new Values2<double>(pOut[0], pOut[1]);
+    }
+
+    /// <summary>Writes the half thickness and slope of a NACA 6-series section at x to out (2 values); family is 63, 64, 65 or 66.</summary>
+    public static Values2<float> Naca6Thickness(int family, float t, float x)
+    {
+        float* pOut = stackalloc float[2];
+        NativeDetail detail = default;
+        int code = Native.rm_aerobasic_naca6_thickness_f32(family, t, x, pOut, &detail);
+        AeroBasicException.ThrowIfError(code, in detail);
+        return new Values2<float>(pOut[0], pOut[1]);
+    }
+
+    /// <summary>Writes x of the maximum thickness of a NACA 6-series family at t = 0.12 to out (1 value).</summary>
+    public static double Naca6ThicknessMax(int family)
+    {
+        double* pOut = stackalloc double[1];
+        NativeDetail detail = default;
+        int code = Native.rm_aerobasic_naca6_thickness_max(family, pOut, &detail);
+        AeroBasicException.ThrowIfError(code, in detail);
+        return pOut[0];
+    }
+
+    /// <summary>Writes x of the maximum thickness of a NACA 6-series family at t = 0.12 to out (1 value).</summary>
+    public static float Naca6ThicknessMaxF32(int family)
+    {
+        float* pOut = stackalloc float[1];
+        NativeDetail detail = default;
+        int code = Native.rm_aerobasic_naca6_thickness_max_f32(family, pOut, &detail);
+        AeroBasicException.ThrowIfError(code, in detail);
+        return pOut[0];
+    }
+
+    /// <summary>Writes the leading edge radius of a NACA 6-series section to out (1 value).</summary>
+    public static double Naca6LeadingEdgeRadius(int family, double t)
+    {
+        double* pOut = stackalloc double[1];
+        NativeDetail detail = default;
+        int code = Native.rm_aerobasic_naca6_leading_edge_radius(family, t, pOut, &detail);
+        AeroBasicException.ThrowIfError(code, in detail);
+        return pOut[0];
+    }
+
+    /// <summary>Writes the leading edge radius of a NACA 6-series section to out (1 value).</summary>
+    public static float Naca6LeadingEdgeRadius(int family, float t)
+    {
+        float* pOut = stackalloc float[1];
+        NativeDetail detail = default;
+        int code = Native.rm_aerobasic_naca6_leading_edge_radius_f32(family, t, pOut, &detail);
+        AeroBasicException.ThrowIfError(code, in detail);
+        return pOut[0];
+    }
+
+    /// <summary>Writes xu, yu, xl, yl of a NACA 6-series section at x to out (4 values).</summary>
+    public static Values4<double> Naca6Surface(int family, double t, double a, double designCl, double x)
+    {
+        double* pOut = stackalloc double[4];
+        NativeDetail detail = default;
+        int code = Native.rm_aerobasic_naca6_surface(family, t, a, designCl, x, pOut, &detail);
+        AeroBasicException.ThrowIfError(code, in detail);
+        return new Values4<double>(pOut[0], pOut[1], pOut[2], pOut[3]);
+    }
+
+    /// <summary>Writes xu, yu, xl, yl of a NACA 6-series section at x to out (4 values).</summary>
+    public static Values4<float> Naca6Surface(int family, float t, float a, float designCl, float x)
+    {
+        float* pOut = stackalloc float[4];
+        NativeDetail detail = default;
+        int code = Native.rm_aerobasic_naca6_surface_f32(family, t, a, designCl, x, pOut, &detail);
+        AeroBasicException.ThrowIfError(code, in detail);
+        return new Values4<float>(pOut[0], pOut[1], pOut[2], pOut[3]);
+    }
+
     /// <summary>Writes the thin-airfoil results to out (4 values).</summary>
     public static Values4<double> ThinNaca4(double m, double p, double alpha)
     {
