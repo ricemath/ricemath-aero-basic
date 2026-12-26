@@ -16,6 +16,8 @@ crate-type = ["cdylib"]
 [dependencies]
 ricemath-aero-basic = { path = "../.." }
 ricemath-aero-basic-capi = { path = "../../capi" }
+# Named here so that the source package of maturin also holds the checked copy of the shared number crate.
+ricemath-core = { path = "../../vendor/generated/num-core" }
 pyo3 = { version = "=0.30.1", features = ["extension-module"] }
 
 [features]
