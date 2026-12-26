@@ -7,7 +7,8 @@ use File::Spec;
 use Carp                      qw(croak);
 use Math::RiceMath::AeroBasic qw(
     naca5_reflex_constants naca5_reflex_camber naca5_reflex_surface naca6_mean_line
-    naca6_mean_line_g_h vlm_general lifting_line_general lifting_line_nonlinear);
+    naca6_mean_line_g_h vlm_general lifting_line_general lifting_line_nonlinear
+    naca6_thickness naca6_thickness_max naca6_leading_edge_radius naca6_surface);
 
 # Given the reference files of tests/data (read in place), when each new function runs on the
 # arguments of a row, then every value is inside the bound of the Rust test of that file.
@@ -116,6 +117,17 @@ for my $r ( rows('vlm_general.tsv') ) {
     ok( abs( $got->{ (qw(cl cdi cm))[ $r->{index} ] } - $v ) / $d < 1e-10,
         "vlm_general $r->{case}" );
 }
+
+# The thickness forms replay tests/data/naca6_thickness.tsv (percent inputs, bound k * 1e-5).
+for my $r ( rows('naca6_thickness.tsv') ) {
+    my ( $family, $t, $x ) = split /,/msx, $r->{args};
+    my $got = naca6_thickness( $family, $t / 100, $x / 100 );
+    close_to( $got->{y}, $r->{o}, $r->{k} * 1e-5, "naca6_thickness $r->{args}" );
+}
+ok( naca6_thickness_max(64) > 0.3, 'naca6_thickness_max is above 0.3' );
+ok( naca6_leading_edge_radius( 63, 0.09 ) > 0, 'the radius is positive' );
+ok( naca6_surface( 64, 0.12, 1.0, 0.4, 0.5 )->{yu} > 0, 'the upper surface is above 0' );
+ok( dies { naca6_thickness( 62, 0.12, 0.5 ) }, 'family 62 is refused' );
 
 # A bad input gives the error of the language.
 ok( dies { naca5_reflex_constants(210) }, 'reflex designation 210 is refused' );

@@ -131,6 +131,10 @@ my @table = (
     [ 'naca5_reflex_surface',    'designation design_cl t x te', [qw(xu yu xl yl)] ],
     [ 'naca6_mean_line',         'loading design_cl x',          [qw(yc slope)] ],
     [ 'naca6_mean_line_g_h',     'loading',                      [qw(g h)] ],
+    [ 'naca6_thickness',         'family t x',                   [qw(y slope)] ],
+    [ 'naca6_thickness_max',     'family',                       [] ],
+    [ 'naca6_leading_edge_radius', 'family t',                   [] ],
+    [ 'naca6_surface',           'family t a design_cl x',       [qw(xu yu xl yl)] ],
     [   'vlm_general',
         'aspect_ratio taper sweep alpha strips rows spacing dihedral camber_slope moment_ref work',
         [qw(cl cdi cm)]
@@ -760,6 +764,50 @@ Gives the two constants of a NACA 6-series mean line. B<Inputs:> C<loading> is t
 loading, from 0 up to but not 1. B<Result:> A hash reference with C<g> and C<h>, both without unit.
 
     my $r = naca6_mean_line_g_h(0.5);
+
+=head2 naca6_thickness(family, t, x)
+
+Gives the half thickness and slope of a NACA 63, 64, 65 or 66 section at one chord position. B<Inputs:> C<family> is the whole number 63, 64, 65 or 66. C<t> is the thickness over chord, 0.06 to 0.21. C<x> is a chord position from 0 to 1. B<Result:> A hash reference with C<y> (half thickness in chord units) and C<slope> (no unit). Any other family gives an error.
+
+    my $r = naca6_thickness( 64, 0.12, 0.4 );
+
+=head2 naca6_thickness_f32(family, t, x)
+
+Single precision form of L</naca6_thickness(family, t, x)>. Example:
+C<my $r = naca6_thickness_f32( 64, 0.12, 0.4 );>.
+
+=head2 naca6_thickness_max(family)
+
+Gives the chord position of the largest thickness of a 6-series family at C<t> = 0.12. B<Inputs:> C<family> is 63, 64, 65 or 66. B<Result:> A number, a fraction of the chord.
+
+    my $r = naca6_thickness_max( 64 );
+
+=head2 naca6_thickness_max_f32(family)
+
+Single precision form of L</naca6_thickness_max(family)>. Example:
+C<my $r = naca6_thickness_max_f32( 64 );>.
+
+=head2 naca6_leading_edge_radius(family, t)
+
+Gives the leading edge radius of a 6-series section. B<Inputs:> C<family> is 63, 64, 65 or 66. C<t> is the thickness over chord, 0.06 to 0.21. B<Result:> A number in chord units.
+
+    my $r = naca6_leading_edge_radius( 63, 0.09 );
+
+=head2 naca6_leading_edge_radius_f32(family, t)
+
+Single precision form of L</naca6_leading_edge_radius(family, t)>. Example:
+C<my $r = naca6_leading_edge_radius_f32( 63, 0.09 );>.
+
+=head2 naca6_surface(family, t, a, design_cl, x)
+
+Gives the surface points of a 6-series section with the mean line of C<naca6_mean_line>. B<Inputs:> C<family> is 63, 64, 65 or 66. C<t> is the thickness over chord, 0.06 to 0.21. C<a> is the loading extent, 0 to 1. C<design_cl> is above 0 and at most 2. C<x> is above 0 and at most 1. B<Result:> A hash reference with C<xu>, C<yu>, C<xl> and C<yl> in chord units.
+
+    my $r = naca6_surface( 64, 0.12, 1.0, 0.4, 0.5 );
+
+=head2 naca6_surface_f32(family, t, a, design_cl, x)
+
+Single precision form of L</naca6_surface(family, t, a, design_cl, x)>. Example:
+C<my $r = naca6_surface_f32( 64, 0.12, 1.0, 0.4, 0.5 );>.
 
 =head2 naca6_mean_line_g_h_f32(loading)
 
