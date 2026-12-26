@@ -1,3 +1,0 @@
-- Plan: resolve the single CHANGELOG.md conflict from the merge of dev-001, keeping both sides' entries; no markers left; commit on this branch.
-- Not running gate; CHANGELOG.md is docs only, so no code test applies.
-- Resolved CHANGELOG.md (kept both entries), committed. RESULT: COMPLETE
