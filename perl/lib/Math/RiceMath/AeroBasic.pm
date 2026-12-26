@@ -134,7 +134,7 @@ my @table = (
     [ 'naca6_thickness',         'family t x',                   [qw(y slope)] ],
     [ 'naca6_thickness_max',     'family',                       [] ],
     [ 'naca6_leading_edge_radius', 'family t',                   [] ],
-    [ 'naca6_surface',           'family t a design_cl x',       [qw(xu yu xl yl)] ],
+    [ 'naca6_surface',           'family t loading design_cl x',       [qw(xu yu xl yl)] ],
     [   'vlm_general',
         'aspect_ratio taper sweep alpha strips rows spacing dihedral camber_slope moment_ref work',
         [qw(cl cdi cm)]
@@ -798,15 +798,15 @@ Gives the leading edge radius of a 6-series section. B<Inputs:> C<family> is 63,
 Single precision form of L</naca6_leading_edge_radius(family, t)>. Example:
 C<my $r = naca6_leading_edge_radius_f32( 63, 0.09 );>.
 
-=head2 naca6_surface(family, t, a, design_cl, x)
+=head2 naca6_surface(family, t, loading, design_cl, x)
 
-Gives the surface points of a 6-series section with the mean line of C<naca6_mean_line>. B<Inputs:> C<family> is 63, 64, 65 or 66. C<t> is the thickness over chord, 0.06 to 0.21. C<a> is the loading extent, 0 to 1. C<design_cl> is above 0 and at most 2. C<x> is above 0 and at most 1. B<Result:> A hash reference with C<xu>, C<yu>, C<xl> and C<yl> in chord units.
+Gives the surface points of a 6-series section with the mean line of C<naca6_mean_line>. B<Inputs:> C<family> is 63, 64, 65 or 66. C<t> is the thickness over chord, 0.06 to 0.21. C<loading> is the loading extent, 0 to 1. C<design_cl> is above 0 and at most 2. C<x> is above 0 and at most 1. B<Result:> A hash reference with C<xu>, C<yu>, C<xl> and C<yl> in chord units.
 
     my $r = naca6_surface( 64, 0.12, 1.0, 0.4, 0.5 );
 
 =head2 naca6_surface_f32(family, t, a, design_cl, x)
 
-Single precision form of L</naca6_surface(family, t, a, design_cl, x)>. Example:
+Single precision form of L</naca6_surface(family, t, loading, design_cl, x)>. Example:
 C<my $r = naca6_surface_f32( 64, 0.12, 1.0, 0.4, 0.5 );>.
 
 =head2 naca6_mean_line_g_h_f32(loading)
