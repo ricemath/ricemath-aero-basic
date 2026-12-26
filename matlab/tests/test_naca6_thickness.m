@@ -5,7 +5,8 @@ function test_naca6_thickness()
 end
 
 %!test
-%! % Given the reference file, when each row runs in both precisions, then the half thickness is inside the bound.
+%! % Given the reference file, when each row runs in both precisions,
+%! % then the half thickness is inside the bound.
 %! count = 0;
 %! fid = fopen(fullfile('tests', 'data', 'naca6_thickness.tsv'), 'r');
 %! assert(fid >= 0);
