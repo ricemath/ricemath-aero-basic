@@ -41,7 +41,7 @@ def check_entry(rel: str, path: pathlib.Path, digest: str, rows: str) -> list[st
 def check_general() -> list[str]:
     """Verify the separate generated full-span data and its generator hashes."""
     errors = []
-    for name in ("lifting_line_general", "naca5_reflexed", "naca6"):
+    for name in ("lifting_line_general", "naca5_reflexed", "naca6", "naca6_thickness"):
         manifest = ROOT / f"tests/data/{name}.sha256"
         for line in manifest.read_text(encoding="utf-8").splitlines():
             digest, rel = line.split(None, 1)

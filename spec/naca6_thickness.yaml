@@ -10,7 +10,7 @@ signatures: |
   pub fn naca6_leading_edge_radius<T: Float>(family: Naca6Family, t: T) -> Result<T, Error>
   pub fn naca6_surface<T: Float>(family: Naca6Family, t: T, a: T, design_cl: T, x: T) -> Result<[T; 4], Error>
 summary: "NACA 63, 64, 65 and 66 thickness forms from a conformal map with stored coefficients, and the surface points"
-fixture: tests/fixtures/naca6_printed.csv naca6_thickness
+fixture: ../data/naca6_thickness.tsv naca6_thickness
 formula: "psi = r sum A_n cos(n phi); eps = r sum A_n sin(n phi); X = 2 cosh(psi) cos(phi - eps); Y = 2 sinh(psi) sin(phi - eps); x = (X(0) - X)/c; y = Y/c (derived)"
 range_note: "t in [0.06, 0.21]; x in [0, 1]"
 citations:
