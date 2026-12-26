@@ -50,10 +50,8 @@ fn go_module_builds_and_vets_alone_with_default_tags() {
         .duration_since(UNIX_EPOCH)
         .expect("clock")
         .as_nanos();
-    let root: PathBuf = std::env::temp_dir().join(format!(
-        "aerobasic-go-alone-{}-{stamp}",
-        std::process::id()
-    ));
+    let root: PathBuf =
+        std::env::temp_dir().join(format!("aerobasic-go-alone-{}-{stamp}", std::process::id()));
     let folder = root.join("go");
     copy_tree(&Path::new(env!("CARGO_MANIFEST_DIR")).join("go"), &folder);
 
@@ -61,8 +59,14 @@ fn go_module_builds_and_vets_alone_with_default_tags() {
     let (vetted, vet_log) = go_in(&folder, &["vet", "./..."]);
     let _ = fs::remove_dir_all(&root);
 
-    assert!(built, "go build ./... fails in a copy of go/ alone:\n{build_log}");
-    assert!(vetted, "go vet ./... fails in a copy of go/ alone:\n{vet_log}");
+    assert!(
+        built,
+        "go build ./... fails in a copy of go/ alone:\n{build_log}"
+    );
+    assert!(
+        vetted,
+        "go vet ./... fails in a copy of go/ alone:\n{vet_log}"
+    );
 }
 
 #[test]
@@ -72,7 +76,10 @@ fn cgo_package_needs_the_tag_ricemath_capi() {
         return;
     }
     let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("go");
-    let (ok, log) = go_in(&folder, &["list", "-f", "{{join .CgoFiles \" \"}}", "./cgo"]);
+    let (ok, log) = go_in(
+        &folder,
+        &["list", "-f", "{{join .CgoFiles \" \"}}", "./cgo"],
+    );
     assert!(ok, "go list ./cgo fails:\n{log}");
     assert!(
         log.trim().is_empty(),
@@ -80,7 +87,14 @@ fn cgo_package_needs_the_tag_ricemath_capi() {
     );
     let (ok, tagged) = go_in(
         &folder,
-        &["list", "-tags", "ricemath_capi", "-f", "{{join .CgoFiles \" \"}}", "./cgo"],
+        &[
+            "list",
+            "-tags",
+            "ricemath_capi",
+            "-f",
+            "{{join .CgoFiles \" \"}}",
+            "./cgo",
+        ],
     );
     assert!(ok, "go list -tags ricemath_capi ./cgo fails:\n{tagged}");
     assert!(
