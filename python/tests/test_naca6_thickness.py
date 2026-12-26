@@ -1,6 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 """The 6-series thickness forms replay `tests/data/naca6_thickness.tsv` in both layers."""
 
+import pyrmathaerobasic as aero
 import pytest
 from support import LAYERS, ROOT, layer
 
@@ -35,5 +36,5 @@ def test_replay_and_other_forms(name: str) -> None:
 def test_invalid_family(name: str) -> None:
     """An unknown family is an invalid input."""
     module = layer(name)
-    with pytest.raises(module.InvalidInputError):
+    with pytest.raises(aero.InvalidInputError):
         module.naca6_thickness(62, 0.12, 0.5)

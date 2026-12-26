@@ -118,7 +118,7 @@ functions! {
 
     "Chord place of the largest thickness of a 6-series family at t = 0.12."
     naca6_thickness_max naca6_thickness_max_f32 (family: code) ["family", "out"]
-    {} => aero::naca6::naca6_thickness_max(family6(family)?), convert::float;
+    {} => aero::naca6::naca6_thickness_max::<Real>(family6(family)?), convert::float;
 
     "Leading edge radius (chord) of a 6-series section."
     naca6_leading_edge_radius naca6_leading_edge_radius_f32 (family: code, t: real) ["family", "t", "out"]
