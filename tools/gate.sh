@@ -235,7 +235,12 @@ def run(command, **kwargs):
     return subprocess.run(command, capture_output=True, text=True, check=False, **kwargs)
 
 
-made = run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline"], cwd=repo)
+# Until ricemath-core 0.1.3 is published the checked copy is patched in; cargo package ignores the [patch] table.
+patch = []
+core_copy = repo / "vendor" / "generated" / "num-core"
+if "ricemath-core = { path" in (repo / "Cargo.toml").read_text():
+    patch = ["--config", f'patch.crates-io.ricemath-core.path="{core_copy}"']
+made = run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline", *patch], cwd=repo)
 if made.returncode != 0:
     fail(f"cargo package failed (exit {made.returncode}): {made.stderr.strip()}")
 crates = sorted((repo / "target" / "package").glob(f"{CRATE}-*.crate"))
@@ -264,7 +269,7 @@ try:
     env = {key: value for key, value in os.environ.items() if key not in ("CARGO_TARGET_DIR",)}
     env["PATH"] = str(bindir)
     env["CARGO_TARGET_DIR"] = str(repo / "target" / "package-test")
-    result = run(["cargo", "test", "--offline"], cwd=roots[0], env=env)
+    result = run(["cargo", "test", "--offline", *patch], cwd=roots[0], env=env)
     if result.returncode != 0:
         print(result.stdout)
         print(result.stderr, file=sys.stderr)
