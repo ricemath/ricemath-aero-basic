@@ -1218,7 +1218,7 @@ If something is wrong or unclear, open a ticket on the [issues page](https://git
 The [Python document](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/python.md) has the technical details. The Rust crate [ricemath-aero-basic](https://crates.io/crates/ricemath-aero-basic) holds the core.
 
 The batch functions and `batch_kernel` are available only in the Rust library.
-Not in this language: naca4_thickness_batch, naca4_camber_batch, elliptic_wing_batch, batch_kernel
+Not in this language: naca4_thickness_batch, naca4_camber_batch, elliptic_wing_batch, batch_kernel, naca6_thickness, naca6_thickness_max, naca6_leading_edge_radius, naca6_surface
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
@@ -1226,3 +1226,4 @@ Not in this language: naca4_thickness_batch, naca4_camber_batch, elliptic_wing_b
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-aero-basic/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-aero-basic/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+

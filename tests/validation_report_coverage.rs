@@ -60,6 +60,22 @@ const NOT_IN_REPORT: &[(&str, &str)] = &[
         "composition of tas_from_cas and standard_atmosphere; no rows of its own",
     ),
     (
+        "naca6_thickness",
+        "checked by the printed coordinates in tests/fixtures/naca6_printed.csv; not in the validation report; no reference rows",
+    ),
+    (
+        "naca6_thickness_max",
+        "checked by the printed coordinates in tests/fixtures/naca6_printed.csv; not in the validation report; no reference rows",
+    ),
+    (
+        "naca6_leading_edge_radius",
+        "checked by the printed coordinates in tests/fixtures/naca6_printed.csv; not in the validation report; no reference rows",
+    ),
+    (
+        "naca6_surface",
+        "checked by the printed coordinates in tests/fixtures/naca6_printed.csv; not in the validation report; no reference rows",
+    ),
+    (
         "tas_from_eas",
         "checked by the inverse of eas_from_tas; no reference rows",
     ),

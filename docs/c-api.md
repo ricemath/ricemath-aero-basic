@@ -2577,3 +2577,5 @@ Each function also has a lower-level export `rm_aerobasic_<name>_propagate` (and
 - `out_grad`: optional, row-major, one row for each output and one column for each input. It holds the full derivatives of each output with respect to each input. Null means that you do not want them.
 
 Errors are the same as for the measured calls, plus code 9 for a bad correlation matrix. A partial jump needs a null `corr`; the affected outputs and every gradient row are then NaN.
+
+Not in this language: naca6_thickness, naca6_thickness_max, naca6_leading_edge_radius, naca6_surface

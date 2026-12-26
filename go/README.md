@@ -104,7 +104,7 @@ Every function takes `float64` or `float32` (the type `T`). All the numbers of o
 | [`EllipticWing`](#ellipticwing) | Tells you the lift and the induced drag of a wing that has an elliptic lift spread. |
 | [`SolveDense`](#solvedense) | Solves a set of linear equations. |
 
-Not in this language: vlm, naca4_thickness_batch, naca4_camber_batch, elliptic_wing_batch, batch_kernel
+Not in this language: vlm, naca4_thickness_batch, naca4_camber_batch, elliptic_wing_batch, batch_kernel, naca6_thickness, naca6_thickness_max, naca6_leading_edge_radius, naca6_surface
 
 The type `TrailingEdge` has two values: `aerobasic.TrailingEdgeOpen` and `aerobasic.TrailingEdgeClosed`.
 

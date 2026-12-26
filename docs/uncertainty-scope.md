@@ -92,6 +92,10 @@ Names include their defining module; crate-root re-exports denote the same funct
 | `naca5_reflexed::naca5_reflex_surface` | In scope | reflex camber limits; t in (0,1], te exact | RS: x=m(designation); E: x=0; exact designation and te; [source](../src/naca5_reflexed.rs) |
 | `naca6::naca6_mean_line` | In scope | a in [0,1), design_cl in (0,2], x in (0,1] | N6: x=a; E6: a=0 and x=1 logarithm limits; x=0 excluded; [source](../src/naca6.rs) |
 | `naca6::naca6_mean_line_g_h` | In scope | a in [0,1) | E6: a=0 uses logarithm limit; a=1 excluded; [source](../src/naca6.rs) |
+| `naca6_thickness::naca6_leading_edge_radius` | Out: arrays, caller work buffers or callbacks | See the linked source contract | Not applicable; [source](../src/naca6_thickness.rs) |
+| `naca6_thickness::naca6_surface` | Out: arrays, caller work buffers or callbacks | See the linked source contract | Not applicable; [source](../src/naca6_thickness.rs) |
+| `naca6_thickness::naca6_thickness` | Out: arrays, caller work buffers or callbacks | See the linked source contract | Not applicable; [source](../src/naca6_thickness.rs) |
+| `naca6_thickness::naca6_thickness_max` | Out: family selection only, no continuous argument | See the linked source contract | Not applicable; [source](../src/naca6_thickness.rs) |
 | `nodes::naca4_nodes` | Out: arrays, caller work buffers or callbacks | See the linked source contract | Not applicable; [source](../src/nodes.rs) |
 | `panel::hess_smith` | Out: arrays, caller work buffers or callbacks | See the linked source contract | Not applicable; [source](../src/panel.rs) |
 | `thin_airfoil::thin_naca4` | In scope | camber m,p limits; alpha finite | T: break angle=1; B: m=0; [source](../src/thin_airfoil.rs) |

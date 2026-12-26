@@ -116,6 +116,6 @@ fn invalid_input_is_reported() {
     assert_eq!(out, [7.0; 3]);
     // SAFETY: out holds 3 values and d is writable.
     let code =
-        unsafe { c::rm_aerobasic_naca6_mean_line(1.0, 0.3, 0.5, out.as_mut_ptr(), &raw mut d) };
+        unsafe { c::rm_aerobasic_naca6_mean_line(1.5, 0.3, 0.5, out.as_mut_ptr(), &raw mut d) };
     assert_eq!(code & 0xff, c::RM_AEROBASIC_INVALID_INPUT);
 }
