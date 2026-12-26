@@ -135,6 +135,10 @@ public final class AeroBasic {
      * @param speedOfSound the speed of sound in m/s
      */
     public record AtmosphereF(float temperature, float pressure, float density, float speedOfSound) {}
+    /** Half thickness and slope of a NACA 6-series section. */
+    public record Thickness6(double y, double slope) {}
+    /** Single precision half thickness and slope of a NACA 6-series section. */
+    public record Thickness6F(float y, float slope) {}
     /** Result values in the order of the C output.
      * @param yc the yc component
      * @param slope the slope component
@@ -888,6 +892,108 @@ public final class AeroBasic {
             float[] out = new float[2];
             c.run("naca6_mean_line_f32", a, designCl, x, c.array(out));
             return new CamberF(out[0], out[1]);
+        }
+    }
+    /** Calls the C naca6_thickness function: Half thickness and slope of a NACA 6-series section. The family is 63, 64, 65 or 66. See the user page for units and input ranges.
+     * @param family the C family argument
+     * @param t the C t argument
+     * @param x the C x argument
+     * @return the computed result
+     */
+    public static Thickness6 naca6Thickness(int family, double t, double x) {
+        try (var c = new Call()) {
+            double[] out = new double[2];
+            c.run("naca6_thickness", family, t, x, c.array(out));
+            return new Thickness6(out[0], out[1]);
+        }
+    }
+    /** Calls the C naca6_thickness function: Half thickness and slope of a NACA 6-series section. The family is 63, 64, 65 or 66. See the user page for units and input ranges.
+     * @param family the C family argument
+     * @param t the C t argument
+     * @param x the C x argument
+     * @return the computed result
+     */
+    public static Thickness6F naca6Thickness(int family, float t, float x) {
+        try (var c = new Call()) {
+            float[] out = new float[2];
+            c.run("naca6_thickness_f32", family, t, x, c.array(out));
+            return new Thickness6F(out[0], out[1]);
+        }
+    }
+    /** Calls the C naca6_thickness_max function: x of the maximum thickness at t = 0.12. The family is 63, 64, 65 or 66. See the user page for units and input ranges.
+     * @param family the C family argument
+     * @return the computed result
+     */
+    public static double naca6ThicknessMax(int family) {
+        try (var c = new Call()) {
+            double[] out = new double[1];
+            c.run("naca6_thickness_max", family, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C naca6_thickness_max function: x of the maximum thickness at t = 0.12. The family is 63, 64, 65 or 66. See the user page for units and input ranges.
+     * @param family the C family argument
+     * @return the computed result
+     */
+    public static float naca6ThicknessMax(int family) {
+        try (var c = new Call()) {
+            float[] out = new float[1];
+            c.run("naca6_thickness_max_f32", family, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C naca6_leading_edge_radius function: leading edge radius. The family is 63, 64, 65 or 66. See the user page for units and input ranges.
+     * @param family the C family argument
+     * @param t the C t argument
+     * @return the computed result
+     */
+    public static double naca6LeadingEdgeRadius(int family, double t) {
+        try (var c = new Call()) {
+            double[] out = new double[1];
+            c.run("naca6_leading_edge_radius", family, t, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C naca6_leading_edge_radius function: leading edge radius. The family is 63, 64, 65 or 66. See the user page for units and input ranges.
+     * @param family the C family argument
+     * @param t the C t argument
+     * @return the computed result
+     */
+    public static float naca6LeadingEdgeRadius(int family, float t) {
+        try (var c = new Call()) {
+            float[] out = new float[1];
+            c.run("naca6_leading_edge_radius_f32", family, t, c.array(out));
+            return out[0];
+        }
+    }
+    /** Calls the C naca6_surface function: upper and lower surface points. The family is 63, 64, 65 or 66. See the user page for units and input ranges.
+     * @param family the C family argument
+     * @param t the C t argument
+     * @param a the C a argument
+     * @param designCl the C designCl argument
+     * @param x the C x argument
+     * @return the computed result
+     */
+    public static Surface naca6Surface(int family, double t, double a, double designCl, double x) {
+        try (var c = new Call()) {
+            double[] out = new double[4];
+            c.run("naca6_surface", family, t, a, designCl, x, c.array(out));
+            return new Surface(out[0], out[1], out[2], out[3]);
+        }
+    }
+    /** Calls the C naca6_surface function: upper and lower surface points. The family is 63, 64, 65 or 66. See the user page for units and input ranges.
+     * @param family the C family argument
+     * @param t the C t argument
+     * @param a the C a argument
+     * @param designCl the C designCl argument
+     * @param x the C x argument
+     * @return the computed result
+     */
+    public static SurfaceF naca6Surface(int family, float t, float a, float designCl, float x) {
+        try (var c = new Call()) {
+            float[] out = new float[4];
+            c.run("naca6_surface_f32", family, t, a, designCl, x, c.array(out));
+            return new SurfaceF(out[0], out[1], out[2], out[3]);
         }
     }
     /** Calls the C naca6_mean_line_g_h function. See the user page for units and input ranges.
