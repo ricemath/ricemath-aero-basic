@@ -157,13 +157,10 @@ fn rustc_host_comparison_decides_skip() {
     assert!(rustc_builds_for_this_system("release: 1.100.1\n", "x86_64", "linux").is_err());
 }
 
-/// Given every README example, when compiled and run, then stdout equals its next output block.
-#[test]
-fn readme_examples_print_documented_results() -> Result<(), Box<dyn core::error::Error>> {
+/// Return true when rustc builds for this processor and system; otherwise print the skip line,
+/// or fail when `RICEMATH_REPO_TESTS=1` is set.
+fn native_system() -> Result<bool, Box<dyn core::error::Error>> {
     use std::process::Command;
-    if !tool_present::tool_present("cc", "--version") {
-        return Ok(());
-    }
     let verbose = Command::new("rustc").arg("-vV").output()?;
     let verbose = String::from_utf8(verbose.stdout)?;
     if !rustc_builds_for_this_system(&verbose, std::env::consts::ARCH, std::env::consts::OS)? {
@@ -181,6 +178,19 @@ fn readme_examples_print_documented_results() -> Result<(), Box<dyn core::error:
             std::env::consts::ARCH,
             std::env::consts::OS
         );
+        return Ok(false);
+    }
+    Ok(true)
+}
+
+/// Given every README example, when compiled and run, then stdout equals its next output block.
+#[test]
+fn readme_examples_print_documented_results() -> Result<(), Box<dyn core::error::Error>> {
+    use std::process::Command;
+    if !tool_present::tool_present("cc", "--version") {
+        return Ok(());
+    }
+    if !native_system()? {
         return Ok(());
     }
 
