@@ -155,7 +155,7 @@ func Naca6Thickness[T Float](family Naca6Family, t, x T) ([2]T, error) {
 	if err != nil {
 		return [2]T{}, err
 	}
-	if err := firstErr(checkNaca6T(t), checkIn("x", x, 0, 1)); err != nil {
+	if err = firstErr(checkNaca6T(t), checkIn("x", x, 0, 1)); err != nil {
 		return [2]T{}, err
 	}
 	r, err := naca6SolveR(a, float64(t))
