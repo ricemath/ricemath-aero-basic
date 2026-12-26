@@ -131,7 +131,7 @@ Build the static library first, from the repository root:
 cargo build --release -p ricemath-aero-basic-capi
 ```
 
-The package needs cgo and a C compiler. With `CGO_ENABLED=0` only its package comment is built. It has the 18 functions of `aerobasic` with the same names and arguments for `float64`, and with the suffix `F32` for `float32`. Errors are the types of `aerobasic`, so `errors.As` and `errors.Is` work the same. The test of the package checks on every row of the fixtures that cgo and pure Go give a value or the same error kind, and that the two values are no more than twice the bound of the row apart.
+The package needs cgo, a C compiler and the build tag `ricemath_capi` (`go test -tags ricemath_capi ./cgo/`). Without the tag, or with `CGO_ENABLED=0`, only its package comment is built, so `go build ./...` works in the module alone. It has the 18 functions of `aerobasic` with the same names and arguments for `float64`, and with the suffix `F32` for `float32`. Errors are the types of `aerobasic`, so `errors.As` and `errors.Is` work the same. The test of the package checks on every row of the fixtures that cgo and pure Go give a value or the same error kind, and that the two values are no more than twice the bound of the row apart.
 
 One run of `go test -bench . -benchtime 20000x ./cgo/` on a CPU of the model 11th Gen Intel(R) Core(TM) i7-11850H gave:
 
