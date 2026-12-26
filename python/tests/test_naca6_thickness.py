@@ -25,6 +25,7 @@ def test_replay_and_other_forms(name: str) -> None:
         family, t, x = (float(value) for value in row[2].split(","))
         want, bound = float(row[4]), float(row[5]) * 1e-5
         assert abs(module.naca6_thickness(int(family), t / 100, x / 100).y - want) <= bound, row
+        assert isinstance(module.naca6_thickness(int(family), t / 100, x / 100).slope, float), row
         small = module.naca6_thickness_f32(int(family), t / 100, x / 100).y
         assert abs(small - want) <= bound + 1e-6, row
     assert 0.3 < module.naca6_thickness_max(64) < 0.5
