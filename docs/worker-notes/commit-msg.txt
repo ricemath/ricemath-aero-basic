@@ -1,3 +1,0 @@
-AERO-NACA6-COMPLETE-SECTIONS-RS: register the four naca6 functions in the bibliography
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
