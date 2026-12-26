@@ -76,6 +76,10 @@ node --test .github/workflows/gate-prerequisites.mjs
 step "workflow actions are pinned by full commit hash"
 check_workflow_pins .github/workflows
 
+step "vendored shared number crate matches its SNAPSHOT (standard-library check)"
+python3 -I tools/check_core_snapshot.py --self-test
+python3 -I tools/check_core_snapshot.py
+
 step "tracked files: no scratch, build or compiled leftovers (standard-library check)"
 python3 -I tools/check_tracked_scratch.py --self-test
 if git rev-parse --git-dir >/dev/null 2>&1; then
