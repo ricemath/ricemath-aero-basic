@@ -390,7 +390,10 @@ fn c_exports_reject_invalid_input() {
     let (code, _, d) = f2(c::rm_aerobasic_impact_pressure, &[-1.0, 101_325.0]);
     assert_eq!(code, 256 + c::RM_AEROBASIC_INVALID_INPUT);
     assert_eq!(d.code, code);
-    assert_eq!(d.field.first().copied(), Some(core::ffi::c_char::from_ne_bytes([b'm'])));
+    assert_eq!(
+        d.field.first().copied(),
+        Some(core::ffi::c_char::from_ne_bytes([b'm']))
+    );
 }
 
 /// Given a null output pointer, when the C export runs, then it answers the null-pointer code.
