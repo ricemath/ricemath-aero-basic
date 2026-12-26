@@ -16,8 +16,9 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 def render() -> str:
     """Return the deterministic TSV text."""
-    out = ["# generator: tools/oracle/gen_naca6_thickness.py 1; "
-           "source tests/fixtures/naca6_printed.csv",
+    head = ("# generator: tools/oracle/gen_naca6_thickness.py 1; "
+            "source tests/fixtures/naca6_printed.csv")
+    out = [head,
            "# bound: printed-value tolerance, o is a fraction of the chord",
            "function\tmethod\targs\tindex\to\tk"]
     with (ROOT / "tests/fixtures/naca6_printed.csv").open(encoding="utf-8", newline="") as fh:
