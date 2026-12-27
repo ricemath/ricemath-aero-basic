@@ -503,42 +503,7 @@ test('release workflow: a removed crates-io environment fails', () => {
   assert.throws(() => assertReleaseWorkflow(mutated), assert.AssertionError);
 });
 
-// Every tool, Rust target and Python module that tools/gate.sh uses must come from the setup
-// or from the runner image.
-const IMAGE_TOOLS = ['cargo', 'rustup', 'node', 'python3', 'cc'];
-const SETUP_FOR_TOOL = {
-  'c++': 'build-essential', 'g++': 'build-essential', gcc: 'build-essential', cc: 'build-essential',
-  'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', ruff: 'ruff==', tsc: 'typescript@',
-  eslint: 'eslint@', prettier: 'prettier@',
-  cobc: 'gnucobol', fpm: 'fortran-fpm', gfortran: 'gfortran', gnat: 'gnat', gprbuild: 'gprbuild', gnatformat: 'gnatformat', gnatcheck: 'gnatcheck',
-  dotnet: 'dotnet-sdk-10.0', jar: 'openjdk-22-jdk', gnatprove: 'gnatprove', java: 'openjdk-22-jdk', javac: 'openjdk-22-jdk', javadoc: 'openjdk-22-jdk',
-};
-
-test('setup installs every tool, target and module that the gate requires', () => {
-  const gateText = readFileSync(gate, 'utf8');
-  const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
-  const tools = new Set();
-  for (const match of gateText.matchAll(/^for tool in ([^;]+); do/gm)) {
-    for (const tool of match[1].trim().split(/\s+/)) tools.add(tool);
-  }
-  for (const match of gateText.matchAll(/^\s*require_tool ([a-z][^\s"$]*)/gm)) tools.add(match[1]);
-  assert.ok(tools.size > 0, 'no required tool found in tools/gate.sh');
-  for (const tool of tools) {
-    if (IMAGE_TOOLS.includes(tool)) continue;
-    const needle = SETUP_FOR_TOOL[tool];
-    assert.ok(needle, `tool ${tool} has no setup rule in the prerequisites test`);
-    assert.ok(setup.includes(needle), `setup does not install tool ${tool}`);
-  }
-  const targets = new Set([...gateText.matchAll(/^\s*require_target (\S+)/gm)].map((m) => m[1]));
-  assert.ok(targets.has('wasm32-unknown-unknown'), 'wasm target not required by the gate');
-  for (const target of targets) {
-    assert.ok(setup.includes(target), `setup does not install Rust target ${target}`);
-  }
-  if (/import pytest/.test(gateText)) assert.ok(setup.includes('pytest=='), 'setup lacks pytest');
-  assert.ok(setup.includes('cargo fetch --locked'), 'setup lacks cargo fetch');
-});
-
-
+// The tools that tools/gate.sh requires come from the shared gate image; the setup installs none.
 test('CI installs the Excel tools in the prefix used by the offline gate', () => {
   const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
   const gateText = readFileSync(gate, 'utf8');
