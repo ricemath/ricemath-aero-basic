@@ -618,6 +618,19 @@ else
 fi
 python3 -m venv --without-pip --system-site-packages "$wheel_dir/venv"
 "$wheel_dir/venv/bin/python" -I tools/wheel.py install "$wheel_dir"/*.whl
+# The wheel carries NOTICE and the two licence files, equal to the root files.
+python3 -I - "$wheel_dir"/*.whl <<'PY'
+import sys
+import zipfile
+from pathlib import Path
+
+archive = zipfile.ZipFile(sys.argv[1])
+names = archive.namelist()
+for name in ("NOTICE", "LICENSE-MIT", "LICENSE-APACHE"):
+    members = [n for n in names if n.endswith("/" + name)]
+    assert len(members) == 1, f"the wheel has {len(members)} {name} files"
+    assert archive.read(members[0]) == Path(name).read_bytes(), f"the wheel {name} differs from the root file"
+PY
 # Outside the repository folders, with no path variable: the wheel loads its own libraries.
 (cd "$wheel_dir" && env -u PYTHONPATH -u RICEMATH_AERO_BASIC_LIB -u RICEMATH_AERO_BASIC_PYO3 \
   RICEMATH_AERO_BASIC_RESULTS="$OLDPWD/target/pyo3/family_results.tsv" PYTHONDONTWRITEBYTECODE=1 \
