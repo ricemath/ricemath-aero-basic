@@ -157,3 +157,8 @@ There is no stored error state.
    `tools/gate.sh`.
 2. A lint exception is a pragma or aspect right at the code it covers, with a one-line reason in a
    comment. No other place holds an exception.
+
+## Kotlin, PHP, Swift and Visual Basic rows
+
+1. Each of `kotlin/`, `php/`, `swift/` and `vb/` has its package, its tests, its page and its own
+   `gate.sh`. A row of one language changes only its folder and its generator in `tools/`.

@@ -11,7 +11,6 @@ import tempfile
 from pathlib import Path
 
 BASE = "https://github.com/ricemath/ricemath-aero-basic/blob/main/"
-CONSTRUCTION = BASE + "docs/pages/under-construction.md#"
 MARK = "<!-- user-page -->"
 LATER = {
     "Go": "go",
@@ -30,24 +29,22 @@ LATER = {
 }
 
 
-def _later(label: str) -> str:
-    return f"[{label} (under construction)]({CONSTRUCTION}{LATER[label]})"
-
-
 DONE = {
     "Go": "go/README.md",
     "Perl": "docs/perl.md",
     "Ada": "docs/ada.md",
     "Fortran": "fortran/README.md",
+    "Kotlin": "kotlin/README.md",
+    "PHP": "php/README.md",
+    "Swift": "swift/README.md",
+    "Visual Basic": "vb/README.md",
     "MATLAB and Octave": "docs/matlab.md",
     "Excel": "docs/excel.md",
 }
 
 
 def _entry(label: str) -> str:
-    if label in DONE:
-        return f"[{label}]({BASE}{DONE[label]})"
-    return _later(label)
+    return f"[{label}]({BASE}{DONE[label]})"
 
 
 LANGUAGES = "**Languages:** " + " | ".join(
@@ -99,6 +96,10 @@ PAGE_GLOBS = (
     "java/README.md",
     "csharp/README.md",
     "cobol/README.md",
+    "kotlin/README.md",
+    "php/README.md",
+    "swift/README.md",
+    "vb/README.md",
     "docs/*.md",
     "docs/pages/*.md",
     "docs/guide/numbers-with-an-uncertainty.md",
@@ -113,7 +114,12 @@ LANGUAGE_PAGES = (
     "csharp/README.md",
     "fortran/README.md",
     "go/README.md",
+    "kotlin/README.md",
+    "php/README.md",
+    "swift/README.md",
+    "vb/README.md",
 )
+PREPARING = "<!-- package: in preparation -->"
 PLAIN = "**In plain words:**"
 
 
@@ -211,7 +217,7 @@ def check_page(name: str, text: str, plain: dict[str, str]) -> list[str]:
     if not own and "\n## Release notes" not in "\n" + text:
         errors.append(f"{name}: the '## Release notes' section is missing")
     errors += [f"{name}: banned text '{w}'" for w in banned_hits(text)]
-    if own:
+    if own or PREPARING in text:
         return errors
     found, skip = sections(text), omitted(text)
     if matlab or excel or name in ("go/README.md", "docs/ada.md"):
@@ -290,8 +296,9 @@ def language_faults(root: Path) -> list[str]:
     plain = {fn: words for fn, words in plain.items() if words}
     for rel in LANGUAGE_PAGES:
         page = root / rel
-        if page.is_file():
-            errors += coverage_faults(rel, page.read_text(encoding="utf-8"), plain)
+        text = page.read_text(encoding="utf-8") if page.is_file() else ""
+        if text and PREPARING not in text:
+            errors += coverage_faults(rel, text, plain)
     return errors
 
 
@@ -356,14 +363,18 @@ def language_self_test(ref: str) -> list[str]:
             "plain words of rafter_length",
         ),
     }
+    cases["in-preparation page"] = ("# Kotlin\n\n" + PREPARING + "\n", None, "kotlin")
+    cases["page without marker or functions"] = ("# Kotlin\n", "no section for", "kotlin")
     failures = []
-    for label, (body, expect) in cases.items():
+    for label, case in cases.items():
+        body, expect, *folder = case
+        folder = folder[0] if folder else "python"
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "docs" / "pages").mkdir(parents=True)
-            (root / "python").mkdir()
+            (root / folder).mkdir()
             (root / FUNCTIONS).write_text(ref, encoding="utf-8")
-            (root / "python" / "README.md").write_text(body, encoding="utf-8")
+            (root / folder / "README.md").write_text(body, encoding="utf-8")
             text = "\n".join(language_faults(root))
         if expect is None and text:
             failures.append(f"case '{label}' must pass: {text}")
