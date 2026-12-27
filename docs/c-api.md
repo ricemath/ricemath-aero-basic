@@ -39,6 +39,8 @@ cc -std=c99 -I capi/include my_program.c -L target/release -l:libricemath_aero_b
   -Wl,-rpath,"$PWD/target/release" -o my_program
 ```
 
+The shared library names itself by its file name, not by the build folder (SONAME on Linux, install name `@rpath/...` on macOS). A program finds it through the rpath above, or through a standard folder such as `/usr/local/lib` after installation.
+
 ## Prebuilt archives
 
 Get the archives from [GitHub Releases](https://github.com/ricemath/ricemath-aero-basic/releases).
