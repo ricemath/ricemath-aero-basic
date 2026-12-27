@@ -64,7 +64,7 @@ jobs:
           cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
           mkdir -p "python/$LIB_PYTHON_PACKAGE/_lib"
           cp "target/release/lib${LIB_CAPI_FILE}.so" "python/$LIB_PYTHON_PACKAGE/_lib/"
-          cp LICENSE-MIT LICENSE-APACHE python/
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           cd python
           "$py/python" -m maturin build --release --locked --out ../wheelhouse
           cd ..
@@ -101,7 +101,7 @@ jobs:
           mkdir -p "python/$LIB_PYTHON_PACKAGE/_lib"
           lib=$(find target/release -maxdepth 1 \( -name "lib${LIB_CAPI_FILE}.dylib" -o -name "${LIB_CAPI_FILE}.dll" \) | head -n 1)
           cp "$lib" "python/$LIB_PYTHON_PACKAGE/_lib/"
-          cp LICENSE-MIT LICENSE-APACHE python/
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           cd python
           python -m maturin build --release --locked --out ../wheelhouse
       - name: Test the wheel with the fixture replay
@@ -183,7 +183,7 @@ jobs:
           mkdir -p "python/$LIB_PYTHON_PACKAGE/_lib"
           lib=$(find target/release -maxdepth 1 \( -name "lib${LIB_CAPI_FILE}.so" -o -name "lib${LIB_CAPI_FILE}.dylib" -o -name "${LIB_CAPI_FILE}.dll" \) | head -n 1)
           cp "$lib" "python/$LIB_PYTHON_PACKAGE/_lib/"
-          cp LICENSE-MIT LICENSE-APACHE python/
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           (cd python && python -m maturin build --release --locked --no-default-features --features free-threaded -i python --out ../wheelhouse)
       - name: Test the wheel with the replay and 4 threads
         shell: bash

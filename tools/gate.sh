@@ -108,6 +108,9 @@ step "user text: no task name or plan row on a page a user reads"
 python3 -I tools/check_user_text.py --self-test
 python3 -I tools/check_user_text.py
 
+step "third-party notices: NOTICE has the licence texts of the compiled crates (standard-library check)"
+python3 -I tools/third_party_notices.py --check
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
 import json
@@ -580,7 +583,7 @@ PYTHONPATH=python pyright --verifytypes pyrmathaerobasic --ignoreexternal \
 step "Python: free-threaded feature check, source package content and install without a built C library"
 cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 --no-default-features --features free-threaded
 # The copies of the licence files in python/ (made for the wheel) are also in the package from the root.
-rm -f python/LICENSE-MIT python/LICENSE-APACHE
+rm -f python/LICENSE-MIT python/LICENSE-APACHE python/NOTICE
 sdist_dir=$(mktemp -d "$PWD/target/sdist-run-XXXXXX")
 (cd python && CARGO_TARGET_DIR="$PWD/../target/pyo3" maturin sdist --out "$sdist_dir")
 python3 -I - "$sdist_dir" <<'PY'
@@ -601,7 +604,7 @@ PY
 CARGO_NET_OFFLINE=true bash tools/python/sdist_install_check.sh "$sdist_dir" "$PWD/target/pyo3/family_results.tsv"
 
 step "Python: wheel build, install and tests of the installed wheel"
-cp LICENSE-MIT LICENSE-APACHE python/
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
 mkdir -p python/pyrmathaerobasic/_lib
 cp target/release/libricemath_aero_basic_capi.so python/pyrmathaerobasic/_lib/
 # A new folder for each run: one wheel and a new virtual environment.
@@ -615,6 +618,19 @@ else
 fi
 python3 -m venv --without-pip --system-site-packages "$wheel_dir/venv"
 "$wheel_dir/venv/bin/python" -I tools/wheel.py install "$wheel_dir"/*.whl
+# The wheel carries NOTICE and the two licence files, equal to the root files.
+python3 -I - "$wheel_dir"/*.whl <<'PY'
+import sys
+import zipfile
+from pathlib import Path
+
+archive = zipfile.ZipFile(sys.argv[1])
+names = archive.namelist()
+for name in ("NOTICE", "LICENSE-MIT", "LICENSE-APACHE"):
+    members = [n for n in names if n.endswith("/" + name)]
+    assert len(members) == 1, f"the wheel has {len(members)} {name} files"
+    assert archive.read(members[0]) == Path(name).read_bytes(), f"the wheel {name} differs from the root file"
+PY
 # Outside the repository folders, with no path variable: the wheel loads its own libraries.
 (cd "$wheel_dir" && env -u PYTHONPATH -u RICEMATH_AERO_BASIC_LIB -u RICEMATH_AERO_BASIC_PYO3 \
   RICEMATH_AERO_BASIC_RESULTS="$OLDPWD/target/pyo3/family_results.tsv" PYTHONDONTWRITEBYTECODE=1 \
