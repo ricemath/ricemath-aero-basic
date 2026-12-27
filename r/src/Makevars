@@ -1,4 +1,5 @@
 # The header is in capi/include of this repository. The variable RICEMATH_AERO_BASIC_LIB_DIR
-# names the folder of the built C library.
+# names the folder of the built C library. The static library is linked, so the installed
+# package does not need the build folder after the install.
 PKG_CPPFLAGS = -I../../capi/include
-PKG_LIBS = -L"$(RICEMATH_AERO_BASIC_LIB_DIR)" -lricemath_aero_basic_capi -Wl,-rpath,"$(RICEMATH_AERO_BASIC_LIB_DIR)"
+PKG_LIBS = -L"$(RICEMATH_AERO_BASIC_LIB_DIR)" -l:libricemath_aero_basic_capi.a -ldl -lpthread -lm
