@@ -955,4 +955,12 @@ step "COBOL: GnuCOBOL 3 or later, replay of the test data and one invalid input"
 require_tool cobc
 cobc --version | head -n 1 | grep -Eq 'GnuCOBOL\) ([3-9]|[1-9][0-9])\.' || fail "required tool cobc must be GnuCOBOL 3 or later"
 sh cobol/tests/run.sh
+step "Kotlin package tests"
+if [ -f kotlin/gate.sh ]; then bash kotlin/gate.sh; else echo "Kotlin: no kotlin/gate.sh, the package is in preparation"; fi
+step "PHP package tests"
+if [ -f php/gate.sh ]; then bash php/gate.sh; else echo "PHP: no php/gate.sh, the package is in preparation"; fi
+step "Swift package tests"
+if [ -f swift/gate.sh ]; then bash swift/gate.sh; else echo "Swift: no swift/gate.sh, the package is in preparation"; fi
+step "Visual Basic package tests"
+if [ -f vb/gate.sh ]; then bash vb/gate.sh; else echo "Visual Basic: no vb/gate.sh, the package is in preparation"; fi
 printf '\nGATE GREEN\n'
