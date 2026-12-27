@@ -123,7 +123,7 @@ call aerobasic_kp_theta_ratio(12.5_c_double, out, status, field)
 ! status kind is invalid input, field = 'lambda'
 ```
 
-`fortran/run_tests.sh` builds and runs all the tests; `tools/gate.sh` runs it and stops when `fpm` or
+`fortran/run_tests.sh` builds and runs all the tests. It stops when `fpm` or
 `gfortran` is missing. `test/boundary.f90` compares the six functions with `tests/data/plain_api.txt`
 and `tests/fixtures/x38_boundary_layer.tsv`; `test/uncertain.f90` compares the measured forms with
 `tests/data/uncertain_reference.tsv`.

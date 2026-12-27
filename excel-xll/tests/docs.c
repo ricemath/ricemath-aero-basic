@@ -45,7 +45,7 @@ static bool example_matches(FILE *doc, const char *const lines[EXAMPLE_LINES]) {
 }
 static const char *const k_document_terms[] = {
   "64-bit Excel for Windows only", "not signed", "not published", "never code-signed",
-  "Install and unblock (owner steps)", "Properties", "Unblock", "SmartScreen",
+  "Install and unblock", "Properties", "Unblock", "SmartScreen",
   "No Microsoft SDK file", "size checks", "MIT OR Apache-2.0"
 };
 #define DOC_TERMS (sizeof k_document_terms / sizeof k_document_terms[0])
