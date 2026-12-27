@@ -33,12 +33,14 @@ fn c_archive_copies_notice() {
 #[test]
 fn wheel_copies_notice_and_names_it() {
     let wheels = read(".github/workflows/wheels.yml");
-    assert!(
+    assert_eq!(
         wheels
             .matches("cp LICENSE-MIT LICENSE-APACHE NOTICE python/")
-            .count()
-            == 3
+            .count(),
+        3
     );
     let pyproject = read("python/pyproject.toml");
-    assert!(pyproject.contains("license-files = [\"LICENSE-MIT\", \"LICENSE-APACHE\", \"NOTICE\"]"));
+    assert!(
+        pyproject.contains("license-files = [\"LICENSE-MIT\", \"LICENSE-APACHE\", \"NOTICE\"]")
+    );
 }
