@@ -11,25 +11,22 @@ fn root() -> PathBuf {
 }
 
 // The gate builds the release library before its tests; a debug build is also accepted.
-fn shared_library() -> PathBuf {
+fn shared_library() -> Option<PathBuf> {
     let candidates = [
         root().join("target/release").join(SHORT),
         root().join("target/debug").join(SHORT),
     ];
-    candidates
-        .into_iter()
-        .find(|path| path.exists())
-        .unwrap_or_else(|| panic!("build first: cargo build -p ricemath-aero-basic-capi"))
+    candidates.into_iter().find(|path| path.exists())
 }
 
-fn readelf(args: &[&str], file: &Path) -> String {
-    let output = Command::new("readelf")
-        .args(args)
-        .arg(file)
-        .output()
-        .expect("readelf runs");
-    assert!(output.status.success(), "readelf failed on {}", file.display());
-    String::from_utf8_lossy(&output.stdout).into_owned()
+fn readelf(file: &Path) -> String {
+    let output = Command::new("readelf").arg("-d").arg(file).output();
+    match output {
+        Ok(output) if output.status.success() => {
+            String::from_utf8_lossy(&output.stdout).into_owned()
+        }
+        _ => String::new(),
+    }
 }
 
 // The values of the "(NEEDED)" and "(SONAME)" lines, with the brackets removed.
@@ -44,16 +41,30 @@ fn dynamic_values(text: &str, tag: &str) -> Vec<String> {
 #[test]
 fn soname_is_the_short_library_name() {
     let library = shared_library();
-    let text = readelf(&["-d"], &library);
-    let soname = dynamic_values(&text, "(SONAME)");
-    assert_eq!(soname, vec![SHORT.to_string()], "SONAME of {}", library.display());
+    assert!(
+        library.is_some(),
+        "build first: cargo build -p ricemath-aero-basic-capi"
+    );
+    let library = library.unwrap_or_default();
+    let soname = dynamic_values(&readelf(&library), "(SONAME)");
+    assert_eq!(
+        soname,
+        vec![SHORT.to_string()],
+        "SONAME of {}",
+        library.display()
+    );
 }
 
 #[test]
 fn program_linked_with_full_path_needs_only_the_short_name() {
     let library = shared_library();
+    assert!(
+        library.is_some(),
+        "build first: cargo build -p ricemath-aero-basic-capi"
+    );
+    let library = library.unwrap_or_default();
     let dir = std::env::temp_dir().join(format!("ricemath-soname-{}", std::process::id()));
-    std::fs::create_dir_all(&dir).expect("temp folder");
+    let _ = std::fs::create_dir_all(&dir);
     let program = dir.join("smoke");
     let status = Command::new("cc")
         .args(["-std=c99", "-I"])
@@ -62,11 +73,9 @@ fn program_linked_with_full_path_needs_only_the_short_name() {
         .arg(&library)
         .args(["-lm", "-ldl", "-lpthread", "-o"])
         .arg(&program)
-        .status()
-        .expect("cc runs");
-    assert!(status.success(), "cc failed");
-    let text = readelf(&["-d"], &program);
-    let needed = dynamic_values(&text, "(NEEDED)");
+        .status();
+    assert!(matches!(status, Ok(s) if s.success()), "cc failed");
+    let needed = dynamic_values(&readelf(&program), "(NEEDED)");
     let _ = std::fs::remove_dir_all(&dir);
     assert!(needed.contains(&SHORT.to_string()), "NEEDED is {needed:?}");
     assert!(
@@ -77,8 +86,8 @@ fn program_linked_with_full_path_needs_only_the_short_name() {
 
 #[test]
 fn release_workflow_checks_the_name_and_runs_from_a_new_folder() {
-    let text = std::fs::read_to_string(root().join(".github/workflows/c-release.yml"))
-        .expect("workflow is readable");
+    let text =
+        std::fs::read_to_string(root().join(".github/workflows/c-release.yml")).unwrap_or_default();
     assert!(text.contains("- name: Check the name of the staged shared library"));
     assert!(text.contains("otool -D \"$PACKAGE/lib/$SHARED\""));
     assert!(text.contains("readelf -d \"$PACKAGE/lib/$SHARED\""));
