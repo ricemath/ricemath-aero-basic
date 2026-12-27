@@ -109,7 +109,7 @@ python3 -I tools/check_user_text.py --self-test
 python3 -I tools/check_user_text.py
 
 step "third-party notices: NOTICE has the licence texts of the compiled crates (standard-library check)"
-python3 -I tools/third_party_notices.py
+python3 -I tools/third_party_notices.py --check
 
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
