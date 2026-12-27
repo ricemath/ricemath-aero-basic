@@ -572,6 +572,11 @@ RICEMATH_AERO_BASIC_PYO3="$PWD/target/pyo3/module" RICEMATH_AERO_BASIC_RESULTS="
   PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 \
   python3 -m pytest -q -p no:cacheprovider --ignore python/tests/test_wheel.py python/tests
 
+step "Python: every public name has a complete type (pyright --verifytypes, 100 percent)"
+command -v pyright >/dev/null 2>&1 || fail "required tool pyright is not installed (pip install pyright)"
+PYTHONPATH=python pyright --verifytypes pyrmathaerobasic --ignoreexternal \
+  || fail "pyright --verifytypes pyrmathaerobasic is below 100 percent"
+
 step "Python: free-threaded feature check, source package content and install without a built C library"
 cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 --no-default-features --features free-threaded
 # The copies of the licence files in python/ (made for the wheel) are also in the package from the root.

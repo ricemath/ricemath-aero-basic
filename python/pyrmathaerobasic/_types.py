@@ -212,8 +212,8 @@ class AeroBasicError(Exception):
     ) -> None:
         """Keep the C status, the argument name, the reason and the step count of the failure."""
         self.status = status
-        self.kind = ErrorKind(status & 255)
-        self.position = (status >> 8) - 1 if status >> 8 else None
+        self.kind: ErrorKind = ErrorKind(status & 255)
+        self.position: int | None = (status >> 8) - 1 if status >> 8 else None
         self.name = name
         self.reason = reason
         self.steps = steps
