@@ -1,0 +1,2 @@
+- plan: static-link R Makevars (capi .a + -ldl -lpthread -lm); add testthat test running README examples in order. Started.
+- Makevars static link done. next: r/tests/testthat/test-readme-examples.R (run r blocks with library( or followed by text block)
