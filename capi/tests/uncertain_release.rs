@@ -118,7 +118,7 @@ fn example_checks_status_and_note() {
     }
 }
 
-/// Given the page, when it is read, then the plain part is first and the new section is last.
+/// Given the page, when it is read, then plain calls precede uncertainty and technical notes end it.
 #[test]
 fn page_section_order_and_content() {
     let page = read("docs/c-api.md");
@@ -127,10 +127,20 @@ fn page_section_order_and_content() {
     assert_eq!(page.matches(title).count(), 1);
     assert!(page.find("## Quick start").unwrap() < at);
     assert!(page.find("## Errors").unwrap() < at);
-    let sec = &page[at..];
+    let (sec, rest) = page[at..]
+        .split_once("\n## Release notes\n")
+        .expect("release notes follow the uncertainty section");
     assert!(
         !sec[title.len()..].contains("\n## "),
-        "the section is the last one"
+        "the uncertainty section ends at the release notes"
+    );
+    let (_, technical) = rest
+        .split_once("\n## Technical notes\n")
+        .expect("technical notes follow the release notes");
+    assert!(!technical.contains("\n## "), "technical notes are last");
+    assert!(
+        technical.contains("\n---\n"),
+        "the footer follows the notes"
     );
     for word in [
         "rm_aerobasic_naca4_camber(",
