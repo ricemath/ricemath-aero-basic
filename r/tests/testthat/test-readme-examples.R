@@ -38,13 +38,7 @@ test_that("the examples of r/README.md run in order in one new environment", {
   env <- new.env(parent = globalenv())
   for (b in runs) {
     exprs <- parse(text = b$code, keep.source = FALSE)
-    for (e in exprs) {
-      tryCatch(
-        eval(e, envir = env),
-        error = function(err) {
-          fail(paste0("example stopped: ", conditionMessage(err), "\n", b$code))
-        }
-      )
-    }
+    # An error stops the example and fails this test, with the block shown in the report.
+    for (e in exprs) eval(e, envir = env)
   }
 })
