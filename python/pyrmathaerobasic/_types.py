@@ -261,7 +261,7 @@ class LibraryNotFoundError(OSError):
     """The C library of the ctypes layer is not at any of its locations."""
 
 
-_ERRORS = {
+_ERRORS: dict[int, type[AeroBasicError]] = {
     ErrorKind.INVALID_INPUT: InvalidInputError,
     ErrorKind.NOT_FINITE: NotFiniteError,
     ErrorKind.NOT_CONVERGED: NotConvergedError,
