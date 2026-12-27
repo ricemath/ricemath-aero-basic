@@ -1075,20 +1075,6 @@ e$kind
 
 A number that is NaN, infinite or out of its limits gives `invalid_input`. A matrix with no solution gives an error, not a wrong answer.
 
-## Release notes
-### 0.1.1
-First release of the R package. It has the same functions as the C library, except the batch functions.
-
-## Source
-The source is in the folder [r](https://github.com/ricemath/ricemath-aero-basic/tree/main/r).
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-aero-basic/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-aero-basic/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Calls added for the reflexed, 6-series and wing functions
 
 These calls return a named list. A bad input gives an `aerobasic_error`.
@@ -1173,3 +1159,17 @@ tracked <- naca4_thickness(t, 0.3)    # call with an uncertain number
 Plain calls do not change.
 
 For when to use uncertain numbers, how a warning looks and which outputs can be unavailable, see the [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
+## Release notes
+### 0.1.1
+First release of the R package. It has the same functions as the C library, except the batch functions.
+
+## Source
+The source is in the folder [r](https://github.com/ricemath/ricemath-aero-basic/tree/main/r).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-aero-basic/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-aero-basic/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

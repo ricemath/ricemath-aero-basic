@@ -2519,50 +2519,6 @@ The report of the checks gives each function a number called `worst`. It is the 
 The tests of the repository call the C functions with the same data rows and compare each result bit for bit with the Rust result. The values are the bits of the Rust result.
 These checks measure agreement with the mathematical models. They do not measure agreement with measured airfoil data. The methods assume incompressible, inviscid flow (air that does not change its density and has no friction).
 
-## Release notes
-
-- **Unreleased:** this page. It has a section for each function, with plain words and examples.
-- **0.1.1 (2026-12-08):** the C library: 39 functions, a header and this document. It is in this repository only, in no package registry.
-
-The full list of changes is in [CHANGELOG.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/CHANGELOG.md).
-
-## Help
-
-Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-aero-basic/issues).
-
-## Technical notes
-
-### Header generator
-
-Do not edit the header by hand. `python3 -I tools/gen_capi.py` writes it from `capi/src/lib.rs`, and `python3 -I tools/gen_capi.py --check` (a step of `tools/gate.sh`) fails when the header is not current.
-
-### Example program
-
-[`capi/examples/example.c`](https://github.com/ricemath/ricemath-aero-basic/blob/main/capi/examples/example.c) makes typical calls of different modules, one call that changes knots and feet to SI units with the unit helpers, and one failed call. A step of `tools/gate.sh` builds it against the static and the shared library and compares the output of both programs with the block below, so this block stays current. The examples of the function sections are tested too: `capi/tests/pages.rs` builds each one and compares its output with the block after it.
-
-<!-- expected output of capi/examples/example.c -->
-```text
-version 0.1.2
-naca4_thickness t=0.12 x=0.3: 0.0600172663939703
-naca5_camber cl=0.3 p=0.15 x=0.25: 0.0165687213739599 -0.0220916284986132
-joukowski_lift mu=(0.1,0.1) alpha=0.05: 0.964858691990419 4.03360419291089 1.94592903278954
-lifting_line AR=8 taper=0.5 n=4: 0.249543773468314 0.00251420667175845 0.985490953036822
-thin_naca4_f32 m=0.02 p=0.4 alpha=0.05: -0.0362547 0.541954 -0.188608 -0.0531195
-tas_from_cas_at_altitude cas=250 kn altitude=35000 ft: 219.79122328888 m/s
-failed call naca4_thickness t=0: code 257 kind 1 invalid_input position 0
-detail field "t" reason "must be finite and greater than 0"
-```
-
-The batch functions and `batch_kernel` are available only in the Rust library.
-Not in this language: batch_kernel, elliptic_wing_batch, naca4_camber_batch, naca4_thickness_batch
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-aero-basic/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-aero-basic/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Uncertainty propagation (optional header)
 
 Include `ricemath_aero_basic_uncertain.h` (it includes the plain header). Each `_propagate` export takes `values`, `std_devs`, an optional row-major `corr` (null: identity), the exact choices, `out` (one `rm_measured_out` for each output) and an optional row-major `out_grad` (one row for each output). New error numbers: 8 bad standard deviation, 9 bad correlation, 10 no standard deviation available. `rm_aero_basic_note_text` gives static text for a note. A partial jump needs a null `corr`; the affected outputs and every gradient row are NaN.
@@ -2633,3 +2589,47 @@ Each function also has a lower-level export `rm_aerobasic_<name>_propagate` (and
 - `out_grad`: optional, row-major, one row for each output and one column for each input. It holds the full derivatives of each output with respect to each input. Null means that you do not want them.
 
 Errors are the same as for the measured calls, plus code 9 for a bad correlation matrix. A partial jump needs a null `corr`; the affected outputs and every gradient row are then NaN.
+
+## Release notes
+
+- **Unreleased:** this page. It has a section for each function, with plain words and examples.
+- **0.1.1 (2026-12-08):** the C library: 39 functions, a header and this document. It is in this repository only, in no package registry.
+
+The full list of changes is in [CHANGELOG.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/CHANGELOG.md).
+
+## Help
+
+Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-aero-basic/issues).
+
+## Technical notes
+
+### Header generator
+
+Do not edit the header by hand. `python3 -I tools/gen_capi.py` writes it from `capi/src/lib.rs`, and `python3 -I tools/gen_capi.py --check` (a step of `tools/gate.sh`) fails when the header is not current.
+
+### Example program
+
+[`capi/examples/example.c`](https://github.com/ricemath/ricemath-aero-basic/blob/main/capi/examples/example.c) makes typical calls of different modules, one call that changes knots and feet to SI units with the unit helpers, and one failed call. A step of `tools/gate.sh` builds it against the static and the shared library and compares the output of both programs with the block below, so this block stays current. The examples of the function sections are tested too: `capi/tests/pages.rs` builds each one and compares its output with the block after it.
+
+<!-- expected output of capi/examples/example.c -->
+```text
+version 0.1.2
+naca4_thickness t=0.12 x=0.3: 0.0600172663939703
+naca5_camber cl=0.3 p=0.15 x=0.25: 0.0165687213739599 -0.0220916284986132
+joukowski_lift mu=(0.1,0.1) alpha=0.05: 0.964858691990419 4.03360419291089 1.94592903278954
+lifting_line AR=8 taper=0.5 n=4: 0.249543773468314 0.00251420667175845 0.985490953036822
+thin_naca4_f32 m=0.02 p=0.4 alpha=0.05: -0.0362547 0.541954 -0.188608 -0.0531195
+tas_from_cas_at_altitude cas=250 kn altitude=35000 ft: 219.79122328888 m/s
+failed call naca4_thickness t=0: code 257 kind 1 invalid_input position 0
+detail field "t" reason "must be finite and greater than 0"
+```
+
+The batch functions and `batch_kernel` are available only in the Rust library.
+Not in this language: batch_kernel, elliptic_wing_batch, naca4_camber_batch, naca4_thickness_batch
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-aero-basic/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-aero-basic/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

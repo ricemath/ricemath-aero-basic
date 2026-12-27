@@ -1,11 +1,41 @@
 # Excel XLL
 
-## Status
+## Install
 
 The XLL supports **64-bit Excel for Windows only**. It is not signed and is
 not published. It calls the double precision C library locally. The models cover
 incompressible potential flow and integral boundary-layer estimates; they do not predict
 stall or compressibility.
+
+### Build
+
+Build the C static library with:
+
+```sh
+cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-aero-basic-capi
+```
+
+Link `excel-xll/src/xll.c` against that library and the Rust native
+system libraries with MinGW GCC, `-shared -static-libgcc`.
+The output is `target/xll/ricemath_aerobasic.xll`; the console test is
+`target/xll/harness.exe`. There is no signing step or certificate placeholder.
+
+### Install and unblock
+
+The add-in is **never code-signed**. It is not signed now
+and signing is not part of a future build step.
+
+1. Copy `ricemath_aerobasic.xll` to a trusted folder that you control on Windows.
+2. For a downloaded file, right-click the XLL, choose **Properties**, tick
+   **Unblock**, and select **Apply**, then **OK**. If Unblock is absent, Windows
+   may already regard the file as local. Do this before adding the XLL to Excel.
+3. Open 64-bit Excel. Choose **File > Options > Add-ins**. At **Manage**, select
+   **Excel Add-ins**, then **Go > Browse**. Select the XLL and enable its checkbox.
+4. Enter `=AEROBASIC.NACA4_THICKNESS(0.12,0.3,0)` to check that Excel loads it.
+
+Windows SmartScreen or Excel may warn about an unsigned add-in. Verify the file's
+origin before enabling it. Organization policy can still block unsigned add-ins;
+ask the administrator if Unblock does not permit loading.
 
 ## Which route
 
@@ -141,6 +171,11 @@ and `cp = P-1`. Its result has `3+cp` cells, limited to 128 (so P is at most 126
 for a successful result). To use `NACA4_NODES` output, pass its whole spilled row
 as the nodes range. Ranges must contain numbers, without blanks, text or error cells.
 
+The airspeed, atmosphere and viscosity functions (`AEROBASIC.CAS_FROM_MACH` to
+`AEROBASIC.TOTAL_TEMPERATURE`, 40 names) are plain UDFs. Four of them have a `_U` form (see below); the rest have none, because the
+C library has no measured form of them. `AEROBASIC.STANDARD_ATMOSPHERE` gives one row of
+temperature (K), pressure (Pa), density (kg/m^3) and speed of sound (m/s).
+
 ## Errors
 
 `#NUM!` means an invalid numeric input, a non-finite value, a convergence failure
@@ -149,47 +184,6 @@ arguments, including integer counts above 2^53.
 `#VALUE!` means a range cannot be coerced to numbers, its shape is wrong, storage
 limits are exceeded, or a C ABI buffer/pointer contract fails.
 The XLL maps C errors to these cells; it does not expose the C error detail record.
-
-## Build
-
-From the repository root on the gate's Linux cross-build host, run:
-
-```sh
-nice -n 10 tools/gate.sh
-```
-
-The gate requires its full tool set, including mingw-w64
-(`x86_64-w64-mingw32-gcc`), the Rust `x86_64-pc-windows-gnu` target, clang-tidy,
-cppcheck and Wine. Missing tools or targets fail the gate.
-The XLL steps build the C static library with:
-
-```sh
-cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-aero-basic-capi
-```
-
-The gate links `excel-xll/src/xll.c` against that library and the Rust native
-system libraries using MinGW GCC, `-shared -static-libgcc`.
-The output is `target/xll/ricemath_aerobasic.xll`; the console test is
-`target/xll/harness.exe`. There is no signing step or certificate placeholder.
-A successful gate exits 0 and ends with `GATE GREEN`.
-
-## Install and unblock (owner steps)
-
-The add-in is **never code-signed** (owner decision D55). It is not signed now
-and signing is not part of a future build step.
-
-1. Copy `ricemath_aerobasic.xll` to a trusted folder that you control on Windows.
-2. For a downloaded file, right-click the XLL, choose **Properties**, tick
-   **Unblock**, and select **Apply**, then **OK**. If Unblock is absent, Windows
-   may already regard the file as local. Do this before adding the XLL to Excel.
-3. Open 64-bit Excel. Choose **File > Options > Add-ins**. At **Manage**, select
-   **Excel Add-ins**, then **Go > Browse**. Select the XLL and enable its checkbox.
-4. Enter `=AEROBASIC.NACA4_THICKNESS(0.12,0.3,0)` to check that Excel loads it.
-
-Windows SmartScreen or Excel may warn about an unsigned add-in. Verify the file's
-origin before enabling it. Organization policy can still block unsigned add-ins;
-ask the administrator if Unblock does not permit loading. Loading or configuring
-Excel is an owner action, not a gate action.
 
 ## The declarations
 
@@ -202,46 +196,6 @@ No additional source text was read for this document.
 Compile-time size checks pin `XLOPER12` to 32 bytes, the type field to offset 24
 and the UTF-16 code unit to 2 bytes. The harness independently checks layout
 and callback constants and verifies registration through its Excel callback double.
-
-## Lint and tests
-
-The gate uses GCC `-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror` and
-`-Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes
--Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla`.
-It runs clang-tidy with `excel-xll/.clang-tidy`, warnings as errors, and cppcheck
-with `--enable=warning,style,performance,portability --error-exitcode=1
---inline-suppr --std=c11 --platform=win64`.
-Exceptions use `// NOLINT(<check>): <reason>` or
-`// cppcheck-suppress <id> ; <reason>`. An include-specific next-line annotation
-is counted per included `.c` file in `tools/lint/baseline.txt`.
-The replay and document checks share the harness unit so the existing gate
-compiles and lints them along with `harness.c`.
-
-The Wine harness checks all 18 registrations, bit equality with C exports,
-input errors, coercion and fixture replay. It skips f32 rows (Excel uses double)
-and exactly those fixture rows whose integer count exceeds 2^53, with a separate
-boundary/error test for that rule. It reads generated reference results, not logs.
-`excel-xll/tests/docs.c` calls exported UDFs for the example, compares the text
-block below exactly, checks every registered Excel id has a table row, and prints
-the first differing example line. A negative test supplies a changed line in a
-memory and verifies rejection.
-
-The gate uses the Wine prefix `target/xll/wine`, `WINEDEBUG=-all`, and
-`WINEDLLOVERRIDES="mscoree,mshtml="`. It sets `TMPDIR` and `XDG_RUNTIME_DIR` to
-`target/xll/tmp`. After building, its harness command from the repository root is:
-
-```sh
-TMPDIR="$PWD/target/xll/tmp" XDG_RUNTIME_DIR="$PWD/target/xll/tmp" \
-  WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all \
-  WINEDLLOVERRIDES="mscoree,mshtml=" \
-  wine target/xll/harness.exe target/xll/ricemath_aerobasic.xll target/xll/fixture_results.tsv tests/fixtures
-```
-
-The airspeed, atmosphere and viscosity functions (`AEROBASIC.CAS_FROM_MACH` to
-`AEROBASIC.TOTAL_TEMPERATURE`, 40 names) are plain UDFs. Four of them have a `_U` form (see below); the rest have none, because the
-C library has no measured form of them. `AEROBASIC.STANDARD_ATMOSPHERE` gives one row of
-temperature (K), pressure (Pa), density (kg/m^3) and speed of sound (m/s).
-A coverage test of the harness reads the C header and fails when a function is not in the XLL.
 
 ## Uncertainty (optional)
 
@@ -306,3 +260,55 @@ AEROBASIC.JOUKOWSKI_CP(0.1,0,0,0.05) = 0.173104376021
 AEROBASIC.THIN_NACA4_FOURIER(0.02,0.4,1) = 0.0814951416009
 AEROBASIC.NACA4_THICKNESS(-0.12,0.3,0) = #NUM!
 ```
+
+## Technical notes
+
+### Build with the gate
+
+From the repository root on the gate's Linux cross-build host, run:
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+The gate requires its full tool set, including mingw-w64
+(`x86_64-w64-mingw32-gcc`), the Rust `x86_64-pc-windows-gnu` target, clang-tidy,
+cppcheck and Wine. Missing tools or targets fail the gate.
+
+A successful gate exits 0 and ends with `GATE GREEN`.
+
+### Lint and tests
+
+The gate uses GCC `-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror` and
+`-Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes
+-Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla`.
+It runs clang-tidy with `excel-xll/.clang-tidy`, warnings as errors, and cppcheck
+with `--enable=warning,style,performance,portability --error-exitcode=1
+--inline-suppr --std=c11 --platform=win64`.
+Exceptions use `// NOLINT(<check>): <reason>` or
+`// cppcheck-suppress <id> ; <reason>`. An include-specific next-line annotation
+is counted per included `.c` file in `tools/lint/baseline.txt`.
+The replay and document checks share the harness unit so the existing gate
+compiles and lints them along with `harness.c`.
+
+The Wine harness checks all 18 registrations, bit equality with C exports,
+input errors, coercion and fixture replay. It skips f32 rows (Excel uses double)
+and exactly those fixture rows whose integer count exceeds 2^53, with a separate
+boundary/error test for that rule. It reads generated reference results, not logs.
+`excel-xll/tests/docs.c` calls exported UDFs for the example, compares the text
+block in the Example section exactly, checks every registered Excel id has a table row, and prints
+the first differing example line. A negative test supplies a changed line in a
+memory and verifies rejection.
+
+The gate uses the Wine prefix `target/xll/wine`, `WINEDEBUG=-all`, and
+`WINEDLLOVERRIDES="mscoree,mshtml="`. It sets `TMPDIR` and `XDG_RUNTIME_DIR` to
+`target/xll/tmp`. After building, its harness command from the repository root is:
+
+```sh
+TMPDIR="$PWD/target/xll/tmp" XDG_RUNTIME_DIR="$PWD/target/xll/tmp" \
+  WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all \
+  WINEDLLOVERRIDES="mscoree,mshtml=" \
+  wine target/xll/harness.exe target/xll/ricemath_aerobasic.xll target/xll/fixture_results.tsv tests/fixtures
+```
+
+A coverage test of the harness reads the C header and fails when a function is not in the XLL.

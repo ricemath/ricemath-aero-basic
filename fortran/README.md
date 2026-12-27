@@ -123,11 +123,6 @@ call aerobasic_kp_theta_ratio(12.5_c_double, out, status, field)
 ! status kind is invalid input, field = 'lambda'
 ```
 
-`fortran/run_tests.sh` builds and runs all the tests; `tools/gate.sh` runs it and stops when `fpm` or
-`gfortran` is missing. `test/boundary.f90` compares the six functions with `tests/data/plain_api.txt`
-and `tests/fixtures/x38_boundary_layer.tsv`; `test/uncertain.f90` compares the measured forms with
-`tests/data/uncertain_reference.tsv`.
-
 ## Plain calls do not change
 
 The measured form is an addition. A plain call keeps its arguments, types, errors, return values,
@@ -708,3 +703,11 @@ The sections below describe the functions that this package has and that the sec
 
 Not in this language: `naca4_thickness_batch`, `naca4_camber_batch`, `elliptic_wing_batch`, `batch_kernel`, `impact_pressure_gamma`, `impact_pressure`, `mach_from_impact_pressure_gamma`, `mach_from_impact_pressure`, `cas_from_mach`, `mach_from_cas`, `tas_from_mach`, `mach_from_tas`, `cas_from_tas`, `tas_from_cas`, `eas_from_mach`, `eas_from_tas`, `tas_from_eas`, `eas_from_cas`, `dynamic_pressure_gamma`, `dynamic_pressure`, `dynamic_pressure_from_tas`, `compressibility_ratio`, `total_temperature`, `static_temperature`, `knots_to_ms`, `feet_to_m`, `impact_pressure_at_altitude`, `cas_from_mach_at_altitude`, `mach_from_cas_at_altitude`, `tas_from_mach_at_altitude`, `tas_from_cas_at_altitude`, `cas_from_tas_at_altitude`, `eas_from_cas_at_altitude`, `dynamic_pressure_at_altitude`, `sutherland_viscosity`, `kinematic_viscosity`, `reynolds_number`, `reynolds_per_length`.
 
+## Technical notes
+
+### Tests
+
+`fortran/run_tests.sh` builds and runs all the tests; `tools/gate.sh` runs it and stops when `fpm` or
+`gfortran` is missing. `test/boundary.f90` compares the six functions with `tests/data/plain_api.txt`
+and `tests/fixtures/x38_boundary_layer.tsv`; `test/uncertain.f90` compares the measured forms with
+`tests/data/uncertain_reference.tsv`.
