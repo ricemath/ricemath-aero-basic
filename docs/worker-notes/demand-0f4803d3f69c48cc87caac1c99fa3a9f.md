@@ -2,3 +2,4 @@
 - Makevars static link done. next: r/tests/testthat/test-readme-examples.R (run r blocks with library( or followed by text block)
 - test file written; building capi + R CMD INSTALL to run testthat
 - R test passes against installed pkg; Makevars has no rpath. next: CHANGELOG.d entry, commit
+- last: committed; test passes; full gate not run (time). done.
