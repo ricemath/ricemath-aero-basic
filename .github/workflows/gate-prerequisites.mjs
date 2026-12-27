@@ -317,8 +317,8 @@ test('CI checkout keeps full history and marks the workspace safe', () => {
 
 test('gate-setup.sh installs no tool and fetches only the locked manifests', () => {
   const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
-  for (const word of ['apt-get', 'rustup', 'pip', 'alr ', 'sudo', 'install --global', 'dotnet', 'brew']) {
-    assert.equal(setup.includes(word), false, `setup must not run ${word}`);
+  for (const pattern of [/\bapt-get\b/, /\brustup\b/, /\bpip3?\b/, /\balr\b/, /\bsudo\b/, /--global\b/, /\bdotnet\b/, /\bbrew\b/]) {
+    assert.equal(pattern.test(setup), false, `setup must not run ${pattern}`);
   }
   assert.ok(setup.includes("git ls-files '*Cargo.lock'"), 'setup must fetch every tracked Cargo.lock');
   assert.ok(setup.includes('cargo fetch --locked --manifest-path "$folder/Cargo.toml"'));
