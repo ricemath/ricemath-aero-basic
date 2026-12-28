@@ -39,6 +39,8 @@ KOTLIN_TYPES = {
 }
 BASE_TYPES = ("Measured", "UncertainResult", "UncertainOutput", "Warning", "AeroBasicException")
 PLAIN = "**In plain words:**"
+DOC = r"(?:/\*\*((?:(?!\*/).)*)\*/\s*)?"
+FILE_NAME = '@file:JvmName("Functions")'
 
 
 @dataclass
@@ -87,8 +89,8 @@ def parse_doc(raw: str) -> str:
     text = "\n".join(body).strip()
     head, *tags = re.split(r"\n?@", text)
     lines = [clean_doc(head)]
-    for tag in tags:
-        word, _, rest = tag.partition(" ")
+    for item in tags:
+        word, _, rest = item.partition(" ")
         if word in ("param", "throws"):
             lines.append("@" + word + " " + clean_doc(rest))
         elif word == "return":
@@ -99,18 +101,17 @@ def parse_doc(raw: str) -> str:
 def split_params(text: str) -> list[tuple[str, str]]:
     """Return (type, name) pairs of a Java parameter list."""
     pairs = []
-    for part in text.split(","):
-        part = part.strip()
-        if part:
-            kind, _, name = part.rpartition(" ")
-            pairs.append((kind.strip(), name))
+    stripped = [part.strip() for part in text.split(",")]
+    for part in (p for p in stripped if p):
+        kind, _, name = part.rpartition(" ")
+        pairs.append((kind.strip(), name))
     return pairs
 
 
 def parse_java(text: str) -> list[Method]:
     """Read the public static methods of AeroBasic.java."""
     pattern = re.compile(
-        r"(?:/\*\*(.*?)\*/\s*)?public static ([\w\[\]<>.]+) (\w+)\(([^)]*)\) \{(.*?)\n    \}",
+        DOC + r"public static ([\w\[\]<>.]+) (\w+)\(([^)]*)\) \{(.*?)\n    \}",
         re.DOTALL,
     )
     methods = []
@@ -132,7 +133,7 @@ def parse_records(text: str) -> list[Record]:
     """Read the nested records, enums and interfaces of AeroBasic.java."""
     out = []
     pattern = re.compile(
-        r"(?:/\*\*(.*?)\*/\s*)?public (?:record|enum|interface) (\w+)(?:\(([^)]*)\))?", re.DOTALL
+        DOC + r"public (?:record|enum|interface) (\w+)(?:\(([^)]*)\))?", re.DOTALL
     )
     for m in pattern.finditer(text):
         doc = parse_doc(m.group(1) or "").split("\n")[0]
@@ -181,10 +182,10 @@ def render_method(m: Method, known: set[str]) -> str:
             text = f"{name}: DoubleArray? = null"
         params.append(text)
     lines = ["/**"]
-    for line in (m.doc or f"Calls AeroBasic.{m.name}.").split("\n"):
-        lines.append(f" * {line}")
+    doc = (m.doc or f"Calls AeroBasic.{m.name}.").split("\n")
     if m.c_name in known:
-        lines.append(f" * C function: `{m.c_name}`.")
+        doc.insert(1, f"C function: `{m.c_name}`.")
+    lines.extend(f" * {line}" for line in doc)
     lines.append(" */")
     args = ", ".join(name for _, name in m.params)
     result = kotlin_type(m.ret)
@@ -198,7 +199,7 @@ def render_functions(methods: list[Method], known: set[str]) -> str:
     """Return the text of Functions.kt."""
     body = "\n\n".join(render_method(m, known) for m in methods)
     return (
-        f"{HEAD}@file:JvmName(\"Functions\")\n\n{PACKAGE}\n"
+        f"{HEAD}{FILE_NAME}\n\n{PACKAGE}\n"
         "import com.ricemath.aerobasic.AeroBasic\n"
         "import com.ricemath.aerobasic.Measured\n"
         "import com.ricemath.aerobasic.UncertainResult\n\n"
@@ -215,7 +216,11 @@ def render_types(records: list[Record]) -> str:
         "",
     ]
     for name in BASE_TYPES:
-        lines += [f"/** The Java type `{name}`. */", f"typealias {name} = com.ricemath.aerobasic.{name}", ""]
+        lines += [
+            f"/** The Java type `{name}`. */",
+            f"typealias {name} = com.ricemath.aerobasic.{name}",
+            "",
+        ]
     lines += ["/** The kind of an error. */", "typealias ErrorKind = AeroBasicException.Kind", ""]
     for rec in records:
         lines += [f"/** {rec.doc} */", f"typealias {rec.name} = AeroBasic.{rec.name}", ""]
@@ -285,7 +290,8 @@ def input_cell(info: dict[str, str] | None, group: list[Method]) -> str:
         return "; ".join(items)
     first = group[0]
     docs = dict(re.findall(r"@param (\w+) ([^@\n]*)", first.doc))
-    return "; ".join(f"`{n}`: {docs.get(n, 'a number')}".replace("|", "\\|") for _, n in first.params)
+    cells = (f"`{n}`: {docs.get(n, 'a number')}" for _, n in first.params)
+    return "; ".join(cells).replace("|", "\\|")
 
 
 def camel(name: str) -> str:

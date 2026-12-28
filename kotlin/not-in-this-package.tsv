@@ -31,7 +31,6 @@ rm_aero_basic_thwaites_lambda_f32_u	The Java package has no float form of an unc
 rm_aero_basic_total_temperature_f32_u	The Java package has no float form of an uncertain call.
 rm_aerobasic_cas_from_mach_propagate_f32	The Java package has no float form of a propagate call.
 rm_aerobasic_elliptic_wing_propagate_f32	The Java package has no float form of a propagate call.
-rm_aerobasic_error_kind_name	The Java package has no method for this C function.
 rm_aerobasic_head_entrainment_f_cb_propagate_f32	The Java package has no float form of a propagate call.
 rm_aerobasic_head_h1_cb_propagate_f32	The Java package has no float form of a propagate call.
 rm_aerobasic_joukowski_cp_propagate_f32	The Java package has no float form of a propagate call.
@@ -61,4 +60,3 @@ rm_aerobasic_thwaites_h_cb_propagate_f32	The Java package has no float form of a
 rm_aerobasic_thwaites_l_cb_propagate_f32	The Java package has no float form of a propagate call.
 rm_aerobasic_thwaites_lambda_propagate_f32	The Java package has no float form of a propagate call.
 rm_aerobasic_total_temperature_propagate_f32	The Java package has no float form of a propagate call.
-rm_aerobasic_version	The Java package has no method for this C function.

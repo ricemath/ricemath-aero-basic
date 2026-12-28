@@ -22,7 +22,7 @@ typealias AeroBasicException = com.ricemath.aerobasic.AeroBasicException
 /** The kind of an error. */
 typealias ErrorKind = AeroBasicException.Kind
 
-/** Incompressible aerodynamics through the C library; angles are radians and airfoil lengths are chord fractions. */ public final class AeroBasic { private AeroBasic() {} private static final Linker LINKER = Linker.nativeLinker(); private static final SymbolLookup LIBRARY = load(); private static final Map<String, MethodHandle> HANDLES = new ConcurrentHashMap<>(); private static SymbolLookup load() { String file = System.mapLibraryName("ricemath_aero_basic_capi"); String property = System.getProperty("ricemath.aero-basic.lib"); String environment = System.getenv("RICEMATH_AERO_BASIC_LIB"); var failures = new ArrayList<Throwable>(); for (String candidate : new String[] {property, environment}) { if (candidate == null || candidate.isBlank()) continue; try { System.load(Path.of(candidate).toAbsolutePath().toString()); return SymbolLookup.loaderLookup(); } catch (UnsatisfiedLinkError | RuntimeException e) { failures.add(e); } } String platform = platform(); try (var input = AeroBasic.class.getResourceAsStream("/native/" + platform + "/" + file)) { if (input != null) { Path dir = Files.createTempDirectory("ricemath-aerobasic-"); Path path = dir.resolve(file); dir.toFile().deleteOnExit(); path.toFile().deleteOnExit(); Files.copy(input, path); try { System.load(path.toAbsolutePath().toString()); return SymbolLookup.loaderLookup(); } finally { // The mapped library stays valid on Unix; Windows keeps it until exit. try { Files.deleteIfExists(path); Files.deleteIfExists(dir); } catch (IOException ignored) { /* deleteOnExit retries */ } } } } catch (IOException | UnsatisfiedLinkError | RuntimeException e) { failures.add(e); } try { System.loadLibrary("ricemath_aero_basic_capi"); return SymbolLookup.loaderLookup(); } catch (UnsatisfiedLinkError | RuntimeException e) { failures.add(e); } var error = new UnsatisfiedLinkError("Cannot load " + file + " for platform " + platform + " (jar resource /native/" + platform + "/" + file + " not found or not loadable)" + "; set -Dricemath.aero-basic.lib=/path/to/" + file + " or RICEMATH_AERO_BASIC_LIB, pack the native resource, or use java.library.path"); failures.forEach(error::addSuppressed); throw error; } /** Platform name used for the jar folder: os-arch, or the value of ricemath.aero-basic.platform. */ private static String platform() { String override = System.getProperty("ricemath.aero-basic.platform"); if (override != null && !override.isBlank()) return override; String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT); String arch = System.getProperty("os.arch", "").toLowerCase(Locale.ROOT); os = os.contains("win") ? "windows" : os.contains("mac") || os.contains("darwin") ? "macos" : os.contains("linux") ? "linux" : os.replace(' ', '_'); arch = arch.equals("amd64") || arch.equals("x86_64") ? "x86_64" : arch.equals("arm64") || arch.equals("aarch64") ? "aarch64" : arch; return os + "-" + arch; } private static MemoryLayout layout(Object value) { if (value instanceof Double) return JAVA_DOUBLE; if (value instanceof Float) return JAVA_FLOAT; if (value instanceof Long) return LINKER.canonicalLayouts().get("size_t"); if (value instanceof Integer) return JAVA_INT; if (value instanceof MemorySegment) return ADDRESS; throw new IllegalArgumentException("Unsupported native argument"); } // Required FFM boundary; signatures follow the repository C header. */
+/** Result values in the order of the C output. */
 typealias Atmosphere = AeroBasic.Atmosphere
 
 /** Result values in the order of the C output. */
@@ -106,10 +106,16 @@ typealias ThinAirfoil = AeroBasic.ThinAirfoil
 /** Result values in the order of the C output. */
 typealias ThinAirfoilF = AeroBasic.ThinAirfoilF
 
-/** Calls the C solve_dense function. See the user page for units and input ranges. */
+/** Strip spacing of the general vortex lattice: C code 0 or 1. */
 typealias Spacing = AeroBasic.Spacing
 
-/** Equal strip widths. */ EQUAL, /** Cosine spacing, narrow strips at the tips. */ COSINE } /** Section lift curve for the nonlinear lifting line. */ */
+/** The Java type Section. */
+typealias Section = AeroBasic.Section
+
+/** The Java type SectionF. */
+typealias SectionF = AeroBasic.SectionF
+
+/** Lift, induced drag and a moment coefficient. */
 typealias WingMoment = AeroBasic.WingMoment
 
 /** Single-precision { */
