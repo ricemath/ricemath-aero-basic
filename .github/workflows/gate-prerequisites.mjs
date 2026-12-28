@@ -627,18 +627,21 @@ test('Maven workflow publishes only version tags with pinned local job steps', (
   }
 });
 
-// Given the NuGet workflow, when read, then only a version tag publishes and every action is pinned.
-test('NuGet workflow publishes only version tags with pinned local job steps', () => {
+// Given the NuGet workflow, when read, then it builds and replays the package, publishes nothing and pins every action.
+test('NuGet workflow builds the package, has no publish job or secret and pins actions', () => {
   const text = readFileSync(join(root, '.github/workflows/nuget.yml'), 'utf8');
   assert.match(text, /tags: \['v\*'\]/);
+  assert.match(text, /branches: \['nuget\/\*\*'\]/);
   assert.match(text, /workflow_dispatch:/);
-  const publish = text.split('\n  publish:\n')[1];
-  assert.match(publish, /if: github.event_name == 'push' && startsWith\(github.ref, 'refs\/tags\/v'\)/);
-  assert.match(publish, /environment: nuget\n/);
-  assert.match(publish, /ERROR:.*NUGET_API_KEY/);
-  assert.match(publish, /already on NuGet; nothing to publish/);
-  const replay = text.split('\n  replay:\n')[1].split('\n  publish:\n')[0];
-  assert.match(replay, /unset RICEMATH_AERO_BASIC_LIB/);
+  assert.doesNotMatch(text, /\n  publish:\n/);
+  assert.doesNotMatch(text, /secrets\.|NUGET_API_KEY|environment:|id-token|dotnet nuget push/);
+  assert.match(text, /permissions:\n  contents: read\n/);
+  assert.doesNotMatch(text, /(?:write|admin)\b/);
+  assert.match(text, /name: nuget-package/);
+  assert.match(text, /path: target\/csharp\/pkg\/\*\.nupkg/);
+  const pack = text.split('\n  package:\n')[1];
+  assert.match(pack, /os: \[ubuntu-24\.04, ubuntu-24\.04-arm, macos-15-intel, macos-15, windows-2025\]/);
+  assert.match(pack, /bash csharp\/pack\.sh target\/csharp\/native/);
   const uses = text.split('\n').filter((item) => /^\s*(- )?uses:/.test(item));
   assert.ok(uses.length > 0);
   for (const line of uses) {
