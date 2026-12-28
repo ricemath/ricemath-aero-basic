@@ -691,8 +691,9 @@ def build() -> dict[Path, str]:
         OUT / "Uncertain.swift": "\n".join(uncertain),
         OUT / "Special.swift": render_special(),
     }
-    if PAGE.is_file() and BEGIN in PAGE.read_text(encoding="utf-8"):
-        files[PAGE] = replace_between(PAGE.read_text(encoding="utf-8"), page_block(swift_names(groups)))
+    page = PAGE.read_text(encoding="utf-8") if PAGE.is_file() else ""
+    if BEGIN in page:
+        files[PAGE] = replace_between(page, page_block(swift_names(groups)))
     return files
 
 
