@@ -15,7 +15,8 @@
 //! pressure `cp`, induced drag `CDi`). The methods are inviscid: no boundary layer, no stall,
 //! no compressibility. The crate allocates nothing: the methods with a linear system take a
 //! caller `work` slice. It is `no_std` without the default feature `std`. All transcendental
-//! math goes through `libm`, so results are the same bits on every platform.
+//! math goes through `libm`, so results are the same bits on every platform. The crate also uses
+//! `ricemath-core` for measured number types and uncertainty propagation.
 //!
 //! ```
 //! use ricemath_aero_basic::{
