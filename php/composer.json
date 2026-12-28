@@ -1,0 +1,15 @@
+{
+    "name": "ricemath/aero-basic",
+    "description": "Airfoil shapes, panel flow and wing lift over the ricemath-aero-basic C library, with the FFI extension.",
+    "type": "library",
+    "license": "MIT OR Apache-2.0",
+    "require": {
+        "php": ">=8.2",
+        "ext-ffi": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "RiceMath\\AeroBasic\\": "src/"
+        }
+    }
+}
