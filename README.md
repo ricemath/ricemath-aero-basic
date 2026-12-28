@@ -12,7 +12,7 @@ A native Ada 2022 port is in `ada/` (Alire crate `ricemath_aero_basic`); see [do
 - No allocation: the caller supplies the output and work buffers.
 - No unsafe code in the default build (`#![forbid(unsafe_code)]`). The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only.
 - Each function accepts `f32` or `f64`.
-- The same bits on every platform: all transcendental functions go through the sole dependency, `libm`.
+- The same bits on every platform: transcendental functions use `libm`; `ricemath-core` provides measured number types and uncertainty propagation.
 - Perl: see [docs/perl.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/perl.md).
 - [Excel XLL](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/excel-xll.md)
 - [Excel add-in](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/excel.md)
@@ -1150,7 +1150,7 @@ All functions accept `f32` or `f64` through the sealed `Float` trait.
 To use single precision, change `0.02_f64` in the example to `0.02_f32`.
 The crate allocates nothing. The caller supplies the output and work buffers.
 Solvers overwrite their working storage.
-All transcendental functions go through the sole dependency, `libm`.
+The crate has two dependencies: `libm` for elementary functions and `ricemath-core` for measured number types and uncertainty propagation.
 These include square roots, trigonometric functions and logarithms.
 
 The methods assume incompressible, inviscid flow.
