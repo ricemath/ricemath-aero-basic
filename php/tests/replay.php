@@ -135,8 +135,8 @@ foreach (rows(repoRoot() . '/tests/data/naca6_thickness.tsv') as $r) {
     $x = (float) $x / 100;
     $want = (float) $r[4];
     $tol = (float) $r[5] * 1e-5;
-    Check::that(abs(AeroBasic::naca6Thickness((int) $family, $t, $x)->values[1] - $want) <= $tol, "naca6 thickness {$r[2]}");
-    Check::that(abs(AeroBasic::naca6ThicknessF32((int) $family, $t, $x)->values[1] - $want) <= $tol + 1e-6, "naca6 thickness f32 {$r[2]}");
+    Check::that(abs(AeroBasic::naca6Thickness((int) $family, $t, $x)->values[0] - $want) <= $tol, "naca6 thickness {$r[2]}");
+    Check::that(abs(AeroBasic::naca6ThicknessF32((int) $family, $t, $x)->values[0] - $want) <= $tol + 1e-6, "naca6 thickness f32 {$r[2]}");
     $tested['naca6_thickness'] = true;
     $count++;
 }

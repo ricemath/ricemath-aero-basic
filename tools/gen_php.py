@@ -279,10 +279,21 @@ class Emitter:
         found = re.search(r"\((\d+) outputs?\)", self.f.comment)
         count = found.group(1) if found else "1"
         elem = self.ctype_of()
-        params = "array $values, array $stdDevs, ?array $corr = null, bool $gradient = false"
-        self.params = [params]
-        body = (f"return Marshal::propagate('{self.f.name}', '{elem}', {count},\n"
-                "            $values, $stdDevs, $corr, $gradient);")
+        names = [a.name for a in self.f.args]
+        first, mid = names.index("values"), names.index("out")
+        before = [camel(n) for n in names[:first]]
+        after = [camel(n) for n in names[names.index("corr") + 1 : mid]]
+        params = [f"int ${n}" for n in before]
+        params += ["array $values", "array $stdDevs"]
+        params += [f"int ${n}" for n in after]
+        params += ["?array $corr = null", "bool $gradient = false"]
+        self.params = params
+        pre = "[" + ", ".join(f"${n}" for n in before) + "]"
+        post = "[" + ", ".join(f"${n}" for n in after) + "]"
+        body = (
+            f"return Marshal::propagate('{self.f.name}', '{elem}', {count},\n"
+            f"            $values, $stdDevs, $corr, $gradient, {pre}, {post});"
+        )
         return self.render("Propagated", body, detail=False, plain=True)
 
     def render(self, ret: str, body: str, *, detail: bool, plain: bool = False) -> str:

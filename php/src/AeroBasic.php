@@ -1824,420 +1824,420 @@ final class AeroBasic
     public static function thwaitesLCbPropagate(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_thwaites_l_cb_propagate', 'double', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_thwaites_l_cb_propagate_f32. */
     public static function thwaitesLCbPropagateF32(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_thwaites_l_cb_propagate_f32', 'float', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_thwaites_h_cb_propagate. */
     public static function thwaitesHCbPropagate(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_thwaites_h_cb_propagate', 'double', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_thwaites_h_cb_propagate_f32. */
     public static function thwaitesHCbPropagateF32(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_thwaites_h_cb_propagate_f32', 'float', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_kp_delta_star_ratio_propagate. */
     public static function kpDeltaStarRatioPropagate(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_kp_delta_star_ratio_propagate', 'double', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_kp_delta_star_ratio_propagate_f32. */
     public static function kpDeltaStarRatioPropagateF32(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_kp_delta_star_ratio_propagate_f32', 'float', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_kp_theta_ratio_propagate. */
     public static function kpThetaRatioPropagate(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_kp_theta_ratio_propagate', 'double', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_kp_theta_ratio_propagate_f32. */
     public static function kpThetaRatioPropagateF32(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_kp_theta_ratio_propagate_f32', 'float', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_kp_wall_shear_parameter_propagate. */
     public static function kpWallShearParameterPropagate(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_kp_wall_shear_parameter_propagate', 'double', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_kp_wall_shear_parameter_propagate_f32. */
     public static function kpWallShearParameterPropagateF32(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_kp_wall_shear_parameter_propagate_f32', 'float', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_head_h1_cb_propagate. */
     public static function headH1CbPropagate(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_head_h1_cb_propagate', 'double', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_head_h1_cb_propagate_f32. */
     public static function headH1CbPropagateF32(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_head_h1_cb_propagate_f32', 'float', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_head_entrainment_f_cb_propagate. */
     public static function headEntrainmentFCbPropagate(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_head_entrainment_f_cb_propagate', 'double', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_head_entrainment_f_cb_propagate_f32. */
     public static function headEntrainmentFCbPropagateF32(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_head_entrainment_f_cb_propagate_f32', 'float', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_ludwieg_tillmann_cf_propagate. */
     public static function ludwiegTillmannCfPropagate(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_ludwieg_tillmann_cf_propagate', 'double', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_ludwieg_tillmann_cf_propagate_f32. */
     public static function ludwiegTillmannCfPropagateF32(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_ludwieg_tillmann_cf_propagate_f32', 'float', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_thwaites_lambda_propagate. */
     public static function thwaitesLambdaPropagate(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_thwaites_lambda_propagate', 'double', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_thwaites_lambda_propagate_f32. */
     public static function thwaitesLambdaPropagateF32(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_thwaites_lambda_propagate_f32', 'float', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_joukowski_cp_propagate. */
     public static function joukowskiCpPropagate(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_joukowski_cp_propagate', 'double', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_joukowski_cp_propagate_f32. */
     public static function joukowskiCpPropagateF32(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_joukowski_cp_propagate_f32', 'float', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_thin_naca4_fourier_propagate. */
-    public static function thinNaca4FourierPropagate(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
+    public static function thinNaca4FourierPropagate(array $values, array $stdDevs, int $n, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_thin_naca4_fourier_propagate', 'double', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], [$n]);
     }
 
     /** Calls rm_aerobasic_thin_naca4_fourier_propagate_f32. */
-    public static function thinNaca4FourierPropagateF32(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
+    public static function thinNaca4FourierPropagateF32(array $values, array $stdDevs, int $n, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_thin_naca4_fourier_propagate_f32', 'float', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], [$n]);
     }
 
     /** Calls rm_aerobasic_naca4_thickness_propagate. */
-    public static function naca4ThicknessPropagate(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
+    public static function naca4ThicknessPropagate(array $values, array $stdDevs, int $te, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_naca4_thickness_propagate', 'double', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], [$te]);
     }
 
     /** Calls rm_aerobasic_naca4_thickness_propagate_f32. */
-    public static function naca4ThicknessPropagateF32(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
+    public static function naca4ThicknessPropagateF32(array $values, array $stdDevs, int $te, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_naca4_thickness_propagate_f32', 'float', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], [$te]);
     }
 
     /** Calls rm_aerobasic_naca4_camber_propagate. */
     public static function naca4CamberPropagate(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_naca4_camber_propagate', 'double', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_naca4_camber_propagate_f32. */
     public static function naca4CamberPropagateF32(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_naca4_camber_propagate_f32', 'float', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_naca4_surface_propagate. */
-    public static function naca4SurfacePropagate(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
+    public static function naca4SurfacePropagate(array $values, array $stdDevs, int $te, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_naca4_surface_propagate', 'double', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], [$te]);
     }
 
     /** Calls rm_aerobasic_naca4_surface_propagate_f32. */
-    public static function naca4SurfacePropagateF32(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
+    public static function naca4SurfacePropagateF32(array $values, array $stdDevs, int $te, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_naca4_surface_propagate_f32', 'float', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], [$te]);
     }
 
     /** Calls rm_aerobasic_naca4_thickness_max_propagate. */
-    public static function naca4ThicknessMaxPropagate(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
+    public static function naca4ThicknessMaxPropagate(array $values, array $stdDevs, int $te, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_naca4_thickness_max_propagate', 'double', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], [$te]);
     }
 
     /** Calls rm_aerobasic_naca4_thickness_max_propagate_f32. */
-    public static function naca4ThicknessMaxPropagateF32(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
+    public static function naca4ThicknessMaxPropagateF32(array $values, array $stdDevs, int $te, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_naca4_thickness_max_propagate_f32', 'float', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], [$te]);
     }
 
     /** Calls rm_aerobasic_joukowski_point_propagate. */
     public static function joukowskiPointPropagate(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_joukowski_point_propagate', 'double', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_joukowski_point_propagate_f32. */
     public static function joukowskiPointPropagateF32(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_joukowski_point_propagate_f32', 'float', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_joukowski_lift_propagate. */
     public static function joukowskiLiftPropagate(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_joukowski_lift_propagate', 'double', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_joukowski_lift_propagate_f32. */
     public static function joukowskiLiftPropagateF32(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_joukowski_lift_propagate_f32', 'float', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_elliptic_wing_propagate. */
     public static function ellipticWingPropagate(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_elliptic_wing_propagate', 'double', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_elliptic_wing_propagate_f32. */
     public static function ellipticWingPropagateF32(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_elliptic_wing_propagate_f32', 'float', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_naca5_constants_propagate. */
     public static function naca5ConstantsPropagate(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_naca5_constants_propagate', 'double', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_naca5_constants_propagate_f32. */
     public static function naca5ConstantsPropagateF32(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_naca5_constants_propagate_f32', 'float', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_naca5_camber_propagate. */
     public static function naca5CamberPropagate(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_naca5_camber_propagate', 'double', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_naca5_camber_propagate_f32. */
     public static function naca5CamberPropagateF32(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_naca5_camber_propagate_f32', 'float', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_naca5_surface_propagate. */
-    public static function naca5SurfacePropagate(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
+    public static function naca5SurfacePropagate(array $values, array $stdDevs, int $te, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_naca5_surface_propagate', 'double', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], [$te]);
     }
 
     /** Calls rm_aerobasic_naca5_surface_propagate_f32. */
-    public static function naca5SurfacePropagateF32(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
+    public static function naca5SurfacePropagateF32(array $values, array $stdDevs, int $te, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_naca5_surface_propagate_f32', 'float', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], [$te]);
     }
 
     /** Calls rm_aerobasic_naca5_reflex_camber_propagate. */
-    public static function naca5ReflexCamberPropagate(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
+    public static function naca5ReflexCamberPropagate(int $designation, array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_naca5_reflex_camber_propagate', 'double', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [$designation], []);
     }
 
     /** Calls rm_aerobasic_naca5_reflex_camber_propagate_f32. */
-    public static function naca5ReflexCamberPropagateF32(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
+    public static function naca5ReflexCamberPropagateF32(int $designation, array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_naca5_reflex_camber_propagate_f32', 'float', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [$designation], []);
     }
 
     /** Calls rm_aerobasic_naca5_reflex_surface_propagate. */
-    public static function naca5ReflexSurfacePropagate(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
+    public static function naca5ReflexSurfacePropagate(int $designation, array $values, array $stdDevs, int $te, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_naca5_reflex_surface_propagate', 'double', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [$designation], [$te]);
     }
 
     /** Calls rm_aerobasic_naca5_reflex_surface_propagate_f32. */
-    public static function naca5ReflexSurfacePropagateF32(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
+    public static function naca5ReflexSurfacePropagateF32(int $designation, array $values, array $stdDevs, int $te, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_naca5_reflex_surface_propagate_f32', 'float', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [$designation], [$te]);
     }
 
     /** Calls rm_aerobasic_naca6_mean_line_g_h_propagate. */
     public static function naca6MeanLineGHPropagate(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_naca6_mean_line_g_h_propagate', 'double', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_naca6_mean_line_g_h_propagate_f32. */
     public static function naca6MeanLineGHPropagateF32(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_naca6_mean_line_g_h_propagate_f32', 'float', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_naca6_mean_line_propagate. */
     public static function naca6MeanLinePropagate(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_naca6_mean_line_propagate', 'double', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_naca6_mean_line_propagate_f32. */
     public static function naca6MeanLinePropagateF32(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_naca6_mean_line_propagate_f32', 'float', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_thin_naca4_propagate. */
     public static function thinNaca4Propagate(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_thin_naca4_propagate', 'double', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_thin_naca4_propagate_f32. */
     public static function thinNaca4PropagateF32(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_thin_naca4_propagate_f32', 'float', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_mach_from_impact_pressure_propagate. */
     public static function machFromImpactPressurePropagate(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_mach_from_impact_pressure_propagate', 'double', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_mach_from_impact_pressure_propagate_f32. */
     public static function machFromImpactPressurePropagateF32(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_mach_from_impact_pressure_propagate_f32', 'float', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_cas_from_mach_propagate. */
     public static function casFromMachPropagate(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_cas_from_mach_propagate', 'double', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_cas_from_mach_propagate_f32. */
     public static function casFromMachPropagateF32(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_cas_from_mach_propagate_f32', 'float', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_tas_from_cas_propagate. */
     public static function tasFromCasPropagate(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_tas_from_cas_propagate', 'double', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_tas_from_cas_propagate_f32. */
     public static function tasFromCasPropagateF32(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_tas_from_cas_propagate_f32', 'float', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_total_temperature_propagate. */
     public static function totalTemperaturePropagate(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_total_temperature_propagate', 'double', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aerobasic_total_temperature_propagate_f32. */
     public static function totalTemperaturePropagateF32(array $values, array $stdDevs, ?array $corr = null, bool $gradient = false): Propagated
     {
         return Marshal::propagate('rm_aerobasic_total_temperature_propagate_f32', 'float', 1,
-            $values, $stdDevs, $corr, $gradient);
+            $values, $stdDevs, $corr, $gradient, [], []);
     }
 
     /** Calls rm_aero_basic_thwaites_l_cb_u. */

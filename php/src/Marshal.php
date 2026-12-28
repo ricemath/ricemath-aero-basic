@@ -11,15 +11,12 @@ use FFI\CData;
 final class Marshal
 {
     /**
-     * Make a C array of `$type` with room for `$n` numbers (null for an empty input array).
+     * Make a C array of `$type` with room for `$n` numbers .
      *
      * @param list<float|int>|null $init
      */
-    public static function buffer(string $type, int $n, ?array $init = null): ?CData
+    public static function buffer(string $type, int $n, ?array $init = null): CData
     {
-        if ($n <= 0 && $init !== null) {
-            return null;
-        }
         $buffer = Library::ffi()->new($type . '[' . max(1, $n) . ']');
         if ($init !== null) {
             $i = 0;
@@ -104,6 +101,8 @@ final class Marshal
      * @param list<float> $values
      * @param list<float> $stdDevs
      * @param list<float>|null $corr row-major, one row for each input
+     * @param list<int> $before exact integer arguments in front of the values
+     * @param list<int> $after exact integer arguments between the correlation and the output
      */
     public static function propagate(
         string $name,
@@ -113,6 +112,8 @@ final class Marshal
         array $stdDevs,
         ?array $corr,
         bool $gradient,
+        array $before = [],
+        array $after = [],
     ): Propagated {
         $f = Library::ffi();
         $d = $f->new('RmAerobasicErrorDetail');
@@ -121,12 +122,14 @@ final class Marshal
         $out = $f->new(($small ? 'rm_measured_out_f32' : 'rm_measured_out') . '[' . $outputs . ']');
         $grad = $gradient ? self::buffer($elem, $outputs * $n) : null;
         $code = $f->$name(
-            self::buffer($elem, $n, $values),
-            self::buffer($elem, count($stdDevs), $stdDevs),
-            $corr === null ? null : self::buffer($elem, count($corr), $corr),
-            $out,
-            $grad,
-            FFI::addr($d),
+            ...$before,
+            ...[
+                self::buffer($elem, $n, $values),
+                self::buffer($elem, count($stdDevs), $stdDevs),
+                $corr === null ? null : self::buffer($elem, count($corr), $corr),
+            ],
+            ...$after,
+            ...[$out, $grad, FFI::addr($d)],
         );
         self::check($code, $d);
         $list = [];
