@@ -66,7 +66,7 @@ def parse_arg(text: str) -> Arg:
     call = re.match(r"(.*?)\(\*(\w+)\)\((.*)\)$", text)
     if call:
         return Arg(f"{call.group(1).strip()}(*)({call.group(3)})", call.group(2))
-    match = re.match(r"(.*?)(\w+)$", text)
+    match = re.match(r"(.*?)(\w+(?:\[\d+\])?)$", text)
     if match is None:
         message = f"cannot parse the argument: {text}"
         raise ValueError(message)
@@ -114,8 +114,7 @@ def declarations(funcs: list[Func], types: dict[str, list[Arg]]) -> str:
     for name, members in types.items():
         out.append("typedef struct {")
         for m in members:
-            arr = re.match(r"(\w+)\[(\d+)\]$", m.name)
-            out.append(f"  {m.ctype} {m.name};" if not arr else f"  {m.ctype} {m.name};")
+            out.append(f"  {m.ctype} {m.name};")
         out.append(f"}} {name};")
     for f in funcs:
         parts = []
@@ -196,7 +195,7 @@ class Emitter:
     def out_arg(self, a: Arg) -> None:
         """Add the output buffer of a plain function."""
         elem = a.ctype.replace("*", "").strip()
-        size = OUT_SIZE.get(self.f.short)
+        size = OUT_SIZE.get(base_name(self.f.short))
         if size is None:
             found = re.search(r"(\d+) values?\b", self.f.comment)
             if found is None:
