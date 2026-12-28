@@ -218,7 +218,8 @@ def read_headers() -> tuple[list[Func], dict[str, list[tuple[str, str]]]]:
     pattern = re.compile(r"(?:/\* (.*?) \*/\n)?int32_t (\w+)\(((?:[^()]|\([^()]*\))*)\);")
     for header in HEADERS:
         text = (ROOT / "capi/include" / header).read_text(encoding="utf-8")
-        for body, name in re.findall(r"typedef struct \{([^}]*)\} (rm_aero_basic_\w+_result\w*);", text):
+        typedefs = r"typedef struct \{([^}]*)\} (rm_aero_basic_\w+_result\w*);"
+        for body, name in re.findall(typedefs, text):
             structs[name] = re.findall(r"(\w+) (\w+);", body)
         for doc, name, params in pattern.findall(text):
             pairs = []
@@ -229,7 +230,7 @@ def read_headers() -> tuple[list[Func], dict[str, list[tuple[str, str]]]]:
     return funcs, structs
 
 
-def swift_scalar(ctype: str, small: bool) -> str:
+def swift_scalar(ctype: str, *, small: bool) -> str:
     """Return the Swift type of a C scalar type."""
     if ctype in FLOATS:
         return "Float" if small else "Double"
@@ -271,17 +272,20 @@ def values_count(func: Func) -> int:
 def render_plain(func: Func) -> str:
     """Return the Swift text of a plain function with scalar inputs."""
     small = is_small(func)
-    real = swift_scalar("float", small)
+    real = swift_scalar("float", small=small)
     base = strip_c(func.name)
     count = values_count(func)
     args, call = [], []
     for ctype, name in func.params[:-2]:
-        args.append(f"{camel(name)}: {swift_scalar(ctype, small)}")
+        args.append(f"{camel(name)}: {swift_scalar(ctype, small=small)}")
         call.append(camel(name))
     ret = real if count == 1 else f"[{real}]"
-    init = f"var out: {real} = 0" if count == 1 else f"var out = [{real}](repeating: 0, count: {count})"
+    init = f"var out: {real} = 0"
+    if count != 1:
+        init = f"var out = [{real}](repeating: 0, count: {count})"
     return (
-        f"{doc_lines(func)}public func {swift_name(func, base)}({', '.join(args)}) throws -> {ret} {{\n"
+        f"{doc_lines(func)}public func {swift_name(func, base)}({', '.join(args)}) "
+        f"throws -> {ret} {{\n"
         f"    {init}\n    var detail = RmAerobasicErrorDetail()\n"
         f"    let code = {func.name}({', '.join([*call, '&out', '&detail'])})\n"
         "    try check(code, detail)\n    return out\n}\n"
@@ -304,29 +308,38 @@ def render_uncertain(func: Func) -> str:
             args.append(f"{label}: {measured_type(ctype)}")
             call.append(f"{ctype}(value: {label}.value, std_dev: {label}.stdDev)")
         else:
-            args.append(f"{label}: {swift_scalar(ctype, small)}")
+            args.append(f"{label}: {swift_scalar(ctype, small=small)}")
             call.append(label)
     out_c = func.params[-2][0].rstrip("* ").strip()
     if out_c.startswith("rm_measured_out"):
         ret, zero, make = "MeasuredOutF32" if small else "MeasuredOut", f"{out_c}()", "MeasuredOut"
         make = ret
     else:
-        ret = pascal(re.sub(r"^rm_aero_basic_", "", out_c)).replace("F32", "") + ("F32" if small else "")
+        ret = struct_name(out_c)
         zero, make = f"{out_c}()", ret
     return (
-        f"{doc_lines(func)}public func {swift_name(func, base)}({', '.join(args)}) throws -> {ret} {{\n"
+        f"{doc_lines(func)}public func {swift_name(func, base)}({', '.join(args)}) "
+        f"throws -> {ret} {{\n"
         f"    var out = {zero}\n    var detail = RmAerobasicErrorDetail()\n"
         f"    let code = {func.name}({', '.join([*call, '&out', '&detail'])})\n"
         f"    try check(code, detail)\n    return {make}(out)\n}}\n"
     )
 
 
+def struct_name(c_name: str) -> str:
+    """Return the Swift name of a result struct of a measured call."""
+    return pascal(re.sub(r"^rm_aero_basic_", "", c_name))
+
+
 def render_struct(name: str, fields: list[tuple[str, str]]) -> str:
     """Return the Swift text of a result struct of a measured call."""
     small = name.endswith("_f32")
-    swift = pascal(re.sub(r"^rm_aero_basic_", "", name)).replace("F32", "") + ("F32" if small else "")
+    swift = struct_name(name)
     out_t = "MeasuredOutF32" if small else "MeasuredOut"
-    lines = [f"/// Result of a measured call: one {out_t} for each output.", f"public struct {swift}: Sendable {{"]
+    lines = [
+        f"/// Result of a measured call: one {out_t} for each output.",
+        f"public struct {swift}: Sendable {{",
+    ]
     lines += [f"    public let {camel(f)}: {out_t}" for _, f in fields]
     lines += [f"    init(_ c: {name}) {{"]
     lines += [f"        {camel(f)} = {out_t}(c.{f})" for _, f in fields]
@@ -352,17 +365,17 @@ def outputs_count(func: Func) -> int:
 def render_propagate(func: Func) -> str:
     """Return the Swift text of a propagate function."""
     small = is_small(func)
-    real = swift_scalar("float", small)
+    real = swift_scalar("float", small=small)
     names = [n for _, n in func.params]
     first = names.index("values")
     head, tail = func.params[:first], func.params[first + 3 : -3]
     args, call_head, call_tail = [], [], []
     for ctype, name in head:
-        args.append(f"{camel(name)}: {swift_scalar(ctype, small)}")
+        args.append(f"{camel(name)}: {swift_scalar(ctype, small=small)}")
         call_head.append(camel(name))
     args += [f"values: [{real}]", f"stdDevs: [{real}]", f"correlation: [{real}]? = nil"]
     for ctype, name in tail:
-        args.append(f"{camel(name)}: {swift_scalar(ctype, small)}")
+        args.append(f"{camel(name)}: {swift_scalar(ctype, small=small)}")
         call_tail.append(camel(name))
     k, rows = inputs_count(func), outputs_count(func)
     row = "rm_measured_out_f32" if small else "rm_measured_out"
@@ -381,7 +394,8 @@ def render_propagate(func: Func) -> str:
         "    var detail = RmAerobasicErrorDetail()",
         "    let code: Int32",
         "    if let correlation {",
-        f"        code = {name}({first_args}values, stdDevs, correlation, {last_args}&out, &grad, &detail)",
+        f"        code = {name}({first_args}values, stdDevs, correlation, "
+        f"{last_args}&out, &grad, &detail)",
         "    } else {",
         f"        code = {name}({first_args}values, stdDevs, nil, {last_args}&out, &grad, &detail)",
         "    }",
@@ -393,7 +407,7 @@ def render_propagate(func: Func) -> str:
     return "\n".join(lines)
 
 
-SPECIAL_TEXT = '''
+SPECIAL_TEXT = """
 /// Solves a dense system in caller equation units. `a` is copied; the result has `n` values.
 /// C function: `rm_aerobasic_solve_dense{S}`.
 public func solveDense(_ a: [{T}], n: Int) throws -> [{T}] {
@@ -527,7 +541,7 @@ public func thwaitesTheta(x: [{T}], u: [{T}], nu: {T}) throws -> {T} {
     try check(code, detail)
     return out
 }
-'''
+"""
 
 SPECIAL_TYPES = """
 final class SectionBox{F} {
@@ -548,8 +562,10 @@ def render_special() -> str:
     parts = [HEAD, "import CRiceMathAeroBasic\n"]
     for small in (False, True):
         real, suffix, tag = ("Float", "_f32", "F32") if small else ("Double", "", "")
-        for text in (SPECIAL_TYPES, SPECIAL_TEXT):
-            parts.append(text.replace("{T}", real).replace("{S}", suffix).replace("{F}", tag))
+        parts.extend(
+            text.replace("{T}", real).replace("{S}", suffix).replace("{F}", tag)
+            for text in (SPECIAL_TYPES, SPECIAL_TEXT)
+        )
     parts.append(
         "/// How the panels of `vlmGeneral` are spaced.\n"
         "public enum Spacing: Int32, Sendable {\n    case equal = 0\n    case cosine = 1\n}\n"
@@ -564,7 +580,9 @@ def render_runtime() -> str:
 
 def classify(funcs: list[Func]) -> dict[str, list[Func]]:
     """Group the functions by the kind of wrapper that they need."""
-    groups: dict[str, list[Func]] = {"plain": [], "u": [], "propagate": [], "special": [], "kind": []}
+    groups: dict[str, list[Func]] = {
+        key: [] for key in ("plain", "u", "propagate", "special", "kind")
+    }
     for func in funcs:
         base = re.sub(r"_f32$", "", func.name.removeprefix("rm_aerobasic_"))
         if func.name == "rm_aerobasic_error_kind":
@@ -591,7 +609,8 @@ def swift_names(groups: dict[str, list[Func]]) -> dict[str, list[str]]:
                 base = re.sub(r"_propagate$", "", base)
             names.setdefault(camel(base) + suffix, []).append(kind)
     for func in groups["special"]:
-        names.setdefault(camel(re.sub(r"_f32$", "", func.name.removeprefix("rm_aerobasic_"))), []).append("plain")
+        base = re.sub(r"_f32$", "", func.name.removeprefix("rm_aerobasic_"))
+        names.setdefault(camel(base), []).append("plain")
     return names
 
 
@@ -637,15 +656,18 @@ def page_block(names: dict[str, list[str]]) -> str:
     """Return the table and the sections between the page markers."""
     info = function_sections()
     swift = {norm(re.sub(r"Propagate$", "", n)): n for n in names}
+    labels = {
+        "plain": "`Double`, `Float`",
+        "u": "`Measured`, `MeasuredF32`",
+        "propagate": "`Propagate`, `PropagateF32`",
+    }
     forms: dict[str, list[str]] = {}
     for name, kinds in names.items():
         key = norm(re.sub(r"Propagate$", "", name))
-        label = "`Propagate`" if name.endswith("Propagate") else "`Double`, `Float`"
-        if "u" in kinds:
-            label = "`Measured`, `MeasuredF32`"
-        forms.setdefault(key, [])
-        if label not in forms[key]:
-            forms[key].append(label)
+        for kind in dict.fromkeys(kinds):
+            forms.setdefault(key, [])
+            if labels[kind] not in forms[key]:
+                forms[key].append(labels[kind])
     lines = [
         "| Function | Inputs, with units | Result, with unit | Forms |",
         "| --- | --- | --- | --- |",
