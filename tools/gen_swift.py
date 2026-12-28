@@ -394,8 +394,10 @@ def render_propagate(func: Func) -> str:
         "    var detail = RmAerobasicErrorDetail()",
         "    let code: Int32",
         "    if let correlation {",
-        f"        code = {name}({first_args}values, stdDevs, correlation, "
-        f"{last_args}&out, &grad, &detail)",
+        (
+            f"        code = {name}({first_args}values, stdDevs, correlation, "
+            f"{last_args}&out, &grad, &detail)"
+        ),
         "    } else {",
         f"        code = {name}({first_args}values, stdDevs, nil, {last_args}&out, &grad, &detail)",
         "    }",
