@@ -1,4 +1,0 @@
-- Gate red on cargo fmt --check: tests/fortran_readme_example.rs:79 needs wrapping. Plan: rustfmt that one file, verify fmt check, commit.
-- fmt applied to tests/fortran_readme_example.rs; checked.
-- ran cargo test fortran_readme_example
-- committed fmt fix; stopping
