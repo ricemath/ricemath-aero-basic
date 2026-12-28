@@ -464,6 +464,9 @@ dotnet restore "$cs_replay" --source "$cs_feed" --packages "$cs_cache" -p:AeroPa
 dotnet build "$cs_replay" -c Release --no-restore -p:AeroPackageVersion="$cs_version"
 env -u RICEMATH_AERO_BASIC_LIB dotnet run --project "$cs_replay" -c Release --no-build --no-restore -p:AeroPackageVersion="$cs_version"
 
+step "NuGet package: csharp/pack.sh builds, checks and replays the package"
+bash csharp/pack.sh || fail "csharp/pack.sh failed"
+
 step "Java jar: pom.xml fields and version, jar for this platform, replay from the jar"
 python3 -I - <<'PY' || fail "java/pom.xml is not valid or not equal to Cargo.toml"
 import re
