@@ -1,3 +1,5 @@
 - Plan: add complete Fortran example program to fortran/README.md after install section, plus a test that compiles and compares output. Why: README has only fragments.
 - read README/gate; next check fortran dir and gate steps
 - Found fortran/example/quickstart.f90 already (gate step runs it). Plan: README ## Example shows it verbatim + output; new tests/fortran_readme_example.rs compiles README block.
+- wrote tests/fortran_readme_example.rs; waiting on capi build (/tmp/capi_build.log)
+- README Example section added; running focused tests

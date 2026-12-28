@@ -103,12 +103,12 @@ fn the_example_program_prints_the_output_the_page_shows() {
     let work = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("fortran_readme_example");
     std::fs::create_dir_all(&work).expect("work folder");
     std::fs::write(work.join("quickstart.f90"), program).expect("write the program");
-    let src = root().join("fortran/src");
+    let module_src = root().join("fortran/src/ricemath_aerobasic.f90");
     let flags = ["-std=f2018", "-Wall", "-Wextra", "-Werror"];
     let mut args = flags.to_vec();
     args.extend([
         "-c",
-        src.join("ricemath_aerobasic.f90").to_str().unwrap(),
+        module_src.to_str().unwrap(),
         "-o",
         "module.o",
         "-I",
