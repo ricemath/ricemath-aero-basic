@@ -14,7 +14,7 @@
     <PackageTags>aerodynamics;airfoil;naca;lifting-line;wing</PackageTags>
     <IncludeBuildOutput>true</IncludeBuildOutput>
     <!-- The folder with <rid>/native/<file> for each platform. Set it on the pack command line. -->
-    <NativeDir Condition="'$(NativeDir)' == ''"></NativeDir>
+    <NativeDir Condition="'$(NativeDir)' == ''">$(NativeRuntimeDir)</NativeDir>
   </PropertyGroup>
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />
