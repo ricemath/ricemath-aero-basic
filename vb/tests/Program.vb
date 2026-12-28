@@ -149,7 +149,7 @@ Module Program
             Dim wantGradient As Double() = Args(c(4))
             Dim wantStdDev As Double = Num(c(5))
             Dim result = Aero.ThinNaca4(New Measured(v(0), s(0)), New Measured(v(1), s(1)), New Measured(v(2), s(2)))
-            Dim got As MeasuredOutput = If(c(1) = "0", result.Item1, result.Item2)
+            Dim got As MeasuredOutput = CType(CType(result, System.Runtime.CompilerServices.ITuple)(Integer.Parse(c(1), CultureInfo.InvariantCulture)), MeasuredOutput)
             Check(Agree(got.StdDev, wantStdDev), "std_dev of thin_naca4 output " & c(1))
             Dim gradient As Double() = got.Gradient
             Check(gradient.Length = wantGradient.Length, "gradient length")
@@ -201,7 +201,7 @@ Module Program
         Dim text As String = File.ReadAllText(System.IO.Path.Combine(Repo, "vb/README.md"))
         Dim names As New HashSet(Of String)(GetType(Aero).GetMethods(BindingFlags.Public Or BindingFlags.Static).Select(Function(m) m.Name))
         Dim count As Integer = 0
-        For Each m As Match In Regex.Matches(text, "(?m)^### `([A-Za-z0-9]+)`")
+        For Each m As Match In Regex.Matches(text, "(?m)^### `?([A-Za-z0-9]+)`?$")
             Check(names.Contains(m.Groups(1).Value), "the page names a function that the assembly does not have: " & m.Groups(1).Value)
             count += 1
         Next
