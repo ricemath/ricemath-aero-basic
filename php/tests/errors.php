@@ -24,7 +24,7 @@ try {
     AeroBasic::naca4Thickness(0.12, NAN, 0);
     Check::that(false, 'NaN was accepted');
 } catch (AeroBasicException $e) {
-    Check::that($e->kind === ErrorKind::NotFinite, 'kind is NotFinite, got ' . $e->kind->name);
+    Check::that($e->kind === ErrorKind::InvalidInput, 'kind is InvalidInput, got ' . $e->kind->name);
     Check::that($e->argument === 2, 'the argument is the second one');
 }
 try {
