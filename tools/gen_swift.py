@@ -24,7 +24,6 @@ ROOT = Path(__file__).resolve().parent.parent
 HEADERS = ("ricemath_aerobasic.h", "ricemath_aero_basic_uncertain.h")
 OUT = ROOT / "swift/Sources/RiceMathAeroBasic"
 PAGE = ROOT / "swift/README.md"
-FUNCTIONS_PAGE = ROOT / "docs/pages/functions.md"
 BEGIN = "<!-- swift-functions:begin -->"
 END = "<!-- swift-functions:end -->"
 HEAD = "// DO NOT EDIT: written by tools/gen_swift.py from the C headers.\n"
