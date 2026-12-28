@@ -88,6 +88,40 @@ Use `Double` for the 64-bit form and `Single` for the 32-bit form. Names are the
 
 | Function | Call |
 |---|---|
+| `ImpactPressureGamma` | `Function Aero.ImpactPressureGamma(mach As Double, staticPressure As Double, gamma As Double) As Double` |
+| `ImpactPressure` | `Function Aero.ImpactPressure(mach As Double, staticPressure As Double) As Double` |
+| `MachFromImpactPressureGamma` | `Function Aero.MachFromImpactPressureGamma(qc As Double, staticPressure As Double, gamma As Double) As Double` |
+| `MachFromImpactPressure` | `Function Aero.MachFromImpactPressure(qc As Double, staticPressure As Double) As Double` |
+| `CasFromMach` | `Function Aero.CasFromMach(mach As Double, staticPressure As Double) As Double` |
+| `MachFromCas` | `Function Aero.MachFromCas(cas As Double, staticPressure As Double) As Double` |
+| `TasFromMach` | `Function Aero.TasFromMach(mach As Double, temperature As Double) As Double` |
+| `MachFromTas` | `Function Aero.MachFromTas(tas As Double, temperature As Double) As Double` |
+| `CasFromTas` | `Function Aero.CasFromTas(tas As Double, staticPressure As Double, temperature As Double) As Double` |
+| `TasFromCas` | `Function Aero.TasFromCas(cas As Double, staticPressure As Double, temperature As Double) As Double` |
+| `EasFromMach` | `Function Aero.EasFromMach(mach As Double, staticPressure As Double) As Double` |
+| `EasFromTas` | `Function Aero.EasFromTas(tas As Double, density As Double) As Double` |
+| `TasFromEas` | `Function Aero.TasFromEas(eas As Double, density As Double) As Double` |
+| `EasFromCas` | `Function Aero.EasFromCas(cas As Double, staticPressure As Double) As Double` |
+| `DynamicPressureGamma` | `Function Aero.DynamicPressureGamma(mach As Double, staticPressure As Double, gamma As Double) As Double` |
+| `DynamicPressure` | `Function Aero.DynamicPressure(mach As Double, staticPressure As Double) As Double` |
+| `DynamicPressureFromTas` | `Function Aero.DynamicPressureFromTas(tas As Double, density As Double) As Double` |
+| `CompressibilityRatio` | `Function Aero.CompressibilityRatio(mach As Double) As Double` |
+| `TotalTemperature` | `Function Aero.TotalTemperature(staticTemperature As Double, mach As Double, recoveryFactor As Double) As Double` |
+| `StaticTemperature` | `Function Aero.StaticTemperature(totalTemperature As Double, mach As Double, recoveryFactor As Double) As Double` |
+| `KnotsToMs` | `Function Aero.KnotsToMs(knots As Double) As Double` |
+| `FeetToM` | `Function Aero.FeetToM(feet As Double) As Double` |
+| `ImpactPressureAtAltitude` | `Function Aero.ImpactPressureAtAltitude(mach As Double, altitude As Double) As Double` |
+| `CasFromMachAtAltitude` | `Function Aero.CasFromMachAtAltitude(mach As Double, altitude As Double) As Double` |
+| `MachFromCasAtAltitude` | `Function Aero.MachFromCasAtAltitude(cas As Double, altitude As Double) As Double` |
+| `TasFromMachAtAltitude` | `Function Aero.TasFromMachAtAltitude(mach As Double, altitude As Double) As Double` |
+| `TasFromCasAtAltitude` | `Function Aero.TasFromCasAtAltitude(cas As Double, altitude As Double) As Double` |
+| `CasFromTasAtAltitude` | `Function Aero.CasFromTasAtAltitude(tas As Double, altitude As Double) As Double` |
+| `EasFromCasAtAltitude` | `Function Aero.EasFromCasAtAltitude(cas As Double, altitude As Double) As Double` |
+| `DynamicPressureAtAltitude` | `Function Aero.DynamicPressureAtAltitude(mach As Double, altitude As Double) As Double` |
+| `SutherlandViscosity` | `Function Aero.SutherlandViscosity(t As Double, muRef As Double, tRef As Double, s As Double) As Double` |
+| `KinematicViscosity` | `Function Aero.KinematicViscosity(mu As Double, density As Double) As Double` |
+| `ReynoldsNumber` | `Function Aero.ReynoldsNumber(density As Double, speed As Double, length As Double, mu As Double) As Double` |
+| `ReynoldsPerLength` | `Function Aero.ReynoldsPerLength(mach As Double, staticPressure As Double, temperature As Double, mu As Double) As Double` |
 | `Naca4Thickness` | `Function Aero.Naca4Thickness(t As Double, x As Double, te As TrailingEdge) As Double` |
 | `Naca4Camber` | `Function Aero.Naca4Camber(m As Double, p As Double, x As Double) As Values2(Of Double)` |
 | `Naca4Surface` | `Function Aero.Naca4Surface(m As Double, p As Double, t As Double, x As Double, te As TrailingEdge) As Values4(Of Double)` |
@@ -138,6 +172,415 @@ Use `Double` for the 64-bit form and `Single` for the 32-bit form. Names are the
 ## Functions
 
 Angles are radians. Airfoil lengths are fractions of the chord. Wing coefficients and ratios have no units. The free-stream speed is 1. Each function has an overload for `Single`.
+
+
+### `ImpactPressureGamma`
+
+**In plain words:** Gives the impact pressure `qc = Pt - P` for a ratio of specific heats `gamma`.
+
+**Call:** `Function Aero.ImpactPressureGamma(mach As Double, staticPressure As Double, gamma As Double) As Double`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument; [`Error::NotFinite`] for an overflow.
+
+### `ImpactPressure`
+
+**In plain words:** Gives the impact pressure `qc = Pt - P` of air.
+
+**Call:** `Function Aero.ImpactPressure(mach As Double, staticPressure As Double) As Double`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `MachFromImpactPressureGamma`
+
+**In plain words:** Gives the Mach number from the impact pressure, for a ratio of specific heats `gamma`.
+
+**Call:** `Function Aero.MachFromImpactPressureGamma(qc As Double, staticPressure As Double, gamma As Double) As Double`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument or a Mach number above 10.
+
+### `MachFromImpactPressure`
+
+**In plain words:** Gives the Mach number from the impact pressure of air.
+
+**Call:** `Function Aero.MachFromImpactPressure(qc As Double, staticPressure As Double) As Double`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument or a Mach number above 10.
+
+### `CasFromMach`
+
+**In plain words:** Gives the calibrated airspeed from the Mach number and the static pressure.
+
+**Call:** `Function Aero.CasFromMach(mach As Double, staticPressure As Double) As Double`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument or a result above `10 a0`.
+
+### `MachFromCas`
+
+**In plain words:** Gives the Mach number from the calibrated airspeed and the static pressure.
+
+**Call:** `Function Aero.MachFromCas(cas As Double, staticPressure As Double) As Double`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument or a Mach number above 10.
+
+### `TasFromMach`
+
+**In plain words:** Gives the true airspeed `TAS = M sqrt(g R T)`.
+
+**Call:** `Function Aero.TasFromMach(mach As Double, temperature As Double) As Double`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `MachFromTas`
+
+**In plain words:** Gives the Mach number from the true airspeed.
+
+**Call:** `Function Aero.MachFromTas(tas As Double, temperature As Double) As Double`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `CasFromTas`
+
+**In plain words:** Gives the calibrated airspeed from the true airspeed.
+
+**Call:** `Function Aero.CasFromTas(tas As Double, staticPressure As Double, temperature As Double) As Double`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument or a result above `10 a0`.
+
+### `TasFromCas`
+
+**In plain words:** Gives the true airspeed from the calibrated airspeed.
+
+**Call:** `Function Aero.TasFromCas(cas As Double, staticPressure As Double, temperature As Double) As Double`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument or a Mach number above 10.
+
+### `EasFromMach`
+
+**In plain words:** Gives the equivalent airspeed `EAS = a0 M sqrt(P/P0)`.
+
+**Call:** `Function Aero.EasFromMach(mach As Double, staticPressure As Double) As Double`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `EasFromTas`
+
+**In plain words:** Gives the equivalent airspeed `EAS = TAS sqrt(rho/rho0)`.
+
+**Call:** `Function Aero.EasFromTas(tas As Double, density As Double) As Double`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `TasFromEas`
+
+**In plain words:** Gives the true airspeed from the equivalent airspeed, `TAS = EAS sqrt(rho0/rho)`.
+
+**Call:** `Function Aero.TasFromEas(eas As Double, density As Double) As Double`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `EasFromCas`
+
+**In plain words:** Gives the equivalent airspeed from the calibrated airspeed and the static pressure.
+
+**Call:** `Function Aero.EasFromCas(cas As Double, staticPressure As Double) As Double`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument or a Mach number above 10.
+
+### `DynamicPressureGamma`
+
+**In plain words:** Gives the dynamic pressure `q = (g/2) P M^2` for a ratio of specific heats `gamma`.
+
+**Call:** `Function Aero.DynamicPressureGamma(mach As Double, staticPressure As Double, gamma As Double) As Double`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `DynamicPressure`
+
+**In plain words:** Gives the dynamic pressure `q = (g/2) P M^2` of air.
+
+**Call:** `Function Aero.DynamicPressure(mach As Double, staticPressure As Double) As Double`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `DynamicPressureFromTas`
+
+**In plain words:** Gives the dynamic pressure `q = rho V^2 / 2`.
+
+**Call:** `Function Aero.DynamicPressureFromTas(tas As Double, density As Double) As Double`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `CompressibilityRatio`
+
+**In plain words:** Gives the compressibility ratio `qc / q` of air (1 at Mach 0).
+
+**Call:** `Function Aero.CompressibilityRatio(mach As Double) As Double`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `mach`.
+
+### `TotalTemperature`
+
+**In plain words:** Gives the total temperature `T (1 + r (g-1)/2 M^2)` of air.
+
+**Call:** `Function Aero.TotalTemperature(staticTemperature As Double, mach As Double, recoveryFactor As Double) As Double`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `StaticTemperature`
+
+**In plain words:** Gives the static temperature from the total temperature, `T = Tt / (1 + r (g-1)/2 M^2)`.
+
+**Call:** `Function Aero.StaticTemperature(totalTemperature As Double, mach As Double, recoveryFactor As Double) As Double`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `KnotsToMs`
+
+**In plain words:** Gives metres per second from knots (1852/3600, exact).
+
+**Call:** `Function Aero.KnotsToMs(knots As Double) As Double`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] when `knots` is not finite.
+
+### `FeetToM`
+
+**In plain words:** Gives metres from feet (0.3048, exact).
+
+**Call:** `Function Aero.FeetToM(feet As Double) As Double`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] when `feet` is not finite.
+
+### `ImpactPressureAtAltitude`
+
+**In plain words:** Gives the impact pressure of air at a standard altitude. See [`impact_pressure`].
+
+**Call:** `Function Aero.ImpactPressureAtAltitude(mach As Double, altitude As Double) As Double`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `mach` or an altitude out of range.
+
+### `CasFromMachAtAltitude`
+
+**In plain words:** Gives the calibrated airspeed of air at a standard altitude. See [`cas_from_mach`].
+
+**Call:** `Function Aero.CasFromMachAtAltitude(mach As Double, altitude As Double) As Double`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `mach` or an altitude out of range, or a result above `10 a0`.
+
+### `MachFromCasAtAltitude`
+
+**In plain words:** Gives the Mach number from the calibrated airspeed at a standard altitude.
+
+**Call:** `Function Aero.MachFromCasAtAltitude(cas As Double, altitude As Double) As Double`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `cas`, an altitude out of range or a Mach number above 10.
+
+### `TasFromMachAtAltitude`
+
+**In plain words:** Gives the true airspeed from the Mach number at a standard altitude.
+
+**Call:** `Function Aero.TasFromMachAtAltitude(mach As Double, altitude As Double) As Double`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `mach` or an altitude out of range.
+
+### `TasFromCasAtAltitude`
+
+**In plain words:** Gives the true airspeed from the calibrated airspeed at a standard altitude.
+
+**Call:** `Function Aero.TasFromCasAtAltitude(cas As Double, altitude As Double) As Double`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `cas`, an altitude out of range or a Mach number above 10.
+
+### `CasFromTasAtAltitude`
+
+**In plain words:** Gives the calibrated airspeed from the true airspeed at a standard altitude.
+
+**Call:** `Function Aero.CasFromTasAtAltitude(tas As Double, altitude As Double) As Double`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `tas`, an altitude out of range or a result above `10 a0`.
+
+### `EasFromCasAtAltitude`
+
+**In plain words:** Gives the equivalent airspeed from the calibrated airspeed at a standard altitude.
+
+**Call:** `Function Aero.EasFromCasAtAltitude(cas As Double, altitude As Double) As Double`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `cas`, an altitude out of range or a Mach number above 10.
+
+### `DynamicPressureAtAltitude`
+
+**In plain words:** Gives the dynamic pressure of air at a standard altitude. See [`dynamic_pressure`].
+
+**Call:** `Function Aero.DynamicPressureAtAltitude(mach As Double, altitude As Double) As Double`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad `mach` or an altitude out of range.
+
+### `SutherlandViscosity`
+
+**In plain words:** Gives the dynamic viscosity from Sutherland's law.
+
+**Call:** `Function Aero.SutherlandViscosity(t As Double, muRef As Double, tRef As Double, s As Double) As Double`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `KinematicViscosity`
+
+**In plain words:** Gives the kinematic viscosity `nu = mu / rho`.
+
+**Call:** `Function Aero.KinematicViscosity(mu As Double, density As Double) As Double`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `ReynoldsNumber`
+
+**In plain words:** Gives the Reynolds number `rho V L / mu`.
+
+**Call:** `Function Aero.ReynoldsNumber(density As Double, speed As Double, length As Double, mu As Double) As Double`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
+
+### `ReynoldsPerLength`
+
+**In plain words:** Gives the Reynolds number per metre of air, `rho V / mu`, from the Mach number.
+
+**Call:** `Function Aero.ReynoldsPerLength(mach As Double, staticPressure As Double, temperature As Double, mu As Double) As Double`
+
+**Inputs:** See the call.
+
+**Result:** see the units above.
+
+**Errors:** [`Error::InvalidInput`] for a bad argument.
 
 ### Naca4Thickness
 
