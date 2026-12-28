@@ -3,3 +3,5 @@
 - Found fortran/example/quickstart.f90 already (gate step runs it). Plan: README ## Example shows it verbatim + output; new tests/fortran_readme_example.rs compiles README block.
 - wrote tests/fortran_readme_example.rs; waiting on capi build (/tmp/capi_build.log)
 - README Example section added; running focused tests
+- mutation check done, README restored
+- CHANGELOG entry added; committing
