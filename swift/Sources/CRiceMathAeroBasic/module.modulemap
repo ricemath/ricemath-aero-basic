@@ -1,0 +1,6 @@
+module CRiceMathAeroBasic [system] {
+    header "../../../capi/include/ricemath_aerobasic.h"
+    header "../../../capi/include/ricemath_aero_basic_uncertain.h"
+    link "ricemath_aero_basic_capi"
+    export *
+}
