@@ -273,7 +273,7 @@ private fun replay(args: Array<String>) {
     replayExtras()
     check(args.size > 1, "the path of the native reference program is missing")
     count += replayNative(args[1])
-    val all = Class.forName(FUNCTIONS_CLASS).declaredMethods.map { it.name }.toSortedSet()
+    val all = Class.forName(FUNCTIONS_CLASS).declaredMethods.filter { !it.isSynthetic }.map { it.name }.toSortedSet()
     val without = all.filter { it !in replayed }
     println("replay: $count reference rows PASS")
     println("replay: no reference rows in the Java replay data for ${without.size} functions: " + without.joinToString(", "))
@@ -341,7 +341,7 @@ private fun page() {
     for (marker in listOf("<!-- kotlin-functions:begin -->", "<!-- kotlin-functions:end -->")) {
         check(text.contains(marker), "marker missing: $marker")
     }
-    val names = Class.forName(FUNCTIONS_CLASS).declaredMethods.map { it.name }.toSortedSet()
+    val names = Class.forName(FUNCTIONS_CLASS).declaredMethods.filter { !it.isSynthetic }.map { it.name }.toSortedSet()
     val rows = text.lines().filter { it.startsWith("| `") }.map { it.substringAfter("| `").substringBefore("`") }
     val absent = names.filter { name -> name.removeSuffix("Propagate") !in rows }
     check(absent.isEmpty(), "functions with no line in the table of the page: $absent")

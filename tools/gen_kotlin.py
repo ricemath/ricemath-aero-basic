@@ -331,8 +331,10 @@ def page_block(methods: list[Method]) -> str:
             f"| `{name}` | {input_cell(entry, group)} | {result_cell(entry, group)} "
             f"| {', '.join(forms) or 'plain'} |"
         )
-    lines.append("")
     missing = [i["name"] for k, i in info.items() if k not in {norm(g) for g in groups}]
+    row = "| `{}` | not in this package | not in this package | none |"
+    lines.extend(row.format(camel(n)) for n in missing)
+    lines.append("")
     for key, entry in info.items():
         if key in {norm(g) for g in groups}:
             name = next(g for g in groups if norm(g) == key)

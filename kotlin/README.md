@@ -159,6 +159,10 @@ Each function has a `Double` form. Most have a `Float` form with the same name. 
 | `tasFromEas` | `eas`: the eas input in SI units; `density`: the density input in SI units | see the units above. | `Double`, `Float` |
 | `tasFromMach` | `mach`: the mach input in SI units; `temperature`: the temperature input in SI units | see the units above. | `Double`, `Float` |
 | `tasFromMachAtAltitude` | `mach`: the mach input in SI units; `altitude`: the altitude input in SI units | see the units above. | `Double`, `Float` |
+| `naca4ThicknessBatch` | not in this package | not in this package | none |
+| `naca4CamberBatch` | not in this package | not in this package | none |
+| `ellipticWingBatch` | not in this package | not in this package | none |
+| `batchKernel` | not in this package | not in this package | none |
 
 ### naca4Thickness
 
