@@ -2,7 +2,105 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-aero-basic/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-aero-basic/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-aero-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-aero-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-aero-basic/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-aero-basic/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-aero-basic/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-aero-basic/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-aero-basic/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-aero-basic/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-aero-basic/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-aero-basic/blob/main/vb/README.md) | [COBOL](https://github.com/ricemath/ricemath-aero-basic/blob/main/cobol/README.md)
 
+## What it does
+
+This package lets a PHP program call the ricemath-aero-basic library. The library works out the shape of a wing section (an airfoil) and the lift of a wing. You give a few numbers, such as thickness and angle. You get outline points, lift and drag.
+
+The package is a thin layer over the C library of this project. It uses the FFI extension of PHP. It needs PHP 8.2 or later and no other package. Each C function has one static method of the class `RiceMath\AeroBasic\AeroBasic`. A call with a number and its standard deviation is also there.
+
+## Install
+
+1. Copy the `php/` folder of this project into your project.
+2. Build the C library with cargo: `cargo build --release -p ricemath-aero-basic-capi`. This makes `target/release/libricemath_aero_basic_capi.so` (`.dylib` on macOS, `ricemath_aero_basic_capi.dll` on Windows).
+3. Add the folder as a Composer path repository. In your `composer.json`:
+
+```json
+{
+    "repositories": [{ "type": "path", "url": "php" }],
+    "require": { "ricemath/aero-basic": "*@dev" }
+}
+```
+
+Then run `composer update`. Without Composer, load the classes with your own autoloader. The namespace `RiceMath\AeroBasic` maps to `php/src/`.
+
+The package looks for the C library in this order:
+
+1. The file that the environment variable `RICEMATH_AERO_BASIC_LIB` names.
+2. The folder `php/lib/`.
+3. The system search of your operating system (for example `LD_LIBRARY_PATH`).
+
+When no place has the library, the call throws an exception. Its text names each place that was tried.
+
+## The ffi.enable setting
+
+PHP lets a script load a C library only when the setting `ffi.enable` allows it. The default is `preload`. In the default setting, the command line works, but a web server does not.
+
+- Command line: run `php -d ffi.enable=1 script.php`, or set `ffi.enable=1` in `php.ini`.
+- Web server (PHP-FPM or Apache): the default `preload` setting does not allow `FFI::cdef` in a request. Use a preload script. In `php.ini` set `ffi.enable=preload` and `opcache.preload=/path/to/preload.php`. In `preload.php`, call `RiceMath\AeroBasic\Library::ffi()` one time. The library then stays loaded for all requests.
+- Do not set `ffi.enable=1` on a web server that runs code you do not trust.
+
+## Example
+
+The example below uses a plain call, a call with a standard deviation and an error. Run it with `php -d ffi.enable=1`.
+
+<!-- example of PHP Example -->
+```php
+<?php
+
+declare(strict_types=1);
+
+use RiceMath\AeroBasic\AeroBasic;
+use RiceMath\AeroBasic\AeroBasicException;
+use RiceMath\AeroBasic\Measured;
+
+// The half thickness of a NACA 0012 at 30 percent of the chord.
+$half = AeroBasic::naca4Thickness(0.12, 0.3, 0)->values[0];
+printf("half thickness: %.7f\n", $half);
+
+// The same, with a standard deviation for each input.
+$r = AeroBasic::naca4ThicknessU(new Measured(0.12, 0.001), new Measured(0.3, 0.01), 0);
+printf("with deviation: %.7f, std dev %.7f, note kind %d\n", $r->value, $r->stdDev, $r->noteKind());
+
+// A wrong input throws an exception.
+try {
+    AeroBasic::naca4Thickness(-1.0, 0.3, 0);
+} catch (AeroBasicException $e) {
+    printf("error: %s, argument %d, field %s\n", $e->kind->name, $e->argument, $e->field);
+}
+```
+
+<!-- expected output of PHP Example -->
+```text
+half thickness: 0.0600173
+with deviation: 0.0600173, std dev 0.0005001, note kind 0
+error: InvalidInput, argument 1, field t
+```
+
+## Errors
+
+A call that fails throws `RiceMath\AeroBasic\AeroBasicException`. The class has these fields:
+
+- `kind`: a value of the enum `ErrorKind`: `InvalidInput`, `NotFinite`, `NotConverged`, `Singular`, `NullPointer`, `Panic`, `UnknownError`, `BadStdDev`, `BadCorrelation`, `Unavailable` or `Loader` (the C library did not load).
+- `argument`: the one-based place of the input at fault, or 0.
+- `field`: the name of the input at fault, and `reason`: a short text.
+- `expected`, `found`, `index`, `expectedValue`, `foundValue`: numbers that the library gives when it has them, or `null`.
+
+## Results with a standard deviation
+
+A method with the suffix `U` takes one `Measured` (a value and a standard deviation) for each real input. Use a standard deviation of 0 for an exact input. It returns a `MeasuredOut` (one result) or a `MeasuredResult` (several results, by name). A method with `Propagate` in its name takes lists of values and standard deviations. It can also give the gradient.
+
+Each result has a note. Read the note of every result, also when the call did not fail:
+
+- `noteKind()` is 0: normal.
+- `noteKind()` is 1 (`isWarning()`): the value is valid, but an input is near its limit.
+- `noteKind()` is 2 (`isUnavailable()`): the result has no standard deviation. The value and the standard deviation are NaN.
+- `text()` gives the text of the note.
+
+The methods with the suffix `F32` use the 32-bit `float` of the C library. All other methods use `double`.
+
 ## Functions
+
+Each row of the table is one function. The plain call, the `F32` call and the calls with a standard deviation are on one row. The units are in the text of the inputs and of the result.
 
 <!-- functions: begin (made by tools/gen_php.py) -->
 
