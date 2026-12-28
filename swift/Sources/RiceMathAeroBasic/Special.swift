@@ -3,6 +3,11 @@
 import CRiceMathAeroBasic
 
 
+final class SectionBox {
+    let body: (Int, Double) -> Double
+    init(_ body: @escaping (Int, Double) -> Double) { self.body = body }
+}
+
 /// Result of `hessSmith`: three values and the pressure coefficient of each panel.
 public struct HessSmithResult: Sendable {
     public let values: [Double]
@@ -106,6 +111,31 @@ public func liftingLineGeneral(
     return out
 }
 
+/// Writes lift, induced drag and rolling moment. `section` gets the zero-based station and the
+/// angle in radians and returns the section lift. The call stops at `maxSteps` steps.
+/// C function: `rm_aerobasic_lifting_line_nonlinear`.
+public func liftingLineNonlinear(
+    aspectRatio: Double, taper: Double, alpha: [Double], damping: Double, tolerance: Double, maxSteps: UInt32,
+    section: @escaping (Int, Double) -> Double
+) throws -> [Double] {
+    let box = SectionBox(section)
+    var work = [Double](repeating: 0, count: alpha.count * (alpha.count + 1))
+    var out = [Double](repeating: 0, count: 3)
+    var detail = RmAerobasicErrorDetail()
+    let code = withExtendedLifetime(box) {
+        rm_aerobasic_lifting_line_nonlinear(
+            aspectRatio, taper, alpha, alpha.count,
+            { station, angle, context in
+                Unmanaged<SectionBox>.fromOpaque(context!).takeUnretainedValue()
+                    .body(station, angle)
+            },
+            Unmanaged.passUnretained(box).toOpaque(), damping, tolerance, maxSteps,
+            &work, work.count, &out, &detail)
+    }
+    try check(code, detail)
+    return out
+}
+
 /// Writes the momentum thickness at the last station; `x` and `u` have the same length.
 /// C function: `rm_aerobasic_thwaites_theta`.
 public func thwaitesTheta(x: [Double], u: [Double], nu: Double) throws -> Double {
@@ -119,6 +149,11 @@ public func thwaitesTheta(x: [Double], u: [Double], nu: Double) throws -> Double
     return out
 }
 
+
+final class SectionBoxF32 {
+    let body: (Int, Float) -> Float
+    init(_ body: @escaping (Int, Float) -> Float) { self.body = body }
+}
 
 /// Result of `hessSmith`: three values and the pressure coefficient of each panel.
 public struct HessSmithResultF32: Sendable {
@@ -219,6 +254,31 @@ public func liftingLineGeneral(
     var detail = RmAerobasicErrorDetail()
     let code = rm_aerobasic_lifting_line_general_f32(
         aspectRatio, taper, alpha, alpha.count, a0, &work, work.count, &out, &detail)
+    try check(code, detail)
+    return out
+}
+
+/// Writes lift, induced drag and rolling moment. `section` gets the zero-based station and the
+/// angle in radians and returns the section lift. The call stops at `maxSteps` steps.
+/// C function: `rm_aerobasic_lifting_line_nonlinear_f32`.
+public func liftingLineNonlinear(
+    aspectRatio: Float, taper: Float, alpha: [Float], damping: Float, tolerance: Float, maxSteps: UInt32,
+    section: @escaping (Int, Float) -> Float
+) throws -> [Float] {
+    let box = SectionBoxF32(section)
+    var work = [Float](repeating: 0, count: alpha.count * (alpha.count + 1))
+    var out = [Float](repeating: 0, count: 3)
+    var detail = RmAerobasicErrorDetail()
+    let code = withExtendedLifetime(box) {
+        rm_aerobasic_lifting_line_nonlinear_f32(
+            aspectRatio, taper, alpha, alpha.count,
+            { station, angle, context in
+                Unmanaged<SectionBoxF32>.fromOpaque(context!).takeUnretainedValue()
+                    .body(station, angle)
+            },
+            Unmanaged.passUnretained(box).toOpaque(), damping, tolerance, maxSteps,
+            &work, work.count, &out, &detail)
+    }
     try check(code, detail)
     return out
 }

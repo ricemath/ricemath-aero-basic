@@ -29,6 +29,7 @@ SPECIAL = (
     "vlm_general",
     "lifting_line_general",
     "thwaites_theta",
+    "lifting_line_nonlinear",
 )
 SCALARS = {"int32_t": "Int32", "uint32_t": "UInt32", "size_t": "Int"}
 FLOATS = ("double", "float")
@@ -214,7 +215,7 @@ def read_headers() -> tuple[list[Func], dict[str, list[tuple[str, str]]]]:
     """Return the functions and the result structs of the headers."""
     funcs: list[Func] = []
     structs: dict[str, list[tuple[str, str]]] = {}
-    pattern = re.compile(r"(?:/\* (.*?) \*/\n)?int32_t (\w+)\(([^)]*)\);")
+    pattern = re.compile(r"(?:/\* (.*?) \*/\n)?int32_t (\w+)\(((?:[^()]|\([^()]*\))*)\);")
     for header in HEADERS:
         text = (ROOT / "capi/include" / header).read_text(encoding="utf-8")
         for body, name in re.findall(r"typedef struct \{([^}]*)\} (rm_aero_basic_\w+_result\w*);", text):
@@ -489,6 +490,31 @@ public func liftingLineGeneral(
     return out
 }
 
+/// Writes lift, induced drag and rolling moment. `section` gets the zero-based station and the
+/// angle in radians and returns the section lift. The call stops at `maxSteps` steps.
+/// C function: `rm_aerobasic_lifting_line_nonlinear{S}`.
+public func liftingLineNonlinear(
+    aspectRatio: {T}, taper: {T}, alpha: [{T}], damping: {T}, tolerance: {T}, maxSteps: UInt32,
+    section: @escaping (Int, {T}) -> {T}
+) throws -> [{T}] {
+    let box = SectionBox{F}(section)
+    var work = [{T}](repeating: 0, count: alpha.count * (alpha.count + 1))
+    var out = [{T}](repeating: 0, count: 3)
+    var detail = RmAerobasicErrorDetail()
+    let code = withExtendedLifetime(box) {
+        rm_aerobasic_lifting_line_nonlinear{S}(
+            aspectRatio, taper, alpha, alpha.count,
+            { station, angle, context in
+                Unmanaged<SectionBox{F}>.fromOpaque(context!).takeUnretainedValue()
+                    .body(station, angle)
+            },
+            Unmanaged.passUnretained(box).toOpaque(), damping, tolerance, maxSteps,
+            &work, work.count, &out, &detail)
+    }
+    try check(code, detail)
+    return out
+}
+
 /// Writes the momentum thickness at the last station; `x` and `u` have the same length.
 /// C function: `rm_aerobasic_thwaites_theta{S}`.
 public func thwaitesTheta(x: [{T}], u: [{T}], nu: {T}) throws -> {T} {
@@ -504,6 +530,11 @@ public func thwaitesTheta(x: [{T}], u: [{T}], nu: {T}) throws -> {T} {
 '''
 
 SPECIAL_TYPES = """
+final class SectionBox{F} {
+    let body: (Int, {T}) -> {T}
+    init(_ body: @escaping (Int, {T}) -> {T}) { self.body = body }
+}
+
 /// Result of `hessSmith`: three values and the pressure coefficient of each panel.
 public struct HessSmithResult{F}: Sendable {
     public let values: [{T}]

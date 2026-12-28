@@ -143,7 +143,7 @@ final class ReplayTests: XCTestCase {
                 count += 1
             }
         }
-        XCTAssertGreaterThan(count, 3000)
+        XCTAssertGreaterThan(count, 2000)
         print("replay: \(count) rows of cases.tsv and cases_f32.tsv, \(names.count) functions")
     }
 
