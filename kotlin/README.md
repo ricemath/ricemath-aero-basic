@@ -56,7 +56,10 @@ Output:
 
 <!-- expected output of Kotlin Example -->
 ```text
-PLACEHOLDER
+Lattice: 0.457438 0.009638 -0.113788
+Half thickness: 0.052940 chord
+With a standard deviation: 0.052940 +/- 0.000441
+INVALID_INPUT: t
 ```
 
 ## Errors
