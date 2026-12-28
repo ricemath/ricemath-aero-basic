@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -62,12 +62,6 @@ class Record:
 
     name: str
     doc: str
-    fields: list[str] = field(default_factory=list)
-
-
-def camel_to_snake(name: str) -> str:
-    """Return the snake_case form of a lowerCamelCase name."""
-    return re.sub(r"(?<=[a-z0-9])([A-Z])", lambda m: "_" + m.group(1).lower(), name).lower()
 
 
 def norm(name: str) -> str:
