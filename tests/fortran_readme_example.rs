@@ -49,6 +49,18 @@ fn example_blocks(page: &str) -> Vec<(String, String)> {
     fenced_blocks(&rest[..end])
 }
 
+/// The crate that `cargo package` makes does not ship `fortran/`; there the checks are skipped.
+fn page_in_checkout() -> bool {
+    let present = root().join("fortran/README.md").exists();
+    if !present {
+        let _ = std::io::Write::write_all(
+            &mut std::io::stderr(),
+            "skipped: fortran/ is not in this package\n".as_bytes(),
+        );
+    }
+    present
+}
+
 fn same_lines(a: &str, b: &str) -> bool {
     let lines = |s: &str| -> Vec<String> { s.lines().map(|l| l.trim_end().to_string()).collect() };
     lines(a) == lines(b)
@@ -71,6 +83,9 @@ fn gfortran(args: &[&str], dir: &Path) {
 /// program of 10 to 30 lines that equals fortran/example/quickstart.f90, then the output block.
 #[test]
 fn the_example_section_shows_the_example_file() {
+    if !page_in_checkout() {
+        return;
+    }
     let page = std::fs::read_to_string(root().join("fortran/README.md")).expect("page");
     let blocks = example_blocks(&page);
     let (info, program) = blocks.first().expect("the example has a program block");
@@ -91,6 +106,9 @@ fn the_example_section_shows_the_example_file() {
 #[test]
 fn the_example_program_prints_the_output_the_page_shows() {
     let lib = root().join("target/release/libricemath_aero_basic_capi.a");
+    if !page_in_checkout() {
+        return;
+    }
     if !tool_present("gfortran", "--version") || !lib.exists() {
         let _ = std::io::Write::write_all(
             &mut std::io::stderr(),
