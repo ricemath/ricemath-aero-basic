@@ -86,4 +86,26 @@ final class SmokeTests: XCTestCase {
         XCTAssertEqual(results.count, 4)
         for item in results { XCTAssertEqual(item, expected) }
     }
+
+    func testNonlinearLiftingLineMatchesLinearForALinearSection() throws {
+        let linear = try liftingLineGeneral(aspectRatio: 8, taper: 0.4, alpha: [0.1], a0: 6)
+        let nonlinear = try liftingLineNonlinear(
+            aspectRatio: 8, taper: 0.4, alpha: [0.1], damping: 0.1, tolerance: 1e-12,
+            maxSteps: 1000, section: { _, angle in 6 * angle })
+        XCTAssertEqual(linear.count, 3)
+        for (a, b) in zip(linear, nonlinear) { XCTAssertEqual(a, b, accuracy: 1e-6) }
+        XCTAssertGreaterThan(linear[0], 0)
+    }
+
+    func testVortexLatticeAndPanelCallsRun() throws {
+        let lattice = try vlmGeneral(
+            aspectRatio: 6, taper: 1, sweep: 0, alpha: 0.1, strips: 6, rows: 1,
+            spacing: .cosine, dihedral: 0)
+        XCTAssertGreaterThan(lattice[0], 0)
+        let nodes = try naca4Nodes(m: 0, p: 0, t: 0.12, te: 1, count: 41)
+        XCTAssertEqual(nodes.count, 82)
+        let panel = try hessSmith(nodes: nodes, alpha: 0.05)
+        XCTAssertEqual(panel.values.count, 3)
+        XCTAssertEqual(panel.pressureCoefficients.count, 40)
+    }
 }
