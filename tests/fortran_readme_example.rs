@@ -79,7 +79,10 @@ fn the_example_section_shows_the_example_file() {
     assert!((10..=30).contains(&lines), "program has {lines} lines");
     let file = std::fs::read_to_string(root().join("fortran/example/quickstart.f90"))
         .expect("the example file");
-    assert!(same_lines(program, &file), "page program differs from the example file");
+    assert!(
+        same_lines(program, &file),
+        "page program differs from the example file"
+    );
     assert!(blocks.len() >= 2, "the example has an output block");
 }
 
