@@ -169,6 +169,7 @@ if ($native !== '' && is_file($native)) {
         };
         $y = call($name, $small, $args)->values[0];
         Check::that($y === (float) $text, "direct C result {$row}: {$y}");
+        $tested[$name] = true;
         $count++;
     }
 } else {
