@@ -1,0 +1,2 @@
+Plan: build vb/ example, tests, gate.sh, README over csharp assembly. Mirror kotlin/java gate patterns.
+turn ~8: read csharp pieces; next write vb files
