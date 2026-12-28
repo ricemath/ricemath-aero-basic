@@ -28,7 +28,7 @@ final class SmokeTests: XCTestCase {
     }
 
     func testSingularSystemThrowsSingular() {
-        XCTAssertThrowsError(try solveDense([1, 2, 3, 2, 4, 6], n: 2)) { error in
+        XCTAssertThrowsError(try solveDense([1, 2, 3, 2, 4, 6] as [Double], n: 2)) { error in
             XCTAssertEqual((error as? AeroBasicError)?.kind, .singular)
         }
     }

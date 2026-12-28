@@ -1,7 +1,7 @@
 import XCTest
 @testable import RiceMathAeroBasic
 
-typealias Call = (_ a: [Double], _ te: Int32, _ n: Int) throws -> [Double]
+typealias Call = @Sendable (_ a: [Double], _ te: Int32, _ n: Int) throws -> [Double]
 
 private func f(_ a: [Double]) -> [Float] { a.map { Float($0) } }
 private func d(_ a: [Float]) -> [Double] { a.map { Double($0) } }
@@ -233,7 +233,7 @@ final class ReplayTests: XCTestCase {
             let small = try naca6Thickness(family: family, t: Float(t), x: Float(x))
             XCTAssertLessThanOrEqual(abs(Double(small[Int(r[3])!]) - want), tol + 1e-6)
         }
-        XCTAssertGreaterThan(try naca6ThicknessMax(family: 64)[0], 0.3)
+        XCTAssertGreaterThan(try naca6ThicknessMax(family: 64), 0.3)
     }
 
     /// Say which functions have no replay data. This is a note, not a failure.
