@@ -100,12 +100,17 @@ def parse_types(text: str) -> dict[str, list[Arg]]:
     """Return the struct types, each one time, in order of first sight."""
     found: dict[str, list[Arg]] = {}
     for body, name in re.findall(r"typedef struct \{(.*?)\} (\w+);", text, re.DOTALL):
-        members = []
-        for raw in body.split(";"):
-            if raw.strip():
-                members.append(parse_arg(raw.strip()))
+        members = [parse_arg(raw.strip()) for raw in body.split(";") if raw.strip()]
         found.setdefault(name, members)
     return found
+
+
+def decl_arg(a: Arg) -> str:
+    """Return the C text of one argument."""
+    if "(*)" in a.ctype:
+        head, tail = a.ctype.split("(*)", 1)
+        return f"{head}(*{a.name}){tail}"
+    return f"{a.ctype} {a.name}".replace("* ", "*").replace(" *", " *")
 
 
 def declarations(funcs: list[Func], types: dict[str, list[Arg]]) -> str:
@@ -113,17 +118,10 @@ def declarations(funcs: list[Func], types: dict[str, list[Arg]]) -> str:
     out = [f"/* {NOTICE} */"]
     for name, members in types.items():
         out.append("typedef struct {")
-        for m in members:
-            out.append(f"  {m.ctype} {m.name};")
+        out.extend(f"  {m.ctype} {m.name};" for m in members)
         out.append(f"}} {name};")
     for f in funcs:
-        parts = []
-        for a in f.args:
-            if "(*)" in a.ctype:
-                head, tail = a.ctype.split("(*)", 1)
-                parts.append(f"{head}(*{a.name}){tail}")
-            else:
-                parts.append(f"{a.ctype} {a.name}".replace("* ", "*").replace(" *", " *"))
+        parts = [decl_arg(a) for a in f.args]
         args = ", ".join(parts) or "void"
         out.append(f"{f.ret} {f.name}({args});".replace("char * ", "char *"))
     return "\n".join(out) + "\n"
@@ -164,7 +162,7 @@ class Emitter:
         small = "_f32" in self.f.name
         return "float" if small else "double"
 
-    def array_arg(self, a: Arg, const: bool) -> None:
+    def array_arg(self, a: Arg, *, const: bool) -> None:
         """Add an array argument that the caller gives."""
         var = camel(a.name)
         elem = a.ctype.replace("const ", "").replace("*", "").strip()
@@ -224,45 +222,53 @@ class Emitter:
             self.params.append(f"{php_type(a)} ${var}")
             self.call.append(f"${var}")
 
+    def add_arg(self, a: Arg) -> str:
+        """Add one C argument; return the output struct type when it is one."""
+        kind = ""
+        if a.name == "detail":
+            self.call.append("FFI::addr($d)")
+        elif a.name == "out" and a.ctype.startswith(("rm_measured_out", "rm_aero_basic")):
+            kind = self.struct_out(a)
+        elif a.name == "out":
+            self.out_arg(a)
+        elif "(*)" in a.ctype:
+            self.params.append("callable $" + camel(a.name))
+            self.call.append(f"\\Closure::fromCallable(${camel(a.name)})")
+        elif a.ctype == "void *":
+            self.call.append("null")
+        elif a.ctype.endswith("*"):
+            self.array_arg(a, const=a.ctype.startswith("const"))
+        elif not (a.ctype == "size_t" and self.length_arg(a)):
+            self.scalar_arg(a)
+        return kind
+
     def build(self) -> str:
         """Return the PHP method of the function."""
         func = self.f
         if "_propagate" in func.name:
             return self.propagate()
-        ret = "Values"
-        kind = ""
-        for a in func.args:
-            if a.name == "detail":
-                self.call.append("FFI::addr($d)")
-            elif a.name == "out" and a.ctype.startswith(("rm_measured_out", "rm_aero_basic")):
-                kind = self.struct_out(a)
-            elif a.name == "out":
-                self.out_arg(a)
-            elif "(*)" in a.ctype:
-                self.params.append("callable $" + camel(a.name))
-                self.call.append(f"\\Closure::fromCallable(${camel(a.name)})")
-            elif a.ctype == "void *":
-                self.call.append("null")
-            elif a.ctype.endswith("*"):
-                self.array_arg(a, a.ctype.startswith("const"))
-            elif a.ctype == "size_t" and self.length_arg(a):
-                continue
-            else:
-                self.scalar_arg(a)
-        has_detail = any(a.name == "detail" for a in func.args)
-        if func.ret != "int32_t" or not has_detail:
+        kinds = [self.add_arg(a) for a in func.args]
+        kind = next((k for k in kinds if k), "")
+        if func.ret != "int32_t" or not any(a.name == "detail" for a in func.args):
             return self.simple()
         if kind:
             ret = "MeasuredOut" if kind.startswith("rm_measured_out") else "MeasuredResult"
-            fields = [m.name for m in self.types[kind]]
-            tail = "Marshal::measuredOut($out)" if ret == "MeasuredOut" else (
-                f"Marshal::fields($out, {php_list(fields)})")
+            names = php_list([m.name for m in self.types[kind]])
+            tail = (
+                "Marshal::measuredOut($out)"
+                if ret == "MeasuredOut"
+                else f"Marshal::fields($out, {names})"
+            )
         else:
+            ret = "Values"
             extra = ", ".join(f"'{v}' => Marshal::read(${v}C, count(${v}))" for v in self.returned)
-            tail = f"new Values(Marshal::read($out, {self.out})" + (
-                f", [{extra}])" if extra else ")")
-        return self.render(ret, "$code = " + self.invoke() + "\n        Marshal::check($code, $d);\n"
-                           f"        return {tail};", detail=True)
+            more = f", [{extra}]" if extra else ""
+            tail = f"new Values(Marshal::read($out, {self.out}){more})"
+        body = (
+            "$code = " + self.invoke() + "\n        Marshal::check($code, $d);\n"
+            f"        return {tail};"
+        )
+        return self.render(ret, body, detail=True)
 
     def invoke(self) -> str:
         """Return the call of the C function."""
@@ -337,8 +343,8 @@ def plain_words(lines: list[str]) -> str | None:
     label = "**In plain words:**"
     for i, line in enumerate(lines):
         if line.startswith(label):
-            block = [line[len(label):].strip()]
-            for more in lines[i + 1:]:
+            block = [line[len(label) :].strip()]
+            for more in lines[i + 1 :]:
                 if not more.strip():
                     break
                 block.append(more.strip())
@@ -407,8 +413,11 @@ def page_region(funcs: list[Func], ref: dict[str, dict[str, str]]) -> str:
         if plain and words and info.get("level") == "3" and not base.endswith("_u"):
             sections.append(section(plain, words))
     missing = sorted(
-        v["name"] for k, v in ref.items()
-        if v["level"] == "3" and v["words"] and not v["name"].endswith("_u")
+        v["name"]
+        for k, v in ref.items()
+        if v["level"] == "3"
+        and v["words"]
+        and not v["name"].endswith("_u")
         and k not in {norm(b) for b in grouped}
     )
     tail = ["Not in this language: " + ", ".join(missing) + "."] if missing else []
@@ -419,10 +428,7 @@ def section(func: Func, words: str) -> str:
     """Return the page section of one function."""
     sig = ", ".join(php_sig(a) for a in func.args if is_input(a))
     name = camel(func.short)
-    return (
-        f"### {name}\n\n**In plain words:** {words}\n\n"
-        f"**Call:** `AeroBasic::{name}({sig})`\n"
-    )
+    return f"### {name}\n\n**In plain words:** {words}\n\n**Call:** `AeroBasic::{name}({sig})`\n"
 
 
 def is_input(a: Arg) -> bool:
@@ -461,7 +467,7 @@ def main() -> int:
     stale = [p for p, t in want.items() if not p.is_file() or p.read_text(encoding="utf-8") != t]
     if "--check" in sys.argv[1:]:
         for p in stale:
-            print(f"gen_php: {p.relative_to(ROOT)} is not up to date")  # noqa: T201
+            print(f"gen_php: {p.relative_to(ROOT)} is not up to date")
         return 1 if stale else 0
     for p in stale:
         p.write_text(want[p], encoding="utf-8")
