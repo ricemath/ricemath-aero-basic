@@ -6,10 +6,19 @@ write the files and `--check` to find a difference. The standard library is enou
 
 from __future__ import annotations
 
+import importlib
 import re
 import sys
 from dataclasses import dataclass
+from itertools import starmap
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+_KOTLIN = importlib.import_module("gen_kotlin")
+camel = _KOTLIN.camel
+first_sentence = _KOTLIN.first_sentence
+function_sections = _KOTLIN.function_sections
 
 ROOT = Path(__file__).resolve().parent.parent
 HEADERS = ("ricemath_aerobasic.h", "ricemath_aero_basic_uncertain.h")
@@ -195,12 +204,6 @@ class Func:
     params: list[tuple[str, str]]
 
 
-def camel(name: str) -> str:
-    """Return the lowerCamelCase form of a snake_case name."""
-    head, *rest = name.split("_")
-    return head + "".join(p.capitalize() for p in rest)
-
-
 def pascal(name: str) -> str:
     """Return the UpperCamelCase form of a snake_case name."""
     return "".join(p.capitalize() for p in name.split("_"))
@@ -261,8 +264,8 @@ def doc_lines(func: Func) -> str:
 
 
 def values_count(func: Func) -> int:
-    """Return N of '(N values)' in the comment of a function."""
-    found = re.search(r"\((\d+) values?\)", func.doc)
+    """Return N of '(N values)' or '(N outputs)' in the comment of a function."""
+    found = re.search(r"\((\d+) (?:values?|outputs?)", func.doc)
     if not found:
         message = f"{func.name}: the comment has no value count"
         raise ValueError(message)
@@ -353,15 +356,6 @@ def inputs_count(func: Func) -> int:
     return len(found.group(1).split(",")) if found else 1
 
 
-def outputs_count(func: Func) -> int:
-    """Return the number of outputs named in the comment of a propagate call."""
-    found = re.search(r"\((\d+) outputs?", func.doc)
-    if not found:
-        message = f"{func.name}: the comment names no output count"
-        raise ValueError(message)
-    return int(found.group(1))
-
-
 def render_propagate(func: Func) -> str:
     """Return the Swift text of a propagate function."""
     small = is_small(func)
@@ -377,7 +371,7 @@ def render_propagate(func: Func) -> str:
     for ctype, name in tail:
         args.append(f"{camel(name)}: {swift_scalar(ctype, small=small)}")
         call_tail.append(camel(name))
-    k, rows = inputs_count(func), outputs_count(func)
+    k, rows = inputs_count(func), values_count(func)
     row = "rm_measured_out_f32" if small else "rm_measured_out"
     ret = "PropagateResultF32" if small else "PropagateResult"
     out_t = "MeasuredOutF32" if small else "MeasuredOut"
@@ -616,34 +610,6 @@ def swift_names(groups: dict[str, list[Func]]) -> dict[str, list[str]]:
     return names
 
 
-def function_sections() -> dict[str, dict[str, str]]:
-    """Read plain words, inputs and result of each function of functions.md."""
-    text = FUNCTIONS_PAGE.read_text(encoding="utf-8")
-    found: dict[str, dict[str, str]] = {}
-    for part in re.split(r"^(?=#{1,6} )", text, flags=re.MULTILINE):
-        head = re.match(r"### +`?([a-z][a-z0-9_]*)`?\s*$", part.split("\n")[0])
-        words = re.search(r"\*\*In plain words:\*\* ([^\n]+(?:\n[^\n]+)*?)(?:\n\n|\Z)", part)
-        if head and words and not head.group(1).endswith("_u"):
-            inputs = re.search(r"\*\*Inputs:\*\*\n((?:- [^\n]*\n?)+)", part)
-            result = re.search(r"\*\*Result:\*\* ([^\n]+)", part)
-            found.setdefault(
-                norm(head.group(1)),
-                {
-                    "name": head.group(1),
-                    "words": " ".join(words.group(1).split()),
-                    "inputs": inputs.group(1) if inputs else "",
-                    "result": result.group(1) if result else "",
-                },
-            )
-    return found
-
-
-def first_sentence(text: str) -> str:
-    """Return text up to the first full stop that ends a sentence."""
-    cut = re.search(r"\.(?:\s|$)", text)
-    return (text[: cut.start()] if cut else text).replace("|", "\\|")
-
-
 def input_cell(info: dict[str, str]) -> str:
     """Return the table cell of the inputs, with units."""
     items = []
@@ -703,10 +669,10 @@ def page_block(names: dict[str, list[str]]) -> str:
     return "\n".join(lines)
 
 
-def splice(page: str, block: str) -> str:
-    """Put the block between the markers of the page text."""
-    start, stop = page.index(BEGIN) + len(BEGIN), page.index(END)
-    return page[:start] + "\n\n" + block + "\n" + page[stop:]
+def replace_between(page: str, block: str) -> str:
+    """Return the page text with the block set between the Swift markers."""
+    head, _, rest = page.partition(BEGIN)
+    return f"{head}{BEGIN}\n\n{block}\n{END}{rest.partition(END)[2]}"
 
 
 def build() -> dict[Path, str]:
@@ -716,7 +682,7 @@ def build() -> dict[Path, str]:
     plain = [HEAD, "import CRiceMathAeroBasic\n"]
     plain += [render_plain(f) for f in groups["plain"]]
     uncertain = [HEAD, "import CRiceMathAeroBasic\n"]
-    uncertain += [render_struct(n, f) for n, f in structs.items()]
+    uncertain += list(starmap(render_struct, structs.items()))
     uncertain += [render_uncertain(f) for f in groups["u"]]
     uncertain += [render_propagate(f) for f in groups["propagate"]]
     files = {
@@ -726,26 +692,26 @@ def build() -> dict[Path, str]:
         OUT / "Special.swift": render_special(),
     }
     if PAGE.is_file() and BEGIN in PAGE.read_text(encoding="utf-8"):
-        files[PAGE] = splice(PAGE.read_text(encoding="utf-8"), page_block(swift_names(groups)))
+        files[PAGE] = replace_between(PAGE.read_text(encoding="utf-8"), page_block(swift_names(groups)))
     return files
 
 
 def main(argv: list[str]) -> int:
-    """Write the files, or with --check compare them."""
+    """Write the generated files, or with --check list the files that differ."""
     files = build()
-    check = "--check" in argv
-    status = 0
-    for path, text in files.items():
-        old = path.read_text(encoding="utf-8") if path.is_file() else None
-        if old == text:
-            continue
-        if check:
+
+    def old(path: Path) -> str | None:
+        return path.read_text(encoding="utf-8") if path.is_file() else None
+
+    changed = [p for p, text in files.items() if old(p) != text]
+    if "--check" in argv:
+        for path in changed:
             sys.stderr.write(f"gen_swift: {path.relative_to(ROOT)} differs\n")
-            status = 1
-        else:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text, encoding="utf-8")
-    return status
+        return 1 if changed else 0
+    for path in changed:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(files[path], encoding="utf-8")
+    return 0
 
 
 if __name__ == "__main__":
