@@ -1,5 +1,0 @@
-- Plan: fix the failing fortran_readme_example test (gate red), add ## Example section + quickstart.f90 to fortran/README.md, keep tests small.
-- Gate shows: example file missing in package, gfortran check failing in gate; investigating Cargo include and tool_present call.
-- Cause: package include lacks fortran/, gate stubs gfortran in package test. Fix: exclude tests/fortran_readme_example.rs from package in Cargo.toml (like other repo tests). Running focused test next.
-- Focused test passes in repo (2 tests, 2.2s). Package list check next, then commit.
-- Package list excludes the test (0 matches). Committing.
