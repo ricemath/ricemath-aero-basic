@@ -1,7 +1,9 @@
 # Copyright (c) 2026 Kevin J. Rice
 """The compiled module says gil_used = false: importing the package must not turn the GIL on."""
 
+import importlib
 import importlib.util
+import os
 import subprocess
 import sys
 import sysconfig
@@ -19,13 +21,18 @@ FREE = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
 
 def test_import_keeps_the_gil_state() -> None:
     """In a fresh process the two values are the same; on a free-threaded Python both are False."""
+    package = importlib.import_module("pyrmathaerobasic")
+    folder = str(Path(package.__file__).resolve().parent.parent)
+    env = {**os.environ, "PYTHONPATH": folder}
     done = subprocess.run(
-        [sys.executable, "-I", "gil_probe.py", "pyrmathaerobasic"],
+        [sys.executable, str(HERE / "gil_probe.py"), "pyrmathaerobasic"],
         cwd=HERE,
+        env=env,
         capture_output=True,
         text=True,
-        check=True,
+        check=False,
     )
+    assert done.returncode == 0, done.stderr
     before, after = (word == "True" for word in done.stdout.split())
     assert gil_probe.same_or_off(before=before, after=after, free_threaded=FREE)
     if FREE:
