@@ -3,11 +3,8 @@
 
 import importlib
 import multiprocessing
-import sys
 import sysconfig
-from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
 import gil_probe
 
 FREE = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
