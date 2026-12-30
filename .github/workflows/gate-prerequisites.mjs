@@ -468,7 +468,7 @@ function assertReleaseWorkflow(workflow) {
   assert.ok(publish.includes('id: exists'));
   assert.ok(publish.includes('curl -sf "https://index.crates.io/${LIB_CRATE_INDEX_PATH}"'));
   const uses = lines.filter((line) => /^\s*(-\s*)?uses:/.test(line));
-  assert.equal(uses.length, 5);
+  assert.equal(uses.length, 8);
   for (const line of uses) assert.match(line, /@[0-9a-f]{40} # \S+$/, line);
 }
 
@@ -575,6 +575,7 @@ test('platform and C workflows match the template outside library env values', (
       /-eq 5$/,
       /^          for target in /,
       /gh release create/,
+      /gh release upload .* --clobber$/,
     ];
     const kept = expected.split('\n').filter((line) => !changed.some((pattern) => pattern.test(line)));
     const rest = actual.split('\n');
