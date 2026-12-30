@@ -14,6 +14,17 @@ fn read(rel: &str) -> String {
     fs::read_to_string(root().join(rel)).unwrap_or_default()
 }
 
+/// A joined file, as `tools/parts.py` makes it from its parts (it is not in git).
+fn joined(name: &str) -> String {
+    let out = Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", name])
+        .current_dir(root())
+        .output()
+        .expect("python3 runs tools/parts.py");
+    assert!(out.status.success(), "tools/parts.py --show {name} failed");
+    String::from_utf8(out.stdout).unwrap()
+}
+
 const FUNCTIONS: [&str; 4] = [
     "head_h1_cb",
     "head_entrainment_f_cb",
@@ -85,7 +96,7 @@ fn fixture_rows_cover_the_valid_range() {
 
 #[test]
 fn provenance_names_the_method_source_for_each_function() {
-    let p = read("PROVENANCE.md");
+    let p = joined("PROVENANCE.md");
     let entry = p.split("## x38 boundary-layer oracle").nth(1).unwrap_or("");
     assert!(entry.contains("PROPOSED for owner approval"));
     assert!(entry.contains("tools/oracle/x38_boundary_layer.py"));
