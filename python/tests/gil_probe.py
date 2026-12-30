@@ -18,11 +18,16 @@ def same_or_off(*, before: bool, after: bool, free_threaded: bool) -> bool:
     return before == after and (not free_threaded or not after)
 
 
-def main() -> None:
-    """Import the package and print the two values."""
+def probe(package: str) -> tuple[bool, bool]:
+    """Import the package and return the values before and after the import."""
     before = gil_enabled()
-    importlib.import_module(sys.argv[1])
-    print(before, gil_enabled())
+    importlib.import_module(package)
+    return before, gil_enabled()
+
+
+def main() -> None:
+    """Print the two values."""
+    print(*probe(sys.argv[1]))
 
 
 if __name__ == "__main__":
