@@ -14,6 +14,7 @@ import tomllib
 from pathlib import Path
 
 BASE = "https://github.com/ricemath/ricemath-aero-basic/blob/main/"
+NOT_IN_GIT = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 RANK = {"none": 0, "via": 1, "direct": 2}
 WORK_KINDS = {"paper", "book", "standard", "report", "dataset", "web", "code"}
 FN_KINDS = {
@@ -506,28 +507,6 @@ def render_functions_page(reg: Register) -> str | None:
     return "\n".join(out)
 
 
-def render_readme(reg: Register, counts: tuple[int, int, int]) -> str | None:
-    """Return README.md with the line of true counts."""
-    path = reg.root / "README.md"
-    if not path.is_file():
-        return None
-    total, done, gaps = counts
-    line = (
-        f"Bibliography status: {total} public functions; {done} have a complete source "
-        f"entry; {gaps} are in the gap list. "
-        f"See [the bibliography page]({BASE}docs/pages/bibliography.md)."
-    )
-    out = [
-        ln
-        for ln in path.read_text(encoding="utf-8").split("\n")
-        if not ln.startswith("Bibliography status:")
-    ]
-    at = next((i for i, ln in enumerate(out) if ln.startswith("See [PROVENANCE.md]")), None)
-    if at is not None:
-        out.insert(at, line)
-    return "\n".join(out)
-
-
 def outputs(reg: Register) -> dict[str, str]:
     """Return every file that `--write` makes: path relative to the root, text."""
     total = len(reg.public)
@@ -540,11 +519,9 @@ def outputs(reg: Register) -> dict[str, str]:
         "docs/pages/bibliography.md": render_page(reg, counts),
     }
     made.update(render_rustdoc(reg))
-    extra = {
-        "docs/pages/functions.md": render_functions_page(reg),
-        "README.md": render_readme(reg, counts),
-    }
-    made.update({rel: text for rel, text in extra.items() if text is not None})
+    page = render_functions_page(reg)
+    if page is not None:
+        made["docs/pages/functions.md"] = page
     return made
 
 
@@ -556,7 +533,10 @@ def check(root: Path) -> list[str]:
         return errors
     for rel, text in outputs(reg).items():
         path = root / rel
-        if not path.is_file() or path.read_text(encoding="utf-8") != text:
+        if rel in NOT_IN_GIT:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+        elif not path.is_file() or path.read_text(encoding="utf-8") != text:
             errors.append(
                 f"{rel}: differs from what --write gives; run "
                 "python3 -I tools/bibliography.py --write"
