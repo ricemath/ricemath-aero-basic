@@ -13,7 +13,7 @@ def gil_enabled() -> bool:
     return True if probe is None else bool(probe())
 
 
-def same_or_off(before: bool, after: bool, free_threaded: bool) -> bool:
+def same_or_off(*, before: bool, after: bool, free_threaded: bool) -> bool:
     """Return True when the import did not turn the GIL on."""
     return before == after and (not free_threaded or not after)
 
