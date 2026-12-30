@@ -1,0 +1,1 @@
+- The repository has one check tool for its small rules (`tools/check_basics.py`: needed files, one version, pinned actions, links, words, package content); the release workflows add a parts list (SBOM) and a build proof for the crate file and the C archives, the C archives get a pkg-config file, and an import test shows that the Python module keeps the GIL state.
