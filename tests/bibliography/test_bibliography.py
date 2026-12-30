@@ -115,9 +115,17 @@ class TestSample(unittest.TestCase):
 
     def test_edited_written_file_fails(self) -> None:
         """Given a written file that differs from the write, when checked, then it fails."""
+        path = self.root / "src/a.rs"
+        path.write_text(path.read_text().replace("Complete", "Edited"), encoding="utf-8")
+        self.fails("a.rs", "--write")
+
+    def test_made_files_are_written_not_compared(self) -> None:
+        """Given an edited works.bib, when checked, then it passes and the file is written again."""
         path = self.root / "docs/bibliography/works.bib"
-        path.write_text(path.read_text() + "x", encoding="utf-8")
-        self.fails("works.bib", "--write")
+        good = path.read_text()
+        path.write_text(good + "x", encoding="utf-8")
+        assert bib.check(self.root) == []
+        assert path.read_text() == good
 
     def test_spec_read_above_register_fails(self) -> None:
         """Given a spec that says direct while the register says none, then it fails."""

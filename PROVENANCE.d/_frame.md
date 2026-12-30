@@ -8,6 +8,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | numpy | 2.5.5 | BSD-3-Clause | documentation | the float64 and float32 mirror of the methods in the generator (tolerance factors); route X values (float64 formulas, complex arithmetic, `linalg.solve`) |
 | scipy (`integrate.quad`, `optimize.brentq`) | 1.18.1 | BSD-3-Clause | documentation | route X values; called only, source not read |
 | NACA Reports 460 and 537 (4-digit and 5-digit sections); Abbott and von Doenhoff, Theory of Wing Sections; Katz and Plotkin, Low-Speed Aerodynamics; Anderson, Fundamentals of Aerodynamics; Hess and Smith (panel method); Prandtl (lifting line); Falkner (vortex lattice) | as published | NACA reports: United States government, public domain; books and papers: cite, no text copied | text | the methods; not read for the seed (`read: none`), not on the machine of the seed session |
+<!-- parts -->
 
 The Rust code is written new from the mathematics: the NACA 4-digit thickness polynomial and mean line,
 the thin-airfoil integrals of the mean-line slope (closed forms derived in the seed session and checked
