@@ -33,5 +33,8 @@ fn gate_scope_self_test_passes() {
         "gate_scope self-test failed:\n{stdout}{}",
         String::from_utf8_lossy(&out.stderr)
     );
-    assert!(stdout.contains("gate_scope self-test: ok"), "unexpected output: {stdout}");
+    assert!(
+        stdout.contains("gate_scope self-test: ok"),
+        "unexpected output: {stdout}"
+    );
 }
