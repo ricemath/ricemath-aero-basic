@@ -22,8 +22,8 @@ FREE = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
 def test_import_keeps_the_gil_state() -> None:
     """In a fresh process the two values are the same; on a free-threaded Python both are False."""
     package = importlib.import_module("pyrmathaerobasic")
-    folder = str(Path(package.__file__).resolve().parent.parent)
-    env = {**os.environ, "PYTHONPATH": folder}
+    folder = str(Path(str(package.__file__)).resolve().parent.parent)
+    env = os.environ | {"PYTHONPATH": folder}
     done = subprocess.run(
         [sys.executable, str(HERE / "gil_probe.py"), "pyrmathaerobasic"],
         cwd=HERE,
