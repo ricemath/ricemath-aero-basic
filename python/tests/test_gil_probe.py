@@ -1,15 +1,18 @@
 # Copyright (c) 2026 Kevin J. Rice
 """The compiled module says gil_used = false: importing the package must not turn the GIL on."""
 
+import importlib.util
 import subprocess
 import sys
 import sysconfig
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
-
-import gil_probe  # noqa: E402 - the probe is a script in this folder
+_SPEC = importlib.util.spec_from_file_location("gil_probe", HERE / "gil_probe.py")
+assert _SPEC is not None
+assert _SPEC.loader is not None
+gil_probe = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(gil_probe)
 
 FREE = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
 
@@ -17,7 +20,8 @@ FREE = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
 def test_import_keeps_the_gil_state() -> None:
     """In a fresh process the two values are the same; on a free-threaded Python both are False."""
     done = subprocess.run(
-        ["/usr/bin/env", sys.executable, "-I", str(HERE / "gil_probe.py"), "pyrmathaerobasic"],
+        [sys.executable, "-I", "gil_probe.py", "pyrmathaerobasic"],
+        cwd=HERE,
         capture_output=True,
         text=True,
         check=True,
