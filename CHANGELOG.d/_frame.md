@@ -1,4 +1,5 @@
 # Changelog
+- A review (`SKYBUILD_REVIEW_BASE` set to the base commit) runs only the gate steps of the languages that the change touched (`tools/gate_scope.py`, with the shared steps kept); when a step of that shorter gate fails, the whole gate runs. The merge gate, without the variable, runs every step as before.
 - The Fortran user page has a complete program in its `## Example` section (the file `fortran/example/quickstart.f90`) with its output and the compile and run commands; `tests/fortran_readme_example.rs` compiles the page's program with gfortran against the C library, runs it, and fails when the output differs from the page.
 - Add the pages `kotlin/README.md`, `php/README.md`, `swift/README.md` and `vb/README.md` (package in preparation), link them in the Languages line, and add a gate step for each language that runs its `gate.sh` when it exists.
 - The shared C library now names itself by its file name (SONAME on Linux, `@rpath` install name on macOS) instead of a folder of the build machine, so a program linked with it starts on another computer; the release workflow checks this and runs the library from a folder with no build folder.
