@@ -55,4 +55,7 @@ python-source = "."
 # uses --no-default-features --features free-threaded.
 features = ["pyo3/extension-module"]
 locked = true
-include = [{ path = "pyrmathaerobasic/_lib/*", format = "wheel" }]
+include = [
+    { path = "pyrmathaerobasic/_lib/*", format = "wheel" },
+    { path = "pyrmathaerobasic/assistant.json", format = "wheel" },
+]
