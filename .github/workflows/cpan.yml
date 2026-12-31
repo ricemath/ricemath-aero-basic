@@ -18,6 +18,11 @@ jobs:
       - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
       - name: Build C library
         run: cargo build --locked --release -p ricemath-aero-basic-capi
+      - name: Install cpanm
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Install Perl dependencies
         run: cpanm --notest FFI::Platypus Test2::V0
       - name: Build and test the distribution tarball
@@ -64,10 +69,11 @@ jobs:
         run: |
           set -euo pipefail
           tag_version="${GITHUB_REF_NAME#perl-}"
-          tag_version="${tag_version#v}"
+          tag_version="v${tag_version#v}"
           tarball=$(find dist -maxdepth 1 -name 'Math-RiceMath-AeroBasic-*.tar.gz' -print -quit)
           test -n "$tarball"
-          tar_version=$(basename "$tarball" | sed -E 's/^Math-RiceMath-AeroBasic-(.*)\.tar\.gz$/\1/')
+          tarball=$(basename "$tarball")
+          tar_version=$(echo "$tarball" | sed -E 's/^Math-RiceMath-AeroBasic-v?(.*)\.tar\.gz$/v\1/')
           if [ "$tag_version" != "$tar_version" ]; then
             echo "tag version '$tag_version' does not match tarball version '$tar_version'" >&2
             exit 1
@@ -82,6 +88,11 @@ jobs:
             echo "MetaCPAN returned HTTP $status" >&2
             exit 1
           fi
+      - name: Install cpanm
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Upload to CPAN
         shell: bash
         env:

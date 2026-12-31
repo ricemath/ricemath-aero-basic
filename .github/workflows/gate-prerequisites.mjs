@@ -668,7 +668,8 @@ test('Maven workflow replays the packaged jar with repository fixtures on every 
   assert.match(replay, /com\.ricemath\.aerobasic\.ReplayTest/);
   assert.doesNotMatch(replay, /-Dricemath\.aero-basic\.lib=|-Djava\.library\.path=/);
   const publish = text.split('\n  publish:\n')[1];
-  assert.match(publish, /JAVA_HOME=/);
+  assert.match(publish, /uses: actions\/setup-java@[0-9a-f]{40}/);
+  assert.doesNotMatch(publish, /JAVA_HOME_\d+_(?:X64|arm64)/);
   assert.match(publish, /ERROR:.*secrets/);
   assert.match(publish, /already on Maven Central; nothing to publish/);
   assert.match(publish, /404/);
