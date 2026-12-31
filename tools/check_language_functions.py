@@ -221,6 +221,7 @@ def gap_file_self_test(root: Path) -> None:
     assert "go: first is there: run --write" in check(lost, [], read_gaps(path))
     write_gaps(path, lost | {("go", "new"), ("ada", "new")}, [])
     assert read_gaps(path) == lost, "--write must not add a line or a language"
+    assert "go: new is absent" in check(lost | {("go", "new")}, [], read_gaps(path))
     assert other.read_bytes() == before
     assert other.stat().st_mtime_ns == stamp, "unchanged files must not be written"
     write_gaps(path, {("java", "first")}, [])
