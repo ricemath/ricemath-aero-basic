@@ -701,6 +701,11 @@ if [ -f excel/tools/addin.mjs ]; then
   node excel/tools/addin.mjs functions-json --check
 else echo "SKIPPED: excel/tools/addin.mjs is not present yet"; fi
 
+step "Excel: eslint (typescript-eslint strict)"
+require_tool eslint
+[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "required tool typescript-eslint is not installed"
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+
 step "Excel: manifest check"
 if [ -f excel/manifest.xml ]; then
   node excel/tools/addin.mjs check-manifest
