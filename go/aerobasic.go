@@ -1,6 +1,3 @@
-// Package aerobasic is a pure Go port of the Rust crate ricemath-aero-basic of
-// this repository. It uses the Go standard library only. The units are those
-// of src/lib.rs of the crate.
 package aerobasic
 
 // Version is the version of the ported crate.
