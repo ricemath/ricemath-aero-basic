@@ -39,6 +39,7 @@
 
 mod error;
 mod float;
+mod number;
 #[cfg(feature = "simd")]
 mod simd;
 mod solve;
@@ -73,6 +74,7 @@ pub mod vlm_general;
 
 pub use error::Error;
 pub use float::Float;
+pub use number::{ExactNumber, Fraction};
 
 pub use joukowski::{joukowski_cp, joukowski_lift, joukowski_point};
 pub use lifting_line::{elliptic_wing, lifting_line};

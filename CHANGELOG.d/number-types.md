@@ -1,0 +1,1 @@
+- Add exact integer and ratio input types for the generated `_ratio` forms, with checked `f64` conversion and one-rounding `f32` helpers.
