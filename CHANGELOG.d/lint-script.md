@@ -1,0 +1,3 @@
+- Add a shared language lint command with changed-folder selection and isolated regression tests; run all language checks in the gate.
+- Retain the direct Excel ESLint gate check and update the gate prerequisite test for the lint steps moved to the shared script.
+- Check Excel lint exceptions in the shared lint script and assert that the direct ESLint gate command remains present.
