@@ -1,0 +1,6 @@
+AERO-GO-MODULE-NAME-AND-ADA-PACKAGE-DATA: Go module and Ada package names and fields are fixed
+
+- go/doc.go holds the package comment (install, import, example, function list); the old comment moved out of go/aerobasic.go.
+- tests/go_ada_names.rs reads go/ and ada/ at run time and fails when a name, version or author field differs. A missing folder is skipped.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
