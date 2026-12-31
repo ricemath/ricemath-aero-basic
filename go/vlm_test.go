@@ -99,9 +99,9 @@ func generatedRustForms(t *testing.T) map[string]bool {
 }
 
 func rustPublicFunctions(t *testing.T) []string {
-	generated := generatedRustForms(t)
 	src, err := readRepoFile(t, "../src/lib.rs")
 	require(t, err == nil, err)
+	generated := generatedRustForms(t)
 	var names []string
 	for _, line := range strings.Split(string(src), "\n") {
 		if !strings.HasPrefix(line, "pub use ") || !strings.HasSuffix(line, ";") {

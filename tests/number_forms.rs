@@ -9,13 +9,14 @@ use ricemath_aero_basic::viscosity::kinematic_viscosity_ratio;
 use ricemath_aero_basic::{Error, Float, Fraction, TrailingEdge, naca4_nodes, naca4_nodes_ratio};
 
 fn thickness<T: Float>(case: &Case) -> Result<Vec<T>, Error> {
-    ricemath_aero_basic::naca4_thickness(case.arg(0), case.arg(1), case.trailing_edge())
+    ricemath_aero_basic::naca4_thickness(case.arg(0), case.arg(1), case.trailing_edge().unwrap())
         .map(|value| vec![value])
 }
 
 #[test]
 fn plain_thickness_keeps_all_fixture_routes() {
-    common::replay("naca4_thickness", thickness);
+    common::replay("naca4_thickness", thickness::<f64>);
+    common::replay("naca4_thickness", thickness::<f32>);
 }
 
 #[test]
@@ -27,7 +28,7 @@ fn integers_and_ratios_give_exact_results() {
     );
     assert_eq!(
         kinematic_viscosity_ratio((1, 50000), 2_i64),
-        Ok(Fraction::new(1, 100000).unwrap())
+        Ok(Fraction::new(1, 100_000).unwrap())
     );
     assert!(knots_to_ms_ratio((1, 0)).is_err());
     assert!(kinematic_viscosity_ratio(1_u32, 0_i32).is_err());
