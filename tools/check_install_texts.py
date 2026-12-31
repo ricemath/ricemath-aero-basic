@@ -28,6 +28,7 @@ def user_pages(root: Path) -> list[Path]:
 
 
 def faults(name: str, text: str) -> list[str]:
+    """Return registry claims and malformed install fallbacks in one page."""
     errors = []
     for number, line in enumerate(text.splitlines(), 1):
         # Platform availability tables are intentionally allowed to list gaps.
@@ -43,6 +44,7 @@ def faults(name: str, text: str) -> list[str]:
 
 
 def self_test() -> int:
+    """Check that registry claims and install ordering are detected."""
     found = faults("sample/README.md", "The package is not on NuGet yet.")
     if len(found) != 1 or "sample/README.md:1" not in found[0]:
         print("check_install_texts: self-test failed", file=sys.stderr)
@@ -61,6 +63,7 @@ def self_test() -> int:
 
 
 def main(argv: list[str]) -> int:
+    """Run the self-test or check all current user pages."""
     if argv == ["--self-test"]:
         return self_test()
     if argv:
