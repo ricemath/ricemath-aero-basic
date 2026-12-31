@@ -4,7 +4,6 @@ Usage: PYTHONPATH=python check_assistant.py PACKAGE [--write | --self-test]
 PACKAGE is the Python package. --write puts the results of the examples and the copy into it.
 """
 
-import collections.abc
 import copy
 import importlib
 import inspect
@@ -65,9 +64,8 @@ def public(package: ModuleType) -> dict[str, Function]:
 
 def build(kind: object, value: object) -> object:
     """Make the argument: an object of names is a record of the package."""
-    if isinstance(value, dict) and typing.get_origin(kind) is collections.abc.Callable:
-        slope = value["slope"]  # a section lift rule: lift = slope * effective angle
-        return lambda _index, angle: slope * angle
+    if isinstance(value, dict) and set(value) == {"slope"}:  # a section lift rule of a wing
+        return lambda _index, angle: value["slope"] * angle
     if isinstance(value, dict) and isinstance(kind, type):
         return kind(**value)
     if isinstance(value, list) and typing.get_args(kind):
