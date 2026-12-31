@@ -132,6 +132,7 @@ fn untracked_modified_and_committed_files_select_only_their_language() {
 fn finding_exits_one_and_names_language() {
     let Some(tree) = tree("finding") else { return };
     linter(&tree, "node", 1);
+    linter(&tree, "tsc", 0);
     fs::write(tree.0.join("wasm/new.mjs"), "invalid\n").unwrap();
     let out = run(&tree, &[]);
     assert_eq!(out.status.code(), Some(1), "{}", text(&out));
