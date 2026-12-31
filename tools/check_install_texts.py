@@ -16,6 +16,7 @@ def user_pages(root: Path) -> list[Path]:
     pages = [root / "README.md"]
     pages.extend(sorted((root / "docs").glob("*.md")))
     pages.extend(sorted((root / "docs/pages").glob("*.md")))
+    pages.append(root / "docs/guide/numbers-with-an-uncertainty.md")
     pages.extend(sorted(root.glob("*/README.md")))
     pages.append(root / "wasm/js/README.md")
     return [path for path in pages if path.is_file()]
