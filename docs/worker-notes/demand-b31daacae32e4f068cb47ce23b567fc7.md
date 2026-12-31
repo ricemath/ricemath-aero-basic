@@ -5,3 +5,4 @@ The new regression assertions failed on the old diagnostics as expected. Added a
 The focused Node suite ran: 157 of 158 tests passed. I am checking its single failed assertion and remaining standalone prerequisite checks before rerunning it.
 All 162 prerequisite Node tests now pass. Missing-tool skips are removed, language scripts fail explicitly, and repository-mode Rust guards retain standalone package skips. Running shell, lint, scoped-gate and affected Rust checks next.
 Shell syntax, parts, lint-standard checks, rustfmt and the scoped-gate self-test pass. The real startup prerequisite function passes with the available environment. Affected Rust integration tests are running, including the callers of both tool-present helpers.
+All selected root and C-library Rust integration tests passed. Added coverage for the gnatcheck tool folder and sourcing the helper from another script. I am checking the packaged crate behavior and the changed Perl tests next.
