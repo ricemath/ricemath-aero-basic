@@ -21,10 +21,10 @@ start = java.index("### naca4Thickness")
 end = java.index("## C coverage and exceptions")
 body = java[start:end]
 parts = re.split(r"(?m)^(?=### )", body)
-function_parts = {
-    match.group(1): match.group(0)
-    for match in re.finditer(r"(?m)^### (\w+)\n.*?(?=^### |\Z)", functions, re.S)
-}
+function_parts = {}
+for match in re.finditer(r"(?m)^### (\w+)\n.*?(?=^### |\Z)", functions, re.S):
+    if "**In plain words:**" in match.group(0):
+        function_parts.setdefault(match.group(1), match.group(0))
 out = []
 for part in parts:
     head = re.match(r"### (\w+)", part)

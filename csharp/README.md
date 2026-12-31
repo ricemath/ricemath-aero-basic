@@ -579,7 +579,7 @@ Not in this language: batch_kernel — not exported by the C header.
 
 ### VlmGeneral
 
-**In plain words:** Finds lift, induced drag and pitch for a wing with several chord rows, camber slopes and dihedral.
+**In plain words:** Like `vlm`, but with options: strips that are narrower near the tips, several rows along the chord, a bent (cambered) wing section, dihedral, and the pitching moment. Call it with `VlmOptions::plain()` first; add options after.
 
 **Call:** `Values3<double> Aero.VlmGeneral(double aspectRatio, double taper, double sweep, double alpha, int strips, int rows, Spacing spacing, double dihedral, ReadOnlySpan<double> camberSlope, ReadOnlySpan<double> momentRef, Span<double> work)`.
 
@@ -595,7 +595,7 @@ Use float arguments and arrays for `WingMomentF`.
 
 ### LiftingLineGeneral
 
-**In plain words:** Finds lift, induced drag and roll for a straight wing with a different angle at each span station.
+**In plain words:** Give the wing angle at points across its span, including unequal left and right angles. This function gives lift, drag from lift, and the turning effect about the length of the aircraft. A positive turning value means more upward lift on the positive side of the span.
 
 **Call:** `Values3<double> Aero.LiftingLineGeneral(double aspectRatio, double taper, ReadOnlySpan<double> alpha, double a0, Span<double> work)`.
 
@@ -608,7 +608,7 @@ Float arguments and arrays select `WingMomentF`.
 
 ### LiftingLineNonlinear
 
-**In plain words:** Finds lift, induced drag and roll using a section lift curve supplied by the caller.
+**In plain words:** Supply your own rule for how a wing section makes lift at each angle. This function repeats the wing calculation until the section lift and the wing circulation agree. You can give different rules at different span points.
 
 **Call:** `Values3<double> Aero.LiftingLineNonlinear(double aspectRatio, double taper, ReadOnlySpan<double> alpha, Func<int, double, double> section, double damping, double tolerance, uint maxSteps, Span<double> work)`.
 
