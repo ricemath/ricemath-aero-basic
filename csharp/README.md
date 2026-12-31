@@ -725,205 +725,205 @@ These 34 functions take plain numbers in SI units (m/s, Pa, K, kg/m^3, m) and re
 
 #### casFromMach
 
-**In plain words:** Calls the C function `cas_from_mach`. **Inputs:** `mach`, `staticPressure`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+**In plain words:** Gives the calibrated airspeed from the Mach number and the static pressure.
 
 **Call:** `double AeroBasic.casFromMach(double mach, double staticPressure)`; the `float` form has the same name.
 
 #### casFromMachAtAltitude
 
-**In plain words:** Calls the C function `cas_from_mach_at_altitude`. **Inputs:** `mach`, `altitude`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+**In plain words:** Gives the calibrated airspeed of air at a standard altitude. See [`cas_from_mach`].
 
 **Call:** `double AeroBasic.casFromMachAtAltitude(double mach, double altitude)`; the `float` form has the same name.
 
 #### casFromTas
 
-**In plain words:** Calls the C function `cas_from_tas`. **Inputs:** `tas`, `staticPressure`, `temperature`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+**In plain words:** Gives the calibrated airspeed from the true airspeed.
 
 **Call:** `double AeroBasic.casFromTas(double tas, double staticPressure, double temperature)`; the `float` form has the same name.
 
 #### casFromTasAtAltitude
 
-**In plain words:** Calls the C function `cas_from_tas_at_altitude`. **Inputs:** `tas`, `altitude`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+**In plain words:** Gives the calibrated airspeed from the true airspeed at a standard altitude.
 
 **Call:** `double AeroBasic.casFromTasAtAltitude(double tas, double altitude)`; the `float` form has the same name.
 
 #### compressibilityRatio
 
-**In plain words:** Calls the C function `compressibility_ratio`. **Inputs:** `mach`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+**In plain words:** Gives the compressibility ratio `qc / q` of air (1 at Mach 0).
 
 **Call:** `double AeroBasic.compressibilityRatio(double mach)`; the `float` form has the same name.
 
 #### dynamicPressure
 
-**In plain words:** Calls the C function `dynamic_pressure`. **Inputs:** `mach`, `staticPressure`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+**In plain words:** Gives the dynamic pressure `q = (g/2) P M^2` of air.
 
 **Call:** `double AeroBasic.dynamicPressure(double mach, double staticPressure)`; the `float` form has the same name.
 
 #### dynamicPressureAtAltitude
 
-**In plain words:** Calls the C function `dynamic_pressure_at_altitude`. **Inputs:** `mach`, `altitude`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+**In plain words:** Gives the dynamic pressure of air at a standard altitude. See [`dynamic_pressure`].
 
 **Call:** `double AeroBasic.dynamicPressureAtAltitude(double mach, double altitude)`; the `float` form has the same name.
 
 #### dynamicPressureFromTas
 
-**In plain words:** Calls the C function `dynamic_pressure_from_tas`. **Inputs:** `tas`, `density`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+**In plain words:** Gives the dynamic pressure `q = rho V^2 / 2`.
 
 **Call:** `double AeroBasic.dynamicPressureFromTas(double tas, double density)`; the `float` form has the same name.
 
 #### dynamicPressureGamma
 
-**In plain words:** Calls the C function `dynamic_pressure_gamma`. **Inputs:** `mach`, `staticPressure`, `gamma`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+**In plain words:** Gives the dynamic pressure `q = (g/2) P M^2` for a ratio of specific heats `gamma`.
 
 **Call:** `double AeroBasic.dynamicPressureGamma(double mach, double staticPressure, double gamma)`; the `float` form has the same name.
 
 #### easFromCas
 
-**In plain words:** Calls the C function `eas_from_cas`. **Inputs:** `cas`, `staticPressure`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+**In plain words:** Gives the equivalent airspeed from the calibrated airspeed and the static pressure.
 
 **Call:** `double AeroBasic.easFromCas(double cas, double staticPressure)`; the `float` form has the same name.
 
 #### easFromCasAtAltitude
 
-**In plain words:** Calls the C function `eas_from_cas_at_altitude`. **Inputs:** `cas`, `altitude`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+**In plain words:** Gives the equivalent airspeed from the calibrated airspeed at a standard altitude.
 
 **Call:** `double AeroBasic.easFromCasAtAltitude(double cas, double altitude)`; the `float` form has the same name.
 
 #### easFromMach
 
-**In plain words:** Calls the C function `eas_from_mach`. **Inputs:** `mach`, `staticPressure`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+**In plain words:** Gives the equivalent airspeed `EAS = a0 M sqrt(P/P0)`.
 
 **Call:** `double AeroBasic.easFromMach(double mach, double staticPressure)`; the `float` form has the same name.
 
 #### easFromTas
 
-**In plain words:** Calls the C function `eas_from_tas`. **Inputs:** `tas`, `density`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+**In plain words:** Gives the equivalent airspeed `EAS = TAS sqrt(rho/rho0)`.
 
 **Call:** `double AeroBasic.easFromTas(double tas, double density)`; the `float` form has the same name.
 
 #### feetToM
 
-**In plain words:** Calls the C function `feet_to_m`. **Inputs:** `feet`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+**In plain words:** Gives metres from feet (0.3048, exact).
 
 **Call:** `double AeroBasic.feetToM(double feet)`; the `float` form has the same name.
 
 #### impactPressure
 
-**In plain words:** Calls the C function `impact_pressure`. **Inputs:** `mach`, `staticPressure`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+**In plain words:** Gives the impact pressure `qc = Pt - P` of air.
 
 **Call:** `double AeroBasic.impactPressure(double mach, double staticPressure)`; the `float` form has the same name.
 
 #### impactPressureAtAltitude
 
-**In plain words:** Calls the C function `impact_pressure_at_altitude`. **Inputs:** `mach`, `altitude`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+**In plain words:** Gives the impact pressure of air at a standard altitude. See [`impact_pressure`].
 
 **Call:** `double AeroBasic.impactPressureAtAltitude(double mach, double altitude)`; the `float` form has the same name.
 
 #### impactPressureGamma
 
-**In plain words:** Calls the C function `impact_pressure_gamma`. **Inputs:** `mach`, `staticPressure`, `gamma`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+**In plain words:** Gives the impact pressure `qc = Pt - P` for a ratio of specific heats `gamma`.
 
 **Call:** `double AeroBasic.impactPressureGamma(double mach, double staticPressure, double gamma)`; the `float` form has the same name.
 
 #### kinematicViscosity
 
-**In plain words:** Calls the C function `kinematic_viscosity`. **Inputs:** `mu`, `density`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+**In plain words:** Gives the kinematic viscosity `nu = mu / rho`.
 
 **Call:** `double AeroBasic.kinematicViscosity(double mu, double density)`; the `float` form has the same name.
 
 #### knotsToMs
 
-**In plain words:** Calls the C function `knots_to_ms`. **Inputs:** `knots`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+**In plain words:** Gives metres per second from knots (1852/3600, exact).
 
 **Call:** `double AeroBasic.knotsToMs(double knots)`; the `float` form has the same name.
 
 #### machFromCas
 
-**In plain words:** Calls the C function `mach_from_cas`. **Inputs:** `cas`, `staticPressure`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+**In plain words:** Gives the Mach number from the calibrated airspeed and the static pressure.
 
 **Call:** `double AeroBasic.machFromCas(double cas, double staticPressure)`; the `float` form has the same name.
 
 #### machFromCasAtAltitude
 
-**In plain words:** Calls the C function `mach_from_cas_at_altitude`. **Inputs:** `cas`, `altitude`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+**In plain words:** Gives the Mach number from the calibrated airspeed at a standard altitude.
 
 **Call:** `double AeroBasic.machFromCasAtAltitude(double cas, double altitude)`; the `float` form has the same name.
 
 #### machFromImpactPressure
 
-**In plain words:** Calls the C function `mach_from_impact_pressure`. **Inputs:** `qc`, `staticPressure`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+**In plain words:** Gives the Mach number from the impact pressure of air.
 
 **Call:** `double AeroBasic.machFromImpactPressure(double qc, double staticPressure)`; the `float` form has the same name.
 
 #### machFromImpactPressureGamma
 
-**In plain words:** Calls the C function `mach_from_impact_pressure_gamma`. **Inputs:** `qc`, `staticPressure`, `gamma`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+**In plain words:** Gives the Mach number from the impact pressure, for a ratio of specific heats `gamma`.
 
 **Call:** `double AeroBasic.machFromImpactPressureGamma(double qc, double staticPressure, double gamma)`; the `float` form has the same name.
 
 #### machFromTas
 
-**In plain words:** Calls the C function `mach_from_tas`. **Inputs:** `tas`, `temperature`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+**In plain words:** Gives the Mach number from the true airspeed.
 
 **Call:** `double AeroBasic.machFromTas(double tas, double temperature)`; the `float` form has the same name.
 
 #### reynoldsNumber
 
-**In plain words:** Calls the C function `reynolds_number`. **Inputs:** `density`, `speed`, `length`, `mu`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+**In plain words:** Gives the Reynolds number `rho V L / mu`.
 
 **Call:** `double AeroBasic.reynoldsNumber(double density, double speed, double length, double mu)`; the `float` form has the same name.
 
 #### reynoldsPerLength
 
-**In plain words:** Calls the C function `reynolds_per_length`. **Inputs:** `mach`, `staticPressure`, `temperature`, `mu`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+**In plain words:** Gives the Reynolds number per metre of air, `rho V / mu`, from the Mach number.
 
 **Call:** `double AeroBasic.reynoldsPerLength(double mach, double staticPressure, double temperature, double mu)`; the `float` form has the same name.
 
 #### staticTemperature
 
-**In plain words:** Calls the C function `static_temperature`. **Inputs:** `totalTemperature`, `mach`, `recoveryFactor`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+**In plain words:** Gives the static temperature from the total temperature, `T = Tt / (1 + r (g-1)/2 M^2)`.
 
 **Call:** `double AeroBasic.staticTemperature(double totalTemperature, double mach, double recoveryFactor)`; the `float` form has the same name.
 
 #### sutherlandViscosity
 
-**In plain words:** Calls the C function `sutherland_viscosity`. **Inputs:** `t`, `muRef`, `tRef`, `s`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+**In plain words:** Gives the dynamic viscosity from Sutherland's law.
 
 **Call:** `double AeroBasic.sutherlandViscosity(double t, double muRef, double tRef, double s)`; the `float` form has the same name.
 
 #### tasFromCas
 
-**In plain words:** Calls the C function `tas_from_cas`. **Inputs:** `cas`, `staticPressure`, `temperature`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+**In plain words:** Gives the true airspeed from the calibrated airspeed.
 
 **Call:** `double AeroBasic.tasFromCas(double cas, double staticPressure, double temperature)`; the `float` form has the same name.
 
 #### tasFromCasAtAltitude
 
-**In plain words:** Calls the C function `tas_from_cas_at_altitude`. **Inputs:** `cas`, `altitude`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+**In plain words:** Gives the true airspeed from the calibrated airspeed at a standard altitude.
 
 **Call:** `double AeroBasic.tasFromCasAtAltitude(double cas, double altitude)`; the `float` form has the same name.
 
 #### tasFromEas
 
-**In plain words:** Calls the C function `tas_from_eas`. **Inputs:** `eas`, `density`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+**In plain words:** Gives the true airspeed from the equivalent airspeed, `TAS = EAS sqrt(rho0/rho)`.
 
 **Call:** `double AeroBasic.tasFromEas(double eas, double density)`; the `float` form has the same name.
 
 #### tasFromMach
 
-**In plain words:** Calls the C function `tas_from_mach`. **Inputs:** `mach`, `temperature`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+**In plain words:** Gives the true airspeed `TAS = M sqrt(g R T)`.
 
 **Call:** `double AeroBasic.tasFromMach(double mach, double temperature)`; the `float` form has the same name.
 
 #### tasFromMachAtAltitude
 
-**In plain words:** Calls the C function `tas_from_mach_at_altitude`. **Inputs:** `mach`, `altitude`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+**In plain words:** Gives the true airspeed from the Mach number at a standard altitude.
 
 **Call:** `double AeroBasic.tasFromMachAtAltitude(double mach, double altitude)`; the `float` form has the same name.
 
 #### totalTemperature
 
-**In plain words:** Calls the C function `total_temperature`. **Inputs:** `staticTemperature`, `mach`, `recoveryFactor`. **Result:** one number in SI units. **Errors:** an input is not finite or is out of range.
+**In plain words:** Gives the total temperature `T (1 + r (g-1)/2 M^2)` of air.
 
 **Call:** `double AeroBasic.totalTemperature(double staticTemperature, double mach, double recoveryFactor)`; the `float` form has the same name.
 

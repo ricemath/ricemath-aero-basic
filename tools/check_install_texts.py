@@ -1,9 +1,8 @@
 """Reject stale registry-availability claims on current user pages."""
 
-from pathlib import Path
 import re
 import sys
-
+from pathlib import Path
 
 REGISTRY_CLAIM = re.compile(
     r"\bnot\s+(?:yet\s+)?(?:on|in)\s+"

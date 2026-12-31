@@ -22,7 +22,7 @@ end = java.index("## C coverage and exceptions")
 body = java[start:end]
 parts = re.split(r"(?m)^(?=### )", body)
 function_parts = {}
-for match in re.finditer(r"(?m)^### (\w+)\n.*?(?=^### |\Z)", functions, re.S):
+for match in re.finditer(r"(?m)^### (\w+)\n.*?(?=^### |\Z)", functions, re.DOTALL):
     if "**In plain words:**" in match.group(0):
         function_parts.setdefault(match.group(1), match.group(0))
 out = []
@@ -40,7 +40,7 @@ for part in parts:
     reference = function_parts.get(function_name)
     if reference:
         plain = re.search(
-            r"(?m)^\*\*In plain words:\*\* .*?(?=\n\n|\Z)", reference, re.S
+            r"(?m)^\*\*In plain words:\*\* .*?(?=\n\n|\Z)", reference, re.DOTALL
         )
         if plain:
             if re.search(r"(?m)^\*\*In plain words:\*\*", section):
@@ -49,7 +49,7 @@ for part in parts:
                     plain.group(0),
                     section,
                     count=1,
-                    flags=re.S,
+                    flags=re.DOTALL,
                 )
             else:
                 section = re.sub(
@@ -85,7 +85,7 @@ canonical = {}
 for part in re.split(r"^(?=#{1,6} )", functions, flags=re.MULTILINE):
     heading = re.match(r"#{1,6} +`?([A-Za-z_][A-Za-z0-9_]*)", part)
     plain = re.search(
-        r"(?m)^\*\*In plain words:\*\* .*?(?=\n\n|\Z)", part, re.S
+        r"(?m)^\*\*In plain words:\*\* .*?(?=\n\n|\Z)", part, re.DOTALL
     )
     if heading and plain:
         key = re.sub(r"[^a-z0-9]", "", heading.group(1).lower())
@@ -106,7 +106,7 @@ for index, part in enumerate(parts):
             plain,
             part,
             count=1,
-            flags=re.S,
+            flags=re.DOTALL,
         )
     else:
         parts[index] = re.sub(
