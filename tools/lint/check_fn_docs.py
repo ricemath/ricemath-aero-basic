@@ -77,6 +77,9 @@ def main() -> int:
     root = Path(__file__).resolve().parent.parent.parent
     bad = 0
     for path in sorted((root / "src").rglob("*.rs")):
+        # Generated forms link to the documentation of their plain function.
+        if "generated" in path.relative_to(root / "src").parts:
+            continue
         for number, text, missing in check_text(path.read_text(encoding="utf-8")):
             print(f"{path.relative_to(root)}:{number}: missing {', '.join(missing)}: {text}")
             bad += 1

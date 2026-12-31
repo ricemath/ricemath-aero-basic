@@ -3,6 +3,7 @@
 //! The emitter only prints; the generator owns `tests/data/plain_api.txt`.
 
 mod common;
+mod number_forms_support;
 
 use common::Case;
 use ricemath_aero_basic::{Error, Float, TrailingEdge};
@@ -47,6 +48,8 @@ fn rust_signatures(module: &str, text: &str, pins: &mut Pins) {
 
 fn signatures(root: &Path) -> std::io::Result<Pins> {
     let mut pins = Pins::new();
+    // Generated forms extend the API without changing its plain compatibility pins.
+    let generated = number_forms_support::generated_names();
     for entry in std::fs::read_dir(root.join("src"))? {
         let path = entry?.path();
         let module = path
@@ -94,7 +97,7 @@ fn signatures(root: &Path) -> std::io::Result<Pins> {
                     for name in names
                         .trim_end_matches('}')
                         .split(',')
-                        .filter(|s| !s.is_empty())
+                        .filter(|s| !s.is_empty() && !generated.contains(*s))
                     {
                         pins.insert(format!("export|{prefix}{name}"), String::new());
                     }

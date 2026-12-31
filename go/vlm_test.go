@@ -2,8 +2,11 @@ package aerobasic
 
 import (
 	"errors"
+	"io/fs"
 	"math"
+	"os"
 	"reflect"
+	"regexp"
 	"sort"
 	"strings"
 	"testing"
@@ -74,9 +77,31 @@ func TestVlmWorkspaceValidationAtTheExactLimit(t *testing.T) {
 	require(t, vlmCheck(6.0, 1, 0, 0.1, 2, 6) == nil && vlmCheck(6.0, 1, 0, 0.1, 2, 7) == nil, "6 and 7")
 }
 
+// Generated forms share the coverage of their plain Rust function.
+func generatedRustForms(t *testing.T) map[string]bool {
+	t.Helper()
+	dir := os.DirFS("../src/generated")
+	files, err := fs.ReadDir(dir, ".")
+	require(t, err == nil, err)
+	names := make(map[string]bool)
+	pattern := regexp.MustCompile(`(?m)^pub fn (\w+)`)
+	for _, file := range files {
+		if file.IsDir() || !strings.HasSuffix(file.Name(), ".rs") {
+			continue
+		}
+		text, err := fs.ReadFile(dir, file.Name())
+		require(t, err == nil, err)
+		for _, match := range pattern.FindAllStringSubmatch(string(text), -1) {
+			names[match[1]] = true
+		}
+	}
+	return names
+}
+
 func rustPublicFunctions(t *testing.T) []string {
 	src, err := readRepoFile(t, "../src/lib.rs")
 	require(t, err == nil, err)
+	generated := generatedRustForms(t)
 	var names []string
 	for _, line := range strings.Split(string(src), "\n") {
 		if !strings.HasPrefix(line, "pub use ") || !strings.HasSuffix(line, ";") {
@@ -84,7 +109,7 @@ func rustPublicFunctions(t *testing.T) []string {
 		}
 		_, list, _ := strings.Cut(line, "::")
 		for _, name := range strings.Split(strings.Trim(strings.TrimSuffix(list, ";"), "{} "), ",") {
-			if name = strings.TrimSpace(name); name != "" && name != "Error" && name != "Float" && name != "TrailingEdge" && name != "ExactNumber" && name != "Fraction" {
+			if name = strings.TrimSpace(name); name != "" && name != "Error" && name != "Float" && name != "TrailingEdge" && name != "ExactNumber" && name != "Fraction" && !generated[name] {
 				names = append(names, name)
 			}
 		}

@@ -191,3 +191,8 @@ pub fn reynolds_per_length<T: Float>(
     let v = mach.to_f64() * libm::sqrt(GAMMA * r * t);
     finite(T::from_f64(rho * v / mu.to_f64()))
 }
+
+#[rustfmt::skip]
+#[path = "generated/viscosity.rs"]
+mod forms;
+pub use forms::*;

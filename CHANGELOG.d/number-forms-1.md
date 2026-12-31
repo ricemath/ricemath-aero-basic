@@ -1,0 +1,2 @@
+- Add reviewed number-form lists for eighteen aerodynamics modules, exact rational arithmetic for eligible scalar formulas, and generated ratio wrappers with examples. Native generic functions retain f32 support; unsupported generated forms have explicit reasons in their lists.
+- Export generated forms beside their plain root APIs and keep documentation, citation, Go coverage and plain compatibility readers scoped to handwritten functions.

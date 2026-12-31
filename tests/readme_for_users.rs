@@ -1,5 +1,7 @@
 //! Checks that README.md, the crates.io page of the crate, is written for users of the crate.
 
+mod number_forms_support;
+
 const README: &str = include_str!("../README.md");
 
 /// Give the byte position of a heading line in the README.
@@ -100,6 +102,8 @@ fn releases_and_footer_are_present() {
 #[test]
 fn every_function_has_a_contract() {
     let root = include_str!("../src/lib.rs");
+    // Generated forms share the contract of their plain function.
+    let generated = number_forms_support::generated_names();
     for line in root.lines().filter(|line| line.starts_with("pub use ")) {
         let (_, names) = line.split_once("::").expect("re-export");
         for name in names
@@ -107,6 +111,7 @@ fn every_function_has_a_contract() {
             .split(',')
             .map(str::trim)
             .filter(|name| name.starts_with(char::is_lowercase))
+            .filter(|name| !generated.contains(*name))
         {
             let title = format!("\n### `{name}`\n");
             assert_eq!(README.matches(&title).count(), 1, "section for {name}");

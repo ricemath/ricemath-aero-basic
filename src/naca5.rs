@@ -323,3 +323,8 @@ pub use uncertain_forms::{
     Naca5CamberU, Naca5ConstantsU, Naca5SurfaceU, naca5_camber_propagate, naca5_camber_u,
     naca5_constants_propagate, naca5_constants_u, naca5_surface_propagate, naca5_surface_u,
 };
+
+#[rustfmt::skip]
+#[path = "generated/naca5.rs"]
+mod forms;
+pub use forms::*;
