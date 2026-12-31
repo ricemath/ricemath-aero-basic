@@ -8,7 +8,9 @@ use ricemath_aero_basic::atmosphere::*;
 use ricemath_aero_basic::lifting_line_general::*;
 use ricemath_aero_basic::naca5_reflexed::*;
 use ricemath_aero_basic::naca6::*;
-use ricemath_aero_basic::naca6_thickness::{Naca6Family, naca6_leading_edge_radius, naca6_surface, naca6_thickness, naca6_thickness_max};
+use ricemath_aero_basic::naca6_thickness::{
+    Naca6Family, naca6_leading_edge_radius, naca6_surface, naca6_thickness, naca6_thickness_max,
+};
 use ricemath_aero_basic::thwaites::*;
 use ricemath_aero_basic::viscosity::*;
 use ricemath_aero_basic::vlm_general::*;
@@ -76,22 +78,22 @@ const TE: TrailingEdge = TrailingEdge::Open;
 #[test]
 fn airspeed_functions() {
     sweeps! {
-        impact_pressure_gamma(m = 0.5, p = 101325.0, g = 1.4) => impact_pressure_gamma(m, p, g);
-        impact_pressure(m = 0.5, p = 101325.0) => impact_pressure(m, p);
-        mach_from_impact_pressure_gamma(q = 10000.0, p = 101325.0, g = 1.4) => mach_from_impact_pressure_gamma(q, p, g);
-        mach_from_impact_pressure(q = 10000.0, p = 101325.0) => mach_from_impact_pressure(q, p);
-        cas_from_mach(m = 0.5, p = 101325.0) => cas_from_mach(m, p);
-        mach_from_cas(c = 150.0, p = 101325.0) => mach_from_cas(c, p);
+        impact_pressure_gamma(m = 0.5, p = 101_325.0, g = 1.4) => impact_pressure_gamma(m, p, g);
+        impact_pressure(m = 0.5, p = 101_325.0) => impact_pressure(m, p);
+        mach_from_impact_pressure_gamma(q = 10000.0, p = 101_325.0, g = 1.4) => mach_from_impact_pressure_gamma(q, p, g);
+        mach_from_impact_pressure(q = 10000.0, p = 101_325.0) => mach_from_impact_pressure(q, p);
+        cas_from_mach(m = 0.5, p = 101_325.0) => cas_from_mach(m, p);
+        mach_from_cas(c = 150.0, p = 101_325.0) => mach_from_cas(c, p);
         tas_from_mach(m = 0.5, t = 288.15) => tas_from_mach(m, t);
         mach_from_tas(v = 150.0, t = 288.15) => mach_from_tas(v, t);
-        cas_from_tas(v = 150.0, p = 101325.0, t = 288.15) => cas_from_tas(v, p, t);
-        tas_from_cas(c = 150.0, p = 101325.0, t = 288.15) => tas_from_cas(c, p, t);
-        eas_from_mach(m = 0.5, p = 101325.0) => eas_from_mach(m, p);
+        cas_from_tas(v = 150.0, p = 101_325.0, t = 288.15) => cas_from_tas(v, p, t);
+        tas_from_cas(c = 150.0, p = 101_325.0, t = 288.15) => tas_from_cas(c, p, t);
+        eas_from_mach(m = 0.5, p = 101_325.0) => eas_from_mach(m, p);
         eas_from_tas(v = 150.0, d = 1.2) => eas_from_tas(v, d);
         tas_from_eas(v = 150.0, d = 1.2) => tas_from_eas(v, d);
-        eas_from_cas(c = 150.0, p = 101325.0) => eas_from_cas(c, p);
-        dynamic_pressure_gamma(m = 0.5, p = 101325.0, g = 1.4) => dynamic_pressure_gamma(m, p, g);
-        dynamic_pressure(m = 0.5, p = 101325.0) => dynamic_pressure(m, p);
+        eas_from_cas(c = 150.0, p = 101_325.0) => eas_from_cas(c, p);
+        dynamic_pressure_gamma(m = 0.5, p = 101_325.0, g = 1.4) => dynamic_pressure_gamma(m, p, g);
+        dynamic_pressure(m = 0.5, p = 101_325.0) => dynamic_pressure(m, p);
         dynamic_pressure_from_tas(v = 150.0, d = 1.2) => dynamic_pressure_from_tas(v, d);
         compressibility_ratio(m = 0.5) => compressibility_ratio(m);
         total_temperature(t = 288.15, m = 0.5, r = 0.9) => total_temperature(t, m, r);
@@ -121,7 +123,7 @@ fn atmosphere_and_viscosity_functions() {
         sutherland_viscosity(t = 288.15, mu = 1.716e-5, tr = 273.15, s = 110.4) => sutherland_viscosity(t, mu, tr, s);
         kinematic_viscosity(mu = 1.8e-5, d = 1.2) => kinematic_viscosity(mu, d);
         reynolds_number(d = 1.2, v = 50.0, l = 1.0, mu = 1.8e-5) => reynolds_number(d, v, l, mu);
-        reynolds_per_length(m = 0.5, p = 101325.0, t = 288.15, mu = 1.8e-5) => reynolds_per_length(m, p, t, mu);
+        reynolds_per_length(m = 0.5, p = 101_325.0, t = 288.15, mu = 1.8e-5) => reynolds_per_length(m, p, t, mu);
     }
 }
 
@@ -219,18 +221,34 @@ fn empty_and_wrong_length_lists() {
     let mut m = [1.0_f64; 3];
     run("solve_dense", &[], || solve_dense(&mut m, 2));
     run("solve_dense", &[], || solve_dense(&mut m, usize::MAX));
-    run("thwaites_theta", &[], || thwaites_theta::<f64>(&[], &[], 1e-5));
-    run("thwaites_theta", &[], || thwaites_theta(&[0.0, 1.0], &[1.0], 1e-5));
+    run("thwaites_theta", &[], || {
+        thwaites_theta::<f64>(&[], &[], 1e-5)
+    });
+    run("thwaites_theta", &[], || {
+        thwaites_theta(&[0.0, 1.0], &[1.0], 1e-5)
+    });
     let mut out: [[f64; 2]; 0] = [];
-    run("naca4_nodes", &[], || naca4_nodes(0.0, 0.0, 0.12, TE, &mut out));
+    run("naca4_nodes", &[], || {
+        naca4_nodes(0.0, 0.0, 0.12, TE, &mut out)
+    });
     let mut one = [[0.0_f64; 2]; 1];
-    run("naca4_nodes", &[], || naca4_nodes(0.0, 0.0, 0.12, TE, &mut one));
+    run("naca4_nodes", &[], || {
+        naca4_nodes(0.0, 0.0, 0.12, TE, &mut one)
+    });
     let mut work: [f64; 0] = [];
     let mut cp: [f64; 0] = [];
-    run("hess_smith", &[], || hess_smith(&[], 0.1, &mut work, &mut cp));
-    run("hess_smith", &[], || hess_smith(&[[0.0, 0.0]], 0.1, &mut work, &mut cp));
-    run("lifting_line", &[], || lifting_line(8.0, 0.5, 0.0, 0.0, 6.28, 8, &mut work));
-    run("lifting_line", &[], || lifting_line(8.0, 0.5, 0.0, 0.0, 6.28, usize::MAX, &mut work));
+    run("hess_smith", &[], || {
+        hess_smith(&[], 0.1, &mut work, &mut cp)
+    });
+    run("hess_smith", &[], || {
+        hess_smith(&[[0.0, 0.0]], 0.1, &mut work, &mut cp)
+    });
+    run("lifting_line", &[], || {
+        lifting_line(8.0, 0.5, 0.0, 0.0, 6.28, 8, &mut work)
+    });
+    run("lifting_line", &[], || {
+        lifting_line(8.0, 0.5, 0.0, 0.0, 6.28, usize::MAX, &mut work)
+    });
     run("lifting_line_general", &[], || {
         lifting_line_general(8.0, 0.5, &[], 6.28, &mut work)
     });
@@ -238,13 +256,20 @@ fn empty_and_wrong_length_lists() {
         lifting_line_nonlinear(8.0, 0.5, &[], |_, a: f64| a, [1e-8, 0.5], 5, &mut work)
     });
     run("vlm", &[], || vlm(8.0, 0.5, 0.0, 0.1, 4, &mut work));
-    run("vlm", &[], || vlm(8.0, 0.5, 0.0, 0.1, usize::MAX, &mut work));
+    run("vlm", &[], || {
+        vlm(8.0, 0.5, 0.0, 0.1, usize::MAX, &mut work)
+    });
     run("vlm_general", &[], || {
         vlm_general(8.0, 0.5, 0.0, 0.1, 0, 0, &VlmOptions::plain(), &mut work)
     });
     let slopes = [0.0; 3];
-    let options = VlmOptions { camber_slope: &slopes, ..VlmOptions::plain() };
-    run("vlm_general", &[], || vlm_general(8.0, 0.5, 0.0, 0.1, 4, 2, &options, &mut work));
+    let options = VlmOptions {
+        camber_slope: &slopes,
+        ..VlmOptions::plain()
+    };
+    run("vlm_general", &[], || {
+        vlm_general(8.0, 0.5, 0.0, 0.1, 4, 2, &options, &mut work)
+    });
 }
 
 // not here: batch_kernel: reports the name of a kernel; no numbers to test
