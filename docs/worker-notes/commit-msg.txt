@@ -1,6 +1,0 @@
-AERO-GO-MODULE-NAME-AND-ADA-PACKAGE-DATA: format the go/ada name test
-
-tests/go_ada_names.rs wrapped to rustfmt style so the lint passes.
-The focused test (cargo test --test go_ada_names) passes: 5 tests.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
