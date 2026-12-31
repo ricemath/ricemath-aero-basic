@@ -157,7 +157,7 @@ fn airfoil_functions() {
         naca5_constants(c = 0.3, p = 0.15) => naca5_constants(c, p);
         naca5_camber(c = 0.3, p = 0.15, x = 0.3) => naca5_camber(c, p, x);
         naca5_surface(c = 0.3, p = 0.15, t = 0.12, x = 0.3) => naca5_surface(c, p, t, x, TE);
-        naca5_reflex_constants(d = 231.0) => naca5_reflex_constants::<f64>(if d == 231.0 { 231 } else { 0 });
+        naca5_reflex_constants(d = 231.0) => naca5_reflex_constants::<f64>(if (d - 231.0).abs() < 0.5 { 231 } else { 0 });
         naca5_reflex_camber(c = 0.3, x = 0.3) => naca5_reflex_camber(231, c, x);
         naca5_reflex_surface(c = 0.3, t = 0.12, x = 0.3) => naca5_reflex_surface(231, c, t, x, TE);
         naca6_mean_line_g_h(a = 0.5) => naca6_mean_line_g_h(a);
@@ -202,11 +202,11 @@ fn solver_and_wing_functions() {
             lifting_line_nonlinear(ar, tp, &[a1, a2], |_, a| k * a, [1e-8, 0.5], 50, &mut work)
         };
         vlm(ar = 8.0, tp = 0.5, sw = 0.2, a = 0.05) => {
-            let mut work = [0.0; 4000];
+            let mut work = vec![0.0; 4000];
             vlm(ar, tp, sw, a, 4, &mut work)
         };
         vlm_general(ar = 8.0, tp = 0.5, sw = 0.2, a = 0.05, dih = 0.0, mx = 0.0) => {
-            let mut work = [0.0; 8000];
+            let mut work = vec![0.0; 8000];
             let options = VlmOptions { dihedral: dih, moment_ref: [mx, 0.0], ..VlmOptions::plain() };
             vlm_general(ar, tp, sw, a, 4, 2, &options, &mut work)
         };
