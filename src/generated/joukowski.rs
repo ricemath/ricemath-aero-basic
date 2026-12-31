@@ -57,4 +57,11 @@ mod tests {
         let big = joukowski_lift_ratio(9_007_199_254_740_993_i64, 0_i64, 0_i64);
         assert_eq!(big.err(), Some(number::refused("mux")));
     }
+
+    #[test]
+    fn joukowski_cp_forms() {
+        assert_eq!(joukowski_cp_ratio((1, 10), 0_i64, (1, 10), 1_i64), super::super::joukowski_cp(0.1, 0.0, 0.1, 1.0));
+        let big = joukowski_cp_ratio(9_007_199_254_740_993_i64, 0_i64, (1, 10), 1_i64);
+        assert_eq!(big.err(), Some(number::refused("mux")));
+    }
 }

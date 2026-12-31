@@ -24,8 +24,8 @@ mod tests {
 
     #[test]
     fn naca4_nodes_forms() {
-        assert_eq!(naca4_nodes_ratio(0_i64, 0_i64, (3, 25), TrailingEdge::Open, &mut out), super::super::naca4_nodes(0.0, 0.0, 0.12, TrailingEdge::Open, &mut out));
-        let big = naca4_nodes_ratio(9_007_199_254_740_993_i64, 0_i64, (3, 25), TrailingEdge::Open, &mut out);
+        assert_eq!(naca4_nodes_ratio(0_i64, 0_i64, (3, 25), TrailingEdge::Open, &mut [[0.0; 2]; 5]), super::super::naca4_nodes(0.0, 0.0, 0.12, TrailingEdge::Open, &mut [[0.0; 2]; 5]));
+        let big = naca4_nodes_ratio(9_007_199_254_740_993_i64, 0_i64, (3, 25), TrailingEdge::Open, &mut [[0.0; 2]; 5]);
         assert_eq!(big.err(), Some(number::refused("m")));
     }
 }

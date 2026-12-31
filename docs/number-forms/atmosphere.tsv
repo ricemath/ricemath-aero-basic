@@ -1,7 +1,7 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-standard_atmosphere	yes	native	-	rounded	yes		0.0_f64	?
-geopotential_altitude	yes	native	-	rounded	yes		10_000.0_f64, 6_356_766.0	?
-geometric_altitude	yes	native	-	rounded	yes		?	?
-pressure_altitude	yes	native	-	rounded	yes		?	?
-density_altitude	yes	native	-	rounded	yes		?	?
-prandtl_glauert	yes	native	-	rounded	yes		-0.6_f64, 0.6	?
+standard_atmosphere	yes	native	-	rounded	yes		0.0_f64	uncertain: to do
+geopotential_altitude	yes	native	-	exact	yes	r0 * z / (r0 + z)	10_000.0_f64, 6_356_766.0	uncertain: to do
+geometric_altitude	yes	native	-	exact	yes	r0 * h / (r0 - h)	10000.0, 6356766.0	uncertain: to do
+pressure_altitude	yes	native	-	rounded	yes		101325.0	uncertain: to do
+density_altitude	yes	native	-	rounded	yes		1.225	uncertain: to do
+prandtl_glauert	yes	native	-	rounded	yes		-0.6_f64, 0.6	uncertain: to do

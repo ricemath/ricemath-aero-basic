@@ -35,4 +35,18 @@ pub fn elliptic_wing_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn lifting_line_forms() {
+        let (mut work_f64, mut work_f32) = ([0.0; 20], [0.0; 20]);
+        assert_eq!(lifting_line_ratio(8_i64, (2, 5), (1, 10), 0_i64, 6_i64, 4, &mut work_f64), super::super::lifting_line(8.0, 0.4, 0.1, 0.0, 6.0, 4, &mut work_f64));
+        let big = lifting_line_ratio(9_007_199_254_740_993_i64, (2, 5), (1, 10), 0_i64, 6_i64, 4, &mut work_f64);
+        assert_eq!(big.err(), Some(number::refused("aspect_ratio")));
+    }
+
+    #[test]
+    fn elliptic_wing_forms() {
+        assert_eq!(elliptic_wing_ratio(8_i64, 6_i64, (1, 10)), super::super::elliptic_wing(8.0, 6.0, 0.1));
+        let big = elliptic_wing_ratio(9_007_199_254_740_993_i64, 6_i64, (1, 10));
+        assert_eq!(big.err(), Some(number::refused("aspect_ratio")));
+    }
 }

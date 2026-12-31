@@ -22,4 +22,11 @@ pub fn vlm_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn vlm_forms() {
+        let (mut work_f64, mut work_f32) = ([0.0; 20], [0.0; 20]);
+        assert_eq!(vlm_ratio(8_i64, (2, 5), (1, 5), (1, 10), 4, &mut work_f64), super::super::vlm(8.0, 0.4, 0.2, 0.1, 4, &mut work_f64));
+        let big = vlm_ratio(9_007_199_254_740_993_i64, (2, 5), (1, 5), (1, 10), 4, &mut work_f64);
+        assert_eq!(big.err(), Some(number::refused("aspect_ratio")));
+    }
 }

@@ -25,4 +25,11 @@ pub fn vlm_general_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn vlm_general_forms() {
+        let (mut work_f64, mut work_f32) = ([0.0; 20], [0.0; 20]);
+        assert_eq!(vlm_general_ratio(8_i64, (2, 5), (1, 5), (1, 10), 4, 1, &VlmOptions::default(), &mut work_f64), super::super::vlm_general(8.0, 0.4, 0.2, 0.1, 4, 1, &VlmOptions::default(), &mut work_f64));
+        let big = vlm_general_ratio(9_007_199_254_740_993_i64, (2, 5), (1, 5), (1, 10), 4, 1, &VlmOptions::default(), &mut work_f64);
+        assert_eq!(big.err(), Some(number::refused("aspect_ratio")));
+    }
 }

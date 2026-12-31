@@ -1,5 +1,5 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-naca6_thickness	yes	native	-	rounded	yes		Naca6Family::S64, 0.12_f64, 0.4	?
+naca6_thickness	yes	native	-	rounded	yes		Naca6Family::S64, 0.12_f64, 0.4	uncertain: to do
 naca6_thickness_max	yes	native	-	-	-			no real parameter
-naca6_leading_edge_radius	yes	native	-	rounded	yes		Naca6Family::S63, 0.09	?
-naca6_surface	yes	native	-	rounded	yes		Naca6Family::S64, 0.12_f64, 1.0, 0.4, 0.3	?
+naca6_leading_edge_radius	yes	native	-	rounded	yes		Naca6Family::S63, 0.09	uncertain: to do
+naca6_surface	yes	native	-	rounded	yes		Naca6Family::S64, 0.12_f64, 1.0, 0.4, 0.3	uncertain: to do

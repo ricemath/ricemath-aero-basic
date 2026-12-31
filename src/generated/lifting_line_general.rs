@@ -24,4 +24,11 @@ pub fn lifting_line_general_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn lifting_line_general_forms() {
+        let (mut work_f64, mut work_f32) = ([0.0; 20], [0.0; 20]);
+        assert_eq!(lifting_line_general_ratio(8_i64, (2, 5), &[(1, 10), (1, 10), (1, 10), (1, 10)], 6_i64, &mut work_f64, &mut [0.0; 64]), super::super::lifting_line_general(8.0, 0.4, &[0.1, 0.1, 0.1, 0.1], 6.0, &mut work_f64));
+        let big = lifting_line_general_ratio(9_007_199_254_740_993_i64, (2, 5), &[(1, 10), (1, 10), (1, 10), (1, 10)], 6_i64, &mut work_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("aspect_ratio")));
+    }
 }

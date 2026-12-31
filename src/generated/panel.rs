@@ -20,4 +20,12 @@ pub fn hess_smith_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn hess_smith_forms() {
+        let (mut work_f64, mut work_f32) = ([0.0; 20], [0.0; 20]);
+        let (mut cp_f64, mut cp_f32) = ([0.0; 3], [0.0; 3]);
+        assert_eq!(hess_smith_ratio(&[[1.0, 0.0], [0.0, -0.1], [0.0, 0.1], [1.0, 0.0]], (1, 10), &mut work_f64, &mut cp_f64), super::super::hess_smith(&[[1.0, 0.0], [0.0, -0.1], [0.0, 0.1], [1.0, 0.0]], 0.1, &mut work_f64, &mut cp_f64));
+        let big = hess_smith_ratio(&[[1.0, 0.0], [0.0, -0.1], [0.0, 0.1], [1.0, 0.0]], 9_007_199_254_740_993_i64, &mut work_f64, &mut cp_f64);
+        assert_eq!(big.err(), Some(number::refused("alpha")));
+    }
 }
