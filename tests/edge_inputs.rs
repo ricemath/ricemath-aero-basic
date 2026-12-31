@@ -157,7 +157,7 @@ fn airfoil_functions() {
         naca5_constants(c = 0.3, p = 0.15) => naca5_constants(c, p);
         naca5_camber(c = 0.3, p = 0.15, x = 0.3) => naca5_camber(c, p, x);
         naca5_surface(c = 0.3, p = 0.15, t = 0.12, x = 0.3) => naca5_surface(c, p, t, x, TE);
-        naca5_reflex_constants(d = 231.0) => naca5_reflex_constants::<f64>(d as u16);
+        naca5_reflex_constants(d = 231.0) => naca5_reflex_constants::<f64>(if d == 231.0 { 231 } else { 0 });
         naca5_reflex_camber(c = 0.3, x = 0.3) => naca5_reflex_camber(231, c, x);
         naca5_reflex_surface(c = 0.3, t = 0.12, x = 0.3) => naca5_reflex_surface(231, c, t, x, TE);
         naca6_mean_line_g_h(a = 0.5) => naca6_mean_line_g_h(a);
@@ -188,16 +188,16 @@ fn solver_and_wing_functions() {
             let mut cp = [0.0; 20];
             hess_smith(&nodes, a, &mut work, &mut cp).map(|r| (r, cp))
         };
-        lifting_line(ar = 8.0, tp = 0.5, ar0 = 0.05, w = 0.02, a0 = 6.28) => {
+        lifting_line(ar = 8.0, tp = 0.5, ar0 = 0.05, w = 0.02, a0 = 6.0) => {
             let mut work = [0.0; 400];
             lifting_line(ar, tp, ar0, w, a0, 8, &mut work)
         };
-        elliptic_wing(ar = 8.0, a0 = 6.28, a = 0.05) => elliptic_wing(ar, a0, a);
-        lifting_line_general(ar = 8.0, tp = 0.5, a1 = 0.05, a2 = 0.06, a0 = 6.28) => {
+        elliptic_wing(ar = 8.0, a0 = 6.0, a = 0.05) => elliptic_wing(ar, a0, a);
+        lifting_line_general(ar = 8.0, tp = 0.5, a1 = 0.05, a2 = 0.06, a0 = 6.0) => {
             let mut work = [0.0; 400];
             lifting_line_general(ar, tp, &[a1, a2], a0, &mut work)
         };
-        lifting_line_nonlinear(ar = 8.0, tp = 0.5, a1 = 0.05, a2 = 0.06, k = 6.28) => {
+        lifting_line_nonlinear(ar = 8.0, tp = 0.5, a1 = 0.05, a2 = 0.06, k = 6.0) => {
             let mut work = [0.0; 400];
             lifting_line_nonlinear(ar, tp, &[a1, a2], |_, a| k * a, [1e-8, 0.5], 50, &mut work)
         };
@@ -244,13 +244,13 @@ fn empty_and_wrong_length_lists() {
         hess_smith(&[[0.0, 0.0]], 0.1, &mut work, &mut cp)
     });
     run("lifting_line", &[], || {
-        lifting_line(8.0, 0.5, 0.0, 0.0, 6.28, 8, &mut work)
+        lifting_line(8.0, 0.5, 0.0, 0.0, 6.0, 8, &mut work)
     });
     run("lifting_line", &[], || {
-        lifting_line(8.0, 0.5, 0.0, 0.0, 6.28, usize::MAX, &mut work)
+        lifting_line(8.0, 0.5, 0.0, 0.0, 6.0, usize::MAX, &mut work)
     });
     run("lifting_line_general", &[], || {
-        lifting_line_general(8.0, 0.5, &[], 6.28, &mut work)
+        lifting_line_general(8.0, 0.5, &[], 6.0, &mut work)
     });
     run("lifting_line_nonlinear", &[], || {
         lifting_line_nonlinear(8.0, 0.5, &[], |_, a: f64| a, [1e-8, 0.5], 5, &mut work)

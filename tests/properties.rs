@@ -124,7 +124,7 @@ fn thwaites_lambda_scales_with_the_velocity_gradient() {
 
 #[test]
 fn joukowski_circle_maps_to_the_flat_plate_line() {
-    law(6, [(0.0, 6.28)], |[theta]| {
+    law(6, [(0.0, core::f64::consts::TAU)], |[theta]| {
         let [x, y] = joukowski_point(0.0, 0.0, theta).unwrap();
         close_abs("x", x, 2.0 * theta.cos(), 1e-12, 1.0);
         assert!(y.abs() <= 1e-12, "y: {y:e}");
@@ -148,9 +148,17 @@ fn lifting_line_general_lift_is_linear_in_the_angle() {
         8,
         [(4.0, 12.0), (0.3, 1.0), (0.01, 0.1), (0.01, 0.1)],
         |[ar, tp, a1, a2]| {
-            let mut work = [0.0; 400];
-            let one = lifting_line_general(ar, tp, &[a1, a2], 6.28, &mut work).unwrap();
-            let two = lifting_line_general(ar, tp, &[2.0 * a1, 2.0 * a2], 6.28, &mut work).unwrap();
+            let mut work = vec![0.0; 400];
+            let one =
+                lifting_line_general(ar, tp, &[a1, a2], core::f64::consts::TAU, &mut work).unwrap();
+            let two = lifting_line_general(
+                ar,
+                tp,
+                &[2.0 * a1, 2.0 * a2],
+                core::f64::consts::TAU,
+                &mut work,
+            )
+            .unwrap();
             close("cl", two[0], 2.0 * one[0], 1e-9);
         },
     );
@@ -266,7 +274,7 @@ fn panel_lift_of_a_symmetric_airfoil_is_odd_in_the_angle() {
     law_n(HEAVY, 17, [(0.06, 0.15), (0.01, 0.2)], |[t, a]| {
         let mut nodes = [[0.0; 2]; 31];
         naca4_nodes(0.0, 0.4, t, TE, &mut nodes).unwrap();
-        let mut work = [0.0; 3000];
+        let mut work = vec![0.0; 3000];
         let mut cp = [0.0; 30];
         let up = hess_smith(&nodes, a, &mut work, &mut cp).unwrap();
         let down = hess_smith(&nodes, -a, &mut work, &mut cp).unwrap();
@@ -295,7 +303,7 @@ fn vlm_lift_is_odd_in_the_angle_for_a_flat_wing() {
         19,
         [(4.0, 10.0), (0.4, 1.0), (0.0, 0.5), (0.01, 0.1)],
         |[ar, tp, sw, a]| {
-            let mut work = [0.0; 4000];
+            let mut work = vec![0.0; 4000];
             let up = vlm(ar, tp, sw, a, 4, &mut work).unwrap();
             let down = vlm(ar, tp, sw, -a, 4, &mut work).unwrap();
             close("cl", down[0], -up[0], 1e-9);
@@ -310,7 +318,7 @@ fn vlm_general_lift_is_odd_in_the_angle_for_a_flat_wing() {
         20,
         [(4.0, 10.0), (0.4, 1.0), (0.0, 0.5), (0.01, 0.1)],
         |[ar, tp, sw, a]| {
-            let mut work = [0.0; 8000];
+            let mut work = vec![0.0; 8000];
             let options = VlmOptions::plain();
             let up = vlm_general(ar, tp, sw, a, 4, 2, &options, &mut work).unwrap();
             let down = vlm_general(ar, tp, sw, -a, 4, 2, &options, &mut work).unwrap();
