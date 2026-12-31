@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-pub fn generated_names() -> BTreeSet<String> {
+pub(crate) fn generated_names() -> BTreeSet<String> {
     let directory = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/generated");
     std::fs::read_dir(directory)
         .into_iter()

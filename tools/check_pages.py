@@ -133,7 +133,8 @@ def crate_functions(root: Path) -> list[str]:
     # Generated forms share the user-page contract of the plain function.
     generated = set()
     for path in (root / "src/generated").glob("*.rs"):
-        generated.update(re.findall(r"^pub fn (\w+)", path.read_text(encoding="utf-8"), re.MULTILINE))
+        text = path.read_text(encoding="utf-8")
+        generated.update(re.findall(r"^pub fn (\w+)", text, re.MULTILINE))
     return sorted({n for n in names if re.fullmatch(r"[a-z][a-z0-9_]*", n)} - generated)
 
 
