@@ -1,0 +1,1 @@
+- Add the worked examples page `docs/pages/examples.md`: three tasks (a wing section outline, thin-airfoil lift at 4 degrees, lift and induced drag of a wing with aspect ratio 8), each with Rust and Python code and its printed result. `tests/doc_examples.rs` compiles the Rust blocks, runs them and fails when a printed result differs from the page.
