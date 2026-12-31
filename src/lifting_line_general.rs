@@ -261,8 +261,3 @@ fn coefficients_result<T: Float>(
         finite(-pa * second / T::from_u32(4))?,
     ])
 }
-
-#[rustfmt::skip]
-#[path = "generated/lifting_line_general.rs"]
-mod forms;
-pub use forms::*;

@@ -304,8 +304,3 @@ pub fn hess_smith<T: Float>(
     let g = pressures(nodes, u, work, cp)?;
     coefficients(nodes, u, g, cp)
 }
-
-#[rustfmt::skip]
-#[path = "generated/panel.rs"]
-mod forms;
-pub use forms::*;

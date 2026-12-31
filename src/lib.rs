@@ -87,6 +87,13 @@ pub use panel::hess_smith;
 pub use thin_airfoil::{thin_naca4, thin_naca4_fourier};
 pub use vlm::vlm;
 
+pub use joukowski::{joukowski_point_ratio, joukowski_lift_ratio, joukowski_cp_ratio};
+pub use lifting_line::{elliptic_wing_ratio};
+pub use naca4::{naca4_thickness_ratio, naca4_camber_ratio, naca4_surface_ratio, naca4_thickness_max_ratio};
+pub use naca5::{naca5_constants_ratio, naca5_camber_ratio};
+pub use nodes::{naca4_nodes_ratio};
+pub use thin_airfoil::{thin_naca4_ratio, thin_naca4_fourier_ratio};
+
 /// The crate version, from `Cargo.toml`.
 ///
 /// Provenance: not applicable; the value is set at build time from the manifest.
