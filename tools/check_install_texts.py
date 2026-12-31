@@ -9,6 +9,10 @@ REGISTRY_CLAIM = re.compile(
     r"(?:NuGet|Maven\s+Central|npm|CPAN|PyPI|crates\.io)\b",
     re.IGNORECASE,
 )
+INSTALL_COMMAND = re.compile(
+    r"(?:cargo\s+add|dotnet\s+add\s+package|Maven:\s+add|"
+    r"Gradle:\s+`implementation|npm\s+install|cpanm\s+)"
+)
 
 
 def user_pages(root: Path) -> list[Path]:
@@ -30,6 +34,10 @@ def faults(name: str, text: str) -> list[str]:
             continue
         if REGISTRY_CLAIM.search(line):
             errors.append(f"{name}:{number}: registry availability claim: {line.strip()}")
+    fallback = "If the registry does not have this version, build it from the source:"
+    position = text.find(fallback)
+    if position >= 0 and not INSTALL_COMMAND.search(text[:position]):
+        errors.append(f"{name}: install command must come before the source build steps")
     return errors
 
 
@@ -40,6 +48,12 @@ def self_test() -> int:
         return 1
     if faults("sample/README.md", "If the registry does not have this version, build it."):
         print("check_install_texts: install fallback was rejected", file=sys.stderr)
+        return 1
+    if not faults(
+        "sample/README.md",
+        "If the registry does not have this version, build it from the source:",
+    ):
+        print("check_install_texts: missing install command was accepted", file=sys.stderr)
         return 1
     print("check_install_texts: self-test ok")
     return 0
