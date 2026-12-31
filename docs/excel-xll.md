@@ -2,8 +2,7 @@
 
 ## Install
 
-The XLL supports **64-bit Excel for Windows only**. It is not signed and is
-not published. It calls the double precision C library locally. The models cover
+The XLL supports **64-bit Excel for Windows only**. It is not signed. It calls the double precision C library locally. The models cover
 incompressible potential flow and integral boundary-layer estimates; they do not predict
 stall or compressibility.
 

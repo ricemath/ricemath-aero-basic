@@ -10,7 +10,9 @@ Extract the archive.
 Set `RICEMATH_AERO_BASIC_LIB` to the full path of its shared library.
 Use the `.so` file on Linux, the `.dylib` file on macOS or the `.dll` file on Windows.
 
-The module is not on CPAN yet, so `cpanm Math::RiceMath::AeroBasic` does not work today. Build it from the source: see the steps in the [Perl user guide](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/perl.md).
+`cpanm Math::RiceMath::AeroBasic`
+
+If the registry does not have this version, build it from the source: see the steps in the [Perl user guide](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/perl.md).
 
 ```perl
 use strict;

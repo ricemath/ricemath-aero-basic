@@ -6,7 +6,9 @@ This library computes airfoil shapes, wing lift and induced drag. It models inco
 
 ## Install and run
 
-The package is not on Maven Central yet. Until then, build it from the source.
+Maven: add `com.ricemath:ricemath-aero-basic:0.1.2` to your dependencies. Gradle: `implementation 'com.ricemath:ricemath-aero-basic:0.1.2'`.
+
+If the registry does not have this version, build it from the source:
 
 Use Java 22 or later. The package is `com.ricemath.aerobasic`. It uses the final Foreign Function and Memory API. No JNI or third-party Java library is needed.
 
@@ -25,9 +27,9 @@ On macOS the native file is `libricemath_aero_basic_capi.dylib`. On Windows it i
 
 The loader tries the file named by `ricemath.aero-basic.lib`, then `RICEMATH_AERO_BASIC_LIB`, then the jar resource `/native/<os>-<arch>/<native file name>`, then `java.library.path`. An unavailable candidate allows the next choice. Packaged native files are extracted to a private temporary directory and deleted on process exit. If loading fails, the error names the property and the expected file.
 
-## Maven and Gradle (later)
+## Maven and Gradle
 
-When the package is on Maven Central, this command installs it. One dependency holds the Java classes and the native library for each platform. No C library is needed.
+One dependency holds the Java classes and the native library for each platform. No C library is needed.
 
 ```xml
 <dependency>

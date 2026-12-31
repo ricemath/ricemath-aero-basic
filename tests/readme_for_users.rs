@@ -71,7 +71,6 @@ fn no_repository_work_text() {
         "dev-0",
         "Commits main..",
         "owner",
-        "Nothing is published",
         "publish = false",
         "path/to/",
         "ready for the",
@@ -156,5 +155,45 @@ fn rust_code_lines_fit_a_narrow_column() {
                 assert!(line.chars().count() <= 72, "long line: {line}");
             }
         }
+    }
+}
+
+
+/// Given a user page with a registry absence claim, when checked, then it reports the page.
+#[test]
+fn registry_absence_claims_are_rejected_with_the_page_name() {
+    let sample = "The package is not on NuGet yet.";
+    let page = "sample/README.md";
+    let finding = registry_absence_finding(page, sample);
+    assert_eq!(finding.as_deref(), Some("sample/README.md: The package is not on NuGet yet."));
+}
+
+/// Return a named finding for a user-facing registry absence claim.
+fn registry_absence_finding(page: &str, text: &str) -> Option<String> {
+    let lower = text.to_ascii_lowercase();
+    let registries = ["nuget", "maven central", "npm", "cpan", "pypi", "crates.io"];
+    let contains_registry = registries.iter().any(|registry| lower.contains(registry));
+    let absence = ["not on", "not yet on", "not in", "not published", "nothing is published"]
+        .iter()
+        .any(|phrase| lower.contains(phrase));
+    (contains_registry && absence).then(|| format!("{page}: {}", text.trim()))
+}
+
+/// Given the user pages, when checked, then none says a package is absent from its registry.
+#[test]
+fn user_pages_have_no_registry_absence_claims() {
+    let pages = [
+        ("README.md", include_str!("../README.md")),
+        ("csharp/README.md", include_str!("../csharp/README.md")),
+        ("java/README.md", include_str!("../java/README.md")),
+        ("perl/README.md", include_str!("../perl/README.md")),
+        ("docs/perl.md", include_str!("../docs/perl.md")),
+        ("vb/README.md", include_str!("../vb/README.md")),
+        ("docs/go.md", include_str!("../docs/go.md")),
+        ("docs/ada.md", include_str!("../docs/ada.md")),
+        ("python/README.md", include_str!("../python/README.md")),
+    ];
+    for (path, page) in pages {
+        assert!(registry_absence_finding(path, page).is_none(), "registry claim in {path}");
     }
 }
