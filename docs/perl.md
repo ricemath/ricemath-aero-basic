@@ -8,7 +8,7 @@ This page is for Perl users. The Perl module is `Math::RiceMath::AeroBasic`. It 
 
 ## Install
 
-`cpanm Math::RiceMath::AeroBasic`
+`cpanm Math::RiceMath::AeroBasic@v0.1.2`
 
 If the registry does not have this version, build it from the source: do these steps in a copy of this repository:
 

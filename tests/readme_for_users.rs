@@ -170,13 +170,15 @@ fn registry_absence_claims_are_rejected_with_the_page_name() {
 
 /// Return a named finding for a user-facing registry absence claim.
 fn registry_absence_finding(page: &str, text: &str) -> Option<String> {
-    let lower = text.to_ascii_lowercase();
     let registries = ["nuget", "maven central", "npm", "cpan", "pypi", "crates.io"];
-    let contains_registry = registries.iter().any(|registry| lower.contains(registry));
-    let absence = ["not on", "not yet on", "not in", "not published", "nothing is published"]
-        .iter()
-        .any(|phrase| lower.contains(phrase));
-    (contains_registry && absence).then(|| format!("{page}: {}", text.trim()))
+    let absence = ["not on", "not yet on", "not in", "not published", "nothing is published"];
+    text.lines().find_map(|line| {
+        let lower = line.to_ascii_lowercase();
+        let contains_registry = registries.iter().any(|registry| lower.contains(registry));
+        let claims_absence = absence.iter().any(|phrase| lower.contains(phrase));
+        (contains_registry && claims_absence)
+            .then(|| format!("{page}: {}", line.trim()))
+    })
 }
 
 /// Given the user pages, when checked, then none says a package is absent from its registry.

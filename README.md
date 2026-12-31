@@ -20,7 +20,7 @@ A native Ada 2022 port is in `ada/` (Alire crate `ricemath_aero_basic`); see [do
 
 ## Install
 
-Install the Rust crate with `cargo add ricemath-aero-basic`. If the registry does not have this version, build it from the source: use a copy of this repository with `cargo add ricemath-aero-basic --path <path of the copy>`. Or add `ricemath-aero-basic = "0.1"` to `[dependencies]` in `Cargo.toml`.
+Install the Rust crate with `cargo add ricemath-aero-basic@0.1.2`. If the registry does not have this version, build it from the source: use a copy of this repository with `cargo add ricemath-aero-basic --path <path of the copy>`. Or add `ricemath-aero-basic = "0.1"` to `[dependencies]` in `Cargo.toml`.
 
 Install the Perl module with `cpanm Math::RiceMath::AeroBasic`. If the registry does not have this version, build it from the source: see [docs/perl.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/perl.md).
 
