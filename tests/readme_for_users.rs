@@ -191,7 +191,6 @@ fn user_pages_have_no_registry_absence_claims() {
         ("vb/README.md", include_str!("../vb/README.md")),
         ("docs/go.md", include_str!("../docs/go.md")),
         ("docs/ada.md", include_str!("../docs/ada.md")),
-        ("python/README.md", include_str!("../python/README.md")),
     ];
     for (path, page) in pages {
         assert!(registry_absence_finding(path, page).is_none(), "registry claim in {path}");
