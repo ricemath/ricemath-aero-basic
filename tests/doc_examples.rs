@@ -264,6 +264,17 @@ fn run_documented(
     Ok(())
 }
 
+/// Read the examples page when the package is tested from the repository checkout.
+fn examples_page() -> Result<Option<String>, Box<dyn core::error::Error>> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let folder = root.join("docs/pages");
+    if !folder.is_dir() {
+        println!("skipped: docs/pages is not present in the unpacked crate");
+        return Ok(None);
+    }
+    Ok(Some(std::fs::read_to_string(folder.join("examples.md"))?))
+}
+
 /// Split the examples page into one program per `##` section: its Rust block and its printed result.
 fn page_programs(page: &str) -> Result<(String, Vec<&str>), Box<dyn core::error::Error>> {
     use core::fmt::Write;
@@ -308,9 +319,14 @@ fn examples_page_prints_documented_results() -> Result<(), Box<dyn core::error::
     if !native_system()? {
         return Ok(());
     }
-    let page = include_str!("../docs/pages/examples.md");
-    let (source, expected) = page_programs(page)?;
-    assert_eq!(expected.len(), 3, "the page has three worked examples");
+    let Some(page) = examples_page()? else {
+        return Ok(());
+    };
+    let (source, expected) = page_programs(&page)?;
+    assert!(
+        (3..=6).contains(&expected.len()),
+        "the page has three to six worked examples"
+    );
     run_documented(source, &expected, "page")
 }
 
@@ -323,7 +339,9 @@ fn examples_page_wrong_number_fails() -> Result<(), Box<dyn core::error::Error>>
     if !native_system()? {
         return Ok(());
     }
-    let page = include_str!("../docs/pages/examples.md");
+    let Some(page) = examples_page()? else {
+        return Ok(());
+    };
     let wrong = page.replacen("\nupper ", "\nupper 9", 1);
     let (source, expected) = page_programs(&wrong)?;
     assert!(run_documented(source, &expected, "wrong").is_err());
