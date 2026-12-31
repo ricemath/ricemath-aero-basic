@@ -78,4 +78,39 @@ example = Path("target/csharp/example.out")
 output = example.read_text(encoding="utf-8") if example.exists() else "pending\n"
 page = head.replace("@LANGUAGES@", bar).replace("@OUTPUT@", output)
 page = page.replace("@FUNCTIONS@", "\n".join(out)).replace("@FOOTER@", footer)
+
+# The Java page groups some functions under nested headings. Normalize the
+# canonical descriptions by name so every generated C# section stays aligned.
+canonical = {}
+for part in re.split(r"^(?=#{1,6} )", functions, flags=re.MULTILINE):
+    heading = re.match(r"#{1,6} +`?([A-Za-z_][A-Za-z0-9_]*)", part)
+    plain = re.search(
+        r"(?m)^\*\*In plain words:\*\* .*?(?=\n\n|\Z)", part, re.S
+    )
+    if heading and plain:
+        key = re.sub(r"[^a-z0-9]", "", heading.group(1).lower())
+        canonical.setdefault(key, plain.group(0))
+
+parts = re.split(r"(?m)^(?=#{1,6} )", page)
+for index, part in enumerate(parts):
+    heading = re.match(r"#{1,6} +`?([A-Za-z_][A-Za-z0-9_]*)", part)
+    if not heading:
+        continue
+    key = re.sub(r"[^a-z0-9]", "", heading.group(1).lower())
+    plain = canonical.get(key)
+    if plain is None:
+        continue
+    if re.search(r"(?m)^\*\*In plain words:\*\*", part):
+        parts[index] = re.sub(
+            r"(?m)^\*\*In plain words:\*\* .*?(?=\n\n|\Z)",
+            plain,
+            part,
+            count=1,
+            flags=re.S,
+        )
+    else:
+        parts[index] = re.sub(
+            r"(?m)^(#{1,6} +[^\n]+\n)", r"\1\n" + plain + "\n", part, count=1
+        )
+page = "".join(parts)
 Path("csharp/README.md").write_text(page, encoding="utf-8")
