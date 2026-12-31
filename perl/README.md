@@ -45,4 +45,4 @@ a `Math::RiceMath::AeroBasic::Error` object.
 | `lifting_line_nonlinear(aspect_ratio, taper, \@alphas, \&section, undef, damping, tolerance, max_steps, \@work)` | `section->(station, angle)`; `work` has `2 * n` entries | `cl`, `cdi`, `roll` |
 
 An exception in `section` is caught. It gives an error of kind `not_finite`.
-The example outputs of these calls are not on this page yet.
+For example outputs of these calls, see the [Perl user guide](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/perl.md).

@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 
 java = Path("java/README.md").read_text(encoding="utf-8")
+functions = Path("docs/pages/functions.md").read_text(encoding="utf-8")
 gen = Path("csharp/src/Aero.g.cs").read_text(encoding="utf-8")
 sigs = {}
 for m in re.finditer(r"public static ([^\n(]+?) (\w+)\(([^)]*(?:\([^)]*\)[^)]*)*)\)\s*\n", gen):
@@ -20,6 +21,10 @@ start = java.index("### naca4Thickness")
 end = java.index("## C coverage and exceptions")
 body = java[start:end]
 parts = re.split(r"(?m)^(?=### )", body)
+function_parts = {
+    match.group(1): match.group(0)
+    for match in re.finditer(r"(?m)^### (\w+)\n.*?(?=^### |\Z)", functions, re.S)
+}
 out = []
 for part in parts:
     head = re.match(r"### (\w+)", part)
@@ -31,6 +36,19 @@ for part in parts:
     pascal = name[0].upper() + name[1:]
     sig = sigs.get(name.lower())
     section = re.sub(r"(?m)^### \w+", "### " + pascal, part, count=1)
+    reference = function_parts.get(name)
+    if reference:
+        plain = re.search(
+            r"(?m)^\*\*In plain words:\*\* .*?(?=\n\n|\Z)", reference, re.S
+        )
+        if plain:
+            section = re.sub(
+                r"(?m)^\*\*In plain words:\*\* .*?(?=\n\n|\Z)",
+                plain.group(0),
+                section,
+                count=1,
+                flags=re.S,
+            )
     if sig:
         section = re.sub(r"\*\*Call:\*\* `[^\n]*`\.", f"**Call:** `{sig}`.", section)
     section = section.replace("AeroBasicException", "AeroBasicException").replace("Java", "C#")
