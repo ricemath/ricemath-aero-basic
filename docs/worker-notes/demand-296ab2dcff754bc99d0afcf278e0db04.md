@@ -1,0 +1,1 @@
+Inspect current crate exports, shared Fraction API, error constructors, and gate lint commands. Adapt requested exact-number module to this crate, preserving existing APIs and project file-part rules. Add focused unit coverage, update root docs and changelog parts, then run focused Rust and lint checks within session limits.
