@@ -98,8 +98,8 @@ case "$script_dir" in
 esac
 cd "$script_dir/.."
 require_tools \
-  bash sh awk basename cat cp cut diff dirname env find git grep head ls mkdir mktemp \
-  nice nm pkg-config readlink sed sort tail tar tee touch tr uname \
+  bash sh awk basename cat cp cut diff dirname env find git grep chmod sha256sum ld as ar head ls mkdir mktemp \
+  nm pkg-config readlink sed sort tail tar tee touch tr uname \
   c++ cargo clang-tidy cppcheck dotnet g++ gcc gnat gnatcheck gnatformat gnatprove \
   gprbuild gprls javac java javadoc jar node ruff rustc rustup tsc python3 \
   cc qemu-aarch64 aarch64-linux-gnu-gcc pyright maturin perl prove make R Rscript \
@@ -323,7 +323,7 @@ try:
     for name in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
         found = shutil.which(name)
         if found is None:
-            fail(f"required tool {name} is not installed")
+            fail(f"MISSING TOOL: {name}")
         os.symlink(found, bindir / name)
     for name in ("python3", "node", "git"):
         stub = bindir / name

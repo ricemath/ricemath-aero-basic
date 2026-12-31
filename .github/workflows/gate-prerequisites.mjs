@@ -13,7 +13,7 @@ const gate = join(root, 'tools', 'gate.sh');
 
 const TOOLS = [
   'bash', 'sh', 'awk', 'basename', 'cat', 'cp', 'cut', 'diff', 'dirname', 'env', 'find',
-  'git', 'grep', 'head', 'ls', 'mkdir', 'mktemp', 'nice', 'nm', 'pkg-config', 'readlink',
+  'git', 'grep', 'chmod', 'sha256sum', 'ld', 'as', 'ar', 'head', 'ls', 'mkdir', 'mktemp', 'nm', 'pkg-config', 'readlink',
   'sed', 'sort', 'tail', 'tar', 'tee', 'touch', 'tr', 'uname',
   'c++', 'cargo', 'clang-tidy', 'cppcheck', 'dotnet', 'g++', 'gcc', 'gnat', 'gnatcheck',
   'gnatformat', 'gnatprove', 'gprbuild', 'gprls', 'javac', 'java', 'javadoc', 'jar',
@@ -254,14 +254,7 @@ test('named steps keep no skip path for a missing tool or Rust target', () => {
   assert.equal(text.includes('rustup target list | grep'), false);
   assert.equal(text.includes('SKIPPED: rust target'), false);
   const skips = text.split('\n').filter((line) => line.includes('SKIPPED'));
-  assert.deepEqual(skips, [
-    '  echo "SKIPPED: qemu-aarch64 or aarch64-linux-gnu-gcc is not installed"',
-    'else echo "SKIPPED: excel/tools/addin.mjs is not present yet"; fi',
-    'else echo "SKIPPED: excel/manifest.xml is not present yet"; fi',
-    'else echo "SKIPPED: excel/tools/addin.mjs is not present yet"; fi',
-    '  echo "SKIPPED: go is not installed; $1"',
-    '  echo "SKIPPED: cc is not installed; Go race detector and cgo package"',
-  ]);
+  assert.deepEqual(skips, []);
 });
 
 function runRelease(citation, zenodo) {
