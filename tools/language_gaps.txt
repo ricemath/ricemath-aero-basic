@@ -39,19 +39,16 @@ hess_smith_f32: ada excel excel-xll matlab r wasm
 impact_pressure_at_altitude_f32: ada excel excel-xll go matlab r wasm
 impact_pressure_f32: ada excel excel-xll go matlab r wasm
 impact_pressure_gamma_f32: ada excel excel-xll go matlab r wasm
-joukowski_cp: ada
 joukowski_cp_f32: ada excel excel-xll matlab r wasm
 joukowski_cp_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 joukowski_cp_propagate: ada cobol excel excel-xll matlab perl r
 joukowski_cp_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
 joukowski_cp_u: ada cobol csharp fortran java matlab perl r wasm
-joukowski_lift: ada
 joukowski_lift_f32: ada excel excel-xll matlab r wasm
 joukowski_lift_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 joukowski_lift_propagate: ada cobol excel excel-xll matlab perl r
 joukowski_lift_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
 joukowski_lift_u: ada cobol csharp fortran java matlab perl r wasm
-joukowski_point: ada
 joukowski_point_f32: ada excel excel-xll matlab r wasm
 joukowski_point_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 joukowski_point_propagate: ada cobol excel excel-xll matlab perl r
@@ -93,23 +90,19 @@ mach_from_impact_pressure_propagate: ada cobol excel excel-xll go matlab perl r
 mach_from_impact_pressure_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
 mach_from_impact_pressure_u: ada cobol csharp fortran java matlab perl r wasm
 mach_from_tas_f32: ada excel excel-xll go matlab r wasm
-naca4_camber: ada
 naca4_camber_f32: ada excel excel-xll matlab r wasm
 naca4_camber_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 naca4_camber_propagate: ada cobol excel excel-xll matlab perl r
 naca4_camber_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
 naca4_camber_u: ada cobol csharp fortran java matlab perl r wasm
 naca4_nodes_f32: ada excel excel-xll matlab r wasm
-naca4_surface: ada
 naca4_surface_f32: ada excel excel-xll matlab r wasm
 naca4_surface_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 naca4_surface_propagate: ada cobol excel excel-xll matlab perl r
 naca4_surface_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
 naca4_surface_u: ada cobol csharp fortran java matlab perl r wasm
-naca4_thickness: ada
 naca4_thickness_f32: ada excel excel-xll matlab r wasm
 naca4_thickness_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
-naca4_thickness_max: ada
 naca4_thickness_max_f32: ada excel excel-xll matlab r wasm
 naca4_thickness_max_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 naca4_thickness_max_propagate: ada cobol excel excel-xll matlab perl r
@@ -160,7 +153,7 @@ naca6_mean_line_propagate: ada cobol excel excel-xll matlab perl r
 naca6_mean_line_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
 naca6_mean_line_u: ada cobol csharp fortran java matlab perl r wasm
 naca6_surface_f32: ada excel excel-xll go matlab r wasm
-naca6_thickness_f32: ada excel excel-xll go matlab r wasm
+naca6_thickness_f32: excel excel-xll go matlab r wasm
 naca6_thickness_max_f32: ada excel excel-xll go matlab r wasm
 prandtl_glauert_f32: ada excel excel-xll go matlab r wasm
 pressure_altitude_f32: ada excel excel-xll go matlab r wasm
@@ -211,6 +204,6 @@ total_temperature_propagate: ada cobol excel excel-xll go matlab perl r
 total_temperature_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
 total_temperature_u: ada cobol csharp fortran java matlab perl r wasm
 version: cobol excel-xll
-vlm_f32: ada excel excel-xll matlab r wasm
+vlm_f32: excel excel-xll matlab r wasm
 vlm_general: cobol
 vlm_general_f32: ada excel excel-xll go matlab r wasm
