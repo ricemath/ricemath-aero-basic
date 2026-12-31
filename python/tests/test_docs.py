@@ -11,6 +11,7 @@ import pyrmathaerobasic as aero
 from support import ROOT
 
 README = ROOT / "python/README.md"
+EXAMPLES = ROOT / "docs/pages/examples.md"
 GUIDES = [
     ROOT / f"docs/python{name}.md" for name in ("", "-install", "-notes", "-wheels", "-release")
 ]
@@ -40,6 +41,15 @@ def test_guide_examples_run() -> None:
     assert run(codes[1]) == "101325\n-0.75\n"
     for code in codes:
         run(code)
+
+
+def test_worked_examples_run_and_match_results() -> None:
+    """Each Python block of the worked examples prints its adjacent result."""
+    text = EXAMPLES.read_text(encoding="utf-8")
+    codes = blocks(text, "python")
+    expected = blocks(text, "text")
+    assert len(codes) == len(expected) == 3
+    assert [run(code) for code in codes] == expected
 
 
 def test_example_program() -> None:

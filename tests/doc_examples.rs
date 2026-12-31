@@ -186,7 +186,6 @@ fn native_system() -> Result<bool, Box<dyn core::error::Error>> {
 /// Given every README example, when compiled and run, then stdout equals its next output block.
 #[test]
 fn readme_examples_print_documented_results() -> Result<(), Box<dyn core::error::Error>> {
-    use std::process::Command;
     if !tool_present::tool_present("cc", "--version") {
         return Ok(());
     }
@@ -196,6 +195,16 @@ fn readme_examples_print_documented_results() -> Result<(), Box<dyn core::error:
 
     let (source, expected) = readme_programs(include_str!("../README.md"))?;
     assert_eq!(expected.len(), 21, "two quick starts and 19 functions");
+    run_documented(source, &expected, "readme")
+}
+
+/// Compile the example programs and compare each printed result with its documented block.
+fn run_documented(
+    source: String,
+    expected: &[&str],
+    label: &str,
+) -> Result<(), Box<dyn core::error::Error>> {
+    use std::process::Command;
     let executable = std::env::current_exe()?;
     let profile = executable
         .ancestors()
@@ -212,7 +221,7 @@ fn readme_examples_print_documented_results() -> Result<(), Box<dyn core::error:
             })
         })
         .ok_or("missing crate library")?;
-    let directory = std::env::temp_dir().join(format!("aero-readme-{}", std::process::id()));
+    let directory = std::env::temp_dir().join(format!("aero-{label}-{}", std::process::id()));
     std::fs::create_dir_all(&directory)?;
     let input = directory.join("examples.rs");
     let binary = directory.join(format!("examples{}", std::env::consts::EXE_SUFFIX));
@@ -245,12 +254,97 @@ fn readme_examples_print_documented_results() -> Result<(), Box<dyn core::error:
             "example {index}: {}",
             String::from_utf8_lossy(&output.stderr)
         );
-        assert_eq!(
-            String::from_utf8(output.stdout)?,
-            *expected,
-            "example {index}"
-        );
+        let actual = String::from_utf8(output.stdout)?;
+        if actual != *expected {
+            return Err(
+                format!("example {index} prints {actual:?}, page says {expected:?}").into(),
+            );
+        }
     }
+    Ok(())
+}
+
+/// Read the examples page when the package is tested from the repository checkout.
+fn examples_page() -> Result<Option<String>, Box<dyn core::error::Error>> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let folder = root.join("docs/pages");
+    if !folder.is_dir() {
+        println!("skipped: docs/pages is not present in the unpacked crate");
+        return Ok(None);
+    }
+    Ok(Some(std::fs::read_to_string(folder.join("examples.md"))?))
+}
+
+/// Split the examples page into one program per `##` section: its Rust block and its printed result.
+fn page_programs(page: &str) -> Result<(String, Vec<&str>), Box<dyn core::error::Error>> {
+    use core::fmt::Write;
+
+    let mut source = String::new();
+    let mut expected = Vec::new();
+    for (index, section) in page.split("\n## ").skip(1).enumerate() {
+        let (_, after_open) = section
+            .split_once("```rust\n")
+            .ok_or("example needs a Rust block")?;
+        let (body, rest) = after_open.split_once("```").ok_or("unclosed Rust block")?;
+        let (_, after_text) = rest
+            .split_once("```text\n")
+            .ok_or("example needs a printed result")?;
+        let (output, _) = after_text
+            .split_once("```")
+            .ok_or("unclosed printed result")?;
+        expected.push(output);
+        writeln!(
+            source,
+            "mod example_{index} {{ {} }}",
+            body.replace("fn main()", "pub fn main()")
+        )?;
+    }
+    if expected.is_empty() {
+        return Err("examples page has no examples".into());
+    }
+    source.push_str("fn main() -> Result<(), ricemath_aero_basic::Error> { match std::env::args().nth(1).as_deref() {");
+    for index in 0..expected.len() {
+        write!(source, "Some(\"{index}\") => example_{index}::main(),")?;
+    }
+    source.push_str("_ => Ok(()) } }");
+    Ok((source, expected))
+}
+
+/// Given the examples page, when each example is compiled and run, then each printed result matches.
+#[test]
+fn examples_page_prints_documented_results() -> Result<(), Box<dyn core::error::Error>> {
+    if !tool_present::tool_present("cc", "--version") {
+        return Ok(());
+    }
+    if !native_system()? {
+        return Ok(());
+    }
+    let Some(page) = examples_page()? else {
+        return Ok(());
+    };
+    let (source, expected) = page_programs(&page)?;
+    assert!(
+        (3..=6).contains(&expected.len()),
+        "the page has three to six worked examples"
+    );
+    run_documented(source, &expected, "page")
+}
+
+/// Given the examples page with one wrong printed number, when run, then the check fails.
+#[test]
+fn examples_page_wrong_number_fails() -> Result<(), Box<dyn core::error::Error>> {
+    if !tool_present::tool_present("cc", "--version") {
+        return Ok(());
+    }
+    if !native_system()? {
+        return Ok(());
+    }
+    let Some(page) = examples_page()? else {
+        return Ok(());
+    };
+    let wrong = page.replacen("\nupper ", "\nupper 9", 1);
+    let (source, expected) = page_programs(&wrong)?;
+    assert!(run_documented(source, &expected, "wrong").is_err());
     Ok(())
 }
 
