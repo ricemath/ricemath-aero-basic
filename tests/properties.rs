@@ -14,6 +14,8 @@ use ricemath_aero_basic::vlm_general::*;
 use ricemath_aero_basic::*;
 
 const CASES: u32 = 2000;
+/// Cases of a law that solves a large system (the test stays under one minute in a debug build).
+const HEAVY: u32 = 300;
 const TE: TrailingEdge = TrailingEdge::Open;
 
 /// The xorshift64 generator. Each test has its own fixed seed.
@@ -32,8 +34,13 @@ impl Random {
 
 /// Runs a law with `N` random numbers in the given limits.
 fn law<const N: usize>(seed: u64, limits: [(f64, f64); N], check: impl Fn([f64; N])) {
+    law_n(CASES, seed, limits, check);
+}
+
+/// Like `law` with a chosen number of cases, for the laws that solve a large system.
+fn law_n<const N: usize>(cases: u32, seed: u64, limits: [(f64, f64); N], check: impl Fn([f64; N])) {
     let mut random = Random(seed);
-    for _ in 0..CASES {
+    for _ in 0..cases {
         check(limits.map(|(low, high)| random.number(low, high)));
     }
 }
@@ -114,7 +121,7 @@ fn lifting_line_elliptic_wing_lift_is_linear_and_drag_is_quadratic() {
 
 #[test]
 fn lifting_line_general_lift_is_linear_in_the_angle() {
-    law(8, [(4.0, 12.0), (0.3, 1.0), (0.01, 0.1), (0.01, 0.1)], |[ar, tp, a1, a2]| {
+    law_n(HEAVY, 8, [(4.0, 12.0), (0.3, 1.0), (0.01, 0.1), (0.01, 0.1)], |[ar, tp, a1, a2]| {
         let mut work = [0.0; 400];
         let one = lifting_line_general(ar, tp, &[a1, a2], 6.28, &mut work).unwrap();
         let two = lifting_line_general(ar, tp, &[2.0 * a1, 2.0 * a2], 6.28, &mut work).unwrap();
@@ -209,7 +216,7 @@ fn nodes_of_a_symmetric_airfoil_mirror_about_the_chord() {
 
 #[test]
 fn panel_lift_of_a_symmetric_airfoil_is_odd_in_the_angle() {
-    law(17, [(0.06, 0.15), (0.01, 0.2)], |[t, a]| {
+    law_n(HEAVY, 17, [(0.06, 0.15), (0.01, 0.2)], |[t, a]| {
         let mut nodes = [[0.0; 2]; 31];
         naca4_nodes(0.0, 0.4, t, TE, &mut nodes).unwrap();
         let mut work = [0.0; 3000];
@@ -231,7 +238,7 @@ fn thin_airfoil_lift_slope_is_two_pi() {
 
 #[test]
 fn vlm_lift_is_odd_in_the_angle_for_a_flat_wing() {
-    law(19, [(4.0, 10.0), (0.4, 1.0), (0.0, 0.5), (0.01, 0.1)], |[ar, tp, sw, a]| {
+    law_n(HEAVY, 19, [(4.0, 10.0), (0.4, 1.0), (0.0, 0.5), (0.01, 0.1)], |[ar, tp, sw, a]| {
         let mut work = [0.0; 4000];
         let up = vlm(ar, tp, sw, a, 4, &mut work).unwrap();
         let down = vlm(ar, tp, sw, -a, 4, &mut work).unwrap();
@@ -241,7 +248,7 @@ fn vlm_lift_is_odd_in_the_angle_for_a_flat_wing() {
 
 #[test]
 fn vlm_general_lift_is_odd_in_the_angle_for_a_flat_wing() {
-    law(20, [(4.0, 10.0), (0.4, 1.0), (0.0, 0.5), (0.01, 0.1)], |[ar, tp, sw, a]| {
+    law_n(HEAVY, 20, [(4.0, 10.0), (0.4, 1.0), (0.0, 0.5), (0.01, 0.1)], |[ar, tp, sw, a]| {
         let mut work = [0.0; 8000];
         let options = VlmOptions::plain();
         let up = vlm_general(ar, tp, sw, a, 4, 2, &options, &mut work).unwrap();
