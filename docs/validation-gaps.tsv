@@ -1,0 +1,40 @@
+# function<TAB>reason: a plain function that is not in docs/validation-report.json
+batch_kernel	helper of the batch forms; no reference rows
+cas_from_mach_at_altitude	composition of cas_from_mach and standard_atmosphere; no rows of its own
+cas_from_tas_at_altitude	composition of cas_from_tas and standard_atmosphere; no rows of its own
+dynamic_pressure_at_altitude	composition of dynamic_pressure and standard_atmosphere; no rows of its own
+dynamic_pressure_gamma	checked by one value of the task text only; no reference rows
+eas_from_cas_at_altitude	composition of eas_from_cas and standard_atmosphere; no rows of its own
+error_kind	maps an error code to a number; no reference rows
+error_kind_name	gives a text
+feet_to_m	exact unit factor, checked by a property; no reference rows
+force_scalar_kernel	switches the kernel for tests; no numbers to test
+head_entrainment_f_cb	checked against the printed table in tests/x38_boundary_layer_oracle.rs; not in the validation report
+head_h1_cb	checked against the printed table in tests/x38_boundary_layer_oracle.rs; not in the validation report
+impact_pressure_at_altitude	composition of impact_pressure and standard_atmosphere; no rows of its own
+impact_pressure_gamma	checked by round trip and equality with impact_pressure at gamma 1.4; no reference rows
+kinematic_viscosity	mu / density, checked by an exact value; no reference rows
+knots_to_ms	exact unit factor, checked by a property; no reference rows
+kp_delta_star_ratio	checked by the exact ratios at lambda 0 only; no reference rows
+kp_theta_ratio	checked by the exact ratios at lambda 0 only; no reference rows
+kp_wall_shear_parameter	checked by the exact value at lambda 0 only; no reference rows
+mach_from_cas_at_altitude	composition of mach_from_cas and standard_atmosphere; no rows of its own
+mach_from_impact_pressure_gamma	checked by round trip; no reference rows
+naca5_reflex_constants	checked by rows from the generator in tests/naca5_reflexed.rs; not in the validation report
+naca5_reflex_surface	checked by rows from the generator in tests/naca5_reflexed.rs; not in the validation report
+naca6_leading_edge_radius	checked by the printed coordinates in tests/fixtures/naca6_printed.csv; not in the validation report; no reference rows
+naca6_mean_line_g_h	checked by rows from the generator in tests/naca6.rs; not in the validation report
+naca6_surface	checked by the printed coordinates in tests/fixtures/naca6_printed.csv; not in the validation report; no reference rows
+naca6_thickness	checked by the printed coordinates in tests/fixtures/naca6_printed.csv; not in the validation report; no reference rows
+naca6_thickness_max	checked by the printed coordinates in tests/fixtures/naca6_printed.csv; not in the validation report; no reference rows
+plain	VlmOptions::plain builds the options and has no inputs
+reynolds_number	product and quotient, checked by an exact value; no reference rows
+static_temperature	checked by the inverse of total_temperature; no reference rows
+tas_from_cas_at_altitude	composition of tas_from_cas and standard_atmosphere; no rows of its own
+tas_from_eas	checked by the inverse of eas_from_tas; no reference rows
+tas_from_mach_at_altitude	composition of tas_from_mach and standard_atmosphere; no rows of its own
+thwaites_h_cb	checked in tests/x38_boundary_layer_doc.rs; not in the validation report
+thwaites_l_cb	checked against the printed table in tests/x38_boundary_layer_oracle.rs; not in the validation report
+thwaites_lambda	checked by properties; no reference rows
+thwaites_theta	checked by properties; no reference rows
+version	gives a text
