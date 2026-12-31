@@ -574,7 +574,11 @@ def render(
         head += f'#![expect({lint}, reason = "the names are those of the plain forms")]\n'
     head += f"use super::{{{', '.join(sorted(here))}}};\n" if here else ""
     head += f"use crate::{{{', '.join(sorted(names, key=lambda n: (n == 'number', n)))}}};\n\n"
-    test = "\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n" + "\n".join(tests) + "}\n"
+    test = (
+        "\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n" + "\n".join(tests) + "}\n"
+        if tests
+        else ""
+    )
     return head + text + test
 
 

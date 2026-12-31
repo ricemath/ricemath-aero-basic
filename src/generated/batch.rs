@@ -56,9 +56,3 @@ pub fn elliptic_wing_batch_ratio(
     let (alpha_f64, _work) = number::fill(alpha, work, "alpha")?;
     Ok(super::elliptic_wing_batch(aspect_ratio_f64, a0_f64, alpha_f64, out))
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-}
