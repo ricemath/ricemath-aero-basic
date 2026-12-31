@@ -224,18 +224,27 @@ case "${1-}" in
     "") changes=$(changed) || exit 1; selected=$(printf '%s\n' "$changes" | cut -d/ -f1 | sort -u) ;;
     *) selected=$* ;;
 esac
+running=0
 for language in $LANGUAGES; do
     [ -d "$language" ] && printf '%s\n' $selected | grep -qx "$language" || continue
     if [ "${1-}" = --list ]; then echo "$language"; continue; fi
-    function_name=$(printf '%s' "$language" | sed 's/-/_/g')
-    # A separate shell with -e keeps a failed intermediate command from being hidden.
-    (set -e; "lint_$function_name") >"$OUT/$language.txt" 2>&1
-    result=$?
-    if [ "$result" -ne 0 ]; then
-        cat "$OUT/$language.txt"
-        echo "lint: $language has findings"
-        touch "$OUT/red"
+    (
+        function_name=$(printf '%s' "$language" | sed 's/-/_/g')
+        # A separate shell with -e keeps a failed intermediate command from being hidden.
+        (set -e; "lint_$function_name") >"$OUT/$language.txt" 2>&1
+        result=$?
+        if [ "$result" -ne 0 ]; then
+            cat "$OUT/$language.txt"
+            echo "lint: $language has findings"
+            touch "$OUT/red"
+        fi
+        echo "lint: $language is done"
+    ) &
+    running=$((running + 1))
+    if [ "$running" -eq 2 ]; then
+        wait
+        running=0
     fi
-    echo "lint: $language is done"
 done
+wait
 test ! -e "$OUT/red"
