@@ -205,11 +205,14 @@ fn user_pages_have_no_registry_absence_claims() {
         "docs/go.md",
         "docs/ada.md",
     ];
-    if !root.join("csharp").is_dir() {
+    let repository_checkout = root.join("csharp").is_dir();
+    if !repository_checkout {
         eprintln!("skipped: the repository folders are absent from this package");
-        return;
     }
     for path in pages {
+        if !repository_checkout && path != "README.md" {
+            continue;
+        }
         let Ok(page) = std::fs::read_to_string(root.join(path)) else {
             continue;
         };
