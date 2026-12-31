@@ -38,9 +38,9 @@ atmosphere	prandtl_glauert	yes	native	-	rounded	yes		-0.6_f64, 0.6	uncertain: to
 batch	batch_kernel	-	-	-	-	-			no real number
 batch	batch_kernel	-	-	-	-	-			no real number
 batch	batch_kernel	-	-	-	-	-			no real number
-batch	naca4_thickness_batch	yes	native	-	-	-		&[0.12; 2], &[0.3, 0.5], TrailingEdge::Open, &mut [0.0; 2]	ratio form unavailable: output lanes are Result values
-batch	naca4_camber_batch	yes	native	-	-	-		&[0.02], &[0.4], &[0.3], &mut [0.0; 1]	ratio form unavailable: output lanes are Result values
-batch	elliptic_wing_batch	yes	native	-	-	-		&[8.0], &[6.0], &[0.1], &mut [0.0; 1]	ratio form unavailable: output lanes are Result values
+batch	naca4_thickness_batch	yes	native	-	rounded	yes		&[0.12; 2], &[0.3, 0.5], TrailingEdge::Open, &mut [0.0; 2]	ratio inputs round once to f64; each output lane remains a Result
+batch	naca4_camber_batch	yes	native	-	rounded	yes		&[0.02], &[0.4], &[0.3], &mut [0.0; 1]	ratio inputs round once to f64; each output lane remains a Result
+batch	elliptic_wing_batch	yes	native	-	rounded	yes		&[8.0], &[6.0], &[0.1], &mut [0.0; 1]	ratio inputs round once to f64; each output lane remains a Result
 joukowski	joukowski_point	yes	native	yes	rounded	yes		0.1_f64, 0.0, 0.0	
 joukowski	joukowski_lift	yes	native	yes	rounded	yes		0.0_f64, 0.0, 0.0	
 joukowski	joukowski_cp	yes	native	yes	rounded	yes		0.1, 0.0, 0.1, 1.0	
