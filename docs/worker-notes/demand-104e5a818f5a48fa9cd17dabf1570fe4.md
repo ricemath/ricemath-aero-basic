@@ -1,3 +1,0 @@
-- Lint fix: backticked include_str! in tests/readme_for_users.rs doc comment (doc_markdown).
-- Ran workspace clippy (-D warnings): clean. Ran readme_for_users test: 11 passed.
-- Last: committed; the simd clippy variant shares the same file, not re-run.
