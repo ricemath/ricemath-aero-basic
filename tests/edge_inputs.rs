@@ -155,7 +155,7 @@ fn airfoil_functions() {
         naca5_constants(c = 0.3, p = 0.15) => naca5_constants(c, p);
         naca5_camber(c = 0.3, p = 0.15, x = 0.3) => naca5_camber(c, p, x);
         naca5_surface(c = 0.3, p = 0.15, t = 0.12, x = 0.3) => naca5_surface(c, p, t, x, TE);
-        naca5_reflex_constants(d = 230.0) => naca5_reflex_constants::<f64>(d as u16);
+        naca5_reflex_constants(d = 231.0) => naca5_reflex_constants::<f64>(d as u16);
         naca5_reflex_camber(c = 0.3, x = 0.3) => naca5_reflex_camber(231, c, x);
         naca5_reflex_surface(c = 0.3, t = 0.12, x = 0.3) => naca5_reflex_surface(231, c, t, x, TE);
         naca6_mean_line_g_h(a = 0.5) => naca6_mean_line_g_h(a);
