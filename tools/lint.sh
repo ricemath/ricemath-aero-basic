@@ -77,7 +77,7 @@ lint_r() {
 Rscript -e 'for (f in list.files("r", "[.]R$", recursive = TRUE, full.names = TRUE)) parse(f)' >/dev/null
 Rscript -e 'e <- new.env(); for (f in list.files("r/R", full.names = TRUE)) sys.source(f, e)
     x <- character(); codetools::checkUsageEnv(e, report = function(m) x <<- c(x, m), suppressLocalUnused = FALSE)
-    x <- grep("no visible|C_", x, value = TRUE, invert = TRUE); cat(x, sep = ""); quit(status = length(x) > 0)' 
+    x <- grep("no visible|C_", x, value = TRUE, invert = TRUE); cat(x, sep = ""); quit(status = length(x) > 0)'
 }
 
 lint_java() {
@@ -211,7 +211,7 @@ for file in $(files php '*.php'); do php -l "$file" >/dev/null || return 1; done
 
 lint_swift() {
     for tool in swiftc; do require_tool "$tool"; done
-for file in $(files swift '*.swift'); do swiftc -frontend -parse "$file" || return 1; done
+for file in $(files swift '*.swift'); do swiftc -frontend -parse -swift-version 6 "$file" || return 1; done
 }
 
 lint_vb() {
