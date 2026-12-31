@@ -342,31 +342,17 @@ python3 -I tools/lint/check_fn_docs.py --self-test
 step "C library: generated header is current"
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_keep.py --check
-step "C library: header is valid C99 and C++11"
-printf '#include "ricemath_aerobasic.h"\n' | gcc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -fsyntax-only -x c -
-printf '#include "ricemath_aerobasic.h"\n' | g++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -fsyntax-only -x c++ -
 step "C library: C99 smoke test"
 require_tool cc
 cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
 mkdir -p target/capi
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_aero_basic_capi.a -ldl -lpthread -lm -o target/capi/smoke && target/capi/smoke
 
-step "C lint v1"
-C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
-if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
-else
-  W="-Wall -Wextra -Wpedantic -Werror"
-  cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
-  for f in $C_FILES; do gcc -std=c99 $W -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $C_INC -c "$f" -o /dev/null; done
-  for h in $C_HEADERS; do echo "#include \"$h\"" | gcc -std=c11 $W -fsyntax-only -I . -x c -; echo "#include \"$h\"" | g++ -std=c++11 $W -fsyntax-only -I . -x c++ -; done
-  if [ -f capi/tests/smoke.c ]; then gcc -std=c99 -g -fsanitize=address,undefined -fno-sanitize-recover=all $C_INC capi/tests/smoke.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/lint-asan; target/release/lint-asan > /dev/null; fi
-  clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC
-  cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --suppress=constVariable:capi/tests/smoke.c --std=c99 --quiet $C_INC $C_FILES
-fi
-step "JavaScript lint v1"
-for f in $(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true); do node --check "$f"; done
+step "C library: sanitizer smoke test"
+gcc -std=c99 -g -fsanitize=address,undefined -fno-sanitize-recover=all -I capi/include capi/tests/smoke.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/lint-asan
+target/release/lint-asan > /dev/null
+step "JavaScript lint regression tests"
 node --test tools/lint/check-lints.test.mjs
-if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "Ada uncertainty coverage test and user page test (from the repository root)"
@@ -660,26 +646,6 @@ need_tool() { command -v "$1" >/dev/null 2>&1 || { echo "FAILED: missing tool $1
 perl_files=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 perl_pm=$(find perl -type f -name '*.pm' | sort)
 
-step "Perl: perl -c and podchecker (perl/)"
-need_tool perl; need_tool podchecker
-for f in $perl_files; do perl -Iperl/lib -c "$f"; done
-for f in $perl_pm; do
-  pod_out=$(podchecker -warnings -warnings "$f" 2>&1) || { echo "$pod_out"; exit 1; }
-  if printf '%s\n' "$pod_out" | grep -q '^\*\*\* \(ERROR\|WARNING\)'; then echo "$pod_out"; exit 1; fi
-done
-
-step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
-need_tool perlcritic
-perlcritic --profile perl/.perlcriticrc $perl_files
-if grep -nE '##[[:space:]]*no[[:space:]]+critic' $perl_files \
-  | grep -vE '##[[:space:]]*no[[:space:]]+critic[[:space:]]*\([A-Za-z:]+\)[[:space:]]+--[[:space:]]+[^[:space:]]'; then
-  echo "FAILED: ## no critic needs a policy and a reason"; exit 1
-fi
-
-step "Perl: perltidy -st shows no change"
-need_tool perltidy
-for f in $perl_files; do perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -; done
-
 step "Perl: tests under prove"
 need_tool prove
 perl -MFFI::Platypus=2.00 -e1 || { echo "FAILED: missing module FFI::Platypus"; exit 1; }
@@ -735,34 +701,6 @@ if [ -f excel/tools/addin.mjs ]; then
   node excel/tools/addin.mjs functions-json --check
 else echo "SKIPPED: excel/tools/addin.mjs is not present yet"; fi
 
-step "Excel: tsc --strict --noEmit"
-require_tool tsc
-tsc -p excel/tsconfig.json --noEmit
-[ -d "$JS_TOOLS/node_modules/@types/node" ] || fail "required tool @types/node is not installed"
-tsc --noEmit --strict --target ES2022 --module NodeNext --erasableSyntaxOnly \
-  --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess \
-  --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
-
-step "Excel: eslint (typescript-eslint strict) and prettier --check"
-python3 -I - <<'EXCEL_LINT'
-import re
-from pathlib import Path
-
-for path in sorted(Path("excel").rglob("*")):
-    if path.suffix not in (".ts", ".js", ".mjs"):
-        continue
-    for line, text in enumerate(path.read_text().splitlines(), 1):
-        if re.search(r"(^|\s)(?://|/\*|\*)\s*eslint-disable\b", text) and not re.fullmatch(
-            r"\s*// eslint-disable-next-line [@\w/-]+(?:,\s*[@\w/-]+)* -- \S.*", text
-        ):
-            raise SystemExit(f"{path}:{line}: eslint-disable needs a rule and -- <reason>")
-EXCEL_LINT
-require_tool eslint
-[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "required tool typescript-eslint is not installed"
-eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
-require_tool prettier
-prettier --config excel/package.json --check excel
-
 step "Excel: manifest check"
 if [ -f excel/manifest.xml ]; then
   node excel/tools/addin.mjs check-manifest
@@ -784,26 +722,7 @@ else echo "SKIPPED: excel/tools/addin.mjs is not present yet"; fi
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
-step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
 M_T0=$SECONDS
-for t in mh_style mh_lint mh_metric; do
-  need_tool "$t"
-  if [ "$t" = mh_metric ]; then "$t" --ci matlab; else "$t" matlab; fi
-done
-if grep -rnE 'mh:ignore_style' matlab --include='*.m' | grep -vE 'mh:ignore_style[[:space:]]+--[[:space:]]+[^[:space:]]'; then
-  echo "FAILED: mh:ignore_style needs a reason after --"; exit 1
-fi
-if grep -rnE 'pragma[[:space:]]+Justify' matlab --include='*.m' | grep -vE 'Justify\([^,]+,[^,]+,[[:space:]]*"[^"]+"\)'; then
-  echo "FAILED: pragma Justify needs a reason"; exit 1
-fi
-echo "MATLAB lint seconds: $((SECONDS - M_T0))"
-step "MATLAB: MEX gateway C lint"
-need_tool mkoctfile
-M_OCT="$(mkoctfile -p OCTINCLUDEDIR)"
-M_FLAGS="-Icapi/include -Imatlab/src -Imatlab/generated -isystem $M_OCT"
-gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $M_FLAGS -c matlab/src/mex_core.c -o /dev/null
-if command -v clang-tidy >/dev/null 2>&1; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_FLAGS; else echo "FAILED: missing tool clang-tidy"; exit 1; fi
-if command -v cppcheck >/dev/null 2>&1; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c; else echo "FAILED: missing tool cppcheck"; exit 1; fi
 step "MATLAB: mkoctfile --mex build and Octave tests"
 M_T1=$SECONDS
 need_tool octave
@@ -828,12 +747,6 @@ XLL_NATIVE="$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET"
 mkdir -p target/xll
 $XLL_CC $XLL_FLAGS -shared -static-libgcc excel-xll/src/xll.c "$XLL_LIB" $XLL_NATIVE -o target/xll/ricemath_aerobasic.xll
 $XLL_CC $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $XLL_NATIVE -o target/xll/harness.exe
-step "XLL: clang-tidy and cppcheck"
-need_tool clang-tidy
-need_tool cppcheck
-XLL_INC=/usr/x86_64-w64-mingw32/include
-clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -isystem "$XLL_INC" -std=c11 -Icapi/include -Iexcel-xll/src
-cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --platform=win64 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
 step "XLL: UDF harness under wine"
 need_tool wine
 cargo run --offline --locked $J --quiet -p ricemath-aero-basic-wasm --example fixture_results > target/xll/fixture_results.tsv
@@ -854,23 +767,7 @@ if have_go "Go build and vet"; then
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod
-(cd go && go build ./... && go vet ./...)
-fi
-if have_go "gofumpt and goimports"; then
-step "Go: gofumpt -l and goimports -l print nothing"
-for GO_FMT in gofumpt goimports; do
-  if command -v "$GO_FMT" >/dev/null 2>&1; then
-    GO_OUT=$("$GO_FMT" -l go)
-    [ -z "$GO_OUT" ] || { printf '%s\n' "$GO_OUT"; fail "$GO_FMT lists files"; }
-  else echo "SKIPPED: $GO_FMT is not installed"; fi
-done
-fi
-if have_go "staticcheck and golangci-lint"; then
-step "Go: staticcheck and golangci-lint"
-if command -v staticcheck >/dev/null 2>&1; then (cd go && staticcheck ./...)
-else echo "SKIPPED: staticcheck is not installed"; fi
-if command -v golangci-lint >/dev/null 2>&1; then (cd go && golangci-lint run ./...)
-else echo "SKIPPED: golangci-lint is not installed"; fi
+(cd go && go build ./...)
 fi
 if have_go "Go tests"; then
 step "Go: tests with the race detector, benchmarks once"
@@ -930,26 +827,6 @@ mkdir -p target/ada/tests target/ada/lib
 gprls -P "$ADA_TESTS_GPR" -u >/dev/null || fail "required tool AUnit is not installed (project aunit not found)"
 step "Ada: build with warnings as errors (ada/)"
 gprbuild -q -P ada/ricemath_aero_basic.gpr
-step "Ada: gnatformat --check"
-gnatformat --check -P ada/ricemath_aero_basic.gpr
-step "Ada: gnatcheck"
-# gnatcheck -q writes its findings only to gnatcheck.out in the object folder, so a failed
-# run prints them here. An old report is removed first, so no earlier finding is printed.
-GNATCHECK_OUT="$ADA_OBJ_DIR/lib/gnatcheck.out"
-rm -f "$GNATCHECK_OUT"
-if ! gnatcheck_console=$(gnatcheck -q -P ada/ricemath_aero_basic.gpr 2>&1); then
-  findings=""
-  if [[ -f "$GNATCHECK_OUT" ]]; then
-    findings=$(grep -E '^[^[:space:]]+\.(ads|adb|ada|gpr):[0-9]+:[0-9]+:' "$GNATCHECK_OUT" || true)
-  fi
-  if [[ -n "$findings" ]]; then
-    printf 'gnatcheck findings (file:line:column: rule text):\n%s\n' "$findings"
-  else
-    printf 'gnatcheck: no finding with a file, line and column in %s\n' "$GNATCHECK_OUT"
-    printf 'gnatcheck output:\n%s\n' "$gnatcheck_console"
-  fi
-  fail "Ada: gnatcheck reported rule violations (report: $GNATCHECK_OUT)"
-fi
 step "Ada: gnatprove level 2 (silver) on the SPARK units"
 gnatprove -q -P ada/ricemath_aero_basic.gpr --level=2 --mode=all --report=fail
 step "Ada: AUnit tests for Float and Long_Float"

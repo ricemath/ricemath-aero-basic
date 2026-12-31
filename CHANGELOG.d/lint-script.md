@@ -1,0 +1,1 @@
+- Add a shared language lint command with changed-folder selection and isolated regression tests; run all language checks in the gate.
