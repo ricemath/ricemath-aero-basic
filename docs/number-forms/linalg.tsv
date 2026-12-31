@@ -1,2 +1,2 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-solve_dense	-	native	-	-	-			no real number
+solve_dense	-	native	-	-	-			f64 and f32: use the native generic caller buffers; uncertain: no uncertainty propagation for an in-place solve; ratio and integer: generator does not convert mutable input buffers
