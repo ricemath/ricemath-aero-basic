@@ -37,8 +37,14 @@ fn go_module_path_and_version() {
         text.lines().next() == Some("module ricemath.com/aero-basic"),
         "go.mod module line is wrong: {text}"
     );
-    assert!(text.contains("\ngo 1.24\n"), "go.mod must say go 1.24: {text}");
-    assert!(!text.contains("require"), "go.mod must have no require line");
+    assert!(
+        text.contains("\ngo 1.24\n"),
+        "go.mod must say go 1.24: {text}"
+    );
+    assert!(
+        !text.contains("require"),
+        "go.mod must have no require line"
+    );
 }
 
 /// Given go/doc.go, when reading it, then it holds the package comment with the import path,
@@ -49,15 +55,27 @@ fn go_doc_has_package_comment_and_example() {
         return;
     }
     let doc = read("go", "doc.go");
-    assert!(doc.contains("// Package aerobasic "), "package comment missing");
-    assert!(doc.contains("go get ricemath.com/aero-basic"), "install line missing");
+    assert!(
+        doc.contains("// Package aerobasic "),
+        "package comment missing"
+    );
+    assert!(
+        doc.contains("go get ricemath.com/aero-basic"),
+        "install line missing"
+    );
     assert!(
         doc.contains("import aerobasic \"ricemath.com/aero-basic\""),
         "import line missing"
     );
     assert!(doc.contains("aerobasic.Naca4Surface("), "example missing");
-    assert!(doc.contains("README.md"), "the place of the function list is missing");
-    assert!(doc.contains("\npackage aerobasic\n"), "package clause missing");
+    assert!(
+        doc.contains("README.md"),
+        "the place of the function list is missing"
+    );
+    assert!(
+        doc.contains("\npackage aerobasic\n"),
+        "package clause missing"
+    );
 }
 
 /// Given go/README.md, when reading it, then it has the install line and the Functions section.
@@ -101,6 +119,9 @@ fn go_and_ada_versions_agree() {
     }
     let go = read("go", "aerobasic.go");
     let toml = read("ada", "alire.toml");
-    assert!(go.contains("const Version = \"0.1.2\""), "Go Version constant differs");
+    assert!(
+        go.contains("const Version = \"0.1.2\""),
+        "Go Version constant differs"
+    );
     assert!(toml.contains("version = \"0.1.2\""), "Ada version differs");
 }
