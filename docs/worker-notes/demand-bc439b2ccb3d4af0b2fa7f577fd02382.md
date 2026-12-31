@@ -1,2 +1,3 @@
 Plan: pin libm =0.2.16, add tests/edge_inputs.rs, properties.rs, api_names.rs from names in src.
 t1: read repo; plan: libm pin, 3 new tests; now listing signatures
+t2: edge_inputs.rs written, compiling/fixing

@@ -8,7 +8,7 @@ use ricemath_aero_basic::atmosphere::*;
 use ricemath_aero_basic::lifting_line_general::*;
 use ricemath_aero_basic::naca5_reflexed::*;
 use ricemath_aero_basic::naca6::*;
-use ricemath_aero_basic::naca6_thickness::*;
+use ricemath_aero_basic::naca6_thickness::{Naca6Family, naca6_leading_edge_radius, naca6_surface, naca6_thickness, naca6_thickness_max};
 use ricemath_aero_basic::thwaites::*;
 use ricemath_aero_basic::viscosity::*;
 use ricemath_aero_basic::vlm_general::*;
@@ -145,9 +145,9 @@ fn boundary_layer_functions() {
 #[test]
 fn airfoil_functions() {
     sweeps! {
-        joukowski_point(x = -0.1, y = 0.05, t = 1.0) => joukowski_point(x, y, t);
-        joukowski_lift(x = -0.1, y = 0.05, a = 0.1) => joukowski_lift(x, y, a);
-        joukowski_cp(x = -0.1, y = 0.05, a = 0.1, t = 1.0) => joukowski_cp(x, y, a, t);
+        joukowski_point(x = 0.1, y = 0.05, t = 1.0) => joukowski_point(x, y, t);
+        joukowski_lift(x = 0.1, y = 0.05, a = 0.1) => joukowski_lift(x, y, a);
+        joukowski_cp(x = 0.1, y = 0.05, a = 0.1, t = 1.0) => joukowski_cp(x, y, a, t);
         naca4_thickness(t = 0.12, x = 0.3) => naca4_thickness(t, x, TE);
         naca4_camber(m = 0.02, p = 0.4, x = 0.3) => naca4_camber(m, p, x);
         naca4_surface(m = 0.02, p = 0.4, t = 0.12, x = 0.3) => naca4_surface(m, p, t, x, TE);
@@ -155,13 +155,12 @@ fn airfoil_functions() {
         naca5_constants(c = 0.3, p = 0.15) => naca5_constants(c, p);
         naca5_camber(c = 0.3, p = 0.15, x = 0.3) => naca5_camber(c, p, x);
         naca5_surface(c = 0.3, p = 0.15, t = 0.12, x = 0.3) => naca5_surface(c, p, t, x, TE);
-        naca5_reflex_constants(d = 230.0) => naca5_reflex_constants(d as u16);
+        naca5_reflex_constants(d = 230.0) => naca5_reflex_constants::<f64>(d as u16);
         naca5_reflex_camber(c = 0.3, x = 0.3) => naca5_reflex_camber(231, c, x);
         naca5_reflex_surface(c = 0.3, t = 0.12, x = 0.3) => naca5_reflex_surface(231, c, t, x, TE);
         naca6_mean_line_g_h(a = 0.5) => naca6_mean_line_g_h(a);
         naca6_mean_line(a = 0.5, c = 0.3, x = 0.3) => naca6_mean_line(a, c, x);
         naca6_thickness(t = 0.12, x = 0.3) => naca6_thickness(Naca6Family::S63, t, x);
-        naca6_thickness_max(d = 0.0) => naca6_thickness_max::<f64>(Naca6Family::S64);
         naca6_leading_edge_radius(t = 0.12) => naca6_leading_edge_radius(Naca6Family::S65, t);
         naca6_surface(t = 0.12, a = 0.5, c = 0.3, x = 0.3) => naca6_surface(Naca6Family::S66, t, a, c, x);
         thin_naca4(m = 0.02, p = 0.4, a = 0.1) => thin_naca4(m, p, a);
@@ -214,6 +213,7 @@ fn solver_and_wing_functions() {
 
 #[test]
 fn empty_and_wrong_length_lists() {
+    assert!(naca6_thickness_max::<f64>(Naca6Family::S64).is_ok());
     let mut empty: [f64; 0] = [];
     run("solve_dense", &[], || solve_dense(&mut empty, 0));
     let mut m = [1.0_f64; 3];
