@@ -2,11 +2,11 @@ package aerobasic
 
 import (
 	"errors"
+	"io/fs"
 	"math"
- "io/fs"
- "os"
- "regexp"
+	"os"
 	"reflect"
+	"regexp"
 	"sort"
 	"strings"
 	"testing"
@@ -79,25 +79,27 @@ func TestVlmWorkspaceValidationAtTheExactLimit(t *testing.T) {
 
 // Generated forms share the coverage of their plain Rust function.
 func generatedRustForms(t *testing.T) map[string]bool {
- t.Helper()
- dir := os.DirFS("../src/generated")
- files, err := fs.ReadDir(dir, ".")
- require(t, err == nil, err)
- names := make(map[string]bool)
- pattern := regexp.MustCompile(`(?m)^pub fn (\w+)`)
- for _, file := range files {
-  if file.IsDir() || !strings.HasSuffix(file.Name(), ".rs") { continue }
-  text, err := fs.ReadFile(dir, file.Name())
-  require(t, err == nil, err)
-  for _, match := range pattern.FindAllStringSubmatch(string(text), -1) {
-   names[match[1]] = true
-  }
- }
- return names
+	t.Helper()
+	dir := os.DirFS("../src/generated")
+	files, err := fs.ReadDir(dir, ".")
+	require(t, err == nil, err)
+	names := make(map[string]bool)
+	pattern := regexp.MustCompile(`(?m)^pub fn (\w+)`)
+	for _, file := range files {
+		if file.IsDir() || !strings.HasSuffix(file.Name(), ".rs") {
+			continue
+		}
+		text, err := fs.ReadFile(dir, file.Name())
+		require(t, err == nil, err)
+		for _, match := range pattern.FindAllStringSubmatch(string(text), -1) {
+			names[match[1]] = true
+		}
+	}
+	return names
 }
 
 func rustPublicFunctions(t *testing.T) []string {
- generated := generatedRustForms(t)
+	generated := generatedRustForms(t)
 	src, err := readRepoFile(t, "../src/lib.rs")
 	require(t, err == nil, err)
 	var names []string

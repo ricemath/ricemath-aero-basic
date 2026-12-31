@@ -1,7 +1,7 @@
 //! Executable README and guide examples, checked against their published Rust blocks.
 
-mod number_forms_support;
 mod common;
+mod number_forms_support;
 mod tool_present;
 
 use common::Case;
