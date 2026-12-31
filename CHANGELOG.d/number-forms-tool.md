@@ -1,0 +1,1 @@
+- Add `tools/gen_number_forms.py`, which writes the `_f32` and `_ratio` forms of each public function to `src/generated/` and keeps each module list in `docs/number-forms/`, and the gate step "Number forms" that runs its `--check`; no list or form is written yet.
