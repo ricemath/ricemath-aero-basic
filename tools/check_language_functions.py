@@ -10,11 +10,13 @@ This list only becomes shorter: --write takes lines away, and makes the file whe
 
 import os
 import re
+import shutil
 import subprocess
 import sys
 from collections import Counter
 from fnmatch import fnmatch
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parent.parent
 TABLE = "docs/language-coverage.md"
@@ -161,6 +163,7 @@ def write_gaps(path: Path, lost: set[tuple[str, str]], rows: list[Row]) -> None:
 
 def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
     """Take one function away from each language; the check must name it."""
+    gap_self_test()
     out = []
     for language, there in have.items():
         name = next((n for n in all_names if spellings(n) & there), None)
@@ -171,6 +174,111 @@ def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
         if f"{language}: {name} is absent" not in check(lost, [], set()):
             out.append(f"self-test: {language}: the absent function {name} was not found")
     return out
+
+
+def gap_file_self_test(root: Path) -> None:
+    """Given shared gaps, when lists shrink, then only the changed language is written."""
+    path = root / "tools/language_gaps"
+    pairs = {("go", "first"), ("java", "first"), ("go", "second")}
+    write_gaps(path, pairs, [])
+    assert path.is_dir(), "gap lists must be a folder with one file per language"
+    assert read_gaps(path) == pairs
+    assert {p.name for p in path.iterdir()} == {"go.txt", "java.txt"}
+    assert (path / "go.txt").read_text(encoding="utf-8") == GAP_HEADER + "first\nsecond\n"
+    other = path / "java.txt"
+    other.write_text(GAP_HEADER + "# Keep these bytes.\nfirst\n", encoding="utf-8")
+    before, stamp = other.read_bytes(), other.stat().st_mtime_ns
+    lost = pairs - {("go", "first")}
+    assert "go: first is there: run --write" in check(lost, [], read_gaps(path))
+    write_gaps(path, lost | {("go", "new"), ("ada", "new")}, [])
+    assert read_gaps(path) == lost, "--write must not add a line or a language"
+    assert other.read_bytes() == before
+    assert other.stat().st_mtime_ns == stamp, "unchanged files must not be written"
+    write_gaps(path, {("java", "first")}, [])
+    assert not (path / "go.txt").exists(), "a language with no gaps has no file"
+    write_gaps(path, {("java", "first")}, [("java", "first", "technical limitation")])
+    assert not list(path.iterdir()), "technical exceptions must remove their gap lines"
+    write_gaps(path, pairs, [])
+    assert not list(path.iterdir()), "an empty existing folder must stay empty"
+
+
+def gap_error_self_test(root: Path) -> None:
+    """Given invalid registry paths, when read or written, then the registry is rejected."""
+    path = root / "tools/language_gaps"
+    for name in ("unknown.txt", "go.md", "go"):
+        bad = path / name
+        bad.write_text("first\n", encoding="utf-8")
+        for action in (lambda: read_gaps(path), lambda: write_gaps(path, set(), [])):
+            try:
+                action()
+            except ValueError as error:
+                assert name in str(error)
+            else:
+                raise AssertionError("an invalid language file must be rejected")
+        bad.unlink()
+    old = path.with_suffix(".txt")
+    old.write_text("first: go\n", encoding="utf-8")
+    for action in (lambda: read_gaps(path), lambda: write_gaps(path, set(), [])):
+        try:
+            action()
+        except ValueError as error:
+            assert "git rm tools/language_gaps.txt" in str(error)
+            assert "python3 -I tools/check_language_functions.py --write" in str(error)
+        else:
+            raise AssertionError("the old shared registry must be rejected")
+    old.unlink()
+
+
+def gap_merge_self_test(root: Path) -> None:
+    """Given two language edits, when Git merges them, then both removals survive."""
+    git = shutil.which("git")
+    if git is None:
+        print("language gaps: skip merge self-test (git is absent)")
+        return
+    env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+    env.update({"GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull})
+
+    def run(*args: str) -> str:
+        """Run Git only in the temporary repository, independent of user configuration."""
+        done = subprocess.run(
+            [git, *args], cwd=root, env=env, capture_output=True, text=True, check=True,
+            timeout=10,
+        )
+        return done.stdout.strip()
+
+    path = root / "tools/language_gaps"
+    pairs = {(language, name) for language in ("go", "java") for name in ("first", "second")}
+    path.rmdir()
+    write_gaps(path, pairs, [])
+    run("init", "--quiet")
+    run("config", "user.name", "Registry test")
+    run("config", "user.email", "registry@example.invalid")
+    run("config", "commit.gpgsign", "false")
+    run("config", "core.hooksPath", str(root / "no-hooks"))
+    run("add", "tools/language_gaps")
+    run("commit", "--quiet", "-m", "Initial registry")
+    base = run("rev-parse", "HEAD")
+    run("checkout", "--quiet", "-b", "left-edit")
+    write_gaps(path, pairs - {("go", "first")}, [])
+    run("add", "tools/language_gaps")
+    run("commit", "--quiet", "-m", "Complete Go function")
+    left = run("rev-parse", "HEAD")
+    run("checkout", "--quiet", "-b", "right-edit", base)
+    write_gaps(path, pairs - {("java", "first")}, [])
+    run("add", "tools/language_gaps")
+    run("commit", "--quiet", "-m", "Complete Java function")
+    run("merge", "--quiet", "--no-edit", left)
+    assert read_gaps(path) == pairs - {("go", "first"), ("java", "first")}
+
+
+def gap_self_test() -> None:
+    """Exercise per-language persistence and a real merge in an isolated temporary tree."""
+    with TemporaryDirectory(prefix="language-gap-test-", dir=ROOT) as folder:
+        root = Path(folder)
+        (root / "tools").mkdir()
+        gap_file_self_test(root)
+        gap_error_self_test(root)
+        gap_merge_self_test(root)
 
 
 def exports(root: Path, library: str) -> list[str]:
