@@ -10,6 +10,8 @@ This library works out the shape of a wing section and the lift of a wing. You g
 
 ![A side view of a wing section (an airfoil) with the chord, the mean line, the camber, the thickness, the leading and trailing edges and the angle of attack marked](../images/airfoil-parts.svg)
 
+Each function has a plain `name` form that takes `f64`, a `name_f32` form that takes `f32` and rounds one time, a `name_u` form for measured numbers, and a `name_ratio` form for integers and exact ratios. Ratio results are exact when the formula uses only addition, subtraction, multiplication, division, or whole powers. For example, `knots_to_ms(3600.0)` gives about `1852.0`, `knots_to_ms_f32(3600.0_f32)` gives about `1852.0_f32`, and `knots_to_ms_ratio(3600_i32)` gives exactly `1852/1`; `knots_to_ms_u` takes a measured input. A 64-bit integer that `f64` cannot represent exactly is an error. The full list is in `docs/number-forms.tsv`.
+
 **What you can do with it:**
 - Draw the outline of a NACA 4-digit airfoil: [naca4_surface](#naca4_surface) gives the top and bottom points. [naca4_thickness_max](#naca4_thickness_max) finds the thickest place.
 - Draw the 5-digit airfoils, the reflexed ones and the 6-series mean line: [naca5_surface](#naca5_surface), [naca5_reflex_camber](#naca5_reflex_camber) and [naca6_mean_line](#naca6_mean_line).

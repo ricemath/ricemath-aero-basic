@@ -11,7 +11,7 @@ A native Ada 2022 port is in `ada/` (Alire crate `ricemath_aero_basic`); see [do
 - `no_std`: disable the default `std` feature.
 - No allocation: the caller supplies the output and work buffers.
 - No unsafe code in the default build (`#![forbid(unsafe_code)]`). The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only.
-- Each function accepts `f32` or `f64`.
+- Each function accepts `f32` or `f64`. The plain `name` form takes `f64`; `name_f32` takes `f32` and rounds once; `name_u` takes measured numbers; and `name_ratio` takes integers and exact ratios. Ratio results stay exact when the function is made only of addition, subtraction, multiplication, division, or whole powers. For example, `knots_to_ms(3600.0)` gives about `1852.0`, `knots_to_ms_f32(3600.0_f32)` gives about `1852.0_f32`, `knots_to_ms_ratio(3600_i32)` gives the exact fraction `1852/1`, and `knots_to_ms_u` accepts a measured input. A 64-bit integer that `f64` cannot represent exactly is an error. The complete list is in `docs/number-forms.tsv`.
 - The same bits on every platform: transcendental functions use `libm`; `ricemath-core` provides measured number types and uncertainty propagation.
 - Perl: see [docs/perl.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/perl.md).
 - [Excel XLL](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/excel-xll.md)
