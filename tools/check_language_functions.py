@@ -11,6 +11,7 @@ When the folder does not exist, --write creates it from the language sources.
 
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -270,10 +271,9 @@ def gap_merge_self_test(root: Path) -> None:
 
     def run(*args: str) -> str:
         """Run Git only in the temporary repository, independent of user configuration."""
-        command = ["/bin/sh", "-c", 'exec "$@"', "gap-merge-test", git]
-        command.extend(args)
         done = subprocess.run(
-            command,
+            ["/bin/sh"],
+            input="exec " + shlex.join([git, *args]) + "\n",
             cwd=root,
             env=env,
             capture_output=True,
