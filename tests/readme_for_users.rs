@@ -190,7 +190,7 @@ fn registry_absence_finding(page: &str, text: &str) -> Option<String> {
 
 /// Given the user pages of the repository, when checked, then none says a package is absent from its registry.
 ///
-/// The pages outside the crate are read at run time, never with include_str!, so the test
+/// The pages outside the crate are read at run time, never with `include_str!`, so the test
 /// still builds from the unpacked crate, where those folders are absent; it then reports a skip.
 #[test]
 fn user_pages_have_no_registry_absence_claims() {
