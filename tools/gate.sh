@@ -391,9 +391,9 @@ require_target aarch64-unknown-linux-gnu
 cargo clippy --offline --locked $J --features simd --target aarch64-unknown-linux-gnu --all-targets -- -D warnings
 
 step "batch tests for ARM64 under qemu-aarch64 with the feature simd"
-  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
-    CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" \
-    cargo test --offline --locked $J --features simd --target aarch64-unknown-linux-gnu --test batch
+CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" \
+  cargo test --offline --locked $J --features simd --target aarch64-unknown-linux-gnu --test batch
 
 step "lint standard v1"
 python3 -I tools/lint/check_lints.py
@@ -824,9 +824,9 @@ test ! -e go/go.sum
 ! grep -q '^require' go/go.mod
 (cd go && go build ./...)
 step "Go: tests with the race detector, benchmarks once"
-  # The C comparison needs the tag ricemath_capi; without it the cgo files are left out and the tests would skip silently.
-  test -n "$(cd go && go list -tags ricemath_capi -f '{{join .CgoFiles " "}}' ./cgo)" || fail "go/cgo has no cgo files with the tag ricemath_capi"
-  (cd go && CGO_ENABLED=1 go test -tags ricemath_capi -race -count=1 ./... && CGO_ENABLED=1 go test -tags ricemath_capi -run '^$' -bench . -benchtime 1x ./...)
+# The C comparison needs the tag ricemath_capi; without it the cgo files are left out and the tests would skip silently.
+test -n "$(cd go && go list -tags ricemath_capi -f '{{join .CgoFiles " "}}' ./cgo)" || fail "go/cgo has no cgo files with the tag ricemath_capi"
+(cd go && CGO_ENABLED=1 go test -tags ricemath_capi -race -count=1 ./... && CGO_ENABLED=1 go test -tags ricemath_capi -run '^$' -bench . -benchtime 1x ./...)
 step "Go: the module alone"
 GO_ALONE=$(mktemp -d)
 cp -R go "$GO_ALONE/go"

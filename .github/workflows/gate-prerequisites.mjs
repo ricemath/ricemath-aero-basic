@@ -55,8 +55,11 @@ function makeBin(base, opts) {
       else if (listed.length === 0) body = 'exit 0';
       else body = `printf '%s\\n' ${listed.map((target) => `'${target}'`).join(' ')}`;
     }
-    if (tool === 'python3' && opts.moduleMissing?.startsWith('Python module ')) {
-      body = `[ "$3" != '${opts.moduleMissing.slice(14)}' ]`;
+    if (tool === 'python3') {
+      body = 'case "$3" in maturin|build) exit 1 ;; esac\nexit 0';
+      if (opts.moduleMissing?.startsWith('Python module ')) {
+        body = `[ "$3" != '${opts.moduleMissing.slice(14)}' ]`;
+      }
     }
     if (tool === 'perl' && opts.moduleMissing?.startsWith('Perl module ')) {
       body = `[ "$1" != '-M${opts.moduleMissing.slice(12)}' ]`;
