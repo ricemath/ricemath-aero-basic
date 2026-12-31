@@ -270,8 +270,10 @@ def gap_merge_self_test(root: Path) -> None:
 
     def run(*args: str) -> str:
         """Run Git only in the temporary repository, independent of user configuration."""
+        command = ["/bin/sh", "-c", 'exec "$@"', "gap-merge-test", git]
+        command.extend(args)
         done = subprocess.run(
-            ["/bin/sh", "-c", 'exec "$@"', "gap-merge-test", git, *args],
+            command,
             cwd=root,
             env=env,
             capture_output=True,
