@@ -176,6 +176,8 @@ def example_of(f: Function, text: str) -> list[str] | None:
             return None
         if p.kind == "out" and not re.fullmatch(r"&mut \[0\.0; \d+\]", arg):
             return None
+        # Batch outputs are caller buffers of `Result` lanes; their generic wrappers are
+        # exercised by the dedicated batch tests instead of this scalar-result comparator.
         if (
             p.kind in ("same", "whole", "other")
             and re.fullmatch(r"&?[a-z]\w*", arg)
@@ -544,7 +546,11 @@ def render(
             forms.append(f32_form(f))
         if row["ratio"] != "-":
             forms.append(ratio_form(f, row["formula"]))
-        if (row["f32"] == "rounded" or row["ratio"] != "-") and row["example"] != "?":
+        if (
+            (row["f32"] == "rounded" or row["ratio"] != "-")
+            and row["example"] != "?"
+            and not any(p.type.startswith("&mut ") for p in f.params)
+        ):
             tests.append(tests_of(f, row))
     if not forms:
         return ""
@@ -568,7 +574,11 @@ def render(
         head += f'#![expect({lint}, reason = "the names are those of the plain forms")]\n'
     head += f"use super::{{{', '.join(sorted(here))}}};\n" if here else ""
     head += f"use crate::{{{', '.join(sorted(names, key=lambda n: (n == 'number', n)))}}};\n\n"
-    test = "\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n" + "\n".join(tests) + "}\n"
+    test = (
+        "\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n" + "\n".join(tests) + "}\n"
+        if tests
+        else ""
+    )
     return head + text + test
 
 
