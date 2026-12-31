@@ -579,6 +579,8 @@ Not in this language: batch_kernel — not exported by the C header.
 
 ### VlmGeneral
 
+**In plain words:** Finds lift, induced drag and pitch for a wing with several chord rows, camber slopes and dihedral.
+
 **Call:** `Values3<double> Aero.VlmGeneral(double aspectRatio, double taper, double sweep, double alpha, int strips, int rows, Spacing spacing, double dihedral, ReadOnlySpan<double> camberSlope, ReadOnlySpan<double> momentRef, Span<double> work)`.
 
 Computes wing lift, induced drag and pitching moment. The example above prints `Lattice: 0.457438 0.009638 -0.113788`.
@@ -593,6 +595,8 @@ Use float arguments and arrays for `WingMomentF`.
 
 ### LiftingLineGeneral
 
+**In plain words:** Finds lift, induced drag and roll for a straight wing with a different angle at each span station.
+
 **Call:** `Values3<double> Aero.LiftingLineGeneral(double aspectRatio, double taper, ReadOnlySpan<double> alpha, double a0, Span<double> work)`.
 
 Computes full-span wing lift, induced drag and rolling moment. The example above prints `Full span: 0.530973 0.011218 -0.000000`.
@@ -603,6 +607,8 @@ Invalid inputs or short work raise `AeroBasicException`; nonfinite results and s
 Float arguments and arrays select `WingMomentF`.
 
 ### LiftingLineNonlinear
+
+**In plain words:** Finds lift, induced drag and roll using a section lift curve supplied by the caller.
 
 **Call:** `Values3<double> Aero.LiftingLineNonlinear(double aspectRatio, double taper, ReadOnlySpan<double> alpha, Func<int, double, double> section, double damping, double tolerance, uint maxSteps, Span<double> work)`.
 

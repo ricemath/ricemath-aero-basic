@@ -43,13 +43,21 @@ for part in parts:
             r"(?m)^\*\*In plain words:\*\* .*?(?=\n\n|\Z)", reference, re.S
         )
         if plain:
-            section = re.sub(
-                r"(?m)^\*\*In plain words:\*\* .*?(?=\n\n|\Z)",
-                plain.group(0),
-                section,
-                count=1,
-                flags=re.S,
-            )
+            if re.search(r"(?m)^\*\*In plain words:\*\*", section):
+                section = re.sub(
+                    r"(?m)^\*\*In plain words:\*\* .*?(?=\n\n|\Z)",
+                    plain.group(0),
+                    section,
+                    count=1,
+                    flags=re.S,
+                )
+            else:
+                section = re.sub(
+                    r"(?m)^(### " + re.escape(pascal) + r"\n)",
+                    r"\1\n" + plain.group(0) + "\n",
+                    section,
+                    count=1,
+                )
     if sig:
         section = re.sub(r"\*\*Call:\*\* `[^\n]*`\.", f"**Call:** `{sig}`.", section)
     section = section.replace("AeroBasicException", "AeroBasicException").replace("Java", "C#")
