@@ -175,7 +175,7 @@ def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
 
 def exports(root: Path, library: str) -> list[str]:
     """Compare the names in the header with the names in the compiled library."""
-    env = {**os.environ, "LIBRARY": library}
+    env = os.environ | {"LIBRARY": library}
     done = subprocess.run(
         ["/bin/sh", "-c", 'exec nm --dynamic --defined-only --format=posix "$LIBRARY"'],
         capture_output=True,
