@@ -24,11 +24,7 @@ Install the Rust crate with `cargo add ricemath-aero-basic@0.1.2`. If the regist
 
 Install the Perl module with `cpanm Math::RiceMath::AeroBasic`. If the registry does not have this version, build it from the source: see [docs/perl.md](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/perl.md).
 
-```sh
-cargo add ricemath-aero-basic
-```
-
-Until then, use a copy of this repository with `cargo add ricemath-aero-basic --path <path of the copy>`. Or add this line to the `[dependencies]` section of your `Cargo.toml`:
+Or add this line to the `[dependencies]` section of your `Cargo.toml`:
 
 ```toml
 ricemath-aero-basic = "0.1"
