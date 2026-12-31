@@ -250,3 +250,6 @@ fn empty_and_wrong_length_lists() {
 // not here: batch_kernel: reports the name of a kernel; no numbers to test
 // not here: force_scalar_kernel: switches a kernel for tests; no numbers to test
 // not here: plain: VlmOptions::plain has no inputs
+// not here: error_kind: C function that maps an error code to a number; no float input
+// not here: error_kind_name: C function that gives a text; no float input
+// not here: version: C function that gives a text; no float input
