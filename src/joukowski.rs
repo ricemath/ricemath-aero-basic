@@ -283,3 +283,8 @@ pub use uncertain_forms::{
     JoukowskiLiftU, JoukowskiPointU, joukowski_cp_propagate, joukowski_cp_u,
     joukowski_lift_propagate, joukowski_lift_u, joukowski_point_propagate, joukowski_point_u,
 };
+
+#[rustfmt::skip]
+#[path = "generated/joukowski.rs"]
+mod forms;
+pub use forms::*;

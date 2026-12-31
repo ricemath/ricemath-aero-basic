@@ -373,3 +373,8 @@ pub fn naca6_surface<T: Float>(
         finite(pts[3])?,
     ])
 }
+
+#[rustfmt::skip]
+#[path = "generated/naca6_thickness.rs"]
+mod forms;
+pub use forms::*;

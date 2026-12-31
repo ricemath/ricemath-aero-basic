@@ -237,3 +237,8 @@ pub fn elliptic_wing<T: Float>(aspect_ratio: T, a0: T, alpha: T) -> Result<[T; 2
 
 mod uncertain_forms;
 pub use uncertain_forms::{EllipticWingU, elliptic_wing_propagate, elliptic_wing_u};
+
+#[rustfmt::skip]
+#[path = "generated/lifting_line.rs"]
+mod forms;
+pub use forms::*;

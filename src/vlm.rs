@@ -254,6 +254,11 @@ pub fn vlm<T: Float>(
     Ok([finite(cl)?, finite(cdi)?])
 }
 
+#[rustfmt::skip]
+#[path = "generated/vlm.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::check;

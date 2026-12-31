@@ -199,3 +199,8 @@ pub use uncertain_forms::{
     Naca5ReflexCamberU, Naca5ReflexSurfaceU, naca5_reflex_camber_propagate, naca5_reflex_camber_u,
     naca5_reflex_surface_propagate, naca5_reflex_surface_u,
 };
+
+#[rustfmt::skip]
+#[path = "generated/naca5_reflexed.rs"]
+mod forms;
+pub use forms::*;

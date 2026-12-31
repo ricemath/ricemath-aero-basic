@@ -464,3 +464,8 @@ pub fn vlm_general<T: Float>(
         finite(T::TWO * my / (area * cref))?,
     ])
 }
+
+#[rustfmt::skip]
+#[path = "generated/vlm_general.rs"]
+mod forms;
+pub use forms::*;

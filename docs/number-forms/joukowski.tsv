@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+joukowski_point	yes	native	yes	rounded	yes		0.1_f64, 0.0, 0.0	
+joukowski_lift	yes	native	yes	rounded	yes		0.0_f64, 0.0, 0.0	
+joukowski_cp	yes	native	yes	rounded	yes		?	

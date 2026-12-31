@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+standard_atmosphere	yes	native	-	rounded	yes		0.0_f64	?
+geopotential_altitude	yes	native	-	rounded	yes		10_000.0_f64, 6_356_766.0	?
+geometric_altitude	yes	native	-	rounded	yes		?	?
+pressure_altitude	yes	native	-	rounded	yes		?	?
+density_altitude	yes	native	-	rounded	yes		?	?
+prandtl_glauert	yes	native	-	rounded	yes		-0.6_f64, 0.6	?
