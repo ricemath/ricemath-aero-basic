@@ -16,7 +16,11 @@ require_tools() {
     name="$tool"
     case "$tool" in
       target:*)
-        command -v rustup >/dev/null 2>&1 || continue
+        if ! command -v rustup >/dev/null 2>&1; then
+          printf 'MISSING TOOL: rustup\n' >&2
+          missing=1
+          continue
+        fi
         name="Rust target ${tool#target:}"
         if ! installed=$(rustup target list --installed); then
           printf 'gate: ERROR: cannot list installed Rust targets\n' >&2
@@ -27,20 +31,36 @@ require_tools() {
           *$'\n'"${tool#target:}"$'\n'*) continue ;;
         esac ;;
       component:*)
-        command -v cargo >/dev/null 2>&1 || continue
+        if ! command -v cargo >/dev/null 2>&1; then
+          printf 'MISSING TOOL: cargo\n' >&2
+          missing=1
+          continue
+        fi
         name="Rust component ${tool#component:}"
         cargo "${tool#component:}" --version >/dev/null 2>&1 && continue
         [[ "$tool" != component:fmt ]] || name="Rust component rustfmt" ;;
       python:*)
-        command -v python3 >/dev/null 2>&1 || continue
+        if ! command -v python3 >/dev/null 2>&1; then
+          printf 'MISSING TOOL: python3\n' >&2
+          missing=1
+          continue
+        fi
         name="Python module ${tool#python:}"
         python3 -c 'import importlib, sys; importlib.import_module(sys.argv[1])' "${tool#python:}" >/dev/null 2>&1 && continue ;;
       perl:*)
-        command -v perl >/dev/null 2>&1 || continue
+        if ! command -v perl >/dev/null 2>&1; then
+          printf 'MISSING TOOL: perl\n' >&2
+          missing=1
+          continue
+        fi
         name="Perl module ${tool#perl:}"
         perl "-M${tool#perl:}" -e1 >/dev/null 2>&1 && continue ;;
       r:*)
-        command -v Rscript >/dev/null 2>&1 || continue
+        if ! command -v Rscript >/dev/null 2>&1; then
+          printf 'MISSING TOOL: Rscript\n' >&2
+          missing=1
+          continue
+        fi
         name="R package ${tool#r:}"
         Rscript -e 'quit(status = !requireNamespace(commandArgs(TRUE)[1], quietly = TRUE))' "${tool#r:}" >/dev/null 2>&1 && continue ;;
       node:*)
@@ -108,7 +128,7 @@ require_tools \
   fpm gfortran cobc kotlinc php swift swiftc \
   target:thumbv7em-none-eabihf target:aarch64-unknown-linux-gnu \
   target:wasm32-unknown-unknown target:x86_64-pc-windows-gnu \
-  component:fmt component:clippy python:pytest python:pip python:venv \
+  component:fmt component:clippy python:pytest python:pip python:venv python:mpmath \
   perl:FFI::Platypus=2.00 perl:Test2::V0 r:testthat r:codetools \
   node:@types/node node:typescript-eslint
 

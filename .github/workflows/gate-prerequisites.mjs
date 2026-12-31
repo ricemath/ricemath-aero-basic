@@ -39,7 +39,7 @@ function makeBin(base, opts) {
   mkdirSync(bin);
   const listed = TARGETS.filter((target) => target !== opts.targetMissing);
   for (const tool of TOOLS) {
-    if (tool === opts.without || opts.withoutMany?.includes(tool)) continue;
+    if (tool === opts.without || opts.withoutMany?.includes(tool) || (tool === 'gnatcheck' && opts.ownGnatcheck)) continue;
     let body = 'exit 0';
     if (tool === 'cargo') {
       const fmtStatus = opts.missingComponent === 'fmt' ? 'exit 1' : 'exit 0';
@@ -75,6 +75,11 @@ function runGate(opts = {}) {
     const bin = makeBin(base, opts);
     const home = join(base, 'home');
     mkdirSync(home);
+    if (opts.ownGnatcheck) {
+      const bin = join(home, '.local/opt/gnatcheck/gate-bin');
+      mkdirSync(bin, { recursive: true });
+      writeStub(bin, 'gnatcheck', 'exit 0');
+    }
     for (const name of ['@types/node', 'typescript-eslint']) {
       if (opts.moduleMissing !== `Node package ${name}`) {
         mkdirSync(join(home, '.local/share/ricemath-js-tools/node_modules', name), { recursive: true });
@@ -137,7 +142,7 @@ test('missing clippy component', () => {
 });
 
 for (const name of [
-  'Python module pytest', 'Python module pip', 'Python module venv',
+  'Python module pytest', 'Python module pip', 'Python module venv', 'Python module mpmath',
   'Perl module FFI::Platypus=2.00', 'Perl module Test2::V0',
   'R package testthat', 'R package codetools',
   'Node package @types/node', 'Node package typescript-eslint',
@@ -152,6 +157,22 @@ test('complete preflight reaches the first check without demanding Python maturi
   const out = `${result.stdout ?? ''}${result.stderr ?? ''}`;
   assert.equal(result.status, 73, out);
   assert.equal(out.includes('MISSING TOOL:'), false, out);
+});
+
+test('gnatcheck own tool folder is searched before preflight', () => {
+  const result = runGate({ ownGnatcheck: true });
+  const out = `${result.stdout ?? ''}${result.stderr ?? ''}`;
+  assert.equal(result.status, 73, out);
+  assert.equal(out.includes('MISSING TOOL:'), false, out);
+});
+
+test('sourced prerequisite function reports all requested missing commands', () => {
+  const result = spawnSync('/bin/bash', ['-c',
+    'source "$1"; require_tools absent_gate_tool_one absent_gate_tool_two', 'bash', gate], {
+    env: { HOME: tmpdir(), PATH: '' }, encoding: 'utf8', timeout: 5000,
+  });
+  assert.equal(result.status, 1, result.stderr);
+  assert.equal(result.stderr, 'MISSING TOOL: absent_gate_tool_one\nMISSING TOOL: absent_gate_tool_two\n');
 });
 
 for (const [folder, tool] of [['kotlin', 'kotlinc'], ['php', 'php'], ['swift', 'swift'], ['vb', 'dotnet']]) {
