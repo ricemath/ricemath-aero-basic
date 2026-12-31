@@ -1,0 +1,1 @@
+- The Go package comment is in go/doc.go, with the install line, the import line and one example. A test checks the Go module path, the Ada package name, the Ada author fields and the version of both.
