@@ -36,7 +36,8 @@ for part in parts:
     pascal = name[0].upper() + name[1:]
     sig = sigs.get(name.lower())
     section = re.sub(r"(?m)^### \w+", "### " + pascal, part, count=1)
-    reference = function_parts.get(name)
+    function_name = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", name).lower()
+    reference = function_parts.get(function_name)
     if reference:
         plain = re.search(
             r"(?m)^\*\*In plain words:\*\* .*?(?=\n\n|\Z)", reference, re.S
