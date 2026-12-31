@@ -196,12 +196,15 @@ fn readme_examples_print_documented_results() -> Result<(), Box<dyn core::error:
 
     let (source, expected) = readme_programs(include_str!("../README.md"))?;
     assert_eq!(expected.len(), 21, "two quick starts and 19 functions");
-    run_documented(source, &expected)
+    run_documented(source, &expected, "readme")
 }
 
 /// Compile the example programs and compare each printed result with its documented block.
-fn run_documented(source: String, expected: &[&str]) -> Result<(), Box<dyn core::error::Error>> {
-    use std::process::Command;
+fn run_documented(
+    source: String,
+    expected: &[&str],
+    label: &str,
+) -> Result<(), Box<dyn core::error::Error>> {
     let executable = std::env::current_exe()?;
     let profile = executable
         .ancestors()
@@ -218,7 +221,7 @@ fn run_documented(source: String, expected: &[&str]) -> Result<(), Box<dyn core:
             })
         })
         .ok_or("missing crate library")?;
-    let directory = std::env::temp_dir().join(format!("aero-readme-{}", std::process::id()));
+    let directory = std::env::temp_dir().join(format!("aero-{label}-{}", std::process::id()));
     std::fs::create_dir_all(&directory)?;
     let input = directory.join("examples.rs");
     let binary = directory.join(format!("examples{}", std::env::consts::EXE_SUFFIX));
@@ -282,7 +285,6 @@ fn page_programs(page: &str) -> Result<(String, Vec<&str>), Box<dyn core::error:
     }
     source.push_str("fn main() -> Result<(), ricemath_aero_basic::Error> { match std::env::args().nth(1).as_deref() {");
     for index in 0..expected.len() {
-        use core::fmt::Write as _;
         write!(source, "Some(\"{index}\") => example_{index}::main(),")?;
     }
     source.push_str("_ => Ok(()) } }");
@@ -301,7 +303,7 @@ fn examples_page_prints_documented_results() -> Result<(), Box<dyn core::error::
     let page = include_str!("../docs/pages/examples.md");
     let (source, expected) = page_programs(page)?;
     assert_eq!(expected.len(), 3, "the page has three worked examples");
-    run_documented(source, &expected)
+    run_documented(source, &expected, "page")
 }
 
 /// Given the examples page with one wrong printed number, when run, then the check fails.
@@ -316,7 +318,7 @@ fn examples_page_wrong_number_fails() -> Result<(), Box<dyn core::error::Error>>
     let page = include_str!("../docs/pages/examples.md");
     let wrong = page.replacen("\nupper ", "\nupper 9", 1);
     let (source, expected) = page_programs(&wrong)?;
-    assert!(run_documented(source, &expected).is_err());
+    assert!(run_documented(source, &expected, "wrong").is_err());
     Ok(())
 }
 

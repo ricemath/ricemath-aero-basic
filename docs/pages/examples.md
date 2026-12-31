@@ -31,8 +31,8 @@ print(f"lower {s.xl * chord:.4f} {s.yl * chord:.4f} m")
 Printed result:
 
 ```text
-upper TBD
-lower TBD
+upper 0.1493 0.0394 m
+lower 0.1507 -0.0206 m
 ```
 
 The upper point sits above the lower point, so the section has a curved top. Use these points to draw the outline in metres.
