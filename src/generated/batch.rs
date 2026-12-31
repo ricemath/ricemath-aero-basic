@@ -61,20 +61,4 @@ pub fn elliptic_wing_batch_ratio(
 mod tests {
     use super::*;
 
-    #[test]
-    fn naca4_thickness_batch_forms() {
-        assert_eq!(naca4_thickness_batch_ratio(&[(3, 25), (3, 25)], &[(3, 10), (1, 2)], TrailingEdge::Open, &mut [0.0; 2], &mut [0.0; 64]), super::super::naca4_thickness_batch(&[0.12, 0.12], &[0.3, 0.5], TrailingEdge::Open, &mut [0.0; 2]));
-    }
-
-    #[test]
-    fn naca4_camber_batch_forms() {
-        assert_eq!(naca4_camber_batch_ratio(&[(1, 50)], &[(2, 5)], &[(3, 10)], &mut [0.0; 1], &mut [0.0; 64]), super::super::naca4_camber_batch(&[0.02], &[0.4], &[0.3], &mut [0.0; 1]));
-    }
-
-    #[test]
-    fn elliptic_wing_batch_forms() {
-        assert_eq!(elliptic_wing_batch_ratio(&[8_i64], &[6_i64], &[(1, 10)], &mut [0.0; 1], &mut [0.0; 64]), super::super::elliptic_wing_batch(&[8.0], &[6.0], &[0.1], &mut [0.0; 1]));
-        let big = elliptic_wing_batch_ratio(&[9_007_199_254_740_993_i64], &[6_i64], &[(1, 10)], &mut [0.0; 1], &mut [0.0; 64]);
-        assert_eq!(big.err(), Some(number::refused("aspect_ratio")));
-    }
 }

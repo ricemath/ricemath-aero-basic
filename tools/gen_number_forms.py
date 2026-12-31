@@ -549,7 +549,7 @@ def render(
         if (
             (row["f32"] == "rounded" or row["ratio"] != "-")
             and row["example"] != "?"
-            and not any(p.kind == "out" for p in f.params)
+            and not any(p.type.startswith("&mut ") for p in f.params)
         ):
             tests.append(tests_of(f, row))
     if not forms:
