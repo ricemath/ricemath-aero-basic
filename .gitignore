@@ -44,3 +44,5 @@ swift/.build/
 /docs/bibliography/works.bib
 /docs/pages/bibliography.md
 /go/gate_out.log
+# Source PDFs are not in git: PROVENANCE.d/_frame.md keeps the link and the SHA-256 of each.
+/docs/sources/*.pdf
