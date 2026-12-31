@@ -1,0 +1,1 @@
+- A new check compares each language folder with the C header, and the header with the names in the compiled C library. Functions that a language does not have yet are in `tools/language_gaps.txt`; `docs/language-coverage.md` has the reasons for the others.
