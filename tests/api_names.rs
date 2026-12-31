@@ -59,7 +59,10 @@ fn plain_functions() -> BTreeSet<String> {
 }
 
 fn missing(text: &str) -> Vec<String> {
-    let there: BTreeSet<&str> = words(text).collect();
+    // A C name counts for the plain name behind its prefix.
+    let there: BTreeSet<&str> = words(text)
+        .map(|word| word.strip_prefix(PREFIX).unwrap_or(word))
+        .collect();
     plain_functions()
         .into_iter()
         .filter(|name| !there.contains(name.as_str()))
