@@ -68,9 +68,9 @@ print(f"cm_c4 {t.cm_c4:.4f}")
 Printed result:
 
 ```text
-alpha_l0 TBD rad
-cl TBD
-cm_c4 TBD
+alpha_l0 -0.0363 rad
+cl 0.6664
+cm_c4 -0.0531
 ```
 
 The lift coefficient is positive, so the section makes lift at this angle. The moment is negative, so it turns the nose down.
@@ -104,8 +104,8 @@ print(f"cdi {w.cdi:.5f}")
 Printed result:
 
 ```text
-cl TBD
-cdi TBD
+cl 0.3509
+cdi 0.00490
 ```
 
 The induced drag is small but not zero. It comes from the lift, so a higher aspect ratio lowers it.

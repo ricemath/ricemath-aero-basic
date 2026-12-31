@@ -186,7 +186,6 @@ fn native_system() -> Result<bool, Box<dyn core::error::Error>> {
 /// Given every README example, when compiled and run, then stdout equals its next output block.
 #[test]
 fn readme_examples_print_documented_results() -> Result<(), Box<dyn core::error::Error>> {
-    use std::process::Command;
     if !tool_present::tool_present("cc", "--version") {
         return Ok(());
     }
@@ -205,6 +204,7 @@ fn run_documented(
     expected: &[&str],
     label: &str,
 ) -> Result<(), Box<dyn core::error::Error>> {
+    use std::process::Command;
     let executable = std::env::current_exe()?;
     let profile = executable
         .ancestors()
@@ -256,7 +256,9 @@ fn run_documented(
         );
         let actual = String::from_utf8(output.stdout)?;
         if actual != *expected {
-            return Err(format!("example {index} prints {actual:?}, page says {expected:?}").into());
+            return Err(
+                format!("example {index} prints {actual:?}, page says {expected:?}").into(),
+            );
         }
     }
     Ok(())
@@ -269,10 +271,16 @@ fn page_programs(page: &str) -> Result<(String, Vec<&str>), Box<dyn core::error:
     let mut source = String::new();
     let mut expected = Vec::new();
     for (index, section) in page.split("\n## ").skip(1).enumerate() {
-        let (_, after_open) = section.split_once("```rust\n").ok_or("example needs a Rust block")?;
+        let (_, after_open) = section
+            .split_once("```rust\n")
+            .ok_or("example needs a Rust block")?;
         let (body, rest) = after_open.split_once("```").ok_or("unclosed Rust block")?;
-        let (_, after_text) = rest.split_once("```text\n").ok_or("example needs a printed result")?;
-        let (output, _) = after_text.split_once("```").ok_or("unclosed printed result")?;
+        let (_, after_text) = rest
+            .split_once("```text\n")
+            .ok_or("example needs a printed result")?;
+        let (output, _) = after_text
+            .split_once("```")
+            .ok_or("unclosed printed result")?;
         expected.push(output);
         writeln!(
             source,
