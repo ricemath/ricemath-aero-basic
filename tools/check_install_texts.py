@@ -11,7 +11,8 @@ REGISTRY_CLAIM = re.compile(
 )
 INSTALL_COMMAND = re.compile(
     r"(?:cargo\s+add|dotnet\s+add\s+package|Maven:\s+add|"
-    r"Gradle:\s+`implementation|npm\s+install|cpanm\s+)"
+    r"Gradle:\s+`implementation|npm\s+install|cpanm\s+|"
+    r"alr\s+with|go\s+get)"
 )
 
 
