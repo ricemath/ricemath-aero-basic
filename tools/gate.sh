@@ -120,7 +120,7 @@ cd "$script_dir/.."
 require_tools \
   bash sh awk basename cat cp cut diff dirname env find git grep chmod sha256sum ld as ar head ls mkdir mktemp \
   nm pkg-config readlink sed sort tail tar tee touch tr uname \
-  c++ cargo clang-tidy cppcheck dotnet g++ gcc gnat gnatcheck gnatformat gnatprove \
+  c++ cargo clang-tidy cppcheck dotnet g++ gcc gnatcheck gnatformat gnatprove \
   gprbuild gprls javac java javadoc jar node ruff rustc rustup tsc python3 \
   cc qemu-aarch64 aarch64-linux-gnu-gcc pyright maturin perl prove make R Rscript \
   eslint prettier octave mkoctfile x86_64-w64-mingw32-gcc wine go gofumpt goimports \
