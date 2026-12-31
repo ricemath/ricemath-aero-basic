@@ -185,7 +185,8 @@ def write_gaps(path: Path, lost: set[tuple[str, str]], rows: list[Row]) -> None:
         if not wanted:
             file.unlink(missing_ok=True)
         elif wanted != before:
-            file.write_text(GAP_HEADER + "".join(n + "\n" for n in sorted(wanted)), encoding="utf-8")
+            text = GAP_HEADER + "".join(n + "\n" for n in sorted(wanted))
+            file.write_text(text, encoding="utf-8")
 
 
 def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
@@ -239,9 +240,10 @@ def gap_error_self_test(root: Path) -> None:
             try:
                 action()
             except ValueError as error:
-                assert name in str(error)
+                message = str(error)
             else:
-                raise AssertionError("an invalid language file must be rejected")
+                message = ""
+            assert name in message, "an invalid language file must be rejected"
         bad.unlink()
     old = path.with_suffix(".txt")
     old.write_text("first: go\n", encoding="utf-8")
@@ -249,10 +251,11 @@ def gap_error_self_test(root: Path) -> None:
         try:
             action()
         except ValueError as error:
-            assert "git rm tools/language_gaps.txt" in str(error)
-            assert "python3 -I tools/check_language_functions.py --write" in str(error)
+            message = str(error)
         else:
-            raise AssertionError("the old shared registry must be rejected")
+            message = ""
+        assert "git rm tools/language_gaps.txt" in message
+        assert "python3 -I tools/check_language_functions.py --write" in message
     old.unlink()
 
 
@@ -268,7 +271,12 @@ def gap_merge_self_test(root: Path) -> None:
     def run(*args: str) -> str:
         """Run Git only in the temporary repository, independent of user configuration."""
         done = subprocess.run(
-            [git, *args], cwd=root, env=env, capture_output=True, text=True, check=True,
+            ["/bin/sh", "-c", 'exec "$@"', "gap-merge-test", git, *args],
+            cwd=root,
+            env=env,
+            capture_output=True,
+            text=True,
+            check=True,
             timeout=10,
         )
         return done.stdout.strip()
@@ -285,12 +293,12 @@ def gap_merge_self_test(root: Path) -> None:
     run("add", "tools/language_gaps")
     run("commit", "--quiet", "-m", "Initial registry")
     base = run("rev-parse", "HEAD")
-    run("checkout", "--quiet", "-b", "left-edit")
+    run("checkout", "--quiet", "--detach", base)
     write_gaps(path, pairs - {("go", "first")}, [])
     run("add", "tools/language_gaps")
     run("commit", "--quiet", "-m", "Complete Go function")
     left = run("rev-parse", "HEAD")
-    run("checkout", "--quiet", "-b", "right-edit", base)
+    run("checkout", "--quiet", "--detach", base)
     write_gaps(path, pairs - {("java", "first")}, [])
     run("add", "tools/language_gaps")
     run("commit", "--quiet", "-m", "Complete Java function")
