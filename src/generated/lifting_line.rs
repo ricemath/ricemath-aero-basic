@@ -3,22 +3,6 @@
 
 use crate::{Error, ExactNumber, number};
 
-/// [`lifting_line`](super::lifting_line) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn lifting_line_ratio(
-    aspect_ratio: impl ExactNumber,
-    taper: impl ExactNumber,
-    alpha_root: impl ExactNumber,
-    washout: impl ExactNumber,
-    a0: impl ExactNumber,
-    n: usize,
-    work: &mut [f64],
-) -> Result<[f64; 3], Error> {
-    super::lifting_line(number::real(aspect_ratio, "aspect_ratio")?, number::real(taper, "taper")?, number::real(alpha_root, "alpha_root")?, number::real(washout, "washout")?, number::real(a0, "a0")?, n, work)
-}
-
 /// [`elliptic_wing`](super::elliptic_wing) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 ///
 /// # Errors
@@ -34,14 +18,6 @@ pub fn elliptic_wing_ratio(
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn lifting_line_forms() {
-        let (mut work_f64, mut work_f32) = ([0.0; 20], [0.0; 20]);
-        assert_eq!(lifting_line_ratio(8_i64, (2, 5), (1, 10), 0_i64, 6_i64, 4, &mut work_f64), super::super::lifting_line(8.0, 0.4, 0.1, 0.0, 6.0, 4, &mut work_f64));
-        let big = lifting_line_ratio(9_007_199_254_740_993_i64, (2, 5), (1, 10), 0_i64, 6_i64, 4, &mut work_f64);
-        assert_eq!(big.err(), Some(number::refused("aspect_ratio")));
-    }
 
     #[test]
     fn elliptic_wing_forms() {

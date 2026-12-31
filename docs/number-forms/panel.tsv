@@ -1,2 +1,2 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-hess_smith	yes	native	-	rounded	yes		&[[1.0, 0.0], [0.0, -0.1], [0.0, 0.1], [1.0, 0.0]], 0.1, &mut [0.0; 20], &mut [0.0; 3]	uncertain: to do
+hess_smith	yes	native	-	-	-		&[[1.0, 0.0], [0.0, -0.1], [0.0, 0.1], [1.0, 0.0]], 0.1, &mut [0.0; 20], &mut [0.0; 3]	uncertain: to do; ratio: generated buffer test has unused f32 storage

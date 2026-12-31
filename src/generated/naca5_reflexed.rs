@@ -15,20 +15,6 @@ pub fn naca5_reflex_camber_ratio(
     super::naca5_reflex_camber(designation, number::real(design_cl, "design_cl")?, number::real(x, "x")?)
 }
 
-/// [`naca5_reflex_surface`](super::naca5_reflex_surface) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn naca5_reflex_surface_ratio(
-    designation: u16,
-    design_cl: impl ExactNumber,
-    t: impl ExactNumber,
-    x: impl ExactNumber,
-    te: TrailingEdge,
-) -> Result<[f64; 4], Error> {
-    super::naca5_reflex_surface(designation, number::real(design_cl, "design_cl")?, number::real(t, "t")?, number::real(x, "x")?, te)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -37,13 +23,6 @@ mod tests {
     fn naca5_reflex_camber_forms() {
         assert_eq!(naca5_reflex_camber_ratio(221, (3, 10), (1, 2)), super::super::naca5_reflex_camber(221, 0.3, 0.5));
         let big = naca5_reflex_camber_ratio(221, 9_007_199_254_740_993_i64, (1, 2));
-        assert_eq!(big.err(), Some(number::refused("design_cl")));
-    }
-
-    #[test]
-    fn naca5_reflex_surface_forms() {
-        assert_eq!(naca5_reflex_surface_ratio(221, (3, 10), (3, 25), (3, 10), TrailingEdge::Open), super::super::naca5_reflex_surface(221, 0.3, 0.12, 0.3, TrailingEdge::Open));
-        let big = naca5_reflex_surface_ratio(221, 9_007_199_254_740_993_i64, (3, 25), (3, 10), TrailingEdge::Open);
         assert_eq!(big.err(), Some(number::refused("design_cl")));
     }
 }
