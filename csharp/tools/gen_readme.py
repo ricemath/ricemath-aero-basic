@@ -1,7 +1,7 @@
 """Write the function reference of csharp/README.md into target/csharp/functions.md.
 
 Standard library only. Run it from the repository root: python3 -I csharp/tools/gen_readme.py
-It takes the plain words and the inputs from java/README.md and the C# call line from Aero.g.cs.
+It takes inputs from java/README.md, plain words from docs/pages/functions.md and C# calls from Aero.g.cs.
 """
 
 import re
@@ -21,10 +21,6 @@ start = java.index("### naca4Thickness")
 end = java.index("## C coverage and exceptions")
 body = java[start:end]
 parts = re.split(r"(?m)^(?=### )", body)
-function_parts = {}
-for match in re.finditer(r"(?m)^### (\w+)\n.*?(?=^### |\Z)", functions, re.DOTALL):
-    if "**In plain words:**" in match.group(0):
-        function_parts.setdefault(match.group(1), match.group(0))
 out = []
 for part in parts:
     head = re.match(r"### (\w+)", part)
@@ -36,28 +32,6 @@ for part in parts:
     pascal = name[0].upper() + name[1:]
     sig = sigs.get(name.lower())
     section = re.sub(r"(?m)^### \w+", "### " + pascal, part, count=1)
-    function_name = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", name).lower()
-    reference = function_parts.get(function_name)
-    if reference:
-        plain = re.search(
-            r"(?m)^\*\*In plain words:\*\* .*?(?=\n\n|\Z)", reference, re.DOTALL
-        )
-        if plain:
-            if re.search(r"(?m)^\*\*In plain words:\*\*", section):
-                section = re.sub(
-                    r"(?m)^\*\*In plain words:\*\* .*?(?=\n\n|\Z)",
-                    plain.group(0),
-                    section,
-                    count=1,
-                    flags=re.DOTALL,
-                )
-            else:
-                section = re.sub(
-                    r"(?m)^(### " + re.escape(pascal) + r"\n)",
-                    r"\1\n" + plain.group(0) + "\n",
-                    section,
-                    count=1,
-                )
     if sig:
         section = re.sub(r"\*\*Call:\*\* `[^\n]*`\.", f"**Call:** `{sig}`.", section)
     section = section.replace("AeroBasicException", "AeroBasicException").replace("Java", "C#")
