@@ -22,7 +22,11 @@ fn git(root: &Path, args: &[&str]) {
         .env("GIT_CONFIG_GLOBAL", "/dev/null")
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
 
 fn tree(name: &str) -> Option<Tree> {
@@ -42,12 +46,25 @@ fn tree(name: &str) -> Option<Tree> {
     fs::copy(script, tree.0.join("tools/lint.sh")).unwrap();
     fs::write(tree.0.join("wasm/base.mjs"), "// base\n").unwrap();
     fs::write(tree.0.join("cobol/base.cob"), "base\n").unwrap();
-    for name in ["git", "dirname", "mktemp", "rm", "cut", "sort", "grep", "cat", "touch", "find", "sed"] {
+    for name in [
+        "git", "dirname", "mktemp", "rm", "cut", "sort", "grep", "cat", "touch", "find", "sed",
+    ] {
         symlink(format!("/usr/bin/{name}"), tree.0.join("bin").join(name)).unwrap();
     }
     git(&tree.0, &["init", "-q"]);
     git(&tree.0, &["add", "."]);
-    git(&tree.0, &["-c", "user.name=Lint Test", "-c", "user.email=lint@example.invalid", "commit", "-qm", "initial"]);
+    git(
+        &tree.0,
+        &[
+            "-c",
+            "user.name=Lint Test",
+            "-c",
+            "user.email=lint@example.invalid",
+            "commit",
+            "-qm",
+            "initial",
+        ],
+    );
     git(&tree.0, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     Some(tree)
 }
@@ -85,11 +102,23 @@ fn clean_branch_names_no_language() {
 fn untracked_modified_and_committed_files_select_only_their_language() {
     let Some(tree) = tree("select") else { return };
     linter(&tree, "node", 0);
+    linter(&tree, "tsc", 0);
     fs::write(tree.0.join("wasm/new.mjs"), "// untracked\n").unwrap();
     for stage in 0..3 {
         if stage == 1 {
             git(&tree.0, &["add", "wasm/new.mjs"]);
-            git(&tree.0, &["-c", "user.name=Lint Test", "-c", "user.email=lint@example.invalid", "commit", "-qm", "change"]);
+            git(
+                &tree.0,
+                &[
+                    "-c",
+                    "user.name=Lint Test",
+                    "-c",
+                    "user.email=lint@example.invalid",
+                    "commit",
+                    "-qm",
+                    "change",
+                ],
+            );
         } else if stage == 2 {
             fs::write(tree.0.join("wasm/base.mjs"), "// modified\n").unwrap();
         }
