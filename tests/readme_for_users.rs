@@ -158,26 +158,33 @@ fn rust_code_lines_fit_a_narrow_column() {
     }
 }
 
-
 /// Given a user page with a registry absence claim, when checked, then it reports the page.
 #[test]
 fn registry_absence_claims_are_rejected_with_the_page_name() {
     let sample = "The package is not on NuGet yet.";
     let page = "sample/README.md";
     let finding = registry_absence_finding(page, sample);
-    assert_eq!(finding.as_deref(), Some("sample/README.md: The package is not on NuGet yet."));
+    assert_eq!(
+        finding.as_deref(),
+        Some("sample/README.md: The package is not on NuGet yet.")
+    );
 }
 
 /// Return a named finding for a user-facing registry absence claim.
 fn registry_absence_finding(page: &str, text: &str) -> Option<String> {
     let registries = ["nuget", "maven central", "npm", "cpan", "pypi", "crates.io"];
-    let absence = ["not on", "not yet on", "not in", "not published", "nothing is published"];
+    let absence = [
+        "not on",
+        "not yet on",
+        "not in",
+        "not published",
+        "nothing is published",
+    ];
     text.lines().find_map(|line| {
         let lower = line.to_ascii_lowercase();
         let contains_registry = registries.iter().any(|registry| lower.contains(registry));
         let claims_absence = absence.iter().any(|phrase| lower.contains(phrase));
-        (contains_registry && claims_absence)
-            .then(|| format!("{page}: {}", line.trim()))
+        (contains_registry && claims_absence).then(|| format!("{page}: {}", line.trim()))
     })
 }
 
@@ -195,6 +202,9 @@ fn user_pages_have_no_registry_absence_claims() {
         ("docs/ada.md", include_str!("../docs/ada.md")),
     ];
     for (path, page) in pages {
-        assert!(registry_absence_finding(path, page).is_none(), "registry claim in {path}");
+        assert!(
+            registry_absence_finding(path, page).is_none(),
+            "registry claim in {path}"
+        );
     }
 }
