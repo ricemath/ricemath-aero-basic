@@ -191,14 +191,10 @@ test('named steps keep no skip path for a missing tool or Rust target', () => {
   const skips = text.split('\n').filter((line) => line.includes('SKIPPED'));
   assert.deepEqual(skips, [
     '  echo "SKIPPED: qemu-aarch64 or aarch64-linux-gnu-gcc is not installed"',
-    'if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"',
     'else echo "SKIPPED: excel/tools/addin.mjs is not present yet"; fi',
     'else echo "SKIPPED: excel/manifest.xml is not present yet"; fi',
     'else echo "SKIPPED: excel/tools/addin.mjs is not present yet"; fi',
     '  echo "SKIPPED: go is not installed; $1"',
-    '  else echo "SKIPPED: $GO_FMT is not installed"; fi',
-    'else echo "SKIPPED: staticcheck is not installed"; fi',
-    'else echo "SKIPPED: golangci-lint is not installed"; fi',
     '  echo "SKIPPED: cc is not installed; Go race detector and cgo package"',
   ]);
 });
