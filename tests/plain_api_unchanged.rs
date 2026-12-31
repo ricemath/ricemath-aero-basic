@@ -408,3 +408,18 @@ fn pinned_thickness_also_replays_independent_references() {
     common::replay("naca4_thickness", thickness::<f64>);
     common::replay("naca4_thickness", thickness::<f32>);
 }
+
+#[test]
+fn libm_version_is_exact() {
+    let manifest =
+        std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml"))
+            .unwrap_or_default();
+    let line = manifest
+        .lines()
+        .find(|l| l.starts_with("libm = "))
+        .unwrap_or_default();
+    assert!(
+        line.contains("\"=0.2.16\""),
+        "libm must be pinned to =0.2.16: {line}"
+    );
+}
