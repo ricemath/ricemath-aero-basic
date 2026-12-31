@@ -57,7 +57,9 @@ fn used_libs(text: &str) -> Vec<String> {
         let word_start = i == 0 || !(bytes[i - 1].is_ascii_alphanumeric() || bytes[i - 1] == '_');
         if word_start && bytes[i..i + 4] == ['L', 'I', 'B', '_'] {
             let mut j = i;
-            while j < bytes.len() && (bytes[j].is_ascii_uppercase() || bytes[j] == '_' || bytes[j].is_ascii_digit()) {
+            while j < bytes.len()
+                && (bytes[j].is_ascii_uppercase() || bytes[j] == '_' || bytes[j].is_ascii_digit())
+            {
                 j += 1;
             }
             out.push(bytes[i..j].iter().collect());
@@ -70,13 +72,18 @@ fn used_libs(text: &str) -> Vec<String> {
 }
 
 fn files() -> Vec<(String, String)> {
-    let Some(dir) = workflows_dir() else { return Vec::new() };
+    let Some(dir) = workflows_dir() else {
+        return Vec::new();
+    };
     let mut out = Vec::new();
     for entry in fs::read_dir(&dir).expect("read the workflows folder") {
         let path = entry.expect("entry").path();
         if path.extension().is_some_and(|e| e == "yml") {
             let text = fs::read_to_string(&path).expect("read a workflow");
-            out.push((path.file_name().unwrap().to_string_lossy().into_owned(), text));
+            out.push((
+                path.file_name().unwrap().to_string_lossy().into_owned(),
+                text,
+            ));
         }
     }
     out
@@ -105,7 +112,8 @@ fn missing_in(job: &str) -> Vec<String> {
     };
     if let Some(call) = first_call("cpanm") {
         let ok = find("install -y cpanminus").is_some_and(|p| p < call)
-            && find("PERL5LIB=$HOME/perl5/lib/perl5\" >> \"$GITHUB_ENV\"").is_some_and(|p| p < call);
+            && find("PERL5LIB=$HOME/perl5/lib/perl5\" >> \"$GITHUB_ENV\"")
+                .is_some_and(|p| p < call);
         if !ok {
             missing.push("cpanm (with PERL5LIB in GITHUB_ENV)".to_string());
         }
@@ -117,7 +125,7 @@ fn missing_in(job: &str) -> Vec<String> {
     }
     for tool in ["javac", "java", "mvn"] {
         if let Some(call) = first_call(tool) {
-            if !find("actions/setup-java@").is_some_and(|p| p < call) {
+            if find("actions/setup-java@").is_none_or(|p| p >= call) {
                 missing.push(format!("{tool} (no setup-java step)"));
             }
         }
@@ -130,7 +138,10 @@ fn every_lib_name_that_is_used_is_defined() {
     for (name, text) in files() {
         let defined = defined_libs(&text);
         for used in used_libs(&text) {
-            assert!(defined.contains(&used), "{name}: {used} is used and not defined");
+            assert!(
+                defined.contains(&used),
+                "{name}: {used} is used and not defined"
+            );
         }
     }
 }
@@ -140,7 +151,10 @@ fn every_program_a_job_calls_is_installed_in_that_job() {
     for (name, text) in files() {
         for (job, body) in jobs(&text) {
             let missing = missing_in(&body);
-            assert!(missing.is_empty(), "{name} job {job}: not installed: {missing:?}");
+            assert!(
+                missing.is_empty(),
+                "{name} job {job}: not installed: {missing:?}"
+            );
         }
     }
 }
@@ -149,15 +163,24 @@ fn every_program_a_job_calls_is_installed_in_that_job() {
 fn the_checker_names_an_undefined_lib_and_a_missing_install() {
     assert_eq!(used_libs("x: ${LIB_A} $LIB_B"), ["LIB_A", "LIB_B"]);
     assert_eq!(defined_libs("  env:\n    LIB_A: 1\n"), ["LIB_A"]);
-    assert!(!missing_in("    steps:\n      - run: cpanm Foo\n").is_empty());
-    assert!(!missing_in("    steps:\n      - run: javac X.java\n").is_empty());
-    assert!(missing_in("    steps:\n      - uses: actions/setup-java@abc\n      - run: javac X\n").is_empty());
+    assert_eq!(missing_in("    steps:\n      - run: cpanm Foo\n").len(), 1);
+    assert_eq!(
+        missing_in("    steps:\n      - run: javac X.java\n").len(),
+        1
+    );
+    assert_eq!(
+        missing_in("    steps:\n      - uses: actions/setup-java@abc\n      - run: javac X\n")
+            .len(),
+        0
+    );
 }
 
 fn tag_check_script() -> Option<String> {
     let dir = workflows_dir()?;
     let text = fs::read_to_string(dir.join("cpan.yml")).expect("read cpan.yml");
-    let at = text.find("- name: Check tag version").expect("the tag check step");
+    let at = text
+        .find("- name: Check tag version")
+        .expect("the tag check step");
     let rest = &text[at..];
     let run = rest.find("        run: |\n").expect("its run text") + "        run: |\n".len();
     let mut script = String::new();
@@ -179,10 +202,21 @@ fn run_tag_check(script: &str, tag: &str) -> bool {
     let _ = fs::remove_dir_all(&root);
     fs::create_dir_all(root.join("work/dist")).expect("make folders");
     fs::create_dir_all(root.join("bin")).expect("make bin");
-    fs::write(root.join("work/dist/Math-RiceMath-AeroBasic-v0.2.0.tar.gz"), "").expect("tarball");
+    fs::write(
+        root.join("work/dist/Math-RiceMath-AeroBasic-v0.2.0.tar.gz"),
+        "",
+    )
+    .expect("tarball");
     fs::write(root.join("bin/curl"), "#!/bin/sh\necho 200\n").expect("curl stub");
-    let _ = Command::new("chmod").arg("+x").arg(root.join("bin/curl")).status();
-    let path = format!("{}:{}", root.join("bin").display(), std::env::var("PATH").unwrap_or_default());
+    let _ = Command::new("chmod")
+        .arg("+x")
+        .arg(root.join("bin/curl"))
+        .status();
+    let path = format!(
+        "{}:{}",
+        root.join("bin").display(),
+        std::env::var("PATH").unwrap_or_default()
+    );
     let status = Command::new("bash")
         .arg("-c")
         .arg(script)
@@ -197,7 +231,9 @@ fn run_tag_check(script: &str, tag: &str) -> bool {
 
 #[test]
 fn the_tag_check_takes_the_v_from_both_sides() {
-    let Some(script) = tag_check_script() else { return };
+    let Some(script) = tag_check_script() else {
+        return;
+    };
     if Command::new("bash").arg("-c").arg("true").status().is_err() {
         println!("no bash; skipped");
         return;
