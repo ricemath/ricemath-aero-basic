@@ -142,6 +142,8 @@ Its chord is not 1.
 
 The [guide index](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/guide/index.md) maps common questions to functions and task pages.
 
+The [worked examples](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/pages/examples.md) show three daily tasks in Rust and Python, with printed results.
+
 - [Compute NACA 4-digit and 5-digit airfoil coordinates](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/guide/naca-airfoil-coordinates.md): thickness, camber, surface points and cosine-spaced nodes.
 - [Compute lift and moment with thin-airfoil theory](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/guide/thin-airfoil-lift-and-moment.md): zero-lift angle, lift, pitching moment and Fourier coefficients.
 - [Compute Joukowski airfoil lift and pressure](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/guide/joukowski-airfoil-lift-and-pressure.md): mapped surface points and exact potential flow.

@@ -84,7 +84,7 @@ func rustPublicFunctions(t *testing.T) []string {
 		}
 		_, list, _ := strings.Cut(line, "::")
 		for _, name := range strings.Split(strings.Trim(strings.TrimSuffix(list, ";"), "{} "), ",") {
-			if name = strings.TrimSpace(name); name != "" && name != "Error" && name != "Float" && name != "TrailingEdge" {
+			if name = strings.TrimSpace(name); name != "" && name != "Error" && name != "Float" && name != "TrailingEdge" && name != "ExactNumber" && name != "Fraction" {
 				names = append(names, name)
 			}
 		}
