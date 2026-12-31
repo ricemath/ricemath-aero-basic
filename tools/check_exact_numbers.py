@@ -8,6 +8,7 @@ import re
 import sys
 from fractions import Fraction
 from itertools import groupby
+from operator import itemgetter
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -112,7 +113,7 @@ def check_text(text: str, filename: str) -> list[str]:
     """Return diagnostics with source locations for all refused literals and marks."""
     errors: list[str] = []
     active: set[str] = set()
-    for line, group in groupby(events(text), key=lambda event: event[0]):
+    for line, group in groupby(events(text), key=itemgetter(0)):
         entries = list(group)
         comments = [value for _, kind, value in entries if kind == "comment"]
         permitted, faults = marks(comments, active)
