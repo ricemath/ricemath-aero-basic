@@ -27,7 +27,7 @@ function makeBin(base, opts) {
   mkdirSync(bin);
   const listed = TARGETS.filter((target) => target !== opts.targetMissing);
   for (const tool of TOOLS) {
-    if (tool === opts.without) continue;
+    if (tool === opts.without || opts.withoutMany?.includes(tool)) continue;
     let body = 'exit 0';
     if (tool === 'cargo') {
       const fmtStatus = opts.missingComponent === 'fmt' ? 'exit 1' : 'exit 0';
@@ -73,7 +73,7 @@ function expectFailure(opts, message) {
   const result = runGate(opts);
   const out = `${result.stdout ?? ''}${result.stderr ?? ''}`;
   assert.equal(result.status, 1, out);
-  assert.ok(out.includes(`gate: ERROR: ${message}`), out);
+  assert.ok(out.includes(message), out);
   assert.equal(out.includes('SKIPPED'), false, out);
   assert.equal(out.includes('GATE GREEN'), false, out);
   assert.equal(out.includes('unexpected cargo invocation'), false, out);
@@ -81,7 +81,7 @@ function expectFailure(opts, message) {
 
 for (const tool of TOOLS) {
   test(`missing tool ${tool}`, () => {
-    expectFailure({ without: tool }, `required tool ${tool} is not installed`);
+    expectFailure({ without: tool }, `MISSING TOOL: ${tool}`);
   });
 }
 
@@ -89,21 +89,29 @@ for (const target of TARGETS) {
   test(`missing Rust target ${target}`, () => {
     expectFailure(
       { targetMissing: target },
-      `required Rust target ${target} is not installed (rustup target add ${target})`,
+      `MISSING TOOL: Rust target ${target}`,
     );
   });
 }
+
+test('all missing commands are named together', () => {
+  const result = runGate({ withoutMany: ['gcc', 'node', 'tsc'] });
+  assert.equal(result.status, 1);
+  for (const tool of ['gcc', 'node', 'tsc']) {
+    assert.ok(result.stderr.includes(`MISSING TOOL: ${tool}`), result.stderr);
+  }
+});
 
 test('failing rustup', () => {
   expectFailure({ rustupFails: true }, 'cannot list installed Rust targets');
 });
 
 test('missing rustfmt component', () => {
-  expectFailure({ missingComponent: 'fmt' }, 'required Rust component rustfmt is not installed');
+  expectFailure({ missingComponent: 'fmt' }, 'MISSING TOOL: Rust component rustfmt');
 });
 
 test('missing clippy component', () => {
-  expectFailure({ missingComponent: 'clippy' }, 'required Rust component clippy is not installed');
+  expectFailure({ missingComponent: 'clippy' }, 'MISSING TOOL: Rust component clippy');
 });
 
 function runPins(dir) {
