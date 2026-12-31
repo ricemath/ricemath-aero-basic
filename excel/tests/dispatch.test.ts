@@ -89,9 +89,7 @@ await test("gate rejects missing tools and malformed lint exceptions", async ():
     assert.match(result.stderr, new RegExp(`required tool ${tool}`));
   }
   assert.ok(
-    gate.includes(
-      "eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests",
-    ),
+    gate.includes("eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests"),
   );
   const lint = await readFile("tools/lint.sh", "utf8");
   const checker = lint.split("<<'EXCEL_LINT'\n")[1]?.split("\nEXCEL_LINT")[0];
