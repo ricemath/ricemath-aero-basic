@@ -84,11 +84,10 @@ fn impact_pressure_gamma_u_f32_preserves_bits_and_exact_inputs_have_zero_spread(
     .unwrap();
     let nominal =
         ricemath_aero_basic::airspeed::impact_pressure_gamma::<f32>(0.8, 26_436.0, 1.4).unwrap();
-    for (got, value) in [(exact, nominal)] {
-        assert_eq!(got.value.to_bits(), value.to_bits());
-        assert_eq!(got.std_dev, 0.0);
-        assert_eq!(got.warning, None);
-    }
+    let (got, value) = (exact, nominal);
+    assert_eq!(got.value.to_bits(), value.to_bits());
+    assert_eq!(got.std_dev, 0.0);
+    assert_eq!(got.warning, None);
 }
 
 #[test]
@@ -115,11 +114,10 @@ fn impact_pressure_u_f32_preserves_bits_and_exact_inputs_have_zero_spread() {
     )
     .unwrap();
     let nominal = ricemath_aero_basic::airspeed::impact_pressure::<f32>(0.8, 26_436.0).unwrap();
-    for (got, value) in [(exact, nominal)] {
-        assert_eq!(got.value.to_bits(), value.to_bits());
-        assert_eq!(got.std_dev, 0.0);
-        assert_eq!(got.warning, None);
-    }
+    let (got, value) = (exact, nominal);
+    assert_eq!(got.value.to_bits(), value.to_bits());
+    assert_eq!(got.std_dev, 0.0);
+    assert_eq!(got.warning, None);
 }
 
 #[test]
@@ -154,11 +152,10 @@ fn mach_from_impact_pressure_gamma_u_f32_preserves_bits_and_exact_inputs_have_ze
         14_000.0, 26_436.0, 1.4,
     )
     .unwrap();
-    for (got, value) in [(exact, nominal)] {
-        assert_eq!(got.value.to_bits(), value.to_bits());
-        assert_eq!(got.std_dev, 0.0);
-        assert_eq!(got.warning, None);
-    }
+    let (got, value) = (exact, nominal);
+    assert_eq!(got.value.to_bits(), value.to_bits());
+    assert_eq!(got.std_dev, 0.0);
+    assert_eq!(got.warning, None);
 }
 
 #[test]
@@ -184,11 +181,10 @@ fn mach_from_cas_u_f32_preserves_bits_and_exact_inputs_have_zero_spread() {
     )
     .unwrap();
     let nominal = ricemath_aero_basic::airspeed::mach_from_cas::<f32>(150.0, 26_436.0).unwrap();
-    for (got, value) in [(exact, nominal)] {
-        assert_eq!(got.value.to_bits(), value.to_bits());
-        assert_eq!(got.std_dev, 0.0);
-        assert_eq!(got.warning, None);
-    }
+    let (got, value) = (exact, nominal);
+    assert_eq!(got.value.to_bits(), value.to_bits());
+    assert_eq!(got.std_dev, 0.0);
+    assert_eq!(got.warning, None);
 }
 
 #[test]
@@ -213,22 +209,22 @@ fn tas_from_mach_u_f32_preserves_bits_and_exact_inputs_have_zero_spread() {
     )
     .unwrap();
     let nominal = ricemath_aero_basic::airspeed::tas_from_mach::<f32>(0.7, 260.0).unwrap();
-    for (got, value) in [(exact, nominal)] {
-        assert_eq!(got.value.to_bits(), value.to_bits());
-        assert_eq!(got.std_dev, 0.0);
-        assert_eq!(got.warning, None);
-    }
+    let (got, value) = (exact, nominal);
+    assert_eq!(got.value.to_bits(), value.to_bits());
+    assert_eq!(got.std_dev, 0.0);
+    assert_eq!(got.warning, None);
 }
 
 #[test]
 fn mach_from_tas_u_agrees_with_monte_carlo() {
-    let r = ricemath_aero_basic::uncertain_rest::mach_from_tas_u(m(100.0, 0.1), m(288.15, 0.28815))
-        .unwrap();
+    let r =
+        ricemath_aero_basic::uncertain_rest::mach_from_tas_u(m(100.0, 0.1), m(288.15, 0.288_15))
+            .unwrap();
     let f = |[a0, a1]: &[f64; 2]| [ricemath_aero_basic::airspeed::mach_from_tas(*a0, *a1).unwrap()];
     check(
         "mach_from_tas",
         [100.0, 288.15],
-        [0.1, 0.28815],
+        [0.1, 0.288_15],
         f,
         [(r.value, r.std_dev)],
     );
@@ -242,11 +238,10 @@ fn mach_from_tas_u_f32_preserves_bits_and_exact_inputs_have_zero_spread() {
     )
     .unwrap();
     let nominal = ricemath_aero_basic::airspeed::mach_from_tas::<f32>(100.0, 288.15).unwrap();
-    for (got, value) in [(exact, nominal)] {
-        assert_eq!(got.value.to_bits(), value.to_bits());
-        assert_eq!(got.std_dev, 0.0);
-        assert_eq!(got.warning, None);
-    }
+    let (got, value) = (exact, nominal);
+    assert_eq!(got.value.to_bits(), value.to_bits());
+    assert_eq!(got.std_dev, 0.0);
+    assert_eq!(got.warning, None);
 }
 
 #[test]
@@ -254,7 +249,7 @@ fn cas_from_tas_u_agrees_with_monte_carlo() {
     let r = ricemath_aero_basic::uncertain_rest::cas_from_tas_u(
         m(150.0, 0.15),
         m(26_436.0, 26.436),
-        m(223.15, 0.22315),
+        m(223.15, 0.223_15),
     )
     .unwrap();
     let f = |[a0, a1, a2]: &[f64; 3]| {
@@ -263,7 +258,7 @@ fn cas_from_tas_u_agrees_with_monte_carlo() {
     check(
         "cas_from_tas",
         [150.0, 26_436.0, 223.15],
-        [0.15, 26.436, 0.22315],
+        [0.15, 26.436, 0.223_15],
         f,
         [(r.value, r.std_dev)],
     );
@@ -279,11 +274,10 @@ fn cas_from_tas_u_f32_preserves_bits_and_exact_inputs_have_zero_spread() {
     .unwrap();
     let nominal =
         ricemath_aero_basic::airspeed::cas_from_tas::<f32>(150.0, 26_436.0, 223.15).unwrap();
-    for (got, value) in [(exact, nominal)] {
-        assert_eq!(got.value.to_bits(), value.to_bits());
-        assert_eq!(got.std_dev, 0.0);
-        assert_eq!(got.warning, None);
-    }
+    let (got, value) = (exact, nominal);
+    assert_eq!(got.value.to_bits(), value.to_bits());
+    assert_eq!(got.std_dev, 0.0);
+    assert_eq!(got.warning, None);
 }
 
 #[test]
@@ -309,25 +303,24 @@ fn eas_from_mach_u_f32_preserves_bits_and_exact_inputs_have_zero_spread() {
     )
     .unwrap();
     let nominal = ricemath_aero_basic::airspeed::eas_from_mach::<f32>(0.8, 26_436.0).unwrap();
-    for (got, value) in [(exact, nominal)] {
-        assert_eq!(got.value.to_bits(), value.to_bits());
-        assert_eq!(got.std_dev, 0.0);
-        assert_eq!(got.warning, None);
-    }
+    let (got, value) = (exact, nominal);
+    assert_eq!(got.value.to_bits(), value.to_bits());
+    assert_eq!(got.std_dev, 0.0);
+    assert_eq!(got.warning, None);
 }
 
 #[test]
 fn eas_from_tas_u_agrees_with_monte_carlo() {
     let r = ricemath_aero_basic::uncertain_rest::eas_from_tas_u(
         m(100.0, 0.1),
-        m(1.225 / 4.0, 0.00030625),
+        m(1.225 / 4.0, 0.000_306_25),
     )
     .unwrap();
     let f = |[a0, a1]: &[f64; 2]| [ricemath_aero_basic::airspeed::eas_from_tas(*a0, *a1).unwrap()];
     check(
         "eas_from_tas",
         [100.0, 1.225 / 4.0],
-        [0.1, 0.00030625],
+        [0.1, 0.000_306_25],
         f,
         [(r.value, r.std_dev)],
     );
@@ -341,22 +334,21 @@ fn eas_from_tas_u_f32_preserves_bits_and_exact_inputs_have_zero_spread() {
     )
     .unwrap();
     let nominal = ricemath_aero_basic::airspeed::eas_from_tas::<f32>(100.0, 1.225 / 4.0).unwrap();
-    for (got, value) in [(exact, nominal)] {
-        assert_eq!(got.value.to_bits(), value.to_bits());
-        assert_eq!(got.std_dev, 0.0);
-        assert_eq!(got.warning, None);
-    }
+    let (got, value) = (exact, nominal);
+    assert_eq!(got.value.to_bits(), value.to_bits());
+    assert_eq!(got.std_dev, 0.0);
+    assert_eq!(got.warning, None);
 }
 
 #[test]
 fn tas_from_eas_u_agrees_with_monte_carlo() {
-    let r = ricemath_aero_basic::uncertain_rest::tas_from_eas_u(m(100.0, 0.1), m(1.225, 0.001225))
+    let r = ricemath_aero_basic::uncertain_rest::tas_from_eas_u(m(100.0, 0.1), m(1.225, 0.001_225))
         .unwrap();
     let f = |[a0, a1]: &[f64; 2]| [ricemath_aero_basic::airspeed::tas_from_eas(*a0, *a1).unwrap()];
     check(
         "tas_from_eas",
         [100.0, 1.225],
-        [0.1, 0.001225],
+        [0.1, 0.001_225],
         f,
         [(r.value, r.std_dev)],
     );
@@ -370,11 +362,10 @@ fn tas_from_eas_u_f32_preserves_bits_and_exact_inputs_have_zero_spread() {
     )
     .unwrap();
     let nominal = ricemath_aero_basic::airspeed::tas_from_eas::<f32>(100.0, 1.225).unwrap();
-    for (got, value) in [(exact, nominal)] {
-        assert_eq!(got.value.to_bits(), value.to_bits());
-        assert_eq!(got.std_dev, 0.0);
-        assert_eq!(got.warning, None);
-    }
+    let (got, value) = (exact, nominal);
+    assert_eq!(got.value.to_bits(), value.to_bits());
+    assert_eq!(got.std_dev, 0.0);
+    assert_eq!(got.warning, None);
 }
 
 #[test]
@@ -400,11 +391,10 @@ fn eas_from_cas_u_f32_preserves_bits_and_exact_inputs_have_zero_spread() {
     )
     .unwrap();
     let nominal = ricemath_aero_basic::airspeed::eas_from_cas::<f32>(100.0, 101_325.0).unwrap();
-    for (got, value) in [(exact, nominal)] {
-        assert_eq!(got.value.to_bits(), value.to_bits());
-        assert_eq!(got.std_dev, 0.0);
-        assert_eq!(got.warning, None);
-    }
+    let (got, value) = (exact, nominal);
+    assert_eq!(got.value.to_bits(), value.to_bits());
+    assert_eq!(got.std_dev, 0.0);
+    assert_eq!(got.warning, None);
 }
 
 #[test]
@@ -437,11 +427,10 @@ fn dynamic_pressure_gamma_u_f32_preserves_bits_and_exact_inputs_have_zero_spread
     .unwrap();
     let nominal =
         ricemath_aero_basic::airspeed::dynamic_pressure_gamma::<f32>(0.8, 26_436.0, 1.4).unwrap();
-    for (got, value) in [(exact, nominal)] {
-        assert_eq!(got.value.to_bits(), value.to_bits());
-        assert_eq!(got.std_dev, 0.0);
-        assert_eq!(got.warning, None);
-    }
+    let (got, value) = (exact, nominal);
+    assert_eq!(got.value.to_bits(), value.to_bits());
+    assert_eq!(got.std_dev, 0.0);
+    assert_eq!(got.warning, None);
 }
 
 #[test]
@@ -470,11 +459,10 @@ fn dynamic_pressure_u_f32_preserves_bits_and_exact_inputs_have_zero_spread() {
     )
     .unwrap();
     let nominal = ricemath_aero_basic::airspeed::dynamic_pressure::<f32>(0.8, 26_436.0).unwrap();
-    for (got, value) in [(exact, nominal)] {
-        assert_eq!(got.value.to_bits(), value.to_bits());
-        assert_eq!(got.std_dev, 0.0);
-        assert_eq!(got.warning, None);
-    }
+    let (got, value) = (exact, nominal);
+    assert_eq!(got.value.to_bits(), value.to_bits());
+    assert_eq!(got.std_dev, 0.0);
+    assert_eq!(got.warning, None);
 }
 
 #[test]
@@ -505,11 +493,10 @@ fn dynamic_pressure_from_tas_u_f32_preserves_bits_and_exact_inputs_have_zero_spr
     .unwrap();
     let nominal =
         ricemath_aero_basic::airspeed::dynamic_pressure_from_tas::<f32>(10.0, 1.2).unwrap();
-    for (got, value) in [(exact, nominal)] {
-        assert_eq!(got.value.to_bits(), value.to_bits());
-        assert_eq!(got.std_dev, 0.0);
-        assert_eq!(got.warning, None);
-    }
+    let (got, value) = (exact, nominal);
+    assert_eq!(got.value.to_bits(), value.to_bits());
+    assert_eq!(got.std_dev, 0.0);
+    assert_eq!(got.warning, None);
 }
 
 #[test]
@@ -532,11 +519,10 @@ fn compressibility_ratio_u_f32_preserves_bits_and_exact_inputs_have_zero_spread(
     )
     .unwrap();
     let nominal = ricemath_aero_basic::airspeed::compressibility_ratio::<f32>(0.8).unwrap();
-    for (got, value) in [(exact, nominal)] {
-        assert_eq!(got.value.to_bits(), value.to_bits());
-        assert_eq!(got.std_dev, 0.0);
-        assert_eq!(got.warning, None);
-    }
+    let (got, value) = (exact, nominal);
+    assert_eq!(got.value.to_bits(), value.to_bits());
+    assert_eq!(got.std_dev, 0.0);
+    assert_eq!(got.warning, None);
 }
 
 #[test]
@@ -569,11 +555,10 @@ fn static_temperature_u_f32_preserves_bits_and_exact_inputs_have_zero_spread() {
     .unwrap();
     let nominal =
         ricemath_aero_basic::airspeed::static_temperature::<f32>(250.0, 0.7, 0.8).unwrap();
-    for (got, value) in [(exact, nominal)] {
-        assert_eq!(got.value.to_bits(), value.to_bits());
-        assert_eq!(got.std_dev, 0.0);
-        assert_eq!(got.warning, None);
-    }
+    let (got, value) = (exact, nominal);
+    assert_eq!(got.value.to_bits(), value.to_bits());
+    assert_eq!(got.std_dev, 0.0);
+    assert_eq!(got.warning, None);
 }
 
 #[test]
@@ -590,11 +575,10 @@ fn knots_to_ms_u_f32_preserves_bits_and_exact_inputs_have_zero_spread() {
     )
     .unwrap();
     let nominal = ricemath_aero_basic::airspeed::knots_to_ms::<f32>(3600.0).unwrap();
-    for (got, value) in [(exact, nominal)] {
-        assert_eq!(got.value.to_bits(), value.to_bits());
-        assert_eq!(got.std_dev, 0.0);
-        assert_eq!(got.warning, None);
-    }
+    let (got, value) = (exact, nominal);
+    assert_eq!(got.value.to_bits(), value.to_bits());
+    assert_eq!(got.std_dev, 0.0);
+    assert_eq!(got.warning, None);
 }
 
 #[test]
@@ -611,11 +595,10 @@ fn feet_to_m_u_f32_preserves_bits_and_exact_inputs_have_zero_spread() {
     )
     .unwrap();
     let nominal = ricemath_aero_basic::airspeed::feet_to_m::<f32>(1000.0).unwrap();
-    for (got, value) in [(exact, nominal)] {
-        assert_eq!(got.value.to_bits(), value.to_bits());
-        assert_eq!(got.std_dev, 0.0);
-        assert_eq!(got.warning, None);
-    }
+    let (got, value) = (exact, nominal);
+    assert_eq!(got.value.to_bits(), value.to_bits());
+    assert_eq!(got.std_dev, 0.0);
+    assert_eq!(got.warning, None);
 }
 
 #[test]
@@ -646,11 +629,10 @@ fn impact_pressure_at_altitude_u_f32_preserves_bits_and_exact_inputs_have_zero_s
     .unwrap();
     let nominal =
         ricemath_aero_basic::airspeed::impact_pressure_at_altitude::<f32>(0.7, 5000.0).unwrap();
-    for (got, value) in [(exact, nominal)] {
-        assert_eq!(got.value.to_bits(), value.to_bits());
-        assert_eq!(got.std_dev, 0.0);
-        assert_eq!(got.warning, None);
-    }
+    let (got, value) = (exact, nominal);
+    assert_eq!(got.value.to_bits(), value.to_bits());
+    assert_eq!(got.std_dev, 0.0);
+    assert_eq!(got.warning, None);
 }
 
 #[test]
@@ -681,11 +663,10 @@ fn cas_from_mach_at_altitude_u_f32_preserves_bits_and_exact_inputs_have_zero_spr
     .unwrap();
     let nominal =
         ricemath_aero_basic::airspeed::cas_from_mach_at_altitude::<f32>(0.7, 5000.0).unwrap();
-    for (got, value) in [(exact, nominal)] {
-        assert_eq!(got.value.to_bits(), value.to_bits());
-        assert_eq!(got.std_dev, 0.0);
-        assert_eq!(got.warning, None);
-    }
+    let (got, value) = (exact, nominal);
+    assert_eq!(got.value.to_bits(), value.to_bits());
+    assert_eq!(got.std_dev, 0.0);
+    assert_eq!(got.warning, None);
 }
 
 #[test]
@@ -716,11 +697,10 @@ fn mach_from_cas_at_altitude_u_f32_preserves_bits_and_exact_inputs_have_zero_spr
     .unwrap();
     let nominal =
         ricemath_aero_basic::airspeed::mach_from_cas_at_altitude::<f32>(150.0, 5000.0).unwrap();
-    for (got, value) in [(exact, nominal)] {
-        assert_eq!(got.value.to_bits(), value.to_bits());
-        assert_eq!(got.std_dev, 0.0);
-        assert_eq!(got.warning, None);
-    }
+    let (got, value) = (exact, nominal);
+    assert_eq!(got.value.to_bits(), value.to_bits());
+    assert_eq!(got.std_dev, 0.0);
+    assert_eq!(got.warning, None);
 }
 
 #[test]
@@ -751,11 +731,10 @@ fn tas_from_mach_at_altitude_u_f32_preserves_bits_and_exact_inputs_have_zero_spr
     .unwrap();
     let nominal =
         ricemath_aero_basic::airspeed::tas_from_mach_at_altitude::<f32>(0.7, 5000.0).unwrap();
-    for (got, value) in [(exact, nominal)] {
-        assert_eq!(got.value.to_bits(), value.to_bits());
-        assert_eq!(got.std_dev, 0.0);
-        assert_eq!(got.warning, None);
-    }
+    let (got, value) = (exact, nominal);
+    assert_eq!(got.value.to_bits(), value.to_bits());
+    assert_eq!(got.std_dev, 0.0);
+    assert_eq!(got.warning, None);
 }
 
 #[test]
@@ -786,11 +765,10 @@ fn tas_from_cas_at_altitude_u_f32_preserves_bits_and_exact_inputs_have_zero_spre
     .unwrap();
     let nominal =
         ricemath_aero_basic::airspeed::tas_from_cas_at_altitude::<f32>(150.0, 5000.0).unwrap();
-    for (got, value) in [(exact, nominal)] {
-        assert_eq!(got.value.to_bits(), value.to_bits());
-        assert_eq!(got.std_dev, 0.0);
-        assert_eq!(got.warning, None);
-    }
+    let (got, value) = (exact, nominal);
+    assert_eq!(got.value.to_bits(), value.to_bits());
+    assert_eq!(got.std_dev, 0.0);
+    assert_eq!(got.warning, None);
 }
 
 #[test]
@@ -821,11 +799,10 @@ fn cas_from_tas_at_altitude_u_f32_preserves_bits_and_exact_inputs_have_zero_spre
     .unwrap();
     let nominal =
         ricemath_aero_basic::airspeed::cas_from_tas_at_altitude::<f32>(150.0, 5000.0).unwrap();
-    for (got, value) in [(exact, nominal)] {
-        assert_eq!(got.value.to_bits(), value.to_bits());
-        assert_eq!(got.std_dev, 0.0);
-        assert_eq!(got.warning, None);
-    }
+    let (got, value) = (exact, nominal);
+    assert_eq!(got.value.to_bits(), value.to_bits());
+    assert_eq!(got.std_dev, 0.0);
+    assert_eq!(got.warning, None);
 }
 
 #[test]
@@ -856,11 +833,10 @@ fn eas_from_cas_at_altitude_u_f32_preserves_bits_and_exact_inputs_have_zero_spre
     .unwrap();
     let nominal =
         ricemath_aero_basic::airspeed::eas_from_cas_at_altitude::<f32>(150.0, 5000.0).unwrap();
-    for (got, value) in [(exact, nominal)] {
-        assert_eq!(got.value.to_bits(), value.to_bits());
-        assert_eq!(got.std_dev, 0.0);
-        assert_eq!(got.warning, None);
-    }
+    let (got, value) = (exact, nominal);
+    assert_eq!(got.value.to_bits(), value.to_bits());
+    assert_eq!(got.std_dev, 0.0);
+    assert_eq!(got.warning, None);
 }
 
 #[test]
@@ -891,11 +867,10 @@ fn dynamic_pressure_at_altitude_u_f32_preserves_bits_and_exact_inputs_have_zero_
     .unwrap();
     let nominal =
         ricemath_aero_basic::airspeed::dynamic_pressure_at_altitude::<f32>(0.7, 5000.0).unwrap();
-    for (got, value) in [(exact, nominal)] {
-        assert_eq!(got.value.to_bits(), value.to_bits());
-        assert_eq!(got.std_dev, 0.0);
-        assert_eq!(got.warning, None);
-    }
+    let (got, value) = (exact, nominal);
+    assert_eq!(got.value.to_bits(), value.to_bits());
+    assert_eq!(got.std_dev, 0.0);
+    assert_eq!(got.warning, None);
 }
 
 #[test]
@@ -954,11 +929,10 @@ fn geopotential_altitude_u_f32_preserves_bits_and_exact_inputs_have_zero_spread(
     let nominal =
         ricemath_aero_basic::atmosphere::geopotential_altitude::<f32>(10_000.0, 6_356_766.0)
             .unwrap();
-    for (got, value) in [(exact, nominal)] {
-        assert_eq!(got.value.to_bits(), value.to_bits());
-        assert_eq!(got.std_dev, 0.0);
-        assert_eq!(got.warning, None);
-    }
+    let (got, value) = (exact, nominal);
+    assert_eq!(got.value.to_bits(), value.to_bits());
+    assert_eq!(got.std_dev, 0.0);
+    assert_eq!(got.warning, None);
 }
 
 #[test]
@@ -989,11 +963,10 @@ fn geometric_altitude_u_f32_preserves_bits_and_exact_inputs_have_zero_spread() {
     .unwrap();
     let nominal =
         ricemath_aero_basic::atmosphere::geometric_altitude::<f32>(10_000.0, 6_356_766.0).unwrap();
-    for (got, value) in [(exact, nominal)] {
-        assert_eq!(got.value.to_bits(), value.to_bits());
-        assert_eq!(got.std_dev, 0.0);
-        assert_eq!(got.warning, None);
-    }
+    let (got, value) = (exact, nominal);
+    assert_eq!(got.value.to_bits(), value.to_bits());
+    assert_eq!(got.std_dev, 0.0);
+    assert_eq!(got.warning, None);
 }
 
 #[test]
@@ -1016,11 +989,10 @@ fn pressure_altitude_u_f32_preserves_bits_and_exact_inputs_have_zero_spread() {
     )
     .unwrap();
     let nominal = ricemath_aero_basic::atmosphere::pressure_altitude::<f32>(54_000.0).unwrap();
-    for (got, value) in [(exact, nominal)] {
-        assert_eq!(got.value.to_bits(), value.to_bits());
-        assert_eq!(got.std_dev, 0.0);
-        assert_eq!(got.warning, None);
-    }
+    let (got, value) = (exact, nominal);
+    assert_eq!(got.value.to_bits(), value.to_bits());
+    assert_eq!(got.std_dev, 0.0);
+    assert_eq!(got.warning, None);
 }
 
 #[test]
@@ -1043,11 +1015,10 @@ fn density_altitude_u_f32_preserves_bits_and_exact_inputs_have_zero_spread() {
     )
     .unwrap();
     let nominal = ricemath_aero_basic::atmosphere::density_altitude::<f32>(0.7).unwrap();
-    for (got, value) in [(exact, nominal)] {
-        assert_eq!(got.value.to_bits(), value.to_bits());
-        assert_eq!(got.std_dev, 0.0);
-        assert_eq!(got.warning, None);
-    }
+    let (got, value) = (exact, nominal);
+    assert_eq!(got.value.to_bits(), value.to_bits());
+    assert_eq!(got.std_dev, 0.0);
+    assert_eq!(got.warning, None);
 }
 
 #[test]
@@ -1073,18 +1044,17 @@ fn prandtl_glauert_u_f32_preserves_bits_and_exact_inputs_have_zero_spread() {
     )
     .unwrap();
     let nominal = ricemath_aero_basic::atmosphere::prandtl_glauert::<f32>(-0.6, 0.6).unwrap();
-    for (got, value) in [(exact, nominal)] {
-        assert_eq!(got.value.to_bits(), value.to_bits());
-        assert_eq!(got.std_dev, 0.0);
-        assert_eq!(got.warning, None);
-    }
+    let (got, value) = (exact, nominal);
+    assert_eq!(got.value.to_bits(), value.to_bits());
+    assert_eq!(got.std_dev, 0.0);
+    assert_eq!(got.warning, None);
 }
 
 #[test]
 fn naca6_thickness_u_agrees_with_monte_carlo() {
     let r = ricemath_aero_basic::uncertain_rest::naca6_thickness_u(
         ricemath_aero_basic::naca6_thickness::Naca6Family::S64,
-        m(0.12, 0.00012),
+        m(0.12, 0.000_12),
         m(0.4, 0.0004),
     )
     .unwrap();
@@ -1099,7 +1069,7 @@ fn naca6_thickness_u_agrees_with_monte_carlo() {
     check(
         "naca6_thickness",
         [0.12, 0.4],
-        [0.00012, 0.0004],
+        [0.000_12, 0.0004],
         f,
         r.map(|r| (r.value, r.std_dev)),
     );
@@ -1130,7 +1100,7 @@ fn naca6_thickness_u_f32_preserves_bits_and_exact_inputs_have_zero_spread() {
 fn naca6_leading_edge_radius_u_agrees_with_monte_carlo() {
     let r = ricemath_aero_basic::uncertain_rest::naca6_leading_edge_radius_u(
         ricemath_aero_basic::naca6_thickness::Naca6Family::S63,
-        m(0.09, 0.00009),
+        m(0.09, 0.000_09),
     )
     .unwrap();
     let f = |[a1]: &[f64; 1]| {
@@ -1145,7 +1115,7 @@ fn naca6_leading_edge_radius_u_agrees_with_monte_carlo() {
     check(
         "naca6_leading_edge_radius",
         [0.09],
-        [0.00009],
+        [0.000_09],
         f,
         [(r.value, r.std_dev)],
     );
@@ -1163,18 +1133,17 @@ fn naca6_leading_edge_radius_u_f32_preserves_bits_and_exact_inputs_have_zero_spr
         0.09,
     )
     .unwrap();
-    for (got, value) in [(exact, nominal)] {
-        assert_eq!(got.value.to_bits(), value.to_bits());
-        assert_eq!(got.std_dev, 0.0);
-        assert_eq!(got.warning, None);
-    }
+    let (got, value) = (exact, nominal);
+    assert_eq!(got.value.to_bits(), value.to_bits());
+    assert_eq!(got.std_dev, 0.0);
+    assert_eq!(got.warning, None);
 }
 
 #[test]
 fn naca6_surface_u_agrees_with_monte_carlo() {
     let r = ricemath_aero_basic::uncertain_rest::naca6_surface_u(
         ricemath_aero_basic::naca6_thickness::Naca6Family::S64,
-        m(0.12, 0.00012),
+        m(0.12, 0.000_12),
         m(0.8, 0.0008),
         m(0.4, 0.0004),
         m(0.3, 0.0003),
@@ -1193,7 +1162,7 @@ fn naca6_surface_u_agrees_with_monte_carlo() {
     check(
         "naca6_surface",
         [0.12, 0.8, 0.4, 0.3],
-        [0.00012, 0.0008, 0.0004, 0.0003],
+        [0.000_12, 0.0008, 0.0004, 0.0003],
         f,
         r.map(|r| (r.value, r.std_dev)),
     );
@@ -1229,7 +1198,7 @@ fn sutherland_viscosity_u_agrees_with_monte_carlo() {
     let r = ricemath_aero_basic::uncertain_rest::sutherland_viscosity_u(
         m(300.0, 0.3),
         m(1.716e-5, 1.716E-8),
-        m(273.15, 0.27315),
+        m(273.15, 0.273_15),
         m(110.4, 0.1104),
     )
     .unwrap();
@@ -1239,7 +1208,7 @@ fn sutherland_viscosity_u_agrees_with_monte_carlo() {
     check(
         "sutherland_viscosity",
         [300.0, 1.716e-5, 273.15, 110.4],
-        [0.3, 1.716E-8, 0.27315, 0.1104],
+        [0.3, 1.716E-8, 0.273_15, 0.1104],
         f,
         [(r.value, r.std_dev)],
     );
@@ -1257,11 +1226,10 @@ fn sutherland_viscosity_u_f32_preserves_bits_and_exact_inputs_have_zero_spread()
     let nominal =
         ricemath_aero_basic::viscosity::sutherland_viscosity::<f32>(300.0, 1.716e-5, 273.15, 110.4)
             .unwrap();
-    for (got, value) in [(exact, nominal)] {
-        assert_eq!(got.value.to_bits(), value.to_bits());
-        assert_eq!(got.std_dev, 0.0);
-        assert_eq!(got.warning, None);
-    }
+    let (got, value) = (exact, nominal);
+    assert_eq!(got.value.to_bits(), value.to_bits());
+    assert_eq!(got.std_dev, 0.0);
+    assert_eq!(got.warning, None);
 }
 
 #[test]
@@ -1289,17 +1257,16 @@ fn kinematic_viscosity_u_f32_preserves_bits_and_exact_inputs_have_zero_spread() 
     )
     .unwrap();
     let nominal = ricemath_aero_basic::viscosity::kinematic_viscosity::<f32>(2.0e-5, 2.0).unwrap();
-    for (got, value) in [(exact, nominal)] {
-        assert_eq!(got.value.to_bits(), value.to_bits());
-        assert_eq!(got.std_dev, 0.0);
-        assert_eq!(got.warning, None);
-    }
+    let (got, value) = (exact, nominal);
+    assert_eq!(got.value.to_bits(), value.to_bits());
+    assert_eq!(got.std_dev, 0.0);
+    assert_eq!(got.warning, None);
 }
 
 #[test]
 fn reynolds_number_u_agrees_with_monte_carlo() {
     let r = ricemath_aero_basic::uncertain_rest::reynolds_number_u(
-        m(1.225, 0.001225),
+        m(1.225, 0.001_225),
         m(50.0, 0.05),
         m(1.0, 0.001),
         m(1.8e-5, 1.8E-8),
@@ -1311,7 +1278,7 @@ fn reynolds_number_u_agrees_with_monte_carlo() {
     check(
         "reynolds_number",
         [1.225, 50.0, 1.0, 1.8e-5],
-        [0.001225, 0.05, 0.001, 1.8E-8],
+        [0.001_225, 0.05, 0.001, 1.8E-8],
         f,
         [(r.value, r.std_dev)],
     );
@@ -1328,11 +1295,10 @@ fn reynolds_number_u_f32_preserves_bits_and_exact_inputs_have_zero_spread() {
     .unwrap();
     let nominal =
         ricemath_aero_basic::viscosity::reynolds_number::<f32>(1.225, 50.0, 1.0, 1.8e-5).unwrap();
-    for (got, value) in [(exact, nominal)] {
-        assert_eq!(got.value.to_bits(), value.to_bits());
-        assert_eq!(got.std_dev, 0.0);
-        assert_eq!(got.warning, None);
-    }
+    let (got, value) = (exact, nominal);
+    assert_eq!(got.value.to_bits(), value.to_bits());
+    assert_eq!(got.std_dev, 0.0);
+    assert_eq!(got.warning, None);
 }
 
 #[test]
@@ -1368,11 +1334,10 @@ fn reynolds_per_length_u_f32_preserves_bits_and_exact_inputs_have_zero_spread() 
     let nominal =
         ricemath_aero_basic::viscosity::reynolds_per_length::<f32>(0.7, 54_000.0, 260.0, 1.8e-5)
             .unwrap();
-    for (got, value) in [(exact, nominal)] {
-        assert_eq!(got.value.to_bits(), value.to_bits());
-        assert_eq!(got.std_dev, 0.0);
-        assert_eq!(got.warning, None);
-    }
+    let (got, value) = (exact, nominal);
+    assert_eq!(got.value.to_bits(), value.to_bits());
+    assert_eq!(got.std_dev, 0.0);
+    assert_eq!(got.warning, None);
 }
 
 #[test]

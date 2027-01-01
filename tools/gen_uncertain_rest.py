@@ -13,6 +13,24 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEAD = "// Written by tools/gen_uncertain_rest.py from tools/uncertain_rest.tsv. Do not edit.\n"
 
 
+def grouped(number: str) -> str:
+    """Group long integer and fractional parts without changing their value."""
+    match = re.fullmatch(r"(-?)(\d+)(?:\.(\d+))?([eE][+-]?\d+)?", number)
+    if match is None:
+        return number
+    sign, integer, fraction, exponent = match.groups()
+    if len(integer) >= 5:
+        integer = f"{int(integer):_}"
+    if fraction is not None and len(fraction) >= 5:
+        fraction = "_".join(fraction[i : i + 3] for i in range(0, len(fraction), 3))
+    return (
+        sign
+        + integer
+        + ("." + fraction if fraction is not None else "")
+        + (exponent or "")
+    )
+
+
 def signature(module: str, name: str) -> tuple[list[tuple[str, str]], int]:
     """Read a generic scalar or fixed-array function signature."""
     text = (ROOT / f"src/{module}.rs").read_text()
@@ -151,7 +169,12 @@ fn {name}_u_agrees_with_monte_carlo() {{
     exact = (
         f"ricemath_aero_basic::uncertain_rest::{name}_u::<f32>({exact_args}).unwrap()"
     )
-    pairs = "exact.into_iter().zip(nominal)" if count else "[(exact, nominal)]"
+    loop = (
+        "for (got, value) in exact.into_iter().zip(nominal) {"
+        if count
+        else "let (got, value) = (exact, nominal);"
+    )
+    close_loop = "}" if count else ""
     test += f"""
 #[test]
 fn {name}_u_f32_preserves_bits_and_exact_inputs_have_zero_spread() {{
@@ -159,11 +182,11 @@ fn {name}_u_f32_preserves_bits_and_exact_inputs_have_zero_spread() {{
         {exact};
     let nominal =
         {nominal};
-    for (got, value) in {pairs} {{
+    {loop}
         assert_eq!(got.value.to_bits(), value.to_bits());
         assert_eq!(got.std_dev, 0.0);
         assert_eq!(got.warning, None);
-    }}
+    {close_loop}
 }}
 """
     return src, test
@@ -226,15 +249,7 @@ def main() -> int:
             continue
         name, values, sds = line.replace("{crate}", "ricemath_aero_basic").split("\t")
         values, sds = (
-            [
-                re.sub(
-                    r"^(-?)(\d{5,})(?=\.|$)",
-                    lambda m: m[1] + f"{int(m[2]):_}",
-                    p.strip(),
-                )
-                for p in part.split(";")
-            ]
-            for part in (values, sds)
+            [grouped(p.strip()) for p in part.split(";")] for part in (values, sds)
         )
         body, test = render(*name.rsplit("::", 1), values, sds)
         src.append(body)
