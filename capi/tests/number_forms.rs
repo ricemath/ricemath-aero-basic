@@ -166,7 +166,7 @@ fn ratio_normalization_can_produce_an_exact_double_above_i64() {
                 den: -1,
             },
             RmRatio { num: 0, den: 1 },
-            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 1, den: 1 },
             &raw mut out,
             core::ptr::null_mut(),
         )

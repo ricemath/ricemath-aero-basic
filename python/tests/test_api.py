@@ -61,9 +61,12 @@ def test_every_c_function_has_a_python_function() -> None:
     # Not in Python yet: a dependent task adds the airspeed and viscosity functions.
     later = {f"{n}{t}" for n in _LATER.split() for t in ("", "_f32")}
     # The forms of this language come with its own task.
-    names = [n for n in names if n not in later
-             and not any(n.endswith(s) and n.removesuffix(s) in names
-                         for s in ("_ratio", "_i64"))]
+    names = [
+        n
+        for n in names
+        if n not in later
+        and not any(n.endswith(s) and n.removesuffix(s) in names for s in ("_ratio", "_i64"))
+    ]
     assert [n for n in names if n in _types.FORMS] == list(_types.FORMS)
     assert set(names) - set(_types.FORMS) == {"error_kind"}
 

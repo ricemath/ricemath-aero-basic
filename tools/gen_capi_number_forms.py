@@ -190,17 +190,18 @@ def test(name: str, small: str, params: list[tuple[str, str]], row: dict[str, st
         f"#[test]\nfn {name}_examples() {{",
         f"    let mut plain = [0.0_f64; {length}];",
         f"    let mut small = [0.0_f32; {length}];",
-        "    // SAFETY: each output has the documented size and detail is null.",
-        "    unsafe {",
+        "    // SAFETY: plain output has the documented size and detail is null.",
         (
-            f"        assert_eq!(c::{name}({', '.join(plain)}, plain.as_mut_ptr(), "
-            f"core::ptr::null_mut()), 0);"
+            f"    let plain_code = unsafe {{ c::{name}({', '.join(plain)}, "
+            "plain.as_mut_ptr(), core::ptr::null_mut()) };"
         ),
+        "    assert_eq!(plain_code, 0);",
+        "    // SAFETY: float output has the documented size and detail is null.",
         (
-            f"        assert_eq!(c::{small}({', '.join(small_args)}, "
-            f"small.as_mut_ptr(), core::ptr::null_mut()), 0);"
+            f"    let small_code = unsafe {{ c::{small}({', '.join(small_args)}, "
+            "small.as_mut_ptr(), core::ptr::null_mut()) };"
         ),
-        "    }",
+        "    assert_eq!(small_code, 0);",
         "    for (a, b) in plain.iter().zip(small) {",
         "        assert!((a - f64::from(b)).abs() <= a.abs().max(1.0) * 0.001);",
         "    }",
