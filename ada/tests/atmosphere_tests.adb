@@ -281,6 +281,9 @@ package body Atmosphere_Tests is
         (Reason_Of ("missing_plain_ratio", Header) = ""
          and then Reason_Of ("missing_plain_i64", Header) = "",
          "a suffix alone must not exempt an unknown function");
+      Assert
+        (Reason_Of ("compressibility_ratio", Header) = "",
+         "a plain function with a ratio suffix still needs an Ada function");
       Ada.Directories.Start_Search (Search, "ada/src", "*.ads");
       while Ada.Directories.More_Entries (Search) loop
          Ada.Directories.Get_Next_Entry (Search, Item);
