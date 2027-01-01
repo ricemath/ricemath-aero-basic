@@ -254,6 +254,11 @@ def build() -> dict[Path, str]:
             if row["ratio"] != "-" and (form != "i64" or row["integer"] != "-")
         )
         tests.append(test(name, small, params, row))
+    present = {name.removeprefix("rm_aerobasic_") for _, name, _, _, _ in exports()}
+    gaps.extend(
+        f"| `{name}` | f32, ratio, i64 | no plain C binding for this Rust interface |"
+        for name in index if name not in present
+    )
     # Qualify private helpers used by the original export closure bodies.
     generated = HEAD + "//! Generated scalar C number forms.\n" + HELPERS + "\n\n".join(code) + "\n"
     for helper in ("edge", "designation", "family", "family_of", "order"):
