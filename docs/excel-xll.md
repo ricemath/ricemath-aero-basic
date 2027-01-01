@@ -46,7 +46,9 @@ Both routes use the same names, `AEROBASIC.<ID>`, so **load only one**.
 
 ## Functions
 
-All 76 plain registered UDFs are listed below. Enter a formula with a leading `=`.
+`=AEROBASIC.VERSION()` returns the version text of the linked C library. It takes no arguments.
+
+All 77 plain registered UDFs are listed below. Enter a formula with a leading `=`.
 Arguments are in call order. `1` means dimensionless, `rad` means radians,
 `rad⁻¹` means per radian, and counts have no physical unit.
 Airfoil coordinates use a chord of 1. Joukowski coordinates and offsets use the
@@ -55,6 +57,7 @@ The C column links to the double precision export described in [the C API](c-api
 
 | Excel name | Arguments with units | C function |
 | --- | --- | --- |
+| `AEROBASIC.VERSION` | none; returns version text | `rm_aerobasic_version` |
 | `AEROBASIC.SOLVE_DENSE` | `a` augmented range (caller equation units), `n` count | `rm_aerobasic_solve_dense` |
 | `AEROBASIC.NACA4_THICKNESS` | `t` (1), `x` (chord), `te` enum | `rm_aerobasic_naca4_thickness` |
 | `AEROBASIC.NACA4_CAMBER` | `m` (1), `p`, `x` (chord) | `rm_aerobasic_naca4_camber` |

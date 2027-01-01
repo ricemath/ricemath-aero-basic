@@ -63,7 +63,6 @@ kp_wall_shear_parameter_propagate
 kp_wall_shear_parameter_propagate_f32
 lifting_line_f32
 lifting_line_general_f32
-lifting_line_nonlinear
 lifting_line_nonlinear_f32
 ludwieg_tillmann_cf_f32
 ludwieg_tillmann_cf_f32_u

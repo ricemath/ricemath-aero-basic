@@ -13,3 +13,4 @@ lines of finished functions.
 
 | language | function | reason |
 | --- | --- | --- |
+| excel | lifting_line_nonlinear | it takes a section callback, and a worksheet function has no callback channel |
