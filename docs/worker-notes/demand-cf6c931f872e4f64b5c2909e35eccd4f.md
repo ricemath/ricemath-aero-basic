@@ -11,3 +11,4 @@ Running 41 Monte Carlo cases after scalar solver additions. Updating generated n
 40/41 Monte Carlo cases passed; recovery factor 1 sat on its upper bound. Moved its example to 0.8 without changing tolerance. Adding short analytic gradients through the existing propagation helper.
 Bibliography, number-form and exact-number checks pass. Strict gate Ruff found generator template formatting and executable-path issues; fixing without new exceptions. README now lists every new form.
 Preserved the pre-existing uncertain_rest tests in an included submodule instead of replacing their coverage. Added f32 bit and zero-spread checks for every generated wrapper.
+The 39 generated rustdoc examples pass. f32/exact cases and preserved earlier uncertainty tests are included; final focused regression and strict checks are running.
