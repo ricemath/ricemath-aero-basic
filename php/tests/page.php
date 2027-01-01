@@ -11,14 +11,22 @@ Check::that(!str_contains($page, '<!-- package: in preparation -->'), 'the page 
 Check::that(!str_contains($page, 'composer require ricemath/'), 'the page has a composer require command');
 
 $source = '';
+$names = [];
 foreach (glob(repoRoot() . '/capi/include/*.h') ?: [] as $header) {
     foreach (file($header, FILE_IGNORE_NEW_LINES) ?: [] as $line) {
         if (preg_match('/^(?:int32_t |const char \*)rm_aero_?basic_(\w+)\(/', $line, $m)) {
-            $method = camelCase($m[1]);
-            Check::that(str_contains($page, "`{$method}`"), "the table of the page has no entry for {$method}");
-            $source .= $method;
+            $names[] = $m[1];
         }
     }
+}
+foreach ($names as $name) {
+    // The number forms of this language come with their own task.
+    if (preg_match('/^(.+)_(f32|ratio|i64)$/', $name, $b) === 1 && in_array($b[1], $names, true)) {
+        continue;
+    }
+    $method = camelCase($name);
+    Check::that(str_contains($page, "`{$method}`"), "the table of the page has no entry for {$method}");
+    $source .= $method;
 }
 Check::that($source !== '', 'the headers have no function');
 
