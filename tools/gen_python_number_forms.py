@@ -54,7 +54,7 @@ def build() -> dict[Path, str]:
             for p in node.args.args
             if any(
                 word in ast.unparse(p.annotation)
-                for word in ("float", "Real", "Fraction", "Matrix", "Sequence")
+                for word in ("float", "Real", "Number", "Fraction", "Matrix", "Sequence")
             )
         ]
         match = re.search(rf"int32_t rm_aerobasic_{name}_ratio\(([^;]+)\);", header)

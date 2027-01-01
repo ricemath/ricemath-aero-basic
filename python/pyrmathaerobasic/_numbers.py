@@ -29,6 +29,11 @@ def _is_float32(value: object) -> bool:
 
 def _leaves(value: object) -> list[Any]:
     """Inspect numeric sequences without consuming iterators or callbacks."""
+    if isinstance(value, memoryview):
+        return _leaves(value.tolist())
+    numpy = sys.modules.get("numpy")
+    if numpy is not None and isinstance(value, numpy.ndarray):
+        return list(value.flat)
     if isinstance(value, (list, tuple)):
         return [leaf for item in value for leaf in _leaves(item)]
     return [value]

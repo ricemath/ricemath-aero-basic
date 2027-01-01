@@ -58,3 +58,20 @@ def test_large_exact_integer_and_zero_divisor() -> None:
     assert aero.geopotential_altitude(big, 1) == Fraction(big, big + 1)
     with pytest.raises(aero.InvalidInputError):
         aero.thwaites_lambda(Fraction(1), Fraction(0), Fraction(1))
+
+
+def test_mixed_float_and_fraction_use_the_plain_backend() -> None:
+    """A float selects the rounded backend even beside an exact Fraction input."""
+    assert aero.geopotential_altitude(Fraction(1, 2), 100.0) == aero.geopotential_altitude(
+        0.5, 100.0
+    )
+    assert isinstance(aero.geopotential_altitude(Fraction(1, 2), 100.0), float)
+    assert aero.geopotential_altitude(2**60, 100.0) == aero.geopotential_altitude(
+        float(2**60), 100.0
+    )
+
+
+def test_numpy_array_selects_existing_single_precision_binding() -> None:
+    """A float32 array uses the existing caller-buffer f32 binding without a new library buffer."""
+    system = np.array([2, 1, 5, 1, 3, 7], dtype=np.float32)
+    assert aero.solve_dense(system, 2) == aero.solve_dense_f32(system, 2)
