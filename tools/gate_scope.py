@@ -164,7 +164,8 @@ def split_setup(title: str, body: str) -> list[tuple[str, str]]:
             continue
         step, setup = "".join(lines[:at]), "".join(lines[at:])
         if (
-            (PATH.search(setup) or "()" in setup or assignments_only(setup))
+            only_setup(setup)
+            and (PATH.search(setup) or "()" in setup or assignments_only(setup))
             and valid(step)
             and valid(setup)
         ):
@@ -176,6 +177,12 @@ def split_setup(title: str, body: str) -> list[tuple[str, str]]:
     if title and setup.strip() and valid(step) and valid(setup):
         return [(title, step), ("", setup)]
     return [(title, body)]
+
+
+def only_setup(text: str) -> bool:
+    """Tell whether each top-level line only sets a name or opens or closes a block."""
+    block = re.compile(r"\s+\S.*|\s*(#.*|if\b.*|then|else|elif\b.*|fi|\}|[\w-]+\(\).*)?")
+    return all(SETUP.match(line) or block.fullmatch(line) for line in text.splitlines())
 
 
 def assignments_only(text: str) -> bool:
@@ -336,7 +343,9 @@ def test_steps(text: str) -> list[str]:
             errors.append(f"synthetic gate {langs}: wrong steps: {skipped}")
     for langs in ({RUST}, set()):
         short, skipped = scoped_gate(text, langs)
-        if not valid(short) or any(step_language(t) for t, _ in sections(short)):
+        if not valid(short) or any(
+            step_language(t) and not PATH.search(b) for t, b in sections(short)
+        ):
             errors.append(f"{langs}: unrelated language step retained")
         if RUST in langs and "cargo test (library and spec checker)" in skipped:
             errors.append("tests-only change omitted Rust tests")
@@ -396,7 +405,10 @@ def self_test() -> int:
     for lang in LANGUAGES:
         selected = kept([LANGUAGES[lang][1][0] + "file"]) or set()
         short, left_out = scoped_gate(text, selected)
-        if any(step_language(t) not in {None, *selected} for t, _ in sections(short)):
+        if any(
+            step_language(t) not in {None, *selected} and not PATH.search(b)
+            for t, b in sections(short)
+        ):
             errors.append(f"{lang}: unrelated language step retained")
         if not valid(short):
             errors.append(f"{lang}: the shell cannot read the shorter gate")
