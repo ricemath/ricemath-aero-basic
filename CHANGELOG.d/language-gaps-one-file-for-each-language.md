@@ -1,0 +1,1 @@
+- Split the unfinished function lists into one file per language so independent language completions merge without conflicts; preserve all gap pairs and validate the shorter-only rule.

@@ -124,3 +124,8 @@ pub fn naca4_nodes<T: Float>(
     }
     Ok(())
 }
+
+#[rustfmt::skip]
+#[path = "generated/nodes.rs"]
+mod forms;
+pub use forms::*;

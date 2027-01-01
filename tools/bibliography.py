@@ -54,6 +54,9 @@ def public_functions(root: Path) -> dict[str, str]:
     """Map each public function (`name` or `Type::method`) of src/ to its file."""
     found: dict[str, str] = {}
     for path in sorted((root / "src").rglob("*.rs")):
+        # Generated forms inherit the citations of their plain function.
+        if "generated" in path.relative_to(root / "src").parts:
+            continue
         owner = None
         for line in path.read_text(encoding="utf-8").splitlines():
             if line.startswith("#[cfg(test)]"):

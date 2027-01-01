@@ -1,0 +1,11 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+thwaites_theta	yes	native	-	rounded	yes		&[0.0, 1.0], &[1.0, 1.0], 0.00001	uncertain: to do
+thwaites_lambda	yes	native	yes	exact	yes	theta ** 2 / nu * dudx	0.001, 0.00001, 0.5	
+thwaites_l_cb	yes	native	yes	rounded	yes		0.0_f64	
+thwaites_h_cb	yes	native	yes	rounded	yes		0.0_f64	
+kp_delta_star_ratio	yes	native	yes	rounded	yes		0.0_f64	ratio: exact formula cannot use the parameter name lambda in the formula parser
+kp_theta_ratio	yes	native	yes	rounded	yes		0.0_f64	ratio: exact formula cannot use the parameter name lambda in the formula parser
+kp_wall_shear_parameter	yes	native	yes	rounded	yes		-12.0_f64	ratio: exact formula cannot use the parameter name lambda in the formula parser
+head_h1_cb	yes	native	yes	rounded	yes		1.4_f64	
+head_entrainment_f_cb	yes	native	yes	rounded	yes		4.0_f64	
+ludwieg_tillmann_cf	yes	native	yes	rounded	yes		1.4_f64, 1000.0	

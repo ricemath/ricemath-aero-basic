@@ -1,0 +1,30 @@
+How thick is a NACA 0012 airfoil at 30 percent of the chord?	naca4_thickness
+What is the shape of the centre line of a NACA 2412 wing section?	naca4_camber
+Give me the coordinates of the top and bottom of a NACA 2412 airfoil	naca4_surface
+Where is a NACA 4 digit airfoil thickest?	naca4_thickness_max
+What are the constants of a NACA 23012 camber line?	naca5_constants
+What is the mean line of a NACA 5 digit airfoil with a design lift of 0.3?	naca5_camber
+Draw the outline of a NACA 23012 section	naca5_surface
+How do I get the camber line of a reflexed airfoil for a tailless wing?	naca5_reflex_camber
+What is the nose radius of a NACA 64 airfoil?	naca6_leading_edge_radius
+What is the thickness of a laminar flow NACA 64 airfoil?	naca6_thickness
+What is the lift of a thin airfoil with camber at a small angle?	thin_naca4
+Give me the lift of a Joukowski airfoil from the exact solution	joukowski_lift
+What is the pressure on the surface of an airfoil made by the Joukowski transform?	joukowski_cp
+How can I get the points of an airfoil for a panel method?	naca4_nodes
+Find the pressure distribution of an airfoil with my own list of points	hess_smith
+How much induced drag does a tapered wing with twist have?	lifting_line
+What is the best possible lift and drag of a wing with an elliptic loading?	elliptic_wing
+What is the lift of a swept back wing?	vlm
+What roll moment does a wing get when the angles differ left and right?	lifting_line_general
+Solve my set of simultaneous equations	solve_dense
+What are the air temperature, pressure and density at 5000 metres?	standard_atmosphere
+What altitude does my altimeter show for a given air pressure?	pressure_altitude
+How do I correct a lift slope for Mach 0.6 in subsonic flow?	prandtl_glauert
+What is the skin friction of a turbulent boundary layer?	ludwieg_tillmann_cf
+How thick is a laminar boundary layer at the end of a plate?	thwaites_theta
+What is the pressure gradient parameter of a laminar boundary layer?	thwaites_lambda
+How do I get the true height above sea level from a geopotential altitude?	geometric_altitude
+What altitude has a given air density?	density_altitude
+What is the lift of a wing when the section stalls and the lift curve is not a straight line?	lifting_line_nonlinear
+How does the dihedral of a wing change its pitching moment?	vlm_general

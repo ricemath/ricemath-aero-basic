@@ -1,0 +1,2 @@
+- Add a standard-library exact-number check and in-memory self-tests to the gate for 23 existing handwritten Rust source files, without changing library results.
+- Document exact-number notation, citation and algorithm-limit marks, and the 18 deferred source files with 296 refused literals.

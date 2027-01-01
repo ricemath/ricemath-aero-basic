@@ -1,0 +1,31 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+impact_pressure_gamma	yes	native	-	rounded	yes		0.8_f64, 26436.0, 1.4	uncertain: to do
+impact_pressure	yes	native	-	rounded	yes		0.8_f64, 26436.0	uncertain: to do
+mach_from_impact_pressure_gamma	yes	native	-	rounded	yes		13861.452492692433_f64, 26436.0, 1.4	uncertain: to do
+mach_from_impact_pressure	yes	native	yes	rounded	yes		13861.452492692433_f64, 26436.0	
+cas_from_mach	yes	native	yes	rounded	yes		0.8_f64, 26436.0	
+mach_from_cas	yes	native	-	rounded	yes		150.0, 26436.0	uncertain: to do
+tas_from_mach	yes	native	-	rounded	yes		1.0_f64, 288.15	uncertain: to do
+mach_from_tas	yes	native	-	rounded	yes		100.0, 288.15	uncertain: to do
+cas_from_tas	yes	native	-	rounded	yes		0.0_f64, 26436.0, 223.15	uncertain: to do
+tas_from_cas	yes	native	yes	rounded	yes		150.0_f64, 26436.0, 223.15	
+eas_from_mach	yes	native	-	rounded	yes		0.8_f64, 26436.0	uncertain: to do
+eas_from_tas	yes	native	-	rounded	yes		100.0_f64, 1.225 / 4.0	uncertain: to do
+tas_from_eas	yes	native	-	rounded	yes		100.0, 1.225	uncertain: to do
+eas_from_cas	yes	native	-	rounded	yes		100.0_f64, 101325.0	uncertain: to do
+dynamic_pressure_gamma	yes	native	-	exact	yes	gamma / 2 * static_pressure * mach ** 2	0.8_f64, 26436.0, 1.4	uncertain: to do
+dynamic_pressure	yes	native	-	rounded	yes		0.8_f64, 26436.0	uncertain: to do
+dynamic_pressure_from_tas	yes	native	-	exact	yes	density * tas ** 2 / 2	10.0_f64, 1.2	uncertain: to do
+compressibility_ratio	yes	native	-	rounded	yes		0.8_f64	uncertain: to do
+total_temperature	yes	native	yes	rounded	yes		223.15_f64, 0.8, 1.0	
+static_temperature	yes	native	-	rounded	yes		251.7132_f64, 0.8, 1.0	uncertain: to do
+knots_to_ms	yes	native	-	exact	yes	knots * 1852 / 3600	3600.0_f64	uncertain: to do
+feet_to_m	yes	native	-	exact	yes	feet * 3048 / 10000	1000.0_f64	uncertain: to do
+impact_pressure_at_altitude	yes	native	-	rounded	yes		0.0_f64, 0.0	uncertain: to do
+cas_from_mach_at_altitude	yes	native	-	rounded	yes		0.0_f64, 5000.0	uncertain: to do
+mach_from_cas_at_altitude	yes	native	-	rounded	yes		100.0_f64, 0.0	uncertain: to do
+tas_from_mach_at_altitude	yes	native	-	rounded	yes		1.0_f64, 0.0	uncertain: to do
+tas_from_cas_at_altitude	yes	native	-	rounded	yes		100.0_f64, 0.0	uncertain: to do
+cas_from_tas_at_altitude	yes	native	-	rounded	yes		100.0_f64, 0.0	uncertain: to do
+eas_from_cas_at_altitude	yes	native	-	rounded	yes		100.0_f64, 0.0	uncertain: to do
+dynamic_pressure_at_altitude	yes	native	-	rounded	yes		1.0_f64, 0.0	uncertain: to do

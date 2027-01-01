@@ -1,6 +1,7 @@
 //! Executable README and guide examples, checked against their published Rust blocks.
 
 mod common;
+mod number_forms_support;
 mod tool_present;
 
 use common::Case;
@@ -11,6 +12,8 @@ use ricemath_aero_basic::{Error, Float, TrailingEdge, naca4_surface};
 fn readme_indexes_every_root_function() {
     let readme = include_str!("../README.md");
     let root = include_str!("../src/lib.rs");
+    // Generated forms share the contract of their plain function.
+    let generated = number_forms_support::generated_names();
     let mut count = 0;
     for line in root.lines().filter(|line| line.starts_with("pub use ")) {
         let Some((_, names)) = line.split_once("::") else {
@@ -21,6 +24,7 @@ fn readme_indexes_every_root_function() {
             .split(',')
             .map(str::trim)
             .filter(|name| name.starts_with(char::is_lowercase))
+            .filter(|name| !generated.contains(*name))
         {
             assert_eq!(readme.matches(&format!("- [`{name}`](#{name})")).count(), 1);
             count += 1;

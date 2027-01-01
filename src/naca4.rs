@@ -384,6 +384,11 @@ pub fn naca4_thickness_max<T: Float>(t: T, te: TrailingEdge) -> Result<[T; 2], E
     Ok([x, thickness(t, x, te)])
 }
 
+#[rustfmt::skip]
+#[path = "generated/naca4.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{TrailingEdge, naca4_camber, naca4_surface, naca4_thickness, naca4_thickness_max};

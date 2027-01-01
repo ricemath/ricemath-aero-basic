@@ -570,6 +570,11 @@ pub use uncertain_forms::{
     thwaites_l_cb_propagate, thwaites_l_cb_u, thwaites_lambda_propagate, thwaites_lambda_u,
 };
 
+#[rustfmt::skip]
+#[path = "generated/thwaites.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::*;

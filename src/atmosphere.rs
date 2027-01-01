@@ -405,6 +405,11 @@ pub fn prandtl_glauert<T: Float>(value: T, mach: T) -> Result<T, Error> {
     finite(value / (T::ONE - mach * mach).sqrt())
 }
 
+#[rustfmt::skip]
+#[path = "generated/atmosphere.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::*;

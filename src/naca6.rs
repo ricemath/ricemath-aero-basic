@@ -184,3 +184,8 @@ pub fn naca6_mean_line<T: Float>(a: T, design_cl: T, x: T) -> Result<[T; 2], Err
     let slope = scale * ((oln - aln) / oma - x.ln() - T::ONE - h);
     Ok([finite(yc)?, finite(slope)?])
 }
+
+#[rustfmt::skip]
+#[path = "generated/naca6.rs"]
+mod forms;
+pub use forms::*;
