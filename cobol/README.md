@@ -177,6 +177,22 @@ Each function of the C library has a name that starts with `rm_aerobasic_`. The 
 
 **It fails when:** an input is not a finite number or is out of range, `work` is too short, the equations have no single answer, or the result is not finite (for example when the lift is zero, so the efficiency has no value).
 
+### lifting_line_general
+
+**In plain words:** Tells you the lift, the induced drag and the rolling moment of a straight wing when the angle of attack is not the same along the span. You give one angle for each station. You need it for a wing with a twist that is not a straight line.
+
+**Call:** `CALL STATIC "rm_aerobasic_lifting_line_general"`. The f32 form is `rm_aerobasic_lifting_line_general_f32`, with COMP-1 in place of COMP-2. The call is `BY VALUE aspect_ratio taper`, then `BY REFERENCE` the table of station angles, then `BY VALUE alpha_len a0`, then `BY REFERENCE` the work table, `BY VALUE work_len`, then `BY REFERENCE` the result table and the error record. The program `cobol/tests/rm-replay.cob` replays `tests/data/lifting_line_general.tsv` with this call.
+
+**Inputs:** - `aspect_ratio`: span squared divided by area, no unit, above 0.
+- `taper`: tip chord divided by root chord, no unit.
+- `alpha`: a table of `alpha_len` station angles in radians, one for each point along the half span.
+- `a0`: lift slope of the wing section, per radian, above 0.
+- `work`: a work buffer of at least `alpha_len * (alpha_len + 1)` numbers.
+
+**Result:** three numbers: the lift coefficient, the induced drag coefficient and the rolling moment coefficient.
+
+**It fails when:** an input is not a finite number or is out of range, `work` is too short, the equations have no single answer, or a result is not finite.
+
 ### naca4_camber
 
 **In plain words:** Tells you the height and the slope of the curved centre line of a NACA 4-digit airfoil at one place along the chord. You need it when you want the curve without the thickness.
@@ -292,6 +308,60 @@ Each function of the C library has a name that starts with `rm_aerobasic_`. The 
 **Result:** four numbers in chord units: top x, top y, bottom x and bottom y.
 
 **It fails when:** `design_cl`, `p`, `t` or `x` is not a finite number or is out of range, or a result is not finite.
+
+### naca5_reflex_constants
+
+**In plain words:** Gives you the three numbers that set the curve of a reflexed NACA 5-digit airfoil (a curve whose back part bends up). You need them when you want to build the curve yourself.
+
+**Call:** `CALL STATIC "rm_aerobasic_naca5_reflex_constants"`. The f32 form is `rm_aerobasic_naca5_reflex_constants_f32`, with COMP-1 in place of COMP-2. Pass `designation` `BY VALUE` as a 32-bit integer, then the result table and the error record `BY REFERENCE`.
+
+**Inputs:** - `designation`: the three digits of the reflexed series as one whole number, for example 221.
+
+**Result:** three numbers: `m`, `k1` and the ratio `k2/k1`. The number `m` is the place where the two parts of the curve join.
+
+**It fails when:** `designation` is not one of the reflexed designations, or a result is not finite.
+
+### naca5_reflex_camber
+
+**In plain words:** Tells you the height and the slope of the centre line of a reflexed NACA 5-digit airfoil at one place along the chord.
+
+**Call:** `CALL STATIC "rm_aerobasic_naca5_reflex_camber"`. The f32 form is `rm_aerobasic_naca5_reflex_camber_f32`, with COMP-1 in place of COMP-2. The measured call is `rm_aerobasic_naca5_reflex_camber_propagate`: it takes `designation` `BY VALUE`, then the tables of `RM-NACA5-REFLEX-CAMBER-IN-U` values (`design_cl`, `x`) as in the section on measured inputs.
+
+**Inputs:** - `designation`: the reflexed designation, as for `naca5_reflex_constants`.
+- `design_cl`: design lift coefficient, no unit.
+- `x`: place along the chord, from 0 to 1.
+
+**Result:** two numbers: the height of the mean line and its slope. The slope has no unit.
+
+**It fails when:** an input is not a finite number or is out of range, or a result is not finite.
+
+### naca5_reflex_surface
+
+**In plain words:** Gives you one point on the top surface and one point on the bottom surface of a reflexed NACA 5-digit airfoil. You need it when you draw the outline of such a wing section.
+
+**Call:** `CALL STATIC "rm_aerobasic_naca5_reflex_surface"`. The f32 form is `rm_aerobasic_naca5_reflex_surface_f32`, with COMP-1 in place of COMP-2. The measured call is `rm_aerobasic_naca5_reflex_surface_propagate`: it takes `designation` `BY VALUE`, the tables of `RM-NACA5-REFLEX-SURFACE-IN-U` values (`design_cl`, `t`, `x`), the correlation and `te` `BY VALUE`.
+
+**Inputs:** - `designation`: the reflexed designation, as for `naca5_reflex_constants`.
+- `design_cl`: design lift coefficient, no unit.
+- `t`: full thickness, fraction of the chord.
+- `x`: place on the mean line, from 0 to 1.
+- `te`: open (`RM-EDGE-OPEN`) or closed (`RM-EDGE-CLOSED`) back edge.
+
+**Result:** four numbers in chord units: top x, top y, bottom x and bottom y.
+
+**It fails when:** an input is not a finite number or is out of range, or a result is not finite.
+
+### naca6_mean_line_g_h
+
+**In plain words:** Gives you the two numbers `g` and `h` that set a NACA 6-series mean line for a loading length `a`. You need them when you want to build the mean line yourself.
+
+**Call:** `CALL STATIC "rm_aerobasic_naca6_mean_line_g_h"`. The f32 form is `rm_aerobasic_naca6_mean_line_g_h_f32`, with COMP-1 in place of COMP-2. The measured call is `rm_aerobasic_naca6_mean_line_g_h_propagate`, with one input (`RM-NACA6-MEAN-LINE-G-H-IN-U`) and two outputs.
+
+**Inputs:** - `a`: the length of the loading, fraction of the chord.
+
+**Result:** two numbers, `g` and `h`.
+
+**It fails when:** `a` is not a finite number or is out of range, or a result is not finite.
 
 ### naca6_thickness
 
@@ -411,6 +481,34 @@ Not in this language: batch_kernel, elliptic_wing_batch, naca4_camber_batch, nac
 
 Reason: the COBOL binding does not have the six atmosphere functions yet. Call their C exports with `CALL STATIC` in the way of the other functions until a COBOL example is added.
 
+### vlm_general
+
+**In plain words:** Tells you the lift, the induced drag and the pitching moment of a wing with a taper, a sweep, a dihedral and a camber. The wing is split into strips and rows. You need it when `vlm` is too simple.
+
+**Call:** `CALL STATIC "rm_aerobasic_vlm_general"`. The f32 form is `rm_aerobasic_vlm_general_f32`, with COMP-1 in place of COMP-2. The call is `BY VALUE aspect_ratio taper sweep alpha strips rows spacing dihedral`, then `BY REFERENCE` the camber slope table, `BY VALUE camber_slope_len`, then `BY REFERENCE` the moment reference table and the work table, `BY VALUE work_len`, then `BY REFERENCE` the result table and the error record. The program `cobol/tests/rm-replay.cob` replays `tests/data/vlm_general.tsv` with this call.
+
+**Inputs:** - `aspect_ratio`, `taper`, `sweep` and `alpha`: as for `vlm`.
+- `strips` and `rows`: the number of strips along the span (even) and of rows along the chord.
+- `spacing`: 0 for equal strips, 1 for cosine spacing.
+- `dihedral`: the angle of the wing tips above the root, in radians.
+- `camber_slope`: a table of `camber_slope_len` slopes (0 entries for a flat wing).
+- `moment_ref`: a table of two numbers, the x and z place of the moment reference, in chord units.
+- `work`: a work buffer of at least `n * (n + 1)` numbers, where `n` is `strips * rows`.
+
+**Result:** three numbers with no unit: the lift coefficient, the induced drag coefficient and the moment coefficient.
+
+**It fails when:** an input is not a finite number or is out of range, `strips` is odd, `work` is too short, the equations have no single answer, or a result is not finite.
+
+### version
+
+**In plain words:** Gives you the version of the library as text. You need it to log which library a program runs with.
+
+**Call:** `CALL STATIC "rm_aerobasic_version" RETURNING pointer`. It takes no argument. The result is a pointer to a text that ends with a NUL byte. Use `SET ADDRESS OF` to read it in the LINKAGE SECTION, as in `cobol/tests/rm-replay.cob`.
+
+**Result:** a pointer to the version text. It is never null, and you must not free it.
+
+**It fails when:** it does not fail.
+
 ## thwaites_theta
 
 `rm_aerobasic_thwaites_theta(x, u, len, nu, out, detail)` takes two arrays of doubles (`BY REFERENCE`),
@@ -430,6 +528,10 @@ Each function has a second call that takes a measured value and its standard dev
 | Plain call | Measured call |
 |---|---|
 | `rm_aerobasic_naca4_thickness` with `BY VALUE t x edge` | `rm_aerobasic_naca4_thickness_propagate` with the tables `RM-VALUES-TABLE-U`, `RM-STD-DEVS-TABLE-U` BY REFERENCE, then a null correlation (`RM-NO-CORR-U`) BY VALUE, then `edge` BY VALUE |
+
+The same pattern holds for the functions with an exact integer in front: `rm_aerobasic_naca5_reflex_camber_propagate` and `rm_aerobasic_naca5_reflex_surface_propagate` take `designation` `BY VALUE` first (and `te` `BY VALUE` after the correlation for the surface), and `rm_aerobasic_naca6_mean_line_g_h_propagate` takes the tables only.
+
+The C header also has the calls `naca5_reflex_camber_u`, `naca5_reflex_surface_u` and `naca6_mean_line_g_h_u`. They take each measured input as a 16-byte record by value and return a record of results. A COBOL `CALL` cannot pass a record `BY VALUE`, so COBOL uses the `_propagate` call of the same function.
 
 Fill `RM-VALUES-U` and `RM-STD-DEVS-U` in the order of the plain call. A standard deviation of 0 marks an exact input. Pass `RM-NO-CORR-U` BY VALUE for independent inputs, or pass `RM-CORR-TABLE-U` BY REFERENCE for a row-major correlation matrix. Exact choices (edge, designation, Fourier order) stay plain integers BY VALUE. The results are in `RM-OUT-U` (value, standard deviation and note of each output) and `RM-GRAD-U` (one row per output, one column per input). The copybook names the input and output counts of every function, for example `RM-NACA4-THICKNESS-IN-U`.
 
