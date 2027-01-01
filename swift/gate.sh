@@ -7,7 +7,7 @@ case "$script_dir" in
   *) script_dir="." ;;
 esac
 cd "$script_dir/.."
-command -v swift >/dev/null 2>&1 || { echo "SKIPPED: Swift: swift is not installed, nothing was tested"; exit 0; }
+command -v swift >/dev/null 2>&1 || { echo "MISSING TOOL: swift" >&2; exit 1; }
 fail() { echo "Swift gate: $*" >&2; exit 1; }
 
 echo "== Swift: generator check"

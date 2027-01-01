@@ -23,7 +23,7 @@ const char *rm_aero_basic_note_text(uint32_t note)
 }
 C
 
-skip_all('no C compiler (cc)') if system('cc --version >/dev/null 2>&1') != 0;
+croak 'MISSING TOOL: cc' if system('cc --version >/dev/null 2>&1') != 0;
 
 my $dir = tempdir( CLEANUP => 1 );
 my $src = "$dir/stub.c";
@@ -32,7 +32,7 @@ open my $out_c, '>', $src or croak "write $src: $!";
 print {$out_c} $source or croak "write $src: $!";
 close $out_c           or croak "close $src: $!";
 system( 'cc', '-shared', '-fPIC', '-o', $lib, $src ) == 0
-    or skip_all('cc cannot build the stub library');
+    or croak 'cc cannot build the stub library';
 
 # A new Perl process loads the module with the stub. The plain call and the measured call are
 # run there, so the module loads fresh against the stub library.
