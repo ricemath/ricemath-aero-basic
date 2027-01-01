@@ -1,0 +1,1 @@
+- Record why `naca4_nodes` has no uncertainty form: the node matrix shares shape inputs, so per-element deviations without correlations are misleading.
