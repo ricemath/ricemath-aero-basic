@@ -3,3 +3,4 @@ Add missing forms only where existing coverage does not satisfy the task.
 Run focused Rust tests and relevant generated-file checks; the factory runs the full gate.
 Confirmed no existing form for the 45 names. Empty CodeGraph index requires direct local reads. Implementing scalar forms and documenting list/correlation exclusions.
 - 2027-01-01T01:09:18Z launcher: no commit for 61 s; 123 s elapsed. Files changed so far: docs/worker-notes/demand-cf6c931f872e4f64b5c2909e35eccd4f.md.
+- 2027-01-01T01:10:19Z launcher: no commit for 60 s; 184 s elapsed. Files changed so far: docs/worker-notes/demand-cf6c931f872e4f64b5c2909e35eccd4f.md.
