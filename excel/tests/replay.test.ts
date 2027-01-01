@@ -71,7 +71,9 @@ await test("every f64 member of the wrapper has one custom function", async (): 
   // cell cannot hold; their plain function is the custom function. The table names each form.
   const forms = new Set<string>();
   const table = await readFile(join(import.meta.dirname, "../../wasm/js/number-forms.js"), "utf8");
-  for (const row of table.matchAll(/^ {2}\['\w+', '\w+', ('\w+'|null), ('\w+'|null), ('\w+'|null),/gm)) {
+  for (const row of table.matchAll(
+    /^ {2}\['\w+', '\w+', ('\w+'|null), ('\w+'|null), ('\w+'|null),/gm,
+  )) {
     for (const cell of row.slice(1, 4)) if (cell && cell !== "null") forms.add(cell.slice(1, -1));
   }
   assert.ok(forms.size > 100, "the table of number forms is empty");
