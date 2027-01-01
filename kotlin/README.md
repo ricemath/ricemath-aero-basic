@@ -8,7 +8,7 @@ Use it on the desktop or on a server, with Java 22 or later. It does not run on 
 
 ## Install and run
 
-The package is not on a package index. Build it from the source folder with `javac` and `kotlinc`. You need Java 22 or later, `kotlinc` with its `kotlin-stdlib.jar`, and a Rust tool chain for the C library.
+Build the Kotlin layer from the source folder with `javac` and `kotlinc`. You need Java 22 or later, `kotlinc` with its `kotlin-stdlib.jar`, and a Rust tool chain for the C library.
 
 ```sh
 cargo build --release --offline --locked -p ricemath-aero-basic-capi

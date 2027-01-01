@@ -6,7 +6,7 @@ This library does basic math for the shape and the lift of wings. A wing, or an 
 
 ## Install
 
-The library is not in the Alire index yet, so `alr with ricemath_aero_basic` alone does not work. Use a copy of this repository:
+`alr with ricemath_aero_basic`. If the registry does not have this version, build it from the source: use a copy of this repository:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-aero-basic ../ricemath-aero-basic

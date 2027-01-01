@@ -73,7 +73,6 @@ fn no_repository_work_text() {
         "dev-0",
         "Commits main..",
         "owner",
-        "Nothing is published",
         "publish = false",
         "path/to/",
         "ready for the",
@@ -161,5 +160,70 @@ fn rust_code_lines_fit_a_narrow_column() {
                 assert!(line.chars().count() <= 72, "long line: {line}");
             }
         }
+    }
+}
+
+/// Given a user page with a registry absence claim, when checked, then it reports the page.
+#[test]
+fn registry_absence_claims_are_rejected_with_the_page_name() {
+    let sample = "The package is not on NuGet yet.";
+    let page = "sample/README.md";
+    let finding = registry_absence_finding(page, sample);
+    assert_eq!(
+        finding.as_deref(),
+        Some("sample/README.md: The package is not on NuGet yet.")
+    );
+}
+
+/// Return a named finding for a user-facing registry absence claim.
+fn registry_absence_finding(page: &str, text: &str) -> Option<String> {
+    let registries = ["nuget", "maven central", "npm", "cpan", "pypi", "crates.io"];
+    let absence = [
+        "not on",
+        "not yet on",
+        "not in",
+        "not published",
+        "nothing is published",
+    ];
+    text.lines().find_map(|line| {
+        let lower = line.to_ascii_lowercase();
+        let contains_registry = registries.iter().any(|registry| lower.contains(registry));
+        let claims_absence = absence.iter().any(|phrase| lower.contains(phrase));
+        (contains_registry && claims_absence).then(|| format!("{page}: {}", line.trim()))
+    })
+}
+
+/// Given the user pages of the repository, when checked, then none says a package is absent from its registry.
+///
+/// The pages outside the crate are read at run time, never with `include_str!`, so the test
+/// still builds from the unpacked crate, where those folders are absent; it then reports a skip.
+#[test]
+fn user_pages_have_no_registry_absence_claims() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let pages = [
+        "README.md",
+        "csharp/README.md",
+        "java/README.md",
+        "perl/README.md",
+        "docs/perl.md",
+        "vb/README.md",
+        "docs/go.md",
+        "docs/ada.md",
+    ];
+    let repository_checkout = root.join("csharp").is_dir();
+    if !repository_checkout {
+        eprintln!("skipped: the repository folders are absent from this package");
+    }
+    for path in pages {
+        if !repository_checkout && path != "README.md" {
+            continue;
+        }
+        let Ok(page) = std::fs::read_to_string(root.join(path)) else {
+            continue;
+        };
+        assert!(
+            registry_absence_finding(path, &page).is_none(),
+            "registry claim in {path}"
+        );
     }
 }

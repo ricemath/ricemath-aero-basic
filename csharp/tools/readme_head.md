@@ -4,9 +4,15 @@
 
 This library computes airfoil shapes, wing lift and induced drag. It models incompressible, inviscid flow. It does not predict stall or viscous drag. The boundary-layer functions are included. The package is the assembly `RiceMath.AeroBasic` for `net10.0`. It calls the C library of this project and uses no other package.
 
+## Number types
+
+The C forms ending in `_ratio` and `_i64` are not exposed here: the forms of this language come with its own task. This applies only when the C header also declares the plain function.
+
 ## Install
 
-The package is not on NuGet yet. Until then, build it from the source. Do these steps in a copy of this repository:
+`dotnet add package RiceMath.AeroBasic --version 0.1.2`
+
+If the registry does not have this version, build it from the source: do these steps in a copy of this repository:
 
 1. Build the C library: `cargo build --release -p ricemath-aero-basic-capi`.
 2. Build the assembly, and add a reference to it in your project:
@@ -17,12 +23,6 @@ dotnet add reference csharp/src/RiceMath.AeroBasic.csproj
 ```
 
 3. Set the environment variable `RICEMATH_AERO_BASIC_LIB` to the full path of the C library file (for example `target/release/libricemath_aero_basic_capi.so`).
-
-When the package is on NuGet, this command installs it:
-
-```text
-dotnet add package RiceMath.AeroBasic
-```
 
 The package will have `runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. The platform win-arm64 is not built, because the C archive workflow does not build it. On win-arm64 build the C library yourself and set the variable above.
 
@@ -48,6 +48,11 @@ Console.WriteLine($"camber: {camber.V0:F5}, slope: {camber.V1:F5}");
 // An elliptic wing: lift coefficient and induced drag coefficient.
 Values2<double> wing = Aero.EllipticWing(8.0, 2 * Math.PI, 0.05);
 Console.WriteLine($"wing: {wing.V0:F5}, {wing.V1:F5}");
+
+// Convert the units before passing values to the airspeed function.
+double cas = Aero.KnotsToMs(250.0);
+double altitude = Aero.FeetToM(35000.0);
+Console.WriteLine($"true airspeed: {Aero.TasFromCasAtAltitude(cas, altitude):F5} m/s");
 
 // A bad input throws one exception type.
 try

@@ -20,7 +20,7 @@ The pure Go package `aerobasic` is in the `go/` folder. It has a Go function for
 
 The module path is `ricemath.com/aero-basic`. The package is `aerobasic`. It needs Go 1.24 or newer and uses the standard library only.
 
-The package is not published. Use it from a clone with a `replace` line in your `go.mod`:
+Use `go get ricemath.com/aero-basic@v0.1.2`. If the registry does not have this version, build it from the source: use a clone with a `replace` line in your `go.mod`:
 
 ```text
 require ricemath.com/aero-basic v0.0.0
