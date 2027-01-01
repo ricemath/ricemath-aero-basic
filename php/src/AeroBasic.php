@@ -707,17 +707,6 @@ final class AeroBasic
         return new Values(Marshal::read($out, 1));
     }
 
-    /** Calls rm_aerobasic_kp_delta_star_ratio. */
-    public static function kpDeltaStarRatio(float $lambda): Values
-    {
-        $f = Library::ffi();
-        $d = Library::ffi()->new('RmAerobasicErrorDetail');
-        $out = Marshal::buffer('double', 1);
-        $code = $f->rm_aerobasic_kp_delta_star_ratio($lambda, $out, FFI::addr($d));
-        Marshal::check($code, $d);
-        return new Values(Marshal::read($out, 1));
-    }
-
     /** Calls rm_aerobasic_kp_delta_star_ratio_f32. */
     public static function kpDeltaStarRatioF32(float $lambda): Values
     {
@@ -725,17 +714,6 @@ final class AeroBasic
         $d = Library::ffi()->new('RmAerobasicErrorDetail');
         $out = Marshal::buffer('float', 1);
         $code = $f->rm_aerobasic_kp_delta_star_ratio_f32($lambda, $out, FFI::addr($d));
-        Marshal::check($code, $d);
-        return new Values(Marshal::read($out, 1));
-    }
-
-    /** Calls rm_aerobasic_kp_theta_ratio. */
-    public static function kpThetaRatio(float $lambda): Values
-    {
-        $f = Library::ffi();
-        $d = Library::ffi()->new('RmAerobasicErrorDetail');
-        $out = Marshal::buffer('double', 1);
-        $code = $f->rm_aerobasic_kp_theta_ratio($lambda, $out, FFI::addr($d));
         Marshal::check($code, $d);
         return new Values(Marshal::read($out, 1));
     }
@@ -1421,17 +1399,6 @@ final class AeroBasic
         $d = Library::ffi()->new('RmAerobasicErrorDetail');
         $out = Marshal::buffer('float', 1);
         $code = $f->rm_aerobasic_dynamic_pressure_from_tas_f32($tas, $density, $out, FFI::addr($d));
-        Marshal::check($code, $d);
-        return new Values(Marshal::read($out, 1));
-    }
-
-    /** Calls rm_aerobasic_compressibility_ratio. */
-    public static function compressibilityRatio(float $mach): Values
-    {
-        $f = Library::ffi();
-        $d = Library::ffi()->new('RmAerobasicErrorDetail');
-        $out = Marshal::buffer('double', 1);
-        $code = $f->rm_aerobasic_compressibility_ratio($mach, $out, FFI::addr($d));
         Marshal::check($code, $d);
         return new Values(Marshal::read($out, 1));
     }

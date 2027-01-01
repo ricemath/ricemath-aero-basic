@@ -12,8 +12,8 @@ fn rm_aerobasic_naca4_thickness_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_naca4_thickness(
-                (0.12_f64),
-                (0.3_f64),
+                0.12_f64,
+                0.3_f64,
                 0,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
@@ -22,8 +22,8 @@ fn rm_aerobasic_naca4_thickness_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_naca4_thickness_f32(
-                (0.12_f32),
-                (0.3_f32),
+                0.12_f32,
+                0.3_f32,
                 0,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
@@ -85,9 +85,9 @@ fn rm_aerobasic_naca4_camber_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_naca4_camber(
-                (0.02_f64),
-                (0.4_f64),
-                (0.4_f64),
+                0.02_f64,
+                0.4_f64,
+                0.4_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -95,9 +95,9 @@ fn rm_aerobasic_naca4_camber_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_naca4_camber_f32(
-                (0.02_f32),
-                (0.4_f32),
-                (0.4_f32),
+                0.02_f32,
+                0.4_f32,
+                0.4_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -158,10 +158,10 @@ fn rm_aerobasic_naca4_surface_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_naca4_surface(
-                (0.0_f64),
-                (0.0_f64),
-                (0.12_f64),
-                (0.3_f64),
+                0.0_f64,
+                0.0_f64,
+                0.12_f64,
+                0.3_f64,
                 0,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
@@ -170,10 +170,10 @@ fn rm_aerobasic_naca4_surface_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_naca4_surface_f32(
-                (0.0_f32),
-                (0.0_f32),
-                (0.12_f32),
-                (0.3_f32),
+                0.0_f32,
+                0.0_f32,
+                0.12_f32,
+                0.3_f32,
                 0,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
@@ -241,7 +241,7 @@ fn rm_aerobasic_naca4_thickness_max_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_naca4_thickness_max(
-                (0.12_f64),
+                0.12_f64,
                 0,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
@@ -250,7 +250,7 @@ fn rm_aerobasic_naca4_thickness_max_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_naca4_thickness_max_f32(
-                (0.12_f32),
+                0.12_f32,
                 0,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
@@ -304,9 +304,9 @@ fn rm_aerobasic_joukowski_point_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_joukowski_point(
-                (0.1_f64),
-                (0.0_f64),
-                (0.0_f64),
+                0.1_f64,
+                0.0_f64,
+                0.0_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -314,9 +314,9 @@ fn rm_aerobasic_joukowski_point_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_joukowski_point_f32(
-                (0.1_f32),
-                (0.0_f32),
-                (0.0_f32),
+                0.1_f32,
+                0.0_f32,
+                0.0_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -377,9 +377,9 @@ fn rm_aerobasic_joukowski_lift_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_joukowski_lift(
-                (0.0_f64),
-                (0.0_f64),
-                (0.0_f64),
+                0.0_f64,
+                0.0_f64,
+                0.0_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -387,9 +387,9 @@ fn rm_aerobasic_joukowski_lift_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_joukowski_lift_f32(
-                (0.0_f32),
-                (0.0_f32),
-                (0.0_f32),
+                0.0_f32,
+                0.0_f32,
+                0.0_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -450,10 +450,10 @@ fn rm_aerobasic_joukowski_cp_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_joukowski_cp(
-                (0.1_f64),
-                (0.0_f64),
-                (0.1_f64),
-                (1.0_f64),
+                0.1_f64,
+                0.0_f64,
+                0.1_f64,
+                1.0_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -461,10 +461,10 @@ fn rm_aerobasic_joukowski_cp_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_joukowski_cp_f32(
-                (0.1_f32),
-                (0.0_f32),
-                (0.1_f32),
-                (1.0_f32),
+                0.1_f32,
+                0.0_f32,
+                0.1_f32,
+                1.0_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -528,9 +528,9 @@ fn rm_aerobasic_elliptic_wing_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_elliptic_wing(
-                (8.0_f64),
-                (6.0_f64),
-                (0.1_f64),
+                8.0_f64,
+                6.0_f64,
+                0.1_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -538,9 +538,9 @@ fn rm_aerobasic_elliptic_wing_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_elliptic_wing_f32(
-                (8.0_f32),
-                (6.0_f32),
-                (0.1_f32),
+                8.0_f32,
+                6.0_f32,
+                0.1_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -601,8 +601,8 @@ fn rm_aerobasic_naca5_constants_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_naca5_constants(
-                (0.3_f64),
-                (0.15_f64),
+                0.3_f64,
+                0.15_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -610,8 +610,8 @@ fn rm_aerobasic_naca5_constants_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_naca5_constants_f32(
-                (0.3_f32),
-                (0.15_f32),
+                0.3_f32,
+                0.15_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -664,9 +664,9 @@ fn rm_aerobasic_naca5_camber_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_naca5_camber(
-                (0.3_f64),
-                (0.15_f64),
-                (0.15_f64),
+                0.3_f64,
+                0.15_f64,
+                0.15_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -674,9 +674,9 @@ fn rm_aerobasic_naca5_camber_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_naca5_camber_f32(
-                (0.3_f32),
-                (0.15_f32),
-                (0.15_f32),
+                0.3_f32,
+                0.15_f32,
+                0.15_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -737,10 +737,10 @@ fn rm_aerobasic_naca5_surface_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_naca5_surface(
-                (0.3_f64),
-                (0.15_f64),
-                (0.12_f64),
-                (0.3_f64),
+                0.3_f64,
+                0.15_f64,
+                0.12_f64,
+                0.3_f64,
                 0,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
@@ -749,30 +749,16 @@ fn rm_aerobasic_naca5_surface_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_naca5_surface_f32(
-                (0.3_f32),
-                (0.15_f32),
-                (0.12_f32),
-                (0.3_f32),
+                0.3_f32,
+                0.15_f32,
+                0.12_f32,
+                0.3_f32,
                 0,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
             0
         );
-    }
-    for (a, b) in plain.iter().zip(small) {
-        assert!((a - f64::from(b)).abs() <= a.abs().max(1.0) * 0.001);
-    }
-}
-
-#[test]
-fn rm_aerobasic_naca5_reflex_constants_examples() {
-    let mut plain = [0.0_f64; 3];
-    let mut small = [0.0_f32; 3];
-    // SAFETY: each output has the documented size and detail is null.
-    unsafe {
-        assert_eq!(c::rm_aerobasic_naca5_reflex_constants(, plain.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_eq!(c::rm_aerobasic_naca5_reflex_constants_f32(, small.as_mut_ptr(), core::ptr::null_mut()), 0);
     }
     for (a, b) in plain.iter().zip(small) {
         assert!((a - f64::from(b)).abs() <= a.abs().max(1.0) * 0.001);
@@ -788,8 +774,8 @@ fn rm_aerobasic_naca5_reflex_camber_examples() {
         assert_eq!(
             c::rm_aerobasic_naca5_reflex_camber(
                 221,
-                (0.3_f64),
-                (0.5_f64),
+                0.3_f64,
+                0.5_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -798,8 +784,8 @@ fn rm_aerobasic_naca5_reflex_camber_examples() {
         assert_eq!(
             c::rm_aerobasic_naca5_reflex_camber_f32(
                 221,
-                (0.3_f32),
-                (0.5_f32),
+                0.3_f32,
+                0.5_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -861,9 +847,9 @@ fn rm_aerobasic_naca5_reflex_surface_examples() {
         assert_eq!(
             c::rm_aerobasic_naca5_reflex_surface(
                 221,
-                (0.3_f64),
-                (0.12_f64),
-                (0.3_f64),
+                0.3_f64,
+                0.12_f64,
+                0.3_f64,
                 0,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
@@ -873,9 +859,9 @@ fn rm_aerobasic_naca5_reflex_surface_examples() {
         assert_eq!(
             c::rm_aerobasic_naca5_reflex_surface_f32(
                 221,
-                (0.3_f32),
-                (0.12_f32),
-                (0.3_f32),
+                0.3_f32,
+                0.12_f32,
+                0.3_f32,
                 0,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
@@ -896,9 +882,9 @@ fn rm_aerobasic_naca6_mean_line_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_naca6_mean_line(
-                (0.8_f64),
-                (0.4_f64),
-                (0.5_f64),
+                0.8_f64,
+                0.4_f64,
+                0.5_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -906,9 +892,9 @@ fn rm_aerobasic_naca6_mean_line_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_naca6_mean_line_f32(
-                (0.8_f32),
-                (0.4_f32),
-                (0.5_f32),
+                0.8_f32,
+                0.4_f32,
+                0.5_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -968,16 +954,12 @@ fn rm_aerobasic_naca6_mean_line_g_h_examples() {
     // SAFETY: each output has the documented size and detail is null.
     unsafe {
         assert_eq!(
-            c::rm_aerobasic_naca6_mean_line_g_h(
-                (0.8_f64),
-                plain.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
+            c::rm_aerobasic_naca6_mean_line_g_h(0.8_f64, plain.as_mut_ptr(), core::ptr::null_mut()),
             0
         );
         assert_eq!(
             c::rm_aerobasic_naca6_mean_line_g_h_f32(
-                (0.8_f32),
+                0.8_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -1029,8 +1011,8 @@ fn rm_aerobasic_naca6_thickness_examples() {
         assert_eq!(
             c::rm_aerobasic_naca6_thickness(
                 Naca6Family::S64,
-                (0.12_f64),
-                (0.4_f64),
+                0.12_f64,
+                0.4_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -1039,8 +1021,8 @@ fn rm_aerobasic_naca6_thickness_examples() {
         assert_eq!(
             c::rm_aerobasic_naca6_thickness_f32(
                 Naca6Family::S64,
-                (0.12_f32),
-                (0.4_f32),
+                0.12_f32,
+                0.4_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -1094,20 +1076,6 @@ fn rm_aerobasic_naca6_thickness_examples() {
 }
 
 #[test]
-fn rm_aerobasic_naca6_thickness_max_examples() {
-    let mut plain = [0.0_f64; 1];
-    let mut small = [0.0_f32; 1];
-    // SAFETY: each output has the documented size and detail is null.
-    unsafe {
-        assert_eq!(c::rm_aerobasic_naca6_thickness_max(, plain.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_eq!(c::rm_aerobasic_naca6_thickness_max_f32(, small.as_mut_ptr(), core::ptr::null_mut()), 0);
-    }
-    for (a, b) in plain.iter().zip(small) {
-        assert!((a - f64::from(b)).abs() <= a.abs().max(1.0) * 0.001);
-    }
-}
-
-#[test]
 fn rm_aerobasic_naca6_leading_edge_radius_examples() {
     let mut plain = [0.0_f64; 1];
     let mut small = [0.0_f32; 1];
@@ -1116,7 +1084,7 @@ fn rm_aerobasic_naca6_leading_edge_radius_examples() {
         assert_eq!(
             c::rm_aerobasic_naca6_leading_edge_radius(
                 Naca6Family::S63,
-                (0.09_f64),
+                0.09_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -1125,7 +1093,7 @@ fn rm_aerobasic_naca6_leading_edge_radius_examples() {
         assert_eq!(
             c::rm_aerobasic_naca6_leading_edge_radius_f32(
                 Naca6Family::S63,
-                (0.09_f32),
+                0.09_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -1184,10 +1152,10 @@ fn rm_aerobasic_naca6_surface_examples() {
         assert_eq!(
             c::rm_aerobasic_naca6_surface(
                 Naca6Family::S64,
-                (0.12_f64),
-                (1.0_f64),
-                (0.4_f64),
-                (0.3_f64),
+                0.12_f64,
+                1.0_f64,
+                0.4_f64,
+                0.3_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -1196,10 +1164,10 @@ fn rm_aerobasic_naca6_surface_examples() {
         assert_eq!(
             c::rm_aerobasic_naca6_surface_f32(
                 Naca6Family::S64,
-                (0.12_f32),
-                (1.0_f32),
-                (0.4_f32),
-                (0.3_f32),
+                0.12_f32,
+                1.0_f32,
+                0.4_f32,
+                0.3_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -1266,9 +1234,9 @@ fn rm_aerobasic_thin_naca4_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_thin_naca4(
-                (0.0_f64),
-                (0.0_f64),
-                (0.1_f64),
+                0.0_f64,
+                0.0_f64,
+                0.1_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -1276,9 +1244,9 @@ fn rm_aerobasic_thin_naca4_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_thin_naca4_f32(
-                (0.0_f32),
-                (0.0_f32),
-                (0.1_f32),
+                0.0_f32,
+                0.0_f32,
+                0.1_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -1339,8 +1307,8 @@ fn rm_aerobasic_thin_naca4_fourier_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_thin_naca4_fourier(
-                (0.0_f64),
-                (0.0_f64),
+                0.0_f64,
+                0.0_f64,
                 1,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
@@ -1349,8 +1317,8 @@ fn rm_aerobasic_thin_naca4_fourier_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_thin_naca4_fourier_f32(
-                (0.0_f32),
-                (0.0_f32),
+                0.0_f32,
+                0.0_f32,
                 1,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
@@ -1412,9 +1380,9 @@ fn rm_aerobasic_thwaites_lambda_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_thwaites_lambda(
-                (0.001_f64),
-                (1e-05_f64),
-                (0.5_f64),
+                0.001_f64,
+                1e-05_f64,
+                0.5_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -1422,9 +1390,9 @@ fn rm_aerobasic_thwaites_lambda_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_thwaites_lambda_f32(
-                (0.001_f32),
-                (1e-05_f32),
-                (0.5_f32),
+                0.001_f32,
+                1e-05_f32,
+                0.5_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -1493,11 +1461,11 @@ fn rm_aerobasic_thwaites_l_cb_examples() {
     // SAFETY: each output has the documented size and detail is null.
     unsafe {
         assert_eq!(
-            c::rm_aerobasic_thwaites_l_cb((0.0_f64), plain.as_mut_ptr(), core::ptr::null_mut()),
+            c::rm_aerobasic_thwaites_l_cb(0.0_f64, plain.as_mut_ptr(), core::ptr::null_mut()),
             0
         );
         assert_eq!(
-            c::rm_aerobasic_thwaites_l_cb_f32((0.0_f32), small.as_mut_ptr(), core::ptr::null_mut()),
+            c::rm_aerobasic_thwaites_l_cb_f32(0.0_f32, small.as_mut_ptr(), core::ptr::null_mut()),
             0
         );
     }
@@ -1540,11 +1508,11 @@ fn rm_aerobasic_thwaites_h_cb_examples() {
     // SAFETY: each output has the documented size and detail is null.
     unsafe {
         assert_eq!(
-            c::rm_aerobasic_thwaites_h_cb((0.0_f64), plain.as_mut_ptr(), core::ptr::null_mut()),
+            c::rm_aerobasic_thwaites_h_cb(0.0_f64, plain.as_mut_ptr(), core::ptr::null_mut()),
             0
         );
         assert_eq!(
-            c::rm_aerobasic_thwaites_h_cb_f32((0.0_f32), small.as_mut_ptr(), core::ptr::null_mut()),
+            c::rm_aerobasic_thwaites_h_cb_f32(0.0_f32, small.as_mut_ptr(), core::ptr::null_mut()),
             0
         );
     }
@@ -1587,16 +1555,12 @@ fn rm_aerobasic_kp_delta_star_ratio_examples() {
     // SAFETY: each output has the documented size and detail is null.
     unsafe {
         assert_eq!(
-            c::rm_aerobasic_kp_delta_star_ratio(
-                (0.0_f64),
-                plain.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
+            c::rm_aerobasic_kp_delta_star_ratio(0.0_f64, plain.as_mut_ptr(), core::ptr::null_mut()),
             0
         );
         assert_eq!(
             c::rm_aerobasic_kp_delta_star_ratio_f32(
-                (0.0_f32),
+                0.0_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -1646,15 +1610,11 @@ fn rm_aerobasic_kp_theta_ratio_examples() {
     // SAFETY: each output has the documented size and detail is null.
     unsafe {
         assert_eq!(
-            c::rm_aerobasic_kp_theta_ratio((0.0_f64), plain.as_mut_ptr(), core::ptr::null_mut()),
+            c::rm_aerobasic_kp_theta_ratio(0.0_f64, plain.as_mut_ptr(), core::ptr::null_mut()),
             0
         );
         assert_eq!(
-            c::rm_aerobasic_kp_theta_ratio_f32(
-                (0.0_f32),
-                small.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
+            c::rm_aerobasic_kp_theta_ratio_f32(0.0_f32, small.as_mut_ptr(), core::ptr::null_mut()),
             0
         );
     }
@@ -1698,7 +1658,7 @@ fn rm_aerobasic_kp_wall_shear_parameter_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_kp_wall_shear_parameter(
-                (-12.0_f64),
+                -12.0_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -1706,7 +1666,7 @@ fn rm_aerobasic_kp_wall_shear_parameter_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_kp_wall_shear_parameter_f32(
-                (-12.0_f32),
+                -12.0_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -1760,11 +1720,11 @@ fn rm_aerobasic_head_h1_cb_examples() {
     // SAFETY: each output has the documented size and detail is null.
     unsafe {
         assert_eq!(
-            c::rm_aerobasic_head_h1_cb((1.4_f64), plain.as_mut_ptr(), core::ptr::null_mut()),
+            c::rm_aerobasic_head_h1_cb(1.4_f64, plain.as_mut_ptr(), core::ptr::null_mut()),
             0
         );
         assert_eq!(
-            c::rm_aerobasic_head_h1_cb_f32((1.4_f32), small.as_mut_ptr(), core::ptr::null_mut()),
+            c::rm_aerobasic_head_h1_cb_f32(1.4_f32, small.as_mut_ptr(), core::ptr::null_mut()),
             0
         );
     }
@@ -1807,7 +1767,7 @@ fn rm_aerobasic_head_entrainment_f_cb_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_head_entrainment_f_cb(
-                (4.0_f64),
+                4.0_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -1815,7 +1775,7 @@ fn rm_aerobasic_head_entrainment_f_cb_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_head_entrainment_f_cb_f32(
-                (4.0_f32),
+                4.0_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -1866,8 +1826,8 @@ fn rm_aerobasic_ludwieg_tillmann_cf_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_ludwieg_tillmann_cf(
-                (1.4_f64),
-                (1000.0_f64),
+                1.4_f64,
+                1000.0_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -1875,8 +1835,8 @@ fn rm_aerobasic_ludwieg_tillmann_cf_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_ludwieg_tillmann_cf_f32(
-                (1.4_f32),
-                (1000.0_f32),
+                1.4_f32,
+                1000.0_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -1933,16 +1893,12 @@ fn rm_aerobasic_standard_atmosphere_examples() {
     // SAFETY: each output has the documented size and detail is null.
     unsafe {
         assert_eq!(
-            c::rm_aerobasic_standard_atmosphere(
-                (0.0_f64),
-                plain.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
+            c::rm_aerobasic_standard_atmosphere(0.0_f64, plain.as_mut_ptr(), core::ptr::null_mut()),
             0
         );
         assert_eq!(
             c::rm_aerobasic_standard_atmosphere_f32(
-                (0.0_f32),
+                0.0_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -1993,8 +1949,8 @@ fn rm_aerobasic_geopotential_altitude_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_geopotential_altitude(
-                (10000.0_f64),
-                (6356766.0_f64),
+                10000.0_f64,
+                6356766.0_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -2002,8 +1958,8 @@ fn rm_aerobasic_geopotential_altitude_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_geopotential_altitude_f32(
-                (10000.0_f32),
-                (6356766.0_f32),
+                10000.0_f32,
+                6356766.0_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -2070,8 +2026,8 @@ fn rm_aerobasic_geometric_altitude_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_geometric_altitude(
-                (10000.0_f64),
-                (6356766.0_f64),
+                10000.0_f64,
+                6356766.0_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -2079,8 +2035,8 @@ fn rm_aerobasic_geometric_altitude_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_geometric_altitude_f32(
-                (10000.0_f32),
-                (6356766.0_f32),
+                10000.0_f32,
+                6356766.0_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -2147,7 +2103,7 @@ fn rm_aerobasic_pressure_altitude_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_pressure_altitude(
-                (101325.0_f64),
+                101325.0_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -2155,7 +2111,7 @@ fn rm_aerobasic_pressure_altitude_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_pressure_altitude_f32(
-                (101325.0_f32),
+                101325.0_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -2208,16 +2164,12 @@ fn rm_aerobasic_density_altitude_examples() {
     // SAFETY: each output has the documented size and detail is null.
     unsafe {
         assert_eq!(
-            c::rm_aerobasic_density_altitude(
-                (1.225_f64),
-                plain.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
+            c::rm_aerobasic_density_altitude(1.225_f64, plain.as_mut_ptr(), core::ptr::null_mut()),
             0
         );
         assert_eq!(
             c::rm_aerobasic_density_altitude_f32(
-                (1.225_f32),
+                1.225_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -2268,8 +2220,8 @@ fn rm_aerobasic_prandtl_glauert_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_prandtl_glauert(
-                (-0.6_f64),
-                (0.6_f64),
+                -0.6_f64,
+                0.6_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -2277,8 +2229,8 @@ fn rm_aerobasic_prandtl_glauert_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_prandtl_glauert_f32(
-                (-0.6_f32),
-                (0.6_f32),
+                -0.6_f32,
+                0.6_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -2336,9 +2288,9 @@ fn rm_aerobasic_impact_pressure_gamma_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_impact_pressure_gamma(
-                (0.8_f64),
-                (26436.0_f64),
-                (1.4_f64),
+                0.8_f64,
+                26436.0_f64,
+                1.4_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -2346,9 +2298,9 @@ fn rm_aerobasic_impact_pressure_gamma_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_impact_pressure_gamma_f32(
-                (0.8_f32),
-                (26436.0_f32),
-                (1.4_f32),
+                0.8_f32,
+                26436.0_f32,
+                1.4_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -2409,8 +2361,8 @@ fn rm_aerobasic_impact_pressure_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_impact_pressure(
-                (0.8_f64),
-                (26436.0_f64),
+                0.8_f64,
+                26436.0_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -2418,8 +2370,8 @@ fn rm_aerobasic_impact_pressure_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_impact_pressure_f32(
-                (0.8_f32),
-                (26436.0_f32),
+                0.8_f32,
+                26436.0_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -2477,9 +2429,9 @@ fn rm_aerobasic_mach_from_impact_pressure_gamma_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_mach_from_impact_pressure_gamma(
-                (13861.452492692433_f64),
-                (26436.0_f64),
-                (1.4_f64),
+                13861.452492692433_f64,
+                26436.0_f64,
+                1.4_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -2487,9 +2439,9 @@ fn rm_aerobasic_mach_from_impact_pressure_gamma_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_mach_from_impact_pressure_gamma_f32(
-                (13861.452492692433_f32),
-                (26436.0_f32),
-                (1.4_f32),
+                13861.452492692433_f32,
+                26436.0_f32,
+                1.4_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -2553,8 +2505,8 @@ fn rm_aerobasic_mach_from_impact_pressure_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_mach_from_impact_pressure(
-                (13861.452492692433_f64),
-                (26436.0_f64),
+                13861.452492692433_f64,
+                26436.0_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -2562,8 +2514,8 @@ fn rm_aerobasic_mach_from_impact_pressure_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_mach_from_impact_pressure_f32(
-                (13861.452492692433_f32),
-                (26436.0_f32),
+                13861.452492692433_f32,
+                26436.0_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -2624,8 +2576,8 @@ fn rm_aerobasic_cas_from_mach_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_cas_from_mach(
-                (0.8_f64),
-                (26436.0_f64),
+                0.8_f64,
+                26436.0_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -2633,8 +2585,8 @@ fn rm_aerobasic_cas_from_mach_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_cas_from_mach_f32(
-                (0.8_f32),
-                (26436.0_f32),
+                0.8_f32,
+                26436.0_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -2692,8 +2644,8 @@ fn rm_aerobasic_mach_from_cas_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_mach_from_cas(
-                (150.0_f64),
-                (26436.0_f64),
+                150.0_f64,
+                26436.0_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -2701,8 +2653,8 @@ fn rm_aerobasic_mach_from_cas_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_mach_from_cas_f32(
-                (150.0_f32),
-                (26436.0_f32),
+                150.0_f32,
+                26436.0_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -2760,8 +2712,8 @@ fn rm_aerobasic_tas_from_mach_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_tas_from_mach(
-                (1.0_f64),
-                (288.15_f64),
+                1.0_f64,
+                288.15_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -2769,8 +2721,8 @@ fn rm_aerobasic_tas_from_mach_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_tas_from_mach_f32(
-                (1.0_f32),
-                (288.15_f32),
+                1.0_f32,
+                288.15_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -2828,8 +2780,8 @@ fn rm_aerobasic_mach_from_tas_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_mach_from_tas(
-                (100.0_f64),
-                (288.15_f64),
+                100.0_f64,
+                288.15_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -2837,8 +2789,8 @@ fn rm_aerobasic_mach_from_tas_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_mach_from_tas_f32(
-                (100.0_f32),
-                (288.15_f32),
+                100.0_f32,
+                288.15_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -2896,9 +2848,9 @@ fn rm_aerobasic_cas_from_tas_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_cas_from_tas(
-                (0.0_f64),
-                (26436.0_f64),
-                (223.15_f64),
+                0.0_f64,
+                26436.0_f64,
+                223.15_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -2906,9 +2858,9 @@ fn rm_aerobasic_cas_from_tas_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_cas_from_tas_f32(
-                (0.0_f32),
-                (26436.0_f32),
-                (223.15_f32),
+                0.0_f32,
+                26436.0_f32,
+                223.15_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -2969,9 +2921,9 @@ fn rm_aerobasic_tas_from_cas_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_tas_from_cas(
-                (150.0_f64),
-                (26436.0_f64),
-                (223.15_f64),
+                150.0_f64,
+                26436.0_f64,
+                223.15_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -2979,9 +2931,9 @@ fn rm_aerobasic_tas_from_cas_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_tas_from_cas_f32(
-                (150.0_f32),
-                (26436.0_f32),
-                (223.15_f32),
+                150.0_f32,
+                26436.0_f32,
+                223.15_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -3042,8 +2994,8 @@ fn rm_aerobasic_eas_from_mach_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_eas_from_mach(
-                (0.8_f64),
-                (26436.0_f64),
+                0.8_f64,
+                26436.0_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -3051,8 +3003,8 @@ fn rm_aerobasic_eas_from_mach_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_eas_from_mach_f32(
-                (0.8_f32),
-                (26436.0_f32),
+                0.8_f32,
+                26436.0_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -3110,8 +3062,8 @@ fn rm_aerobasic_eas_from_tas_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_eas_from_tas(
-                (100.0_f64),
-                (0.30625_f64),
+                100.0_f64,
+                0.30625_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -3119,8 +3071,8 @@ fn rm_aerobasic_eas_from_tas_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_eas_from_tas_f32(
-                (100.0_f32),
-                (0.30625_f32),
+                100.0_f32,
+                0.30625_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -3178,8 +3130,8 @@ fn rm_aerobasic_tas_from_eas_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_tas_from_eas(
-                (100.0_f64),
-                (1.225_f64),
+                100.0_f64,
+                1.225_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -3187,8 +3139,8 @@ fn rm_aerobasic_tas_from_eas_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_tas_from_eas_f32(
-                (100.0_f32),
-                (1.225_f32),
+                100.0_f32,
+                1.225_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -3246,8 +3198,8 @@ fn rm_aerobasic_eas_from_cas_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_eas_from_cas(
-                (100.0_f64),
-                (101325.0_f64),
+                100.0_f64,
+                101325.0_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -3255,8 +3207,8 @@ fn rm_aerobasic_eas_from_cas_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_eas_from_cas_f32(
-                (100.0_f32),
-                (101325.0_f32),
+                100.0_f32,
+                101325.0_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -3317,9 +3269,9 @@ fn rm_aerobasic_dynamic_pressure_gamma_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_dynamic_pressure_gamma(
-                (0.8_f64),
-                (26436.0_f64),
-                (1.4_f64),
+                0.8_f64,
+                26436.0_f64,
+                1.4_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -3327,9 +3279,9 @@ fn rm_aerobasic_dynamic_pressure_gamma_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_dynamic_pressure_gamma_f32(
-                (0.8_f32),
-                (26436.0_f32),
-                (1.4_f32),
+                0.8_f32,
+                26436.0_f32,
+                1.4_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -3396,8 +3348,8 @@ fn rm_aerobasic_dynamic_pressure_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_dynamic_pressure(
-                (0.8_f64),
-                (26436.0_f64),
+                0.8_f64,
+                26436.0_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -3405,8 +3357,8 @@ fn rm_aerobasic_dynamic_pressure_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_dynamic_pressure_f32(
-                (0.8_f32),
-                (26436.0_f32),
+                0.8_f32,
+                26436.0_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -3464,8 +3416,8 @@ fn rm_aerobasic_dynamic_pressure_from_tas_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_dynamic_pressure_from_tas(
-                (10.0_f64),
-                (1.2_f64),
+                10.0_f64,
+                1.2_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -3473,8 +3425,8 @@ fn rm_aerobasic_dynamic_pressure_from_tas_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_dynamic_pressure_from_tas_f32(
-                (10.0_f32),
-                (1.2_f32),
+                10.0_f32,
+                1.2_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -3538,7 +3490,7 @@ fn rm_aerobasic_compressibility_ratio_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_compressibility_ratio(
-                (0.8_f64),
+                0.8_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -3546,7 +3498,7 @@ fn rm_aerobasic_compressibility_ratio_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_compressibility_ratio_f32(
-                (0.8_f32),
+                0.8_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -3597,9 +3549,9 @@ fn rm_aerobasic_total_temperature_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_total_temperature(
-                (223.15_f64),
-                (0.8_f64),
-                (1.0_f64),
+                223.15_f64,
+                0.8_f64,
+                1.0_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -3607,9 +3559,9 @@ fn rm_aerobasic_total_temperature_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_total_temperature_f32(
-                (223.15_f32),
-                (0.8_f32),
-                (1.0_f32),
+                223.15_f32,
+                0.8_f32,
+                1.0_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -3670,9 +3622,9 @@ fn rm_aerobasic_static_temperature_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_static_temperature(
-                (251.7132_f64),
-                (0.8_f64),
-                (1.0_f64),
+                251.7132_f64,
+                0.8_f64,
+                1.0_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -3680,9 +3632,9 @@ fn rm_aerobasic_static_temperature_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_static_temperature_f32(
-                (251.7132_f32),
-                (0.8_f32),
-                (1.0_f32),
+                251.7132_f32,
+                0.8_f32,
+                1.0_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -3745,15 +3697,11 @@ fn rm_aerobasic_knots_to_ms_examples() {
     // SAFETY: each output has the documented size and detail is null.
     unsafe {
         assert_eq!(
-            c::rm_aerobasic_knots_to_ms((3600.0_f64), plain.as_mut_ptr(), core::ptr::null_mut()),
+            c::rm_aerobasic_knots_to_ms(3600.0_f64, plain.as_mut_ptr(), core::ptr::null_mut()),
             0
         );
         assert_eq!(
-            c::rm_aerobasic_knots_to_ms_f32(
-                (3600.0_f32),
-                small.as_mut_ptr(),
-                core::ptr::null_mut()
-            ),
+            c::rm_aerobasic_knots_to_ms_f32(3600.0_f32, small.as_mut_ptr(), core::ptr::null_mut()),
             0
         );
     }
@@ -3802,11 +3750,11 @@ fn rm_aerobasic_feet_to_m_examples() {
     // SAFETY: each output has the documented size and detail is null.
     unsafe {
         assert_eq!(
-            c::rm_aerobasic_feet_to_m((1000.0_f64), plain.as_mut_ptr(), core::ptr::null_mut()),
+            c::rm_aerobasic_feet_to_m(1000.0_f64, plain.as_mut_ptr(), core::ptr::null_mut()),
             0
         );
         assert_eq!(
-            c::rm_aerobasic_feet_to_m_f32((1000.0_f32), small.as_mut_ptr(), core::ptr::null_mut()),
+            c::rm_aerobasic_feet_to_m_f32(1000.0_f32, small.as_mut_ptr(), core::ptr::null_mut()),
             0
         );
     }
@@ -3855,8 +3803,8 @@ fn rm_aerobasic_impact_pressure_at_altitude_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_impact_pressure_at_altitude(
-                (0.0_f64),
-                (0.0_f64),
+                0.0_f64,
+                0.0_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -3864,8 +3812,8 @@ fn rm_aerobasic_impact_pressure_at_altitude_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_impact_pressure_at_altitude_f32(
-                (0.0_f32),
-                (0.0_f32),
+                0.0_f32,
+                0.0_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -3923,8 +3871,8 @@ fn rm_aerobasic_cas_from_mach_at_altitude_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_cas_from_mach_at_altitude(
-                (0.0_f64),
-                (5000.0_f64),
+                0.0_f64,
+                5000.0_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -3932,8 +3880,8 @@ fn rm_aerobasic_cas_from_mach_at_altitude_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_cas_from_mach_at_altitude_f32(
-                (0.0_f32),
-                (5000.0_f32),
+                0.0_f32,
+                5000.0_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -3991,8 +3939,8 @@ fn rm_aerobasic_mach_from_cas_at_altitude_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_mach_from_cas_at_altitude(
-                (100.0_f64),
-                (0.0_f64),
+                100.0_f64,
+                0.0_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -4000,8 +3948,8 @@ fn rm_aerobasic_mach_from_cas_at_altitude_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_mach_from_cas_at_altitude_f32(
-                (100.0_f32),
-                (0.0_f32),
+                100.0_f32,
+                0.0_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -4059,8 +4007,8 @@ fn rm_aerobasic_tas_from_mach_at_altitude_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_tas_from_mach_at_altitude(
-                (1.0_f64),
-                (0.0_f64),
+                1.0_f64,
+                0.0_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -4068,8 +4016,8 @@ fn rm_aerobasic_tas_from_mach_at_altitude_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_tas_from_mach_at_altitude_f32(
-                (1.0_f32),
-                (0.0_f32),
+                1.0_f32,
+                0.0_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -4127,8 +4075,8 @@ fn rm_aerobasic_tas_from_cas_at_altitude_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_tas_from_cas_at_altitude(
-                (100.0_f64),
-                (0.0_f64),
+                100.0_f64,
+                0.0_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -4136,8 +4084,8 @@ fn rm_aerobasic_tas_from_cas_at_altitude_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_tas_from_cas_at_altitude_f32(
-                (100.0_f32),
-                (0.0_f32),
+                100.0_f32,
+                0.0_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -4195,8 +4143,8 @@ fn rm_aerobasic_cas_from_tas_at_altitude_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_cas_from_tas_at_altitude(
-                (100.0_f64),
-                (0.0_f64),
+                100.0_f64,
+                0.0_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -4204,8 +4152,8 @@ fn rm_aerobasic_cas_from_tas_at_altitude_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_cas_from_tas_at_altitude_f32(
-                (100.0_f32),
-                (0.0_f32),
+                100.0_f32,
+                0.0_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -4263,8 +4211,8 @@ fn rm_aerobasic_eas_from_cas_at_altitude_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_eas_from_cas_at_altitude(
-                (100.0_f64),
-                (0.0_f64),
+                100.0_f64,
+                0.0_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -4272,8 +4220,8 @@ fn rm_aerobasic_eas_from_cas_at_altitude_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_eas_from_cas_at_altitude_f32(
-                (100.0_f32),
-                (0.0_f32),
+                100.0_f32,
+                0.0_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -4331,8 +4279,8 @@ fn rm_aerobasic_dynamic_pressure_at_altitude_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_dynamic_pressure_at_altitude(
-                (1.0_f64),
-                (0.0_f64),
+                1.0_f64,
+                0.0_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -4340,8 +4288,8 @@ fn rm_aerobasic_dynamic_pressure_at_altitude_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_dynamic_pressure_at_altitude_f32(
-                (1.0_f32),
-                (0.0_f32),
+                1.0_f32,
+                0.0_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -4399,10 +4347,10 @@ fn rm_aerobasic_sutherland_viscosity_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_sutherland_viscosity(
-                (300.0_f64),
-                (1.716e-05_f64),
-                (273.15_f64),
-                (110.4_f64),
+                300.0_f64,
+                1.716e-05_f64,
+                273.15_f64,
+                110.4_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -4410,10 +4358,10 @@ fn rm_aerobasic_sutherland_viscosity_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_sutherland_viscosity_f32(
-                (300.0_f32),
-                (1.716e-05_f32),
-                (273.15_f32),
-                (110.4_f32),
+                300.0_f32,
+                1.716e-05_f32,
+                273.15_f32,
+                110.4_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -4480,8 +4428,8 @@ fn rm_aerobasic_kinematic_viscosity_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_kinematic_viscosity(
-                (2e-05_f64),
-                (2.0_f64),
+                2e-05_f64,
+                2.0_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -4489,8 +4437,8 @@ fn rm_aerobasic_kinematic_viscosity_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_kinematic_viscosity_f32(
-                (2e-05_f32),
-                (2.0_f32),
+                2e-05_f32,
+                2.0_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -4554,10 +4502,10 @@ fn rm_aerobasic_reynolds_number_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_reynolds_number(
-                (1.225_f64),
-                (50.0_f64),
-                (1.0_f64),
-                (1.8e-05_f64),
+                1.225_f64,
+                50.0_f64,
+                1.0_f64,
+                1.8e-05_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -4565,10 +4513,10 @@ fn rm_aerobasic_reynolds_number_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_reynolds_number_f32(
-                (1.225_f32),
-                (50.0_f32),
-                (1.0_f32),
-                (1.8e-05_f32),
+                1.225_f32,
+                50.0_f32,
+                1.0_f32,
+                1.8e-05_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -4641,10 +4589,10 @@ fn rm_aerobasic_reynolds_per_length_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_reynolds_per_length(
-                (0.0_f64),
-                (101325.0_f64),
-                (288.15_f64),
-                (1.8e-05_f64),
+                0.0_f64,
+                101325.0_f64,
+                288.15_f64,
+                1.8e-05_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
             ),
@@ -4652,10 +4600,10 @@ fn rm_aerobasic_reynolds_per_length_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_reynolds_per_length_f32(
-                (0.0_f32),
-                (101325.0_f32),
-                (288.15_f32),
-                (1.8e-05_f32),
+                0.0_f32,
+                101325.0_f32,
+                288.15_f32,
+                1.8e-05_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
             ),

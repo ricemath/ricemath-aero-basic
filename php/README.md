@@ -137,8 +137,8 @@ Each row of the table is one function. The plain call, the `F32` call and the ca
 | `thwaitesLambda`, `thwaitesLambdaF32`, `thwaitesLambdaPropagate`, `thwaitesLambdaPropagateF32`, `thwaitesLambdaU`, `thwaitesLambdaF32U` | `theta` in length (not negative), `nu` in length squared per time (above 0), `dudx` in 1 per time | one number (no unit). |
 | `thwaitesLCb`, `thwaitesLCbF32`, `thwaitesLCbPropagate`, `thwaitesLCbPropagateF32`, `thwaitesLCbU`, `thwaitesLCbF32U` | see the section | see the section |
 | `thwaitesHCb`, `thwaitesHCbF32`, `thwaitesHCbPropagate`, `thwaitesHCbPropagateF32`, `thwaitesHCbU`, `thwaitesHCbF32U` | see the section | see the section |
-| `kpDeltaStarRatio`, `kpDeltaStarRatioF32`, `kpDeltaStarRatioPropagate`, `kpDeltaStarRatioPropagateF32`, `kpDeltaStarRatioU`, `kpDeltaStarRatioF32U` | `lambda`, the pressure-gradient number, from -12 to 12 (no unit) | one number, the ratio of the displacement thickness to the layer thickness (no unit). |
-| `kpThetaRatio`, `kpThetaRatioF32`, `kpThetaRatioPropagate`, `kpThetaRatioPropagateF32`, `kpThetaRatioU`, `kpThetaRatioF32U` | `lambda`, from -12 to 12 (no unit) | one number (no unit). |
+| `kpDeltaStarRatioF32`, `kpDeltaStarRatioPropagate`, `kpDeltaStarRatioPropagateF32`, `kpDeltaStarRatioU`, `kpDeltaStarRatioF32U` | `lambda`, the pressure-gradient number, from -12 to 12 (no unit) | one number, the ratio of the displacement thickness to the layer thickness (no unit). |
+| `kpThetaRatioF32`, `kpThetaRatioPropagate`, `kpThetaRatioPropagateF32`, `kpThetaRatioU`, `kpThetaRatioF32U` | `lambda`, from -12 to 12 (no unit) | one number (no unit). |
 | `kpWallShearParameter`, `kpWallShearParameterF32`, `kpWallShearParameterPropagate`, `kpWallShearParameterPropagateF32`, `kpWallShearParameterU`, `kpWallShearParameterF32U` | `lambda`, from -12 to 12 (no unit) | one number (no unit). |
 | `headH1Cb`, `headH1CbF32`, `headH1CbPropagate`, `headH1CbPropagateF32`, `headH1CbU`, `headH1CbF32U` | see the section | see the section |
 | `headEntrainmentFCb`, `headEntrainmentFCbF32`, `headEntrainmentFCbPropagate`, `headEntrainmentFCbPropagateF32`, `headEntrainmentFCbU`, `headEntrainmentFCbF32U` | see the section | see the section |
@@ -169,7 +169,7 @@ Each row of the table is one function. The plain call, the `F32` call and the ca
 | `dynamicPressureGamma`, `dynamicPressureGammaF32` | see the section | see the units above. |
 | `dynamicPressure`, `dynamicPressureF32` | see the section | see the units above. |
 | `dynamicPressureFromTas`, `dynamicPressureFromTasF32` | see the section | see the units above. |
-| `compressibilityRatio`, `compressibilityRatioF32` | see the section | see the units above. |
+| `compressibilityRatioF32` | see the section | see the units above. |
 | `totalTemperature`, `totalTemperatureF32`, `totalTemperaturePropagate`, `totalTemperaturePropagateF32`, `totalTemperatureU`, `totalTemperatureF32U` | see the section | see the units above. |
 | `staticTemperature`, `staticTemperatureF32` | see the section | see the units above. |
 | `knotsToMs`, `knotsToMsF32` | see the section | see the units above. |
@@ -351,18 +351,6 @@ Not in this language: batch_kernel, elliptic_wing_batch, naca4_camber_batch, nac
 
 **Call:** `AeroBasic::thwaitesLambda(float $theta, float $nu, float $dudx)`
 
-### kpDeltaStarRatio
-
-**In plain words:** Gives the displacement thickness of the boundary layer as a fraction of the layer thickness, for the Karman-Pohlhausen profile.
-
-**Call:** `AeroBasic::kpDeltaStarRatio(float $lambda)`
-
-### kpThetaRatio
-
-**In plain words:** Gives the momentum thickness of the boundary layer as a fraction of the layer thickness, for the Karman-Pohlhausen profile.
-
-**Call:** `AeroBasic::kpThetaRatio(float $lambda)`
-
 ### kpWallShearParameter
 
 **In plain words:** Gives the wall shear of the Karman-Pohlhausen profile as a number without unit.
@@ -530,12 +518,6 @@ Not in this language: batch_kernel, elliptic_wing_batch, naca4_camber_batch, nac
 **In plain words:** Gives the dynamic pressure `q = rho V^2 / 2`.
 
 **Call:** `AeroBasic::dynamicPressureFromTas(float $tas, float $density)`
-
-### compressibilityRatio
-
-**In plain words:** Gives the compressibility ratio `qc / q` of air (1 at Mach 0).
-
-**Call:** `AeroBasic::compressibilityRatio(float $mach)`
 
 ### totalTemperature
 

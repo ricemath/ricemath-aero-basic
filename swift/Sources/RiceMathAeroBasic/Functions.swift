@@ -503,31 +503,11 @@ public func thwaitesHCb(lambda: Float) throws -> Float {
 }
 
 /// Writes the displacement thickness ratio of the quartic profile to out (1 value).
-/// C function: `rm_aerobasic_kp_delta_star_ratio`.
-public func kpDeltaStarRatio(lambda: Double) throws -> Double {
-    var out: Double = 0
-    var detail = RmAerobasicErrorDetail()
-    let code = rm_aerobasic_kp_delta_star_ratio(lambda, &out, &detail)
-    try check(code, detail)
-    return out
-}
-
-/// Writes the displacement thickness ratio of the quartic profile to out (1 value).
 /// C function: `rm_aerobasic_kp_delta_star_ratio_f32`.
 public func kpDeltaStarRatio(lambda: Float) throws -> Float {
     var out: Float = 0
     var detail = RmAerobasicErrorDetail()
     let code = rm_aerobasic_kp_delta_star_ratio_f32(lambda, &out, &detail)
-    try check(code, detail)
-    return out
-}
-
-/// Writes the momentum thickness ratio of the quartic profile to out (1 value).
-/// C function: `rm_aerobasic_kp_theta_ratio`.
-public func kpThetaRatio(lambda: Double) throws -> Double {
-    var out: Double = 0
-    var detail = RmAerobasicErrorDetail()
-    let code = rm_aerobasic_kp_theta_ratio(lambda, &out, &detail)
     try check(code, detail)
     return out
 }
@@ -1078,16 +1058,6 @@ public func dynamicPressureFromTas(tas: Float, density: Float) throws -> Float {
     var out: Float = 0
     var detail = RmAerobasicErrorDetail()
     let code = rm_aerobasic_dynamic_pressure_from_tas_f32(tas, density, &out, &detail)
-    try check(code, detail)
-    return out
-}
-
-/// Writes the result of `compressibility_ratio` (SI units) to out (1 value).
-/// C function: `rm_aerobasic_compressibility_ratio`.
-public func compressibilityRatio(mach: Double) throws -> Double {
-    var out: Double = 0
-    var detail = RmAerobasicErrorDetail()
-    let code = rm_aerobasic_compressibility_ratio(mach, &out, &detail)
     try check(code, detail)
     return out
 }

@@ -8,7 +8,7 @@ fn rounded_integer_is_rejected_without_writing_output() {
     // SAFETY: output and detail are writable and disjoint.
     let code = unsafe {
         c::number_forms::rm_aerobasic_total_temperature_i64(
-            9_007_199_254_740_993, 1, &mut out, &mut detail,
+            9_007_199_254_740_993, 1, 2, &mut out, &mut detail,
         )
     };
     assert_ne!(code, 0);
