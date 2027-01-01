@@ -270,3 +270,6 @@ mod tests {
         assert_eq!(check(6.0_f64, 1.0, 0.0, 0.1, 2, 7), Ok(()));
     }
 }
+
+mod uncertain_solver;
+pub use uncertain_solver::vlm_u;

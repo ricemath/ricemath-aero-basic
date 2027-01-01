@@ -1,5 +1,5 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-thwaites_theta	yes	native	-	rounded	yes		&[0.0, 1.0], &[1.0, 1.0], 0.00001	uncertain: to do
+thwaites_theta	yes	native	-	rounded	yes		&[0.0, 1.0], &[1.0, 1.0], 0.00001	uncertain: list input, use Monte Carlo of the caller
 thwaites_lambda	yes	native	yes	exact	yes	theta ** 2 / nu * dudx	0.001, 0.00001, 0.5	
 thwaites_l_cb	yes	native	yes	rounded	yes		0.0_f64	
 thwaites_h_cb	yes	native	yes	rounded	yes		0.0_f64	
