@@ -18,7 +18,7 @@ def declarations() -> Iterator[tuple[str, list[list[str]], bool]]:
     """Read double exports and their input types, excluding fixed functions."""
     text = (ROOT / "capi/include/ricemath_aerobasic.h").read_text()
     for name, raw in re.findall(r"^int32_t rm_aerobasic_(\w+)\(([^)]*)\);$", text, re.MULTILINE):
-        if name == "error_kind" or name.endswith("_f32"):
+        if name == "error_kind" or name.endswith(("_f32", "_ratio", "_i64")):
             continue
         args = [part.strip().replace("*", "* ").rsplit(None, 1) for part in raw.split(",")]
         yield name, args[:-2], args[-2] == ["double *", "out"]

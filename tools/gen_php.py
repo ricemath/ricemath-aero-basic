@@ -334,7 +334,11 @@ def wrapper(funcs: list[Func], types: dict[str, list[Arg]]) -> str:
         "/** The functions of the C library, one static method for each C function. */\n"
         "final class AeroBasic\n{\n"
     )
-    body = "\n".join(Emitter(f, types).build() for f in funcs)
+    # The forms of this language come with its own task.
+    body = "\n".join(
+        Emitter(f, types).build() for f in funcs
+        if not f.name.endswith(("_ratio", "_i64"))
+    )
     return head + body + "}\n"
 
 
@@ -399,7 +403,8 @@ def groups(funcs: list[Func]) -> dict[str, list[Func]]:
 
 def page_region(funcs: list[Func], ref: dict[str, dict[str, str]]) -> str:
     """Return the generated part of the page."""
-    grouped = groups(funcs)
+    # The forms of this language come with its own task.
+    grouped = groups([f for f in funcs if not f.name.endswith(("_ratio", "_i64"))])
     rows = ["| PHP calls | Inputs, with unit | Result, with unit |", "|---|---|---|"]
     sections = []
     for base, forms in grouped.items():

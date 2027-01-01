@@ -235,7 +235,9 @@ def tsv_text(names: list[str], covered: set[str]) -> str:
     for name in names:
         if name in covered:
             continue
-        if name.endswith("_f32_u"):
+        if name.endswith(("_ratio", "_i64")):
+            reason = "the forms of this language come with its own task"
+        elif name.endswith("_f32_u"):
             reason = "The Java package has no float form of an uncertain call."
         elif name.endswith("_propagate_f32"):
             reason = "The Java package has no float form of a propagate call."

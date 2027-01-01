@@ -17,6 +17,7 @@ CRATE = "ricemath_aero_basic_capi"
 HEADERS = ("ricemath_aerobasic.h", "ricemath_aero_basic_uncertain.h")
 SOURCES = (
     ("lib.rs", CRATE),
+    ("number_forms.rs", f"{CRATE}::number_forms"),
     ("uncertain.rs", f"{CRATE}::uncertain"),
     ("uncertain/exports.rs", f"{CRATE}::uncertain::exports"),
     ("uncertain/measured.rs", f"{CRATE}::uncertain::measured"),

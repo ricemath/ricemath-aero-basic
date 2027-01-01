@@ -205,9 +205,7 @@ def read_exports(text: str, arms: dict[str, str]) -> tuple[list[str], list[str]]
                     raise GenError(msg)
                 args.append(c_argument(arms[kind], real, pname))
             args.append(f"{DETAIL_TYPE} *detail")
-            out.extend(
-                (f"/* {doc} */", f"int32_t {name}({', '.join(args)});")
-            )
+            out.extend((f"/* {doc} */", f"int32_t {name}({', '.join(args)});"))
     if not names:
         msg = "no export gives a declaration"
         raise GenError(msg)
@@ -261,10 +259,17 @@ def number_form_declarations() -> tuple[list[str], list[str]]:
     if not source.exists():
         return [], []
     text = source.read_text(encoding="utf-8")
-    types = {"RmRatio": "rm_ratio", "i64": "int64_t", "i32": "int32_t",
-             "f64": "double", "u32": "uint32_t", "usize": "size_t",
-             "*mut RmRatio": "rm_ratio *", "*mut f64": "double *",
-             "*mut RmAerobasicErrorDetail": "RmAerobasicErrorDetail *"}
+    types = {
+        "RmRatio": "rm_ratio",
+        "i64": "int64_t",
+        "i32": "int32_t",
+        "f64": "double",
+        "u32": "uint32_t",
+        "usize": "size_t",
+        "*mut RmRatio": "rm_ratio *",
+        "*mut f64": "double *",
+        "*mut RmAerobasicErrorDetail": "RmAerobasicErrorDetail *",
+    }
     lines = ["typedef struct { int64_t num; int64_t den; } rm_ratio;"]
     names = []
     for name, raw in re.findall(r'pub unsafe extern "C" fn (\w+)\((.*?)\) -> i32', text, re.DOTALL):
@@ -274,10 +279,13 @@ def number_form_declarations() -> tuple[list[str], list[str]]:
                 continue
             pname, kind = item.strip().split(": ")
             if kind not in types:
-                raise GenError(f"number form {name}: unknown type {kind}")
+                msg = f"number form {name}: unknown type {kind}"
+                raise GenError(msg)
             args.append(f"{types[kind]} {pname}")
-        lines += [f"/* Number form of {name.rsplit('_', 1)[0]}. */",
-                  f"int32_t {name}({', '.join(args)});"]
+        lines += [
+            f"/* Number form of {name.rsplit('_', 1)[0]}. */",
+            f"int32_t {name}({', '.join(args)});",
+        ]
         names.append(name)
     return lines, names
 
@@ -443,9 +451,7 @@ def exact_args(group: str) -> list[str]:
     return args
 
 
-def measured_decls(
-    found: re.Match[str], names: list[str], *, is_many: bool
-) -> list[str]:
+def measured_decls(found: re.Match[str], names: list[str], *, is_many: bool) -> list[str]:
     """Return the result typedefs and declarations of one measured export pair."""
     if is_many:
         doc, f64_name, f32_name, lead, ins, tail = found.groups()
