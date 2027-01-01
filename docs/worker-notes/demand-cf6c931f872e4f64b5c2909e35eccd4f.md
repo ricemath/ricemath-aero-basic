@@ -13,3 +13,4 @@ Bibliography, number-form and exact-number checks pass. Strict gate Ruff found g
 Preserved the pre-existing uncertain_rest tests in an included submodule instead of replacing their coverage. Added f32 bit and zero-spread checks for every generated wrapper.
 The 39 generated rustdoc examples pass. f32/exact cases and preserved earlier uncertainty tests are included; final focused regression and strict checks are running.
 Strict Rust lint now passes. Expanded analytic treatment to short speed, temperature, viscosity and Reynolds derivatives; final focused run includes the original uncertainty tests and all affected plain modules.
+Focused uncertainty suite passes 86 tests. Generated examples, bibliography, number-form indexes, language coverage and formatting pass; final analytic-gradient regression is running. Full gate remains assigned to the factory.
