@@ -1,9 +1,9 @@
-//! Measured form of the scalar-input lifting_line solver.
+//! Measured form of the scalar-input `lifting_line` solver.
 use crate::Float;
 use crate::numeric_slope::std_devs;
 use crate::uncertain::{Measured, Uncertain, UncertainError};
 
-/// First-order independent-input propagation of [lifting_line](super::lifting_line).
+/// First-order independent-input propagation of [`lifting_line`](super::lifting_line).
 ///
 /// The integer panel count is exact. Units and domain match the plain solver.
 /// Both work slices need n * (n + 1) entries; neither slice is a measured input.
@@ -15,6 +15,14 @@ use crate::uncertain::{Measured, Uncertain, UncertainError};
 /// Errors of the plain solver, insufficient slope scratch, or no finite single slope.
 ///
 /// # Usage
+///
+/// Supply separate nominal and slope scratch buffers.
+///
+/// # See also
+///
+/// The plain solver uses exact inputs and one work buffer.
+///
+/// # Examples
 /// ```
 /// use ricemath_aero_basic::uncertain::Measured;
 /// use ricemath_aero_basic::lifting_line::lifting_line_u;

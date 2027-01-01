@@ -1,2 +1,0 @@
-lifting_line_u	uncertainty uses the plain solver and checked numeric slopes; its source was not read with a locator
-vlm_u	uncertainty uses the plain solver and checked numeric slopes; its source was not read with a locator

@@ -1,0 +1,11 @@
+["lifting_line_u"]
+kind = "same-as"
+of = "lifting_line"
+refs = []
+note = "Independent first-order propagation with checked central slopes and caller-owned scratch."
+
+["vlm_u"]
+kind = "same-as"
+of = "vlm"
+refs = []
+note = "Independent first-order propagation with checked central slopes and caller-owned scratch."

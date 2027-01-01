@@ -311,9 +311,9 @@ fn compressibility_ratio_u_agrees_with_monte_carlo() {
 #[test]
 fn static_temperature_u_agrees_with_monte_carlo() {
     let r = ricemath_aero_basic::uncertain_rest::static_temperature_u(
-        m(251.7132, 0.2517132),
+        m(250.0, 0.25),
+        m(0.7, 0.0007),
         m(0.8, 0.0008),
-        m(1.0, 0.001),
     )
     .unwrap();
     let f = |[a0, a1, a2]: &[f64; 3]| {
@@ -321,8 +321,8 @@ fn static_temperature_u_agrees_with_monte_carlo() {
     };
     check(
         "static_temperature",
-        [251.7132, 0.8, 1.0],
-        [0.2517132, 0.0008, 0.001],
+        [250.0, 0.7, 0.8],
+        [0.25, 0.0007, 0.0008],
         f,
         [(r.value, r.std_dev)],
     );

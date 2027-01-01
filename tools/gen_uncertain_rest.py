@@ -1,4 +1,3 @@
-# ruff: noqa: E501  Rust templates hold long lines.
 """Generate measured wrappers and fixed-seed Monte Carlo tests.
 
 Usage: python3 -I tools/gen_uncertain_rest.py [--check]
@@ -17,29 +16,40 @@ HEAD = "// Written by tools/gen_uncertain_rest.py from tools/uncertain_rest.tsv.
 def signature(module: str, name: str) -> tuple[list[tuple[str, str]], int]:
     """Read a generic scalar or fixed-array function signature."""
     text = (ROOT / f"src/{module}.rs").read_text()
-    match = re.search(r"\npub fn " + name + r"<T: Float>\(([^)]*)\) -> Result<(.+?), Error>", text)
+    match = re.search(
+        r"\npub fn " + name + r"<T: Float>\(([^)]*)\) -> Result<(.+?), Error>", text
+    )
     if not match:
         raise SystemExit(f"{module}::{name}: unsupported signature")
-    params = [(a.strip(), b.strip()) for a, b in (p.split(":", 1) for p in match[1].split(",") if p.strip())]
+    params = [
+        (a.strip(), b.strip())
+        for a, b in (p.split(":", 1) for p in match[1].split(",") if p.strip())
+    ]
     count = re.fullmatch(r"\[T; (\d+)\]", match[2])
     if match[2] != "T" and count is None:
         raise SystemExit(f"{module}::{name}: unsupported output")
     return params, int(count[1]) if count else 0
 
 
-def render(module: str, name: str, values: list[str], sds: list[str]) -> tuple[str, str]:
+def render(
+    module: str, name: str, values: list[str], sds: list[str]
+) -> tuple[str, str]:
     """Render a wrapper and its Monte Carlo test."""
     params, count = signature(module, name)
     if not len(params) == len(values) == len(sds):
         raise SystemExit(f"{name}: argument counts differ")
     real = [p for p, ty in params if ty == "T"]
-    args = ", ".join(f"{p}: Measured<T>" if ty == "T" else f"{p}: {ty}" for p, ty in params)
+    args = ", ".join(
+        f"{p}: Measured<T>" if ty == "T" else f"{p}: {ty}" for p, ty in params
+    )
     plain = ", ".join(f"{p}.value()" if ty == "T" else p for p, ty in params)
     varied = ", ".join(f"*{p}" if ty == "T" else p for p, ty in params)
     path = f"crate::{module}::{name}"
     call = f"{path}::<f64>({varied}).ok()" + ("" if count else ".map(|r| [r])")
     output = f"[Uncertain<T>; {count}]" if count else "Uncertain<T>"
-    example = ", ".join(f"m({v}, {sd})" if sd != "-" else v for v, sd in zip(values, sds, strict=True))
+    example = ", ".join(
+        f"m({v}, {sd})" if sd != "-" else v for v, sd in zip(values, sds, strict=True)
+    )
     first = "r[0]" if count else "r"
     if count:
         end = f"""    let mut out = [Uncertain {{ value: T::ZERO, std_dev: T::ZERO, warning }}; {count}];
@@ -83,7 +93,10 @@ pub fn {name}_u<T: Float>({args}) -> Result<{output}, UncertainError> {{
 {end}}}
 """
     ids = {p: f"a{i}" for i, (p, ty) in enumerate(params) if ty == "T"}
-    plain_test = ", ".join("*" + ids[p] if ty == "T" else v for (p, ty), v in zip(params, values, strict=True))
+    plain_test = ", ".join(
+        "*" + ids[p] if ty == "T" else v
+        for (p, ty), v in zip(params, values, strict=True)
+    )
     test_call = f"ricemath_aero_basic::{module}::{name}({plain_test}).unwrap()"
     measured = example
     got = "r.map(|r| (r.value, r.std_dev))" if count else "[(r.value, r.std_dev)]"
@@ -148,11 +161,24 @@ def main() -> int:
         if not line.strip() or line.startswith("#"):
             continue
         name, values, sds = line.replace("{crate}", "ricemath_aero_basic").split("\t")
-        values, sds = ([re.sub(r"^(-?)(\d{5,})(?=\.|$)", lambda m: m[1] + f"{int(m[2]):_}", p.strip()) for p in part.split(";")] for part in (values, sds))
+        values, sds = (
+            [
+                re.sub(
+                    r"^(-?)(\d{5,})(?=\.|$)",
+                    lambda m: m[1] + f"{int(m[2]):_}",
+                    p.strip(),
+                )
+                for p in part.split(";")
+            ]
+            for part in (values, sds)
+        )
         body, test = render(*name.rsplit("::", 1), values, sds)
         src.append(body)
         tests.append(test)
-    for module, x in (("lifting_line", [8.0, 0.4, 0.1, 0.01, 6.0]), ("vlm", [8.0, 0.4, 0.2, 0.1])):
+    for module, x in (
+        ("lifting_line", [8.0, 0.4, 0.1, 0.01, 6.0]),
+        ("vlm", [8.0, 0.4, 0.2, 0.1]),
+    ):
         count = len(x)
         values = ", ".join(str(v) for v in x)
         sds = ", ".join(str(v * 0.001) for v in x)
@@ -168,19 +194,31 @@ fn {module}_u_agrees_with_monte_carlo() {{
 }}
 """)
     files = {
-        ROOT / "src/generated/uncertain_rest.rs": HEAD + "//! Generated forms for independent measured inputs.\nuse crate::Float;\nuse crate::numeric_slope::std_devs;\nuse crate::uncertain::UncertainError;\nuse crate::naca6_thickness::Naca6Family;\nuse num_core::measured::{Measured, Uncertain};\n" + "".join(src),
+        ROOT / "src/generated/uncertain_rest.rs": HEAD
+        + "//! Generated forms for independent measured inputs.\nuse crate::Float;\nuse crate::numeric_slope::std_devs;\nuse crate::uncertain::UncertainError;\nuse crate::naca6_thickness::Naca6Family;\nuse num_core::measured::{Measured, Uncertain};\n"
+        + "".join(src),
         ROOT / "tests/uncertain_rest.rs": HEAD + TEST_HEAD + "".join(tests),
     }
     stale = []
     for path, body in files.items():
-        final = subprocess.run(["rustfmt", "--edition", "2024", "--emit", "stdout"], input=body, capture_output=True, text=True, check=True).stdout  # noqa: S607
+        final = subprocess.run(
+            ["rustfmt", "--edition", "2024", "--emit", "stdout"],
+            input=body,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
         if path.exists() and path.read_text() == final:
             continue
         stale.append(str(path.relative_to(ROOT)))
         if "--check" not in sys.argv:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(final)
-    print(f"{len(src)} forms; " + (", ".join(stale) or "no file") + (" stale" if "--check" in sys.argv else " written"))
+    print(
+        f"{len(src)} forms; "
+        + (", ".join(stale) or "no file")
+        + (" stale" if "--check" in sys.argv else " written")
+    )
     return int(bool(stale) and "--check" in sys.argv)
 
 

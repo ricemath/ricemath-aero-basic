@@ -668,7 +668,7 @@ pub fn compressibility_ratio_u<T: Float>(
 /// ```
 /// use ricemath_aero_basic::uncertain::Measured;
 /// let m = |v: f64, sd: f64| Measured::new(v, sd).unwrap();
-/// let r = ricemath_aero_basic::uncertain_rest::static_temperature_u(m(251.7132, 0.2517132), m(0.8, 0.0008), m(1.0, 0.001)).unwrap();
+/// let r = ricemath_aero_basic::uncertain_rest::static_temperature_u(m(250.0, 0.25), m(0.7, 0.0007), m(0.8, 0.0008)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
 pub fn static_temperature_u<T: Float>(

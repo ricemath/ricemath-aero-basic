@@ -15,6 +15,14 @@ use crate::uncertain::{Measured, Uncertain, UncertainError};
 /// Errors of the plain solver, insufficient slope scratch, or no finite single slope.
 ///
 /// # Usage
+///
+/// Supply separate nominal and slope scratch buffers.
+///
+/// # See also
+///
+/// The plain solver uses exact inputs and one work buffer.
+///
+/// # Examples
 /// ```
 /// use ricemath_aero_basic::uncertain::Measured;
 /// use ricemath_aero_basic::vlm::vlm_u;
@@ -44,7 +52,7 @@ pub fn vlm_u<T: Float>(
         aspect_ratio.value().to_f64(),
         taper.value().to_f64(),
         sweep.value().to_f64(),
-        alpha.value().to_f64().to_f64(),
+        alpha.value().to_f64(),
         n,
         slope_work,
     )?;
@@ -66,7 +74,7 @@ pub fn vlm_u<T: Float>(
             aspect_ratio.value().to_f64(),
             taper.value().to_f64(),
             sweep.value().to_f64(),
-            alpha.value().to_f64().to_f64(),
+            alpha.value().to_f64(),
         ],
         &[
             aspect_ratio.std_dev().to_f64(),
