@@ -40,29 +40,26 @@ SHAPES = {
 }
 
 
-def capi_exports() -> dict[str, list[tuple[str, str]]]:
-    """Read the exports of the C library with the reader of the C generator."""
-    sys.dont_write_bytecode = True
-    path = ROOT / "tools/gen_capi_number_forms.py"
-    spec = importlib.util.spec_from_file_location("gen_capi_number_forms", path)
+def load(stem: str):
+    """Load a sibling generator module by its file name."""
+    spec = importlib.util.spec_from_file_location(stem, ROOT / f"tools/{stem}.py")
     if spec is None or spec.loader is None:
         raise SystemExit(MISSING)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
+    return module
+
+
+def capi_exports() -> dict[str, list[tuple[str, str]]]:
+    """Read the exports of the C library with the reader of the C generator."""
+    module = load("gen_capi_number_forms")
     return {
         name.removeprefix("rm_aerobasic_"): params for _, name, _, params, _ in module.exports()
     }
 
 
-def camel(name: str) -> str:
-    """Give the JavaScript member of a function name, as the member table spells it."""
-    head, *tail = name.split("_")
-    return head + "".join(part[:1].upper() + part[1:] for part in tail)
-
-
 def table() -> list[dict]:
     """One record for each member of the module with the data of its forms."""
-    rows = {}
     with INDEX.open(encoding="utf-8") as stream:
         rows = {r["function"]: r for r in csv.DictReader(stream, delimiter="\t")}
     lib = LIB.read_text(encoding="utf-8")
