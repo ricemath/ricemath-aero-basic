@@ -56,7 +56,10 @@ fn the_check_finds_a_new_function_and_an_open_cell() {
     for folder in ["src", "tools"] {
         fs::create_dir_all(root.join(folder)).unwrap();
     }
-    for script in ["tools/gen_number_forms.py", "tools/gen_capi_number_forms.py"] {
+    for script in [
+        "tools/gen_number_forms.py",
+        "tools/gen_capi_number_forms.py",
+    ] {
         fs::copy(here.join(script), root.join(script)).unwrap();
     }
     let source = root.join("src/a.rs");
