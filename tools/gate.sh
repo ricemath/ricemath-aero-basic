@@ -608,7 +608,7 @@ node wasm/tests/replay.mjs target/wasm/ricemath_aero_basic_wasm.wasm target/wasm
 node wasm/tests/atmosphere.mjs target/wasm/ricemath_aero_basic_wasm.wasm
 node wasm/tests/airspeed.mjs target/wasm/ricemath_aero_basic_wasm.wasm
 node wasm/tests/naca6.mjs target/wasm/ricemath_aero_basic_wasm.wasm
-node --test wasm/tests/readme.mjs wasm/tests/general.mjs
+node --test wasm/tests/readme.mjs wasm/tests/general.mjs wasm/tests/number-forms.mjs
 node --test wasm/tests/measured.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
