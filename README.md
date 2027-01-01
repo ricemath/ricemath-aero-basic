@@ -1274,7 +1274,7 @@ use checked central differences in f64. The nominal result keeps its original bi
 Solver forms require caller-owned nominal and f64 slope scratch buffers. Output fields
 carry marginal standard deviations; they do not describe output correlations.
 List-input solvers and sampled Thwaites integration require caller Monte Carlo; see
-the reasons in `docs/number-forms/` and [propagation method](docs/methods/uncertain.md#independent-numeric-propagation).
+the reasons in `docs/number-forms/` and [propagation method](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/methods/uncertain.md#independent-numeric-propagation).
 
 ## Release notes
 
