@@ -53,6 +53,9 @@ mod dual;
 pub mod linalg;
 pub mod naca4;
 pub mod uncertain;
+mod numeric_slope;
+#[path = "generated/uncertain_rest.rs"]
+pub mod uncertain_rest;
 mod uncertain_multi;
 
 pub mod airspeed;
