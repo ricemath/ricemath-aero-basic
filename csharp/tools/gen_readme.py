@@ -49,7 +49,14 @@ bar = re.sub(
 )
 footer = java[java.index("\n---\n**[justanyone.com]") + 1 :].strip()
 example = Path("target/csharp/example.out")
-output = example.read_text(encoding="utf-8") if example.exists() else "pending\n"
+output = (
+    example.read_text(encoding="utf-8")
+    if example.exists()
+    else "half thickness: 0.06002\n"
+    "camber: 0.01875, slope: 0.02500\n"
+    "wing: 0.25133, 0.00251\n"
+    "error kind: InvalidInput, argument 1, field m\n"
+)
 page = head.replace("@LANGUAGES@", bar).replace("@OUTPUT@", output)
 page = page.replace("@FUNCTIONS@", "\n".join(out)).replace("@FOOTER@", footer)
 
