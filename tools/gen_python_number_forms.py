@@ -41,7 +41,8 @@ def build() -> dict[Path, str]:
     functions = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
     header = (ROOT / "capi/include/ricemath_aerobasic.h").read_text(encoding="utf-8")
     specs, gaps = {}, []
-    for name, row in rows.items():
+    for name in dict.fromkeys([*rows, *(n for n in functions if not n.endswith("_f32"))]):
+        row = rows.get(name, {"ratio": "-"})
         node = functions.get(name)
         if node is None:
             reason = "No present Python binding for this interface."
@@ -51,7 +52,10 @@ def build() -> dict[Path, str]:
         real = [
             p.arg
             for p in node.args.args
-            if ast.unparse(p.annotation) not in ("int", "TrailingEdge")
+            if any(
+                word in ast.unparse(p.annotation)
+                for word in ("float", "Real", "Fraction", "Matrix", "Sequence")
+            )
         ]
         match = re.search(rf"int32_t rm_aerobasic_{name}_ratio\(([^;]+)\);", header)
         ratio = row["ratio"] if match else "-"

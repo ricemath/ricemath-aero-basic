@@ -1263,10 +1263,52 @@ SINGULAR: the linear system is singular
 
 ## Number types
 
-- Every function takes Python `float` and `int` values and gives `float` values. Python `float` is a 64-bit number.
-- The `_f32` form of a function rounds the inputs to 32 bits and calculates with 32 bits. It gives less exact results, and it gives the same results as the 32-bit forms of the other languages.
-- Angles are in radians. Lengths of an airfoil are in units of the chord.
-- `TrailingEdge` is an enumeration. Use `TrailingEdge.OPEN` or `TrailingEdge.CLOSED`.
+The Python name chooses a form from its real arguments. Python `float` arguments use the
+existing 64-bit backend, with the same results. Integers and `fractions.Fraction` values
+use the ratio form. An exact formula returns a `Fraction`; other formulas return the
+usual float or named tuple. For example:
+
+```python
+import pyrmathaerobasic as aero
+from fractions import Fraction
+
+print(aero.geopotential_altitude(10.0, 100.0))
+print(aero.geopotential_altitude(10, 100))
+print(aero.geopotential_altitude(Fraction(1, 2), 100))
+```
+
+```text
+9.090909090909092
+100/11
+100/201
+```
+
+A float beside an integer or fraction selects the plain form. An integer must fit
+exactly in a Python float; `2**53 + 1` raises an error on a rounded path. Ratio inputs
+and exact results must fit the C interface's signed 64-bit numerator and denominator.
+A zero denominator raises an error. Boolean real arguments are refused.
+
+When all real arguments are `numpy.float32`, the same name selects the existing
+32-bit backend. The package does not import NumPy; this form uses it only after the
+caller has imported it. The explicit `_f32` names remain available. Finite arguments
+above the range of 32-bit floats raise an error.
+
+```python
+import numpy as np
+import pyrmathaerobasic as aero
+
+print(round(aero.naca4_thickness(np.float32(0.12), np.float32(0.3), 0), 6))
+```
+
+```text
+0.060017
+```
+
+Bindings that need converted lists, callbacks or structures retain their existing
+float forms. The [number-form exclusions](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/python-number-form-exclusions.md)
+name each unavailable form and its reason, including Rust interfaces without a present
+Python binding. Angles are in radians; airfoil lengths are in chord units. Use
+`TrailingEdge.OPEN` or `TrailingEdge.CLOSED` for trailing edges.
 
 ## Accuracy
 

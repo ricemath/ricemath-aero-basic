@@ -671,8 +671,27 @@ _SPECS = json.loads("""
             "aspect_ratio",
             "taper",
             "sweep",
+            "alpha"
+        ],
+        "-"
+    ],
+    "lifting_line_nonlinear": [
+        [
+            "aspect_ratio",
+            "taper",
             "alpha",
-            "options"
+            "section",
+            "damping",
+            "tolerance",
+            "max_steps"
+        ],
+        [
+            "aspect_ratio",
+            "taper",
+            "alpha",
+            "section",
+            "damping",
+            "tolerance"
         ],
         "-"
     ]

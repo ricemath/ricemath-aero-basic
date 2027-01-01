@@ -40,7 +40,8 @@ def _checked_float(value: object, *, single: bool = False) -> object:
         message = "bool is not a real number argument"
         raise TypeError(message)
     if isinstance(value, (list, tuple)):
-        return type(value)(_checked_float(v, single=single) for v in value)
+        converted = [_checked_float(v, single=single) for v in value]
+        return type(value)(*converted) if hasattr(value, "_fields") else type(value)(converted)
     if isinstance(value, (int, Fraction)):
         result = float(value)
         if value.denominator == 1 and int(result) != value:

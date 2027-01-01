@@ -6,6 +6,7 @@ from fractions import Fraction
 import numpy as np
 import pyrmathaerobasic as aero
 import pytest
+from test_docs import run
 
 
 def test_exact_result() -> None:
@@ -41,6 +42,4 @@ def test_numpy_dispatch() -> None:
 
 def test_import_does_not_import_numpy() -> None:
     """A fresh import of the package leaves NumPy unloaded."""
-    from test_docs import run
-
     assert run("import sys; import pyrmathaerobasic; print('numpy' in sys.modules)") == "False\n"
