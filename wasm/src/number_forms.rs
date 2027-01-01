@@ -4,6 +4,7 @@ use ricemath_aero_basic_capi::RmAerobasicErrorDetail;
 use ricemath_aero_basic_capi::number_forms::{self as forms, RmRatio};
 
 /// Calls a C form with `f64` results and stores them.
+#[rustfmt::skip]
 macro_rules! form_real {
     ($f:path, $n:literal, $d:ident, $out:ident, ($($a:expr),*)) => {{
         let mut o = [0.0_f64; $n];
@@ -14,6 +15,7 @@ macro_rules! form_real {
     }};
 }
 /// Calls a C form with an exact result and stores its numerator and denominator.
+#[rustfmt::skip]
 macro_rules! form_exact {
     ($f:path, $d:ident, $x:ident, ($($a:expr),*)) => {{
         let mut e = RmRatio { num: 0, den: 1 };
@@ -23,10 +25,13 @@ macro_rules! form_exact {
         Some(status)
     }};
 }
-fn ratio(a: &[i64], at: usize) -> RmRatio {
-    RmRatio { num: a.get(at).copied().unwrap_or(0), den: a.get(at + 1).copied().unwrap_or(0) }
-}
+#[rustfmt::skip]
+fn whole(a: &[i64], at: usize) -> i64 { a.get(at).copied().unwrap_or(0) }
+#[rustfmt::skip]
+fn ratio(a: &[i64], at: usize) -> RmRatio { RmRatio { num: whole(a, at), den: whole(a, at + 1) } }
+#[rustfmt::skip]
 fn code(a: &[i64], at: usize) -> i32 { a.get(at).and_then(|v| i32::try_from(*v).ok()).unwrap_or(-1) }
+#[rustfmt::skip]
 fn count(a: &[i64], at: usize) -> u32 { a.get(at).and_then(|v| u32::try_from(*v).ok()).unwrap_or(u32::MAX) }
 
 /// Runs function number `f` in the `ratio` form: `None` for a wrong call.
@@ -113,73 +118,73 @@ pub(crate) fn run_i64(f: usize, a: &[i64], out: &mut Vec<f64>, x: &mut Vec<i64>,
     x.clear();
     let d = core::ptr::from_mut(d);
     match f {
-        31 if a.len() == 3 => form_real!(forms::rm_aerobasic_naca5_reflex_camber_i64, 2, d, out, (code(a, 0), a.get(1).copied().unwrap_or(0), a.get(2).copied().unwrap_or(0))),
-        33 if a.len() == 3 => form_real!(forms::rm_aerobasic_naca6_mean_line_i64, 2, d, out, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0), a.get(2).copied().unwrap_or(0))),
-        34 if a.len() == 1 => form_real!(forms::rm_aerobasic_naca6_mean_line_g_h_i64, 2, d, out, (a.get(0).copied().unwrap_or(0))),
-        75 if a.len() == 3 => form_real!(forms::rm_aerobasic_naca6_thickness_i64, 2, d, out, (code(a, 0), a.get(1).copied().unwrap_or(0), a.get(2).copied().unwrap_or(0))),
-        77 if a.len() == 2 => form_real!(forms::rm_aerobasic_naca6_leading_edge_radius_i64, 1, d, out, (code(a, 0), a.get(1).copied().unwrap_or(0))),
-        78 if a.len() == 5 => form_real!(forms::rm_aerobasic_naca6_surface_i64, 4, d, out, (code(a, 0), a.get(1).copied().unwrap_or(0), a.get(2).copied().unwrap_or(0), a.get(3).copied().unwrap_or(0), a.get(4).copied().unwrap_or(0))),
-        1 if a.len() == 3 => form_real!(forms::rm_aerobasic_naca4_thickness_i64, 1, d, out, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0), code(a, 2))),
-        2 if a.len() == 3 => form_real!(forms::rm_aerobasic_naca4_camber_i64, 2, d, out, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0), a.get(2).copied().unwrap_or(0))),
-        3 if a.len() == 5 => form_real!(forms::rm_aerobasic_naca4_surface_i64, 4, d, out, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0), a.get(2).copied().unwrap_or(0), a.get(3).copied().unwrap_or(0), code(a, 4))),
-        4 if a.len() == 2 => form_real!(forms::rm_aerobasic_naca4_thickness_max_i64, 2, d, out, (a.get(0).copied().unwrap_or(0), code(a, 1))),
-        5 if a.len() == 3 => form_real!(forms::rm_aerobasic_joukowski_point_i64, 2, d, out, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0), a.get(2).copied().unwrap_or(0))),
-        6 if a.len() == 3 => form_real!(forms::rm_aerobasic_joukowski_lift_i64, 3, d, out, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0), a.get(2).copied().unwrap_or(0))),
-        7 if a.len() == 4 => form_real!(forms::rm_aerobasic_joukowski_cp_i64, 1, d, out, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0), a.get(2).copied().unwrap_or(0), a.get(3).copied().unwrap_or(0))),
-        9 if a.len() == 3 => form_real!(forms::rm_aerobasic_elliptic_wing_i64, 2, d, out, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0), a.get(2).copied().unwrap_or(0))),
-        10 if a.len() == 2 => form_real!(forms::rm_aerobasic_naca5_constants_i64, 2, d, out, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0))),
-        11 if a.len() == 3 => form_real!(forms::rm_aerobasic_naca5_camber_i64, 2, d, out, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0), a.get(2).copied().unwrap_or(0))),
-        15 if a.len() == 3 => form_real!(forms::rm_aerobasic_thin_naca4_i64, 4, d, out, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0), a.get(2).copied().unwrap_or(0))),
-        16 if a.len() == 3 => form_real!(forms::rm_aerobasic_thin_naca4_fourier_i64, 1, d, out, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0), count(a, 2))),
-        19 if a.len() == 3 => form_exact!(forms::rm_aerobasic_thwaites_lambda_i64, d, x, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0), a.get(2).copied().unwrap_or(0))),
-        20 if a.len() == 1 => form_real!(forms::rm_aerobasic_thwaites_l_cb_i64, 1, d, out, (a.get(0).copied().unwrap_or(0))),
-        21 if a.len() == 1 => form_real!(forms::rm_aerobasic_thwaites_h_cb_i64, 1, d, out, (a.get(0).copied().unwrap_or(0))),
-        22 if a.len() == 1 => form_real!(forms::rm_aerobasic_kp_delta_star_ratio_i64, 1, d, out, (a.get(0).copied().unwrap_or(0))),
-        23 if a.len() == 1 => form_real!(forms::rm_aerobasic_kp_theta_ratio_i64, 1, d, out, (a.get(0).copied().unwrap_or(0))),
-        24 if a.len() == 1 => form_real!(forms::rm_aerobasic_kp_wall_shear_parameter_i64, 1, d, out, (a.get(0).copied().unwrap_or(0))),
-        25 if a.len() == 1 => form_real!(forms::rm_aerobasic_head_h1_cb_i64, 1, d, out, (a.get(0).copied().unwrap_or(0))),
-        26 if a.len() == 1 => form_real!(forms::rm_aerobasic_head_entrainment_f_cb_i64, 1, d, out, (a.get(0).copied().unwrap_or(0))),
-        27 if a.len() == 2 => form_real!(forms::rm_aerobasic_ludwieg_tillmann_cf_i64, 1, d, out, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0))),
-        35 if a.len() == 1 => form_real!(forms::rm_aerobasic_standard_atmosphere_i64, 4, d, out, (a.get(0).copied().unwrap_or(0))),
-        36 if a.len() == 2 => form_exact!(forms::rm_aerobasic_geopotential_altitude_i64, d, x, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0))),
-        37 if a.len() == 2 => form_exact!(forms::rm_aerobasic_geometric_altitude_i64, d, x, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0))),
-        38 if a.len() == 1 => form_real!(forms::rm_aerobasic_pressure_altitude_i64, 1, d, out, (a.get(0).copied().unwrap_or(0))),
-        39 if a.len() == 1 => form_real!(forms::rm_aerobasic_density_altitude_i64, 1, d, out, (a.get(0).copied().unwrap_or(0))),
-        40 if a.len() == 2 => form_real!(forms::rm_aerobasic_prandtl_glauert_i64, 1, d, out, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0))),
-        41 if a.len() == 3 => form_real!(forms::rm_aerobasic_impact_pressure_gamma_i64, 1, d, out, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0), a.get(2).copied().unwrap_or(0))),
-        42 if a.len() == 2 => form_real!(forms::rm_aerobasic_impact_pressure_i64, 1, d, out, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0))),
-        43 if a.len() == 3 => form_real!(forms::rm_aerobasic_mach_from_impact_pressure_gamma_i64, 1, d, out, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0), a.get(2).copied().unwrap_or(0))),
-        44 if a.len() == 2 => form_real!(forms::rm_aerobasic_mach_from_impact_pressure_i64, 1, d, out, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0))),
-        45 if a.len() == 2 => form_real!(forms::rm_aerobasic_cas_from_mach_i64, 1, d, out, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0))),
-        46 if a.len() == 2 => form_real!(forms::rm_aerobasic_mach_from_cas_i64, 1, d, out, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0))),
-        47 if a.len() == 2 => form_real!(forms::rm_aerobasic_tas_from_mach_i64, 1, d, out, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0))),
-        48 if a.len() == 2 => form_real!(forms::rm_aerobasic_mach_from_tas_i64, 1, d, out, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0))),
-        49 if a.len() == 3 => form_real!(forms::rm_aerobasic_cas_from_tas_i64, 1, d, out, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0), a.get(2).copied().unwrap_or(0))),
-        50 if a.len() == 3 => form_real!(forms::rm_aerobasic_tas_from_cas_i64, 1, d, out, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0), a.get(2).copied().unwrap_or(0))),
-        51 if a.len() == 2 => form_real!(forms::rm_aerobasic_eas_from_mach_i64, 1, d, out, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0))),
-        52 if a.len() == 2 => form_real!(forms::rm_aerobasic_eas_from_tas_i64, 1, d, out, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0))),
-        53 if a.len() == 2 => form_real!(forms::rm_aerobasic_tas_from_eas_i64, 1, d, out, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0))),
-        54 if a.len() == 2 => form_real!(forms::rm_aerobasic_eas_from_cas_i64, 1, d, out, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0))),
-        55 if a.len() == 3 => form_exact!(forms::rm_aerobasic_dynamic_pressure_gamma_i64, d, x, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0), a.get(2).copied().unwrap_or(0))),
-        56 if a.len() == 2 => form_real!(forms::rm_aerobasic_dynamic_pressure_i64, 1, d, out, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0))),
-        57 if a.len() == 2 => form_exact!(forms::rm_aerobasic_dynamic_pressure_from_tas_i64, d, x, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0))),
-        58 if a.len() == 1 => form_real!(forms::rm_aerobasic_compressibility_ratio_i64, 1, d, out, (a.get(0).copied().unwrap_or(0))),
-        59 if a.len() == 3 => form_real!(forms::rm_aerobasic_total_temperature_i64, 1, d, out, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0), a.get(2).copied().unwrap_or(0))),
-        60 if a.len() == 3 => form_real!(forms::rm_aerobasic_static_temperature_i64, 1, d, out, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0), a.get(2).copied().unwrap_or(0))),
-        61 if a.len() == 1 => form_exact!(forms::rm_aerobasic_knots_to_ms_i64, d, x, (a.get(0).copied().unwrap_or(0))),
-        62 if a.len() == 1 => form_exact!(forms::rm_aerobasic_feet_to_m_i64, d, x, (a.get(0).copied().unwrap_or(0))),
-        63 if a.len() == 2 => form_real!(forms::rm_aerobasic_impact_pressure_at_altitude_i64, 1, d, out, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0))),
-        64 if a.len() == 2 => form_real!(forms::rm_aerobasic_cas_from_mach_at_altitude_i64, 1, d, out, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0))),
-        65 if a.len() == 2 => form_real!(forms::rm_aerobasic_mach_from_cas_at_altitude_i64, 1, d, out, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0))),
-        66 if a.len() == 2 => form_real!(forms::rm_aerobasic_tas_from_mach_at_altitude_i64, 1, d, out, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0))),
-        67 if a.len() == 2 => form_real!(forms::rm_aerobasic_tas_from_cas_at_altitude_i64, 1, d, out, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0))),
-        68 if a.len() == 2 => form_real!(forms::rm_aerobasic_cas_from_tas_at_altitude_i64, 1, d, out, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0))),
-        69 if a.len() == 2 => form_real!(forms::rm_aerobasic_eas_from_cas_at_altitude_i64, 1, d, out, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0))),
-        70 if a.len() == 2 => form_real!(forms::rm_aerobasic_dynamic_pressure_at_altitude_i64, 1, d, out, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0))),
-        71 if a.len() == 4 => form_real!(forms::rm_aerobasic_sutherland_viscosity_i64, 1, d, out, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0), a.get(2).copied().unwrap_or(0), a.get(3).copied().unwrap_or(0))),
-        72 if a.len() == 2 => form_exact!(forms::rm_aerobasic_kinematic_viscosity_i64, d, x, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0))),
-        73 if a.len() == 4 => form_exact!(forms::rm_aerobasic_reynolds_number_i64, d, x, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0), a.get(2).copied().unwrap_or(0), a.get(3).copied().unwrap_or(0))),
-        74 if a.len() == 4 => form_real!(forms::rm_aerobasic_reynolds_per_length_i64, 1, d, out, (a.get(0).copied().unwrap_or(0), a.get(1).copied().unwrap_or(0), a.get(2).copied().unwrap_or(0), a.get(3).copied().unwrap_or(0))),
+        31 if a.len() == 3 => form_real!(forms::rm_aerobasic_naca5_reflex_camber_i64, 2, d, out, (code(a, 0), whole(a, 1), whole(a, 2))),
+        33 if a.len() == 3 => form_real!(forms::rm_aerobasic_naca6_mean_line_i64, 2, d, out, (whole(a, 0), whole(a, 1), whole(a, 2))),
+        34 if a.len() == 1 => form_real!(forms::rm_aerobasic_naca6_mean_line_g_h_i64, 2, d, out, (whole(a, 0))),
+        75 if a.len() == 3 => form_real!(forms::rm_aerobasic_naca6_thickness_i64, 2, d, out, (code(a, 0), whole(a, 1), whole(a, 2))),
+        77 if a.len() == 2 => form_real!(forms::rm_aerobasic_naca6_leading_edge_radius_i64, 1, d, out, (code(a, 0), whole(a, 1))),
+        78 if a.len() == 5 => form_real!(forms::rm_aerobasic_naca6_surface_i64, 4, d, out, (code(a, 0), whole(a, 1), whole(a, 2), whole(a, 3), whole(a, 4))),
+        1 if a.len() == 3 => form_real!(forms::rm_aerobasic_naca4_thickness_i64, 1, d, out, (whole(a, 0), whole(a, 1), code(a, 2))),
+        2 if a.len() == 3 => form_real!(forms::rm_aerobasic_naca4_camber_i64, 2, d, out, (whole(a, 0), whole(a, 1), whole(a, 2))),
+        3 if a.len() == 5 => form_real!(forms::rm_aerobasic_naca4_surface_i64, 4, d, out, (whole(a, 0), whole(a, 1), whole(a, 2), whole(a, 3), code(a, 4))),
+        4 if a.len() == 2 => form_real!(forms::rm_aerobasic_naca4_thickness_max_i64, 2, d, out, (whole(a, 0), code(a, 1))),
+        5 if a.len() == 3 => form_real!(forms::rm_aerobasic_joukowski_point_i64, 2, d, out, (whole(a, 0), whole(a, 1), whole(a, 2))),
+        6 if a.len() == 3 => form_real!(forms::rm_aerobasic_joukowski_lift_i64, 3, d, out, (whole(a, 0), whole(a, 1), whole(a, 2))),
+        7 if a.len() == 4 => form_real!(forms::rm_aerobasic_joukowski_cp_i64, 1, d, out, (whole(a, 0), whole(a, 1), whole(a, 2), whole(a, 3))),
+        9 if a.len() == 3 => form_real!(forms::rm_aerobasic_elliptic_wing_i64, 2, d, out, (whole(a, 0), whole(a, 1), whole(a, 2))),
+        10 if a.len() == 2 => form_real!(forms::rm_aerobasic_naca5_constants_i64, 2, d, out, (whole(a, 0), whole(a, 1))),
+        11 if a.len() == 3 => form_real!(forms::rm_aerobasic_naca5_camber_i64, 2, d, out, (whole(a, 0), whole(a, 1), whole(a, 2))),
+        15 if a.len() == 3 => form_real!(forms::rm_aerobasic_thin_naca4_i64, 4, d, out, (whole(a, 0), whole(a, 1), whole(a, 2))),
+        16 if a.len() == 3 => form_real!(forms::rm_aerobasic_thin_naca4_fourier_i64, 1, d, out, (whole(a, 0), whole(a, 1), count(a, 2))),
+        19 if a.len() == 3 => form_exact!(forms::rm_aerobasic_thwaites_lambda_i64, d, x, (whole(a, 0), whole(a, 1), whole(a, 2))),
+        20 if a.len() == 1 => form_real!(forms::rm_aerobasic_thwaites_l_cb_i64, 1, d, out, (whole(a, 0))),
+        21 if a.len() == 1 => form_real!(forms::rm_aerobasic_thwaites_h_cb_i64, 1, d, out, (whole(a, 0))),
+        22 if a.len() == 1 => form_real!(forms::rm_aerobasic_kp_delta_star_ratio_i64, 1, d, out, (whole(a, 0))),
+        23 if a.len() == 1 => form_real!(forms::rm_aerobasic_kp_theta_ratio_i64, 1, d, out, (whole(a, 0))),
+        24 if a.len() == 1 => form_real!(forms::rm_aerobasic_kp_wall_shear_parameter_i64, 1, d, out, (whole(a, 0))),
+        25 if a.len() == 1 => form_real!(forms::rm_aerobasic_head_h1_cb_i64, 1, d, out, (whole(a, 0))),
+        26 if a.len() == 1 => form_real!(forms::rm_aerobasic_head_entrainment_f_cb_i64, 1, d, out, (whole(a, 0))),
+        27 if a.len() == 2 => form_real!(forms::rm_aerobasic_ludwieg_tillmann_cf_i64, 1, d, out, (whole(a, 0), whole(a, 1))),
+        35 if a.len() == 1 => form_real!(forms::rm_aerobasic_standard_atmosphere_i64, 4, d, out, (whole(a, 0))),
+        36 if a.len() == 2 => form_exact!(forms::rm_aerobasic_geopotential_altitude_i64, d, x, (whole(a, 0), whole(a, 1))),
+        37 if a.len() == 2 => form_exact!(forms::rm_aerobasic_geometric_altitude_i64, d, x, (whole(a, 0), whole(a, 1))),
+        38 if a.len() == 1 => form_real!(forms::rm_aerobasic_pressure_altitude_i64, 1, d, out, (whole(a, 0))),
+        39 if a.len() == 1 => form_real!(forms::rm_aerobasic_density_altitude_i64, 1, d, out, (whole(a, 0))),
+        40 if a.len() == 2 => form_real!(forms::rm_aerobasic_prandtl_glauert_i64, 1, d, out, (whole(a, 0), whole(a, 1))),
+        41 if a.len() == 3 => form_real!(forms::rm_aerobasic_impact_pressure_gamma_i64, 1, d, out, (whole(a, 0), whole(a, 1), whole(a, 2))),
+        42 if a.len() == 2 => form_real!(forms::rm_aerobasic_impact_pressure_i64, 1, d, out, (whole(a, 0), whole(a, 1))),
+        43 if a.len() == 3 => form_real!(forms::rm_aerobasic_mach_from_impact_pressure_gamma_i64, 1, d, out, (whole(a, 0), whole(a, 1), whole(a, 2))),
+        44 if a.len() == 2 => form_real!(forms::rm_aerobasic_mach_from_impact_pressure_i64, 1, d, out, (whole(a, 0), whole(a, 1))),
+        45 if a.len() == 2 => form_real!(forms::rm_aerobasic_cas_from_mach_i64, 1, d, out, (whole(a, 0), whole(a, 1))),
+        46 if a.len() == 2 => form_real!(forms::rm_aerobasic_mach_from_cas_i64, 1, d, out, (whole(a, 0), whole(a, 1))),
+        47 if a.len() == 2 => form_real!(forms::rm_aerobasic_tas_from_mach_i64, 1, d, out, (whole(a, 0), whole(a, 1))),
+        48 if a.len() == 2 => form_real!(forms::rm_aerobasic_mach_from_tas_i64, 1, d, out, (whole(a, 0), whole(a, 1))),
+        49 if a.len() == 3 => form_real!(forms::rm_aerobasic_cas_from_tas_i64, 1, d, out, (whole(a, 0), whole(a, 1), whole(a, 2))),
+        50 if a.len() == 3 => form_real!(forms::rm_aerobasic_tas_from_cas_i64, 1, d, out, (whole(a, 0), whole(a, 1), whole(a, 2))),
+        51 if a.len() == 2 => form_real!(forms::rm_aerobasic_eas_from_mach_i64, 1, d, out, (whole(a, 0), whole(a, 1))),
+        52 if a.len() == 2 => form_real!(forms::rm_aerobasic_eas_from_tas_i64, 1, d, out, (whole(a, 0), whole(a, 1))),
+        53 if a.len() == 2 => form_real!(forms::rm_aerobasic_tas_from_eas_i64, 1, d, out, (whole(a, 0), whole(a, 1))),
+        54 if a.len() == 2 => form_real!(forms::rm_aerobasic_eas_from_cas_i64, 1, d, out, (whole(a, 0), whole(a, 1))),
+        55 if a.len() == 3 => form_exact!(forms::rm_aerobasic_dynamic_pressure_gamma_i64, d, x, (whole(a, 0), whole(a, 1), whole(a, 2))),
+        56 if a.len() == 2 => form_real!(forms::rm_aerobasic_dynamic_pressure_i64, 1, d, out, (whole(a, 0), whole(a, 1))),
+        57 if a.len() == 2 => form_exact!(forms::rm_aerobasic_dynamic_pressure_from_tas_i64, d, x, (whole(a, 0), whole(a, 1))),
+        58 if a.len() == 1 => form_real!(forms::rm_aerobasic_compressibility_ratio_i64, 1, d, out, (whole(a, 0))),
+        59 if a.len() == 3 => form_real!(forms::rm_aerobasic_total_temperature_i64, 1, d, out, (whole(a, 0), whole(a, 1), whole(a, 2))),
+        60 if a.len() == 3 => form_real!(forms::rm_aerobasic_static_temperature_i64, 1, d, out, (whole(a, 0), whole(a, 1), whole(a, 2))),
+        61 if a.len() == 1 => form_exact!(forms::rm_aerobasic_knots_to_ms_i64, d, x, (whole(a, 0))),
+        62 if a.len() == 1 => form_exact!(forms::rm_aerobasic_feet_to_m_i64, d, x, (whole(a, 0))),
+        63 if a.len() == 2 => form_real!(forms::rm_aerobasic_impact_pressure_at_altitude_i64, 1, d, out, (whole(a, 0), whole(a, 1))),
+        64 if a.len() == 2 => form_real!(forms::rm_aerobasic_cas_from_mach_at_altitude_i64, 1, d, out, (whole(a, 0), whole(a, 1))),
+        65 if a.len() == 2 => form_real!(forms::rm_aerobasic_mach_from_cas_at_altitude_i64, 1, d, out, (whole(a, 0), whole(a, 1))),
+        66 if a.len() == 2 => form_real!(forms::rm_aerobasic_tas_from_mach_at_altitude_i64, 1, d, out, (whole(a, 0), whole(a, 1))),
+        67 if a.len() == 2 => form_real!(forms::rm_aerobasic_tas_from_cas_at_altitude_i64, 1, d, out, (whole(a, 0), whole(a, 1))),
+        68 if a.len() == 2 => form_real!(forms::rm_aerobasic_cas_from_tas_at_altitude_i64, 1, d, out, (whole(a, 0), whole(a, 1))),
+        69 if a.len() == 2 => form_real!(forms::rm_aerobasic_eas_from_cas_at_altitude_i64, 1, d, out, (whole(a, 0), whole(a, 1))),
+        70 if a.len() == 2 => form_real!(forms::rm_aerobasic_dynamic_pressure_at_altitude_i64, 1, d, out, (whole(a, 0), whole(a, 1))),
+        71 if a.len() == 4 => form_real!(forms::rm_aerobasic_sutherland_viscosity_i64, 1, d, out, (whole(a, 0), whole(a, 1), whole(a, 2), whole(a, 3))),
+        72 if a.len() == 2 => form_exact!(forms::rm_aerobasic_kinematic_viscosity_i64, d, x, (whole(a, 0), whole(a, 1))),
+        73 if a.len() == 4 => form_exact!(forms::rm_aerobasic_reynolds_number_i64, d, x, (whole(a, 0), whole(a, 1), whole(a, 2), whole(a, 3))),
+        74 if a.len() == 4 => form_real!(forms::rm_aerobasic_reynolds_per_length_i64, 1, d, out, (whole(a, 0), whole(a, 1), whole(a, 2), whole(a, 3))),
         _ => None,
     }
 }

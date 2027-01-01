@@ -97,7 +97,7 @@ def arguments(kinds: list[str], wide: bool) -> tuple[str, int]:
     out, at = [], 0
     for kind in kinds:
         if kind == "real":
-            out.append(f"ratio(a, {at})" if wide else f"a.get({at}).copied().unwrap_or(0)")
+            out.append(f"ratio(a, {at})" if wide else f"whole(a, {at})")
             at += 2 if wide else 1
         else:
             out.append(f"{kind}(a, {at})")
@@ -114,6 +114,7 @@ def rust(records: list[dict]) -> str:
         "use ricemath_aero_basic_capi::number_forms::{self as forms, RmRatio};",
         "",
         "/// Calls a C form with `f64` results and stores them.",
+        "#[rustfmt::skip]",
         "macro_rules! form_real {",
         "    ($f:path, $n:literal, $d:ident, $out:ident, ($($a:expr),*)) => {{",
         "        let mut o = [0.0_f64; $n];",
@@ -124,6 +125,7 @@ def rust(records: list[dict]) -> str:
         "    }};",
         "}",
         "/// Calls a C form with an exact result and stores its numerator and denominator.",
+        "#[rustfmt::skip]",
         "macro_rules! form_exact {",
         "    ($f:path, $d:ident, $x:ident, ($($a:expr),*)) => {{",
         "        let mut e = RmRatio { num: 0, den: 1 };",
@@ -133,10 +135,13 @@ def rust(records: list[dict]) -> str:
         "        Some(status)",
         "    }};",
         "}",
-        "fn ratio(a: &[i64], at: usize) -> RmRatio {",
-        "    RmRatio { num: a.get(at).copied().unwrap_or(0), den: a.get(at + 1).copied().unwrap_or(0) }",
-        "}",
+        "#[rustfmt::skip]",
+        "fn whole(a: &[i64], at: usize) -> i64 { a.get(at).copied().unwrap_or(0) }",
+        "#[rustfmt::skip]",
+        "fn ratio(a: &[i64], at: usize) -> RmRatio { RmRatio { num: whole(a, at), den: whole(a, at + 1) } }",
+        "#[rustfmt::skip]",
         "fn code(a: &[i64], at: usize) -> i32 { a.get(at).and_then(|v| i32::try_from(*v).ok()).unwrap_or(-1) }",
+        "#[rustfmt::skip]",
         "fn count(a: &[i64], at: usize) -> u32 { a.get(at).and_then(|v| u32::try_from(*v).ok()).unwrap_or(u32::MAX) }",
         "",
     ]

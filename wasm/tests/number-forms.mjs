@@ -22,10 +22,10 @@ const WORDS = { 'TrailingEdge::Open': 0, 'TrailingEdge::Closed': 1, 'Naca6Family
 /** One argument of an example: a number, a name of an enum or a quotient. @param {string} v */
 const one = (v) => {
   const [a, b] = v.trim().split('/').map((x) => x.trim());
-  const value = (x) => WORDS[x] ?? Number(x.replace(/_?f64$/, ''));
+  const value = (x) => WORDS[x] ?? Number(x.replace(/_f64$/, '').replaceAll('_', ''));
   return b === undefined ? value(a) : value(a) / value(b);
 };
-const scalars = (text) => (/[&[(]/.test(text) ? null : text.split(',').map(one));
+const scalars = (text) => (text.trim() === '' || /[&[(]/.test(text) ? null : text.split(',').map(one));
 /** All numbers of a result, in order. @param {unknown} v @returns {number[]} */
 const numbers = (v) => (typeof v === 'number' ? [v] : Object.values(/** @type {object} */ (v)).flatMap(numbers));
 /** The result of a call, or the word `error`. @param {() => unknown} f */
