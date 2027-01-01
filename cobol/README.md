@@ -8,6 +8,10 @@ The COBOL binding is for people who write GnuCOBOL programs. You do not need to 
 
 The methods assume smooth, steady, incompressible air with no friction: no boundary layer and no stall.
 
+## Number types
+
+The C forms ending in `_ratio` and `_i64` are not exposed here: the forms of this language come with its own task. This applies only when the C header also declares the plain function.
+
 ## Install
 
 You need GnuCOBOL 3 or newer (`cobc`), a C compiler and Rust with `cargo`.

@@ -9,6 +9,10 @@ The package gives you airfoil shapes (NACA 4-digit and 5-digit, Joukowski), thin
 The methods assume smooth, steady, incompressible air with no friction: no boundary layer and no stall.
 The calculations run in a compiled C library, so the results are the same as in the other languages.
 
+## Number types
+
+The C forms ending in `_ratio` and `_i64` are not exposed here: the forms of this language come with its own task. This applies only when the C header also declares the plain function.
+
 ## Install
 You need R and a C compiler. Build the C library once, then install the package from the `r` folder. Set `RICEMATH_AERO_BASIC_LIB_DIR` to the folder that holds the built C library.
 
