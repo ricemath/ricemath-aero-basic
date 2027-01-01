@@ -140,5 +140,5 @@ def _wrap(
         )
         return getattr(layer, name + ("_f32" if single else ""))(*converted)
 
-    setattr(call, "__signature__", signature)
+    vars(call)["__signature__"] = signature
     return call

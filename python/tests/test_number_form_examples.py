@@ -11,6 +11,7 @@ import pyrmathaerobasic as aero
 import pytest
 from pyrmathaerobasic import _number_forms
 from support import ROOT
+
 from tools.gen_capi_number_forms import number_of as _number
 
 with (ROOT / "docs/number-forms.tsv").open(encoding="utf-8") as _stream:
