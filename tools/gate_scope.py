@@ -181,7 +181,9 @@ def split_setup(title: str, body: str) -> list[tuple[str, str]]:
 
 def only_setup(text: str) -> bool:
     """Tell whether each top-level line only sets a name or opens or closes a block."""
-    block = re.compile(r"\s+\S.*|\s*(#.*|if\b.*|then|else|elif\b.*|fi|\}|[\w-]+\(\).*)?")
+    block = re.compile(
+        r"\s+\S.*|\s*(#.*|if\b.*|then|else|elif\b.*|fi|\}|[\w-]+\(\).*)?"
+    )
     return all(SETUP.match(line) or block.fullmatch(line) for line in text.splitlines())
 
 
