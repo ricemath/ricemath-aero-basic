@@ -120,8 +120,7 @@ def rust(records: list[dict]) -> str:
         "        let mut o = [0.0_f64; $n];",
         "        // SAFETY: `o` has room for the results of this function and `$d` is a live record.",
         "        let status = unsafe { $f($($a,)* o.as_mut_ptr(), $d) };",
-        "        if status == 0 { $out.extend(o); }",
-        "        Some(status)",
+        "        Some(keep_real(status, &o, $out))",
         "    }};",
         "}",
         "/// Calls a C form with an exact result and stores its numerator and denominator.",
@@ -131,10 +130,15 @@ def rust(records: list[dict]) -> str:
         "        let mut e = RmRatio { num: 0, den: 1 };",
         "        // SAFETY: `e` is the room of the result and `$d` is a live record.",
         "        let status = unsafe { $f($($a,)* &raw mut e, $d) };",
-        "        if status == 0 { $x.extend([e.num, e.den]); }",
-        "        Some(status)",
+        "        Some(keep_exact(status, &e, $x))",
         "    }};",
         "}",
+        "/// Keeps the `f64` results of a call that worked.",
+        "#[rustfmt::skip]",
+        "fn keep_real(status: i32, o: &[f64], out: &mut Vec<f64>) -> i32 { if status == 0 { out.extend(o); } status }",
+        "/// Keeps the exact result of a call that worked.",
+        "#[rustfmt::skip]",
+        "fn keep_exact(status: i32, e: &RmRatio, x: &mut Vec<i64>) -> i32 { if status == 0 { x.extend([e.num, e.den]); } status }",
         "#[rustfmt::skip]",
         "fn whole(a: &[i64], at: usize) -> i64 { a.get(at).copied().unwrap_or(0) }",
         "#[rustfmt::skip]",
@@ -146,15 +150,18 @@ def rust(records: list[dict]) -> str:
         "",
     ]
     for wide, suffix, head in ((True, "ratio", "ratio"), (False, "i64", "integer")):
+        start = len(lines)
         lines += [
             f"/// Runs function number `f` in the `{suffix}` form: `None` for a wrong call.",
             "#[rustfmt::skip]",
             f"pub(crate) fn run_{suffix}(f: usize, a: &[i64], out: &mut Vec<f64>, x: &mut Vec<i64>, d: &mut RmAerobasicErrorDetail) -> Option<i32> {{",
             "    out.clear();",
             "    x.clear();",
+            f"    if LENGTHS_{suffix.upper()}.get(f) != Some(&a.len()) {{ return None; }}",
             "    let d = core::ptr::from_mut(d);",
             "    match f {",
         ]
+        lengths = {}
         for r in records:
             if not (r["ratio"] != "-" if wide else r["integer"]):
                 continue
@@ -166,8 +173,12 @@ def rust(records: list[dict]) -> str:
                 if exact == "true"
                 else f"form_real!({call}, {r['count']}, d, out, ({args}))"
             )
-            lines.append(f"        {r['number']} if a.len() == {size_} => {body},")
+            lengths[r["number"]] = size_
+            lines.append(f"        {r['number']} => {body},")
         lines += ["        _ => None,", "    }", "}"]
+        top = max(r["number"] for r in records) + 1
+        table = ", ".join(str(lengths.get(i, 0)) for i in range(top))
+        lines.insert(start, f"#[rustfmt::skip]\nconst LENGTHS_{suffix.upper()}: [usize; {top}] = [{table}];")
     return "\n".join(lines) + "\n"
 
 
