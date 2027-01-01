@@ -32,6 +32,14 @@ def reasons(readme: str) -> set[str]:
 def faults(names: list[str], cob_text: str, readme: str) -> list[str]:
     """Return a message for each function with no call and no reason."""
     named = reasons(readme)
+    # The forms of this language come with its own task; require the plain C function.
+    if "the forms of this language come with its own task" in readme:
+        named |= {
+            n
+            for n in names
+            for ending in ("_ratio", "_i64")
+            if n.endswith(ending) and n.removesuffix(ending) in names
+        }
     return [
         f"{n}: no CALL in cobol/ and no reason in {README}"
         for n in names
@@ -53,6 +61,20 @@ def self_test() -> list[str]:
         failures.append("a function with neither must fail")
     if not faults(names, 'CALL STATIC "rm_aerobasic_a"', f"{HEADING}\n- rm_aerobasic_b: no.\n"):
         failures.append("a reason of fewer than three words must fail")
+    forms = [
+        "rm_aerobasic_a",
+        "rm_aerobasic_a_ratio",
+        "rm_aerobasic_a_i64",
+        "rm_aerobasic_orphan_i64",
+        "rm_aerobasic_compressibility_ratio",
+        "rm_aerobasic_a_f32",
+    ]
+    deferred = "the forms of this language come with its own task"
+    expected = [f"{n}: no CALL in cobol/ and no reason in {README}" for n in forms[3:]]
+    if faults(forms, 'CALL STATIC "rm_aerobasic_a"', deferred) != expected:
+        failures.append("only paired ratio and integer forms may be deferred")
+    if len(faults(forms, 'CALL STATIC "rm_aerobasic_a"', "")) != 5:
+        failures.append("deferral needs a documented reason")
     return failures
 
 

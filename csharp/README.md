@@ -4,6 +4,10 @@
 
 This library computes airfoil shapes, wing lift and induced drag. It models incompressible, inviscid flow. It does not predict stall or viscous drag. The boundary-layer functions are included. The package is the assembly `RiceMath.AeroBasic` for `net10.0`. It calls the C library of this project and uses no other package.
 
+## Number types
+
+The C forms ending in `_ratio` and `_i64` are not exposed here: the forms of this language come with its own task. This applies only when the C header also declares the plain function.
+
 ## Install
 
 `dotnet add package RiceMath.AeroBasic --version 0.1.2`
@@ -103,7 +107,7 @@ Use `double` for the 64-bit form and `float` for the 32-bit form. Names are Pasc
 
 A function that takes a callback (`LiftingLineNonlinear`) takes a delegate. An exception in your delegate stops the solve. It does not cross the C call. The call throws it again in C#.
 
-Not called from C#: `rm_aerobasic_error_kind`, `rm_aerobasic_error_kind_name`. They turn a status code into a kind and a name. The exception already holds the kind as the enum `ErrorKind`, and a status code never goes back to you as a number, so these two have no method. Every other function of `ricemath_aerobasic.h` has a method.
+Not called from C#: `rm_aerobasic_error_kind`, `rm_aerobasic_error_kind_name`. They turn a status code into a kind and a name. The exception already holds the kind as the enum `ErrorKind`, and a status code never goes back to you as a number, so these two have no method. Every other plain function of `ricemath_aerobasic.h` has a method.
 
 ## Functions
 

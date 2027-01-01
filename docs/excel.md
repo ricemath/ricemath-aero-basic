@@ -1813,6 +1813,8 @@ The message of the error is the text of the library: the code, the input name an
 
 ## Number types
 
+The C `_ratio` and `_i64` forms are not worksheet functions: the forms of this language come with its own task. This applies only when the C header also has the plain function.
+
 All functions use double precision (64 bits). There is no single-precision function in Excel. Angles are in radians. All lengths of airfoil shapes are fractions of the chord.
 
 ## Accuracy

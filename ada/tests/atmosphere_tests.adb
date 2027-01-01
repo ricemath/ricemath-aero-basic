@@ -236,12 +236,21 @@ package body Atmosphere_Tests is
    end Other_Name;
 
    --  The C functions that the Ada packages do not offer, each with a reason.
-   function Reason_Of (C : String) return String is
+   function Reason_Of (C, Header : String) return String is
+      function Deferred (Suffix : String) return Boolean
+      is (C'Length > Suffix'Length
+          and then C (C'Last - Suffix'Length + 1 .. C'Last) = Suffix
+          and then Ada.Strings.Fixed.Index
+            (Header, " rm_aerobasic_"
+             & C (C'First .. C'Last - Suffix'Length) & "(") > 0);
    begin
       if C = "error_kind" or else C = "error_kind_name" then
          return "the C error code is a C detail; Ada has the Error record";
       elsif C = "version" then
          return "Ada has the constant Version";
+      end if;
+      if Deferred ("_ratio") or else Deferred ("_i64") then
+         return "the forms of this language come with its own task";
       end if;
       return "";
    end Reason_Of;
@@ -260,6 +269,21 @@ package body Atmosphere_Tests is
       From   : Positive := Header'First;
       Prefix : constant String := "rm_aerobasic_";
    begin
+      Assert
+        (Reason_Of ("naca4_thickness_ratio", Header) =
+           "the forms of this language come with its own task",
+         "ratio forms have a reason when their plain function exists");
+      Assert
+        (Reason_Of ("naca4_thickness_i64", Header) =
+           "the forms of this language come with its own task",
+         "integer forms have a reason when their plain function exists");
+      Assert
+        (Reason_Of ("missing_plain_ratio", Header) = ""
+         and then Reason_Of ("missing_plain_i64", Header) = "",
+         "a suffix alone must not exempt an unknown function");
+      Assert
+        (Reason_Of ("compressibility_ratio", Header) = "",
+         "a plain function with a ratio suffix still needs an Ada function");
       Ada.Directories.Start_Search (Search, "ada/src", "*.ads");
       while Ada.Directories.More_Entries (Search) loop
          Ada.Directories.Get_Next_Entry (Search, Item);
@@ -295,7 +319,7 @@ package body Atmosphere_Tests is
                                   and then C (C'Last - 3 .. C'Last) = "_f32")
                   then
                      Seen := Seen + 1;
-                     if Reason_Of (C) = ""
+                     if Reason_Of (C, Header) = ""
                        and then not Has (Low, C)
                        and then (Other_Name (C) = ""
                                  or else not Has (Low, Other_Name (C)))

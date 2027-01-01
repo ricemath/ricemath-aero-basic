@@ -2510,6 +2510,22 @@ Error texts cross the boundary only through the detail struct.
 ## Number types
 
 - `double` forms calculate in double precision. `_f32` forms take and give `float`.
+- `_ratio` takes `rm_ratio { int64_t num; int64_t den; }` for each real input.
+  The denominator must be nonzero. Exact results are reduced `rm_ratio` values;
+  overflow of either result field is an error. Other results keep the plain `double` output.
+- `_i64` takes `int64_t` for each real input and gives the same output type as `_ratio`.
+  Use it because C silently converts an `int64_t` to `double`, including integers above 2^53.
+  An `int32_t` converts to `_i64` without loss. Rounded forms reject an integer that
+  `double` cannot represent, including 2^53 + 1. This also applies to integral ratios.
+- Examples: `rm_aerobasic_knots_to_ms(900, &value, NULL)` gives `463`;
+  `rm_aerobasic_knots_to_ms_f32(900.0f, &single, NULL)` gives `463`;
+  `rm_aerobasic_knots_to_ms_ratio((rm_ratio){900, 1}, &ratio, NULL)` gives `{463, 1}`;
+  `rm_aerobasic_knots_to_ms_i64(INT64_C(900), &ratio, NULL)` gives `{463, 1}`.
+  Here `value` is `double`, `single` is `float`, and `ratio` is `rm_ratio`.
+  Every call returns status 0. Output storage stays unchanged on error.
+- The [C number-form exclusions](c-number-form-exclusions.md) name interfaces that
+  need converted list, structure or callback storage, or have no plain C binding.
+  The shared [number-form index](number-forms.tsv) controls which forms exist.
 - Counts and lengths are `size_t`. The flag `te` is `int32_t`.
 - Angles are in radians. Airfoil lengths are in chord units. Wing geometry is in span units. The free-stream speed is 1. Lift, moment, pressure and drag coefficients have no unit.
 - The caller owns every buffer. The library allocates no memory. It keeps no state between calls: a call reads only its arguments and writes only its outputs, its buffers and its detail struct. Calls from different threads are safe when their buffers, outputs and detail structs do not overlap.

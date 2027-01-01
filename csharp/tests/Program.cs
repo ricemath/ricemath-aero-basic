@@ -67,10 +67,24 @@ void Coverage()
     string header = File.ReadAllText(Path.Combine(repo, "capi/include/ricemath_aerobasic.h"));
     string readme = File.ReadAllText(Path.Combine(repo, "csharp/README.md"));
     var methods = typeof(Aero).GetMethods(BindingFlags.Public | BindingFlags.Static);
+    var names = Regex.Matches(header, @"\b(rm_aerobasic_(\w+))\(")
+        .Select(m => m.Groups[2].Value).ToHashSet(StringComparer.Ordinal);
+    // The forms of this language come with its own task; require the plain C function.
+    bool Deferred(string name) => new[] { "_ratio", "_i64" }.Any(ending =>
+        name.EndsWith(ending, StringComparison.Ordinal) && names.Contains(name[..^ending.Length]));
+    Check(Deferred("naca4_thickness_ratio") && Deferred("naca4_thickness_i64"), "deferred number forms");
+    Check(!Deferred("compressibility_ratio") && !Deferred("unknown_i64") && !Deferred("naca4_thickness_f32"),
+        "plain functions and float forms still need coverage");
+    Check(readme.Contains("the forms of this language come with its own task", StringComparison.Ordinal),
+        "number form reason on user page");
     foreach (Match match in Regex.Matches(header, @"\b(rm_aerobasic_(\w+))\("))
     {
         string cName = match.Groups[1].Value;
         string rest = match.Groups[2].Value;
+        if (Deferred(rest))
+        {
+            continue;
+        }
         bool small = rest.EndsWith("_f32", StringComparison.Ordinal);
         string baseName = small ? rest[..^4] : rest;
         var found = methods.Where(m => m.Name == Pascal(baseName) || (small && m.Name == Pascal(baseName) + "F32")).ToList();
