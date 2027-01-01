@@ -42,6 +42,7 @@ SHAPES = {
 
 def capi_exports() -> dict[str, list[tuple[str, str]]]:
     """Read the exports of the C library with the reader of the C generator."""
+    sys.dont_write_bytecode = True
     path = ROOT / "tools/gen_capi_number_forms.py"
     spec = importlib.util.spec_from_file_location("gen_capi_number_forms", path)
     if spec is None or spec.loader is None:
