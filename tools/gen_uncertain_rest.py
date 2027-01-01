@@ -299,7 +299,8 @@ def main() -> int:
         values, sds = (
             [grouped(p.strip()) for p in part.split(";")] for part in (values, sds)
         )
-        body, test = render(*name.rsplit("::", 1), values, sds)
+        module, function = name.rsplit("::", 1)
+        body, test = render(module, function, values, sds)
         src.append(body)
         tests.append(test)
     for module, x in (
