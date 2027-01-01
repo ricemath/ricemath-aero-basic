@@ -192,7 +192,7 @@ def build() -> dict[Path, str]:
         tests.append(test(name, small, params, row))
     # Qualify private helpers used by the original export closure bodies.
     generated = HEAD + "//! Generated scalar C number forms.\n" + HELPERS + "\n\n".join(code) + "\n"
-    for helper in ("edge", "designation", "family", "order"):
+    for helper in ("edge", "designation", "family", "family_of", "order"):
         generated = re.sub(rf"(?<![\w:]){helper}\(", f"crate::{helper}(", generated)
         generated = generated.replace(f"self::{helper}", f"crate::{helper}")
     test_text = HEAD + '//! Examples of C number forms from the shared index.\nuse ricemath_aero_basic_capi as c;\nuse c::number_forms::RmRatio;\nuse ricemath_aero_basic::ExactNumber;\n\n' + "\n\n".join(tests) + "\n"

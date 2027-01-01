@@ -914,7 +914,7 @@ pub unsafe extern "C" fn rm_aerobasic_naca6_thickness_ratio(
             let x = rounded_ratio(x).ok_or_else(|| fault_of(&invalid("x"), ps))?;
             (|f, t, x, out, ps| {
                 ret(
-                    family_of(f).and_then(|f| aero::naca6::naca6_thickness(f, t, x)),
+                    crate::family_of(f).and_then(|f| aero::naca6::naca6_thickness(f, t, x)),
                     out,
                     ps,
                 )
@@ -949,7 +949,7 @@ pub unsafe extern "C" fn rm_aerobasic_naca6_thickness_i64(
             let x = x.to_f64().ok_or_else(|| fault_of(&invalid("x"), ps))?;
             (|f, t, x, out, ps| {
                 ret(
-                    family_of(f).and_then(|f| aero::naca6::naca6_thickness(f, t, x)),
+                    crate::family_of(f).and_then(|f| aero::naca6::naca6_thickness(f, t, x)),
                     out,
                     ps,
                 )
@@ -977,7 +977,7 @@ pub unsafe extern "C" fn rm_aerobasic_naca6_leading_edge_radius_ratio(
             let t = rounded_ratio(t).ok_or_else(|| fault_of(&invalid("t"), ps))?;
             (|f, t, out, ps| {
                 ret(
-                    family_of(f)
+                    crate::family_of(f)
                         .and_then(|f| aero::naca6::naca6_leading_edge_radius(f, t))
                         .map(|v| [v]),
                     out,
@@ -1007,7 +1007,7 @@ pub unsafe extern "C" fn rm_aerobasic_naca6_leading_edge_radius_i64(
             let t = t.to_f64().ok_or_else(|| fault_of(&invalid("t"), ps))?;
             (|f, t, out, ps| {
                 ret(
-                    family_of(f)
+                    crate::family_of(f)
                         .and_then(|f| aero::naca6::naca6_leading_edge_radius(f, t))
                         .map(|v| [v]),
                     out,
@@ -1058,7 +1058,7 @@ pub unsafe extern "C" fn rm_aerobasic_naca6_surface_ratio(
             let x = rounded_ratio(x).ok_or_else(|| fault_of(&invalid("x"), ps))?;
             (|f, t, a, cl, x, out, ps| {
                 ret(
-                    family_of(f).and_then(|f| aero::naca6::naca6_surface(f, t, a, cl, x)),
+                    crate::family_of(f).and_then(|f| aero::naca6::naca6_surface(f, t, a, cl, x)),
                     out,
                     ps,
                 )
@@ -1108,7 +1108,7 @@ pub unsafe extern "C" fn rm_aerobasic_naca6_surface_i64(
             let x = x.to_f64().ok_or_else(|| fault_of(&invalid("x"), ps))?;
             (|f, t, a, cl, x, out, ps| {
                 ret(
-                    family_of(f).and_then(|f| aero::naca6::naca6_surface(f, t, a, cl, x)),
+                    crate::family_of(f).and_then(|f| aero::naca6::naca6_surface(f, t, a, cl, x)),
                     out,
                     ps,
                 )
