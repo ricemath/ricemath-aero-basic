@@ -113,7 +113,7 @@ pub fn impact_pressure_u<T: Float>(
 /// ```
 /// use ricemath_aero_basic::uncertain::Measured;
 /// let m = |v: f64, sd: f64| Measured::new(v, sd).unwrap();
-/// let r = ricemath_aero_basic::uncertain_rest::mach_from_impact_pressure_gamma_u(m(13_861.452492692433, 13.861452492692434), m(26_436.0, 26.436), m(1.4, 0.0014)).unwrap();
+/// let r = ricemath_aero_basic::uncertain_rest::mach_from_impact_pressure_gamma_u(m(14_000.0, 14.0), m(26_436.0, 26.436), m(1.4, 0.0014)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
 pub fn mach_from_impact_pressure_gamma_u<T: Float>(
@@ -246,7 +246,7 @@ pub fn tas_from_mach_u<T: Float>(
 /// ```
 /// use ricemath_aero_basic::uncertain::Measured;
 /// let m = |v: f64, sd: f64| Measured::new(v, sd).unwrap();
-/// let r = ricemath_aero_basic::uncertain_rest::mach_from_tas_u(m(100.0, 0.1), m(288.15, 0.28814999999999996)).unwrap();
+/// let r = ricemath_aero_basic::uncertain_rest::mach_from_tas_u(m(100.0, 0.1), m(288.15, 0.28815)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
 pub fn mach_from_tas_u<T: Float>(
@@ -286,7 +286,7 @@ pub fn mach_from_tas_u<T: Float>(
 /// ```
 /// use ricemath_aero_basic::uncertain::Measured;
 /// let m = |v: f64, sd: f64| Measured::new(v, sd).unwrap();
-/// let r = ricemath_aero_basic::uncertain_rest::cas_from_tas_u(m(150.0, 0.15), m(26_436.0, 26.436), m(223.15, 0.22315000000000002)).unwrap();
+/// let r = ricemath_aero_basic::uncertain_rest::cas_from_tas_u(m(150.0, 0.15), m(26_436.0, 26.436), m(223.15, 0.22315)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
 pub fn cas_from_tas_u<T: Float>(
@@ -376,7 +376,7 @@ pub fn eas_from_mach_u<T: Float>(
 /// ```
 /// use ricemath_aero_basic::uncertain::Measured;
 /// let m = |v: f64, sd: f64| Measured::new(v, sd).unwrap();
-/// let r = ricemath_aero_basic::uncertain_rest::eas_from_tas_u(m(100.0, 0.1), m(1.225 / 4.0, 0.00030625000000000004)).unwrap();
+/// let r = ricemath_aero_basic::uncertain_rest::eas_from_tas_u(m(100.0, 0.1), m(1.225 / 4.0, 0.00030625)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
 pub fn eas_from_tas_u<T: Float>(
@@ -416,7 +416,7 @@ pub fn eas_from_tas_u<T: Float>(
 /// ```
 /// use ricemath_aero_basic::uncertain::Measured;
 /// let m = |v: f64, sd: f64| Measured::new(v, sd).unwrap();
-/// let r = ricemath_aero_basic::uncertain_rest::tas_from_eas_u(m(100.0, 0.1), m(1.225, 0.0012250000000000002)).unwrap();
+/// let r = ricemath_aero_basic::uncertain_rest::tas_from_eas_u(m(100.0, 0.1), m(1.225, 0.001225)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
 pub fn tas_from_eas_u<T: Float>(
@@ -1205,7 +1205,7 @@ pub fn standard_atmosphere_u<T: Float>(
 /// ```
 /// use ricemath_aero_basic::uncertain::Measured;
 /// let m = |v: f64, sd: f64| Measured::new(v, sd).unwrap();
-/// let r = ricemath_aero_basic::uncertain_rest::geopotential_altitude_u(m(10_000.0, 10.0), m(6_356_766.0, 6356.7660000000005)).unwrap();
+/// let r = ricemath_aero_basic::uncertain_rest::geopotential_altitude_u(m(10_000.0, 10.0), m(6_356_766.0, 6356.766)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
 pub fn geopotential_altitude_u<T: Float>(
@@ -1254,7 +1254,7 @@ pub fn geopotential_altitude_u<T: Float>(
 /// ```
 /// use ricemath_aero_basic::uncertain::Measured;
 /// let m = |v: f64, sd: f64| Measured::new(v, sd).unwrap();
-/// let r = ricemath_aero_basic::uncertain_rest::geometric_altitude_u(m(10_000.0, 10.0), m(6_356_766.0, 6356.7660000000005)).unwrap();
+/// let r = ricemath_aero_basic::uncertain_rest::geometric_altitude_u(m(10_000.0, 10.0), m(6_356_766.0, 6356.766)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
 pub fn geometric_altitude_u<T: Float>(
@@ -1458,7 +1458,7 @@ pub fn naca6_thickness_u<T: Float>(
 /// ```
 /// use ricemath_aero_basic::uncertain::Measured;
 /// let m = |v: f64, sd: f64| Measured::new(v, sd).unwrap();
-/// let r = ricemath_aero_basic::uncertain_rest::naca6_leading_edge_radius_u(ricemath_aero_basic::naca6_thickness::Naca6Family::S63, m(0.09, 8.999999999999999e-05)).unwrap();
+/// let r = ricemath_aero_basic::uncertain_rest::naca6_leading_edge_radius_u(ricemath_aero_basic::naca6_thickness::Naca6Family::S63, m(0.09, 0.00009)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
 pub fn naca6_leading_edge_radius_u<T: Float>(
@@ -1559,7 +1559,7 @@ pub fn naca6_surface_u<T: Float>(
 /// ```
 /// use ricemath_aero_basic::uncertain::Measured;
 /// let m = |v: f64, sd: f64| Measured::new(v, sd).unwrap();
-/// let r = ricemath_aero_basic::uncertain_rest::sutherland_viscosity_u(m(300.0, 0.3), m(1.716e-5, 1.716e-08), m(273.15, 0.27315), m(110.4, 0.11040000000000001)).unwrap();
+/// let r = ricemath_aero_basic::uncertain_rest::sutherland_viscosity_u(m(300.0, 0.3), m(1.716e-5, 1.716E-8), m(273.15, 0.27315), m(110.4, 0.1104)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
 pub fn sutherland_viscosity_u<T: Float>(
@@ -1616,7 +1616,7 @@ pub fn sutherland_viscosity_u<T: Float>(
 /// ```
 /// use ricemath_aero_basic::uncertain::Measured;
 /// let m = |v: f64, sd: f64| Measured::new(v, sd).unwrap();
-/// let r = ricemath_aero_basic::uncertain_rest::kinematic_viscosity_u(m(2.0e-5, 2e-08), m(2.0, 0.002)).unwrap();
+/// let r = ricemath_aero_basic::uncertain_rest::kinematic_viscosity_u(m(2.0e-5, 2E-8), m(2.0, 0.002)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
 pub fn kinematic_viscosity_u<T: Float>(
@@ -1665,7 +1665,7 @@ pub fn kinematic_viscosity_u<T: Float>(
 /// ```
 /// use ricemath_aero_basic::uncertain::Measured;
 /// let m = |v: f64, sd: f64| Measured::new(v, sd).unwrap();
-/// let r = ricemath_aero_basic::uncertain_rest::reynolds_number_u(m(1.225, 0.0012250000000000002), m(50.0, 0.05), m(1.0, 0.001), m(1.8e-5, 1.8000000000000002e-08)).unwrap();
+/// let r = ricemath_aero_basic::uncertain_rest::reynolds_number_u(m(1.225, 0.001225), m(50.0, 0.05), m(1.0, 0.001), m(1.8e-5, 1.8E-8)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
 pub fn reynolds_number_u<T: Float>(
@@ -1741,7 +1741,7 @@ pub fn reynolds_number_u<T: Float>(
 /// ```
 /// use ricemath_aero_basic::uncertain::Measured;
 /// let m = |v: f64, sd: f64| Measured::new(v, sd).unwrap();
-/// let r = ricemath_aero_basic::uncertain_rest::reynolds_per_length_u(m(0.7, 0.0007), m(54_000.0, 54.0), m(260.0, 0.26), m(1.8e-5, 1.8000000000000002e-08)).unwrap();
+/// let r = ricemath_aero_basic::uncertain_rest::reynolds_per_length_u(m(0.7, 0.0007), m(54_000.0, 54.0), m(260.0, 0.26), m(1.8e-5, 1.8E-8)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
 pub fn reynolds_per_length_u<T: Float>(

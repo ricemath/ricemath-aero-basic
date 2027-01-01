@@ -44,7 +44,7 @@ fn check<const N: usize, const M: usize>(
         assert!(
             (got[j].1 - spread).abs() <= 0.05 * spread + 1e-300,
             "{name}: result {j}: {} and {spread}",
-            got[j].1
+            got[j].1,
         );
     }
 }
@@ -91,7 +91,7 @@ fn impact_pressure_u_agrees_with_monte_carlo() {
 #[test]
 fn mach_from_impact_pressure_gamma_u_agrees_with_monte_carlo() {
     let r = ricemath_aero_basic::uncertain_rest::mach_from_impact_pressure_gamma_u(
-        m(13_861.452492692433, 13.861452492692434),
+        m(14_000.0, 14.0),
         m(26_436.0, 26.436),
         m(1.4, 0.0014),
     )
@@ -101,8 +101,8 @@ fn mach_from_impact_pressure_gamma_u_agrees_with_monte_carlo() {
     };
     check(
         "mach_from_impact_pressure_gamma",
-        [13_861.452492692433, 26_436.0, 1.4],
-        [13.861452492692434, 26.436, 0.0014],
+        [14_000.0, 26_436.0, 1.4],
+        [14.0, 26.436, 0.0014],
         f,
         [(r.value, r.std_dev)],
     );
@@ -139,16 +139,13 @@ fn tas_from_mach_u_agrees_with_monte_carlo() {
 
 #[test]
 fn mach_from_tas_u_agrees_with_monte_carlo() {
-    let r = ricemath_aero_basic::uncertain_rest::mach_from_tas_u(
-        m(100.0, 0.1),
-        m(288.15, 0.28814999999999996),
-    )
-    .unwrap();
+    let r = ricemath_aero_basic::uncertain_rest::mach_from_tas_u(m(100.0, 0.1), m(288.15, 0.28815))
+        .unwrap();
     let f = |[a0, a1]: &[f64; 2]| [ricemath_aero_basic::airspeed::mach_from_tas(*a0, *a1).unwrap()];
     check(
         "mach_from_tas",
         [100.0, 288.15],
-        [0.1, 0.28814999999999996],
+        [0.1, 0.28815],
         f,
         [(r.value, r.std_dev)],
     );
@@ -159,7 +156,7 @@ fn cas_from_tas_u_agrees_with_monte_carlo() {
     let r = ricemath_aero_basic::uncertain_rest::cas_from_tas_u(
         m(150.0, 0.15),
         m(26_436.0, 26.436),
-        m(223.15, 0.22315000000000002),
+        m(223.15, 0.22315),
     )
     .unwrap();
     let f = |[a0, a1, a2]: &[f64; 3]| {
@@ -168,7 +165,7 @@ fn cas_from_tas_u_agrees_with_monte_carlo() {
     check(
         "cas_from_tas",
         [150.0, 26_436.0, 223.15],
-        [0.15, 26.436, 0.22315000000000002],
+        [0.15, 26.436, 0.22315],
         f,
         [(r.value, r.std_dev)],
     );
@@ -193,14 +190,14 @@ fn eas_from_mach_u_agrees_with_monte_carlo() {
 fn eas_from_tas_u_agrees_with_monte_carlo() {
     let r = ricemath_aero_basic::uncertain_rest::eas_from_tas_u(
         m(100.0, 0.1),
-        m(1.225 / 4.0, 0.00030625000000000004),
+        m(1.225 / 4.0, 0.00030625),
     )
     .unwrap();
     let f = |[a0, a1]: &[f64; 2]| [ricemath_aero_basic::airspeed::eas_from_tas(*a0, *a1).unwrap()];
     check(
         "eas_from_tas",
         [100.0, 1.225 / 4.0],
-        [0.1, 0.00030625000000000004],
+        [0.1, 0.00030625],
         f,
         [(r.value, r.std_dev)],
     );
@@ -208,16 +205,13 @@ fn eas_from_tas_u_agrees_with_monte_carlo() {
 
 #[test]
 fn tas_from_eas_u_agrees_with_monte_carlo() {
-    let r = ricemath_aero_basic::uncertain_rest::tas_from_eas_u(
-        m(100.0, 0.1),
-        m(1.225, 0.0012250000000000002),
-    )
-    .unwrap();
+    let r = ricemath_aero_basic::uncertain_rest::tas_from_eas_u(m(100.0, 0.1), m(1.225, 0.001225))
+        .unwrap();
     let f = |[a0, a1]: &[f64; 2]| [ricemath_aero_basic::airspeed::tas_from_eas(*a0, *a1).unwrap()];
     check(
         "tas_from_eas",
         [100.0, 1.225],
-        [0.1, 0.0012250000000000002],
+        [0.1, 0.001225],
         f,
         [(r.value, r.std_dev)],
     );
@@ -511,7 +505,7 @@ fn standard_atmosphere_u_agrees_with_monte_carlo() {
 fn geopotential_altitude_u_agrees_with_monte_carlo() {
     let r = ricemath_aero_basic::uncertain_rest::geopotential_altitude_u(
         m(10_000.0, 10.0),
-        m(6_356_766.0, 6356.7660000000005),
+        m(6_356_766.0, 6356.766),
     )
     .unwrap();
     let f = |[a0, a1]: &[f64; 2]| {
@@ -520,7 +514,7 @@ fn geopotential_altitude_u_agrees_with_monte_carlo() {
     check(
         "geopotential_altitude",
         [10_000.0, 6_356_766.0],
-        [10.0, 6356.7660000000005],
+        [10.0, 6356.766],
         f,
         [(r.value, r.std_dev)],
     );
@@ -530,7 +524,7 @@ fn geopotential_altitude_u_agrees_with_monte_carlo() {
 fn geometric_altitude_u_agrees_with_monte_carlo() {
     let r = ricemath_aero_basic::uncertain_rest::geometric_altitude_u(
         m(10_000.0, 10.0),
-        m(6_356_766.0, 6356.7660000000005),
+        m(6_356_766.0, 6356.766),
     )
     .unwrap();
     let f = |[a0, a1]: &[f64; 2]| {
@@ -539,7 +533,7 @@ fn geometric_altitude_u_agrees_with_monte_carlo() {
     check(
         "geometric_altitude",
         [10_000.0, 6_356_766.0],
-        [10.0, 6356.7660000000005],
+        [10.0, 6356.766],
         f,
         [(r.value, r.std_dev)],
     );
@@ -615,7 +609,7 @@ fn naca6_thickness_u_agrees_with_monte_carlo() {
 fn naca6_leading_edge_radius_u_agrees_with_monte_carlo() {
     let r = ricemath_aero_basic::uncertain_rest::naca6_leading_edge_radius_u(
         ricemath_aero_basic::naca6_thickness::Naca6Family::S63,
-        m(0.09, 8.999999999999999e-05),
+        m(0.09, 0.00009),
     )
     .unwrap();
     let f = |[a1]: &[f64; 1]| {
@@ -630,7 +624,7 @@ fn naca6_leading_edge_radius_u_agrees_with_monte_carlo() {
     check(
         "naca6_leading_edge_radius",
         [0.09],
-        [8.999999999999999e-05],
+        [0.00009],
         f,
         [(r.value, r.std_dev)],
     );
@@ -669,9 +663,9 @@ fn naca6_surface_u_agrees_with_monte_carlo() {
 fn sutherland_viscosity_u_agrees_with_monte_carlo() {
     let r = ricemath_aero_basic::uncertain_rest::sutherland_viscosity_u(
         m(300.0, 0.3),
-        m(1.716e-5, 1.716e-08),
+        m(1.716e-5, 1.716E-8),
         m(273.15, 0.27315),
-        m(110.4, 0.11040000000000001),
+        m(110.4, 0.1104),
     )
     .unwrap();
     let f = |[a0, a1, a2, a3]: &[f64; 4]| {
@@ -680,7 +674,7 @@ fn sutherland_viscosity_u_agrees_with_monte_carlo() {
     check(
         "sutherland_viscosity",
         [300.0, 1.716e-5, 273.15, 110.4],
-        [0.3, 1.716e-08, 0.27315, 0.11040000000000001],
+        [0.3, 1.716E-8, 0.27315, 0.1104],
         f,
         [(r.value, r.std_dev)],
     );
@@ -689,7 +683,7 @@ fn sutherland_viscosity_u_agrees_with_monte_carlo() {
 #[test]
 fn kinematic_viscosity_u_agrees_with_monte_carlo() {
     let r =
-        ricemath_aero_basic::uncertain_rest::kinematic_viscosity_u(m(2.0e-5, 2e-08), m(2.0, 0.002))
+        ricemath_aero_basic::uncertain_rest::kinematic_viscosity_u(m(2.0e-5, 2E-8), m(2.0, 0.002))
             .unwrap();
     let f = |[a0, a1]: &[f64; 2]| {
         [ricemath_aero_basic::viscosity::kinematic_viscosity(*a0, *a1).unwrap()]
@@ -697,7 +691,7 @@ fn kinematic_viscosity_u_agrees_with_monte_carlo() {
     check(
         "kinematic_viscosity",
         [2.0e-5, 2.0],
-        [2e-08, 0.002],
+        [2E-8, 0.002],
         f,
         [(r.value, r.std_dev)],
     );
@@ -706,10 +700,10 @@ fn kinematic_viscosity_u_agrees_with_monte_carlo() {
 #[test]
 fn reynolds_number_u_agrees_with_monte_carlo() {
     let r = ricemath_aero_basic::uncertain_rest::reynolds_number_u(
-        m(1.225, 0.0012250000000000002),
+        m(1.225, 0.001225),
         m(50.0, 0.05),
         m(1.0, 0.001),
-        m(1.8e-5, 1.8000000000000002e-08),
+        m(1.8e-5, 1.8E-8),
     )
     .unwrap();
     let f = |[a0, a1, a2, a3]: &[f64; 4]| {
@@ -718,7 +712,7 @@ fn reynolds_number_u_agrees_with_monte_carlo() {
     check(
         "reynolds_number",
         [1.225, 50.0, 1.0, 1.8e-5],
-        [0.0012250000000000002, 0.05, 0.001, 1.8000000000000002e-08],
+        [0.001225, 0.05, 0.001, 1.8E-8],
         f,
         [(r.value, r.std_dev)],
     );
@@ -730,7 +724,7 @@ fn reynolds_per_length_u_agrees_with_monte_carlo() {
         m(0.7, 0.0007),
         m(54_000.0, 54.0),
         m(260.0, 0.26),
-        m(1.8e-5, 1.8000000000000002e-08),
+        m(1.8e-5, 1.8E-8),
     )
     .unwrap();
     let f = |[a0, a1, a2, a3]: &[f64; 4]| {
@@ -739,7 +733,7 @@ fn reynolds_per_length_u_agrees_with_monte_carlo() {
     check(
         "reynolds_per_length",
         [0.7, 54_000.0, 260.0, 1.8e-5],
-        [0.0007, 54.0, 0.26, 1.8000000000000002e-08],
+        [0.0007, 54.0, 0.26, 1.8E-8],
         f,
         [(r.value, r.std_dev)],
     );

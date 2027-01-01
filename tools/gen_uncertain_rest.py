@@ -6,6 +6,7 @@ Input: tools/uncertain_rest.tsv (function, arguments, standard deviations).
 
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 
@@ -20,14 +21,16 @@ def signature(module: str, name: str) -> tuple[list[tuple[str, str]], int]:
         r"\npub fn " + name + r"<T: Float>\(([^)]*)\) -> Result<(.+?), Error>", text
     )
     if not match:
-        raise SystemExit(f"{module}::{name}: unsupported signature")
+        msg = f"{module}::{name}: unsupported signature"
+        raise SystemExit(msg)
     params = [
         (a.strip(), b.strip())
         for a, b in (p.split(":", 1) for p in match[1].split(",") if p.strip())
     ]
     count = re.fullmatch(r"\[T; (\d+)\]", match[2])
     if match[2] != "T" and count is None:
-        raise SystemExit(f"{module}::{name}: unsupported output")
+        msg = f"{module}::{name}: unsupported output"
+        raise SystemExit(msg)
     return params, int(count[1]) if count else 0
 
 
@@ -37,7 +40,8 @@ def render(
     """Render a wrapper and its Monte Carlo test."""
     params, count = signature(module, name)
     if not len(params) == len(values) == len(sds):
-        raise SystemExit(f"{name}: argument counts differ")
+        msg = f"{name}: argument counts differ"
+        raise SystemExit(msg)
     real = [p for p, ty in params if ty == "T"]
     args = ", ".join(
         f"{p}: Measured<T>" if ty == "T" else f"{p}: {ty}" for p, ty in params
@@ -52,7 +56,9 @@ def render(
     )
     first = "r[0]" if count else "r"
     if count:
-        end = f"""    let mut out = [Uncertain {{ value: T::ZERO, std_dev: T::ZERO, warning }}; {count}];
+        end = f"""    let mut out = [Uncertain {{
+        value: T::ZERO, std_dev: T::ZERO, warning
+    }}; {count}];
     for ((o, value), sd) in out.iter_mut().zip(plain_result).zip(spread) {{
         o.value = value;
         o.std_dev = T::from_f64(sd);
@@ -132,7 +138,8 @@ pub fn {name}_u<T: Float>({args}) -> Result<{output}, UncertainError> {{
 #[test]
 fn {name}_u_agrees_with_monte_carlo() {{
     let r = ricemath_aero_basic::uncertain_rest::{name}_u({measured}).unwrap();
-    let f = |[{", ".join(ids.values())}]: &[f64; {len(real)}]| {test_call if count else "[" + test_call + "]"};
+    let f = |[{", ".join(ids.values())}]: &[f64; {len(real)}]|
+        {test_call if count else "[" + test_call + "]"};
     check("{name}", [{", ".join(xs)}], [{", ".join(us)}], f, {got});
 }}
 """
@@ -156,7 +163,10 @@ impl Random {
     }
 }
 /// Compare 4000 samples; five percent exceeds four sampling errors.
-fn check<const N: usize, const M: usize>(name: &str, x: [f64; N], u: [f64; N], f: impl Fn(&[f64; N]) -> [f64; M], got: [(f64, f64); M]) {
+fn check<const N: usize, const M: usize>(
+    name: &str, x: [f64; N], u: [f64; N],
+    f: impl Fn(&[f64; N]) -> [f64; M], got: [(f64, f64); M],
+) {
     let mut random = Random(20_261_226);
     let centre = f(&x);
     let (mut sum, mut square) = ([0.0; M], [0.0; M]);
@@ -173,7 +183,10 @@ fn check<const N: usize, const M: usize>(name: &str, x: [f64; N], u: [f64; N], f
     for j in 0..M {
         let spread = libm::sqrt((square[j] - sum[j] * sum[j] / n) / (n - 1.0));
         assert_eq!(got[j].0.to_bits(), centre[j].to_bits(), "{name}: value {j}");
-        assert!((got[j].1 - spread).abs() <= 0.05 * spread + 1e-300, "{name}: result {j}: {} and {spread}", got[j].1);
+        assert!(
+            (got[j].1 - spread).abs() <= 0.05 * spread + 1e-300,
+            "{name}: result {j}: {} and {spread}", got[j].1,
+        );
     }
 }
 fn m(v: f64, s: f64) -> Measured<f64> { Measured::new(v, s).unwrap() }
@@ -214,21 +227,32 @@ def main() -> int:
         tests.append(f"""
 #[test]
 fn {module}_u_agrees_with_monte_carlo() {{
-    let r = ricemath_aero_basic::{module}::{module}_u({inputs}, 4, &mut [0.0; 20], &mut [0.0; 20]).unwrap();
-    let f = |[{pattern}]: &[f64; {count}]| ricemath_aero_basic::{module}::{module}({args}, 4, &mut [0.0; 20]).unwrap();
+    let r = ricemath_aero_basic::{module}::{module}_u(
+        {inputs}, 4, &mut [0.0; 20], &mut [0.0; 20],
+    ).unwrap();
+    let f = |[{pattern}]: &[f64; {count}]|
+        ricemath_aero_basic::{module}::{module}({args}, 4, &mut [0.0; 20]).unwrap();
     check("{module}", [{values}], [{sds}], f, r.map(|r| (r.value, r.std_dev)));
 }}
 """)
     files = {
         ROOT / "src/generated/uncertain_rest.rs": HEAD
-        + "//! Generated forms for independent measured inputs.\nuse crate::Float;\nuse crate::numeric_slope::std_devs;\nuse crate::uncertain::UncertainError;\nuse crate::naca6_thickness::Naca6Family;\nuse num_core::measured::{Measured, Uncertain};\n"
-        + "".join(src),
+        + "//! Generated forms for independent measured inputs.\n"
+        "use crate::Float;\nuse crate::numeric_slope::std_devs;\n"
+        "use crate::uncertain::UncertainError;\n"
+        "use crate::naca6_thickness::Naca6Family;\n"
+        "use num_core::measured::{Measured, Uncertain};\n" + "".join(src),
         ROOT / "tests/uncertain_rest.rs": HEAD + TEST_HEAD + "".join(tests),
     }
     stale = []
+    rustfmt = shutil.which("rustfmt")
+    if rustfmt is None:
+        msg = "rustfmt is required"
+        raise SystemExit(msg)
+    command = [rustfmt, "--edition", "2024", "--emit", "stdout"]
     for path, body in files.items():
         final = subprocess.run(
-            ["rustfmt", "--edition", "2024", "--emit", "stdout"],
+            command,
             input=body,
             capture_output=True,
             text=True,

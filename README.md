@@ -1278,3 +1278,60 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
+
+## Additional measured forms
+
+These independent-input forms use the units and valid ranges of their plain functions.
+Each takes measured inputs and returns the unchanged nominal value with its standard deviation.
+The generated forms are in `uncertain_rest`; their rustdoc includes executable examples.
+
+| Measured form | Plain function |
+| --- | --- |
+| `impact_pressure_gamma_u` | `impact_pressure_gamma` |
+| `impact_pressure_u` | `impact_pressure` |
+| `mach_from_impact_pressure_gamma_u` | `mach_from_impact_pressure_gamma` |
+| `mach_from_cas_u` | `mach_from_cas` |
+| `tas_from_mach_u` | `tas_from_mach` |
+| `mach_from_tas_u` | `mach_from_tas` |
+| `cas_from_tas_u` | `cas_from_tas` |
+| `eas_from_mach_u` | `eas_from_mach` |
+| `eas_from_tas_u` | `eas_from_tas` |
+| `tas_from_eas_u` | `tas_from_eas` |
+| `eas_from_cas_u` | `eas_from_cas` |
+| `dynamic_pressure_gamma_u` | `dynamic_pressure_gamma` |
+| `dynamic_pressure_u` | `dynamic_pressure` |
+| `dynamic_pressure_from_tas_u` | `dynamic_pressure_from_tas` |
+| `compressibility_ratio_u` | `compressibility_ratio` |
+| `static_temperature_u` | `static_temperature` |
+| `knots_to_ms_u` | `knots_to_ms` |
+| `feet_to_m_u` | `feet_to_m` |
+| `impact_pressure_at_altitude_u` | `impact_pressure_at_altitude` |
+| `cas_from_mach_at_altitude_u` | `cas_from_mach_at_altitude` |
+| `mach_from_cas_at_altitude_u` | `mach_from_cas_at_altitude` |
+| `tas_from_mach_at_altitude_u` | `tas_from_mach_at_altitude` |
+| `tas_from_cas_at_altitude_u` | `tas_from_cas_at_altitude` |
+| `cas_from_tas_at_altitude_u` | `cas_from_tas_at_altitude` |
+| `eas_from_cas_at_altitude_u` | `eas_from_cas_at_altitude` |
+| `dynamic_pressure_at_altitude_u` | `dynamic_pressure_at_altitude` |
+| `standard_atmosphere_u` | `standard_atmosphere` |
+| `geopotential_altitude_u` | `geopotential_altitude` |
+| `geometric_altitude_u` | `geometric_altitude` |
+| `pressure_altitude_u` | `pressure_altitude` |
+| `density_altitude_u` | `density_altitude` |
+| `prandtl_glauert_u` | `prandtl_glauert` |
+| `naca6_thickness_u` | `naca6_thickness` |
+| `naca6_leading_edge_radius_u` | `naca6_leading_edge_radius` |
+| `naca6_surface_u` | `naca6_surface` |
+| `sutherland_viscosity_u` | `sutherland_viscosity` |
+| `kinematic_viscosity_u` | `kinematic_viscosity` |
+| `reynolds_number_u` | `reynolds_number` |
+| `reynolds_per_length_u` | `reynolds_per_length` |
+| `lifting_line::lifting_line_u` | `lifting_line` |
+| `vlm::vlm_u` | `vlm` |
+
+Precision: short algebraic gradients use the analytic propagation helper. Other slopes
+use checked central differences in f64. The nominal result keeps its original bits.
+Solver forms require caller-owned nominal and f64 slope scratch buffers. Output fields
+carry marginal standard deviations; they do not describe output correlations.
+List-input solvers and sampled Thwaites integration require caller Monte Carlo; see
+the reasons in `docs/number-forms/` and [propagation method](docs/methods/uncertain.md#independent-numeric-propagation).
