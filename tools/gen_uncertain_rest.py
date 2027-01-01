@@ -63,6 +63,32 @@ def render(
         end = """    let [sd] = spread;
     Ok(Uncertain { value: plain_result, std_dev: T::from_f64(sd), warning })
 """
+    gradients = {
+        "knots_to_ms": "[1852.0 / 3600.0]",
+        "feet_to_m": "[3048.0 / 10000.0]",
+        "dynamic_pressure_from_tas": "[b * a, a * a / 2.0]",
+        "dynamic_pressure_gamma": "[c * b * a, c * a * a / 2.0, b * a * a / 2.0]",
+        "dynamic_pressure": "[(7.0 / 5.0) * b * a, (7.0 / 10.0) * a * a]",
+        "kinematic_viscosity": "[1.0 / b, -a / (b * b)]",
+        "reynolds_number": "[b * c / d, a * c / d, a * b / d, -a * b * c / (d * d)]",
+        "geopotential_altitude": "[b * b / ((b + a) * (b + a)), a * a / ((b + a) * (b + a))]",
+        "geometric_altitude": "[b * b / ((b - a) * (b - a)), -a * a / ((b - a) * (b - a))]",
+    }
+    analytic = ""
+    binding = "spread"
+    if name in gradients:
+        binding = "numeric_spread"
+        variables = ", ".join("abcd"[: len(real)])
+        analytic = f"""
+    let _ = numeric_spread;
+    let [{variables}] = [{", ".join(p + ".value().to_f64()" for p in real)}];
+    let spread = [crate::numeric_slope::analytic_std_dev(
+        &{gradients[name]},
+        &[{", ".join(chr(34) + p + chr(34) for p in real)}],
+        &[{variables}],
+        &[{", ".join(p + ".std_dev().to_f64()" for p in real)}],
+    )?];
+"""
     names = ", ".join(f'"{p}"' for p in real)
     src = f"""
 /// [`{name}`]({path}) for independent measured inputs, with first-order standard deviation.
@@ -84,13 +110,13 @@ def render(
 /// ```
 pub fn {name}_u<T: Float>({args}) -> Result<{output}, UncertainError> {{
     let plain_result = {path}({plain})?;
-    let (spread, warning) = std_devs(
+    let ({binding}, warning) = std_devs(
         |[{", ".join(real)}]: &[f64; {len(real)}]| {call},
         &[{names}],
         &[{", ".join(p + ".value().to_f64()" for p in real)}],
         &[{", ".join(p + ".std_dev().to_f64()" for p in real)}],
     )?;
-{end}}}
+{analytic}{end}}}
 """
     ids = {p: f"a{i}" for i, (p, ty) in enumerate(params) if ty == "T"}
     plain_test = ", ".join(

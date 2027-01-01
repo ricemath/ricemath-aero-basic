@@ -8,3 +8,4 @@ Generated 39 scalar/fixed-array wrappers and Monte Carlo tests. Adding the suppl
 All 39 generated Monte Carlo tests pass, including plain-value bit checks. Four list-input functions have explicit caller-Monte-Carlo reasons. Adding two scalar solver wrappers.
 Slope edge/corner tests pass. Bibliography and specs pass for generated forms. Fixed unused import; added generic caller-buffer solver forms and exact-number compliance.
 Running 41 Monte Carlo cases after scalar solver additions. Updating generated number-form indexes and checking lint, bibliography and language coverage.
+40/41 Monte Carlo cases passed; recovery factor 1 sat on its upper bound. Moved its example to 0.8 without changing tolerance. Adding short analytic gradients through the existing propagation helper.

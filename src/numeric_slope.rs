@@ -115,6 +115,27 @@ pub(crate) fn std_devs<const N: usize, const M: usize>(
     }
 }
 
+/// Apply the existing analytic independent-input propagation rule.
+pub(crate) fn analytic_std_dev<const N: usize>(
+    gradient: &[f64; N],
+    names: &[&'static str; N],
+    values: &[f64; N],
+    std_devs: &[f64; N],
+) -> Result<f64, crate::uncertain::UncertainError> {
+    let inputs = crate::uncertain::Inputs {
+        names: *names,
+        values: *values,
+        std_devs: *std_devs,
+        ranges: core::array::from_fn(|_| crate::uncertain::Range {
+            lo: f64::NEG_INFINITY,
+            hi: f64::INFINITY,
+            lo_open: false,
+        }),
+    };
+    let corr = core::array::from_fn(|i| core::array::from_fn(|j| if i == j { 1.0 } else { 0.0 }));
+    crate::uncertain::std_dev_of_output(gradient, &inputs, &corr, false)
+}
+
 #[cfg(test)]
 mod tests {
     use super::{slope, std_devs};

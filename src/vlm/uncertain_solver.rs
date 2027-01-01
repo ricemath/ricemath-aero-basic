@@ -30,6 +30,12 @@ use crate::uncertain::{Measured, Uncertain, UncertainError};
 /// let r = vlm_u(m(8.0, 0.008), m(0.4, 0.0004), m(0.2, 0.0002), m(0.1, 0.0001), 4, &mut [0.0; 20], &mut [0.0; 20]).unwrap();
 /// assert!(r[0].std_dev >= 0.0);
 /// ```
+///
+/// # References
+///
+/// Method: `docs/methods/uncertain.md#independent-numeric-propagation`.
+///
+/// Complete: the method page gives the derivation from stated equations.
 pub fn vlm_u<T: Float>(
     aspect_ratio: Measured<T>,
     taper: Measured<T>,
