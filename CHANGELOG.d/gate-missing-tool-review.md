@@ -1,0 +1,1 @@
+- Update the Excel gate regression test to require the exact missing-tool diagnostic and exit status for tsc, eslint and prettier.

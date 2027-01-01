@@ -1,0 +1,1 @@
+- The gate reports all missing prerequisite tools at startup and fails instead of skipping tool-dependent checks. Standalone language gates also fail when their compiler is absent.

@@ -43,6 +43,11 @@ fn go_in(folder: &Path, args: &[&str]) -> (bool, String) {
 #[test]
 fn go_module_builds_and_vets_alone_with_default_tags() {
     if Command::new("go").arg("version").output().is_err() {
+        assert_ne!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref(),
+            Ok("1"),
+            "MISSING TOOL: go"
+        );
         eprintln!("go is not installed; the module-alone test is skipped");
         return;
     }
@@ -72,6 +77,11 @@ fn go_module_builds_and_vets_alone_with_default_tags() {
 #[test]
 fn cgo_package_needs_the_tag_ricemath_capi() {
     if Command::new("go").arg("version").output().is_err() {
+        assert_ne!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref(),
+            Ok("1"),
+            "MISSING TOOL: go"
+        );
         eprintln!("go is not installed; the tag test is skipped");
         return;
     }

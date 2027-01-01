@@ -86,7 +86,7 @@ await test("gate rejects missing tools and malformed lint exceptions", async ():
       { encoding: "utf8", timeout: 5000 },
     );
     assert.equal(result.status, 1);
-    assert.match(result.stderr, new RegExp(`required tool ${tool}`));
+    assert.equal(result.stderr, `MISSING TOOL: ${tool}\n`);
   }
   assert.ok(
     gate.includes("eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests"),
