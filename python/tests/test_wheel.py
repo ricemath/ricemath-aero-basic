@@ -4,6 +4,7 @@
 import importlib.machinery
 import importlib.metadata
 import re
+import struct
 import tomllib
 from pathlib import Path
 
@@ -31,6 +32,10 @@ def test_both_layers_load_the_files_of_the_wheel() -> None:
     library = Path(vars(vars(ctypes_layer)["LIB"])["_name"])  # the path that ctypes loaded
     assert library.parent == PACKAGE / "_lib"
     assert pyo3.__version__ == ctypes_layer.__version__
+    args = (0.12, 0.3, 0)
+    assert struct.pack("d", aero.naca4_thickness(*args)) == struct.pack(
+        "d", pyo3.naca4_thickness(*args)
+    )
 
 
 def test_the_wheel_is_abi3_and_has_types_and_licences() -> None:

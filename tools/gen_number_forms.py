@@ -21,10 +21,10 @@ from __future__ import annotations
 
 import ast
 import re
+import runpy
 import sys
 from fractions import Fraction
 from functools import cache
-from operator import add, mul, sub, truediv
 from pathlib import Path
 from typing import NamedTuple
 
@@ -48,7 +48,7 @@ FUNCTION = re.compile(r"^pub (?:const )?fn (\w+)(<[^(]*>)?\(", re.MULTILINE)
 WHOLE = {"u8", "u16", "u32", "u64", "u128", "usize", "i8", "i16", "i32", "i64", "i128", "isize"}
 KNOWN = {"Result", "Option", "Error", "Some", "None", "Self"}
 METHODS = {ast.Add: "add", ast.Sub: "sub", ast.Mult: "mul", ast.Div: "div"}
-EXACT = {ast.Add: add, ast.Sub: sub, ast.Mult: mul, ast.Div: truediv}
+NUMBER_OF = runpy.run_path(str(ROOT / "tools/gen_capi_number_forms.py"))["number_of"]
 BIG = "9_007_199_254_740_993_i64"
 LIMIT = 2**63
 WIDTH = 100
@@ -143,15 +143,9 @@ def read_module(module: str) -> list[Function]:
 
 def number(text: str) -> Fraction | None:
     """Return the exact value of a decimal text or of a calculation with decimal texts."""
-
-    def value(node: ast.expr) -> Fraction:
-        if isinstance(node, ast.BinOp) and type(node.op) in EXACT:
-            return EXACT[type(node.op)](value(node.left), value(node.right))
-        return Fraction(ast.get_source_segment(plain, node) or "")
-
     plain = re.sub(r"_|f64", "", text).strip()
     try:
-        return value(ast.parse(plain, mode="eval").body)
+        return NUMBER_OF(plain)
     except (SyntaxError, ValueError):
         return None
 
