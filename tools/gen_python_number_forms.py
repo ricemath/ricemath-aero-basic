@@ -52,7 +52,7 @@ def build() -> dict[Path, str]:
         real = [
             p.arg
             for p in node.args.args
-            if any(
+            if p.annotation is not None and any(
                 word in ast.unparse(p.annotation)
                 for word in ("float", "Real", "Number", "Fraction", "Matrix", "Sequence")
             )

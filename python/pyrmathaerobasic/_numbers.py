@@ -10,7 +10,7 @@ from collections.abc import Callable
 from fractions import Fraction
 from importlib import import_module
 from types import ModuleType
-from typing import Any
+from typing import Any, cast
 
 from . import _types
 
@@ -33,7 +33,7 @@ def _leaves(value: object) -> list[Any]:
         return _leaves(value.tolist())
     numpy = sys.modules.get("numpy")
     if numpy is not None and isinstance(value, numpy.ndarray):
-        return list(value.flat)
+        return list(cast("Any", value).flat)
     if isinstance(value, (list, tuple)):
         return [leaf for item in value for leaf in _leaves(item)]
     return [value]
@@ -46,7 +46,8 @@ def _checked_float(value: object, *, single: bool = False) -> object:
         raise TypeError(message)
     if isinstance(value, (list, tuple)):
         converted = [_checked_float(v, single=single) for v in value]
-        return type(value)(*converted) if hasattr(value, "_fields") else type(value)(converted)
+        constructor = cast("Callable[..., object]", type(value))
+        return constructor(*converted) if hasattr(value, "_fields") else constructor(converted)
     if isinstance(value, (int, Fraction)):
         result = float(value)
         if value.denominator == 1 and int(result) != value:
@@ -68,7 +69,7 @@ def _ratio_call(
     name: str, values: tuple, real: list[str], params: list[str], *, exact: bool
 ) -> object:
     """Call the C ratio form using caller-owned input and output storage."""
-    lowlevel = import_module(__package__ + "._ctypes")
+    lowlevel = import_module("._ctypes", package=__package__)
 
     result_type = vars(lowlevel)["_SCALAR"][name][1]
     count = 1 if result_type is float else len(result_type.__annotations__)
@@ -139,5 +140,5 @@ def _wrap(
         )
         return getattr(layer, name + ("_f32" if single else ""))(*converted)
 
-    call.__signature__ = signature
+    setattr(call, "__signature__", signature)
     return call
