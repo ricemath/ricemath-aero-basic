@@ -1,0 +1,40 @@
+# Copyright (c) 2026 Kevin J. Rice
+"""Given Python number types, dispatch preserves plain bits and checks exact inputs."""
+
+from fractions import Fraction
+
+import pytest
+import pyrmathaerobasic as aero
+
+
+def test_exact_result() -> None:
+    """Integral and fractional arguments select the exact geometric altitude formula."""
+    assert aero.geopotential_altitude(10, 100) == Fraction(100, 11)
+    assert isinstance(aero.geopotential_altitude(10, 100), Fraction)
+    assert aero.geopotential_altitude(Fraction(1, 2), 100) == Fraction(100, 201)
+
+
+def test_rounded_integer_is_checked() -> None:
+    """A rounded form refuses the first integer above the consecutive binary64 range."""
+    with pytest.raises((ValueError, OverflowError, aero.InvalidInputError)):
+        aero.joukowski_cp(2**53 + 1, 0, 0, 0)
+    with pytest.raises((ValueError, OverflowError)):
+        aero.geopotential_altitude(2**53 + 1, 100.0)
+
+
+def test_bool_and_zero_denominator() -> None:
+    """Boolean real arguments and zero denominators cannot silently reach floating math."""
+    with pytest.raises(TypeError):
+        aero.naca4_thickness(True, 0.3, 0)
+    with pytest.raises(ZeroDivisionError):
+        aero.geopotential_altitude(Fraction(1, 0), 100)
+
+
+def test_numpy_dispatch() -> None:
+    """All single-precision real arguments select the existing f32 backend."""
+    import numpy as np
+
+    args = (np.float32(0.12), np.float32(0.3), 0)
+    assert aero.naca4_thickness(*args) == aero.naca4_thickness_f32(*args)
+    with pytest.raises((ValueError, OverflowError)):
+        aero.geopotential_altitude_f32(1e40, 1e40)
