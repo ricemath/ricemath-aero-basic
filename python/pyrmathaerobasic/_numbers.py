@@ -101,11 +101,10 @@ def _wrap(
     name: str,
     suffix: str,
     layer: ModuleType,
-    params: list[str],
     spec: tuple[list[str], list[str], str],
 ) -> Callable:
     """Preserve the plain backend and dispatch only the real argument types."""
-    params, real, ratio = spec
+    params, real, ratio = spec[:3]
     function = getattr(layer, name + suffix)
     signature = inspect.Signature(
         [inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD) for p in params]

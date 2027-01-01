@@ -39,9 +39,9 @@ These interfaces retain the existing float bindings where present.
 | `naca4_thickness_batch` | f32, integer, ratio | No present Python binding for this interface. |
 | `naca4_camber_batch` | f32, integer, ratio | No present Python binding for this interface. |
 | `elliptic_wing_batch` | f32, integer, ratio | No present Python binding for this interface. |
-| `naca4_nodes` | integer, ratio | The C binding needs converted list, callback or structure storage; no library allocation. |
+| `naca4_nodes` | integer, ratio | Converted list, callback or structure storage needs caller buffers in C. |
 | `force_scalar_kernel` | f32, integer, ratio | No present Python binding for this interface. |
-| `thwaites_theta` | integer, ratio | The C binding needs converted list, callback or structure storage; no library allocation. |
+| `thwaites_theta` | integer, ratio | Converted list, callback or structure storage needs caller buffers in C. |
 | `sutherland_viscosity` | f32, integer, ratio | No present Python binding for this interface. |
 | `kinematic_viscosity` | f32, integer, ratio | No present Python binding for this interface. |
 | `reynolds_number` | f32, integer, ratio | No present Python binding for this interface. |
