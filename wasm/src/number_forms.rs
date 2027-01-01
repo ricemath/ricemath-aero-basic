@@ -8,7 +8,7 @@ use ricemath_aero_basic_capi::number_forms::{self as forms, RmRatio};
 macro_rules! form_real {
     ($f:path, $n:literal, $d:ident, $out:ident, ($($a:expr),*)) => {{
         let mut o = [0.0_f64; $n];
-        // SAFETY: `o` has room for the results of this function and `$d` is a live record.
+        // SAFETY: `o` has room for the results and `$d` is a live record.
         let status = unsafe { $f($($a,)* o.as_mut_ptr(), $d) };
         Some(keep_real(status, &o, $out))
     }};
@@ -25,24 +25,37 @@ macro_rules! form_exact {
 }
 /// Keeps the `f64` results of a call that worked.
 #[rustfmt::skip]
-fn keep_real(status: i32, o: &[f64], out: &mut Vec<f64>) -> i32 { if status == 0 { out.extend(o); } status }
+fn keep_real(status: i32, o: &[f64], out: &mut Vec<f64>) -> i32 {
+    if status == 0 { out.extend(o); }
+    status
+}
 /// Keeps the exact result of a call that worked.
 #[rustfmt::skip]
-fn keep_exact(status: i32, e: &RmRatio, x: &mut Vec<i64>) -> i32 { if status == 0 { x.extend([e.num, e.den]); } status }
+fn keep_exact(status: i32, e: &RmRatio, x: &mut Vec<i64>) -> i32 {
+    if status == 0 { x.extend([e.num, e.den]); }
+    status
+}
 #[rustfmt::skip]
 fn whole(a: &[i64], at: usize) -> i64 { a.get(at).copied().unwrap_or(0) }
 #[rustfmt::skip]
-fn ratio(a: &[i64], at: usize) -> RmRatio { RmRatio { num: whole(a, at), den: whole(a, at + 1) } }
+fn ratio(a: &[i64], at: usize) -> RmRatio {
+    RmRatio { num: whole(a, at), den: whole(a, at + 1) }
+}
 #[rustfmt::skip]
-fn code(a: &[i64], at: usize) -> i32 { a.get(at).and_then(|v| i32::try_from(*v).ok()).unwrap_or(-1) }
+fn code(a: &[i64], at: usize) -> i32 {
+    a.get(at).and_then(|v| i32::try_from(*v).ok()).unwrap_or(-1)
+}
 #[rustfmt::skip]
-fn count(a: &[i64], at: usize) -> u32 { a.get(at).and_then(|v| u32::try_from(*v).ok()).unwrap_or(u32::MAX) }
+fn count(a: &[i64], at: usize) -> u32 {
+    a.get(at).and_then(|v| u32::try_from(*v).ok()).unwrap_or(u32::MAX)
+}
 
 #[rustfmt::skip]
 const LENGTHS_RATIO: [usize; 79] = [0, 5, 6, 9, 3, 6, 6, 8, 0, 6, 4, 6, 0, 0, 0, 6, 5, 0, 0, 6, 2, 2, 2, 2, 2, 2, 2, 4, 0, 0, 0, 5, 0, 6, 2, 2, 4, 4, 2, 2, 4, 6, 4, 6, 4, 4, 4, 4, 4, 6, 6, 4, 4, 4, 4, 6, 4, 4, 2, 6, 6, 2, 2, 4, 4, 4, 4, 4, 4, 4, 4, 8, 4, 8, 8, 5, 0, 3, 9];
 /// Runs function number `f` in the `ratio` form: `None` for a wrong call.
 #[rustfmt::skip]
-pub(crate) fn run_ratio(f: usize, a: &[i64], out: &mut Vec<f64>, x: &mut Vec<i64>, d: &mut RmAerobasicErrorDetail) -> Option<i32> {
+pub(crate) fn run_ratio(f: usize, a: &[i64], out: &mut Vec<f64>,
+    x: &mut Vec<i64>, d: &mut RmAerobasicErrorDetail) -> Option<i32> {
     out.clear();
     x.clear();
     if LENGTHS_RATIO.get(f) != Some(&a.len()) { return None; }
@@ -122,7 +135,8 @@ pub(crate) fn run_ratio(f: usize, a: &[i64], out: &mut Vec<f64>, x: &mut Vec<i64
 const LENGTHS_I64: [usize; 79] = [0, 3, 3, 5, 2, 3, 3, 4, 0, 3, 2, 3, 0, 0, 0, 3, 3, 0, 0, 3, 1, 1, 1, 1, 1, 1, 1, 2, 0, 0, 0, 3, 0, 3, 1, 1, 2, 2, 1, 1, 2, 3, 2, 3, 2, 2, 2, 2, 2, 3, 3, 2, 2, 2, 2, 3, 2, 2, 1, 3, 3, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 4, 2, 4, 4, 3, 0, 2, 5];
 /// Runs function number `f` in the `i64` form: `None` for a wrong call.
 #[rustfmt::skip]
-pub(crate) fn run_i64(f: usize, a: &[i64], out: &mut Vec<f64>, x: &mut Vec<i64>, d: &mut RmAerobasicErrorDetail) -> Option<i32> {
+pub(crate) fn run_i64(f: usize, a: &[i64], out: &mut Vec<f64>,
+    x: &mut Vec<i64>, d: &mut RmAerobasicErrorDetail) -> Option<i32> {
     out.clear();
     x.clear();
     if LENGTHS_I64.get(f) != Some(&a.len()) { return None; }
