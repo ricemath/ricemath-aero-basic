@@ -105,3 +105,24 @@ def test_indexed_scalar_examples(row: dict[str, str]) -> None:
         else:
             assert answer == expected
     assert list(inspect.signature(function).parameters) == params
+
+
+@pytest.mark.parametrize(
+    "row",
+    [r for r in INDEX if r["function"] in SPECS and SPECS[r["function"]][2] == "rounded"],
+    ids=lambda r: r["function"],
+)
+def test_each_rounded_form_checks_large_integers(row: dict[str, str]) -> None:
+    """Every rounded scalar ratio route rejects an unrepresentable integral input."""
+    name = row["function"]
+    params, real, _ratio = SPECS[name][:3]
+    flags = {"TrailingEdge::Open": 0, "TrailingEdge::Closed": 1}
+    args = []
+    for param, text in zip(params, row["example"].split(", "), strict=True):
+        if param in real:
+            args.append(Fraction(2**53 + 1) if param == real[0] else _number(text))
+        else:
+            flag = re.sub(r"(?:crate::)?Naca6Family::S(\d+)", r"\1", text)
+            args.append(flags[flag] if flag in flags else int(flag))
+    with pytest.raises((ValueError, OverflowError, aero.InvalidInputError)):
+        getattr(aero, name)(*args)

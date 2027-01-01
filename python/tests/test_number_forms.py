@@ -6,6 +6,7 @@ from fractions import Fraction
 import numpy as np
 import pyrmathaerobasic as aero
 import pytest
+from support import outcome, rows
 from test_docs import run
 
 
@@ -43,3 +44,17 @@ def test_numpy_dispatch() -> None:
 def test_import_does_not_import_numpy() -> None:
     """A fresh import of the package leaves NumPy unloaded."""
     assert run("import sys; import pyrmathaerobasic; print('numpy' in sys.modules)") == "False\n"
+
+
+def test_plain_package_fixture_bits() -> None:
+    """All plain package calls retain every fixture result bit and error of the Rust core."""
+    differences = [row for row in rows() if outcome(aero, row) != (row[5], int(row[6]), row[7])]
+    assert not differences
+
+
+def test_large_exact_integer_and_zero_divisor() -> None:
+    """The exact route keeps large integers and refuses a zero divisor through the core."""
+    big = 2**53 + 1
+    assert aero.geopotential_altitude(big, 1) == Fraction(big, big + 1)
+    with pytest.raises(aero.InvalidInputError):
+        aero.thwaites_lambda(Fraction(1), Fraction(0), Fraction(1))

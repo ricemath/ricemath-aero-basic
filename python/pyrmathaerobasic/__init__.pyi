@@ -1,8 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 from collections.abc import Callable, Sequence
 from fractions import Fraction
-from typing import SupportsFloat
-from typing import Protocol, TypeAlias, overload
+from typing import Protocol, SupportsFloat, TypeAlias, overload
 
 from . import _types
 
