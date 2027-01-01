@@ -11,8 +11,8 @@ fn rm_aerobasic_naca4_thickness_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_naca4_thickness(
-            0.12_f64,
-            0.3_f64,
+            f64::from_bits(0x3fbe_b851_eb85_1eb8),
+            f64::from_bits(0x3fd3_3333_3333_3333),
             0,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
@@ -22,8 +22,8 @@ fn rm_aerobasic_naca4_thickness_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_naca4_thickness_f32(
-            0.12_f32,
-            0.3_f32,
+            f32::from_bits(0x3df5_c28f),
+            f32::from_bits(0x3e99_999a),
             0,
             small.as_mut_ptr(),
             core::ptr::null_mut(),
@@ -49,6 +49,10 @@ fn rm_aerobasic_naca4_thickness_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_naca4_thickness_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -83,9 +87,9 @@ fn rm_aerobasic_naca4_camber_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_naca4_camber(
-            0.02_f64,
-            0.4_f64,
-            0.4_f64,
+            f64::from_bits(0x3f94_7ae1_47ae_147b),
+            f64::from_bits(0x3fd9_9999_9999_999a),
+            f64::from_bits(0x3fd9_9999_9999_999a),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -94,9 +98,9 @@ fn rm_aerobasic_naca4_camber_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_naca4_camber_f32(
-            0.02_f32,
-            0.4_f32,
-            0.4_f32,
+            f32::from_bits(0x3ca3_d70a),
+            f32::from_bits(0x3ecc_cccd),
+            f32::from_bits(0x3ecc_cccd),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -121,6 +125,10 @@ fn rm_aerobasic_naca4_camber_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_naca4_camber_integer_example() {
+    let mut plain = [0.0_f64; 2];
     let mut out = [0.0_f64; 2];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -155,10 +163,10 @@ fn rm_aerobasic_naca4_surface_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_naca4_surface(
-            0.0_f64,
-            0.0_f64,
-            0.12_f64,
-            0.3_f64,
+            f64::from_bits(0x0000_0000_0000_0000),
+            f64::from_bits(0x0000_0000_0000_0000),
+            f64::from_bits(0x3fbe_b851_eb85_1eb8),
+            f64::from_bits(0x3fd3_3333_3333_3333),
             0,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
@@ -168,10 +176,10 @@ fn rm_aerobasic_naca4_surface_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_naca4_surface_f32(
-            0.0_f32,
-            0.0_f32,
-            0.12_f32,
-            0.3_f32,
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x3df5_c28f),
+            f32::from_bits(0x3e99_999a),
             0,
             small.as_mut_ptr(),
             core::ptr::null_mut(),
@@ -199,6 +207,10 @@ fn rm_aerobasic_naca4_surface_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_naca4_surface_integer_example() {
+    let mut plain = [0.0_f64; 4];
     let mut out = [0.0_f64; 4];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -236,13 +248,18 @@ fn rm_aerobasic_naca4_thickness_max_examples() {
     let mut small = [0.0_f32; 2];
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
-        c::rm_aerobasic_naca4_thickness_max(0.12_f64, 0, plain.as_mut_ptr(), core::ptr::null_mut())
+        c::rm_aerobasic_naca4_thickness_max(
+            f64::from_bits(0x3fbe_b851_eb85_1eb8),
+            0,
+            plain.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(plain_code, 0);
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_naca4_thickness_max_f32(
-            0.12_f32,
+            f32::from_bits(0x3df5_c28f),
             0,
             small.as_mut_ptr(),
             core::ptr::null_mut(),
@@ -267,6 +284,10 @@ fn rm_aerobasic_naca4_thickness_max_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_naca4_thickness_max_integer_example() {
+    let mut plain = [0.0_f64; 2];
     let mut out = [0.0_f64; 2];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -294,9 +315,9 @@ fn rm_aerobasic_joukowski_point_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_joukowski_point(
-            0.1_f64,
-            0.0_f64,
-            0.0_f64,
+            f64::from_bits(0x3fb9_9999_9999_999a),
+            f64::from_bits(0x0000_0000_0000_0000),
+            f64::from_bits(0x0000_0000_0000_0000),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -305,9 +326,9 @@ fn rm_aerobasic_joukowski_point_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_joukowski_point_f32(
-            0.1_f32,
-            0.0_f32,
-            0.0_f32,
+            f32::from_bits(0x3dcc_cccd),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x0000_0000),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -332,6 +353,10 @@ fn rm_aerobasic_joukowski_point_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_joukowski_point_integer_example() {
+    let mut plain = [0.0_f64; 2];
     let mut out = [0.0_f64; 2];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -366,9 +391,9 @@ fn rm_aerobasic_joukowski_lift_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_joukowski_lift(
-            0.0_f64,
-            0.0_f64,
-            0.0_f64,
+            f64::from_bits(0x0000_0000_0000_0000),
+            f64::from_bits(0x0000_0000_0000_0000),
+            f64::from_bits(0x0000_0000_0000_0000),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -377,9 +402,9 @@ fn rm_aerobasic_joukowski_lift_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_joukowski_lift_f32(
-            0.0_f32,
-            0.0_f32,
-            0.0_f32,
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x0000_0000),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -404,6 +429,10 @@ fn rm_aerobasic_joukowski_lift_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_joukowski_lift_integer_example() {
+    let mut plain = [0.0_f64; 3];
     let mut out = [0.0_f64; 3];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -438,10 +467,10 @@ fn rm_aerobasic_joukowski_cp_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_joukowski_cp(
-            0.1_f64,
-            0.0_f64,
-            0.1_f64,
-            1.0_f64,
+            f64::from_bits(0x3fb9_9999_9999_999a),
+            f64::from_bits(0x0000_0000_0000_0000),
+            f64::from_bits(0x3fb9_9999_9999_999a),
+            f64::from_bits(0x3ff0_0000_0000_0000),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -450,10 +479,10 @@ fn rm_aerobasic_joukowski_cp_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_joukowski_cp_f32(
-            0.1_f32,
-            0.0_f32,
-            0.1_f32,
-            1.0_f32,
+            f32::from_bits(0x3dcc_cccd),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x3dcc_cccd),
+            f32::from_bits(0x3f80_0000),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -479,6 +508,10 @@ fn rm_aerobasic_joukowski_cp_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_joukowski_cp_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -515,9 +548,9 @@ fn rm_aerobasic_elliptic_wing_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_elliptic_wing(
-            8.0_f64,
-            6.0_f64,
-            0.1_f64,
+            f64::from_bits(0x4020_0000_0000_0000),
+            f64::from_bits(0x4018_0000_0000_0000),
+            f64::from_bits(0x3fb9_9999_9999_999a),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -526,9 +559,9 @@ fn rm_aerobasic_elliptic_wing_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_elliptic_wing_f32(
-            8.0_f32,
-            6.0_f32,
-            0.1_f32,
+            f32::from_bits(0x4100_0000),
+            f32::from_bits(0x40c0_0000),
+            f32::from_bits(0x3dcc_cccd),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -553,6 +586,10 @@ fn rm_aerobasic_elliptic_wing_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_elliptic_wing_integer_example() {
+    let mut plain = [0.0_f64; 2];
     let mut out = [0.0_f64; 2];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -587,8 +624,8 @@ fn rm_aerobasic_naca5_constants_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_naca5_constants(
-            0.3_f64,
-            0.15_f64,
+            f64::from_bits(0x3fd3_3333_3333_3333),
+            f64::from_bits(0x3fc3_3333_3333_3333),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -597,8 +634,8 @@ fn rm_aerobasic_naca5_constants_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_naca5_constants_f32(
-            0.3_f32,
-            0.15_f32,
+            f32::from_bits(0x3e99_999a),
+            f32::from_bits(0x3e19_999a),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -622,6 +659,10 @@ fn rm_aerobasic_naca5_constants_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_naca5_constants_integer_example() {
+    let mut plain = [0.0_f64; 2];
     let mut out = [0.0_f64; 2];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -649,9 +690,9 @@ fn rm_aerobasic_naca5_camber_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_naca5_camber(
-            0.3_f64,
-            0.15_f64,
-            0.15_f64,
+            f64::from_bits(0x3fd3_3333_3333_3333),
+            f64::from_bits(0x3fc3_3333_3333_3333),
+            f64::from_bits(0x3fc3_3333_3333_3333),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -660,9 +701,9 @@ fn rm_aerobasic_naca5_camber_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_naca5_camber_f32(
-            0.3_f32,
-            0.15_f32,
-            0.15_f32,
+            f32::from_bits(0x3e99_999a),
+            f32::from_bits(0x3e19_999a),
+            f32::from_bits(0x3e19_999a),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -687,6 +728,10 @@ fn rm_aerobasic_naca5_camber_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_naca5_camber_integer_example() {
+    let mut plain = [0.0_f64; 2];
     let mut out = [0.0_f64; 2];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -721,10 +766,10 @@ fn rm_aerobasic_naca5_surface_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_naca5_surface(
-            0.3_f64,
-            0.15_f64,
-            0.12_f64,
-            0.3_f64,
+            f64::from_bits(0x3fd3_3333_3333_3333),
+            f64::from_bits(0x3fc3_3333_3333_3333),
+            f64::from_bits(0x3fbe_b851_eb85_1eb8),
+            f64::from_bits(0x3fd3_3333_3333_3333),
             0,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
@@ -734,10 +779,10 @@ fn rm_aerobasic_naca5_surface_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_naca5_surface_f32(
-            0.3_f32,
-            0.15_f32,
-            0.12_f32,
-            0.3_f32,
+            f32::from_bits(0x3e99_999a),
+            f32::from_bits(0x3e19_999a),
+            f32::from_bits(0x3df5_c28f),
+            f32::from_bits(0x3e99_999a),
             0,
             small.as_mut_ptr(),
             core::ptr::null_mut(),
@@ -757,8 +802,8 @@ fn rm_aerobasic_naca5_reflex_camber_examples() {
     let plain_code = unsafe {
         c::rm_aerobasic_naca5_reflex_camber(
             221,
-            0.3_f64,
-            0.5_f64,
+            f64::from_bits(0x3fd3_3333_3333_3333),
+            f64::from_bits(0x3fe0_0000_0000_0000),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -768,8 +813,8 @@ fn rm_aerobasic_naca5_reflex_camber_examples() {
     let small_code = unsafe {
         c::rm_aerobasic_naca5_reflex_camber_f32(
             221,
-            0.3_f32,
-            0.5_f32,
+            f32::from_bits(0x3e99_999a),
+            f32::from_bits(0x3f00_0000),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -794,6 +839,10 @@ fn rm_aerobasic_naca5_reflex_camber_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_naca5_reflex_camber_integer_example() {
+    let mut plain = [0.0_f64; 2];
     let mut out = [0.0_f64; 2];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -829,9 +878,9 @@ fn rm_aerobasic_naca5_reflex_surface_examples() {
     let plain_code = unsafe {
         c::rm_aerobasic_naca5_reflex_surface(
             221,
-            0.3_f64,
-            0.12_f64,
-            0.3_f64,
+            f64::from_bits(0x3fd3_3333_3333_3333),
+            f64::from_bits(0x3fbe_b851_eb85_1eb8),
+            f64::from_bits(0x3fd3_3333_3333_3333),
             0,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
@@ -842,9 +891,9 @@ fn rm_aerobasic_naca5_reflex_surface_examples() {
     let small_code = unsafe {
         c::rm_aerobasic_naca5_reflex_surface_f32(
             221,
-            0.3_f32,
-            0.12_f32,
-            0.3_f32,
+            f32::from_bits(0x3e99_999a),
+            f32::from_bits(0x3df5_c28f),
+            f32::from_bits(0x3e99_999a),
             0,
             small.as_mut_ptr(),
             core::ptr::null_mut(),
@@ -863,9 +912,9 @@ fn rm_aerobasic_naca6_mean_line_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_naca6_mean_line(
-            0.8_f64,
-            0.4_f64,
-            0.5_f64,
+            f64::from_bits(0x3fe9_9999_9999_999a),
+            f64::from_bits(0x3fd9_9999_9999_999a),
+            f64::from_bits(0x3fe0_0000_0000_0000),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -874,9 +923,9 @@ fn rm_aerobasic_naca6_mean_line_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_naca6_mean_line_f32(
-            0.8_f32,
-            0.4_f32,
-            0.5_f32,
+            f32::from_bits(0x3f4c_cccd),
+            f32::from_bits(0x3ecc_cccd),
+            f32::from_bits(0x3f00_0000),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -901,6 +950,10 @@ fn rm_aerobasic_naca6_mean_line_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_naca6_mean_line_integer_example() {
+    let mut plain = [0.0_f64; 2];
     let mut out = [0.0_f64; 2];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -934,12 +987,20 @@ fn rm_aerobasic_naca6_mean_line_g_h_examples() {
     let mut small = [0.0_f32; 2];
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
-        c::rm_aerobasic_naca6_mean_line_g_h(0.8_f64, plain.as_mut_ptr(), core::ptr::null_mut())
+        c::rm_aerobasic_naca6_mean_line_g_h(
+            f64::from_bits(0x3fe9_9999_9999_999a),
+            plain.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(plain_code, 0);
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
-        c::rm_aerobasic_naca6_mean_line_g_h_f32(0.8_f32, small.as_mut_ptr(), core::ptr::null_mut())
+        c::rm_aerobasic_naca6_mean_line_g_h_f32(
+            f32::from_bits(0x3f4c_cccd),
+            small.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(small_code, 0);
     for (a, b) in plain.iter().zip(small) {
@@ -959,6 +1020,10 @@ fn rm_aerobasic_naca6_mean_line_g_h_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_naca6_mean_line_g_h_integer_example() {
+    let mut plain = [0.0_f64; 2];
     let mut out = [0.0_f64; 2];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -986,8 +1051,8 @@ fn rm_aerobasic_naca6_thickness_examples() {
     let plain_code = unsafe {
         c::rm_aerobasic_naca6_thickness(
             64,
-            0.12_f64,
-            0.4_f64,
+            f64::from_bits(0x3fbe_b851_eb85_1eb8),
+            f64::from_bits(0x3fd9_9999_9999_999a),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -997,8 +1062,8 @@ fn rm_aerobasic_naca6_thickness_examples() {
     let small_code = unsafe {
         c::rm_aerobasic_naca6_thickness_f32(
             64,
-            0.12_f32,
-            0.4_f32,
+            f32::from_bits(0x3df5_c28f),
+            f32::from_bits(0x3ecc_cccd),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -1023,6 +1088,10 @@ fn rm_aerobasic_naca6_thickness_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_naca6_thickness_integer_example() {
+    let mut plain = [0.0_f64; 2];
     let mut out = [0.0_f64; 2];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -1058,7 +1127,7 @@ fn rm_aerobasic_naca6_leading_edge_radius_examples() {
     let plain_code = unsafe {
         c::rm_aerobasic_naca6_leading_edge_radius(
             63,
-            0.09_f64,
+            f64::from_bits(0x3fb7_0a3d_70a3_d70a),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -1068,7 +1137,7 @@ fn rm_aerobasic_naca6_leading_edge_radius_examples() {
     let small_code = unsafe {
         c::rm_aerobasic_naca6_leading_edge_radius_f32(
             63,
-            0.09_f32,
+            f32::from_bits(0x3db8_51ec),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -1092,6 +1161,10 @@ fn rm_aerobasic_naca6_leading_edge_radius_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_naca6_leading_edge_radius_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -1125,10 +1198,10 @@ fn rm_aerobasic_naca6_surface_examples() {
     let plain_code = unsafe {
         c::rm_aerobasic_naca6_surface(
             64,
-            0.12_f64,
-            1.0_f64,
-            0.4_f64,
-            0.3_f64,
+            f64::from_bits(0x3fbe_b851_eb85_1eb8),
+            f64::from_bits(0x3ff0_0000_0000_0000),
+            f64::from_bits(0x3fd9_9999_9999_999a),
+            f64::from_bits(0x3fd3_3333_3333_3333),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -1138,10 +1211,10 @@ fn rm_aerobasic_naca6_surface_examples() {
     let small_code = unsafe {
         c::rm_aerobasic_naca6_surface_f32(
             64,
-            0.12_f32,
-            1.0_f32,
-            0.4_f32,
-            0.3_f32,
+            f32::from_bits(0x3df5_c28f),
+            f32::from_bits(0x3f80_0000),
+            f32::from_bits(0x3ecc_cccd),
+            f32::from_bits(0x3e99_999a),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -1168,6 +1241,10 @@ fn rm_aerobasic_naca6_surface_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_naca6_surface_integer_example() {
+    let mut plain = [0.0_f64; 4];
     let mut out = [0.0_f64; 4];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -1206,9 +1283,9 @@ fn rm_aerobasic_thin_naca4_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_thin_naca4(
-            0.0_f64,
-            0.0_f64,
-            0.1_f64,
+            f64::from_bits(0x0000_0000_0000_0000),
+            f64::from_bits(0x0000_0000_0000_0000),
+            f64::from_bits(0x3fb9_9999_9999_999a),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -1217,9 +1294,9 @@ fn rm_aerobasic_thin_naca4_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_thin_naca4_f32(
-            0.0_f32,
-            0.0_f32,
-            0.1_f32,
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x3dcc_cccd),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -1244,6 +1321,10 @@ fn rm_aerobasic_thin_naca4_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_thin_naca4_integer_example() {
+    let mut plain = [0.0_f64; 4];
     let mut out = [0.0_f64; 4];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -1278,8 +1359,8 @@ fn rm_aerobasic_thin_naca4_fourier_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_thin_naca4_fourier(
-            0.0_f64,
-            0.0_f64,
+            f64::from_bits(0x0000_0000_0000_0000),
+            f64::from_bits(0x0000_0000_0000_0000),
             1,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
@@ -1289,8 +1370,8 @@ fn rm_aerobasic_thin_naca4_fourier_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_thin_naca4_fourier_f32(
-            0.0_f32,
-            0.0_f32,
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x0000_0000),
             1,
             small.as_mut_ptr(),
             core::ptr::null_mut(),
@@ -1316,6 +1397,10 @@ fn rm_aerobasic_thin_naca4_fourier_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_thin_naca4_fourier_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -1350,9 +1435,9 @@ fn rm_aerobasic_thwaites_lambda_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_thwaites_lambda(
-            0.001_f64,
-            1e-05_f64,
-            0.5_f64,
+            f64::from_bits(0x3f50_624d_d2f1_a9fc),
+            f64::from_bits(0x3ee4_f8b5_88e3_68f1),
+            f64::from_bits(0x3fe0_0000_0000_0000),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -1361,9 +1446,9 @@ fn rm_aerobasic_thwaites_lambda_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_thwaites_lambda_f32(
-            0.001_f32,
-            1e-05_f32,
-            0.5_f32,
+            f32::from_bits(0x3a83_126f),
+            f32::from_bits(0x3727_c5ac),
+            f32::from_bits(0x3f00_0000),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -1377,10 +1462,10 @@ fn rm_aerobasic_thwaites_lambda_examples() {
     // SAFETY: output storage is valid and detail is null.
     let code = unsafe {
         c::number_forms::rm_aerobasic_thwaites_lambda_ratio(
-            RmRatio { num: 1, den: 1000 },
+            RmRatio { num: 1, den: 1_000 },
             RmRatio {
                 num: 1,
-                den: 100000,
+                den: 100_000,
             },
             RmRatio { num: 1, den: 2 },
             out.as_mut_ptr(),
@@ -1395,6 +1480,10 @@ fn rm_aerobasic_thwaites_lambda_examples() {
         }
     }
     assert_eq!(out.first(), Some(&RmRatio { num: 1, den: 20 }));
+}
+#[test]
+fn rm_aerobasic_thwaites_lambda_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [RmRatio { num: 0, den: 1 }; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -1431,12 +1520,20 @@ fn rm_aerobasic_thwaites_l_cb_examples() {
     let mut small = [0.0_f32; 1];
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
-        c::rm_aerobasic_thwaites_l_cb(0.0_f64, plain.as_mut_ptr(), core::ptr::null_mut())
+        c::rm_aerobasic_thwaites_l_cb(
+            f64::from_bits(0x0000_0000_0000_0000),
+            plain.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(plain_code, 0);
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
-        c::rm_aerobasic_thwaites_l_cb_f32(0.0_f32, small.as_mut_ptr(), core::ptr::null_mut())
+        c::rm_aerobasic_thwaites_l_cb_f32(
+            f32::from_bits(0x0000_0000),
+            small.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(small_code, 0);
     for (a, b) in plain.iter().zip(small) {
@@ -1456,6 +1553,10 @@ fn rm_aerobasic_thwaites_l_cb_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_thwaites_l_cb_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -1477,12 +1578,20 @@ fn rm_aerobasic_thwaites_h_cb_examples() {
     let mut small = [0.0_f32; 1];
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
-        c::rm_aerobasic_thwaites_h_cb(0.0_f64, plain.as_mut_ptr(), core::ptr::null_mut())
+        c::rm_aerobasic_thwaites_h_cb(
+            f64::from_bits(0x0000_0000_0000_0000),
+            plain.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(plain_code, 0);
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
-        c::rm_aerobasic_thwaites_h_cb_f32(0.0_f32, small.as_mut_ptr(), core::ptr::null_mut())
+        c::rm_aerobasic_thwaites_h_cb_f32(
+            f32::from_bits(0x0000_0000),
+            small.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(small_code, 0);
     for (a, b) in plain.iter().zip(small) {
@@ -1502,6 +1611,10 @@ fn rm_aerobasic_thwaites_h_cb_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_thwaites_h_cb_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -1523,12 +1636,20 @@ fn rm_aerobasic_kp_delta_star_ratio_examples() {
     let mut small = [0.0_f32; 1];
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
-        c::rm_aerobasic_kp_delta_star_ratio(0.0_f64, plain.as_mut_ptr(), core::ptr::null_mut())
+        c::rm_aerobasic_kp_delta_star_ratio(
+            f64::from_bits(0x0000_0000_0000_0000),
+            plain.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(plain_code, 0);
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
-        c::rm_aerobasic_kp_delta_star_ratio_f32(0.0_f32, small.as_mut_ptr(), core::ptr::null_mut())
+        c::rm_aerobasic_kp_delta_star_ratio_f32(
+            f32::from_bits(0x0000_0000),
+            small.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(small_code, 0);
     for (a, b) in plain.iter().zip(small) {
@@ -1548,6 +1669,10 @@ fn rm_aerobasic_kp_delta_star_ratio_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_kp_delta_star_ratio_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -1573,12 +1698,20 @@ fn rm_aerobasic_kp_theta_ratio_examples() {
     let mut small = [0.0_f32; 1];
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
-        c::rm_aerobasic_kp_theta_ratio(0.0_f64, plain.as_mut_ptr(), core::ptr::null_mut())
+        c::rm_aerobasic_kp_theta_ratio(
+            f64::from_bits(0x0000_0000_0000_0000),
+            plain.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(plain_code, 0);
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
-        c::rm_aerobasic_kp_theta_ratio_f32(0.0_f32, small.as_mut_ptr(), core::ptr::null_mut())
+        c::rm_aerobasic_kp_theta_ratio_f32(
+            f32::from_bits(0x0000_0000),
+            small.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(small_code, 0);
     for (a, b) in plain.iter().zip(small) {
@@ -1598,6 +1731,10 @@ fn rm_aerobasic_kp_theta_ratio_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_kp_theta_ratio_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -1620,7 +1757,7 @@ fn rm_aerobasic_kp_wall_shear_parameter_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_kp_wall_shear_parameter(
-            -12.0_f64,
+            f64::from_bits(0xc028_0000_0000_0000),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -1629,7 +1766,7 @@ fn rm_aerobasic_kp_wall_shear_parameter_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_kp_wall_shear_parameter_f32(
-            -12.0_f32,
+            f32::from_bits(0xc140_0000),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -1652,6 +1789,10 @@ fn rm_aerobasic_kp_wall_shear_parameter_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_kp_wall_shear_parameter_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -1680,12 +1821,21 @@ fn rm_aerobasic_head_h1_cb_examples() {
     let mut plain = [0.0_f64; 1];
     let mut small = [0.0_f32; 1];
     // SAFETY: plain output has the documented size and detail is null.
-    let plain_code =
-        unsafe { c::rm_aerobasic_head_h1_cb(1.4_f64, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let plain_code = unsafe {
+        c::rm_aerobasic_head_h1_cb(
+            f64::from_bits(0x3ff6_6666_6666_6666),
+            plain.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
     assert_eq!(plain_code, 0);
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
-        c::rm_aerobasic_head_h1_cb_f32(1.4_f32, small.as_mut_ptr(), core::ptr::null_mut())
+        c::rm_aerobasic_head_h1_cb_f32(
+            f32::from_bits(0x3fb3_3333),
+            small.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(small_code, 0);
     for (a, b) in plain.iter().zip(small) {
@@ -1705,6 +1855,10 @@ fn rm_aerobasic_head_h1_cb_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_head_h1_cb_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code =
@@ -1725,13 +1879,17 @@ fn rm_aerobasic_head_entrainment_f_cb_examples() {
     let mut small = [0.0_f32; 1];
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
-        c::rm_aerobasic_head_entrainment_f_cb(4.0_f64, plain.as_mut_ptr(), core::ptr::null_mut())
+        c::rm_aerobasic_head_entrainment_f_cb(
+            f64::from_bits(0x4010_0000_0000_0000),
+            plain.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(plain_code, 0);
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_head_entrainment_f_cb_f32(
-            4.0_f32,
+            f32::from_bits(0x4080_0000),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -1754,6 +1912,10 @@ fn rm_aerobasic_head_entrainment_f_cb_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_head_entrainment_f_cb_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -1780,8 +1942,8 @@ fn rm_aerobasic_ludwieg_tillmann_cf_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_ludwieg_tillmann_cf(
-            1.4_f64,
-            1000.0_f64,
+            f64::from_bits(0x3ff6_6666_6666_6666),
+            f64::from_bits(0x408f_4000_0000_0000),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -1790,8 +1952,8 @@ fn rm_aerobasic_ludwieg_tillmann_cf_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_ludwieg_tillmann_cf_f32(
-            1.4_f32,
-            1000.0_f32,
+            f32::from_bits(0x3fb3_3333),
+            f32::from_bits(0x447a_0000),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -1806,7 +1968,7 @@ fn rm_aerobasic_ludwieg_tillmann_cf_examples() {
     let code = unsafe {
         c::number_forms::rm_aerobasic_ludwieg_tillmann_cf_ratio(
             RmRatio { num: 7, den: 5 },
-            RmRatio { num: 1000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
             out.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -1815,12 +1977,16 @@ fn rm_aerobasic_ludwieg_tillmann_cf_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_ludwieg_tillmann_cf_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
         c::rm_aerobasic_ludwieg_tillmann_cf(
             1.0_f64,
-            1000.0_f64,
+            1_000.0_f64,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -1829,7 +1995,7 @@ fn rm_aerobasic_ludwieg_tillmann_cf_examples() {
     let code = unsafe {
         c::number_forms::rm_aerobasic_ludwieg_tillmann_cf_i64(
             1,
-            1000,
+            1_000,
             out.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -1846,12 +2012,20 @@ fn rm_aerobasic_standard_atmosphere_examples() {
     let mut small = [0.0_f32; 4];
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
-        c::rm_aerobasic_standard_atmosphere(0.0_f64, plain.as_mut_ptr(), core::ptr::null_mut())
+        c::rm_aerobasic_standard_atmosphere(
+            f64::from_bits(0x0000_0000_0000_0000),
+            plain.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(plain_code, 0);
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
-        c::rm_aerobasic_standard_atmosphere_f32(0.0_f32, small.as_mut_ptr(), core::ptr::null_mut())
+        c::rm_aerobasic_standard_atmosphere_f32(
+            f32::from_bits(0x0000_0000),
+            small.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(small_code, 0);
     for (a, b) in plain.iter().zip(small) {
@@ -1871,6 +2045,10 @@ fn rm_aerobasic_standard_atmosphere_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_standard_atmosphere_integer_example() {
+    let mut plain = [0.0_f64; 4];
     let mut out = [0.0_f64; 4];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -1897,8 +2075,8 @@ fn rm_aerobasic_geopotential_altitude_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_geopotential_altitude(
-            10000.0_f64,
-            6356766.0_f64,
+            f64::from_bits(0x40c3_8800_0000_0000),
+            f64::from_bits(0x4158_3fc7_8000_0000),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -1907,8 +2085,8 @@ fn rm_aerobasic_geopotential_altitude_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_geopotential_altitude_f32(
-            10000.0_f32,
-            6356766.0_f32,
+            f32::from_bits(0x461c_4000),
+            f32::from_bits(0x4ac1_fe3c),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -1922,9 +2100,12 @@ fn rm_aerobasic_geopotential_altitude_examples() {
     // SAFETY: output storage is valid and detail is null.
     let code = unsafe {
         c::number_forms::rm_aerobasic_geopotential_altitude_ratio(
-            RmRatio { num: 10000, den: 1 },
             RmRatio {
-                num: 6356766,
+                num: 10_000,
+                den: 1,
+            },
+            RmRatio {
+                num: 6_356_766,
                 den: 1,
             },
             out.as_mut_ptr(),
@@ -1941,16 +2122,20 @@ fn rm_aerobasic_geopotential_altitude_examples() {
     assert_eq!(
         out.first(),
         Some(&RmRatio {
-            num: 31783830000,
-            den: 3183383
+            num: 31_783_830_000,
+            den: 3_183_383
         })
     );
+}
+#[test]
+fn rm_aerobasic_geopotential_altitude_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [RmRatio { num: 0, den: 1 }; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
         c::rm_aerobasic_geopotential_altitude(
-            10000.0_f64,
-            6356766.0_f64,
+            10_000.0_f64,
+            6_356_766.0_f64,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -1958,8 +2143,8 @@ fn rm_aerobasic_geopotential_altitude_examples() {
     // SAFETY: output storage is valid and detail is null.
     let code = unsafe {
         c::number_forms::rm_aerobasic_geopotential_altitude_i64(
-            10000,
-            6356766,
+            10_000,
+            6_356_766,
             out.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -1980,8 +2165,8 @@ fn rm_aerobasic_geometric_altitude_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_geometric_altitude(
-            10000.0_f64,
-            6356766.0_f64,
+            f64::from_bits(0x40c3_8800_0000_0000),
+            f64::from_bits(0x4158_3fc7_8000_0000),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -1990,8 +2175,8 @@ fn rm_aerobasic_geometric_altitude_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_geometric_altitude_f32(
-            10000.0_f32,
-            6356766.0_f32,
+            f32::from_bits(0x461c_4000),
+            f32::from_bits(0x4ac1_fe3c),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2005,9 +2190,12 @@ fn rm_aerobasic_geometric_altitude_examples() {
     // SAFETY: output storage is valid and detail is null.
     let code = unsafe {
         c::number_forms::rm_aerobasic_geometric_altitude_ratio(
-            RmRatio { num: 10000, den: 1 },
             RmRatio {
-                num: 6356766,
+                num: 10_000,
+                den: 1,
+            },
+            RmRatio {
+                num: 6_356_766,
                 den: 1,
             },
             out.as_mut_ptr(),
@@ -2024,16 +2212,20 @@ fn rm_aerobasic_geometric_altitude_examples() {
     assert_eq!(
         out.first(),
         Some(&RmRatio {
-            num: 31783830000,
-            den: 3173383
+            num: 31_783_830_000,
+            den: 3_173_383
         })
     );
+}
+#[test]
+fn rm_aerobasic_geometric_altitude_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [RmRatio { num: 0, den: 1 }; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
         c::rm_aerobasic_geometric_altitude(
-            10000.0_f64,
-            6356766.0_f64,
+            10_000.0_f64,
+            6_356_766.0_f64,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2041,8 +2233,8 @@ fn rm_aerobasic_geometric_altitude_examples() {
     // SAFETY: output storage is valid and detail is null.
     let code = unsafe {
         c::number_forms::rm_aerobasic_geometric_altitude_i64(
-            10000,
-            6356766,
+            10_000,
+            6_356_766,
             out.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2062,13 +2254,17 @@ fn rm_aerobasic_pressure_altitude_examples() {
     let mut small = [0.0_f32; 1];
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
-        c::rm_aerobasic_pressure_altitude(101325.0_f64, plain.as_mut_ptr(), core::ptr::null_mut())
+        c::rm_aerobasic_pressure_altitude(
+            f64::from_bits(0x40f8_bcd0_0000_0000),
+            plain.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(plain_code, 0);
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_pressure_altitude_f32(
-            101325.0_f32,
+            f32::from_bits(0x47c5_e680),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2083,7 +2279,7 @@ fn rm_aerobasic_pressure_altitude_examples() {
     let code = unsafe {
         c::number_forms::rm_aerobasic_pressure_altitude_ratio(
             RmRatio {
-                num: 101325,
+                num: 101_325,
                 den: 1,
             },
             out.as_mut_ptr(),
@@ -2094,15 +2290,19 @@ fn rm_aerobasic_pressure_altitude_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_pressure_altitude_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
-        c::rm_aerobasic_pressure_altitude(101325.0_f64, plain.as_mut_ptr(), core::ptr::null_mut())
+        c::rm_aerobasic_pressure_altitude(101_325.0_f64, plain.as_mut_ptr(), core::ptr::null_mut())
     };
     // SAFETY: output storage is valid and detail is null.
     let code = unsafe {
         c::number_forms::rm_aerobasic_pressure_altitude_i64(
-            101325,
+            101_325,
             out.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2119,12 +2319,20 @@ fn rm_aerobasic_density_altitude_examples() {
     let mut small = [0.0_f32; 1];
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
-        c::rm_aerobasic_density_altitude(1.225_f64, plain.as_mut_ptr(), core::ptr::null_mut())
+        c::rm_aerobasic_density_altitude(
+            f64::from_bits(0x3ff3_9999_9999_999a),
+            plain.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(plain_code, 0);
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
-        c::rm_aerobasic_density_altitude_f32(1.225_f32, small.as_mut_ptr(), core::ptr::null_mut())
+        c::rm_aerobasic_density_altitude_f32(
+            f32::from_bits(0x3f9c_cccd),
+            small.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(small_code, 0);
     for (a, b) in plain.iter().zip(small) {
@@ -2144,6 +2352,10 @@ fn rm_aerobasic_density_altitude_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_density_altitude_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -2170,8 +2382,8 @@ fn rm_aerobasic_prandtl_glauert_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_prandtl_glauert(
-            -0.6_f64,
-            0.6_f64,
+            f64::from_bits(0xbfe3_3333_3333_3333),
+            f64::from_bits(0x3fe3_3333_3333_3333),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2180,8 +2392,8 @@ fn rm_aerobasic_prandtl_glauert_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_prandtl_glauert_f32(
-            -0.6_f32,
-            0.6_f32,
+            f32::from_bits(0xbf19_999a),
+            f32::from_bits(0x3f19_999a),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2205,6 +2417,10 @@ fn rm_aerobasic_prandtl_glauert_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_prandtl_glauert_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -2237,9 +2453,9 @@ fn rm_aerobasic_impact_pressure_gamma_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_impact_pressure_gamma(
-            0.8_f64,
-            26436.0_f64,
-            1.4_f64,
+            f64::from_bits(0x3fe9_9999_9999_999a),
+            f64::from_bits(0x40d9_d100_0000_0000),
+            f64::from_bits(0x3ff6_6666_6666_6666),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2248,9 +2464,9 @@ fn rm_aerobasic_impact_pressure_gamma_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_impact_pressure_gamma_f32(
-            0.8_f32,
-            26436.0_f32,
-            1.4_f32,
+            f32::from_bits(0x3f4c_cccd),
+            f32::from_bits(0x46ce_8800),
+            f32::from_bits(0x3fb3_3333),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2265,7 +2481,10 @@ fn rm_aerobasic_impact_pressure_gamma_examples() {
     let code = unsafe {
         c::number_forms::rm_aerobasic_impact_pressure_gamma_ratio(
             RmRatio { num: 4, den: 5 },
-            RmRatio { num: 26436, den: 1 },
+            RmRatio {
+                num: 26_436,
+                den: 1,
+            },
             RmRatio { num: 7, den: 5 },
             out.as_mut_ptr(),
             core::ptr::null_mut(),
@@ -2275,12 +2494,16 @@ fn rm_aerobasic_impact_pressure_gamma_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_impact_pressure_gamma_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
         c::rm_aerobasic_impact_pressure_gamma(
             1.0_f64,
-            26436.0_f64,
+            26_436.0_f64,
             1.0_f64,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
@@ -2290,7 +2513,7 @@ fn rm_aerobasic_impact_pressure_gamma_examples() {
     let code = unsafe {
         c::number_forms::rm_aerobasic_impact_pressure_gamma_i64(
             1,
-            26436,
+            26_436,
             1,
             out.as_mut_ptr(),
             core::ptr::null_mut(),
@@ -2309,8 +2532,8 @@ fn rm_aerobasic_impact_pressure_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_impact_pressure(
-            0.8_f64,
-            26436.0_f64,
+            f64::from_bits(0x3fe9_9999_9999_999a),
+            f64::from_bits(0x40d9_d100_0000_0000),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2319,8 +2542,8 @@ fn rm_aerobasic_impact_pressure_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_impact_pressure_f32(
-            0.8_f32,
-            26436.0_f32,
+            f32::from_bits(0x3f4c_cccd),
+            f32::from_bits(0x46ce_8800),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2335,7 +2558,10 @@ fn rm_aerobasic_impact_pressure_examples() {
     let code = unsafe {
         c::number_forms::rm_aerobasic_impact_pressure_ratio(
             RmRatio { num: 4, den: 5 },
-            RmRatio { num: 26436, den: 1 },
+            RmRatio {
+                num: 26_436,
+                den: 1,
+            },
             out.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2344,12 +2570,16 @@ fn rm_aerobasic_impact_pressure_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_impact_pressure_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
         c::rm_aerobasic_impact_pressure(
             1.0_f64,
-            26436.0_f64,
+            26_436.0_f64,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2358,7 +2588,7 @@ fn rm_aerobasic_impact_pressure_examples() {
     let code = unsafe {
         c::number_forms::rm_aerobasic_impact_pressure_i64(
             1,
-            26436,
+            26_436,
             out.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2376,9 +2606,9 @@ fn rm_aerobasic_mach_from_impact_pressure_gamma_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_mach_from_impact_pressure_gamma(
-            13861.452492692433_f64,
-            26436.0_f64,
-            1.4_f64,
+            f64::from_bits(0x40cb_12b9_eb47_d1d7),
+            f64::from_bits(0x40d9_d100_0000_0000),
+            f64::from_bits(0x3ff6_6666_6666_6666),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2387,9 +2617,9 @@ fn rm_aerobasic_mach_from_impact_pressure_gamma_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_mach_from_impact_pressure_gamma_f32(
-            13861.452492692433_f32,
-            26436.0_f32,
-            1.4_f32,
+            f32::from_bits(0x4658_95cf),
+            f32::from_bits(0x46ce_8800),
+            f32::from_bits(0x3fb3_3333),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2404,10 +2634,13 @@ fn rm_aerobasic_mach_from_impact_pressure_gamma_examples() {
     let code = unsafe {
         c::number_forms::rm_aerobasic_mach_from_impact_pressure_gamma_ratio(
             RmRatio {
-                num: 13861452492692433,
-                den: 1000000000000,
+                num: 13_861_452_492_692_433,
+                den: 1_000_000_000_000,
             },
-            RmRatio { num: 26436, den: 1 },
+            RmRatio {
+                num: 26_436,
+                den: 1,
+            },
             RmRatio { num: 7, den: 5 },
             out.as_mut_ptr(),
             core::ptr::null_mut(),
@@ -2417,12 +2650,16 @@ fn rm_aerobasic_mach_from_impact_pressure_gamma_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_mach_from_impact_pressure_gamma_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
         c::rm_aerobasic_mach_from_impact_pressure_gamma(
-            13861.0_f64,
-            26436.0_f64,
+            13_861.0_f64,
+            26_436.0_f64,
             1.0_f64,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
@@ -2431,8 +2668,8 @@ fn rm_aerobasic_mach_from_impact_pressure_gamma_examples() {
     // SAFETY: output storage is valid and detail is null.
     let code = unsafe {
         c::number_forms::rm_aerobasic_mach_from_impact_pressure_gamma_i64(
-            13861,
-            26436,
+            13_861,
+            26_436,
             1,
             out.as_mut_ptr(),
             core::ptr::null_mut(),
@@ -2451,8 +2688,8 @@ fn rm_aerobasic_mach_from_impact_pressure_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_mach_from_impact_pressure(
-            13861.452492692433_f64,
-            26436.0_f64,
+            f64::from_bits(0x40cb_12b9_eb47_d1d7),
+            f64::from_bits(0x40d9_d100_0000_0000),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2461,8 +2698,8 @@ fn rm_aerobasic_mach_from_impact_pressure_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_mach_from_impact_pressure_f32(
-            13861.452492692433_f32,
-            26436.0_f32,
+            f32::from_bits(0x4658_95cf),
+            f32::from_bits(0x46ce_8800),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2477,10 +2714,13 @@ fn rm_aerobasic_mach_from_impact_pressure_examples() {
     let code = unsafe {
         c::number_forms::rm_aerobasic_mach_from_impact_pressure_ratio(
             RmRatio {
-                num: 13861452492692433,
-                den: 1000000000000,
+                num: 13_861_452_492_692_433,
+                den: 1_000_000_000_000,
             },
-            RmRatio { num: 26436, den: 1 },
+            RmRatio {
+                num: 26_436,
+                den: 1,
+            },
             out.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2489,12 +2729,16 @@ fn rm_aerobasic_mach_from_impact_pressure_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_mach_from_impact_pressure_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
         c::rm_aerobasic_mach_from_impact_pressure(
-            13861.0_f64,
-            26436.0_f64,
+            13_861.0_f64,
+            26_436.0_f64,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2502,8 +2746,8 @@ fn rm_aerobasic_mach_from_impact_pressure_examples() {
     // SAFETY: output storage is valid and detail is null.
     let code = unsafe {
         c::number_forms::rm_aerobasic_mach_from_impact_pressure_i64(
-            13861,
-            26436,
+            13_861,
+            26_436,
             out.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2521,8 +2765,8 @@ fn rm_aerobasic_cas_from_mach_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_cas_from_mach(
-            0.8_f64,
-            26436.0_f64,
+            f64::from_bits(0x3fe9_9999_9999_999a),
+            f64::from_bits(0x40d9_d100_0000_0000),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2531,8 +2775,8 @@ fn rm_aerobasic_cas_from_mach_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_cas_from_mach_f32(
-            0.8_f32,
-            26436.0_f32,
+            f32::from_bits(0x3f4c_cccd),
+            f32::from_bits(0x46ce_8800),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2547,7 +2791,10 @@ fn rm_aerobasic_cas_from_mach_examples() {
     let code = unsafe {
         c::number_forms::rm_aerobasic_cas_from_mach_ratio(
             RmRatio { num: 4, den: 5 },
-            RmRatio { num: 26436, den: 1 },
+            RmRatio {
+                num: 26_436,
+                den: 1,
+            },
             out.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2556,12 +2803,16 @@ fn rm_aerobasic_cas_from_mach_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_cas_from_mach_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
         c::rm_aerobasic_cas_from_mach(
             1.0_f64,
-            26436.0_f64,
+            26_436.0_f64,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2570,7 +2821,7 @@ fn rm_aerobasic_cas_from_mach_examples() {
     let code = unsafe {
         c::number_forms::rm_aerobasic_cas_from_mach_i64(
             1,
-            26436,
+            26_436,
             out.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2588,8 +2839,8 @@ fn rm_aerobasic_mach_from_cas_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_mach_from_cas(
-            150.0_f64,
-            26436.0_f64,
+            f64::from_bits(0x4062_c000_0000_0000),
+            f64::from_bits(0x40d9_d100_0000_0000),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2598,8 +2849,8 @@ fn rm_aerobasic_mach_from_cas_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_mach_from_cas_f32(
-            150.0_f32,
-            26436.0_f32,
+            f32::from_bits(0x4316_0000),
+            f32::from_bits(0x46ce_8800),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2614,7 +2865,10 @@ fn rm_aerobasic_mach_from_cas_examples() {
     let code = unsafe {
         c::number_forms::rm_aerobasic_mach_from_cas_ratio(
             RmRatio { num: 150, den: 1 },
-            RmRatio { num: 26436, den: 1 },
+            RmRatio {
+                num: 26_436,
+                den: 1,
+            },
             out.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2623,12 +2877,16 @@ fn rm_aerobasic_mach_from_cas_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_mach_from_cas_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
         c::rm_aerobasic_mach_from_cas(
             150.0_f64,
-            26436.0_f64,
+            26_436.0_f64,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2637,7 +2895,7 @@ fn rm_aerobasic_mach_from_cas_examples() {
     let code = unsafe {
         c::number_forms::rm_aerobasic_mach_from_cas_i64(
             150,
-            26436,
+            26_436,
             out.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2655,8 +2913,8 @@ fn rm_aerobasic_tas_from_mach_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_tas_from_mach(
-            1.0_f64,
-            288.15_f64,
+            f64::from_bits(0x3ff0_0000_0000_0000),
+            f64::from_bits(0x4072_0266_6666_6666),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2665,8 +2923,8 @@ fn rm_aerobasic_tas_from_mach_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_tas_from_mach_f32(
-            1.0_f32,
-            288.15_f32,
+            f32::from_bits(0x3f80_0000),
+            f32::from_bits(0x4390_1333),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2681,7 +2939,10 @@ fn rm_aerobasic_tas_from_mach_examples() {
     let code = unsafe {
         c::number_forms::rm_aerobasic_tas_from_mach_ratio(
             RmRatio { num: 1, den: 1 },
-            RmRatio { num: 5763, den: 20 },
+            RmRatio {
+                num: 5_763,
+                den: 20,
+            },
             out.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2690,6 +2951,10 @@ fn rm_aerobasic_tas_from_mach_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_tas_from_mach_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -2722,8 +2987,8 @@ fn rm_aerobasic_mach_from_tas_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_mach_from_tas(
-            100.0_f64,
-            288.15_f64,
+            f64::from_bits(0x4059_0000_0000_0000),
+            f64::from_bits(0x4072_0266_6666_6666),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2732,8 +2997,8 @@ fn rm_aerobasic_mach_from_tas_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_mach_from_tas_f32(
-            100.0_f32,
-            288.15_f32,
+            f32::from_bits(0x42c8_0000),
+            f32::from_bits(0x4390_1333),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2748,7 +3013,10 @@ fn rm_aerobasic_mach_from_tas_examples() {
     let code = unsafe {
         c::number_forms::rm_aerobasic_mach_from_tas_ratio(
             RmRatio { num: 100, den: 1 },
-            RmRatio { num: 5763, den: 20 },
+            RmRatio {
+                num: 5_763,
+                den: 20,
+            },
             out.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2757,6 +3025,10 @@ fn rm_aerobasic_mach_from_tas_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_mach_from_tas_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -2789,9 +3061,9 @@ fn rm_aerobasic_cas_from_tas_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_cas_from_tas(
-            0.0_f64,
-            26436.0_f64,
-            223.15_f64,
+            f64::from_bits(0x0000_0000_0000_0000),
+            f64::from_bits(0x40d9_d100_0000_0000),
+            f64::from_bits(0x406b_e4cc_cccc_cccd),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2800,9 +3072,9 @@ fn rm_aerobasic_cas_from_tas_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_cas_from_tas_f32(
-            0.0_f32,
-            26436.0_f32,
-            223.15_f32,
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x46ce_8800),
+            f32::from_bits(0x435f_2666),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2817,8 +3089,14 @@ fn rm_aerobasic_cas_from_tas_examples() {
     let code = unsafe {
         c::number_forms::rm_aerobasic_cas_from_tas_ratio(
             RmRatio { num: 0, den: 1 },
-            RmRatio { num: 26436, den: 1 },
-            RmRatio { num: 4463, den: 20 },
+            RmRatio {
+                num: 26_436,
+                den: 1,
+            },
+            RmRatio {
+                num: 4_463,
+                den: 20,
+            },
             out.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2827,12 +3105,16 @@ fn rm_aerobasic_cas_from_tas_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_cas_from_tas_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
         c::rm_aerobasic_cas_from_tas(
             0.0_f64,
-            26436.0_f64,
+            26_436.0_f64,
             223.0_f64,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
@@ -2842,7 +3124,7 @@ fn rm_aerobasic_cas_from_tas_examples() {
     let code = unsafe {
         c::number_forms::rm_aerobasic_cas_from_tas_i64(
             0,
-            26436,
+            26_436,
             223,
             out.as_mut_ptr(),
             core::ptr::null_mut(),
@@ -2861,9 +3143,9 @@ fn rm_aerobasic_tas_from_cas_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_tas_from_cas(
-            150.0_f64,
-            26436.0_f64,
-            223.15_f64,
+            f64::from_bits(0x4062_c000_0000_0000),
+            f64::from_bits(0x40d9_d100_0000_0000),
+            f64::from_bits(0x406b_e4cc_cccc_cccd),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2872,9 +3154,9 @@ fn rm_aerobasic_tas_from_cas_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_tas_from_cas_f32(
-            150.0_f32,
-            26436.0_f32,
-            223.15_f32,
+            f32::from_bits(0x4316_0000),
+            f32::from_bits(0x46ce_8800),
+            f32::from_bits(0x435f_2666),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2889,8 +3171,14 @@ fn rm_aerobasic_tas_from_cas_examples() {
     let code = unsafe {
         c::number_forms::rm_aerobasic_tas_from_cas_ratio(
             RmRatio { num: 150, den: 1 },
-            RmRatio { num: 26436, den: 1 },
-            RmRatio { num: 4463, den: 20 },
+            RmRatio {
+                num: 26_436,
+                den: 1,
+            },
+            RmRatio {
+                num: 4_463,
+                den: 20,
+            },
             out.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2899,12 +3187,16 @@ fn rm_aerobasic_tas_from_cas_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_tas_from_cas_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
         c::rm_aerobasic_tas_from_cas(
             150.0_f64,
-            26436.0_f64,
+            26_436.0_f64,
             223.0_f64,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
@@ -2914,7 +3206,7 @@ fn rm_aerobasic_tas_from_cas_examples() {
     let code = unsafe {
         c::number_forms::rm_aerobasic_tas_from_cas_i64(
             150,
-            26436,
+            26_436,
             223,
             out.as_mut_ptr(),
             core::ptr::null_mut(),
@@ -2933,8 +3225,8 @@ fn rm_aerobasic_eas_from_mach_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_eas_from_mach(
-            0.8_f64,
-            26436.0_f64,
+            f64::from_bits(0x3fe9_9999_9999_999a),
+            f64::from_bits(0x40d9_d100_0000_0000),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2943,8 +3235,8 @@ fn rm_aerobasic_eas_from_mach_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_eas_from_mach_f32(
-            0.8_f32,
-            26436.0_f32,
+            f32::from_bits(0x3f4c_cccd),
+            f32::from_bits(0x46ce_8800),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2959,7 +3251,10 @@ fn rm_aerobasic_eas_from_mach_examples() {
     let code = unsafe {
         c::number_forms::rm_aerobasic_eas_from_mach_ratio(
             RmRatio { num: 4, den: 5 },
-            RmRatio { num: 26436, den: 1 },
+            RmRatio {
+                num: 26_436,
+                den: 1,
+            },
             out.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2968,12 +3263,16 @@ fn rm_aerobasic_eas_from_mach_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_eas_from_mach_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
         c::rm_aerobasic_eas_from_mach(
             1.0_f64,
-            26436.0_f64,
+            26_436.0_f64,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -2982,7 +3281,7 @@ fn rm_aerobasic_eas_from_mach_examples() {
     let code = unsafe {
         c::number_forms::rm_aerobasic_eas_from_mach_i64(
             1,
-            26436,
+            26_436,
             out.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3000,8 +3299,8 @@ fn rm_aerobasic_eas_from_tas_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_eas_from_tas(
-            100.0_f64,
-            0.30625_f64,
+            f64::from_bits(0x4059_0000_0000_0000),
+            f64::from_bits(0x3fd3_9999_9999_999a),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3010,8 +3309,8 @@ fn rm_aerobasic_eas_from_tas_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_eas_from_tas_f32(
-            100.0_f32,
-            0.30625_f32,
+            f32::from_bits(0x42c8_0000),
+            f32::from_bits(0x3e9c_cccd),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3035,6 +3334,10 @@ fn rm_aerobasic_eas_from_tas_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_eas_from_tas_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -3067,8 +3370,8 @@ fn rm_aerobasic_tas_from_eas_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_tas_from_eas(
-            100.0_f64,
-            1.225_f64,
+            f64::from_bits(0x4059_0000_0000_0000),
+            f64::from_bits(0x3ff3_9999_9999_999a),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3077,8 +3380,8 @@ fn rm_aerobasic_tas_from_eas_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_tas_from_eas_f32(
-            100.0_f32,
-            1.225_f32,
+            f32::from_bits(0x42c8_0000),
+            f32::from_bits(0x3f9c_cccd),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3102,6 +3405,10 @@ fn rm_aerobasic_tas_from_eas_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_tas_from_eas_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -3134,8 +3441,8 @@ fn rm_aerobasic_eas_from_cas_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_eas_from_cas(
-            100.0_f64,
-            101325.0_f64,
+            f64::from_bits(0x4059_0000_0000_0000),
+            f64::from_bits(0x40f8_bcd0_0000_0000),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3144,8 +3451,8 @@ fn rm_aerobasic_eas_from_cas_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_eas_from_cas_f32(
-            100.0_f32,
-            101325.0_f32,
+            f32::from_bits(0x42c8_0000),
+            f32::from_bits(0x47c5_e680),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3161,7 +3468,7 @@ fn rm_aerobasic_eas_from_cas_examples() {
         c::number_forms::rm_aerobasic_eas_from_cas_ratio(
             RmRatio { num: 100, den: 1 },
             RmRatio {
-                num: 101325,
+                num: 101_325,
                 den: 1,
             },
             out.as_mut_ptr(),
@@ -3172,12 +3479,16 @@ fn rm_aerobasic_eas_from_cas_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_eas_from_cas_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
         c::rm_aerobasic_eas_from_cas(
             100.0_f64,
-            101325.0_f64,
+            101_325.0_f64,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3186,7 +3497,7 @@ fn rm_aerobasic_eas_from_cas_examples() {
     let code = unsafe {
         c::number_forms::rm_aerobasic_eas_from_cas_i64(
             100,
-            101325,
+            101_325,
             out.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3204,9 +3515,9 @@ fn rm_aerobasic_dynamic_pressure_gamma_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_dynamic_pressure_gamma(
-            0.8_f64,
-            26436.0_f64,
-            1.4_f64,
+            f64::from_bits(0x3fe9_9999_9999_999a),
+            f64::from_bits(0x40d9_d100_0000_0000),
+            f64::from_bits(0x3ff6_6666_6666_6666),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3215,9 +3526,9 @@ fn rm_aerobasic_dynamic_pressure_gamma_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_dynamic_pressure_gamma_f32(
-            0.8_f32,
-            26436.0_f32,
-            1.4_f32,
+            f32::from_bits(0x3f4c_cccd),
+            f32::from_bits(0x46ce_8800),
+            f32::from_bits(0x3fb3_3333),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3232,7 +3543,10 @@ fn rm_aerobasic_dynamic_pressure_gamma_examples() {
     let code = unsafe {
         c::number_forms::rm_aerobasic_dynamic_pressure_gamma_ratio(
             RmRatio { num: 4, den: 5 },
-            RmRatio { num: 26436, den: 1 },
+            RmRatio {
+                num: 26_436,
+                den: 1,
+            },
             RmRatio { num: 7, den: 5 },
             out.as_mut_ptr(),
             core::ptr::null_mut(),
@@ -3248,16 +3562,20 @@ fn rm_aerobasic_dynamic_pressure_gamma_examples() {
     assert_eq!(
         out.first(),
         Some(&RmRatio {
-            num: 1480416,
+            num: 1_480_416,
             den: 125
         })
     );
+}
+#[test]
+fn rm_aerobasic_dynamic_pressure_gamma_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [RmRatio { num: 0, den: 1 }; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
         c::rm_aerobasic_dynamic_pressure_gamma(
             1.0_f64,
-            26436.0_f64,
+            26_436.0_f64,
             1.0_f64,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
@@ -3267,7 +3585,7 @@ fn rm_aerobasic_dynamic_pressure_gamma_examples() {
     let code = unsafe {
         c::number_forms::rm_aerobasic_dynamic_pressure_gamma_i64(
             1,
-            26436,
+            26_436,
             1,
             out.as_mut_ptr(),
             core::ptr::null_mut(),
@@ -3289,8 +3607,8 @@ fn rm_aerobasic_dynamic_pressure_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_dynamic_pressure(
-            0.8_f64,
-            26436.0_f64,
+            f64::from_bits(0x3fe9_9999_9999_999a),
+            f64::from_bits(0x40d9_d100_0000_0000),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3299,8 +3617,8 @@ fn rm_aerobasic_dynamic_pressure_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_dynamic_pressure_f32(
-            0.8_f32,
-            26436.0_f32,
+            f32::from_bits(0x3f4c_cccd),
+            f32::from_bits(0x46ce_8800),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3315,7 +3633,10 @@ fn rm_aerobasic_dynamic_pressure_examples() {
     let code = unsafe {
         c::number_forms::rm_aerobasic_dynamic_pressure_ratio(
             RmRatio { num: 4, den: 5 },
-            RmRatio { num: 26436, den: 1 },
+            RmRatio {
+                num: 26_436,
+                den: 1,
+            },
             out.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3324,12 +3645,16 @@ fn rm_aerobasic_dynamic_pressure_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_dynamic_pressure_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
         c::rm_aerobasic_dynamic_pressure(
             1.0_f64,
-            26436.0_f64,
+            26_436.0_f64,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3338,7 +3663,7 @@ fn rm_aerobasic_dynamic_pressure_examples() {
     let code = unsafe {
         c::number_forms::rm_aerobasic_dynamic_pressure_i64(
             1,
-            26436,
+            26_436,
             out.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3356,8 +3681,8 @@ fn rm_aerobasic_dynamic_pressure_from_tas_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_dynamic_pressure_from_tas(
-            10.0_f64,
-            1.2_f64,
+            f64::from_bits(0x4024_0000_0000_0000),
+            f64::from_bits(0x3ff3_3333_3333_3333),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3366,8 +3691,8 @@ fn rm_aerobasic_dynamic_pressure_from_tas_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_dynamic_pressure_from_tas_f32(
-            10.0_f32,
-            1.2_f32,
+            f32::from_bits(0x4120_0000),
+            f32::from_bits(0x3f99_999a),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3395,6 +3720,10 @@ fn rm_aerobasic_dynamic_pressure_from_tas_examples() {
         }
     }
     assert_eq!(out.first(), Some(&RmRatio { num: 60, den: 1 }));
+}
+#[test]
+fn rm_aerobasic_dynamic_pressure_from_tas_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [RmRatio { num: 0, den: 1 }; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -3429,13 +3758,17 @@ fn rm_aerobasic_compressibility_ratio_examples() {
     let mut small = [0.0_f32; 1];
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
-        c::rm_aerobasic_compressibility_ratio(0.8_f64, plain.as_mut_ptr(), core::ptr::null_mut())
+        c::rm_aerobasic_compressibility_ratio(
+            f64::from_bits(0x3fe9_9999_9999_999a),
+            plain.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(plain_code, 0);
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_compressibility_ratio_f32(
-            0.8_f32,
+            f32::from_bits(0x3f4c_cccd),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3458,6 +3791,10 @@ fn rm_aerobasic_compressibility_ratio_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_compressibility_ratio_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -3484,9 +3821,9 @@ fn rm_aerobasic_total_temperature_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_total_temperature(
-            223.15_f64,
-            0.8_f64,
-            1.0_f64,
+            f64::from_bits(0x406b_e4cc_cccc_cccd),
+            f64::from_bits(0x3fe9_9999_9999_999a),
+            f64::from_bits(0x3ff0_0000_0000_0000),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3495,9 +3832,9 @@ fn rm_aerobasic_total_temperature_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_total_temperature_f32(
-            223.15_f32,
-            0.8_f32,
-            1.0_f32,
+            f32::from_bits(0x435f_2666),
+            f32::from_bits(0x3f4c_cccd),
+            f32::from_bits(0x3f80_0000),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3511,7 +3848,10 @@ fn rm_aerobasic_total_temperature_examples() {
     // SAFETY: output storage is valid and detail is null.
     let code = unsafe {
         c::number_forms::rm_aerobasic_total_temperature_ratio(
-            RmRatio { num: 4463, den: 20 },
+            RmRatio {
+                num: 4_463,
+                den: 20,
+            },
             RmRatio { num: 4, den: 5 },
             RmRatio { num: 1, den: 1 },
             out.as_mut_ptr(),
@@ -3522,6 +3862,10 @@ fn rm_aerobasic_total_temperature_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_total_temperature_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -3556,9 +3900,9 @@ fn rm_aerobasic_static_temperature_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_static_temperature(
-            251.7132_f64,
-            0.8_f64,
-            1.0_f64,
+            f64::from_bits(0x406f_76d2_88ce_703b),
+            f64::from_bits(0x3fe9_9999_9999_999a),
+            f64::from_bits(0x3ff0_0000_0000_0000),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3567,9 +3911,9 @@ fn rm_aerobasic_static_temperature_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_static_temperature_f32(
-            251.7132_f32,
-            0.8_f32,
-            1.0_f32,
+            f32::from_bits(0x437b_b694),
+            f32::from_bits(0x3f4c_cccd),
+            f32::from_bits(0x3f80_0000),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3584,8 +3928,8 @@ fn rm_aerobasic_static_temperature_examples() {
     let code = unsafe {
         c::number_forms::rm_aerobasic_static_temperature_ratio(
             RmRatio {
-                num: 629283,
-                den: 2500,
+                num: 629_283,
+                den: 2_500,
             },
             RmRatio { num: 4, den: 5 },
             RmRatio { num: 1, den: 1 },
@@ -3597,6 +3941,10 @@ fn rm_aerobasic_static_temperature_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_static_temperature_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -3630,12 +3978,20 @@ fn rm_aerobasic_knots_to_ms_examples() {
     let mut small = [0.0_f32; 1];
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
-        c::rm_aerobasic_knots_to_ms(3600.0_f64, plain.as_mut_ptr(), core::ptr::null_mut())
+        c::rm_aerobasic_knots_to_ms(
+            f64::from_bits(0x40ac_2000_0000_0000),
+            plain.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(plain_code, 0);
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
-        c::rm_aerobasic_knots_to_ms_f32(3600.0_f32, small.as_mut_ptr(), core::ptr::null_mut())
+        c::rm_aerobasic_knots_to_ms_f32(
+            f32::from_bits(0x4561_0000),
+            small.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(small_code, 0);
     for (a, b) in plain.iter().zip(small) {
@@ -3646,7 +4002,7 @@ fn rm_aerobasic_knots_to_ms_examples() {
     // SAFETY: output storage is valid and detail is null.
     let code = unsafe {
         c::number_forms::rm_aerobasic_knots_to_ms_ratio(
-            RmRatio { num: 3600, den: 1 },
+            RmRatio { num: 3_600, den: 1 },
             out.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3658,15 +4014,23 @@ fn rm_aerobasic_knots_to_ms_examples() {
             assert!((a - value).abs() <= a.abs().max(1.0) * 1e-12);
         }
     }
-    assert_eq!(out.first(), Some(&RmRatio { num: 1852, den: 1 }));
+    assert_eq!(out.first(), Some(&RmRatio { num: 1_852, den: 1 }));
+}
+#[test]
+fn rm_aerobasic_knots_to_ms_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [RmRatio { num: 0, den: 1 }; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
-        c::rm_aerobasic_knots_to_ms(3600.0_f64, plain.as_mut_ptr(), core::ptr::null_mut())
+        c::rm_aerobasic_knots_to_ms(3_600.0_f64, plain.as_mut_ptr(), core::ptr::null_mut())
     };
     // SAFETY: output storage is valid and detail is null.
     let code = unsafe {
-        c::number_forms::rm_aerobasic_knots_to_ms_i64(3600, out.as_mut_ptr(), core::ptr::null_mut())
+        c::number_forms::rm_aerobasic_knots_to_ms_i64(
+            3_600,
+            out.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code == 0, expected_code == 0);
     if code == 0 {
@@ -3682,12 +4046,21 @@ fn rm_aerobasic_feet_to_m_examples() {
     let mut plain = [0.0_f64; 1];
     let mut small = [0.0_f32; 1];
     // SAFETY: plain output has the documented size and detail is null.
-    let plain_code =
-        unsafe { c::rm_aerobasic_feet_to_m(1000.0_f64, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let plain_code = unsafe {
+        c::rm_aerobasic_feet_to_m(
+            f64::from_bits(0x408f_4000_0000_0000),
+            plain.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
+    };
     assert_eq!(plain_code, 0);
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
-        c::rm_aerobasic_feet_to_m_f32(1000.0_f32, small.as_mut_ptr(), core::ptr::null_mut())
+        c::rm_aerobasic_feet_to_m_f32(
+            f32::from_bits(0x447a_0000),
+            small.as_mut_ptr(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(small_code, 0);
     for (a, b) in plain.iter().zip(small) {
@@ -3698,7 +4071,7 @@ fn rm_aerobasic_feet_to_m_examples() {
     // SAFETY: output storage is valid and detail is null.
     let code = unsafe {
         c::number_forms::rm_aerobasic_feet_to_m_ratio(
-            RmRatio { num: 1000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
             out.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3710,14 +4083,19 @@ fn rm_aerobasic_feet_to_m_examples() {
             assert!((a - value).abs() <= a.abs().max(1.0) * 1e-12);
         }
     }
-    assert_eq!(out.first(), Some(&RmRatio { num: 1524, den: 5 }));
+    assert_eq!(out.first(), Some(&RmRatio { num: 1_524, den: 5 }));
+}
+#[test]
+fn rm_aerobasic_feet_to_m_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [RmRatio { num: 0, den: 1 }; 1];
     // SAFETY: output storage is valid and detail is null.
-    let expected_code =
-        unsafe { c::rm_aerobasic_feet_to_m(1000.0_f64, plain.as_mut_ptr(), core::ptr::null_mut()) };
+    let expected_code = unsafe {
+        c::rm_aerobasic_feet_to_m(1_000.0_f64, plain.as_mut_ptr(), core::ptr::null_mut())
+    };
     // SAFETY: output storage is valid and detail is null.
     let code = unsafe {
-        c::number_forms::rm_aerobasic_feet_to_m_i64(1000, out.as_mut_ptr(), core::ptr::null_mut())
+        c::number_forms::rm_aerobasic_feet_to_m_i64(1_000, out.as_mut_ptr(), core::ptr::null_mut())
     };
     assert_eq!(code == 0, expected_code == 0);
     if code == 0 {
@@ -3735,8 +4113,8 @@ fn rm_aerobasic_impact_pressure_at_altitude_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_impact_pressure_at_altitude(
-            0.0_f64,
-            0.0_f64,
+            f64::from_bits(0x0000_0000_0000_0000),
+            f64::from_bits(0x0000_0000_0000_0000),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3745,8 +4123,8 @@ fn rm_aerobasic_impact_pressure_at_altitude_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_impact_pressure_at_altitude_f32(
-            0.0_f32,
-            0.0_f32,
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x0000_0000),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3770,6 +4148,10 @@ fn rm_aerobasic_impact_pressure_at_altitude_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_impact_pressure_at_altitude_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -3802,8 +4184,8 @@ fn rm_aerobasic_cas_from_mach_at_altitude_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_cas_from_mach_at_altitude(
-            0.0_f64,
-            5000.0_f64,
+            f64::from_bits(0x0000_0000_0000_0000),
+            f64::from_bits(0x40b3_8800_0000_0000),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3812,8 +4194,8 @@ fn rm_aerobasic_cas_from_mach_at_altitude_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_cas_from_mach_at_altitude_f32(
-            0.0_f32,
-            5000.0_f32,
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x459c_4000),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3828,7 +4210,7 @@ fn rm_aerobasic_cas_from_mach_at_altitude_examples() {
     let code = unsafe {
         c::number_forms::rm_aerobasic_cas_from_mach_at_altitude_ratio(
             RmRatio { num: 0, den: 1 },
-            RmRatio { num: 5000, den: 1 },
+            RmRatio { num: 5_000, den: 1 },
             out.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3837,12 +4219,16 @@ fn rm_aerobasic_cas_from_mach_at_altitude_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_cas_from_mach_at_altitude_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
         c::rm_aerobasic_cas_from_mach_at_altitude(
             0.0_f64,
-            5000.0_f64,
+            5_000.0_f64,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3851,7 +4237,7 @@ fn rm_aerobasic_cas_from_mach_at_altitude_examples() {
     let code = unsafe {
         c::number_forms::rm_aerobasic_cas_from_mach_at_altitude_i64(
             0,
-            5000,
+            5_000,
             out.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3869,8 +4255,8 @@ fn rm_aerobasic_mach_from_cas_at_altitude_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_mach_from_cas_at_altitude(
-            100.0_f64,
-            0.0_f64,
+            f64::from_bits(0x4059_0000_0000_0000),
+            f64::from_bits(0x0000_0000_0000_0000),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3879,8 +4265,8 @@ fn rm_aerobasic_mach_from_cas_at_altitude_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_mach_from_cas_at_altitude_f32(
-            100.0_f32,
-            0.0_f32,
+            f32::from_bits(0x42c8_0000),
+            f32::from_bits(0x0000_0000),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3904,6 +4290,10 @@ fn rm_aerobasic_mach_from_cas_at_altitude_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_mach_from_cas_at_altitude_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -3936,8 +4326,8 @@ fn rm_aerobasic_tas_from_mach_at_altitude_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_tas_from_mach_at_altitude(
-            1.0_f64,
-            0.0_f64,
+            f64::from_bits(0x3ff0_0000_0000_0000),
+            f64::from_bits(0x0000_0000_0000_0000),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3946,8 +4336,8 @@ fn rm_aerobasic_tas_from_mach_at_altitude_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_tas_from_mach_at_altitude_f32(
-            1.0_f32,
-            0.0_f32,
+            f32::from_bits(0x3f80_0000),
+            f32::from_bits(0x0000_0000),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -3971,6 +4361,10 @@ fn rm_aerobasic_tas_from_mach_at_altitude_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_tas_from_mach_at_altitude_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -4003,8 +4397,8 @@ fn rm_aerobasic_tas_from_cas_at_altitude_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_tas_from_cas_at_altitude(
-            100.0_f64,
-            0.0_f64,
+            f64::from_bits(0x4059_0000_0000_0000),
+            f64::from_bits(0x0000_0000_0000_0000),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -4013,8 +4407,8 @@ fn rm_aerobasic_tas_from_cas_at_altitude_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_tas_from_cas_at_altitude_f32(
-            100.0_f32,
-            0.0_f32,
+            f32::from_bits(0x42c8_0000),
+            f32::from_bits(0x0000_0000),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -4038,6 +4432,10 @@ fn rm_aerobasic_tas_from_cas_at_altitude_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_tas_from_cas_at_altitude_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -4070,8 +4468,8 @@ fn rm_aerobasic_cas_from_tas_at_altitude_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_cas_from_tas_at_altitude(
-            100.0_f64,
-            0.0_f64,
+            f64::from_bits(0x4059_0000_0000_0000),
+            f64::from_bits(0x0000_0000_0000_0000),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -4080,8 +4478,8 @@ fn rm_aerobasic_cas_from_tas_at_altitude_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_cas_from_tas_at_altitude_f32(
-            100.0_f32,
-            0.0_f32,
+            f32::from_bits(0x42c8_0000),
+            f32::from_bits(0x0000_0000),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -4105,6 +4503,10 @@ fn rm_aerobasic_cas_from_tas_at_altitude_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_cas_from_tas_at_altitude_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -4137,8 +4539,8 @@ fn rm_aerobasic_eas_from_cas_at_altitude_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_eas_from_cas_at_altitude(
-            100.0_f64,
-            0.0_f64,
+            f64::from_bits(0x4059_0000_0000_0000),
+            f64::from_bits(0x0000_0000_0000_0000),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -4147,8 +4549,8 @@ fn rm_aerobasic_eas_from_cas_at_altitude_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_eas_from_cas_at_altitude_f32(
-            100.0_f32,
-            0.0_f32,
+            f32::from_bits(0x42c8_0000),
+            f32::from_bits(0x0000_0000),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -4172,6 +4574,10 @@ fn rm_aerobasic_eas_from_cas_at_altitude_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_eas_from_cas_at_altitude_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -4204,8 +4610,8 @@ fn rm_aerobasic_dynamic_pressure_at_altitude_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_dynamic_pressure_at_altitude(
-            1.0_f64,
-            0.0_f64,
+            f64::from_bits(0x3ff0_0000_0000_0000),
+            f64::from_bits(0x0000_0000_0000_0000),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -4214,8 +4620,8 @@ fn rm_aerobasic_dynamic_pressure_at_altitude_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_dynamic_pressure_at_altitude_f32(
-            1.0_f32,
-            0.0_f32,
+            f32::from_bits(0x3f80_0000),
+            f32::from_bits(0x0000_0000),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -4239,6 +4645,10 @@ fn rm_aerobasic_dynamic_pressure_at_altitude_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_dynamic_pressure_at_altitude_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -4271,10 +4681,10 @@ fn rm_aerobasic_sutherland_viscosity_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_sutherland_viscosity(
-            300.0_f64,
-            1.716e-05_f64,
-            273.15_f64,
-            110.4_f64,
+            f64::from_bits(0x4072_c000_0000_0000),
+            f64::from_bits(0x3ef1_fe5a_3885_ad7e),
+            f64::from_bits(0x4071_1266_6666_6666),
+            f64::from_bits(0x405b_9999_9999_999a),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -4283,10 +4693,10 @@ fn rm_aerobasic_sutherland_viscosity_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_sutherland_viscosity_f32(
-            300.0_f32,
-            1.716e-05_f32,
-            273.15_f32,
-            110.4_f32,
+            f32::from_bits(0x4396_0000),
+            f32::from_bits(0x378f_f2d2),
+            f32::from_bits(0x4388_9333),
+            f32::from_bits(0x42dc_cccd),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -4303,9 +4713,12 @@ fn rm_aerobasic_sutherland_viscosity_examples() {
             RmRatio { num: 300, den: 1 },
             RmRatio {
                 num: 429,
-                den: 25000000,
+                den: 25_000_000,
             },
-            RmRatio { num: 5463, den: 20 },
+            RmRatio {
+                num: 5_463,
+                den: 20,
+            },
             RmRatio { num: 552, den: 5 },
             out.as_mut_ptr(),
             core::ptr::null_mut(),
@@ -4315,6 +4728,10 @@ fn rm_aerobasic_sutherland_viscosity_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_sutherland_viscosity_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -4351,8 +4768,8 @@ fn rm_aerobasic_kinematic_viscosity_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_kinematic_viscosity(
-            2e-05_f64,
-            2.0_f64,
+            f64::from_bits(0x3ef4_f8b5_88e3_68f1),
+            f64::from_bits(0x4000_0000_0000_0000),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -4361,8 +4778,8 @@ fn rm_aerobasic_kinematic_viscosity_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_kinematic_viscosity_f32(
-            2e-05_f32,
-            2.0_f32,
+            f32::from_bits(0x37a7_c5ac),
+            f32::from_bits(0x4000_0000),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -4376,7 +4793,10 @@ fn rm_aerobasic_kinematic_viscosity_examples() {
     // SAFETY: output storage is valid and detail is null.
     let code = unsafe {
         c::number_forms::rm_aerobasic_kinematic_viscosity_ratio(
-            RmRatio { num: 1, den: 50000 },
+            RmRatio {
+                num: 1,
+                den: 50_000,
+            },
             RmRatio { num: 2, den: 1 },
             out.as_mut_ptr(),
             core::ptr::null_mut(),
@@ -4393,9 +4813,13 @@ fn rm_aerobasic_kinematic_viscosity_examples() {
         out.first(),
         Some(&RmRatio {
             num: 1,
-            den: 100000
+            den: 100_000
         })
     );
+}
+#[test]
+fn rm_aerobasic_kinematic_viscosity_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [RmRatio { num: 0, den: 1 }; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -4431,10 +4855,10 @@ fn rm_aerobasic_reynolds_number_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_reynolds_number(
-            1.225_f64,
-            50.0_f64,
-            1.0_f64,
-            1.8e-05_f64,
+            f64::from_bits(0x3ff3_9999_9999_999a),
+            f64::from_bits(0x4049_0000_0000_0000),
+            f64::from_bits(0x3ff0_0000_0000_0000),
+            f64::from_bits(0x3ef2_dfd6_94cc_ab3f),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -4443,10 +4867,10 @@ fn rm_aerobasic_reynolds_number_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_reynolds_number_f32(
-            1.225_f32,
-            50.0_f32,
-            1.0_f32,
-            1.8e-05_f32,
+            f32::from_bits(0x3f9c_cccd),
+            f32::from_bits(0x4248_0000),
+            f32::from_bits(0x3f80_0000),
+            f32::from_bits(0x3796_feb5),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -4465,7 +4889,7 @@ fn rm_aerobasic_reynolds_number_examples() {
             RmRatio { num: 1, den: 1 },
             RmRatio {
                 num: 9,
-                den: 500000,
+                den: 500_000,
             },
             out.as_mut_ptr(),
             core::ptr::null_mut(),
@@ -4481,10 +4905,14 @@ fn rm_aerobasic_reynolds_number_examples() {
     assert_eq!(
         out.first(),
         Some(&RmRatio {
-            num: 30625000,
+            num: 30_625_000,
             den: 9
         })
     );
+}
+#[test]
+fn rm_aerobasic_reynolds_number_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [RmRatio { num: 0, den: 1 }; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -4524,10 +4952,10 @@ fn rm_aerobasic_reynolds_per_length_examples() {
     // SAFETY: plain output has the documented size and detail is null.
     let plain_code = unsafe {
         c::rm_aerobasic_reynolds_per_length(
-            0.0_f64,
-            101325.0_f64,
-            288.15_f64,
-            1.8e-05_f64,
+            f64::from_bits(0x0000_0000_0000_0000),
+            f64::from_bits(0x40f8_bcd0_0000_0000),
+            f64::from_bits(0x4072_0266_6666_6666),
+            f64::from_bits(0x3ef2_dfd6_94cc_ab3f),
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -4536,10 +4964,10 @@ fn rm_aerobasic_reynolds_per_length_examples() {
     // SAFETY: float output has the documented size and detail is null.
     let small_code = unsafe {
         c::rm_aerobasic_reynolds_per_length_f32(
-            0.0_f32,
-            101325.0_f32,
-            288.15_f32,
-            1.8e-05_f32,
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x47c5_e680),
+            f32::from_bits(0x4390_1333),
+            f32::from_bits(0x3796_feb5),
             small.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -4555,13 +4983,16 @@ fn rm_aerobasic_reynolds_per_length_examples() {
         c::number_forms::rm_aerobasic_reynolds_per_length_ratio(
             RmRatio { num: 0, den: 1 },
             RmRatio {
-                num: 101325,
+                num: 101_325,
                 den: 1,
             },
-            RmRatio { num: 5763, den: 20 },
+            RmRatio {
+                num: 5_763,
+                den: 20,
+            },
             RmRatio {
                 num: 9,
-                den: 500000,
+                den: 500_000,
             },
             out.as_mut_ptr(),
             core::ptr::null_mut(),
@@ -4571,12 +5002,16 @@ fn rm_aerobasic_reynolds_per_length_examples() {
     if code == 0 {
         assert_eq!(plain, out);
     }
+}
+#[test]
+fn rm_aerobasic_reynolds_per_length_integer_example() {
+    let mut plain = [0.0_f64; 1];
     let mut out = [0.0_f64; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
         c::rm_aerobasic_reynolds_per_length(
             0.0_f64,
-            101325.0_f64,
+            101_325.0_f64,
             288.0_f64,
             0.0_f64,
             plain.as_mut_ptr(),
@@ -4587,7 +5022,7 @@ fn rm_aerobasic_reynolds_per_length_examples() {
     let code = unsafe {
         c::number_forms::rm_aerobasic_reynolds_per_length_i64(
             0,
-            101325,
+            101_325,
             288,
             0,
             out.as_mut_ptr(),

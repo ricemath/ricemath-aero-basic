@@ -3,6 +3,7 @@
 import ast
 import csv
 import re
+import struct
 import subprocess
 import sys
 from fractions import Fraction
@@ -167,11 +168,15 @@ def literals(raw: list[str], params: list[tuple[str, str]], form: str) -> list[s
             continue
         number = number_of(value)
         if form == "ratio":
-            out.append(f"RmRatio {{ num: {number.numerator}, den: {number.denominator} }}")
+            out.append(f"RmRatio {{ num: {number.numerator:_}, den: {number.denominator:_} }}")
         elif form == "i64":
-            out.append(str(round(number)))
+            out.append(f"{round(number):_}")
         else:
-            out.append(f"{float(number)!r}_{form}")
+            width, code = (32, "f") if form == "f32" else (64, "d")
+            bits = int.from_bytes(struct.pack(">" + code, float(number)), "big")
+            digits = f"{bits:0{width // 4}x}"
+            grouped = "_".join(digits[i : i + 4] for i in range(0, len(digits), 4))
+            out.append(f"{form}::from_bits(0x{grouped})")
     return out
 
 
@@ -210,6 +215,12 @@ def test(name: str, small: str, params: list[tuple[str, str]], row: dict[str, st
         if row["ratio"] == "-" or (form == "i64" and row["integer"] == "-"):
             continue
         args = literals(raw, params, form)
+        if form == "i64":
+            lines += [
+                "}",
+                f"#[test]\nfn {name}_integer_example() {{",
+                f"    let mut plain = [0.0_f64; {length}];",
+            ]
         exact = row["ratio"] == "exact"
         init = "RmRatio { num: 0, den: 1 }" if exact else "0.0_f64"
         lines += [f"    let mut out = [{init}; {length}];"]
@@ -253,8 +264,8 @@ def test(name: str, small: str, params: list[tuple[str, str]], row: dict[str, st
             expected = number_of(row["formula"], variables)
             lines += [
                 (
-                    f"    assert_eq!(out.first(), Some(&RmRatio {{ num: {expected.numerator}, "
-                    f"den: {expected.denominator} }}));"
+                    f"    assert_eq!(out.first(), Some(&RmRatio {{ num: {expected.numerator:_}, "
+                    f"den: {expected.denominator:_} }}));"
                 )
             ]
     lines += ["}"]
