@@ -1,2 +1,3 @@
 - Generate C ratio and signed-integer forms from the shared number-form index, with exact result bounds and explicit downstream coverage exclusions.
 - Keep Java, C#, Go, R, COBOL and Fortran header coverage strict for plain functions while documenting deferred C ratio and integer forms.
+- Apply the same paired-name coverage rule to the Excel XLL harness, retaining its missing-function tests.
