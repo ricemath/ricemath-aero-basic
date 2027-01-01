@@ -33,7 +33,7 @@ The website shows each text on the page of its function. The formulas, units and
 
 ### naca6
 
-**In plain words:** Gives wing section curves with a chosen spread of lift along the section, and surface shapes from related thickness families. Use it when drawing sections with different extents of that loading.
+**In plain words:** Gives wing section curves with a chosen spread of lift along the section, and surface shapes from related thickness families. Use it when drawing sections where lift is spread over different lengths of the wing section.
 
 ### nodes
 
