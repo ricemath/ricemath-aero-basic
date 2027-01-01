@@ -1,0 +1,1 @@
+- Keep install guidance accurate before and after registry publication, and check user pages for stale availability claims.

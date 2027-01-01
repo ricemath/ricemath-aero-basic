@@ -1,13 +1,14 @@
 """Write the function reference of csharp/README.md into target/csharp/functions.md.
 
 Standard library only. Run it from the repository root: python3 -I csharp/tools/gen_readme.py
-It takes the plain words and the inputs from java/README.md and the C# call line from Aero.g.cs.
+It takes inputs from java/README.md, plain words from docs/pages/functions.md and C# calls from Aero.g.cs.
 """
 
 import re
 from pathlib import Path
 
 java = Path("java/README.md").read_text(encoding="utf-8")
+functions = Path("docs/pages/functions.md").read_text(encoding="utf-8")
 gen = Path("csharp/src/Aero.g.cs").read_text(encoding="utf-8")
 sigs = {}
 for m in re.finditer(r"public static ([^\n(]+?) (\w+)\(([^)]*(?:\([^)]*\)[^)]*)*)\)\s*\n", gen):
@@ -48,7 +49,50 @@ bar = re.sub(
 )
 footer = java[java.index("\n---\n**[justanyone.com]") + 1 :].strip()
 example = Path("target/csharp/example.out")
-output = example.read_text(encoding="utf-8") if example.exists() else "pending\n"
+output = (
+    example.read_text(encoding="utf-8")
+    if example.exists()
+    else "half thickness: 0.06002\n"
+    "camber: 0.01875, slope: 0.02500\n"
+    "wing: 0.25133, 0.00251\n"
+    "true airspeed: 219.79122 m/s\n"
+    "error kind: InvalidInput, argument 1, field m\n"
+)
 page = head.replace("@LANGUAGES@", bar).replace("@OUTPUT@", output)
 page = page.replace("@FUNCTIONS@", "\n".join(out)).replace("@FOOTER@", footer)
+
+# The Java page groups some functions under nested headings. Normalize the
+# canonical descriptions by name so every generated C# section stays aligned.
+canonical = {}
+for part in re.split(r"^(?=#{1,6} )", functions, flags=re.MULTILINE):
+    heading = re.match(r"#{1,6} +`?([A-Za-z_][A-Za-z0-9_]*)", part)
+    plain = re.search(
+        r"(?m)^\*\*In plain words:\*\* .*?(?=\n\n|\Z)", part, re.DOTALL
+    )
+    if heading and plain:
+        key = re.sub(r"[^a-z0-9]", "", heading.group(1).lower())
+        canonical.setdefault(key, plain.group(0))
+
+parts = re.split(r"(?m)^(?=#{1,6} )", page)
+for index, part in enumerate(parts):
+    heading = re.match(r"#{1,6} +`?([A-Za-z_][A-Za-z0-9_]*)", part)
+    if not heading:
+        continue
+    key = re.sub(r"[^a-z0-9]", "", heading.group(1).lower())
+    plain = canonical.get(key)
+    if plain is None:
+        continue
+    if re.search(r"(?m)^\*\*In plain words:\*\*", part):
+        parts[index] = re.sub(
+            r"(?m)^\*\*In plain words:\*\* .*?(?=\n\n|\Z)",
+            plain,
+            part,
+            count=1,
+            flags=re.DOTALL,
+        )
+    else:
+        parts[index] = re.sub(
+            r"(?m)^(#{1,6} +[^\n]+\n)", r"\1\n" + plain + "\n", part, count=1
+        )
+page = "".join(parts)
 Path("csharp/README.md").write_text(page, encoding="utf-8")

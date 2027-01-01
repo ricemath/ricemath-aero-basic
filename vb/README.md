@@ -8,7 +8,9 @@ This page is for Visual Basic (VB.NET) on .NET 10 or newer. A Visual Basic progr
 
 ## Install
 
-The package is not on NuGet. Build it from the source. Do these steps in a copy of this repository:
+`dotnet add package RiceMath.AeroBasic --version 0.1.2`
+
+If the registry does not have this version, build it from the source: do these steps in a copy of this repository:
 
 1. Build the C library: `cargo build --release -p ricemath-aero-basic-capi`.
 2. Add a project reference to the C# project in your `.vbproj` file:

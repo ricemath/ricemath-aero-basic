@@ -11,7 +11,7 @@ There are two ways to load the functions into Excel. Both ways give the same 28 
 - **Office.js add-in.** The add-in is a web page and a manifest file. Excel loads it from a web address. It works in Excel for the web, Excel for Windows and Excel for Mac that support custom functions. This page describes this add-in.
 - **XLL.** An XLL is a file that desktop Excel for Windows loads as a native add-in. See [the XLL page](https://github.com/ricemath/ricemath-aero-basic/blob/main/docs/excel-xll.md).
 
-Nothing is published yet: there is no AppSource entry. You build the add-in from this repository. You need Node.js 22 or later and the Rust toolchain with the `wasm32-unknown-unknown` target. The build gives a folder `target/excel/dist`.
+Build the add-in from this repository with Node.js 22 or later and the Rust toolchain with the `wasm32-unknown-unknown` target. The build gives a folder `target/excel/dist`.
 
 ```sh
 node excel/tools/addin.mjs build target/excel/dist
@@ -1837,7 +1837,7 @@ The `_U` functions are: `NACA4_THICKNESS_U`, `NACA4_CAMBER_U`, `NACA4_SURFACE_U`
 
 ## Release notes
 
-Version 0.1: the first release of the Excel add-in, with 18 functions. Nothing is published yet.
+Version 0.1: the first release of the Excel add-in, with 18 functions.
 
 ## Help
 
