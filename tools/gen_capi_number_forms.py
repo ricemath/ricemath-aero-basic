@@ -1,10 +1,12 @@
 """Generate C integer and ratio forms and their examples from the number-form index."""
 
+import ast
 import csv
 import re
 import subprocess
 import sys
 from fractions import Fraction
+from operator import add, sub, mul, truediv
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -106,6 +108,19 @@ def example(row: dict[str, str], params: list[tuple[str, str]]) -> list[str] | N
     return raw
 
 
+def number_of(text: str) -> Fraction:
+    """Read a numeric expression from the index without executing it."""
+    plain = text.replace("_f64", "").replace("_", "")
+    operations = {ast.Add: add, ast.Sub: sub, ast.Mult: mul, ast.Div: truediv}
+
+    def value(node: ast.expr) -> Fraction:
+        if isinstance(node, ast.BinOp) and type(node.op) in operations:
+            return operations[type(node.op)](value(node.left), value(node.right))
+        return Fraction(ast.get_source_segment(plain, node) or "")
+
+    return value(ast.parse(plain, mode="eval").body)
+
+
 def literals(raw: list[str], params: list[tuple[str, str]], form: str) -> list[str]:
     """Represent decimal example text as an exact rational, or the existing flag."""
     out = []
@@ -114,7 +129,7 @@ def literals(raw: list[str], params: list[tuple[str, str]], form: str) -> list[s
             value = value.replace("TrailingEdge::Open", "0").replace("TrailingEdge::Closed", "1")
             out.append(value)
             continue
-        number = Fraction(value.replace("_f64", "").replace("_", ""))
+        number = number_of(value)
         if form == "ratio":
             out.append(f"RmRatio {{ num: {number.numerator}, den: {number.denominator} }}")
         elif form == "i64":
