@@ -18,7 +18,7 @@ trap 'rm -rf "$OUT"' EXIT
 COBOL_FORM=-free
 LANGUAGES="capi wasm go ada r java csharp fortran cobol perl matlab excel excel-xll kotlin php swift vb"
 
-require_tool() { command -v "$1" >/dev/null 2>&1 || { echo "lint: required tool $1 is not installed"; exit 1; }; }
+require_tool() { command -v "$1" >/dev/null 2>&1 || { echo "MISSING TOOL: $1"; exit 1; }; }
 need_tool() { require_tool "$1"; }
 fail() { echo "lint: $*"; exit 1; }
 
@@ -37,7 +37,7 @@ files() { # files FOLDER PATTERN...: tracked and untracked sources below the fol
 lint_capi() {
     for tool in gcc g++ clang-tidy cppcheck; do require_tool "$tool"; done
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
-if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
+if [ -z "$C_FILES" ]; then echo "No C files"
 else
   W="-Wall -Wextra -Wpedantic -Werror"
   for f in $C_FILES; do gcc -std=c99 $W -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $C_INC -c "$f" -o /dev/null; done
@@ -155,15 +155,15 @@ need_tool mkoctfile
 M_OCT="$(mkoctfile -p OCTINCLUDEDIR)"
 M_FLAGS="-Icapi/include -Imatlab/src -Imatlab/generated -isystem $M_OCT"
 gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $M_FLAGS -c matlab/src/mex_core.c -o /dev/null
-if command -v clang-tidy >/dev/null 2>&1; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_FLAGS; else echo "FAILED: missing tool clang-tidy"; exit 1; fi
-if command -v cppcheck >/dev/null 2>&1; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c; else echo "FAILED: missing tool cppcheck"; exit 1; fi
+if command -v clang-tidy >/dev/null 2>&1; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_FLAGS; else echo "MISSING TOOL: clang-tidy"; exit 1; fi
+if command -v cppcheck >/dev/null 2>&1; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c; else echo "MISSING TOOL: cppcheck"; exit 1; fi
 }
 
 lint_excel() {
     for tool in python3 tsc eslint prettier; do require_tool "$tool"; done
 require_tool tsc
 tsc -p excel/tsconfig.json --noEmit
-[ -d "$JS_TOOLS/node_modules/@types/node" ] || fail "required tool @types/node is not installed"
+[ -d "$JS_TOOLS/node_modules/@types/node" ] || fail "MISSING TOOL: @types/node"
 tsc --noEmit --strict --target ES2022 --module NodeNext --erasableSyntaxOnly \
   --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess \
   --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
@@ -182,7 +182,7 @@ for path in sorted(Path("excel").rglob("*")):
             raise SystemExit(f"{path}:{line}: eslint-disable needs a rule and -- <reason>")
 EXCEL_LINT
 require_tool eslint
-[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "required tool typescript-eslint is not installed"
+[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "MISSING TOOL: typescript-eslint"
 eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 require_tool prettier
 prettier --config excel/package.json --check excel

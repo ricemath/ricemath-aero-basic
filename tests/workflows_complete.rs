@@ -235,6 +235,11 @@ fn the_tag_check_takes_the_v_from_both_sides() {
         return;
     };
     if Command::new("bash").arg("-c").arg("true").status().is_err() {
+        assert_ne!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref(),
+            Ok("1"),
+            "MISSING TOOL: bash"
+        );
         println!("no bash; skipped");
         return;
     }

@@ -12,10 +12,22 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const gate = join(root, 'tools', 'gate.sh');
 
 const TOOLS = [
-  'c++', 'cargo', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'gnat', 'gnatcheck', 'gnatformat',
-  'dotnet', 'gnatprove', 'gprbuild', 'java', 'javac', 'javadoc', 'jar', 'node', 'ruff', 'rustup', 'tsc',
+  'bash', 'sh', 'awk', 'basename', 'cat', 'cp', 'cut', 'diff', 'dirname', 'env', 'find',
+  'git', 'grep', 'chmod', 'sha256sum', 'ld', 'as', 'ar', 'head', 'ls', 'mkdir', 'mktemp', 'nm', 'pkg-config', 'readlink',
+  'sed', 'sort', 'tail', 'tar', 'tee', 'touch', 'tr', 'uname',
+  'c++', 'cargo', 'clang-tidy', 'cppcheck', 'dotnet', 'g++', 'gcc', 'gnatcheck',
+  'gnatformat', 'gnatprove', 'gprbuild', 'gprls', 'javac', 'java', 'javadoc', 'jar',
+  'node', 'ruff', 'rustc', 'rustup', 'tsc', 'python3', 'cc', 'qemu-aarch64',
+  'aarch64-linux-gnu-gcc', 'pyright', 'maturin', 'perl', 'prove', 'make', 'R', 'Rscript',
+  'eslint', 'prettier', 'octave', 'mkoctfile', 'x86_64-w64-mingw32-gcc', 'wine', 'go',
+  'gofumpt', 'goimports', 'staticcheck', 'golangci-lint', 'podchecker', 'perlcritic',
+  'perltidy', 'mh_style', 'mh_lint', 'mh_metric', 'fpm', 'gfortran', 'cobc', 'kotlinc',
+  'php', 'swift', 'swiftc',
 ];
-const TARGETS = ['thumbv7em-none-eabihf'];
+const TARGETS = [
+  'thumbv7em-none-eabihf', 'aarch64-unknown-linux-gnu', 'wasm32-unknown-unknown',
+  'x86_64-pc-windows-gnu',
+];
 const HASH = '0123456789abcdef0123456789abcdef01234567';
 
 function writeStub(bin, name, body) {
@@ -27,25 +39,33 @@ function makeBin(base, opts) {
   mkdirSync(bin);
   const listed = TARGETS.filter((target) => target !== opts.targetMissing);
   for (const tool of TOOLS) {
-    if (tool === opts.without) continue;
+    if (tool === opts.without || opts.withoutMany?.includes(tool) || (tool === 'gnatcheck' && opts.ownGnatcheck)) continue;
     let body = 'exit 0';
     if (tool === 'cargo') {
       const fmtStatus = opts.missingComponent === 'fmt' ? 'exit 1' : 'exit 0';
       const clippyStatus = opts.missingComponent === 'clippy' ? 'exit 1' : 'exit 0';
-      if (opts.missingComponent) {
-        body = [
-          `if [ "$1" = fmt ] && [ "$2" = --version ]; then ${fmtStatus}; fi`,
-          `if [ "$1" = clippy ] && [ "$2" = --version ]; then ${clippyStatus}; fi`,
-          'echo "unexpected cargo invocation"',
-          'exit 73',
-        ].join('\n');
-      } else {
-        body = 'echo "unexpected cargo invocation"\nexit 73';
-      }
+      body = [
+        `if [ "$1" = fmt ] && [ "$2" = --version ]; then ${fmtStatus}; fi`,
+        `if [ "$1" = clippy ] && [ "$2" = --version ]; then ${clippyStatus}; fi`,
+        'echo "unexpected cargo invocation"',
+        'exit 73',
+      ].join('\n');
     } else if (tool === 'rustup') {
       if (opts.rustupFails) body = 'exit 9';
       else if (listed.length === 0) body = 'exit 0';
       else body = `printf '%s\\n' ${listed.map((target) => `'${target}'`).join(' ')}`;
+    }
+    if (tool === 'python3') {
+      body = 'case "$3" in maturin|build) exit 1 ;; esac\nexit 0';
+      if (opts.moduleMissing?.startsWith('Python module ')) {
+        body = `[ "$3" != '${opts.moduleMissing.slice(14)}' ]`;
+      }
+    }
+    if (tool === 'perl' && opts.moduleMissing?.startsWith('Perl module ')) {
+      body = `[ "$1" != '-M${opts.moduleMissing.slice(12)}' ]`;
+    }
+    if (tool === 'Rscript' && opts.moduleMissing?.startsWith('R package ')) {
+      body = `[ "$3" != '${opts.moduleMissing.slice(10)}' ]`;
     }
     writeStub(bin, tool, body);
   }
@@ -58,6 +78,16 @@ function runGate(opts = {}) {
     const bin = makeBin(base, opts);
     const home = join(base, 'home');
     mkdirSync(home);
+    if (opts.ownGnatcheck) {
+      const bin = join(home, '.local/opt/gnatcheck/gate-bin');
+      mkdirSync(bin, { recursive: true });
+      writeStub(bin, 'gnatcheck', 'exit 0');
+    }
+    for (const name of ['@types/node', 'typescript-eslint']) {
+      if (opts.moduleMissing !== `Node package ${name}`) {
+        mkdirSync(join(home, '.local/share/ricemath-js-tools/node_modules', name), { recursive: true });
+      }
+    }
     return spawnSync('/bin/bash', [gate], {
       cwd: root,
       env: { HOME: home, PATH: bin },
@@ -73,7 +103,7 @@ function expectFailure(opts, message) {
   const result = runGate(opts);
   const out = `${result.stdout ?? ''}${result.stderr ?? ''}`;
   assert.equal(result.status, 1, out);
-  assert.ok(out.includes(`gate: ERROR: ${message}`), out);
+  assert.ok(out.includes(message), out);
   assert.equal(out.includes('SKIPPED'), false, out);
   assert.equal(out.includes('GATE GREEN'), false, out);
   assert.equal(out.includes('unexpected cargo invocation'), false, out);
@@ -81,7 +111,7 @@ function expectFailure(opts, message) {
 
 for (const tool of TOOLS) {
   test(`missing tool ${tool}`, () => {
-    expectFailure({ without: tool }, `required tool ${tool} is not installed`);
+    expectFailure({ without: tool }, `MISSING TOOL: ${tool}`);
   });
 }
 
@@ -89,21 +119,80 @@ for (const target of TARGETS) {
   test(`missing Rust target ${target}`, () => {
     expectFailure(
       { targetMissing: target },
-      `required Rust target ${target} is not installed (rustup target add ${target})`,
+      `MISSING TOOL: Rust target ${target}`,
     );
   });
 }
+
+test('all missing commands are named together', () => {
+  const result = runGate({ withoutMany: ['gcc', 'node', 'tsc'] });
+  assert.equal(result.status, 1);
+  for (const tool of ['gcc', 'node', 'tsc']) {
+    assert.ok(result.stderr.includes(`MISSING TOOL: ${tool}`), result.stderr);
+  }
+});
 
 test('failing rustup', () => {
   expectFailure({ rustupFails: true }, 'cannot list installed Rust targets');
 });
 
 test('missing rustfmt component', () => {
-  expectFailure({ missingComponent: 'fmt' }, 'required Rust component rustfmt is not installed');
+  expectFailure({ missingComponent: 'fmt' }, 'MISSING TOOL: Rust component rustfmt');
 });
 
 test('missing clippy component', () => {
-  expectFailure({ missingComponent: 'clippy' }, 'required Rust component clippy is not installed');
+  expectFailure({ missingComponent: 'clippy' }, 'MISSING TOOL: Rust component clippy');
+});
+
+for (const name of [
+  'Python module pytest', 'Python module pip', 'Python module venv', 'Python module mpmath',
+  'Perl module FFI::Platypus=2.00', 'Perl module Test2::V0',
+  'R package testthat', 'R package codetools',
+  'Node package @types/node', 'Node package typescript-eslint',
+]) {
+  test(`missing ${name}`, () => {
+    expectFailure({ moduleMissing: name }, `MISSING TOOL: ${name}`);
+  });
+}
+
+test('complete preflight reaches the first check without demanding Python maturin or build', () => {
+  const result = runGate();
+  const out = `${result.stdout ?? ''}${result.stderr ?? ''}`;
+  assert.equal(result.status, 73, out);
+  assert.equal(out.includes('MISSING TOOL:'), false, out);
+});
+
+test('gnatcheck own tool folder is searched before preflight', () => {
+  const result = runGate({ ownGnatcheck: true });
+  const out = `${result.stdout ?? ''}${result.stderr ?? ''}`;
+  assert.equal(result.status, 73, out);
+  assert.equal(out.includes('MISSING TOOL:'), false, out);
+});
+
+test('sourced prerequisite function reports all requested missing commands', () => {
+  const result = spawnSync('/bin/bash', ['-c',
+    'source "$1"; require_tools absent_gate_tool_one absent_gate_tool_two', 'bash', gate], {
+    env: { HOME: tmpdir(), PATH: '' }, encoding: 'utf8', timeout: 5000,
+  });
+  assert.equal(result.status, 1, result.stderr);
+  assert.equal(result.stderr, 'MISSING TOOL: absent_gate_tool_one\nMISSING TOOL: absent_gate_tool_two\n');
+});
+
+for (const [folder, tool] of [['kotlin', 'kotlinc'], ['php', 'php'], ['swift', 'swift'], ['vb', 'dotnet']]) {
+  test(`${folder} standalone gate fails for missing ${tool}`, () => {
+    const result = spawnSync('/bin/bash', [join(root, folder, 'gate.sh')], {
+      env: { HOME: tmpdir(), PATH: '' }, encoding: 'utf8', timeout: 5000,
+    });
+    assert.equal(result.status, 1, result.stderr);
+    assert.ok(`${result.stdout}${result.stderr}`.includes(`MISSING TOOL: ${tool}`));
+  });
+}
+
+test('gate scripts contain no missing-tool SKIPPED diagnostics', () => {
+  for (const path of ['tools/gate.sh', 'tools/lint.sh', 'kotlin/gate.sh', 'php/gate.sh', 'swift/gate.sh', 'vb/gate.sh',
+    ...readdirSync(join(root, 'tools/gate.d')).filter((name) => name.endsWith('.sh')).map((name) => `tools/gate.d/${name}`)]) {
+    assert.doesNotMatch(readFileSync(join(root, path), 'utf8'), /SKIPPED/, path);
+  }
 });
 
 function runPins(dir) {
@@ -189,14 +278,7 @@ test('named steps keep no skip path for a missing tool or Rust target', () => {
   assert.equal(text.includes('rustup target list | grep'), false);
   assert.equal(text.includes('SKIPPED: rust target'), false);
   const skips = text.split('\n').filter((line) => line.includes('SKIPPED'));
-  assert.deepEqual(skips, [
-    '  echo "SKIPPED: qemu-aarch64 or aarch64-linux-gnu-gcc is not installed"',
-    'else echo "SKIPPED: excel/tools/addin.mjs is not present yet"; fi',
-    'else echo "SKIPPED: excel/manifest.xml is not present yet"; fi',
-    'else echo "SKIPPED: excel/tools/addin.mjs is not present yet"; fi',
-    '  echo "SKIPPED: go is not installed; $1"',
-    '  echo "SKIPPED: cc is not installed; Go race detector and cgo package"',
-  ]);
+  assert.deepEqual(skips, []);
 });
 
 function runRelease(citation, zenodo) {

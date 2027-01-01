@@ -8,18 +8,75 @@ step() { printf '\n== %s\n' "$*"; }
 
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
 
-require_tool() {
-  command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
+# Entries are commands, or prerequisites of an installed runtime. Report all failures
+# before returning so a single invocation identifies everything that must be installed.
+require_tools() {
+  local tool name installed missing=0
+  for tool in "$@"; do
+    name="$tool"
+    case "$tool" in
+      target:*)
+        if ! command -v rustup >/dev/null 2>&1; then
+          printf 'MISSING TOOL: rustup\n' >&2
+          missing=1
+          continue
+        fi
+        name="Rust target ${tool#target:}"
+        if ! installed=$(rustup target list --installed); then
+          printf 'gate: ERROR: cannot list installed Rust targets\n' >&2
+          missing=1
+          continue
+        fi
+        case $'\n'"$installed"$'\n' in
+          *$'\n'"${tool#target:}"$'\n'*) continue ;;
+        esac ;;
+      component:*)
+        if ! command -v cargo >/dev/null 2>&1; then
+          printf 'MISSING TOOL: cargo\n' >&2
+          missing=1
+          continue
+        fi
+        name="Rust component ${tool#component:}"
+        cargo "${tool#component:}" --version >/dev/null 2>&1 && continue
+        [[ "$tool" != component:fmt ]] || name="Rust component rustfmt" ;;
+      python:*)
+        if ! command -v python3 >/dev/null 2>&1; then
+          printf 'MISSING TOOL: python3\n' >&2
+          missing=1
+          continue
+        fi
+        name="Python module ${tool#python:}"
+        python3 -c 'import importlib, sys; importlib.import_module(sys.argv[1])' "${tool#python:}" >/dev/null 2>&1 && continue ;;
+      perl:*)
+        if ! command -v perl >/dev/null 2>&1; then
+          printf 'MISSING TOOL: perl\n' >&2
+          missing=1
+          continue
+        fi
+        name="Perl module ${tool#perl:}"
+        perl "-M${tool#perl:}" -e1 >/dev/null 2>&1 && continue ;;
+      r:*)
+        if ! command -v Rscript >/dev/null 2>&1; then
+          printf 'MISSING TOOL: Rscript\n' >&2
+          missing=1
+          continue
+        fi
+        name="R package ${tool#r:}"
+        Rscript -e 'quit(status = !requireNamespace(commandArgs(TRUE)[1], quietly = TRUE))' "${tool#r:}" >/dev/null 2>&1 && continue ;;
+      node:*)
+        name="Node package ${tool#node:}"
+        [[ -d "$JS_TOOLS/node_modules/${tool#node:}" ]] && continue ;;
+      *) command -v "$tool" >/dev/null 2>&1 && continue ;;
+    esac
+    printf 'MISSING TOOL: %s\n' "$name" >&2
+    missing=1
+  done
+  return "$missing"
 }
 
-require_target() {
-  local installed
-  installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
-  case $'\n'"$installed"$'\n' in
-    *$'\n'"$1"$'\n'*) ;;
-    *) fail "required Rust target $1 is not installed (rustup target add $1)" ;;
-  esac
-}
+require_tool() { require_tools "$@"; }
+need_tool() { require_tools "$@"; }
+require_target() { require_tools "target:$1"; }
 
 # uses: OWNER/REPO[/PATH]@<40 hex digits> # TAG
 # A missing workflows folder, or a folder with no *.yml, passes.
@@ -48,7 +105,9 @@ if [[ "${BASH_SOURCE[0]}" != "$0" ]]; then
 fi
 
 # Tool folders this gate uses, once, before any build.
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/rlang/bin"
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/rlang/bin:$HOME/perl5/bin:$HOME/.local/go/bin:$HOME/go/bin"
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 if [[ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]]; then
   export PATH="$PATH:$HOME/.local/opt/gnatcheck/gate-bin"
 fi
@@ -58,6 +117,21 @@ case "$script_dir" in
   *) script_dir="." ;;
 esac
 cd "$script_dir/.."
+require_tools \
+  bash sh awk basename cat cp cut diff dirname env find git grep chmod sha256sum ld as ar head ls mkdir mktemp \
+  nm pkg-config readlink sed sort tail tar tee touch tr uname \
+  c++ cargo clang-tidy cppcheck dotnet g++ gcc gnatcheck gnatformat gnatprove \
+  gprbuild gprls javac java javadoc jar node ruff rustc rustup tsc python3 \
+  cc qemu-aarch64 aarch64-linux-gnu-gcc pyright maturin perl prove make R Rscript \
+  eslint prettier octave mkoctfile x86_64-w64-mingw32-gcc wine go gofumpt goimports \
+  staticcheck golangci-lint podchecker perlcritic perltidy mh_style mh_lint mh_metric \
+  fpm gfortran cobc kotlinc php swift swiftc \
+  target:thumbv7em-none-eabihf target:aarch64-unknown-linux-gnu \
+  target:wasm32-unknown-unknown target:x86_64-pc-windows-gnu \
+  component:fmt component:clippy python:pytest python:pip python:venv python:mpmath \
+  perl:FFI::Platypus=2.00 perl:Test2::V0 r:testthat r:codetools \
+  node:@types/node node:typescript-eslint
+
 # A review names the base commit of the change: the steps of the languages that the change does not
 # touch are left out first. When a step of this shorter gate fails, the whole gate decides.
 if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
@@ -72,14 +146,6 @@ fi
 export CARGO_NET_OFFLINE=true
 export RICEMATH_REPO_TESTS=1
 J="-j 2"
-
-for tool in c++ cargo clang-tidy cppcheck dotnet g++ gcc gnat gnatcheck gnatformat gnatprove gprbuild javac java javadoc jar node ruff rustup tsc; do
-  require_tool "$tool"
-done
-require_target thumbv7em-none-eabihf
-cargo fmt --version >/dev/null || fail "required Rust component rustfmt is not installed"
-cargo clippy --version >/dev/null || fail "required Rust component clippy is not installed"
-python3 -c 'import pytest' 2>/dev/null || fail "required Python module pytest is not installed"
 
 python3 -I tools/parts.py --write
 python3 -I tools/parts.py --check
@@ -277,7 +343,7 @@ try:
     for name in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
         found = shutil.which(name)
         if found is None:
-            fail(f"required tool {name} is not installed")
+            fail(f"MISSING TOOL: {name}")
         os.symlink(found, bindir / name)
     for name in ("python3", "node", "git"):
         stub = bindir / name
@@ -325,13 +391,9 @@ require_target aarch64-unknown-linux-gnu
 cargo clippy --offline --locked $J --features simd --target aarch64-unknown-linux-gnu --all-targets -- -D warnings
 
 step "batch tests for ARM64 under qemu-aarch64 with the feature simd"
-if command -v qemu-aarch64 >/dev/null 2>&1 && command -v aarch64-linux-gnu-gcc >/dev/null 2>&1; then
-  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
-    CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" \
-    cargo test --offline --locked $J --features simd --target aarch64-unknown-linux-gnu --test batch
-else
-  echo "SKIPPED: qemu-aarch64 or aarch64-linux-gnu-gcc is not installed"
-fi
+CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" \
+  cargo test --offline --locked $J --features simd --target aarch64-unknown-linux-gnu --test batch
 
 step "lint standard v1"
 python3 -I tools/lint/check_lints.py
@@ -579,7 +641,7 @@ RICEMATH_AERO_BASIC_PYO3="$PWD/target/pyo3/module" RICEMATH_AERO_BASIC_RESULTS="
   python3 -m pytest -q -p no:cacheprovider --ignore python/tests/test_wheel.py python/tests
 
 step "Python: every public name has a complete type (pyright --verifytypes, 100 percent)"
-command -v pyright >/dev/null 2>&1 || fail "required tool pyright is not installed (pip install pyright)"
+require_tool pyright
 PYTHONPATH=python pyright --verifytypes pyrmathaerobasic --ignoreexternal \
   || fail "pyright --verifytypes pyrmathaerobasic is below 100 percent"
 
@@ -613,12 +675,7 @@ cp target/release/libricemath_aero_basic_capi.so python/pyrmathaerobasic/_lib/
 # A new folder for each run: one wheel and a new virtual environment.
 mkdir -p target/wheels
 wheel_dir=$(mktemp -d "$PWD/target/wheels/run-XXXXXX")
-if command -v maturin >/dev/null 2>&1; then
-  (cd python && CARGO_TARGET_DIR="$PWD/../target/pyo3" maturin build --release --offline --locked $J --compatibility linux --out "$wheel_dir")
-else
-  # The same wheel layout from the module of the step above, with the standard library.
-  python3 -I tools/wheel.py build python target/pyo3/module/_native_pyo3.abi3.so "$wheel_dir"
-fi
+(cd python && CARGO_TARGET_DIR="$PWD/../target/pyo3" maturin build --release --offline --locked $J --compatibility linux --out "$wheel_dir")
 python3 -m venv --without-pip --system-site-packages "$wheel_dir/venv"
 "$wheel_dir/venv/bin/python" -I tools/wheel.py install "$wheel_dir"/*.whl
 # The wheel carries NOTICE and the two licence files, equal to the root files.
@@ -642,14 +699,13 @@ PY
 
 PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 
-need_tool() { command -v "$1" >/dev/null 2>&1 || { echo "FAILED: missing tool $1"; exit 1; }; }
 perl_files=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 perl_pm=$(find perl -type f -name '*.pm' | sort)
 
 step "Perl: tests under prove"
 need_tool prove
-perl -MFFI::Platypus=2.00 -e1 || { echo "FAILED: missing module FFI::Platypus"; exit 1; }
-perl -MTest2::V0 -e1 || { echo "FAILED: missing module Test2::V0"; exit 1; }
+require_tools perl:FFI::Platypus=2.00
+require_tools perl:Test2::V0
 cargo build --offline --locked $J --release -p ricemath-aero-basic-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-aero-basic-wasm --example fixture_results > target/perl/fixture_results.tsv
@@ -684,7 +740,7 @@ esac
 step "R: install r/ and run testthat (r/)"
 require_tool R
 require_tool Rscript
-Rscript -e 'if (!requireNamespace("testthat", quietly = TRUE)) quit(status = 1)' || fail "required R package testthat is not installed"
+require_tools r:testthat
 cargo build --offline --locked $J --release -p ricemath-aero-basic-capi
 mkdir -p target/r/lib
 cargo run --offline --locked $J --quiet -p ricemath-aero-basic-wasm --example fixture_results > target/r/fixture_results.tsv
@@ -699,17 +755,17 @@ step "Excel: functions.json matches the JSDoc"
 require_tool node
 if [ -f excel/tools/addin.mjs ]; then
   node excel/tools/addin.mjs functions-json --check
-else echo "SKIPPED: excel/tools/addin.mjs is not present yet"; fi
+else echo "No files yet: excel/tools/addin.mjs is not present yet"; fi
 
 step "Excel: eslint (typescript-eslint strict)"
 require_tool eslint
-[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "required tool typescript-eslint is not installed"
+require_tools node:typescript-eslint
 eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 
 step "Excel: manifest check"
 if [ -f excel/manifest.xml ]; then
   node excel/tools/addin.mjs check-manifest
-else echo "SKIPPED: excel/manifest.xml is not present yet"; fi
+else echo "No files yet: excel/manifest.xml is not present yet"; fi
 
 step "Excel: custom functions under Node over the wasm module"
 require_tool node
@@ -723,7 +779,7 @@ step "Excel: add-in build"
 if [ -f excel/tools/addin.mjs ]; then
   require_tool tsc
   node excel/tools/addin.mjs build target/excel/dist
-else echo "SKIPPED: excel/tools/addin.mjs is not present yet"; fi
+else echo "No files yet: excel/tools/addin.mjs is not present yet"; fi
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
@@ -741,7 +797,7 @@ step "XLL: capi static library (windows-gnu)"
 XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu
 need_tool "$XLL_CC"
-[ -d "$(rustc --print sysroot)/lib/rustlib/$XLL_TARGET" ] || { echo "FAILED: missing Rust target $XLL_TARGET"; exit 1; }
+require_target "$XLL_TARGET"
 XLL_T0=$SECONDS
 XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -Icapi/include -Iexcel-xll/src"
 cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-aero-basic-capi
@@ -763,29 +819,14 @@ echo "XLL step seconds: $((SECONDS - XLL_T0))"
 export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 GO_T0=$SECONDS
-have_go() {
-  command -v go >/dev/null 2>&1 && return 0
-  echo "SKIPPED: go is not installed; $1"
-  return 1
-}
-if have_go "Go build and vet"; then
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod
 (cd go && go build ./...)
-fi
-if have_go "Go tests"; then
 step "Go: tests with the race detector, benchmarks once"
-if command -v cc >/dev/null 2>&1; then
-  # The C comparison needs the tag ricemath_capi; without it the cgo files are left out and the tests would skip silently.
-  test -n "$(cd go && go list -tags ricemath_capi -f '{{join .CgoFiles " "}}' ./cgo)" || fail "go/cgo has no cgo files with the tag ricemath_capi"
-  (cd go && CGO_ENABLED=1 go test -tags ricemath_capi -race -count=1 ./... && CGO_ENABLED=1 go test -tags ricemath_capi -run '^$' -bench . -benchtime 1x ./...)
-else
-  echo "SKIPPED: cc is not installed; Go race detector and cgo package"
-  (cd go && CGO_ENABLED=0 go test -count=1 ./... && CGO_ENABLED=0 go test -run '^$' -bench . -benchtime 1x ./...)
-fi
-fi
-if have_go "Go: the module alone"; then
+# The C comparison needs the tag ricemath_capi; without it the cgo files are left out and the tests would skip silently.
+test -n "$(cd go && go list -tags ricemath_capi -f '{{join .CgoFiles " "}}' ./cgo)" || fail "go/cgo has no cgo files with the tag ricemath_capi"
+(cd go && CGO_ENABLED=1 go test -tags ricemath_capi -race -count=1 ./... && CGO_ENABLED=1 go test -tags ricemath_capi -run '^$' -bench . -benchtime 1x ./...)
 step "Go: the module alone"
 GO_ALONE=$(mktemp -d)
 cp -R go "$GO_ALONE/go"
@@ -802,14 +843,11 @@ if [ "$GO_SKIPS" -ne $((GO_ALLOWED + GO_REPO_ONLY)) ]; then
 fi
 echo "Go module alone: ok, $GO_SKIPS skipped (repository files only)"
 rm -rf "$GO_ALONE"
-fi
-if have_go "Go cross builds"; then
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
 for GO_PAIR in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
   (cd go && CGO_ENABLED=0 GOOS="${GO_PAIR%/*}" GOARCH="${GO_PAIR#*/}" go build ./...)
 done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
-fi
 echo "Go step seconds: $((SECONDS - GO_T0))"
 ADA_T0=$SECONDS
 ADA_TESTS_GPR="$PWD/target/ada/tests.gpr"
@@ -829,7 +867,7 @@ end Tests;
 GPR
 export ADA_OBJ_DIR="$PWD/target/ada"
 mkdir -p target/ada/tests target/ada/lib
-gprls -P "$ADA_TESTS_GPR" -u >/dev/null || fail "required tool AUnit is not installed (project aunit not found)"
+gprls -P "$ADA_TESTS_GPR" -u >/dev/null || fail "MISSING TOOL: AUnit"
 step "Ada: build with warnings as errors (ada/)"
 gprbuild -q -P ada/ricemath_aero_basic.gpr
 step "Ada: gnatprove level 2 (silver) on the SPARK units"

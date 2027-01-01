@@ -2,7 +2,7 @@
 # Builds the C library, the COBOL example with -U calls and the COBOL -U test under target/cobol,
 # then runs both. Run from the repository root. Needs cobc (GnuCOBOL 3 or later).
 set -eu
-command -v cobc >/dev/null 2>&1 || { echo "FAILED: required tool cobc is not installed" >&2; exit 1; }
+command -v cobc >/dev/null 2>&1 || { echo "MISSING TOOL: cobc" >&2; exit 1; }
 cargo build --offline --locked --release --manifest-path capi/Cargo.toml
 mkdir -p target/cobol
 LIB=target/release/libricemath_aero_basic_capi.a
