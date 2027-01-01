@@ -28,11 +28,10 @@ fn ratio(a: &[i64], at: usize) -> RmRatio {
 }
 fn code(a: &[i64], at: usize) -> i32 { a.get(at).and_then(|v| i32::try_from(*v).ok()).unwrap_or(-1) }
 fn count(a: &[i64], at: usize) -> u32 { a.get(at).and_then(|v| u32::try_from(*v).ok()).unwrap_or(u32::MAX) }
-fn size(a: &[i64], at: usize) -> usize { a.get(at).and_then(|v| usize::try_from(*v).ok()).unwrap_or(usize::MAX) }
 
 /// Runs function number `f` in the `ratio` form: `None` for a wrong call.
 #[rustfmt::skip]
-pub fn run_ratio(f: usize, a: &[i64], out: &mut Vec<f64>, x: &mut Vec<i64>, d: &mut RmAerobasicErrorDetail) -> Option<i32> {
+pub(crate) fn run_ratio(f: usize, a: &[i64], out: &mut Vec<f64>, x: &mut Vec<i64>, d: &mut RmAerobasicErrorDetail) -> Option<i32> {
     out.clear();
     x.clear();
     let d = core::ptr::from_mut(d);
@@ -109,7 +108,7 @@ pub fn run_ratio(f: usize, a: &[i64], out: &mut Vec<f64>, x: &mut Vec<i64>, d: &
 }
 /// Runs function number `f` in the `i64` form: `None` for a wrong call.
 #[rustfmt::skip]
-pub fn run_i64(f: usize, a: &[i64], out: &mut Vec<f64>, x: &mut Vec<i64>, d: &mut RmAerobasicErrorDetail) -> Option<i32> {
+pub(crate) fn run_i64(f: usize, a: &[i64], out: &mut Vec<f64>, x: &mut Vec<i64>, d: &mut RmAerobasicErrorDetail) -> Option<i32> {
     out.clear();
     x.clear();
     let d = core::ptr::from_mut(d);
