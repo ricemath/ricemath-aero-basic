@@ -318,6 +318,28 @@ def valid(text: str) -> bool:
     return asyncio.run(_run("bash", "-n", text=text))[0] == 0
 
 
+def strays(short: str, langs: set[str]) -> list[str]:
+    """Return the steps of other languages that stay only for a reason the rules allow.
+
+    A step stays when it sets PATH or a name, or fills a folder, that a later step uses; the
+    others must be gone.
+    """
+    parts = sections(short)
+    found = []
+    for i, (title, body) in enumerate(parts):
+        if not title or step_language(title) in {None, *langs}:
+            continue
+        later = "".join(text for _, text in parts[i + 1 :])
+        held = (
+            PATH.search(body)
+            or folders(body) & folders(later)
+            or any(uses(later, name) for name in names(body))
+        )
+        if not held:
+            found.append(title)
+    return found
+
+
 def test_steps(text: str) -> list[str]:
     """Check actual and synthetic scoped steps, including tests-only changes."""
     errors = []
@@ -343,9 +365,7 @@ def test_steps(text: str) -> list[str]:
             errors.append(f"synthetic gate {langs}: wrong steps: {skipped}")
     for langs in ({RUST}, set()):
         short, skipped = scoped_gate(text, langs)
-        if not valid(short) or any(
-            step_language(t) and not PATH.search(b) for t, b in sections(short)
-        ):
+        if not valid(short) or strays(short, set()):
             errors.append(f"{langs}: unrelated language step retained")
         if RUST in langs and "cargo test (library and spec checker)" in skipped:
             errors.append("tests-only change omitted Rust tests")
@@ -405,10 +425,7 @@ def self_test() -> int:
     for lang in LANGUAGES:
         selected = kept([LANGUAGES[lang][1][0] + "file"]) or set()
         short, left_out = scoped_gate(text, selected)
-        if any(
-            step_language(t) not in {None, *selected} and not PATH.search(b)
-            for t, b in sections(short)
-        ):
+        if strays(short, selected):
             errors.append(f"{lang}: unrelated language step retained")
         if not valid(short):
             errors.append(f"{lang}: the shell cannot read the shorter gate")
