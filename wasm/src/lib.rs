@@ -2,6 +2,7 @@
 //! and one for `f32`, no import. Errors use the codes and detail struct of the C library; status
 //! 100 is a bad call. See `docs/wasm.md`.
 mod measured;
+mod number_forms;
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_aero_basic as aero;
@@ -313,7 +314,7 @@ fn theta<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Inner> {
 }
 #[derive(Default)]
 #[rustfmt::skip]
-struct State { args: Vec<f64>, out: Vec<f64>, detail: Box<RmAerobasicErrorDetail> }
+struct State { args: Vec<f64>, wide: Vec<i64>, out: Vec<f64>, exact: Vec<i64>, detail: Box<RmAerobasicErrorDetail> }
 std::thread_local! { static STATE: RefCell<State> = RefCell::default(); }
 #[rustfmt::skip]
 fn addr<T: ?Sized>(p: *const T) -> u32 { u32::try_from(p.cast::<u8>().addr()).unwrap_or(0) }
@@ -322,7 +323,7 @@ fn addr<T: ?Sized>(p: *const T) -> u32 { u32::try_from(p.cast::<u8>().addr()).un
 #[rustfmt::skip]
 fn run<T: Float>(function: u32) -> i32 {
     STATE.with_borrow_mut(|s| {
-        let State { args, out, detail } = s;
+        let State { args, out, detail, .. } = s;
         **detail = match call::<T>(function, args, out) {
             Ok(()) => RmAerobasicErrorDetail::default(),
             Err(Fault::Core(f)) => f.detail(),
@@ -343,7 +344,7 @@ fn count_i32(v: f64) -> i32 { whole(v).and_then(|n| i32::try_from(n).ok()).unwra
 #[rustfmt::skip]
 fn run_measured<T: Float>(function: u32) -> i32 {
     STATE.with_borrow_mut(|s| {
-        let State { args, out, detail } = s;
+        let State { args, out, detail, .. } = s;
         let f = usize::try_from(function).unwrap_or(usize::MAX);
         **detail = if let Some((_, d)) = measured::run::<T>(f, args, out) {
             *d
@@ -357,6 +358,26 @@ fn run_measured<T: Float>(function: u32) -> i32 {
         detail.code
     })
 }
+/// Runs the ratio form (`ratio`) or the integer form of function `function` on the stored whole-number list.
+#[rustfmt::skip]
+fn run_form(function: u32, ratio: bool) -> i32 {
+    STATE.with_borrow_mut(|s| {
+        let State { wide, out, exact, detail, .. } = s;
+        let f = usize::try_from(function).unwrap_or(usize::MAX);
+        let found = if ratio { number_forms::run_ratio(f, wide, out, exact, detail) } else { number_forms::run_i64(f, wide, out, exact, detail) };
+        if let Some(status) = found.filter(|status| *status == 0) { **detail = RmAerobasicErrorDetail::default(); return status; }
+        if let Some(status) = found { out.clear(); exact.clear(); return status; }
+        out.clear();
+        exact.clear();
+        let mut d = RmAerobasicErrorDetail { code: RM_AEROBASIC_WASM_BAD_CALL, ..Default::default() };
+        let text = "no such form or a wrong argument count";
+        d.reason.iter_mut().zip(text.bytes()).for_each(|(c, b)| *c = c_char::from_ne_bytes([b]));
+        **detail = d;
+        RM_AEROBASIC_WASM_BAD_CALL
+    })
+}
+#[rustfmt::skip]
+fn set_wide(count: usize) -> u32 { STATE.with_borrow_mut(|s| { s.wide = vec![0; count]; addr(s.wide.as_ptr()) }) }
 #[rustfmt::skip]
 fn set_args(count: usize) -> u32 { STATE.with_borrow_mut(|s| { s.args = vec![0.0; count]; addr(s.args.as_ptr()) }) }
 /// Defines each `extern "C"` export with no mangled name.
@@ -368,6 +389,16 @@ macro_rules! exports {
 exports! {
     /// Makes the argument list `count` zeros and gives its address (0 above 16777216 values).
     fn rm_aerobasic_wasm_args(count: u32) -> u32 { usize::try_from(count).ok().filter(|n| *n <= MAX_VALUES).map_or(0, set_args) }
+    /// Makes the whole-number list `count` zeros and gives its address (0 above 16777216 values).
+    fn rm_aerobasic_wasm_args_i64(count: u32) -> u32 { usize::try_from(count).ok().filter(|n| *n <= MAX_VALUES).map_or(0, set_wide) }
+    /// Calls the ratio form of function `function` (each real argument is a numerator and a denominator); gives the status.
+    fn rm_aerobasic_wasm_call_ratio(function: u32) -> i32 { run_form(function, true) }
+    /// Calls the integer form of function `function`; gives the status.
+    fn rm_aerobasic_wasm_call_i64(function: u32) -> i32 { run_form(function, false) }
+    /// Gives the address of the exact result (numerator, denominator) of the last ratio or integer call.
+    fn rm_aerobasic_wasm_exact_ptr() -> u32 { STATE.with_borrow(|s| addr(s.exact.as_ptr())) }
+    /// Gives the count of whole numbers in the exact result of the last call (0 or 2).
+    fn rm_aerobasic_wasm_exact_len() -> u32 { STATE.with_borrow(|s| u32::try_from(s.exact.len()).unwrap_or(0)) }
     /// Calls function `function` in `f64`; gives the status.
     fn rm_aerobasic_wasm_call(function: u32) -> i32 { run::<f64>(function) }
     /// Calls function `function` in `f32` (each float argument rounded to `f32`); gives the status.

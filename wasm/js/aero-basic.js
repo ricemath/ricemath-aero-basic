@@ -8,6 +8,8 @@
  * @module
  */
 
+import { FORMS } from './number-forms.js';
+
 /** Status codes: the kinds of the C library and the bad-call status of the module. */
 export const STATUS = Object.freeze({
   OK: 0,
@@ -53,6 +55,11 @@ export class AeroBasicError extends Error {
  *   rm_aerobasic_wasm_args: (count: number) => number,
  *   rm_aerobasic_wasm_call: (fn: number) => number,
  *   rm_aerobasic_wasm_call_f32: (fn: number) => number,
+ *   rm_aerobasic_wasm_args_i64: (count: number) => number,
+ *   rm_aerobasic_wasm_call_ratio: (fn: number) => number,
+ *   rm_aerobasic_wasm_call_i64: (fn: number) => number,
+ *   rm_aerobasic_wasm_exact_ptr: () => number,
+ *   rm_aerobasic_wasm_exact_len: () => number,
  *   rm_aerobasic_wasm_measured: (fn: number) => number,
  *   rm_aerobasic_wasm_measured_f32: (fn: number) => number,
  *   rm_aerobasic_wasm_measured_info: (fn: number) => number,
@@ -386,6 +393,83 @@ function precision(raw, names, run, runMeasured) {
   return Object.freeze(members);
 }
 
+/**
+ * Makes the whole-number list of a ratio or integer call. A real argument is a `bigint` (or a
+ * `{ num, den }` with `bigint` parts in a ratio call); it must fit in 64 bits. Other arguments
+ * (codes and counts) are whole numbers.
+ * @param {string} member
+ * @param {string} kinds one letter for each parameter: `r` a real, `n` a code or a count
+ * @param {boolean} ratio true for the ratio form, false for the integer form
+ * @param {readonly unknown[]} args
+ * @returns {bigint[]}
+ */
+function wholes(member, kinds, ratio, args) {
+  if (args.length !== kinds.length) {
+    throw new AeroBasicError(STATUS.BAD_CALL, 'bad_call', '', `${member} takes ${kinds.length} arguments`);
+  }
+  /** @type {bigint[]} */
+  const list = [];
+  /** @param {unknown} v */
+  const fit = (v) => {
+    if (typeof v !== 'bigint') throw new AeroBasicError(STATUS.INVALID_INPUT, 'invalid_input', member, 'a number of this form is a bigint');
+    if (BigInt.asIntN(64, v) !== v) throw new AeroBasicError(STATUS.INVALID_INPUT, 'invalid_input', member, 'a bigint must be in the range of a 64-bit integer');
+    return v;
+  };
+  args.forEach((arg, i) => {
+    if (kinds[i] === 'n') {
+      if (typeof arg === 'number' && Number.isSafeInteger(arg)) list.push(BigInt(arg));
+      else list.push(fit(arg));
+    } else if (ratio && arg !== null && typeof arg === 'object') {
+      const { num, den } = /** @type {{ num?: unknown, den?: unknown }} */ (arg);
+      list.push(fit(num), fit(den));
+    } else list.push(fit(arg), ...(ratio ? [1n] : []));
+  });
+  return list;
+}
+
+/**
+ * The members `nameF32`, `nameRatio` and `nameI64` (names from number-forms.js). The module does
+ * the work: `F32` is the `f32` member (each argument rounded with `Math.fround` first).
+ * @param {Raw} raw
+ * @param {readonly string[]} names
+ * @param {Readonly<Record<string, (...args: Arg[]) => unknown>>} single
+ * @returns {Record<string, (...args: any[]) => unknown>}
+ */
+function numberForms(raw, names, single) {
+  /** @type {Record<string, (...args: any[]) => unknown>} */
+  const out = {};
+  for (const [member, name, f32, ratioName, intName, kinds, count, exact] of /** @type {ReadonlyArray<[string, string, string | null, string | null, string | null, string, number, boolean]>} */ (FORMS)) {
+    const fn = names.indexOf(name);
+    if (f32 !== null) {
+      out[f32] = (...args) => {
+        if (!args.every((a) => typeof a === 'number' || (a !== null && typeof a === 'object' && typeof a.length === 'number'))) {
+          throw new AeroBasicError(STATUS.BAD_CALL, 'bad_call', '', `${f32} takes numbers`);
+        }
+        const rounded = args.map(function round(a) { return typeof a === 'number' ? Math.fround(a) : Array.from(a, round); });
+        return /** @type {(...a: unknown[]) => unknown} */ (single[member])(...rounded);
+      };
+    }
+    for (const [form, run] of /** @type {Array<[string | null, (fn: number) => number]>} */ ([[ratioName, raw.rm_aerobasic_wasm_call_ratio], [intName, raw.rm_aerobasic_wasm_call_i64]])) {
+      if (form === null) continue;
+      out[form] = (...args) => {
+        const list = wholes(form, kinds, form === ratioName, args);
+        const at = raw.rm_aerobasic_wasm_args_i64(list.length);
+        new BigInt64Array(raw.memory.buffer, at, list.length).set(list);
+        const status = run(fn);
+        if (status !== STATUS.OK) throw failure(raw, status);
+        if (exact) {
+          const [num, den] = new BigInt64Array(raw.memory.buffer, raw.rm_aerobasic_wasm_exact_ptr(), raw.rm_aerobasic_wasm_exact_len());
+          return Object.freeze({ num, den });
+        }
+        const values = Array.from(new Float64Array(raw.memory.buffer, raw.rm_aerobasic_wasm_result_ptr(), count));
+        const shape = MEMBERS.find((m) => m[0] === member)?.[3] ?? 'value';
+        return shaped(values, shape);
+      };
+    }
+  }
+  return out;
+}
+
 /** The file name of the module in the npm package, next to this file. */
 const WASM_FILE = 'aero-basic.wasm';
 
@@ -423,11 +507,13 @@ export async function load(source) {
   const raw = /** @type {Raw} */ (/** @type {unknown} */ (instance.exports));
   const count = raw.rm_aerobasic_wasm_function_count();
   const functionNames = Object.freeze(Array.from({ length: count }, (_, i) => text(raw, raw.rm_aerobasic_wasm_function_name(i))));
+  const f32 = precision(raw, functionNames, raw.rm_aerobasic_wasm_call_f32, raw.rm_aerobasic_wasm_measured_f32);
+  const f64 = precision(raw, functionNames, raw.rm_aerobasic_wasm_call, raw.rm_aerobasic_wasm_measured);
   return Object.freeze({
     version: text(raw, raw.rm_aerobasic_wasm_version()),
     exports: instance.exports,
     functionNames,
-    f64: precision(raw, functionNames, raw.rm_aerobasic_wasm_call, raw.rm_aerobasic_wasm_measured),
-    f32: precision(raw, functionNames, raw.rm_aerobasic_wasm_call_f32, raw.rm_aerobasic_wasm_measured_f32),
+    f64: Object.freeze({ ...f64, ...numberForms(raw, functionNames, f32) }),
+    f32,
   });
 }

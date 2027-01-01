@@ -1,0 +1,1 @@
+- Add the JavaScript number forms `nameF32`, `nameRatio` and `nameI64` to `m.f64`, written by `tools/gen_wasm_number_forms.py`, with types, tests and a page section.

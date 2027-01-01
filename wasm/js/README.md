@@ -1736,6 +1736,16 @@ All arguments and results are JavaScript numbers. `f64` calculates in double pre
 
 Use one instance for each thread. In a worker, call `load` again.
 
+Three more forms of each function are members of `m.f64`. Each name is the name of the function and an ending. They are typed in `number-forms.d.ts`.
+
+- **`nameF32`:** takes numbers, rounds each one with `Math.fround`, and gives a single-precision number. Example: `m.f64.knotsToMsF32(10.1)` prints `5.195888996124268`.
+- **`nameRatio`:** takes each real argument as a `bigint` or as `{ num, den }` with `bigint` parts, also mixed. When the result is exact, it is `{ num, den }`. Each other result is a `number`. Example: `m.f64.knotsToMsRatio({ num: 101n, den: 10n })` prints `{ num: 46763n, den: 9000n }`.
+- **`nameI64`:** takes each real argument as a `bigint`. The result is like the result of `nameRatio`. Example: `m.f64.knotsToMsI64(10n)` prints `{ num: 463n, den: 90n }`.
+
+A `bigint` that does not fit in a 64-bit integer is an error. A denominator of 0 is an error. A ratio form that gives a `number` needs an input that a double holds exactly; so `2n ** 53n + 1n` is an error there. A value above the range of `f32` is an error in the `F32` form.
+
+These functions have only the `F32` form, because a list, a structure or a work array is an input and the module does not allocate for exact numbers of that kind: `solveDense`, `liftingLine`, `naca4Nodes`, `hessSmith`, `vlm`, `vlmGeneral`, `liftingLineGeneral` and `thwaitesTheta`.
+
 ## Accuracy
 
 Every result of the library was compared with a reference. The reference evaluates the same formulas or equations with mpmath (a Python library for exact decimal arithmetic) at 60 digits. The checks cover all 18 functions in double precision and in single precision.

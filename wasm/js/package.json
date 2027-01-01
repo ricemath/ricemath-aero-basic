@@ -14,6 +14,8 @@
   "files": [
     "aero-basic.js",
     "aero-basic.d.ts",
+    "number-forms.js",
+    "number-forms.d.ts",
     "aero-basic.wasm",
     "README.md",
     "LICENSE-MIT",

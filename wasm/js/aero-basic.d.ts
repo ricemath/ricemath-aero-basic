@@ -1,3 +1,6 @@
+import type { NumberForms } from './number-forms.js';
+export type { NumberForms, Ratio, RatioInput } from './number-forms.js';
+
 // Hand-written declarations of wasm/js/aero-basic.js (see docs/wasm.md).
 
 /** Status codes: the kinds of the C library and the bad-call status of the module. */
@@ -186,7 +189,7 @@ export interface AeroBasic {
   readonly version: string;
   readonly exports: WebAssembly.Exports;
   readonly functionNames: readonly string[];
-  readonly f64: Functions;
+  readonly f64: Functions & NumberForms;
   readonly f32: Functions;
 }
 
