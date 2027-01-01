@@ -1,3 +1,3 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-lifting_line	yes	native	-	-	-		8.0, 0.4, 0.1, 0.0, 6.0, 4, &mut [0.0; 20]	uncertain: to do; ratio: generated buffer test has unused f32 storage
+lifting_line	yes	native	yes	-	-		8.0, 0.4, 0.1, 0.0, 6.0, 4, &mut [0.0; 20]	uncertain: to do; ratio: generated buffer test has unused f32 storage
 elliptic_wing	yes	native	yes	rounded	yes		8.0, 6.0, 0.1	

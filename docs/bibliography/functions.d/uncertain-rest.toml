@@ -1,0 +1,11 @@
+["lifting_line_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#independent-numeric-propagation"
+refs = []
+note = "The propagation rule is derived here. The underlying lifting_line source gap remains."
+
+["vlm_u"]
+kind = "derived"
+method = "docs/methods/uncertain.md#independent-numeric-propagation"
+refs = []
+note = "The propagation rule is derived here. The underlying vlm source gap remains."

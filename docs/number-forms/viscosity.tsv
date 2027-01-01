@@ -1,5 +1,5 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-sutherland_viscosity	yes	native	-	rounded	yes		300.0_f64, 1.716e-5, 273.15, 110.4	uncertain: to do
-kinematic_viscosity	yes	native	-	exact	yes	mu / density	2.0e-5_f64, 2.0	uncertain: to do
-reynolds_number	yes	native	-	exact	yes	density * speed * length / mu	1.225_f64, 50.0, 1.0, 1.8e-5	uncertain: to do
-reynolds_per_length	yes	native	-	rounded	yes		0.0_f64, 101325.0, 288.15, 1.8e-5	uncertain: to do
+sutherland_viscosity	yes	native	yes	rounded	yes		300.0_f64, 1.716e-5, 273.15, 110.4	uncertain: to do
+kinematic_viscosity	yes	native	yes	exact	yes	mu / density	2.0e-5_f64, 2.0	uncertain: to do
+reynolds_number	yes	native	yes	exact	yes	density * speed * length / mu	1.225_f64, 50.0, 1.0, 1.8e-5	uncertain: to do
+reynolds_per_length	yes	native	yes	rounded	yes		0.0_f64, 101325.0, 288.15, 1.8e-5	uncertain: to do

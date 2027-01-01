@@ -1,0 +1,1 @@
+- Add measured forms for airspeed, atmosphere, NACA 6-series thickness, viscosity, lifting-line and vortex-lattice calculations, with checked slopes and fixed-seed validation; document caller Monte Carlo for list inputs.
