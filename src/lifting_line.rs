@@ -242,3 +242,6 @@ pub use uncertain_forms::{EllipticWingU, elliptic_wing_propagate, elliptic_wing_
 #[path = "generated/lifting_line.rs"]
 mod forms;
 pub use forms::*;
+
+mod uncertain_solver;
+pub use uncertain_solver::lifting_line_u;
