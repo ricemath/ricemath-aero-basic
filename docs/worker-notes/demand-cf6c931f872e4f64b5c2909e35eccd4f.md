@@ -12,3 +12,4 @@ Running 41 Monte Carlo cases after scalar solver additions. Updating generated n
 Bibliography, number-form and exact-number checks pass. Strict gate Ruff found generator template formatting and executable-path issues; fixing without new exceptions. README now lists every new form.
 Preserved the pre-existing uncertain_rest tests in an included submodule instead of replacing their coverage. Added f32 bit and zero-spread checks for every generated wrapper.
 The 39 generated rustdoc examples pass. f32/exact cases and preserved earlier uncertainty tests are included; final focused regression and strict checks are running.
+Strict Rust lint now passes. Expanded analytic treatment to short speed, temperature, viscosity and Reynolds derivatives; final focused run includes the original uncertainty tests and all affected plain modules.

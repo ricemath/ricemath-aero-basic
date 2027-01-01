@@ -97,6 +97,54 @@ def render(
         "geopotential_altitude": "[b * b / ((b + a) * (b + a)), a * a / ((b + a) * (b + a))]",
         "geometric_altitude": "[b * b / ((b - a) * (b - a)), -a * a / ((b - a) * (b - a))]",
     }
+    gradients.update(
+        {
+            "tas_from_mach": (
+                "[crate::airspeed::tas_from_mach(1.0_f64, b)?,"
+                " crate::airspeed::tas_from_mach(a, b)? / (2.0 * b)]"
+            ),
+            "mach_from_tas": (
+                "[crate::airspeed::mach_from_tas(1.0_f64, b)?,"
+                " -crate::airspeed::mach_from_tas(a, b)? / (2.0 * b)]"
+            ),
+            "eas_from_mach": (
+                "[crate::airspeed::eas_from_mach(1.0_f64, b)?,"
+                " crate::airspeed::eas_from_mach(a, b)? / (2.0 * b)]"
+            ),
+            "eas_from_tas": (
+                "[crate::airspeed::eas_from_tas(1.0_f64, b)?,"
+                " crate::airspeed::eas_from_tas(a, b)? / (2.0 * b)]"
+            ),
+            "tas_from_eas": (
+                "[crate::airspeed::tas_from_eas(1.0_f64, b)?,"
+                " -crate::airspeed::tas_from_eas(a, b)? / (2.0 * b)]"
+            ),
+            "prandtl_glauert": (
+                "[crate::atmosphere::prandtl_glauert(1.0_f64, b)?,"
+                " crate::atmosphere::prandtl_glauert(a, b)? * b / (1.0 - b * b)]"
+            ),
+            "static_temperature": (
+                "[1.0 / (1.0 + c * b * b / 5.0),"
+                " -a * 2.0 * c * b / (5.0 * ((1.0 + c * b * b / 5.0) * (1.0 + c * b * b / 5.0))),"
+                " -a * b * b / (5.0 * ((1.0 + c * b * b / 5.0) * (1.0 + c * b * b / 5.0)))]"
+            ),
+            "sutherland_viscosity": (
+                "[crate::viscosity::sutherland_viscosity(a, b, c, d)?"
+                " * (1.5 / a - 1.0 / (a + d)),"
+                " crate::viscosity::sutherland_viscosity(a, b, c, d)? / b,"
+                " crate::viscosity::sutherland_viscosity(a, b, c, d)?"
+                " * (1.0 / (c + d) - 1.5 / c),"
+                " crate::viscosity::sutherland_viscosity(a, b, c, d)?"
+                " * (1.0 / (c + d) - 1.0 / (a + d))]"
+            ),
+            "reynolds_per_length": (
+                "[crate::viscosity::reynolds_per_length(1.0_f64, b, c, d)?,"
+                " crate::viscosity::reynolds_per_length(a, b, c, d)? / b,"
+                " -crate::viscosity::reynolds_per_length(a, b, c, d)? / (2.0 * c),"
+                " -crate::viscosity::reynolds_per_length(a, b, c, d)? / d]"
+            ),
+        }
+    )
     analytic = ""
     binding = "spread"
     if name in gradients:

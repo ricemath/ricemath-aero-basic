@@ -214,7 +214,7 @@ pub fn tas_from_mach_u<T: Float>(
     temperature: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let plain_result = crate::airspeed::tas_from_mach(mach.value(), temperature.value())?;
-    let (spread, warning) = std_devs(
+    let (numeric_spread, warning) = std_devs(
         |[mach, temperature]: &[f64; 2]| {
             crate::airspeed::tas_from_mach::<f64>(*mach, *temperature)
                 .ok()
@@ -224,6 +224,18 @@ pub fn tas_from_mach_u<T: Float>(
         &[mach.value().to_f64(), temperature.value().to_f64()],
         &[mach.std_dev().to_f64(), temperature.std_dev().to_f64()],
     )?;
+
+    let _ = numeric_spread;
+    let [a, b] = [mach.value().to_f64(), temperature.value().to_f64()];
+    let spread = [crate::numeric_slope::analytic_std_dev(
+        &[
+            crate::airspeed::tas_from_mach(1.0_f64, b)?,
+            crate::airspeed::tas_from_mach(a, b)? / (2.0 * b),
+        ],
+        &["mach", "temperature"],
+        &[a, b],
+        &[mach.std_dev().to_f64(), temperature.std_dev().to_f64()],
+    )?];
     let [sd] = spread;
     Ok(Uncertain {
         value: plain_result,
@@ -254,7 +266,7 @@ pub fn mach_from_tas_u<T: Float>(
     temperature: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let plain_result = crate::airspeed::mach_from_tas(tas.value(), temperature.value())?;
-    let (spread, warning) = std_devs(
+    let (numeric_spread, warning) = std_devs(
         |[tas, temperature]: &[f64; 2]| {
             crate::airspeed::mach_from_tas::<f64>(*tas, *temperature)
                 .ok()
@@ -264,6 +276,18 @@ pub fn mach_from_tas_u<T: Float>(
         &[tas.value().to_f64(), temperature.value().to_f64()],
         &[tas.std_dev().to_f64(), temperature.std_dev().to_f64()],
     )?;
+
+    let _ = numeric_spread;
+    let [a, b] = [tas.value().to_f64(), temperature.value().to_f64()];
+    let spread = [crate::numeric_slope::analytic_std_dev(
+        &[
+            crate::airspeed::mach_from_tas(1.0_f64, b)?,
+            -crate::airspeed::mach_from_tas(a, b)? / (2.0 * b),
+        ],
+        &["tas", "temperature"],
+        &[a, b],
+        &[tas.std_dev().to_f64(), temperature.std_dev().to_f64()],
+    )?];
     let [sd] = spread;
     Ok(Uncertain {
         value: plain_result,
@@ -344,7 +368,7 @@ pub fn eas_from_mach_u<T: Float>(
     static_pressure: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let plain_result = crate::airspeed::eas_from_mach(mach.value(), static_pressure.value())?;
-    let (spread, warning) = std_devs(
+    let (numeric_spread, warning) = std_devs(
         |[mach, static_pressure]: &[f64; 2]| {
             crate::airspeed::eas_from_mach::<f64>(*mach, *static_pressure)
                 .ok()
@@ -354,6 +378,18 @@ pub fn eas_from_mach_u<T: Float>(
         &[mach.value().to_f64(), static_pressure.value().to_f64()],
         &[mach.std_dev().to_f64(), static_pressure.std_dev().to_f64()],
     )?;
+
+    let _ = numeric_spread;
+    let [a, b] = [mach.value().to_f64(), static_pressure.value().to_f64()];
+    let spread = [crate::numeric_slope::analytic_std_dev(
+        &[
+            crate::airspeed::eas_from_mach(1.0_f64, b)?,
+            crate::airspeed::eas_from_mach(a, b)? / (2.0 * b),
+        ],
+        &["mach", "static_pressure"],
+        &[a, b],
+        &[mach.std_dev().to_f64(), static_pressure.std_dev().to_f64()],
+    )?];
     let [sd] = spread;
     Ok(Uncertain {
         value: plain_result,
@@ -384,7 +420,7 @@ pub fn eas_from_tas_u<T: Float>(
     density: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let plain_result = crate::airspeed::eas_from_tas(tas.value(), density.value())?;
-    let (spread, warning) = std_devs(
+    let (numeric_spread, warning) = std_devs(
         |[tas, density]: &[f64; 2]| {
             crate::airspeed::eas_from_tas::<f64>(*tas, *density)
                 .ok()
@@ -394,6 +430,18 @@ pub fn eas_from_tas_u<T: Float>(
         &[tas.value().to_f64(), density.value().to_f64()],
         &[tas.std_dev().to_f64(), density.std_dev().to_f64()],
     )?;
+
+    let _ = numeric_spread;
+    let [a, b] = [tas.value().to_f64(), density.value().to_f64()];
+    let spread = [crate::numeric_slope::analytic_std_dev(
+        &[
+            crate::airspeed::eas_from_tas(1.0_f64, b)?,
+            crate::airspeed::eas_from_tas(a, b)? / (2.0 * b),
+        ],
+        &["tas", "density"],
+        &[a, b],
+        &[tas.std_dev().to_f64(), density.std_dev().to_f64()],
+    )?];
     let [sd] = spread;
     Ok(Uncertain {
         value: plain_result,
@@ -424,7 +472,7 @@ pub fn tas_from_eas_u<T: Float>(
     density: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let plain_result = crate::airspeed::tas_from_eas(eas.value(), density.value())?;
-    let (spread, warning) = std_devs(
+    let (numeric_spread, warning) = std_devs(
         |[eas, density]: &[f64; 2]| {
             crate::airspeed::tas_from_eas::<f64>(*eas, *density)
                 .ok()
@@ -434,6 +482,18 @@ pub fn tas_from_eas_u<T: Float>(
         &[eas.value().to_f64(), density.value().to_f64()],
         &[eas.std_dev().to_f64(), density.std_dev().to_f64()],
     )?;
+
+    let _ = numeric_spread;
+    let [a, b] = [eas.value().to_f64(), density.value().to_f64()];
+    let spread = [crate::numeric_slope::analytic_std_dev(
+        &[
+            crate::airspeed::tas_from_eas(1.0_f64, b)?,
+            -crate::airspeed::tas_from_eas(a, b)? / (2.0 * b),
+        ],
+        &["eas", "density"],
+        &[a, b],
+        &[eas.std_dev().to_f64(), density.std_dev().to_f64()],
+    )?];
     let [sd] = spread;
     Ok(Uncertain {
         value: plain_result,
@@ -716,7 +776,7 @@ pub fn static_temperature_u<T: Float>(
         mach.value(),
         recovery_factor.value(),
     )?;
-    let (spread, warning) = std_devs(
+    let (numeric_spread, warning) = std_devs(
         |[total_temperature, mach, recovery_factor]: &[f64; 3]| {
             crate::airspeed::static_temperature::<f64>(*total_temperature, *mach, *recovery_factor)
                 .ok()
@@ -734,6 +794,27 @@ pub fn static_temperature_u<T: Float>(
             recovery_factor.std_dev().to_f64(),
         ],
     )?;
+
+    let _ = numeric_spread;
+    let [a, b, c] = [
+        total_temperature.value().to_f64(),
+        mach.value().to_f64(),
+        recovery_factor.value().to_f64(),
+    ];
+    let spread = [crate::numeric_slope::analytic_std_dev(
+        &[
+            1.0 / (1.0 + c * b * b / 5.0),
+            -a * 2.0 * c * b / (5.0 * ((1.0 + c * b * b / 5.0) * (1.0 + c * b * b / 5.0))),
+            -a * b * b / (5.0 * ((1.0 + c * b * b / 5.0) * (1.0 + c * b * b / 5.0))),
+        ],
+        &["total_temperature", "mach", "recovery_factor"],
+        &[a, b, c],
+        &[
+            total_temperature.std_dev().to_f64(),
+            mach.std_dev().to_f64(),
+            recovery_factor.std_dev().to_f64(),
+        ],
+    )?];
     let [sd] = spread;
     Ok(Uncertain {
         value: plain_result,
@@ -1385,7 +1466,7 @@ pub fn prandtl_glauert_u<T: Float>(
     mach: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let plain_result = crate::atmosphere::prandtl_glauert(value.value(), mach.value())?;
-    let (spread, warning) = std_devs(
+    let (numeric_spread, warning) = std_devs(
         |[value, mach]: &[f64; 2]| {
             crate::atmosphere::prandtl_glauert::<f64>(*value, *mach)
                 .ok()
@@ -1395,6 +1476,18 @@ pub fn prandtl_glauert_u<T: Float>(
         &[value.value().to_f64(), mach.value().to_f64()],
         &[value.std_dev().to_f64(), mach.std_dev().to_f64()],
     )?;
+
+    let _ = numeric_spread;
+    let [a, b] = [value.value().to_f64(), mach.value().to_f64()];
+    let spread = [crate::numeric_slope::analytic_std_dev(
+        &[
+            crate::atmosphere::prandtl_glauert(1.0_f64, b)?,
+            crate::atmosphere::prandtl_glauert(a, b)? * b / (1.0 - b * b),
+        ],
+        &["value", "mach"],
+        &[a, b],
+        &[value.std_dev().to_f64(), mach.std_dev().to_f64()],
+    )?];
     let [sd] = spread;
     Ok(Uncertain {
         value: plain_result,
@@ -1574,7 +1667,7 @@ pub fn sutherland_viscosity_u<T: Float>(
         t_ref.value(),
         s.value(),
     )?;
-    let (spread, warning) = std_devs(
+    let (numeric_spread, warning) = std_devs(
         |[t, mu_ref, t_ref, s]: &[f64; 4]| {
             crate::viscosity::sutherland_viscosity::<f64>(*t, *mu_ref, *t_ref, *s)
                 .ok()
@@ -1594,6 +1687,30 @@ pub fn sutherland_viscosity_u<T: Float>(
             s.std_dev().to_f64(),
         ],
     )?;
+
+    let _ = numeric_spread;
+    let [a, b, c, d] = [
+        t.value().to_f64(),
+        mu_ref.value().to_f64(),
+        t_ref.value().to_f64(),
+        s.value().to_f64(),
+    ];
+    let spread = [crate::numeric_slope::analytic_std_dev(
+        &[
+            crate::viscosity::sutherland_viscosity(a, b, c, d)? * (1.5 / a - 1.0 / (a + d)),
+            crate::viscosity::sutherland_viscosity(a, b, c, d)? / b,
+            crate::viscosity::sutherland_viscosity(a, b, c, d)? * (1.0 / (c + d) - 1.5 / c),
+            crate::viscosity::sutherland_viscosity(a, b, c, d)? * (1.0 / (c + d) - 1.0 / (a + d)),
+        ],
+        &["t", "mu_ref", "t_ref", "s"],
+        &[a, b, c, d],
+        &[
+            t.std_dev().to_f64(),
+            mu_ref.std_dev().to_f64(),
+            t_ref.std_dev().to_f64(),
+            s.std_dev().to_f64(),
+        ],
+    )?];
     let [sd] = spread;
     Ok(Uncertain {
         value: plain_result,
@@ -1756,7 +1873,7 @@ pub fn reynolds_per_length_u<T: Float>(
         temperature.value(),
         mu.value(),
     )?;
-    let (spread, warning) = std_devs(
+    let (numeric_spread, warning) = std_devs(
         |[mach, static_pressure, temperature, mu]: &[f64; 4]| {
             crate::viscosity::reynolds_per_length::<f64>(*mach, *static_pressure, *temperature, *mu)
                 .ok()
@@ -1776,6 +1893,30 @@ pub fn reynolds_per_length_u<T: Float>(
             mu.std_dev().to_f64(),
         ],
     )?;
+
+    let _ = numeric_spread;
+    let [a, b, c, d] = [
+        mach.value().to_f64(),
+        static_pressure.value().to_f64(),
+        temperature.value().to_f64(),
+        mu.value().to_f64(),
+    ];
+    let spread = [crate::numeric_slope::analytic_std_dev(
+        &[
+            crate::viscosity::reynolds_per_length(1.0_f64, b, c, d)?,
+            crate::viscosity::reynolds_per_length(a, b, c, d)? / b,
+            -crate::viscosity::reynolds_per_length(a, b, c, d)? / (2.0 * c),
+            -crate::viscosity::reynolds_per_length(a, b, c, d)? / d,
+        ],
+        &["mach", "static_pressure", "temperature", "mu"],
+        &[a, b, c, d],
+        &[
+            mach.std_dev().to_f64(),
+            static_pressure.std_dev().to_f64(),
+            temperature.std_dev().to_f64(),
+            mu.std_dev().to_f64(),
+        ],
+    )?];
     let [sd] = spread;
     Ok(Uncertain {
         value: plain_result,
