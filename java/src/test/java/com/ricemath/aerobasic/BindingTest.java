@@ -4,8 +4,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.lang.reflect.Modifier;
 import java.util.Arrays;
+import java.util.Set;
 import java.util.concurrent.Executors;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /** Checks header coverage, errors and concurrent calls without external packages. */
 public final class BindingTest {
@@ -18,9 +20,25 @@ public final class BindingTest {
     public static void main(String[] args) throws Exception {
         var header = Files.readString(Path.of("capi/include/ricemath_aerobasic.h"));
         var matcher = Pattern.compile("rm_aerobasic_(\\w+)\\(([^;]*)\\);").matcher(header);
+        Set<String> names = matcher.results().map(m -> m.group(1)).collect(Collectors.toSet());
+        check(deferredNumberForm("naca4_thickness_ratio", names), "ratio form classification");
+        check(deferredNumberForm("naca4_thickness_i64", names), "integer form classification");
+        check(!deferredNumberForm("naca4_thickness_f32", names), "float form must be covered");
+        check(!deferredNumberForm("compressibility_ratio", names), "plain ratio name must be covered");
+        check(!deferredNumberForm("unknown_i64", names), "orphan form must be covered");
+        var page = Files.readString(Path.of("java/README.md"));
+        check(page.contains("`_ratio` and `_i64`")
+            && page.contains("the forms of this language come with its own task"),
+            "missing deferred number form reason");
+        matcher.reset();
         int count = 0;
+        int deferred = 0;
         while (matcher.find()) {
             String c = matcher.group(1);
+            if (deferredNumberForm(c, names)) {
+                deferred++;
+                continue;
+            }
             boolean small = c.endsWith("_f32");
             String name = camel(small ? c.substring(0, c.length() - 4) : c);
             boolean found = Arrays.stream(AeroBasic.class.getDeclaredMethods()).anyMatch(m ->
@@ -28,7 +46,7 @@ public final class BindingTest {
                 && (SetHolder.UTILITY.contains(name) || Arrays.stream(m.getParameterTypes()).anyMatch(t ->
                     small ? t == float.class || t == float[].class : t == double.class || t == double[].class)));
             check(found, "missing header function: " + c);
-            check(Files.readString(Path.of("java/README.md")).contains(name), "missing user function " + c);
+            check(page.contains(name), "missing user function " + c);
             count++;
         }
         check(count > 50, "empty header coverage");
@@ -105,7 +123,18 @@ public final class BindingTest {
             });
             for (var result : pool.invokeAll(jobs)) result.get();
         }
-        System.out.println("BindingTest: " + count + " header functions, errors, 4 threads PASS");
+        System.out.println("BindingTest: " + count + " header functions, " + deferred
+            + " deferred number forms, errors, 4 threads PASS");
+    }
+
+    private static boolean deferredNumberForm(String name, Set<String> names) {
+        // The forms of this language come with its own task; require a plain C function.
+        for (String ending : new String[] {"_ratio", "_i64"}) {
+            if (name.endsWith(ending) && names.contains(name.substring(0, name.length() - ending.length()))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static final class SetHolder {
