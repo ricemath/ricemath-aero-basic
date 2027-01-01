@@ -13,3 +13,8 @@ The existing float forms remain available. These bindings need converted input o
 | `thwaites_theta` | ratio, i64 | the binding needs converted list, callback or structure storage; no library allocation |
 | `vlm_general` | ratio, i64 | the binding needs converted list, callback or structure storage; no library allocation |
 | `lifting_line_general` | ratio, i64 | the binding needs converted list, callback or structure storage; no library allocation |
+| `batch_kernel` | f32, ratio, i64 | no plain C binding for this Rust interface |
+| `naca4_thickness_batch` | f32, ratio, i64 | no plain C binding for this Rust interface |
+| `naca4_camber_batch` | f32, ratio, i64 | no plain C binding for this Rust interface |
+| `elliptic_wing_batch` | f32, ratio, i64 | no plain C binding for this Rust interface |
+| `force_scalar_kernel` | f32, ratio, i64 | no plain C binding for this Rust interface |

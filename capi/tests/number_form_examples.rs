@@ -1010,7 +1010,7 @@ fn rm_aerobasic_naca6_thickness_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_naca6_thickness(
-                Naca6Family::S64,
+                64,
                 0.12_f64,
                 0.4_f64,
                 plain.as_mut_ptr(),
@@ -1020,7 +1020,7 @@ fn rm_aerobasic_naca6_thickness_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_naca6_thickness_f32(
-                Naca6Family::S64,
+                64,
                 0.12_f32,
                 0.4_f32,
                 small.as_mut_ptr(),
@@ -1037,7 +1037,7 @@ fn rm_aerobasic_naca6_thickness_examples() {
     // SAFETY: output storage is valid and detail is null.
     let code = unsafe {
         c::number_forms::rm_aerobasic_naca6_thickness_ratio(
-            Naca6Family::S64,
+            64,
             RmRatio { num: 3, den: 25 },
             RmRatio { num: 2, den: 5 },
             out.as_mut_ptr(),
@@ -1052,7 +1052,7 @@ fn rm_aerobasic_naca6_thickness_examples() {
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
         c::rm_aerobasic_naca6_thickness(
-            Naca6Family::S64,
+            64,
             0.0_f64,
             0.0_f64,
             plain.as_mut_ptr(),
@@ -1062,7 +1062,7 @@ fn rm_aerobasic_naca6_thickness_examples() {
     // SAFETY: output storage is valid and detail is null.
     let code = unsafe {
         c::number_forms::rm_aerobasic_naca6_thickness_i64(
-            Naca6Family::S64,
+            64,
             0,
             0,
             out.as_mut_ptr(),
@@ -1083,7 +1083,7 @@ fn rm_aerobasic_naca6_leading_edge_radius_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_naca6_leading_edge_radius(
-                Naca6Family::S63,
+                63,
                 0.09_f64,
                 plain.as_mut_ptr(),
                 core::ptr::null_mut()
@@ -1092,7 +1092,7 @@ fn rm_aerobasic_naca6_leading_edge_radius_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_naca6_leading_edge_radius_f32(
-                Naca6Family::S63,
+                63,
                 0.09_f32,
                 small.as_mut_ptr(),
                 core::ptr::null_mut()
@@ -1108,7 +1108,7 @@ fn rm_aerobasic_naca6_leading_edge_radius_examples() {
     // SAFETY: output storage is valid and detail is null.
     let code = unsafe {
         c::number_forms::rm_aerobasic_naca6_leading_edge_radius_ratio(
-            Naca6Family::S63,
+            63,
             RmRatio { num: 9, den: 100 },
             out.as_mut_ptr(),
             core::ptr::null_mut(),
@@ -1122,7 +1122,7 @@ fn rm_aerobasic_naca6_leading_edge_radius_examples() {
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
         c::rm_aerobasic_naca6_leading_edge_radius(
-            Naca6Family::S63,
+            63,
             0.0_f64,
             plain.as_mut_ptr(),
             core::ptr::null_mut(),
@@ -1131,7 +1131,7 @@ fn rm_aerobasic_naca6_leading_edge_radius_examples() {
     // SAFETY: output storage is valid and detail is null.
     let code = unsafe {
         c::number_forms::rm_aerobasic_naca6_leading_edge_radius_i64(
-            Naca6Family::S63,
+            63,
             0,
             out.as_mut_ptr(),
             core::ptr::null_mut(),
@@ -1151,7 +1151,7 @@ fn rm_aerobasic_naca6_surface_examples() {
     unsafe {
         assert_eq!(
             c::rm_aerobasic_naca6_surface(
-                Naca6Family::S64,
+                64,
                 0.12_f64,
                 1.0_f64,
                 0.4_f64,
@@ -1163,7 +1163,7 @@ fn rm_aerobasic_naca6_surface_examples() {
         );
         assert_eq!(
             c::rm_aerobasic_naca6_surface_f32(
-                Naca6Family::S64,
+                64,
                 0.12_f32,
                 1.0_f32,
                 0.4_f32,
@@ -1182,7 +1182,7 @@ fn rm_aerobasic_naca6_surface_examples() {
     // SAFETY: output storage is valid and detail is null.
     let code = unsafe {
         c::number_forms::rm_aerobasic_naca6_surface_ratio(
-            Naca6Family::S64,
+            64,
             RmRatio { num: 3, den: 25 },
             RmRatio { num: 1, den: 1 },
             RmRatio { num: 2, den: 5 },
@@ -1199,7 +1199,7 @@ fn rm_aerobasic_naca6_surface_examples() {
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
         c::rm_aerobasic_naca6_surface(
-            Naca6Family::S64,
+            64,
             0.0_f64,
             1.0_f64,
             0.0_f64,
@@ -1211,7 +1211,7 @@ fn rm_aerobasic_naca6_surface_examples() {
     // SAFETY: output storage is valid and detail is null.
     let code = unsafe {
         c::number_forms::rm_aerobasic_naca6_surface_i64(
-            Naca6Family::S64,
+            64,
             0,
             1,
             0,
