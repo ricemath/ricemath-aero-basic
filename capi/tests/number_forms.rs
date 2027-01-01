@@ -172,5 +172,5 @@ fn ratio_normalization_can_produce_an_exact_double_above_i64() {
         )
     };
     assert_eq!(code, 0);
-    assert_eq!(out, 9_223_372_036_854_775_808.0);
+    assert_eq!(out, f64::from_bits((1023 + 63) << 52));
 }
