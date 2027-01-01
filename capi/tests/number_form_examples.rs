@@ -1424,6 +1424,7 @@ fn rm_aerobasic_thwaites_lambda_examples() {
             assert!((a - value).abs() <= a.abs().max(1.0) * 1e-12);
         }
     }
+    assert_eq!(out.first(), Some(&RmRatio { num: 1, den: 20 }));
     let mut out = [RmRatio { num: 0, den: 1 }; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -1990,6 +1991,13 @@ fn rm_aerobasic_geopotential_altitude_examples() {
             assert!((a - value).abs() <= a.abs().max(1.0) * 1e-12);
         }
     }
+    assert_eq!(
+        out.first(),
+        Some(&RmRatio {
+            num: 31783830000,
+            den: 3183383
+        })
+    );
     let mut out = [RmRatio { num: 0, den: 1 }; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -2067,6 +2075,13 @@ fn rm_aerobasic_geometric_altitude_examples() {
             assert!((a - value).abs() <= a.abs().max(1.0) * 1e-12);
         }
     }
+    assert_eq!(
+        out.first(),
+        Some(&RmRatio {
+            num: 31783830000,
+            den: 3173383
+        })
+    );
     let mut out = [RmRatio { num: 0, den: 1 }; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -3310,6 +3325,13 @@ fn rm_aerobasic_dynamic_pressure_gamma_examples() {
             assert!((a - value).abs() <= a.abs().max(1.0) * 1e-12);
         }
     }
+    assert_eq!(
+        out.first(),
+        Some(&RmRatio {
+            num: 1480416,
+            den: 125
+        })
+    );
     let mut out = [RmRatio { num: 0, den: 1 }; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -3454,6 +3476,7 @@ fn rm_aerobasic_dynamic_pressure_from_tas_examples() {
             assert!((a - value).abs() <= a.abs().max(1.0) * 1e-12);
         }
     }
+    assert_eq!(out.first(), Some(&RmRatio { num: 60, den: 1 }));
     let mut out = [RmRatio { num: 0, den: 1 }; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -3725,6 +3748,7 @@ fn rm_aerobasic_knots_to_ms_examples() {
             assert!((a - value).abs() <= a.abs().max(1.0) * 1e-12);
         }
     }
+    assert_eq!(out.first(), Some(&RmRatio { num: 1852, den: 1 }));
     let mut out = [RmRatio { num: 0, den: 1 }; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -3778,6 +3802,7 @@ fn rm_aerobasic_feet_to_m_examples() {
             assert!((a - value).abs() <= a.abs().max(1.0) * 1e-12);
         }
     }
+    assert_eq!(out.first(), Some(&RmRatio { num: 1524, den: 5 }));
     let mut out = [RmRatio { num: 0, den: 1 }; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code =
@@ -4466,6 +4491,13 @@ fn rm_aerobasic_kinematic_viscosity_examples() {
             assert!((a - value).abs() <= a.abs().max(1.0) * 1e-12);
         }
     }
+    assert_eq!(
+        out.first(),
+        Some(&RmRatio {
+            num: 1,
+            den: 100000
+        })
+    );
     let mut out = [RmRatio { num: 0, den: 1 }; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {
@@ -4549,6 +4581,13 @@ fn rm_aerobasic_reynolds_number_examples() {
             assert!((a - value).abs() <= a.abs().max(1.0) * 1e-12);
         }
     }
+    assert_eq!(
+        out.first(),
+        Some(&RmRatio {
+            num: 30625000,
+            den: 9
+        })
+    );
     let mut out = [RmRatio { num: 0, den: 1 }; 1];
     // SAFETY: output storage is valid and detail is null.
     let expected_code = unsafe {

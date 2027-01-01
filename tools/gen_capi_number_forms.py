@@ -143,7 +143,7 @@ def example(row: dict[str, str], params: list[tuple[str, str]]) -> list[str] | N
 
 def number_of(text: str, variables: dict[str, Fraction] | None = None) -> Fraction:
     """Read a numeric expression from the index without executing it."""
-    plain = text.replace("_f64", "").replace("_", "")
+    plain = re.sub(r"(?<=\d)_(?=\d)", "", text.replace("_f64", ""))
     operations = {ast.Add: add, ast.Sub: sub, ast.Mult: mul, ast.Div: truediv, ast.Pow: pow}
 
     def value(node: ast.expr) -> Fraction:

@@ -22,7 +22,11 @@ fn invalid(name: &'static str) -> Error {
 fn rounded_ratio(value: RmRatio) -> Option<f64> {
     let fraction = (value.num, value.den).to_fraction()?;
     if fraction.denom() == 1 {
-        i64::try_from(fraction.numer()).ok()?.to_f64()
+        let magnitude = fraction.numer().unsigned_abs();
+        let bits = 128 - magnitude.leading_zeros();
+        (bits <= 53 + magnitude.trailing_zeros())
+            .then(|| fraction.to_f64())
+            .flatten()
     } else {
         fraction.to_f64()
     }
