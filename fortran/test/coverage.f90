@@ -12,13 +12,14 @@ program coverage
   character(len=4096) :: header_line
   character(len=256) :: source_path
   character(len=64) :: name
-  character(len=:), allocatable :: source
+  character(len=:), allocatable :: source, header
   integer :: unit, ios, p, q, missing, seen, k
   logical :: skip
 
   source_path = 'src/ricemath_aerobasic.f90'
   if (command_argument_count() >= 1) call get_command_argument(1, source_path)
   call read_all(trim(source_path), source)
+  call read_all('../capi/include/ricemath_aerobasic.h', header)
 
   missing = 0
   seen = 0
@@ -31,6 +32,18 @@ program coverage
     p = 22
     q = index(header_line(p:), '(') + p - 2
     name = header_line(p:q)
+    ! The forms of this language come with its own task; require the plain C function.
+    k = len_trim(name)
+    if (k > 6) then
+      if (name(k - 5:k) == '_ratio') then
+        if (index(header, 'rm_aerobasic_' // name(:k - 6) // '(') /= 0) cycle
+      end if
+    end if
+    if (k > 4) then
+      if (name(k - 3:k) == '_i64') then
+        if (index(header, 'rm_aerobasic_' // name(:k - 4) // '(') /= 0) cycle
+      end if
+    end if
     if (len_trim(name) > 4) then
       if (name(len_trim(name) - 3:len_trim(name)) == '_f32') cycle
     end if

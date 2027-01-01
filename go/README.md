@@ -1694,6 +1694,9 @@ Every function returns an `error`. It is `nil` when the call works. The package 
 
 ## Number types
 
+The C forms ending in `_ratio` and `_i64` are not exposed here: the forms of this language come with its own task. This applies only when the C header also declares the plain function.
+
+
 Each function is generic over `float64` and `float32`. Use `float64` unless you need to save memory. A `float32` call gives about 7 digits. A `float64` call gives about 15 digits. Pass the same type for all numbers of one call. The size inputs `n` of `LiftingLine` and `SolveDense` are `int`. The term number of `ThinNaca4Fourier` is `uint32`.
 
 ## Accuracy

@@ -116,6 +116,12 @@ fn signatures(root: &Path) -> std::io::Result<Pins> {
     {
         let before = line.split('(').next().unwrap_or_default();
         let name = before.split_whitespace().last().unwrap_or_default();
+        if ["_ratio", "_i64"].iter().any(|suffix| {
+            name.strip_suffix(suffix)
+                .is_some_and(|base| header.contains(&format!(" {base}(")))
+        }) {
+            continue;
+        }
         pins.insert(format!("c|{name}"), compact(line));
     }
     Ok(pins)

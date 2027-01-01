@@ -6,6 +6,10 @@ A Fortran module (`ricemath_aerobasic`) over the C library of `ricemath-aero-bas
 library first (`cargo build --release -p ricemath-aero-basic-capi`), then use `fpm` in this folder
 (`fortran/run_tests.sh` builds and tests).
 
+## Number types
+
+The C forms ending in `_ratio` and `_i64` are not exposed here: the forms of this language come with its own task. This applies only when the C header also declares the plain function.
+
 ## Example
 
 This complete program uses the module, calls two functions and reads one error. The file is

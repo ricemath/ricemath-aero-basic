@@ -26,6 +26,12 @@ for all functions and error details.
 
 License: MIT OR Apache-2.0. See `LICENSE`.
 
+## Number types
+
+The existing calls accept floating point numbers, including the `_f32` forms.
+The C `_ratio` and `_i64` forms are not exported by this package:
+the forms of this language come with its own task.
+
 ## Calls added for the reflexed, 6-series and wing functions
 
 Each call has an `_f32` form. A result with several values is a hash reference. A bad input dies with

@@ -21,6 +21,7 @@ src/solve.rs
 src/thin_airfoil.rs
 src/thin_airfoil/uncertain_forms.rs
 src/viscosity.rs
+capi/src/number_forms.rs
 src/lifting_line/uncertain_solver.rs
 src/vlm/uncertain_solver.rs
 src/numeric_slope.rs

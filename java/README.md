@@ -96,6 +96,14 @@ Half thickness: 0.052940 chord
 INVALID_INPUT: t
 ```
 
+## Number types
+
+The plain Java methods use `double`; their `float` overloads call the C `_f32` forms.
+The C forms ending in `_ratio` and `_i64` are not exposed here:
+the forms of this language come with its own task. This applies only when the C
+header also declares the plain function. Functions such as `compressibility_ratio`
+keep their existing Java methods.
+
 ## Uncertainty
 
 Every in-scope method has two more forms next to the plain call. The first takes `Measured` values (a value and a standard deviation) in the same argument order. The second, named with a `Propagate` suffix, takes arrays of values and standard deviations and an optional correlation matrix. Exact choices such as the trailing edge stay plain `int` values. The scope is in `docs/uncertainty-scope.md`.

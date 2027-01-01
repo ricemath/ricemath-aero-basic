@@ -20,6 +20,9 @@ def declarations() -> Iterator[tuple[str, list[list[str]], bool]]:
     for name, raw in re.findall(r"^int32_t rm_aerobasic_(\w+)\(([^)]*)\);$", text, re.MULTILINE):
         if name == "error_kind" or name.endswith("_f32"):
             continue
+        # The forms of this language come with its own task.
+        if name.endswith(("_ratio", "_i64")) and f"rm_aerobasic_{name.rsplit('_', 1)[0]}(" in text:
+            continue
         args = [part.strip().replace("*", "* ").rsplit(None, 1) for part in raw.split(",")]
         yield name, args[:-2], args[-2] == ["double *", "out"]
 

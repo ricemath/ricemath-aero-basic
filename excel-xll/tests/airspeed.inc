@@ -23,6 +23,28 @@ static bool as_header_name(const char *line, char *name) {
   name[length] = '\0';
   return !(length > 4u && strcmp(name + length - 4u, "_f32") == 0);
 }
+/* The forms of this language come with its own task; require the plain C function. */
+static bool as_deferred_number_form(const char *name) {
+  const size_t length = strlen(name);
+  size_t ending = 0;
+  if (length > 6u && strcmp(name + length - 6u, "_ratio") == 0) { ending = 6u; }
+  if (length > 4u && strcmp(name + length - 4u, "_i64") == 0) { ending = 4u; }
+  if (ending == 0u) { return false; }
+  FILE *file = fopen("capi/include/ricemath_aerobasic.h", "r");
+  if (file == NULL) { return false; }
+  char line[NF_LINE];
+  bool found = false;
+  while (fgets(line, (int)sizeof line, file) != NULL) {
+    char plain[AS_NAME_CAP];
+    if (as_header_name(line, plain) && strlen(plain) == length - ending
+        && strncmp(name, plain, length - ending) == 0) {
+      found = true;
+      break;
+    }
+  }
+  (void)fclose(file);
+  return found;
+}
 /* Given the C header, when each double precision export is looked up, then it is a UDF or an exception.
    hidden names one UDF to treat as absent (a copy of the folder without it); gives the count of absent functions. */
 static size_t as_coverage(const char *hidden, bool quiet) {
@@ -34,7 +56,7 @@ static size_t as_coverage(const char *hidden, bool quiet) {
   size_t seen = 0;
   while (fgets(line, (int)sizeof line, file) != NULL) {
     char name[AS_NAME_CAP];
-    if (!as_header_name(line, name) || as_is_exception(name)) { continue; }
+    if (!as_header_name(line, name) || as_is_exception(name) || as_deferred_number_form(name)) { continue; }
     char symbol_name[AS_NAME_CAP + 8u];
     (void)snprintf(symbol_name, sizeof symbol_name, "xll_%s", name);
     seen++;
@@ -202,6 +224,11 @@ static void as_error_cases(void) {
 }
 /* Given a folder without one UDF, when the coverage test runs, then it fails and names that function. */
 static void as_coverage_cases(void) {
+  check(as_deferred_number_form("naca4_thickness_ratio"), "defer paired ratio form");
+  check(as_deferred_number_form("naca4_thickness_i64"), "defer paired integer form");
+  check(!as_deferred_number_form("compressibility_ratio"), "plain ratio name still needs coverage");
+  check(!as_deferred_number_form("unknown_i64"), "orphan form still needs coverage");
+  check(!as_deferred_number_form("naca4_thickness_f32"), "float form is not deferred");
   check(as_coverage(NULL, false) == 0u, "every function of the C header is a UDF or an exception");
   (void)puts("Expected diagnostic for the missing-function coverage test:");
   check(as_coverage("cas_from_mach", false) == 1u, "coverage fails when cas_from_mach is missing");

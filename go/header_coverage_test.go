@@ -46,9 +46,29 @@ func TestEveryHeaderFunctionIsInGo(t *testing.T) {
 		}
 	}
 	have := src.String()
+	deferred := func(name string) bool {
+		// The forms of this language come with its own task; require the plain C function.
+		for _, ending := range []string{"_ratio", "_i64"} {
+			if strings.HasSuffix(name, ending) && strings.Contains(string(header), "rm_aerobasic_"+strings.TrimSuffix(name, ending)+"(") {
+				return true
+			}
+		}
+		return false
+	}
+	for name, want := range map[string]bool{
+		"naca4_thickness_ratio": true, "naca4_thickness_i64": true,
+		"compressibility_ratio": false, "unknown_i64": false, "naca4_thickness_f32": false,
+	} {
+		if deferred(name) != want {
+			t.Fatalf("wrong number form classification for %s", name)
+		}
+	}
 	seen := map[string]bool{}
 	for _, m := range regexp.MustCompile(`rm_aerobasic_([a-z0-9_]+)\(`).FindAllStringSubmatch(string(header), -1) {
 		name := m[1]
+		if deferred(name) {
+			continue
+		}
 		if strings.HasSuffix(name, "_f32") || strings.HasSuffix(name, "_u") || seen[name] {
 			continue // the f32 form is the type parameter; the uncertain forms are in the *_uncertain files
 		}
