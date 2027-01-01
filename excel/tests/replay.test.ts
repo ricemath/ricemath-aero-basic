@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { test } from "node:test";
 import { load } from "../../wasm/js/aero-basic.js";
 import { setEngine } from "../src/engine.ts";
@@ -65,8 +66,16 @@ const results = await readResults(resultsPath);
 const loaded = await load(await readFile(wasmPath));
 setEngine(loaded);
 
-await test("every f64 member of the wrapper has one custom function", (): void => {
-  const members = Object.keys(loaded.f64).filter((name) => name !== "call");
+await test("every f64 member of the wrapper has one custom function", async (): Promise<void> => {
+  // The number forms (nameF32, nameRatio, nameI64) take bigint or exact input that a worksheet
+  // cell cannot hold; their plain function is the custom function. The table names each form.
+  const forms = new Set<string>();
+  const table = await readFile(join(import.meta.dirname, "../../wasm/js/number-forms.js"), "utf8");
+  for (const row of table.matchAll(/^ {2}\['\w+', '\w+', ('\w+'|null), ('\w+'|null), ('\w+'|null),/gm)) {
+    for (const cell of row.slice(1, 4)) if (cell && cell !== "null") forms.add(cell.slice(1, -1));
+  }
+  assert.ok(forms.size > 100, "the table of number forms is empty");
+  const members = Object.keys(loaded.f64).filter((name) => name !== "call" && !forms.has(name));
   for (const member of members) {
     const name = member.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
     assert.equal(
