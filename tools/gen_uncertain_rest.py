@@ -6,7 +6,6 @@ Input: tools/uncertain_rest.tsv (function, arguments, standard deviations).
 
 import pathlib
 import re
-import shutil
 import subprocess
 import sys
 
@@ -143,11 +142,37 @@ fn {name}_u_agrees_with_monte_carlo() {{
     check("{name}", [{", ".join(xs)}], [{", ".join(us)}], f, {got});
 }}
 """
+    exact_args = ", ".join(
+        f"Measured::new({v}, 0.0).unwrap()" if ty == "T" else v
+        for (_, ty), v in zip(params, values, strict=True)
+    )
+    plain_args = ", ".join(values)
+    nominal = f"ricemath_aero_basic::{module}::{name}::<f32>({plain_args}).unwrap()"
+    exact = (
+        f"ricemath_aero_basic::uncertain_rest::{name}_u::<f32>({exact_args}).unwrap()"
+    )
+    pairs = "exact.into_iter().zip(nominal)" if count else "[(exact, nominal)]"
+    test += f"""
+#[test]
+fn {name}_u_f32_preserves_bits_and_exact_inputs_have_zero_spread() {{
+    let exact =
+        {exact};
+    let nominal =
+        {nominal};
+    for (got, value) in {pairs} {{
+        assert_eq!(got.value.to_bits(), value.to_bits());
+        assert_eq!(got.std_dev, 0.0);
+        assert_eq!(got.warning, None);
+    }}
+}}
+"""
     return src, test
 
 
 TEST_HEAD = """//! Fixed-seed Monte Carlo and bit-preservation checks of generated measured forms.
 use ricemath_aero_basic::uncertain::Measured;
+#[path = "uncertain_rest/existing.rs"]
+mod existing;
 struct Random(u64);
 impl Random {
     fn unit(&mut self) -> f64 {
@@ -245,14 +270,9 @@ fn {module}_u_agrees_with_monte_carlo() {{
         ROOT / "tests/uncertain_rest.rs": HEAD + TEST_HEAD + "".join(tests),
     }
     stale = []
-    rustfmt = shutil.which("rustfmt")
-    if rustfmt is None:
-        msg = "rustfmt is required"
-        raise SystemExit(msg)
-    command = [rustfmt, "--edition", "2024", "--emit", "stdout"]
     for path, body in files.items():
         final = subprocess.run(
-            command,
+            ["/usr/bin/env", "rustfmt", "--edition", "2024", "--emit", "stdout"],
             input=body,
             capture_output=True,
             text=True,
