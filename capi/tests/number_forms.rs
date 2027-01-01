@@ -11,8 +11,8 @@ fn rounded_integer_is_rejected_without_writing_output() {
             9_007_199_254_740_993,
             1,
             2,
-            &mut out,
-            &mut detail,
+            &raw mut out,
+            &raw mut detail,
         )
     };
     assert_ne!(code, 0);
@@ -34,15 +34,20 @@ fn ratios_validate_and_preserve_outputs_on_failure() {
         },
     ] {
         // SAFETY: output and detail are writable and disjoint.
-        let code = unsafe { rm_aerobasic_knots_to_ms_ratio(input, &mut out, &mut detail) };
+        let code = unsafe { rm_aerobasic_knots_to_ms_ratio(input, &raw mut out, &raw mut detail) };
         assert_ne!(code, 0);
         assert_eq!(out, sentinel);
         assert_eq!(detail.code, code);
     }
     // SAFETY: output and detail are writable and disjoint.
     assert_eq!(
+        // SAFETY: output and detail storage are valid and disjoint.
         unsafe {
-            rm_aerobasic_knots_to_ms_ratio(RmRatio { num: -900, den: -1 }, &mut out, &mut detail)
+            rm_aerobasic_knots_to_ms_ratio(
+                RmRatio { num: -900, den: -1 },
+                &raw mut out,
+                &raw mut detail,
+            )
         },
         0
     );
@@ -56,11 +61,12 @@ fn exact_integers_are_not_rounded() {
     let mut out = RmRatio { num: 0, den: 1 };
     // SAFETY: output is writable and detail is null.
     assert_eq!(
+        // SAFETY: output and detail storage are valid and disjoint.
         unsafe {
             rm_aerobasic_kinematic_viscosity_i64(
                 9_007_199_254_740_993,
                 1,
-                &mut out,
+                &raw mut out,
                 core::ptr::null_mut(),
             )
         },
@@ -88,7 +94,7 @@ fn integral_ratios_cannot_bypass_the_rounded_integer_check() {
             },
             RmRatio { num: 1, den: 1 },
             RmRatio { num: 2, den: 1 },
-            &mut out,
+            &raw mut out,
             core::ptr::null_mut(),
         )
     };
@@ -104,7 +110,7 @@ fn single_precision_overflow_is_an_error() {
         c::rm_aerobasic_dynamic_pressure_from_tas_f32(
             f32::MAX,
             1.0,
-            &mut out,
+            &raw mut out,
             core::ptr::null_mut(),
         )
     };
@@ -117,7 +123,7 @@ fn null_output_is_rejected_before_evaluation() {
     let mut detail = c::RmAerobasicErrorDetail::default();
     // SAFETY: null output is explicitly permitted for reporting a null-pointer error.
     let code = unsafe {
-        c::number_forms::rm_aerobasic_knots_to_ms_i64(1, core::ptr::null_mut(), &mut detail)
+        c::number_forms::rm_aerobasic_knots_to_ms_i64(1, core::ptr::null_mut(), &raw mut detail)
     };
     assert_eq!(
         c::rm_aerobasic_error_kind(code),
@@ -146,4 +152,25 @@ fn every_index_form_has_a_binding_or_a_documented_reason() {
             );
         }
     }
+}
+
+#[test]
+fn ratio_normalization_can_produce_an_exact_double_above_i64() {
+    use c::number_forms::{RmRatio, rm_aerobasic_total_temperature_ratio};
+    let mut out = 0.0;
+    // SAFETY: output is writable and detail is null.
+    let code = unsafe {
+        rm_aerobasic_total_temperature_ratio(
+            RmRatio {
+                num: i64::MIN,
+                den: -1,
+            },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
+    assert_eq!(out, 9_223_372_036_854_775_808.0);
 }

@@ -117,7 +117,9 @@ fn invalid(name: &'static str) -> Error {
 fn rounded_ratio(value: RmRatio) -> Option<f64> {
     let fraction = (value.num, value.den).to_fraction()?;
     if fraction.denom() == 1 {
-        i64::try_from(fraction.numer()).ok()?.to_f64()
+        let magnitude = fraction.numer().unsigned_abs();
+        let bits = 128 - magnitude.leading_zeros();
+        (bits <= 53 + magnitude.trailing_zeros()).then(|| fraction.to_f64()).flatten()
     } else {
         fraction.to_f64()
     }
@@ -139,12 +141,14 @@ def example(row: dict[str, str], params: list[tuple[str, str]]) -> list[str] | N
     return raw
 
 
-def number_of(text: str) -> Fraction:
+def number_of(text: str, variables: dict[str, Fraction] | None = None) -> Fraction:
     """Read a numeric expression from the index without executing it."""
     plain = text.replace("_f64", "").replace("_", "")
-    operations = {ast.Add: add, ast.Sub: sub, ast.Mult: mul, ast.Div: truediv}
+    operations = {ast.Add: add, ast.Sub: sub, ast.Mult: mul, ast.Div: truediv, ast.Pow: pow}
 
     def value(node: ast.expr) -> Fraction:
+        if isinstance(node, ast.Name) and variables is not None:
+            return variables[node.id]
         if isinstance(node, ast.BinOp) and type(node.op) in operations:
             return operations[type(node.op)](value(node.left), value(node.right))
         return Fraction(ast.get_source_segment(plain, node) or "")
@@ -241,6 +245,17 @@ def test(name: str, small: str, params: list[tuple[str, str]], row: dict[str, st
         else:
             lines += ["        assert_eq!(plain, out);"]
         lines += ["    }"]
+        if exact and form == "ratio":
+            variables = {
+                p: number_of(v) for v, (p, k) in zip(raw, params, strict=False) if k == "real"
+            }
+            expected = number_of(row["formula"], variables)
+            lines += [
+                (
+                    f"    assert_eq!(out.first(), Some(&RmRatio {{ num: {expected.numerator}, "
+                    f"den: {expected.denominator} }}));"
+                )
+            ]
     lines += ["}"]
     return "\n".join(lines)
 
