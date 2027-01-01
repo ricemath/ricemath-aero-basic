@@ -640,8 +640,21 @@ static void boundary_layer_replay(const char *dir) {
 #include "newfns.inc"
 #include "airspeed.inc"
 #include "uncertain.inc"
+/* Given a loaded XLL, when VERSION is called, then it returns the C version as Excel text. */
+static void version_cases(void) {
+  typedef XLOPER12 *(*VersionFn)(void);
+  VersionFn version = NULL;
+  if (symbol("xll_version", sizeof version, (void *)&version) == NULL) { return; }
+  const char *expected = rm_aerobasic_version();
+  check(expected != NULL && expected[0] != '\0', "C version is nonempty");
+  if (expected == NULL) { return; }
+  check(text_equals(version(), expected), "VERSION returns the C version as counted text");
+  own_cases();
+  check(text_equals(version(), expected), "VERSION survives numeric calls and errors");
+  check(text_equals(version(), expected), "VERSION supports repeated calls");
+}
 int main(int argc, char **argv) {
-  if (argc < 5) { return 2; }
+  if (argc != 2 && argc < 5) { return 2; }
   wchar_t path[PATH_CAP];
   widen(path, argv[1], PATH_CAP);
   g_xll = LoadLibraryW(path);
@@ -651,6 +664,11 @@ int main(int argc, char **argv) {
   if (symbol("xlAutoOpen", sizeof open_fn, (void *)&open_fn) == NULL) { return 1; }
   check(open_fn() == 1, "xlAutoOpen returns 1");
   check(g_reg_count == ROWS, "every row registered once");
+  version_cases();
+  if (argc == 2) {
+    (void)printf("version: %d failures\n", g_failures);
+    return g_failures == 0 ? 0 : 1;
+  }
   document_check();
   document_negative_case();
   replay_parser_cases();
