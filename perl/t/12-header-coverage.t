@@ -8,7 +8,7 @@ use Carp                      qw(croak);
 use Math::RiceMath::AeroBasic ();
 
 # Given the C header, when the exported functions are listed, then each rm_aerobasic_ function is
-# exported, except the names in %exception (each has a reason).
+# exported or has a documented exception, with deferred forms requiring their plain function.
 my %exception = (
     error_kind      => 'Perl throws a typed exception class; there is no error-code reader',
     error_kind_name => 'Perl throws a typed exception class; there is no error-code reader',
@@ -31,9 +31,19 @@ ok( $deferred{naca4_thickness_i64},                 'the integer form has a plai
 ok( !deferred_number_form('naca4_thickness_f32'),   'the float form stays covered' );
 ok( !deferred_number_form('compressibility_ratio'), 'the plain ratio name stays covered' );
 ok( !deferred_number_form('unknown_i64'),           'an orphan form stays covered' );
+my $page_path = File::Spec->catfile( $Bin, File::Spec->updir, 'README.md' );
+open my $page_fh, '<', $page_path or croak "$page_path: $!";
+my $page = <$page_fh>;
+close $page_fh or croak "close: $!";
+like( $page, qr/`_ratio`\ and\ `_i64`/msx, 'the page names the deferred forms' );
+like(
+    $page,
+    qr/the\ forms\ of\ this\ language\ come\ with\ its\ own\ task/msx,
+    'the page gives the deferred form reason'
+);
 my %have    = map       { $_ => 1 } @Math::RiceMath::AeroBasic::EXPORT_OK;
 my @missing = sort grep { !$have{$_} && !exists $exception{$_} && !$deferred{$_} } keys %names;
-is( \@missing, [], 'every function of the C header is in Perl' )
+is( \@missing, [], 'every C header function is in Perl or has an exception' )
     or diag( 'not in Perl: ' . join q{ }, @missing );
 
 for my $name ( sort keys %exception ) {
