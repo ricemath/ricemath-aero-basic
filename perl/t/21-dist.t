@@ -13,7 +13,7 @@ plan( skip_all => 'repository checkout required' ) if !-e "$Bin/../../.git";
 
 my $src    = abs_path("$Bin/..");
 my ($make) = grep { -x "$_/make" } split /:/msx, $ENV{PATH} // q{};
-skip_all('make is not installed') if !defined $make;
+croak 'MISSING TOOL: make' if !defined $make;
 my $tmp = tempdir( CLEANUP => 1 );
 my $dir = "$tmp/dist";
 system( 'cp', '-R', $src, $dir ) == 0 or croak 'copy failed';
