@@ -55,7 +55,7 @@ pub unsafe extern "C" fn rm_aerobasic_naca4_thickness_ratio(
         || {
             let t = rounded_ratio(t).ok_or_else(|| fault_of(&invalid("t"), ps))?;
             let x = rounded_ratio(x).ok_or_else(|| fault_of(&invalid("x"), ps))?;
-            (|t, x, te, out, ps| {
+            let call = |t, x, te, out, ps| {
                 ret(
                     crate::edge(te)
                         .and_then(|e| aero::naca4_thickness(t, x, e))
@@ -63,7 +63,8 @@ pub unsafe extern "C" fn rm_aerobasic_naca4_thickness_ratio(
                     out,
                     ps,
                 )
-            })(t, x, te, out, ps)
+            };
+            call(t, x, te, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -92,7 +93,7 @@ pub unsafe extern "C" fn rm_aerobasic_naca4_thickness_i64(
         || {
             let t = t.to_f64().ok_or_else(|| fault_of(&invalid("t"), ps))?;
             let x = x.to_f64().ok_or_else(|| fault_of(&invalid("x"), ps))?;
-            (|t, x, te, out, ps| {
+            let call = |t, x, te, out, ps| {
                 ret(
                     crate::edge(te)
                         .and_then(|e| aero::naca4_thickness(t, x, e))
@@ -100,7 +101,8 @@ pub unsafe extern "C" fn rm_aerobasic_naca4_thickness_i64(
                     out,
                     ps,
                 )
-            })(t, x, te, out, ps)
+            };
+            call(t, x, te, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -130,7 +132,8 @@ pub unsafe extern "C" fn rm_aerobasic_naca4_camber_ratio(
             let m = rounded_ratio(m).ok_or_else(|| fault_of(&invalid("m"), ps))?;
             let p = rounded_ratio(p).ok_or_else(|| fault_of(&invalid("p"), ps))?;
             let x = rounded_ratio(x).ok_or_else(|| fault_of(&invalid("x"), ps))?;
-            (|m, p, x, out, ps| ret(aero::naca4_camber(m, p, x), out, ps))(m, p, x, out, ps)
+            let call = |m, p, x, out, ps| ret(aero::naca4_camber(m, p, x), out, ps);
+            call(m, p, x, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -160,7 +163,8 @@ pub unsafe extern "C" fn rm_aerobasic_naca4_camber_i64(
             let m = m.to_f64().ok_or_else(|| fault_of(&invalid("m"), ps))?;
             let p = p.to_f64().ok_or_else(|| fault_of(&invalid("p"), ps))?;
             let x = x.to_f64().ok_or_else(|| fault_of(&invalid("x"), ps))?;
-            (|m, p, x, out, ps| ret(aero::naca4_camber(m, p, x), out, ps))(m, p, x, out, ps)
+            let call = |m, p, x, out, ps| ret(aero::naca4_camber(m, p, x), out, ps);
+            call(m, p, x, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -195,13 +199,14 @@ pub unsafe extern "C" fn rm_aerobasic_naca4_surface_ratio(
             let p = rounded_ratio(p).ok_or_else(|| fault_of(&invalid("p"), ps))?;
             let t = rounded_ratio(t).ok_or_else(|| fault_of(&invalid("t"), ps))?;
             let x = rounded_ratio(x).ok_or_else(|| fault_of(&invalid("x"), ps))?;
-            (|m, p, t, x, te, out, ps| {
+            let call = |m, p, t, x, te, out, ps| {
                 ret(
                     crate::edge(te).and_then(|e| aero::naca4_surface(m, p, t, x, e)),
                     out,
                     ps,
                 )
-            })(m, p, t, x, te, out, ps)
+            };
+            call(m, p, t, x, te, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -236,13 +241,14 @@ pub unsafe extern "C" fn rm_aerobasic_naca4_surface_i64(
             let p = p.to_f64().ok_or_else(|| fault_of(&invalid("p"), ps))?;
             let t = t.to_f64().ok_or_else(|| fault_of(&invalid("t"), ps))?;
             let x = x.to_f64().ok_or_else(|| fault_of(&invalid("x"), ps))?;
-            (|m, p, t, x, te, out, ps| {
+            let call = |m, p, t, x, te, out, ps| {
                 ret(
                     crate::edge(te).and_then(|e| aero::naca4_surface(m, p, t, x, e)),
                     out,
                     ps,
                 )
-            })(m, p, t, x, te, out, ps)
+            };
+            call(m, p, t, x, te, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -264,13 +270,14 @@ pub unsafe extern "C" fn rm_aerobasic_naca4_thickness_max_ratio(
         &[(false, "t"), (false, "te"), (out.is_null(), "out")],
         || {
             let t = rounded_ratio(t).ok_or_else(|| fault_of(&invalid("t"), ps))?;
-            (|t, te, out, ps| {
+            let call = |t, te, out, ps| {
                 ret(
                     crate::edge(te).and_then(|e| aero::naca4_thickness_max(t, e)),
                     out,
                     ps,
                 )
-            })(t, te, out, ps)
+            };
+            call(t, te, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -292,13 +299,14 @@ pub unsafe extern "C" fn rm_aerobasic_naca4_thickness_max_i64(
         &[(false, "t"), (false, "te"), (out.is_null(), "out")],
         || {
             let t = t.to_f64().ok_or_else(|| fault_of(&invalid("t"), ps))?;
-            (|t, te, out, ps| {
+            let call = |t, te, out, ps| {
                 ret(
                     crate::edge(te).and_then(|e| aero::naca4_thickness_max(t, e)),
                     out,
                     ps,
                 )
-            })(t, te, out, ps)
+            };
+            call(t, te, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -328,9 +336,9 @@ pub unsafe extern "C" fn rm_aerobasic_joukowski_point_ratio(
             let mux = rounded_ratio(mux).ok_or_else(|| fault_of(&invalid("mux"), ps))?;
             let muy = rounded_ratio(muy).ok_or_else(|| fault_of(&invalid("muy"), ps))?;
             let theta = rounded_ratio(theta).ok_or_else(|| fault_of(&invalid("theta"), ps))?;
-            (|mux, muy, theta, out, ps| ret(aero::joukowski_point(mux, muy, theta), out, ps))(
-                mux, muy, theta, out, ps,
-            )
+            let call =
+                |mux, muy, theta, out, ps| ret(aero::joukowski_point(mux, muy, theta), out, ps);
+            call(mux, muy, theta, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -362,9 +370,9 @@ pub unsafe extern "C" fn rm_aerobasic_joukowski_point_i64(
             let theta = theta
                 .to_f64()
                 .ok_or_else(|| fault_of(&invalid("theta"), ps))?;
-            (|mux, muy, theta, out, ps| ret(aero::joukowski_point(mux, muy, theta), out, ps))(
-                mux, muy, theta, out, ps,
-            )
+            let call =
+                |mux, muy, theta, out, ps| ret(aero::joukowski_point(mux, muy, theta), out, ps);
+            call(mux, muy, theta, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -394,9 +402,9 @@ pub unsafe extern "C" fn rm_aerobasic_joukowski_lift_ratio(
             let mux = rounded_ratio(mux).ok_or_else(|| fault_of(&invalid("mux"), ps))?;
             let muy = rounded_ratio(muy).ok_or_else(|| fault_of(&invalid("muy"), ps))?;
             let alpha = rounded_ratio(alpha).ok_or_else(|| fault_of(&invalid("alpha"), ps))?;
-            (|mux, muy, alpha, out, ps| ret(aero::joukowski_lift(mux, muy, alpha), out, ps))(
-                mux, muy, alpha, out, ps,
-            )
+            let call =
+                |mux, muy, alpha, out, ps| ret(aero::joukowski_lift(mux, muy, alpha), out, ps);
+            call(mux, muy, alpha, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -428,9 +436,9 @@ pub unsafe extern "C" fn rm_aerobasic_joukowski_lift_i64(
             let alpha = alpha
                 .to_f64()
                 .ok_or_else(|| fault_of(&invalid("alpha"), ps))?;
-            (|mux, muy, alpha, out, ps| ret(aero::joukowski_lift(mux, muy, alpha), out, ps))(
-                mux, muy, alpha, out, ps,
-            )
+            let call =
+                |mux, muy, alpha, out, ps| ret(aero::joukowski_lift(mux, muy, alpha), out, ps);
+            call(mux, muy, alpha, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -463,13 +471,14 @@ pub unsafe extern "C" fn rm_aerobasic_joukowski_cp_ratio(
             let muy = rounded_ratio(muy).ok_or_else(|| fault_of(&invalid("muy"), ps))?;
             let alpha = rounded_ratio(alpha).ok_or_else(|| fault_of(&invalid("alpha"), ps))?;
             let theta = rounded_ratio(theta).ok_or_else(|| fault_of(&invalid("theta"), ps))?;
-            (|mux, muy, alpha, theta, out, ps| {
+            let call = |mux, muy, alpha, theta, out, ps| {
                 ret(
                     aero::joukowski_cp(mux, muy, alpha, theta).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(mux, muy, alpha, theta, out, ps)
+            };
+            call(mux, muy, alpha, theta, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -506,13 +515,14 @@ pub unsafe extern "C" fn rm_aerobasic_joukowski_cp_i64(
             let theta = theta
                 .to_f64()
                 .ok_or_else(|| fault_of(&invalid("theta"), ps))?;
-            (|mux, muy, alpha, theta, out, ps| {
+            let call = |mux, muy, alpha, theta, out, ps| {
                 ret(
                     aero::joukowski_cp(mux, muy, alpha, theta).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(mux, muy, alpha, theta, out, ps)
+            };
+            call(mux, muy, alpha, theta, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -543,13 +553,8 @@ pub unsafe extern "C" fn rm_aerobasic_elliptic_wing_ratio(
                 .ok_or_else(|| fault_of(&invalid("aspect_ratio"), ps))?;
             let a0 = rounded_ratio(a0).ok_or_else(|| fault_of(&invalid("a0"), ps))?;
             let alpha = rounded_ratio(alpha).ok_or_else(|| fault_of(&invalid("alpha"), ps))?;
-            (|ar, a0, alpha, out, ps| ret(aero::elliptic_wing(ar, a0, alpha), out, ps))(
-                aspect_ratio,
-                a0,
-                alpha,
-                out,
-                ps,
-            )
+            let call = |ar, a0, alpha, out, ps| ret(aero::elliptic_wing(ar, a0, alpha), out, ps);
+            call(aspect_ratio, a0, alpha, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -583,13 +588,8 @@ pub unsafe extern "C" fn rm_aerobasic_elliptic_wing_i64(
             let alpha = alpha
                 .to_f64()
                 .ok_or_else(|| fault_of(&invalid("alpha"), ps))?;
-            (|ar, a0, alpha, out, ps| ret(aero::elliptic_wing(ar, a0, alpha), out, ps))(
-                aspect_ratio,
-                a0,
-                alpha,
-                out,
-                ps,
-            )
+            let call = |ar, a0, alpha, out, ps| ret(aero::elliptic_wing(ar, a0, alpha), out, ps);
+            call(aspect_ratio, a0, alpha, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -613,7 +613,8 @@ pub unsafe extern "C" fn rm_aerobasic_naca5_constants_ratio(
             let design_cl =
                 rounded_ratio(design_cl).ok_or_else(|| fault_of(&invalid("design_cl"), ps))?;
             let p = rounded_ratio(p).ok_or_else(|| fault_of(&invalid("p"), ps))?;
-            (|cl, p, out, ps| ret(aero::naca5_constants(cl, p), out, ps))(design_cl, p, out, ps)
+            let call = |cl, p, out, ps| ret(aero::naca5_constants(cl, p), out, ps);
+            call(design_cl, p, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -638,7 +639,8 @@ pub unsafe extern "C" fn rm_aerobasic_naca5_constants_i64(
                 .to_f64()
                 .ok_or_else(|| fault_of(&invalid("design_cl"), ps))?;
             let p = p.to_f64().ok_or_else(|| fault_of(&invalid("p"), ps))?;
-            (|cl, p, out, ps| ret(aero::naca5_constants(cl, p), out, ps))(design_cl, p, out, ps)
+            let call = |cl, p, out, ps| ret(aero::naca5_constants(cl, p), out, ps);
+            call(design_cl, p, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -669,9 +671,8 @@ pub unsafe extern "C" fn rm_aerobasic_naca5_camber_ratio(
                 rounded_ratio(design_cl).ok_or_else(|| fault_of(&invalid("design_cl"), ps))?;
             let p = rounded_ratio(p).ok_or_else(|| fault_of(&invalid("p"), ps))?;
             let x = rounded_ratio(x).ok_or_else(|| fault_of(&invalid("x"), ps))?;
-            (|cl, p, x, out, ps| ret(aero::naca5_camber(cl, p, x), out, ps))(
-                design_cl, p, x, out, ps,
-            )
+            let call = |cl, p, x, out, ps| ret(aero::naca5_camber(cl, p, x), out, ps);
+            call(design_cl, p, x, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -703,9 +704,8 @@ pub unsafe extern "C" fn rm_aerobasic_naca5_camber_i64(
                 .ok_or_else(|| fault_of(&invalid("design_cl"), ps))?;
             let p = p.to_f64().ok_or_else(|| fault_of(&invalid("p"), ps))?;
             let x = x.to_f64().ok_or_else(|| fault_of(&invalid("x"), ps))?;
-            (|cl, p, x, out, ps| ret(aero::naca5_camber(cl, p, x), out, ps))(
-                design_cl, p, x, out, ps,
-            )
+            let call = |cl, p, x, out, ps| ret(aero::naca5_camber(cl, p, x), out, ps);
+            call(design_cl, p, x, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -735,14 +735,15 @@ pub unsafe extern "C" fn rm_aerobasic_naca5_reflex_camber_ratio(
             let design_cl =
                 rounded_ratio(design_cl).ok_or_else(|| fault_of(&invalid("design_cl"), ps))?;
             let x = rounded_ratio(x).ok_or_else(|| fault_of(&invalid("x"), ps))?;
-            (|designation, cl, x, out, ps| {
+            let call = |designation, cl, x, out, ps| {
                 ret(
                     crate::designation(designation)
                         .and_then(|d| aero::naca5_reflexed::naca5_reflex_camber(d, cl, x)),
                     out,
                     ps,
                 )
-            })(designation, design_cl, x, out, ps)
+            };
+            call(designation, design_cl, x, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -773,14 +774,15 @@ pub unsafe extern "C" fn rm_aerobasic_naca5_reflex_camber_i64(
                 .to_f64()
                 .ok_or_else(|| fault_of(&invalid("design_cl"), ps))?;
             let x = x.to_f64().ok_or_else(|| fault_of(&invalid("x"), ps))?;
-            (|designation, cl, x, out, ps| {
+            let call = |designation, cl, x, out, ps| {
                 ret(
                     crate::designation(designation)
                         .and_then(|d| aero::naca5_reflexed::naca5_reflex_camber(d, cl, x)),
                     out,
                     ps,
                 )
-            })(designation, design_cl, x, out, ps)
+            };
+            call(designation, design_cl, x, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -811,9 +813,8 @@ pub unsafe extern "C" fn rm_aerobasic_naca6_mean_line_ratio(
             let design_cl =
                 rounded_ratio(design_cl).ok_or_else(|| fault_of(&invalid("design_cl"), ps))?;
             let x = rounded_ratio(x).ok_or_else(|| fault_of(&invalid("x"), ps))?;
-            (|a, cl, x, out, ps| ret(aero::naca6::naca6_mean_line(a, cl, x), out, ps))(
-                a, design_cl, x, out, ps,
-            )
+            let call = |a, cl, x, out, ps| ret(aero::naca6::naca6_mean_line(a, cl, x), out, ps);
+            call(a, design_cl, x, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -845,9 +846,8 @@ pub unsafe extern "C" fn rm_aerobasic_naca6_mean_line_i64(
                 .to_f64()
                 .ok_or_else(|| fault_of(&invalid("design_cl"), ps))?;
             let x = x.to_f64().ok_or_else(|| fault_of(&invalid("x"), ps))?;
-            (|a, cl, x, out, ps| ret(aero::naca6::naca6_mean_line(a, cl, x), out, ps))(
-                a, design_cl, x, out, ps,
-            )
+            let call = |a, cl, x, out, ps| ret(aero::naca6::naca6_mean_line(a, cl, x), out, ps);
+            call(a, design_cl, x, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -866,7 +866,8 @@ pub unsafe extern "C" fn rm_aerobasic_naca6_mean_line_g_h_ratio(
     let ps: &[&[&str]] = &[&["a"], &["out"]];
     let result = run(&[(false, "a"), (out.is_null(), "out")], || {
         let a = rounded_ratio(a).ok_or_else(|| fault_of(&invalid("a"), ps))?;
-        (|a, out, ps| ret(aero::naca6::naca6_mean_line_g_h(a), out, ps))(a, out, ps)
+        let call = |a, out, ps| ret(aero::naca6::naca6_mean_line_g_h(a), out, ps);
+        call(a, out, ps)
     });
     // SAFETY: the caller supplies writable detail storage or null.
     unsafe { finish(result, detail) }
@@ -884,7 +885,8 @@ pub unsafe extern "C" fn rm_aerobasic_naca6_mean_line_g_h_i64(
     let ps: &[&[&str]] = &[&["a"], &["out"]];
     let result = run(&[(false, "a"), (out.is_null(), "out")], || {
         let a = a.to_f64().ok_or_else(|| fault_of(&invalid("a"), ps))?;
-        (|a, out, ps| ret(aero::naca6::naca6_mean_line_g_h(a), out, ps))(a, out, ps)
+        let call = |a, out, ps| ret(aero::naca6::naca6_mean_line_g_h(a), out, ps);
+        call(a, out, ps)
     });
     // SAFETY: the caller supplies writable detail storage or null.
     unsafe { finish(result, detail) }
@@ -912,13 +914,14 @@ pub unsafe extern "C" fn rm_aerobasic_naca6_thickness_ratio(
         || {
             let t = rounded_ratio(t).ok_or_else(|| fault_of(&invalid("t"), ps))?;
             let x = rounded_ratio(x).ok_or_else(|| fault_of(&invalid("x"), ps))?;
-            (|f, t, x, out, ps| {
+            let call = |f, t, x, out, ps| {
                 ret(
                     crate::family_of(f).and_then(|f| aero::naca6::naca6_thickness(f, t, x)),
                     out,
                     ps,
                 )
-            })(family, t, x, out, ps)
+            };
+            call(family, t, x, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -947,13 +950,14 @@ pub unsafe extern "C" fn rm_aerobasic_naca6_thickness_i64(
         || {
             let t = t.to_f64().ok_or_else(|| fault_of(&invalid("t"), ps))?;
             let x = x.to_f64().ok_or_else(|| fault_of(&invalid("x"), ps))?;
-            (|f, t, x, out, ps| {
+            let call = |f, t, x, out, ps| {
                 ret(
                     crate::family_of(f).and_then(|f| aero::naca6::naca6_thickness(f, t, x)),
                     out,
                     ps,
                 )
-            })(family, t, x, out, ps)
+            };
+            call(family, t, x, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -975,7 +979,7 @@ pub unsafe extern "C" fn rm_aerobasic_naca6_leading_edge_radius_ratio(
         &[(false, "family"), (false, "t"), (out.is_null(), "out")],
         || {
             let t = rounded_ratio(t).ok_or_else(|| fault_of(&invalid("t"), ps))?;
-            (|f, t, out, ps| {
+            let call = |f, t, out, ps| {
                 ret(
                     crate::family_of(f)
                         .and_then(|f| aero::naca6::naca6_leading_edge_radius(f, t))
@@ -983,7 +987,8 @@ pub unsafe extern "C" fn rm_aerobasic_naca6_leading_edge_radius_ratio(
                     out,
                     ps,
                 )
-            })(family, t, out, ps)
+            };
+            call(family, t, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -1005,7 +1010,7 @@ pub unsafe extern "C" fn rm_aerobasic_naca6_leading_edge_radius_i64(
         &[(false, "family"), (false, "t"), (out.is_null(), "out")],
         || {
             let t = t.to_f64().ok_or_else(|| fault_of(&invalid("t"), ps))?;
-            (|f, t, out, ps| {
+            let call = |f, t, out, ps| {
                 ret(
                     crate::family_of(f)
                         .and_then(|f| aero::naca6::naca6_leading_edge_radius(f, t))
@@ -1013,7 +1018,8 @@ pub unsafe extern "C" fn rm_aerobasic_naca6_leading_edge_radius_i64(
                     out,
                     ps,
                 )
-            })(family, t, out, ps)
+            };
+            call(family, t, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -1056,13 +1062,14 @@ pub unsafe extern "C" fn rm_aerobasic_naca6_surface_ratio(
             let design_cl =
                 rounded_ratio(design_cl).ok_or_else(|| fault_of(&invalid("design_cl"), ps))?;
             let x = rounded_ratio(x).ok_or_else(|| fault_of(&invalid("x"), ps))?;
-            (|f, t, a, cl, x, out, ps| {
+            let call = |f, t, a, cl, x, out, ps| {
                 ret(
                     crate::family_of(f).and_then(|f| aero::naca6::naca6_surface(f, t, a, cl, x)),
                     out,
                     ps,
                 )
-            })(family, t, a, design_cl, x, out, ps)
+            };
+            call(family, t, a, design_cl, x, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -1106,13 +1113,14 @@ pub unsafe extern "C" fn rm_aerobasic_naca6_surface_i64(
                 .to_f64()
                 .ok_or_else(|| fault_of(&invalid("design_cl"), ps))?;
             let x = x.to_f64().ok_or_else(|| fault_of(&invalid("x"), ps))?;
-            (|f, t, a, cl, x, out, ps| {
+            let call = |f, t, a, cl, x, out, ps| {
                 ret(
                     crate::family_of(f).and_then(|f| aero::naca6::naca6_surface(f, t, a, cl, x)),
                     out,
                     ps,
                 )
-            })(family, t, a, design_cl, x, out, ps)
+            };
+            call(family, t, a, design_cl, x, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -1142,9 +1150,8 @@ pub unsafe extern "C" fn rm_aerobasic_thin_naca4_ratio(
             let m = rounded_ratio(m).ok_or_else(|| fault_of(&invalid("m"), ps))?;
             let p = rounded_ratio(p).ok_or_else(|| fault_of(&invalid("p"), ps))?;
             let alpha = rounded_ratio(alpha).ok_or_else(|| fault_of(&invalid("alpha"), ps))?;
-            (|m, p, alpha, out, ps| ret(aero::thin_naca4(m, p, alpha), out, ps))(
-                m, p, alpha, out, ps,
-            )
+            let call = |m, p, alpha, out, ps| ret(aero::thin_naca4(m, p, alpha), out, ps);
+            call(m, p, alpha, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -1176,9 +1183,8 @@ pub unsafe extern "C" fn rm_aerobasic_thin_naca4_i64(
             let alpha = alpha
                 .to_f64()
                 .ok_or_else(|| fault_of(&invalid("alpha"), ps))?;
-            (|m, p, alpha, out, ps| ret(aero::thin_naca4(m, p, alpha), out, ps))(
-                m, p, alpha, out, ps,
-            )
+            let call = |m, p, alpha, out, ps| ret(aero::thin_naca4(m, p, alpha), out, ps);
+            call(m, p, alpha, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -1207,9 +1213,9 @@ pub unsafe extern "C" fn rm_aerobasic_thin_naca4_fourier_ratio(
         || {
             let m = rounded_ratio(m).ok_or_else(|| fault_of(&invalid("m"), ps))?;
             let p = rounded_ratio(p).ok_or_else(|| fault_of(&invalid("p"), ps))?;
-            (|m, p, n, out, ps| ret(aero::thin_naca4_fourier(m, p, n).map(|v| [v]), out, ps))(
-                m, p, n, out, ps,
-            )
+            let call =
+                |m, p, n, out, ps| ret(aero::thin_naca4_fourier(m, p, n).map(|v| [v]), out, ps);
+            call(m, p, n, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -1238,9 +1244,9 @@ pub unsafe extern "C" fn rm_aerobasic_thin_naca4_fourier_i64(
         || {
             let m = m.to_f64().ok_or_else(|| fault_of(&invalid("m"), ps))?;
             let p = p.to_f64().ok_or_else(|| fault_of(&invalid("p"), ps))?;
-            (|m, p, n, out, ps| ret(aero::thin_naca4_fourier(m, p, n).map(|v| [v]), out, ps))(
-                m, p, n, out, ps,
-            )
+            let call =
+                |m, p, n, out, ps| ret(aero::thin_naca4_fourier(m, p, n).map(|v| [v]), out, ps);
+            call(m, p, n, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -1327,9 +1333,9 @@ pub unsafe extern "C" fn rm_aerobasic_thwaites_l_cb_ratio(
     let ps: &[&[&str]] = &[&["lambda"], &["out"]];
     let result = run(&[(false, "lambda"), (out.is_null(), "out")], || {
         let lambda = rounded_ratio(lambda).ok_or_else(|| fault_of(&invalid("lambda"), ps))?;
-        (|lambda, out, ps| ret(aero::thwaites::thwaites_l_cb(lambda).map(|v| [v]), out, ps))(
-            lambda, out, ps,
-        )
+        let call =
+            |lambda, out, ps| ret(aero::thwaites::thwaites_l_cb(lambda).map(|v| [v]), out, ps);
+        call(lambda, out, ps)
     });
     // SAFETY: the caller supplies writable detail storage or null.
     unsafe { finish(result, detail) }
@@ -1349,9 +1355,9 @@ pub unsafe extern "C" fn rm_aerobasic_thwaites_l_cb_i64(
         let lambda = lambda
             .to_f64()
             .ok_or_else(|| fault_of(&invalid("lambda"), ps))?;
-        (|lambda, out, ps| ret(aero::thwaites::thwaites_l_cb(lambda).map(|v| [v]), out, ps))(
-            lambda, out, ps,
-        )
+        let call =
+            |lambda, out, ps| ret(aero::thwaites::thwaites_l_cb(lambda).map(|v| [v]), out, ps);
+        call(lambda, out, ps)
     });
     // SAFETY: the caller supplies writable detail storage or null.
     unsafe { finish(result, detail) }
@@ -1369,9 +1375,9 @@ pub unsafe extern "C" fn rm_aerobasic_thwaites_h_cb_ratio(
     let ps: &[&[&str]] = &[&["lambda"], &["out"]];
     let result = run(&[(false, "lambda"), (out.is_null(), "out")], || {
         let lambda = rounded_ratio(lambda).ok_or_else(|| fault_of(&invalid("lambda"), ps))?;
-        (|lambda, out, ps| ret(aero::thwaites::thwaites_h_cb(lambda).map(|v| [v]), out, ps))(
-            lambda, out, ps,
-        )
+        let call =
+            |lambda, out, ps| ret(aero::thwaites::thwaites_h_cb(lambda).map(|v| [v]), out, ps);
+        call(lambda, out, ps)
     });
     // SAFETY: the caller supplies writable detail storage or null.
     unsafe { finish(result, detail) }
@@ -1391,9 +1397,9 @@ pub unsafe extern "C" fn rm_aerobasic_thwaites_h_cb_i64(
         let lambda = lambda
             .to_f64()
             .ok_or_else(|| fault_of(&invalid("lambda"), ps))?;
-        (|lambda, out, ps| ret(aero::thwaites::thwaites_h_cb(lambda).map(|v| [v]), out, ps))(
-            lambda, out, ps,
-        )
+        let call =
+            |lambda, out, ps| ret(aero::thwaites::thwaites_h_cb(lambda).map(|v| [v]), out, ps);
+        call(lambda, out, ps)
     });
     // SAFETY: the caller supplies writable detail storage or null.
     unsafe { finish(result, detail) }
@@ -1411,13 +1417,14 @@ pub unsafe extern "C" fn rm_aerobasic_kp_delta_star_ratio_ratio(
     let ps: &[&[&str]] = &[&["lambda"], &["out"]];
     let result = run(&[(false, "lambda"), (out.is_null(), "out")], || {
         let lambda = rounded_ratio(lambda).ok_or_else(|| fault_of(&invalid("lambda"), ps))?;
-        (|lambda, out, ps| {
+        let call = |lambda, out, ps| {
             ret(
                 aero::thwaites::kp_delta_star_ratio(lambda).map(|v| [v]),
                 out,
                 ps,
             )
-        })(lambda, out, ps)
+        };
+        call(lambda, out, ps)
     });
     // SAFETY: the caller supplies writable detail storage or null.
     unsafe { finish(result, detail) }
@@ -1437,13 +1444,14 @@ pub unsafe extern "C" fn rm_aerobasic_kp_delta_star_ratio_i64(
         let lambda = lambda
             .to_f64()
             .ok_or_else(|| fault_of(&invalid("lambda"), ps))?;
-        (|lambda, out, ps| {
+        let call = |lambda, out, ps| {
             ret(
                 aero::thwaites::kp_delta_star_ratio(lambda).map(|v| [v]),
                 out,
                 ps,
             )
-        })(lambda, out, ps)
+        };
+        call(lambda, out, ps)
     });
     // SAFETY: the caller supplies writable detail storage or null.
     unsafe { finish(result, detail) }
@@ -1461,9 +1469,9 @@ pub unsafe extern "C" fn rm_aerobasic_kp_theta_ratio_ratio(
     let ps: &[&[&str]] = &[&["lambda"], &["out"]];
     let result = run(&[(false, "lambda"), (out.is_null(), "out")], || {
         let lambda = rounded_ratio(lambda).ok_or_else(|| fault_of(&invalid("lambda"), ps))?;
-        (|lambda, out, ps| ret(aero::thwaites::kp_theta_ratio(lambda).map(|v| [v]), out, ps))(
-            lambda, out, ps,
-        )
+        let call =
+            |lambda, out, ps| ret(aero::thwaites::kp_theta_ratio(lambda).map(|v| [v]), out, ps);
+        call(lambda, out, ps)
     });
     // SAFETY: the caller supplies writable detail storage or null.
     unsafe { finish(result, detail) }
@@ -1483,9 +1491,9 @@ pub unsafe extern "C" fn rm_aerobasic_kp_theta_ratio_i64(
         let lambda = lambda
             .to_f64()
             .ok_or_else(|| fault_of(&invalid("lambda"), ps))?;
-        (|lambda, out, ps| ret(aero::thwaites::kp_theta_ratio(lambda).map(|v| [v]), out, ps))(
-            lambda, out, ps,
-        )
+        let call =
+            |lambda, out, ps| ret(aero::thwaites::kp_theta_ratio(lambda).map(|v| [v]), out, ps);
+        call(lambda, out, ps)
     });
     // SAFETY: the caller supplies writable detail storage or null.
     unsafe { finish(result, detail) }
@@ -1503,13 +1511,14 @@ pub unsafe extern "C" fn rm_aerobasic_kp_wall_shear_parameter_ratio(
     let ps: &[&[&str]] = &[&["lambda"], &["out"]];
     let result = run(&[(false, "lambda"), (out.is_null(), "out")], || {
         let lambda = rounded_ratio(lambda).ok_or_else(|| fault_of(&invalid("lambda"), ps))?;
-        (|lambda, out, ps| {
+        let call = |lambda, out, ps| {
             ret(
                 aero::thwaites::kp_wall_shear_parameter(lambda).map(|v| [v]),
                 out,
                 ps,
             )
-        })(lambda, out, ps)
+        };
+        call(lambda, out, ps)
     });
     // SAFETY: the caller supplies writable detail storage or null.
     unsafe { finish(result, detail) }
@@ -1529,13 +1538,14 @@ pub unsafe extern "C" fn rm_aerobasic_kp_wall_shear_parameter_i64(
         let lambda = lambda
             .to_f64()
             .ok_or_else(|| fault_of(&invalid("lambda"), ps))?;
-        (|lambda, out, ps| {
+        let call = |lambda, out, ps| {
             ret(
                 aero::thwaites::kp_wall_shear_parameter(lambda).map(|v| [v]),
                 out,
                 ps,
             )
-        })(lambda, out, ps)
+        };
+        call(lambda, out, ps)
     });
     // SAFETY: the caller supplies writable detail storage or null.
     unsafe { finish(result, detail) }
@@ -1553,7 +1563,8 @@ pub unsafe extern "C" fn rm_aerobasic_head_h1_cb_ratio(
     let ps: &[&[&str]] = &[&["h"], &["out"]];
     let result = run(&[(false, "h"), (out.is_null(), "out")], || {
         let h = rounded_ratio(h).ok_or_else(|| fault_of(&invalid("h"), ps))?;
-        (|h, out, ps| ret(aero::thwaites::head_h1_cb(h).map(|v| [v]), out, ps))(h, out, ps)
+        let call = |h, out, ps| ret(aero::thwaites::head_h1_cb(h).map(|v| [v]), out, ps);
+        call(h, out, ps)
     });
     // SAFETY: the caller supplies writable detail storage or null.
     unsafe { finish(result, detail) }
@@ -1571,7 +1582,8 @@ pub unsafe extern "C" fn rm_aerobasic_head_h1_cb_i64(
     let ps: &[&[&str]] = &[&["h"], &["out"]];
     let result = run(&[(false, "h"), (out.is_null(), "out")], || {
         let h = h.to_f64().ok_or_else(|| fault_of(&invalid("h"), ps))?;
-        (|h, out, ps| ret(aero::thwaites::head_h1_cb(h).map(|v| [v]), out, ps))(h, out, ps)
+        let call = |h, out, ps| ret(aero::thwaites::head_h1_cb(h).map(|v| [v]), out, ps);
+        call(h, out, ps)
     });
     // SAFETY: the caller supplies writable detail storage or null.
     unsafe { finish(result, detail) }
@@ -1589,13 +1601,14 @@ pub unsafe extern "C" fn rm_aerobasic_head_entrainment_f_cb_ratio(
     let ps: &[&[&str]] = &[&["h1"], &["out"]];
     let result = run(&[(false, "h1"), (out.is_null(), "out")], || {
         let h1 = rounded_ratio(h1).ok_or_else(|| fault_of(&invalid("h1"), ps))?;
-        (|h1, out, ps| {
+        let call = |h1, out, ps| {
             ret(
                 aero::thwaites::head_entrainment_f_cb(h1).map(|v| [v]),
                 out,
                 ps,
             )
-        })(h1, out, ps)
+        };
+        call(h1, out, ps)
     });
     // SAFETY: the caller supplies writable detail storage or null.
     unsafe { finish(result, detail) }
@@ -1613,13 +1626,14 @@ pub unsafe extern "C" fn rm_aerobasic_head_entrainment_f_cb_i64(
     let ps: &[&[&str]] = &[&["h1"], &["out"]];
     let result = run(&[(false, "h1"), (out.is_null(), "out")], || {
         let h1 = h1.to_f64().ok_or_else(|| fault_of(&invalid("h1"), ps))?;
-        (|h1, out, ps| {
+        let call = |h1, out, ps| {
             ret(
                 aero::thwaites::head_entrainment_f_cb(h1).map(|v| [v]),
                 out,
                 ps,
             )
-        })(h1, out, ps)
+        };
+        call(h1, out, ps)
     });
     // SAFETY: the caller supplies writable detail storage or null.
     unsafe { finish(result, detail) }
@@ -1642,13 +1656,14 @@ pub unsafe extern "C" fn rm_aerobasic_ludwieg_tillmann_cf_ratio(
             let h = rounded_ratio(h).ok_or_else(|| fault_of(&invalid("h"), ps))?;
             let re_theta =
                 rounded_ratio(re_theta).ok_or_else(|| fault_of(&invalid("re_theta"), ps))?;
-            (|h, re_theta, out, ps| {
+            let call = |h, re_theta, out, ps| {
                 ret(
                     aero::thwaites::ludwieg_tillmann_cf(h, re_theta).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(h, re_theta, out, ps)
+            };
+            call(h, re_theta, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -1673,13 +1688,14 @@ pub unsafe extern "C" fn rm_aerobasic_ludwieg_tillmann_cf_i64(
             let re_theta = re_theta
                 .to_f64()
                 .ok_or_else(|| fault_of(&invalid("re_theta"), ps))?;
-            (|h, re_theta, out, ps| {
+            let call = |h, re_theta, out, ps| {
                 ret(
                     aero::thwaites::ludwieg_tillmann_cf(h, re_theta).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(h, re_theta, out, ps)
+            };
+            call(h, re_theta, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -1698,7 +1714,8 @@ pub unsafe extern "C" fn rm_aerobasic_standard_atmosphere_ratio(
     let ps: &[&[&str]] = &[&["h"], &["out"]];
     let result = run(&[(false, "h"), (out.is_null(), "out")], || {
         let h = rounded_ratio(h).ok_or_else(|| fault_of(&invalid("h"), ps))?;
-        (|h, out, ps| ret(aero::atmosphere::standard_atmosphere(h), out, ps))(h, out, ps)
+        let call = |h, out, ps| ret(aero::atmosphere::standard_atmosphere(h), out, ps);
+        call(h, out, ps)
     });
     // SAFETY: the caller supplies writable detail storage or null.
     unsafe { finish(result, detail) }
@@ -1716,7 +1733,8 @@ pub unsafe extern "C" fn rm_aerobasic_standard_atmosphere_i64(
     let ps: &[&[&str]] = &[&["h"], &["out"]];
     let result = run(&[(false, "h"), (out.is_null(), "out")], || {
         let h = h.to_f64().ok_or_else(|| fault_of(&invalid("h"), ps))?;
-        (|h, out, ps| ret(aero::atmosphere::standard_atmosphere(h), out, ps))(h, out, ps)
+        let call = |h, out, ps| ret(aero::atmosphere::standard_atmosphere(h), out, ps);
+        call(h, out, ps)
     });
     // SAFETY: the caller supplies writable detail storage or null.
     unsafe { finish(result, detail) }
@@ -1840,7 +1858,8 @@ pub unsafe extern "C" fn rm_aerobasic_pressure_altitude_ratio(
     let ps: &[&[&str]] = &[&["p"], &["out"]];
     let result = run(&[(false, "p"), (out.is_null(), "out")], || {
         let p = rounded_ratio(p).ok_or_else(|| fault_of(&invalid("p"), ps))?;
-        (|p, out, ps| ret(aero::atmosphere::pressure_altitude(p).map(|v| [v]), out, ps))(p, out, ps)
+        let call = |p, out, ps| ret(aero::atmosphere::pressure_altitude(p).map(|v| [v]), out, ps);
+        call(p, out, ps)
     });
     // SAFETY: the caller supplies writable detail storage or null.
     unsafe { finish(result, detail) }
@@ -1858,7 +1877,8 @@ pub unsafe extern "C" fn rm_aerobasic_pressure_altitude_i64(
     let ps: &[&[&str]] = &[&["p"], &["out"]];
     let result = run(&[(false, "p"), (out.is_null(), "out")], || {
         let p = p.to_f64().ok_or_else(|| fault_of(&invalid("p"), ps))?;
-        (|p, out, ps| ret(aero::atmosphere::pressure_altitude(p).map(|v| [v]), out, ps))(p, out, ps)
+        let call = |p, out, ps| ret(aero::atmosphere::pressure_altitude(p).map(|v| [v]), out, ps);
+        call(p, out, ps)
     });
     // SAFETY: the caller supplies writable detail storage or null.
     unsafe { finish(result, detail) }
@@ -1876,13 +1896,14 @@ pub unsafe extern "C" fn rm_aerobasic_density_altitude_ratio(
     let ps: &[&[&str]] = &[&["rho"], &["out"]];
     let result = run(&[(false, "rho"), (out.is_null(), "out")], || {
         let rho = rounded_ratio(rho).ok_or_else(|| fault_of(&invalid("rho"), ps))?;
-        (|rho, out, ps| {
+        let call = |rho, out, ps| {
             ret(
                 aero::atmosphere::density_altitude(rho).map(|v| [v]),
                 out,
                 ps,
             )
-        })(rho, out, ps)
+        };
+        call(rho, out, ps)
     });
     // SAFETY: the caller supplies writable detail storage or null.
     unsafe { finish(result, detail) }
@@ -1900,13 +1921,14 @@ pub unsafe extern "C" fn rm_aerobasic_density_altitude_i64(
     let ps: &[&[&str]] = &[&["rho"], &["out"]];
     let result = run(&[(false, "rho"), (out.is_null(), "out")], || {
         let rho = rho.to_f64().ok_or_else(|| fault_of(&invalid("rho"), ps))?;
-        (|rho, out, ps| {
+        let call = |rho, out, ps| {
             ret(
                 aero::atmosphere::density_altitude(rho).map(|v| [v]),
                 out,
                 ps,
             )
-        })(rho, out, ps)
+        };
+        call(rho, out, ps)
     });
     // SAFETY: the caller supplies writable detail storage or null.
     unsafe { finish(result, detail) }
@@ -1928,13 +1950,14 @@ pub unsafe extern "C" fn rm_aerobasic_prandtl_glauert_ratio(
         || {
             let value = rounded_ratio(value).ok_or_else(|| fault_of(&invalid("value"), ps))?;
             let mach = rounded_ratio(mach).ok_or_else(|| fault_of(&invalid("mach"), ps))?;
-            (|value, mach, out, ps| {
+            let call = |value, mach, out, ps| {
                 ret(
                     aero::atmosphere::prandtl_glauert(value, mach).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(value, mach, out, ps)
+            };
+            call(value, mach, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -1961,13 +1984,14 @@ pub unsafe extern "C" fn rm_aerobasic_prandtl_glauert_i64(
             let mach = mach
                 .to_f64()
                 .ok_or_else(|| fault_of(&invalid("mach"), ps))?;
-            (|value, mach, out, ps| {
+            let call = |value, mach, out, ps| {
                 ret(
                     aero::atmosphere::prandtl_glauert(value, mach).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(value, mach, out, ps)
+            };
+            call(value, mach, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -1998,14 +2022,15 @@ pub unsafe extern "C" fn rm_aerobasic_impact_pressure_gamma_ratio(
             let static_pressure = rounded_ratio(static_pressure)
                 .ok_or_else(|| fault_of(&invalid("static_pressure"), ps))?;
             let gamma = rounded_ratio(gamma).ok_or_else(|| fault_of(&invalid("gamma"), ps))?;
-            (|mach, static_pressure, gamma, out, ps| {
+            let call = |mach, static_pressure, gamma, out, ps| {
                 ret(
                     aero::airspeed::impact_pressure_gamma(mach, static_pressure, gamma)
                         .map(|v| [v]),
                     out,
                     ps,
                 )
-            })(mach, static_pressure, gamma, out, ps)
+            };
+            call(mach, static_pressure, gamma, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -2041,14 +2066,15 @@ pub unsafe extern "C" fn rm_aerobasic_impact_pressure_gamma_i64(
             let gamma = gamma
                 .to_f64()
                 .ok_or_else(|| fault_of(&invalid("gamma"), ps))?;
-            (|mach, static_pressure, gamma, out, ps| {
+            let call = |mach, static_pressure, gamma, out, ps| {
                 ret(
                     aero::airspeed::impact_pressure_gamma(mach, static_pressure, gamma)
                         .map(|v| [v]),
                     out,
                     ps,
                 )
-            })(mach, static_pressure, gamma, out, ps)
+            };
+            call(mach, static_pressure, gamma, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -2076,13 +2102,14 @@ pub unsafe extern "C" fn rm_aerobasic_impact_pressure_ratio(
             let mach = rounded_ratio(mach).ok_or_else(|| fault_of(&invalid("mach"), ps))?;
             let static_pressure = rounded_ratio(static_pressure)
                 .ok_or_else(|| fault_of(&invalid("static_pressure"), ps))?;
-            (|mach, static_pressure, out, ps| {
+            let call = |mach, static_pressure, out, ps| {
                 ret(
                     aero::airspeed::impact_pressure(mach, static_pressure).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(mach, static_pressure, out, ps)
+            };
+            call(mach, static_pressure, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -2113,13 +2140,14 @@ pub unsafe extern "C" fn rm_aerobasic_impact_pressure_i64(
             let static_pressure = static_pressure
                 .to_f64()
                 .ok_or_else(|| fault_of(&invalid("static_pressure"), ps))?;
-            (|mach, static_pressure, out, ps| {
+            let call = |mach, static_pressure, out, ps| {
                 ret(
                     aero::airspeed::impact_pressure(mach, static_pressure).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(mach, static_pressure, out, ps)
+            };
+            call(mach, static_pressure, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -2150,14 +2178,15 @@ pub unsafe extern "C" fn rm_aerobasic_mach_from_impact_pressure_gamma_ratio(
             let static_pressure = rounded_ratio(static_pressure)
                 .ok_or_else(|| fault_of(&invalid("static_pressure"), ps))?;
             let gamma = rounded_ratio(gamma).ok_or_else(|| fault_of(&invalid("gamma"), ps))?;
-            (|qc, static_pressure, gamma, out, ps| {
+            let call = |qc, static_pressure, gamma, out, ps| {
                 ret(
                     aero::airspeed::mach_from_impact_pressure_gamma(qc, static_pressure, gamma)
                         .map(|v| [v]),
                     out,
                     ps,
                 )
-            })(qc, static_pressure, gamma, out, ps)
+            };
+            call(qc, static_pressure, gamma, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -2191,14 +2220,15 @@ pub unsafe extern "C" fn rm_aerobasic_mach_from_impact_pressure_gamma_i64(
             let gamma = gamma
                 .to_f64()
                 .ok_or_else(|| fault_of(&invalid("gamma"), ps))?;
-            (|qc, static_pressure, gamma, out, ps| {
+            let call = |qc, static_pressure, gamma, out, ps| {
                 ret(
                     aero::airspeed::mach_from_impact_pressure_gamma(qc, static_pressure, gamma)
                         .map(|v| [v]),
                     out,
                     ps,
                 )
-            })(qc, static_pressure, gamma, out, ps)
+            };
+            call(qc, static_pressure, gamma, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -2226,13 +2256,14 @@ pub unsafe extern "C" fn rm_aerobasic_mach_from_impact_pressure_ratio(
             let qc = rounded_ratio(qc).ok_or_else(|| fault_of(&invalid("qc"), ps))?;
             let static_pressure = rounded_ratio(static_pressure)
                 .ok_or_else(|| fault_of(&invalid("static_pressure"), ps))?;
-            (|qc, static_pressure, out, ps| {
+            let call = |qc, static_pressure, out, ps| {
                 ret(
                     aero::airspeed::mach_from_impact_pressure(qc, static_pressure).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(qc, static_pressure, out, ps)
+            };
+            call(qc, static_pressure, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -2261,13 +2292,14 @@ pub unsafe extern "C" fn rm_aerobasic_mach_from_impact_pressure_i64(
             let static_pressure = static_pressure
                 .to_f64()
                 .ok_or_else(|| fault_of(&invalid("static_pressure"), ps))?;
-            (|qc, static_pressure, out, ps| {
+            let call = |qc, static_pressure, out, ps| {
                 ret(
                     aero::airspeed::mach_from_impact_pressure(qc, static_pressure).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(qc, static_pressure, out, ps)
+            };
+            call(qc, static_pressure, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -2295,13 +2327,14 @@ pub unsafe extern "C" fn rm_aerobasic_cas_from_mach_ratio(
             let mach = rounded_ratio(mach).ok_or_else(|| fault_of(&invalid("mach"), ps))?;
             let static_pressure = rounded_ratio(static_pressure)
                 .ok_or_else(|| fault_of(&invalid("static_pressure"), ps))?;
-            (|mach, static_pressure, out, ps| {
+            let call = |mach, static_pressure, out, ps| {
                 ret(
                     aero::airspeed::cas_from_mach(mach, static_pressure).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(mach, static_pressure, out, ps)
+            };
+            call(mach, static_pressure, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -2332,13 +2365,14 @@ pub unsafe extern "C" fn rm_aerobasic_cas_from_mach_i64(
             let static_pressure = static_pressure
                 .to_f64()
                 .ok_or_else(|| fault_of(&invalid("static_pressure"), ps))?;
-            (|mach, static_pressure, out, ps| {
+            let call = |mach, static_pressure, out, ps| {
                 ret(
                     aero::airspeed::cas_from_mach(mach, static_pressure).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(mach, static_pressure, out, ps)
+            };
+            call(mach, static_pressure, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -2366,13 +2400,14 @@ pub unsafe extern "C" fn rm_aerobasic_mach_from_cas_ratio(
             let cas = rounded_ratio(cas).ok_or_else(|| fault_of(&invalid("cas"), ps))?;
             let static_pressure = rounded_ratio(static_pressure)
                 .ok_or_else(|| fault_of(&invalid("static_pressure"), ps))?;
-            (|cas, static_pressure, out, ps| {
+            let call = |cas, static_pressure, out, ps| {
                 ret(
                     aero::airspeed::mach_from_cas(cas, static_pressure).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(cas, static_pressure, out, ps)
+            };
+            call(cas, static_pressure, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -2401,13 +2436,14 @@ pub unsafe extern "C" fn rm_aerobasic_mach_from_cas_i64(
             let static_pressure = static_pressure
                 .to_f64()
                 .ok_or_else(|| fault_of(&invalid("static_pressure"), ps))?;
-            (|cas, static_pressure, out, ps| {
+            let call = |cas, static_pressure, out, ps| {
                 ret(
                     aero::airspeed::mach_from_cas(cas, static_pressure).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(cas, static_pressure, out, ps)
+            };
+            call(cas, static_pressure, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -2435,13 +2471,14 @@ pub unsafe extern "C" fn rm_aerobasic_tas_from_mach_ratio(
             let mach = rounded_ratio(mach).ok_or_else(|| fault_of(&invalid("mach"), ps))?;
             let temperature =
                 rounded_ratio(temperature).ok_or_else(|| fault_of(&invalid("temperature"), ps))?;
-            (|mach, temperature, out, ps| {
+            let call = |mach, temperature, out, ps| {
                 ret(
                     aero::airspeed::tas_from_mach(mach, temperature).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(mach, temperature, out, ps)
+            };
+            call(mach, temperature, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -2472,13 +2509,14 @@ pub unsafe extern "C" fn rm_aerobasic_tas_from_mach_i64(
             let temperature = temperature
                 .to_f64()
                 .ok_or_else(|| fault_of(&invalid("temperature"), ps))?;
-            (|mach, temperature, out, ps| {
+            let call = |mach, temperature, out, ps| {
                 ret(
                     aero::airspeed::tas_from_mach(mach, temperature).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(mach, temperature, out, ps)
+            };
+            call(mach, temperature, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -2506,13 +2544,14 @@ pub unsafe extern "C" fn rm_aerobasic_mach_from_tas_ratio(
             let tas = rounded_ratio(tas).ok_or_else(|| fault_of(&invalid("tas"), ps))?;
             let temperature =
                 rounded_ratio(temperature).ok_or_else(|| fault_of(&invalid("temperature"), ps))?;
-            (|tas, temperature, out, ps| {
+            let call = |tas, temperature, out, ps| {
                 ret(
                     aero::airspeed::mach_from_tas(tas, temperature).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(tas, temperature, out, ps)
+            };
+            call(tas, temperature, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -2541,13 +2580,14 @@ pub unsafe extern "C" fn rm_aerobasic_mach_from_tas_i64(
             let temperature = temperature
                 .to_f64()
                 .ok_or_else(|| fault_of(&invalid("temperature"), ps))?;
-            (|tas, temperature, out, ps| {
+            let call = |tas, temperature, out, ps| {
                 ret(
                     aero::airspeed::mach_from_tas(tas, temperature).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(tas, temperature, out, ps)
+            };
+            call(tas, temperature, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -2579,13 +2619,14 @@ pub unsafe extern "C" fn rm_aerobasic_cas_from_tas_ratio(
                 .ok_or_else(|| fault_of(&invalid("static_pressure"), ps))?;
             let temperature =
                 rounded_ratio(temperature).ok_or_else(|| fault_of(&invalid("temperature"), ps))?;
-            (|tas, static_pressure, temperature, out, ps| {
+            let call = |tas, static_pressure, temperature, out, ps| {
                 ret(
                     aero::airspeed::cas_from_tas(tas, static_pressure, temperature).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(tas, static_pressure, temperature, out, ps)
+            };
+            call(tas, static_pressure, temperature, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -2619,13 +2660,14 @@ pub unsafe extern "C" fn rm_aerobasic_cas_from_tas_i64(
             let temperature = temperature
                 .to_f64()
                 .ok_or_else(|| fault_of(&invalid("temperature"), ps))?;
-            (|tas, static_pressure, temperature, out, ps| {
+            let call = |tas, static_pressure, temperature, out, ps| {
                 ret(
                     aero::airspeed::cas_from_tas(tas, static_pressure, temperature).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(tas, static_pressure, temperature, out, ps)
+            };
+            call(tas, static_pressure, temperature, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -2657,13 +2699,14 @@ pub unsafe extern "C" fn rm_aerobasic_tas_from_cas_ratio(
                 .ok_or_else(|| fault_of(&invalid("static_pressure"), ps))?;
             let temperature =
                 rounded_ratio(temperature).ok_or_else(|| fault_of(&invalid("temperature"), ps))?;
-            (|cas, static_pressure, temperature, out, ps| {
+            let call = |cas, static_pressure, temperature, out, ps| {
                 ret(
                     aero::airspeed::tas_from_cas(cas, static_pressure, temperature).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(cas, static_pressure, temperature, out, ps)
+            };
+            call(cas, static_pressure, temperature, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -2697,13 +2740,14 @@ pub unsafe extern "C" fn rm_aerobasic_tas_from_cas_i64(
             let temperature = temperature
                 .to_f64()
                 .ok_or_else(|| fault_of(&invalid("temperature"), ps))?;
-            (|cas, static_pressure, temperature, out, ps| {
+            let call = |cas, static_pressure, temperature, out, ps| {
                 ret(
                     aero::airspeed::tas_from_cas(cas, static_pressure, temperature).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(cas, static_pressure, temperature, out, ps)
+            };
+            call(cas, static_pressure, temperature, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -2731,13 +2775,14 @@ pub unsafe extern "C" fn rm_aerobasic_eas_from_mach_ratio(
             let mach = rounded_ratio(mach).ok_or_else(|| fault_of(&invalid("mach"), ps))?;
             let static_pressure = rounded_ratio(static_pressure)
                 .ok_or_else(|| fault_of(&invalid("static_pressure"), ps))?;
-            (|mach, static_pressure, out, ps| {
+            let call = |mach, static_pressure, out, ps| {
                 ret(
                     aero::airspeed::eas_from_mach(mach, static_pressure).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(mach, static_pressure, out, ps)
+            };
+            call(mach, static_pressure, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -2768,13 +2813,14 @@ pub unsafe extern "C" fn rm_aerobasic_eas_from_mach_i64(
             let static_pressure = static_pressure
                 .to_f64()
                 .ok_or_else(|| fault_of(&invalid("static_pressure"), ps))?;
-            (|mach, static_pressure, out, ps| {
+            let call = |mach, static_pressure, out, ps| {
                 ret(
                     aero::airspeed::eas_from_mach(mach, static_pressure).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(mach, static_pressure, out, ps)
+            };
+            call(mach, static_pressure, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -2798,13 +2844,14 @@ pub unsafe extern "C" fn rm_aerobasic_eas_from_tas_ratio(
             let tas = rounded_ratio(tas).ok_or_else(|| fault_of(&invalid("tas"), ps))?;
             let density =
                 rounded_ratio(density).ok_or_else(|| fault_of(&invalid("density"), ps))?;
-            (|tas, density, out, ps| {
+            let call = |tas, density, out, ps| {
                 ret(
                     aero::airspeed::eas_from_tas(tas, density).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(tas, density, out, ps)
+            };
+            call(tas, density, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -2829,13 +2876,14 @@ pub unsafe extern "C" fn rm_aerobasic_eas_from_tas_i64(
             let density = density
                 .to_f64()
                 .ok_or_else(|| fault_of(&invalid("density"), ps))?;
-            (|tas, density, out, ps| {
+            let call = |tas, density, out, ps| {
                 ret(
                     aero::airspeed::eas_from_tas(tas, density).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(tas, density, out, ps)
+            };
+            call(tas, density, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -2859,13 +2907,14 @@ pub unsafe extern "C" fn rm_aerobasic_tas_from_eas_ratio(
             let eas = rounded_ratio(eas).ok_or_else(|| fault_of(&invalid("eas"), ps))?;
             let density =
                 rounded_ratio(density).ok_or_else(|| fault_of(&invalid("density"), ps))?;
-            (|eas, density, out, ps| {
+            let call = |eas, density, out, ps| {
                 ret(
                     aero::airspeed::tas_from_eas(eas, density).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(eas, density, out, ps)
+            };
+            call(eas, density, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -2890,13 +2939,14 @@ pub unsafe extern "C" fn rm_aerobasic_tas_from_eas_i64(
             let density = density
                 .to_f64()
                 .ok_or_else(|| fault_of(&invalid("density"), ps))?;
-            (|eas, density, out, ps| {
+            let call = |eas, density, out, ps| {
                 ret(
                     aero::airspeed::tas_from_eas(eas, density).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(eas, density, out, ps)
+            };
+            call(eas, density, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -2924,13 +2974,14 @@ pub unsafe extern "C" fn rm_aerobasic_eas_from_cas_ratio(
             let cas = rounded_ratio(cas).ok_or_else(|| fault_of(&invalid("cas"), ps))?;
             let static_pressure = rounded_ratio(static_pressure)
                 .ok_or_else(|| fault_of(&invalid("static_pressure"), ps))?;
-            (|cas, static_pressure, out, ps| {
+            let call = |cas, static_pressure, out, ps| {
                 ret(
                     aero::airspeed::eas_from_cas(cas, static_pressure).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(cas, static_pressure, out, ps)
+            };
+            call(cas, static_pressure, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -2959,13 +3010,14 @@ pub unsafe extern "C" fn rm_aerobasic_eas_from_cas_i64(
             let static_pressure = static_pressure
                 .to_f64()
                 .ok_or_else(|| fault_of(&invalid("static_pressure"), ps))?;
-            (|cas, static_pressure, out, ps| {
+            let call = |cas, static_pressure, out, ps| {
                 ret(
                     aero::airspeed::eas_from_cas(cas, static_pressure).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(cas, static_pressure, out, ps)
+            };
+            call(cas, static_pressure, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -3061,13 +3113,14 @@ pub unsafe extern "C" fn rm_aerobasic_dynamic_pressure_ratio(
             let mach = rounded_ratio(mach).ok_or_else(|| fault_of(&invalid("mach"), ps))?;
             let static_pressure = rounded_ratio(static_pressure)
                 .ok_or_else(|| fault_of(&invalid("static_pressure"), ps))?;
-            (|mach, static_pressure, out, ps| {
+            let call = |mach, static_pressure, out, ps| {
                 ret(
                     aero::airspeed::dynamic_pressure(mach, static_pressure).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(mach, static_pressure, out, ps)
+            };
+            call(mach, static_pressure, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -3098,13 +3151,14 @@ pub unsafe extern "C" fn rm_aerobasic_dynamic_pressure_i64(
             let static_pressure = static_pressure
                 .to_f64()
                 .ok_or_else(|| fault_of(&invalid("static_pressure"), ps))?;
-            (|mach, static_pressure, out, ps| {
+            let call = |mach, static_pressure, out, ps| {
                 ret(
                     aero::airspeed::dynamic_pressure(mach, static_pressure).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(mach, static_pressure, out, ps)
+            };
+            call(mach, static_pressure, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -3178,13 +3232,14 @@ pub unsafe extern "C" fn rm_aerobasic_compressibility_ratio_ratio(
     let ps: &[&[&str]] = &[&["mach"], &["out"]];
     let result = run(&[(false, "mach"), (out.is_null(), "out")], || {
         let mach = rounded_ratio(mach).ok_or_else(|| fault_of(&invalid("mach"), ps))?;
-        (|mach, out, ps| {
+        let call = |mach, out, ps| {
             ret(
                 aero::airspeed::compressibility_ratio(mach).map(|v| [v]),
                 out,
                 ps,
             )
-        })(mach, out, ps)
+        };
+        call(mach, out, ps)
     });
     // SAFETY: the caller supplies writable detail storage or null.
     unsafe { finish(result, detail) }
@@ -3204,13 +3259,14 @@ pub unsafe extern "C" fn rm_aerobasic_compressibility_ratio_i64(
         let mach = mach
             .to_f64()
             .ok_or_else(|| fault_of(&invalid("mach"), ps))?;
-        (|mach, out, ps| {
+        let call = |mach, out, ps| {
             ret(
                 aero::airspeed::compressibility_ratio(mach).map(|v| [v]),
                 out,
                 ps,
             )
-        })(mach, out, ps)
+        };
+        call(mach, out, ps)
     });
     // SAFETY: the caller supplies writable detail storage or null.
     unsafe { finish(result, detail) }
@@ -3246,14 +3302,15 @@ pub unsafe extern "C" fn rm_aerobasic_total_temperature_ratio(
             let mach = rounded_ratio(mach).ok_or_else(|| fault_of(&invalid("mach"), ps))?;
             let recovery_factor = rounded_ratio(recovery_factor)
                 .ok_or_else(|| fault_of(&invalid("recovery_factor"), ps))?;
-            (|static_temperature, mach, recovery_factor, out, ps| {
+            let call = |static_temperature, mach, recovery_factor, out, ps| {
                 ret(
                     aero::airspeed::total_temperature(static_temperature, mach, recovery_factor)
                         .map(|v| [v]),
                     out,
                     ps,
                 )
-            })(static_temperature, mach, recovery_factor, out, ps)
+            };
+            call(static_temperature, mach, recovery_factor, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -3294,14 +3351,15 @@ pub unsafe extern "C" fn rm_aerobasic_total_temperature_i64(
             let recovery_factor = recovery_factor
                 .to_f64()
                 .ok_or_else(|| fault_of(&invalid("recovery_factor"), ps))?;
-            (|static_temperature, mach, recovery_factor, out, ps| {
+            let call = |static_temperature, mach, recovery_factor, out, ps| {
                 ret(
                     aero::airspeed::total_temperature(static_temperature, mach, recovery_factor)
                         .map(|v| [v]),
                     out,
                     ps,
                 )
-            })(static_temperature, mach, recovery_factor, out, ps)
+            };
+            call(static_temperature, mach, recovery_factor, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -3338,14 +3396,15 @@ pub unsafe extern "C" fn rm_aerobasic_static_temperature_ratio(
             let mach = rounded_ratio(mach).ok_or_else(|| fault_of(&invalid("mach"), ps))?;
             let recovery_factor = rounded_ratio(recovery_factor)
                 .ok_or_else(|| fault_of(&invalid("recovery_factor"), ps))?;
-            (|total_temperature, mach, recovery_factor, out, ps| {
+            let call = |total_temperature, mach, recovery_factor, out, ps| {
                 ret(
                     aero::airspeed::static_temperature(total_temperature, mach, recovery_factor)
                         .map(|v| [v]),
                     out,
                     ps,
                 )
-            })(total_temperature, mach, recovery_factor, out, ps)
+            };
+            call(total_temperature, mach, recovery_factor, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -3386,14 +3445,15 @@ pub unsafe extern "C" fn rm_aerobasic_static_temperature_i64(
             let recovery_factor = recovery_factor
                 .to_f64()
                 .ok_or_else(|| fault_of(&invalid("recovery_factor"), ps))?;
-            (|total_temperature, mach, recovery_factor, out, ps| {
+            let call = |total_temperature, mach, recovery_factor, out, ps| {
                 ret(
                     aero::airspeed::static_temperature(total_temperature, mach, recovery_factor)
                         .map(|v| [v]),
                     out,
                     ps,
                 )
-            })(total_temperature, mach, recovery_factor, out, ps)
+            };
+            call(total_temperature, mach, recovery_factor, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -3503,13 +3563,14 @@ pub unsafe extern "C" fn rm_aerobasic_impact_pressure_at_altitude_ratio(
             let mach = rounded_ratio(mach).ok_or_else(|| fault_of(&invalid("mach"), ps))?;
             let altitude =
                 rounded_ratio(altitude).ok_or_else(|| fault_of(&invalid("altitude"), ps))?;
-            (|mach, altitude, out, ps| {
+            let call = |mach, altitude, out, ps| {
                 ret(
                     aero::airspeed::impact_pressure_at_altitude(mach, altitude).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(mach, altitude, out, ps)
+            };
+            call(mach, altitude, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -3536,13 +3597,14 @@ pub unsafe extern "C" fn rm_aerobasic_impact_pressure_at_altitude_i64(
             let altitude = altitude
                 .to_f64()
                 .ok_or_else(|| fault_of(&invalid("altitude"), ps))?;
-            (|mach, altitude, out, ps| {
+            let call = |mach, altitude, out, ps| {
                 ret(
                     aero::airspeed::impact_pressure_at_altitude(mach, altitude).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(mach, altitude, out, ps)
+            };
+            call(mach, altitude, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -3566,13 +3628,14 @@ pub unsafe extern "C" fn rm_aerobasic_cas_from_mach_at_altitude_ratio(
             let mach = rounded_ratio(mach).ok_or_else(|| fault_of(&invalid("mach"), ps))?;
             let altitude =
                 rounded_ratio(altitude).ok_or_else(|| fault_of(&invalid("altitude"), ps))?;
-            (|mach, altitude, out, ps| {
+            let call = |mach, altitude, out, ps| {
                 ret(
                     aero::airspeed::cas_from_mach_at_altitude(mach, altitude).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(mach, altitude, out, ps)
+            };
+            call(mach, altitude, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -3599,13 +3662,14 @@ pub unsafe extern "C" fn rm_aerobasic_cas_from_mach_at_altitude_i64(
             let altitude = altitude
                 .to_f64()
                 .ok_or_else(|| fault_of(&invalid("altitude"), ps))?;
-            (|mach, altitude, out, ps| {
+            let call = |mach, altitude, out, ps| {
                 ret(
                     aero::airspeed::cas_from_mach_at_altitude(mach, altitude).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(mach, altitude, out, ps)
+            };
+            call(mach, altitude, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -3629,13 +3693,14 @@ pub unsafe extern "C" fn rm_aerobasic_mach_from_cas_at_altitude_ratio(
             let cas = rounded_ratio(cas).ok_or_else(|| fault_of(&invalid("cas"), ps))?;
             let altitude =
                 rounded_ratio(altitude).ok_or_else(|| fault_of(&invalid("altitude"), ps))?;
-            (|cas, altitude, out, ps| {
+            let call = |cas, altitude, out, ps| {
                 ret(
                     aero::airspeed::mach_from_cas_at_altitude(cas, altitude).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(cas, altitude, out, ps)
+            };
+            call(cas, altitude, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -3660,13 +3725,14 @@ pub unsafe extern "C" fn rm_aerobasic_mach_from_cas_at_altitude_i64(
             let altitude = altitude
                 .to_f64()
                 .ok_or_else(|| fault_of(&invalid("altitude"), ps))?;
-            (|cas, altitude, out, ps| {
+            let call = |cas, altitude, out, ps| {
                 ret(
                     aero::airspeed::mach_from_cas_at_altitude(cas, altitude).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(cas, altitude, out, ps)
+            };
+            call(cas, altitude, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -3690,13 +3756,14 @@ pub unsafe extern "C" fn rm_aerobasic_tas_from_mach_at_altitude_ratio(
             let mach = rounded_ratio(mach).ok_or_else(|| fault_of(&invalid("mach"), ps))?;
             let altitude =
                 rounded_ratio(altitude).ok_or_else(|| fault_of(&invalid("altitude"), ps))?;
-            (|mach, altitude, out, ps| {
+            let call = |mach, altitude, out, ps| {
                 ret(
                     aero::airspeed::tas_from_mach_at_altitude(mach, altitude).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(mach, altitude, out, ps)
+            };
+            call(mach, altitude, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -3723,13 +3790,14 @@ pub unsafe extern "C" fn rm_aerobasic_tas_from_mach_at_altitude_i64(
             let altitude = altitude
                 .to_f64()
                 .ok_or_else(|| fault_of(&invalid("altitude"), ps))?;
-            (|mach, altitude, out, ps| {
+            let call = |mach, altitude, out, ps| {
                 ret(
                     aero::airspeed::tas_from_mach_at_altitude(mach, altitude).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(mach, altitude, out, ps)
+            };
+            call(mach, altitude, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -3753,13 +3821,14 @@ pub unsafe extern "C" fn rm_aerobasic_tas_from_cas_at_altitude_ratio(
             let cas = rounded_ratio(cas).ok_or_else(|| fault_of(&invalid("cas"), ps))?;
             let altitude =
                 rounded_ratio(altitude).ok_or_else(|| fault_of(&invalid("altitude"), ps))?;
-            (|cas, altitude, out, ps| {
+            let call = |cas, altitude, out, ps| {
                 ret(
                     aero::airspeed::tas_from_cas_at_altitude(cas, altitude).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(cas, altitude, out, ps)
+            };
+            call(cas, altitude, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -3784,13 +3853,14 @@ pub unsafe extern "C" fn rm_aerobasic_tas_from_cas_at_altitude_i64(
             let altitude = altitude
                 .to_f64()
                 .ok_or_else(|| fault_of(&invalid("altitude"), ps))?;
-            (|cas, altitude, out, ps| {
+            let call = |cas, altitude, out, ps| {
                 ret(
                     aero::airspeed::tas_from_cas_at_altitude(cas, altitude).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(cas, altitude, out, ps)
+            };
+            call(cas, altitude, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -3814,13 +3884,14 @@ pub unsafe extern "C" fn rm_aerobasic_cas_from_tas_at_altitude_ratio(
             let tas = rounded_ratio(tas).ok_or_else(|| fault_of(&invalid("tas"), ps))?;
             let altitude =
                 rounded_ratio(altitude).ok_or_else(|| fault_of(&invalid("altitude"), ps))?;
-            (|tas, altitude, out, ps| {
+            let call = |tas, altitude, out, ps| {
                 ret(
                     aero::airspeed::cas_from_tas_at_altitude(tas, altitude).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(tas, altitude, out, ps)
+            };
+            call(tas, altitude, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -3845,13 +3916,14 @@ pub unsafe extern "C" fn rm_aerobasic_cas_from_tas_at_altitude_i64(
             let altitude = altitude
                 .to_f64()
                 .ok_or_else(|| fault_of(&invalid("altitude"), ps))?;
-            (|tas, altitude, out, ps| {
+            let call = |tas, altitude, out, ps| {
                 ret(
                     aero::airspeed::cas_from_tas_at_altitude(tas, altitude).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(tas, altitude, out, ps)
+            };
+            call(tas, altitude, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -3875,13 +3947,14 @@ pub unsafe extern "C" fn rm_aerobasic_eas_from_cas_at_altitude_ratio(
             let cas = rounded_ratio(cas).ok_or_else(|| fault_of(&invalid("cas"), ps))?;
             let altitude =
                 rounded_ratio(altitude).ok_or_else(|| fault_of(&invalid("altitude"), ps))?;
-            (|cas, altitude, out, ps| {
+            let call = |cas, altitude, out, ps| {
                 ret(
                     aero::airspeed::eas_from_cas_at_altitude(cas, altitude).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(cas, altitude, out, ps)
+            };
+            call(cas, altitude, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -3906,13 +3979,14 @@ pub unsafe extern "C" fn rm_aerobasic_eas_from_cas_at_altitude_i64(
             let altitude = altitude
                 .to_f64()
                 .ok_or_else(|| fault_of(&invalid("altitude"), ps))?;
-            (|cas, altitude, out, ps| {
+            let call = |cas, altitude, out, ps| {
                 ret(
                     aero::airspeed::eas_from_cas_at_altitude(cas, altitude).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(cas, altitude, out, ps)
+            };
+            call(cas, altitude, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -3936,13 +4010,14 @@ pub unsafe extern "C" fn rm_aerobasic_dynamic_pressure_at_altitude_ratio(
             let mach = rounded_ratio(mach).ok_or_else(|| fault_of(&invalid("mach"), ps))?;
             let altitude =
                 rounded_ratio(altitude).ok_or_else(|| fault_of(&invalid("altitude"), ps))?;
-            (|mach, altitude, out, ps| {
+            let call = |mach, altitude, out, ps| {
                 ret(
                     aero::airspeed::dynamic_pressure_at_altitude(mach, altitude).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(mach, altitude, out, ps)
+            };
+            call(mach, altitude, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -3969,13 +4044,14 @@ pub unsafe extern "C" fn rm_aerobasic_dynamic_pressure_at_altitude_i64(
             let altitude = altitude
                 .to_f64()
                 .ok_or_else(|| fault_of(&invalid("altitude"), ps))?;
-            (|mach, altitude, out, ps| {
+            let call = |mach, altitude, out, ps| {
                 ret(
                     aero::airspeed::dynamic_pressure_at_altitude(mach, altitude).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(mach, altitude, out, ps)
+            };
+            call(mach, altitude, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -4008,13 +4084,14 @@ pub unsafe extern "C" fn rm_aerobasic_sutherland_viscosity_ratio(
             let mu_ref = rounded_ratio(mu_ref).ok_or_else(|| fault_of(&invalid("mu_ref"), ps))?;
             let t_ref = rounded_ratio(t_ref).ok_or_else(|| fault_of(&invalid("t_ref"), ps))?;
             let s = rounded_ratio(s).ok_or_else(|| fault_of(&invalid("s"), ps))?;
-            (|t, mu_ref, t_ref, s, out, ps| {
+            let call = |t, mu_ref, t_ref, s, out, ps| {
                 ret(
                     aero::viscosity::sutherland_viscosity(t, mu_ref, t_ref, s).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(t, mu_ref, t_ref, s, out, ps)
+            };
+            call(t, mu_ref, t_ref, s, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -4051,13 +4128,14 @@ pub unsafe extern "C" fn rm_aerobasic_sutherland_viscosity_i64(
                 .to_f64()
                 .ok_or_else(|| fault_of(&invalid("t_ref"), ps))?;
             let s = s.to_f64().ok_or_else(|| fault_of(&invalid("s"), ps))?;
-            (|t, mu_ref, t_ref, s, out, ps| {
+            let call = |t, mu_ref, t_ref, s, out, ps| {
                 ret(
                     aero::viscosity::sutherland_viscosity(t, mu_ref, t_ref, s).map(|v| [v]),
                     out,
                     ps,
                 )
-            })(t, mu_ref, t_ref, s, out, ps)
+            };
+            call(t, mu_ref, t_ref, s, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -4226,14 +4304,15 @@ pub unsafe extern "C" fn rm_aerobasic_reynolds_per_length_ratio(
             let temperature =
                 rounded_ratio(temperature).ok_or_else(|| fault_of(&invalid("temperature"), ps))?;
             let mu = rounded_ratio(mu).ok_or_else(|| fault_of(&invalid("mu"), ps))?;
-            (|mach, static_pressure, temperature, mu, out, ps| {
+            let call = |mach, static_pressure, temperature, mu, out, ps| {
                 ret(
                     aero::viscosity::reynolds_per_length(mach, static_pressure, temperature, mu)
                         .map(|v| [v]),
                     out,
                     ps,
                 )
-            })(mach, static_pressure, temperature, mu, out, ps)
+            };
+            call(mach, static_pressure, temperature, mu, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.
@@ -4278,14 +4357,15 @@ pub unsafe extern "C" fn rm_aerobasic_reynolds_per_length_i64(
                 .to_f64()
                 .ok_or_else(|| fault_of(&invalid("temperature"), ps))?;
             let mu = mu.to_f64().ok_or_else(|| fault_of(&invalid("mu"), ps))?;
-            (|mach, static_pressure, temperature, mu, out, ps| {
+            let call = |mach, static_pressure, temperature, mu, out, ps| {
                 ret(
                     aero::viscosity::reynolds_per_length(mach, static_pressure, temperature, mu)
                         .map(|v| [v]),
                     out,
                     ps,
                 )
-            })(mach, static_pressure, temperature, mu, out, ps)
+            };
+            call(mach, static_pressure, temperature, mu, out, ps)
         },
     );
     // SAFETY: the caller supplies writable detail storage or null.

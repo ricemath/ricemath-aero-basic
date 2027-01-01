@@ -3,7 +3,6 @@
 import ast
 import csv
 import re
-import shutil
 import subprocess
 import sys
 from fractions import Fraction
@@ -71,8 +70,10 @@ def wrapper(
         call = ", ".join(f"({p}.num, {p}.den)" if form == "ratio" else p for p in real)
         plain = name.removeprefix("rm_aerobasic_")
         lines += [
-            f"        let value = "
-            f"aero::{row['module']}::{plain}_ratio({call}).map_err(|e| fault_of(&e, ps))?;",
+            (
+                f"        let value = "
+                f"aero::{row['module']}::{plain}_ratio({call}).map_err(|e| fault_of(&e, ps))?;"
+            ),
             "        let value = compact(value).map_err(|e| fault_of(&e, ps))?;",
             "        // SAFETY: the caller supplies writable output storage; null was checked.",
             "        unsafe { out.write(value) };",
@@ -87,7 +88,7 @@ def wrapper(
                 ]
         # The original closure already maps core errors and writes output only on success.
         names = ", ".join(p for p, _ in params)
-        lines += [f"        ({body})({names}, ps)"]
+        lines += [f"        let call = {body};", f"        call({names}, ps)"]
     lines += [
         "    });",
         "    // SAFETY: the caller supplies writable detail storage or null.",
@@ -187,10 +188,14 @@ def test(name: str, small: str, params: list[tuple[str, str]], row: dict[str, st
         f"    let mut small = [0.0_f32; {length}];",
         "    // SAFETY: each output has the documented size and detail is null.",
         "    unsafe {",
-        f"        assert_eq!(c::{name}({', '.join(plain)}, plain.as_mut_ptr(), "
-        f"core::ptr::null_mut()), 0);",
-        f"        assert_eq!(c::{small}({', '.join(small_args)}, "
-        f"small.as_mut_ptr(), core::ptr::null_mut()), 0);",
+        (
+            f"        assert_eq!(c::{name}({', '.join(plain)}, plain.as_mut_ptr(), "
+            f"core::ptr::null_mut()), 0);"
+        ),
+        (
+            f"        assert_eq!(c::{small}({', '.join(small_args)}, "
+            f"small.as_mut_ptr(), core::ptr::null_mut()), 0);"
+        ),
         "    }",
         "    for (a, b) in plain.iter().zip(small) {",
         "        assert!((a - f64::from(b)).abs() <= a.abs().max(1.0) * 0.001);",
@@ -210,15 +215,19 @@ def test(name: str, small: str, params: list[tuple[str, str]], row: dict[str, st
             ]
             lines += [
                 "    // SAFETY: output storage is valid and detail is null.",
-                f"    let expected_code = unsafe {{ c::{name}({', '.join(integral)}, "
-                f"plain.as_mut_ptr(), core::ptr::null_mut()) }};",
+                (
+                    f"    let expected_code = unsafe {{ c::{name}({', '.join(integral)}, "
+                    f"plain.as_mut_ptr(), core::ptr::null_mut()) }};"
+                ),
             ]
         else:
             lines += ["    let expected_code = 0;"]
         lines += [
             "    // SAFETY: output storage is valid and detail is null.",
-            f"    let code = unsafe {{ c::number_forms::{name}_{form}("
-            f"{', '.join(args)}, out.as_mut_ptr(), core::ptr::null_mut()) }};",
+            (
+                f"    let code = unsafe {{ c::number_forms::{name}_{form}("
+                f"{', '.join(args)}, out.as_mut_ptr(), core::ptr::null_mut()) }};"
+            ),
             "    assert_eq!(code == 0, expected_code == 0);",
             "    if code == 0 {",
         ]
@@ -292,7 +301,7 @@ def build() -> dict[Path, str]:
 def formatted(text: str) -> str:
     """Use the repository Rust formatter for deterministic generated source."""
     return subprocess.run(
-        [str(shutil.which("rustfmt")), "--edition", "2024", "--emit", "stdout"],
+        ["/usr/bin/env", "rustfmt", "--edition", "2024", "--emit", "stdout"],
         input=text,
         capture_output=True,
         text=True,
