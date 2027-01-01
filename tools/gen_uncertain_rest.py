@@ -1,0 +1,173 @@
+# ruff: noqa: E501  Rust templates hold long lines.
+"""Generate measured wrappers and fixed-seed Monte Carlo tests.
+
+Usage: python3 -I tools/gen_uncertain_rest.py [--check]
+Input: tools/uncertain_rest.tsv (function, arguments, standard deviations).
+"""
+
+import pathlib
+import re
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+HEAD = "// Written by tools/gen_uncertain_rest.py from tools/uncertain_rest.tsv. Do not edit.\n"
+
+
+def signature(module: str, name: str) -> tuple[list[tuple[str, str]], int]:
+    """Read a generic scalar or fixed-array function signature."""
+    text = (ROOT / f"src/{module}.rs").read_text()
+    match = re.search(r"\npub fn " + name + r"<T: Float>\(([^)]*)\) -> Result<(.+?), Error>", text)
+    if not match:
+        raise SystemExit(f"{module}::{name}: unsupported signature")
+    params = [(a.strip(), b.strip()) for a, b in (p.split(":", 1) for p in match[1].split(",") if p.strip())]
+    count = re.fullmatch(r"\[T; (\d+)\]", match[2])
+    if match[2] != "T" and count is None:
+        raise SystemExit(f"{module}::{name}: unsupported output")
+    return params, int(count[1]) if count else 0
+
+
+def render(module: str, name: str, values: list[str], sds: list[str]) -> tuple[str, str]:
+    """Render a wrapper and its Monte Carlo test."""
+    params, count = signature(module, name)
+    if not len(params) == len(values) == len(sds):
+        raise SystemExit(f"{name}: argument counts differ")
+    real = [p for p, ty in params if ty == "T"]
+    args = ", ".join(f"{p}: Measured<T>" if ty == "T" else f"{p}: {ty}" for p, ty in params)
+    plain = ", ".join(f"{p}.value()" if ty == "T" else p for p, ty in params)
+    varied = ", ".join(f"*{p}" if ty == "T" else p for p, ty in params)
+    path = f"crate::{module}::{name}"
+    call = f"{path}::<f64>({varied}).ok()" + ("" if count else ".map(|r| [r])")
+    output = f"[Uncertain<T>; {count}]" if count else "Uncertain<T>"
+    example = ", ".join(f"m({v}, {sd})" if sd != "-" else v for v, sd in zip(values, sds, strict=True))
+    first = "r[0]" if count else "r"
+    if count:
+        end = f"""    let mut out = [Uncertain {{ value: T::ZERO, std_dev: T::ZERO, warning }}; {count}];
+    for ((o, value), sd) in out.iter_mut().zip(plain_result).zip(spread) {{
+        o.value = value;
+        o.std_dev = T::from_f64(sd);
+    }}
+    Ok(out)
+"""
+    else:
+        end = """    let [sd] = spread;
+    Ok(Uncertain { value: plain_result, std_dev: T::from_f64(sd), warning })
+"""
+    names = ", ".join(f'"{p}"' for p in real)
+    src = f"""
+/// [`{name}`]({path}) for independent measured inputs, with first-order standard deviation.
+///
+/// Units and valid range: see the plain function. The value is the plain result, bit for bit.
+///
+/// Precision: checked central differences in f64; the spread is rounded to T.
+/// Exact inputs are not varied. Domain limits within two standard deviations give a warning.
+///
+/// # Errors
+/// Those of the plain function; a nonfinite slope or unequal slopes on the two sides.
+///
+/// # Usage
+/// ```
+/// use ricemath_aero_basic::uncertain::Measured;
+/// let m = |v: f64, sd: f64| Measured::new(v, sd).unwrap();
+/// let r = ricemath_aero_basic::uncertain_rest::{name}_u({example}).unwrap();
+/// assert!({first}.std_dev >= 0.0);
+/// ```
+pub fn {name}_u<T: Float>({args}) -> Result<{output}, UncertainError> {{
+    let plain_result = {path}({plain})?;
+    let (spread, warning) = std_devs(
+        |[{", ".join(real)}]: &[f64; {len(real)}]| {call},
+        &[{names}],
+        &[{", ".join(p + ".value().to_f64()" for p in real)}],
+        &[{", ".join(p + ".std_dev().to_f64()" for p in real)}],
+    )?;
+{end}}}
+"""
+    ids = {p: f"a{i}" for i, (p, ty) in enumerate(params) if ty == "T"}
+    plain_test = ", ".join("*" + ids[p] if ty == "T" else v for (p, ty), v in zip(params, values, strict=True))
+    test_call = f"ricemath_aero_basic::{module}::{name}({plain_test}).unwrap()"
+    measured = example
+    got = "r.map(|r| (r.value, r.std_dev))" if count else "[(r.value, r.std_dev)]"
+    xs = [v for (_, ty), v in zip(params, values, strict=True) if ty == "T"]
+    us = [v for (_, ty), v in zip(params, sds, strict=True) if ty == "T"]
+    test = f"""
+#[test]
+fn {name}_u_agrees_with_monte_carlo() {{
+    let r = ricemath_aero_basic::uncertain_rest::{name}_u({measured}).unwrap();
+    let f = |[{", ".join(ids.values())}]: &[f64; {len(real)}]| {test_call if count else "[" + test_call + "]"};
+    check("{name}", [{", ".join(xs)}], [{", ".join(us)}], f, {got});
+}}
+"""
+    return src, test
+
+
+TEST_HEAD = """//! Fixed-seed Monte Carlo and bit-preservation checks of generated measured forms.
+use ricemath_aero_basic::uncertain::Measured;
+struct Random(u64);
+impl Random {
+    fn unit(&mut self) -> f64 {
+        self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        let mut z = self.0;
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        f64::from(u32::try_from((z ^ (z >> 31)) >> 32).unwrap()) / 4_294_967_296.0
+    }
+    fn normal(&mut self) -> f64 {
+        let (a, b) = (1.0 - self.unit(), self.unit());
+        libm::sqrt(-2.0 * libm::log(a)) * libm::cos(core::f64::consts::TAU * b)
+    }
+}
+/// Compare 4000 samples; five percent exceeds four sampling errors.
+fn check<const N: usize, const M: usize>(name: &str, x: [f64; N], u: [f64; N], f: impl Fn(&[f64; N]) -> [f64; M], got: [(f64, f64); M]) {
+    let mut random = Random(20_261_226);
+    let centre = f(&x);
+    let (mut sum, mut square) = ([0.0; M], [0.0; M]);
+    let n = 4000.0;
+    for _ in 0..4000 {
+        let mut y = x;
+        for (a, s) in y.iter_mut().zip(&u) { *a += s * random.normal(); }
+        for (j, v) in f(&y).iter().enumerate() {
+            let d = v - centre[j];
+            sum[j] += d;
+            square[j] += d * d;
+        }
+    }
+    for j in 0..M {
+        let spread = libm::sqrt((square[j] - sum[j] * sum[j] / n) / (n - 1.0));
+        assert_eq!(got[j].0.to_bits(), centre[j].to_bits(), "{name}: value {j}");
+        assert!((got[j].1 - spread).abs() <= 0.05 * spread + 1e-300, "{name}: result {j}: {} and {spread}", got[j].1);
+    }
+}
+fn m(v: f64, s: f64) -> Measured<f64> { Measured::new(v, s).unwrap() }
+"""
+
+
+def main() -> int:
+    """Write files or fail when generated text is stale."""
+    src, tests = [], []
+    for line in (ROOT / "tools/uncertain_rest.tsv").read_text().splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        name, values, sds = line.replace("{crate}", "ricemath_aero_basic").split("\t")
+        values, sds = ([p.strip() for p in part.split(";")] for part in (values, sds))
+        body, test = render(*name.rsplit("::", 1), values, sds)
+        src.append(body)
+        tests.append(test)
+    files = {
+        ROOT / "src/generated/uncertain_rest.rs": HEAD + "//! Generated forms for independent measured inputs.\nuse crate::Float;\nuse crate::numeric_slope::std_devs;\nuse crate::uncertain::UncertainError;\nuse crate::naca6_thickness::Naca6Family;\nuse num_core::measured::{Measured, Uncertain};\n" + "".join(src),
+        ROOT / "tests/uncertain_rest.rs": HEAD + TEST_HEAD + "".join(tests),
+    }
+    stale = []
+    for path, body in files.items():
+        final = subprocess.run(["rustfmt", "--edition", "2024", "--emit", "stdout"], input=body, capture_output=True, text=True, check=True).stdout  # noqa: S607
+        if path.exists() and path.read_text() == final:
+            continue
+        stale.append(str(path.relative_to(ROOT)))
+        if "--check" not in sys.argv:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(final)
+    print(f"{len(src)} forms; " + (", ".join(stale) or "no file") + (" stale" if "--check" in sys.argv else " written"))
+    return int(bool(stale) and "--check" in sys.argv)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
