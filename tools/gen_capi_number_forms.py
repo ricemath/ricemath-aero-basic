@@ -3,6 +3,7 @@
 import ast
 import csv
 import re
+import shutil
 import subprocess
 import sys
 from fractions import Fraction
@@ -70,7 +71,8 @@ def wrapper(
         call = ", ".join(f"({p}.num, {p}.den)" if form == "ratio" else p for p in real)
         plain = name.removeprefix("rm_aerobasic_")
         lines += [
-            f"        let value = aero::{row['module']}::{plain}_ratio({call}).map_err(|e| fault_of(&e, ps))?;",
+            f"        let value = "
+            f"aero::{row['module']}::{plain}_ratio({call}).map_err(|e| fault_of(&e, ps))?;",
             "        let value = compact(value).map_err(|e| fault_of(&e, ps))?;",
             "        // SAFETY: the caller supplies writable output storage; null was checked.",
             "        unsafe { out.write(value) };",
@@ -154,8 +156,9 @@ def literals(raw: list[str], params: list[tuple[str, str]], form: str) -> list[s
     out = []
     for value, (_, kind) in zip(raw, params, strict=False):
         if kind != "real":
-            value = value.replace("TrailingEdge::Open", "0").replace("TrailingEdge::Closed", "1")
-            out.append(value)
+            flag = value.replace("TrailingEdge::Open", "0").replace("TrailingEdge::Closed", "1")
+            flag = re.sub(r"Naca6Family::S(\d+)", r"\1", flag)
+            out.append(flag)
             continue
         number = number_of(value)
         if form == "ratio":
@@ -184,8 +187,10 @@ def test(name: str, small: str, params: list[tuple[str, str]], row: dict[str, st
         f"    let mut small = [0.0_f32; {length}];",
         "    // SAFETY: each output has the documented size and detail is null.",
         "    unsafe {",
-        f"        assert_eq!(c::{name}({', '.join(plain)}, plain.as_mut_ptr(), core::ptr::null_mut()), 0);",
-        f"        assert_eq!(c::{small}({', '.join(small_args)}, small.as_mut_ptr(), core::ptr::null_mut()), 0);",
+        f"        assert_eq!(c::{name}({', '.join(plain)}, plain.as_mut_ptr(), "
+        f"core::ptr::null_mut()), 0);",
+        f"        assert_eq!(c::{small}({', '.join(small_args)}, "
+        f"small.as_mut_ptr(), core::ptr::null_mut()), 0);",
         "    }",
         "    for (a, b) in plain.iter().zip(small) {",
         "        assert!((a - f64::from(b)).abs() <= a.abs().max(1.0) * 0.001);",
@@ -205,13 +210,15 @@ def test(name: str, small: str, params: list[tuple[str, str]], row: dict[str, st
             ]
             lines += [
                 "    // SAFETY: output storage is valid and detail is null.",
-                f"    let expected_code = unsafe {{ c::{name}({', '.join(integral)}, plain.as_mut_ptr(), core::ptr::null_mut()) }};",
+                f"    let expected_code = unsafe {{ c::{name}({', '.join(integral)}, "
+                f"plain.as_mut_ptr(), core::ptr::null_mut()) }};",
             ]
         else:
             lines += ["    let expected_code = 0;"]
         lines += [
             "    // SAFETY: output storage is valid and detail is null.",
-            f"    let code = unsafe {{ c::number_forms::{name}_{form}({', '.join(args)}, out.as_mut_ptr(), core::ptr::null_mut()) }};",
+            f"    let code = unsafe {{ c::number_forms::{name}_{form}({', "
+            f"'.join(args)}, out.as_mut_ptr(), core::ptr::null_mut()) }};",
             "    assert_eq!(code == 0, expected_code == 0);",
             "    if code == 0 {",
         ]
@@ -233,7 +240,7 @@ def build() -> dict[Path, str]:
     """Build bindings, examples, and explicit exclusions for the language page."""
     index = rows()
     code, tests, gaps = [], [], []
-    for doc, name, small, params, body in exports():
+    for _doc, name, small, params, body in exports():
         plain = name.removeprefix("rm_aerobasic_")
         row = index.get(plain)
         if not row:
@@ -241,9 +248,11 @@ def build() -> dict[Path, str]:
         if not supported(params):
             gaps.append(f"| `{plain}` | ratio, i64 | {REASON} |")
             continue
-        for form in ("ratio", "i64"):
-            if row["ratio"] != "-" and (form != "i64" or row["integer"] != "-"):
-                code.append(wrapper(name, params, body, row, form))
+        code.extend(
+            wrapper(name, params, body, row, form)
+            for form in ("ratio", "i64")
+            if row["ratio"] != "-" and (form != "i64" or row["integer"] != "-")
+        )
         tests.append(test(name, small, params, row))
     # Qualify private helpers used by the original export closure bodies.
     generated = HEAD + "//! Generated scalar C number forms.\n" + HELPERS + "\n\n".join(code) + "\n"
@@ -268,7 +277,7 @@ def build() -> dict[Path, str]:
 def formatted(text: str) -> str:
     """Use the repository Rust formatter for deterministic generated source."""
     return subprocess.run(
-        ["rustfmt", "--edition", "2024", "--emit", "stdout"],
+        [str(shutil.which("rustfmt")), "--edition", "2024", "--emit", "stdout"],
         input=text,
         capture_output=True,
         text=True,
@@ -279,9 +288,8 @@ def formatted(text: str) -> str:
 def main() -> int:
     """Write generated files, or verify their content with --check."""
     stale = []
-    for path, text in build().items():
-        if path.suffix == ".rs":
-            text = formatted(text)
+    for path, raw in build().items():
+        text = formatted(raw) if path.suffix == ".rs" else raw
         if "--check" in sys.argv:
             if not path.exists() or path.read_text(encoding="utf-8") != text:
                 stale.append(str(path.relative_to(ROOT)))

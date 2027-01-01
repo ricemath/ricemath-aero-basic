@@ -336,8 +336,12 @@ def wrapper(funcs: list[Func], types: dict[str, list[Arg]]) -> str:
     )
     # The forms of this language come with its own task.
     body = "\n".join(
-        Emitter(f, types).build() for f in funcs
-        if not f.name.endswith(("_ratio", "_i64"))
+        Emitter(f, types).build()
+        for f in funcs
+        if not (
+            f.name.endswith(("_ratio", "_i64"))
+            and any(p.name == f.name.rsplit("_", 1)[0] for p in funcs)
+        )
     )
     return head + body + "}\n"
 
@@ -404,7 +408,16 @@ def groups(funcs: list[Func]) -> dict[str, list[Func]]:
 def page_region(funcs: list[Func], ref: dict[str, dict[str, str]]) -> str:
     """Return the generated part of the page."""
     # The forms of this language come with its own task.
-    grouped = groups([f for f in funcs if not f.name.endswith(("_ratio", "_i64"))])
+    grouped = groups(
+        [
+            f
+            for f in funcs
+            if not (
+                f.name.endswith(("_ratio", "_i64"))
+                and any(p.name == f.name.rsplit("_", 1)[0] for p in funcs)
+            )
+        ]
+    )
     rows = ["| PHP calls | Inputs, with unit | Result, with unit |", "|---|---|---|"]
     sections = []
     for base, forms in grouped.items():

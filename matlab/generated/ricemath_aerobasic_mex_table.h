@@ -605,6 +605,48 @@ static int32_t rm_mex_u_thwaites_h_cb(const double *v, const double *s, const do
   return rm_aerobasic_thwaites_h_cb_propagate(v, s, NULL, out, grad, d);
 }
 
+static int32_t rm_mex_kp_delta_star_ratio(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_kp_delta_star_ratio((double)a[0], out, d);
+}
+
+static int32_t rm_mex_kp_delta_star_ratio_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_kp_delta_star_ratio_f32((float)a[0], out, d);
+}
+
+static const char *const rm_mex_fields_kp_delta_star_ratio[] = {"value"};
+static const char *const rm_mex_names_kp_delta_star_ratio[] = {"lambda"};
+static int32_t rm_mex_u_kp_delta_star_ratio(const double *v, const double *s, const double *x,
+    rm_measured_out *out, double *grad, RmAerobasicErrorDetail *d)
+{
+  (void)x;
+  return rm_aerobasic_kp_delta_star_ratio_propagate(v, s, NULL, out, grad, d);
+}
+
+static int32_t rm_mex_kp_theta_ratio(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_kp_theta_ratio((double)a[0], out, d);
+}
+
+static int32_t rm_mex_kp_theta_ratio_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_kp_theta_ratio_f32((float)a[0], out, d);
+}
+
+static const char *const rm_mex_fields_kp_theta_ratio[] = {"value"};
+static const char *const rm_mex_names_kp_theta_ratio[] = {"lambda"};
+static int32_t rm_mex_u_kp_theta_ratio(const double *v, const double *s, const double *x,
+    rm_measured_out *out, double *grad, RmAerobasicErrorDetail *d)
+{
+  (void)x;
+  return rm_aerobasic_kp_theta_ratio_propagate(v, s, NULL, out, grad, d);
+}
+
 static int32_t rm_mex_kp_wall_shear_parameter(const double *a, double *out,
     RmAerobasicErrorDetail *d)
 {
@@ -1061,6 +1103,19 @@ static int32_t rm_mex_dynamic_pressure_from_tas_f32(const double *a, float *out,
 }
 
 static const char *const rm_mex_fields_dynamic_pressure_from_tas[] = {"value"};
+static int32_t rm_mex_compressibility_ratio(const double *a, double *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_compressibility_ratio((double)a[0], out, d);
+}
+
+static int32_t rm_mex_compressibility_ratio_f32(const double *a, float *out,
+    RmAerobasicErrorDetail *d)
+{
+  return rm_aerobasic_compressibility_ratio_f32((float)a[0], out, d);
+}
+
+static const char *const rm_mex_fields_compressibility_ratio[] = {"value"};
 static int32_t rm_mex_total_temperature(const double *a, double *out,
     RmAerobasicErrorDetail *d)
 {
@@ -1347,7 +1402,7 @@ static int32_t rm_mex_buffer_lifting_line_nonlinear(const mxArray *p[], int sing
   *result = rm_pack(out, 3, keys, NULL);
   return code;
 }
-#define RM_MEX_COUNT 68
+#define RM_MEX_COUNT 71
 static const RmMexEntry rm_mex_table[] = {
   {"naca4_thickness", 3, "ddi", 1, rm_mex_fields_naca4_thickness, rm_mex_naca4_thickness, rm_mex_naca4_thickness_f32},
   {"naca4_camber", 3, "ddd", 2, rm_mex_fields_naca4_camber, rm_mex_naca4_camber, rm_mex_naca4_camber_f32},
@@ -1374,6 +1429,8 @@ static const RmMexEntry rm_mex_table[] = {
   {"thwaites_lambda", 3, "ddd", 1, rm_mex_fields_thwaites_lambda, rm_mex_thwaites_lambda, rm_mex_thwaites_lambda_f32},
   {"thwaites_l_cb", 1, "d", 1, rm_mex_fields_thwaites_l_cb, rm_mex_thwaites_l_cb, rm_mex_thwaites_l_cb_f32},
   {"thwaites_h_cb", 1, "d", 1, rm_mex_fields_thwaites_h_cb, rm_mex_thwaites_h_cb, rm_mex_thwaites_h_cb_f32},
+  {"kp_delta_star_ratio", 1, "d", 1, rm_mex_fields_kp_delta_star_ratio, rm_mex_kp_delta_star_ratio, rm_mex_kp_delta_star_ratio_f32},
+  {"kp_theta_ratio", 1, "d", 1, rm_mex_fields_kp_theta_ratio, rm_mex_kp_theta_ratio, rm_mex_kp_theta_ratio_f32},
   {"kp_wall_shear_parameter", 1, "d", 1, rm_mex_fields_kp_wall_shear_parameter, rm_mex_kp_wall_shear_parameter, rm_mex_kp_wall_shear_parameter_f32},
   {"head_h1_cb", 1, "d", 1, rm_mex_fields_head_h1_cb, rm_mex_head_h1_cb, rm_mex_head_h1_cb_f32},
   {"head_entrainment_f_cb", 1, "d", 1, rm_mex_fields_head_entrainment_f_cb, rm_mex_head_entrainment_f_cb, rm_mex_head_entrainment_f_cb_f32},
@@ -1401,6 +1458,7 @@ static const RmMexEntry rm_mex_table[] = {
   {"dynamic_pressure_gamma", 3, "ddd", 1, rm_mex_fields_dynamic_pressure_gamma, rm_mex_dynamic_pressure_gamma, rm_mex_dynamic_pressure_gamma_f32},
   {"dynamic_pressure", 2, "dd", 1, rm_mex_fields_dynamic_pressure, rm_mex_dynamic_pressure, rm_mex_dynamic_pressure_f32},
   {"dynamic_pressure_from_tas", 2, "dd", 1, rm_mex_fields_dynamic_pressure_from_tas, rm_mex_dynamic_pressure_from_tas, rm_mex_dynamic_pressure_from_tas_f32},
+  {"compressibility_ratio", 1, "d", 1, rm_mex_fields_compressibility_ratio, rm_mex_compressibility_ratio, rm_mex_compressibility_ratio_f32},
   {"total_temperature", 3, "ddd", 1, rm_mex_fields_total_temperature, rm_mex_total_temperature, rm_mex_total_temperature_f32},
   {"static_temperature", 3, "ddd", 1, rm_mex_fields_static_temperature, rm_mex_static_temperature, rm_mex_static_temperature_f32},
   {"knots_to_ms", 1, "d", 1, rm_mex_fields_knots_to_ms, rm_mex_knots_to_ms, rm_mex_knots_to_ms_f32},
@@ -1422,7 +1480,7 @@ typedef struct { const char *name; int nreal; const char *const *names;
   int32_t (*call)(const double *, const double *, const double *,
     rm_measured_out *, double *, RmAerobasicErrorDetail *);
 } RmMexMeasured;
-#define RM_MEX_MEASURED_COUNT 28
+#define RM_MEX_MEASURED_COUNT 30
 static const RmMexMeasured rm_mex_measured[] = {
   {"naca4_thickness", 2, rm_mex_names_naca4_thickness, rm_mex_u_naca4_thickness},
   {"naca4_camber", 3, rm_mex_names_naca4_camber, rm_mex_u_naca4_camber},
@@ -1444,6 +1502,8 @@ static const RmMexMeasured rm_mex_measured[] = {
   {"thwaites_lambda", 3, rm_mex_names_thwaites_lambda, rm_mex_u_thwaites_lambda},
   {"thwaites_l_cb", 1, rm_mex_names_thwaites_l_cb, rm_mex_u_thwaites_l_cb},
   {"thwaites_h_cb", 1, rm_mex_names_thwaites_h_cb, rm_mex_u_thwaites_h_cb},
+  {"kp_delta_star_ratio", 1, rm_mex_names_kp_delta_star_ratio, rm_mex_u_kp_delta_star_ratio},
+  {"kp_theta_ratio", 1, rm_mex_names_kp_theta_ratio, rm_mex_u_kp_theta_ratio},
   {"kp_wall_shear_parameter", 1, rm_mex_names_kp_wall_shear_parameter, rm_mex_u_kp_wall_shear_parameter},
   {"head_h1_cb", 1, rm_mex_names_head_h1_cb, rm_mex_u_head_h1_cb},
   {"head_entrainment_f_cb", 1, rm_mex_names_head_entrainment_f_cb, rm_mex_u_head_entrainment_f_cb},

@@ -579,7 +579,9 @@ def classify(funcs: list[Func]) -> dict[str, list[Func]]:
         key: [] for key in ("plain", "u", "propagate", "special", "kind")
     }
     for func in funcs:
-        if func.name.endswith(("_ratio", "_i64")):
+        if func.name.endswith(("_ratio", "_i64")) and any(
+            f.name == func.name.rsplit("_", 1)[0] for f in funcs
+        ):
             continue  # the forms of this language come with its own task
         base = re.sub(r"_f32$", "", func.name.removeprefix("rm_aerobasic_"))
         if func.name == "rm_aerobasic_error_kind":

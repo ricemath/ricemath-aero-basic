@@ -36,7 +36,15 @@ def exports() -> list[str]:
         text = (ROOT / "capi" / "include" / header).read_text(encoding="utf-8")
         for name in DECLARATION.findall(text):
             word = re.compile(rf"\b{name}\b")
-            modules = [module for source, module in sources if word.search(source)]
+            modules = [
+                module
+                for source, module in sources
+                if (
+                    word.search(source)
+                    if "number_forms" not in module
+                    else re.search(rf'pub unsafe extern "C" fn {name}\(', source)
+                )
+            ]
             if len(modules) != 1:
                 print(f"gen_keep: {name} is in {len(modules)} modules of capi/src", file=sys.stderr)
                 raise SystemExit(1)
