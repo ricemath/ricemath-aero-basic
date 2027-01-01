@@ -143,7 +143,6 @@ def read_module(module: str) -> list[Function]:
 
 def number(text: str) -> Fraction | None:
     """Return the exact value of a decimal text or of a calculation with decimal texts."""
-
     plain = re.sub(r"_|f64", "", text).strip()
     try:
         return NUMBER_OF(plain)
