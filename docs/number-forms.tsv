@@ -64,7 +64,7 @@ naca6_thickness	naca6_thickness	yes	native	yes	rounded	yes		Naca6Family::S64, 0.
 naca6_thickness	naca6_thickness_max	yes	native	-	-	-			no real parameter
 naca6_thickness	naca6_leading_edge_radius	yes	native	yes	rounded	yes		Naca6Family::S63, 0.09	uncertain: to do
 naca6_thickness	naca6_surface	yes	native	yes	rounded	yes		Naca6Family::S64, 0.12_f64, 1.0, 0.4, 0.3	uncertain: to do
-nodes	naca4_nodes	yes	native	-	rounded	yes		0.0, 0.0, 0.12, TrailingEdge::Open, &mut [[0.0; 2]; 5]	uncertain: to do
+nodes	naca4_nodes	yes	native	-	rounded	yes		0.0, 0.0, 0.12, TrailingEdge::Open, &mut [[0.0; 2]; 5]	uncertain: matrix or state where one number for each element without the correlations is misleading; node coordinates share the measured m, p and t inputs
 panel	hess_smith	yes	native	-	-	-		&[[1.0, 0.0], [0.0, -0.1], [0.0, 0.1], [1.0, 0.0]], 0.1, &mut [0.0; 20], &mut [0.0; 3]	uncertain: list input, use Monte Carlo of the caller; ratio: generated buffer test has unused f32 storage
 simd/x86_64	force_scalar_kernel	-	-	-	-	-			no real number
 thin_airfoil	thin_naca4	yes	native	yes	rounded	yes		0.0_f64, 0.0, 0.1	
