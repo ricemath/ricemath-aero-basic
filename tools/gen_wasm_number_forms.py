@@ -92,7 +92,7 @@ def table() -> list[dict]:
     return found
 
 
-def arguments(kinds: list[str], wide: bool) -> str:
+def arguments(kinds: list[str], wide: bool) -> tuple[str, int]:
     """The argument list of the C call: a ratio takes two numbers of the list."""
     out, at = [], 0
     for kind in kinds:
@@ -100,7 +100,7 @@ def arguments(kinds: list[str], wide: bool) -> str:
             out.append(f"ratio(a, {at})" if wide else f"a.get({at}).copied().unwrap_or(0)")
             at += 2 if wide else 1
         else:
-            out.append(f"{ {'code': 'code', 'count': 'count', 'size': 'size'}[kind] }(a, {at})")
+            out.append(f"{kind}(a, {at})")
             at += 1
     return ", ".join(out), at
 
@@ -113,16 +113,23 @@ def rust(records: list[dict]) -> str:
         "use ricemath_aero_basic_capi::RmAerobasicErrorDetail;",
         "use ricemath_aero_basic_capi::number_forms::{self as forms, RmRatio};",
         "",
-        "/// Calls the C form and stores the results: `f64` values, or one reduced ratio.",
-        "macro_rules! form {",
-        "    ($f:path, $n:literal, $exact:literal, $d:ident, $out:ident, $x:ident, ($($a:expr),*)) => {{",
+        "/// Calls a C form with `f64` results and stores them.",
+        "macro_rules! form_real {",
+        "    ($f:path, $n:literal, $d:ident, $out:ident, ($($a:expr),*)) => {{",
         "        let mut o = [0.0_f64; $n];",
+        "        // SAFETY: `o` has room for the results of this function and `$d` is a live record.",
+        "        let status = unsafe { $f($($a,)* o.as_mut_ptr(), $d) };",
+        "        if status == 0 { $out.extend(o); }",
+        "        Some(status)",
+        "    }};",
+        "}",
+        "/// Calls a C form with an exact result and stores its numerator and denominator.",
+        "macro_rules! form_exact {",
+        "    ($f:path, $d:ident, $x:ident, ($($a:expr),*)) => {{",
         "        let mut e = RmRatio { num: 0, den: 1 };",
-        "        let p = if $exact { core::ptr::from_mut(&mut e).cast() } else { o.as_mut_ptr() };",
-        "        // SAFETY: `p` has room for the result of this function and `$d` is a live record.",
-        "        let status = unsafe { $f($($a,)* p, $d) };",
-        "        if status == 0 && $exact { $x.extend([e.num, e.den]); }",
-        "        if status == 0 && !$exact { $out.extend(o); }",
+        "        // SAFETY: `e` is the room of the result and `$d` is a live record.",
+        "        let status = unsafe { $f($($a,)* &raw mut e, $d) };",
+        "        if status == 0 { $x.extend([e.num, e.den]); }",
         "        Some(status)",
         "    }};",
         "}",
@@ -149,10 +156,13 @@ def rust(records: list[dict]) -> str:
                 continue
             args, size_ = arguments(r["kinds"], wide)
             exact = "true" if r["ratio"] == "exact" else "false"
-            lines.append(
-                f"        {r['number']} if a.len() == {size_} => form!(forms::rm_aerobasic_{r['name']}_{suffix},"
-                f" {1 if exact == 'true' else r['count']}, {exact}, d, out, x, ({args})),"
+            call = f"forms::rm_aerobasic_{r['name']}_{suffix}"
+            body = (
+                f"form_exact!({call}, d, x, ({args}))"
+                if exact == "true"
+                else f"form_real!({call}, {r['count']}, d, out, ({args}))"
             )
+            lines.append(f"        {r['number']} if a.len() == {size_} => {body},")
         lines += ["        _ => None,", "    }", "}"]
     return "\n".join(lines) + "\n"
 
