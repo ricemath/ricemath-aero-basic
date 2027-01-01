@@ -1,0 +1,2 @@
+- Added the XLL worksheet function `AEROBASIC.VERSION()` for the linked C library version, with registration and text-result checks.
+- Recorded the Excel nonlinear lifting-line callback limitation in the language coverage table and removed both resolved language gaps.

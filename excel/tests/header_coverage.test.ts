@@ -37,3 +37,12 @@ await test("every function of the C header is a custom function, or has a reason
   assert.deepEqual(missing, [], `excel/src has no custom function for: ${missing.join(" ")}`);
   for (const name of notInWasm) assert.ok(names.has(name), `${name} is not in the header`);
 });
+
+await test("Given worksheet callbacks are unavailable, when coverage is checked, then nonlinear lifting line has its technical reason and no gap", (): void => {
+  const coverage = readFileSync(join(root, "docs/language-coverage.md"), "utf8");
+  const reason = callbackOrCOnly.lifting_line_nonlinear;
+  assert.ok(reason);
+  assert.ok(coverage.includes(`| excel | lifting_line_nonlinear | ${reason} |`));
+  const gaps = readFileSync(join(root, "tools/language_gaps/excel.txt"), "utf8");
+  assert.ok(!gaps.split("\n").includes("lifting_line_nonlinear"));
+});
