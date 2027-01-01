@@ -18,9 +18,9 @@ from types import ModuleType
 
 from ._numbers import _wrap
 
-_SPECS = json.loads(\'\'\'
+_SPECS = json.loads("""
 DATA
-\'\'\')
+""")
 
 
 def _install(layer: ModuleType) -> dict[str, Callable]:
