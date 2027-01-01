@@ -4,6 +4,7 @@ use core::ffi::{c_char, c_void};
 use ricemath_aero_basic as aero;
 use ricemath_aero_basic::{Error, Float, TrailingEdge};
 pub mod uncertain;
+pub mod number_forms;
 type Outcome = Result<(), Fault>;
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
