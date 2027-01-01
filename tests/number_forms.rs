@@ -56,13 +56,15 @@ fn the_check_finds_a_new_function_and_an_open_cell() {
     for folder in ["src", "tools"] {
         fs::create_dir_all(root.join(folder)).unwrap();
     }
-    let script = "tools/gen_number_forms.py";
-    fs::copy(here.join(script), root.join(script)).unwrap();
+    for script in ["tools/gen_number_forms.py", "tools/gen_capi_number_forms.py"] {
+        fs::copy(here.join(script), root.join(script)).unwrap();
+    }
     let source = root.join("src/a.rs");
     let one =
         "/// `half(1.0)`\npub fn half(x: f64) -> Result<f64, Error> {}\n\npub fn half_u() {}\n";
     fs::write(&source, one).unwrap();
-    assert!(tool(&root, &["--write", "a"]).0);
+    let (ok, message) = tool(&root, &["--write", "a"]);
+    assert!(ok, "{message}");
     assert_eq!(
         tool(&root, &["--check"]),
         (
@@ -79,7 +81,8 @@ fn the_check_finds_a_new_function_and_an_open_cell() {
     .unwrap();
     let (ok, message) = tool(&root, &["--check"]);
     assert!(!ok && message.contains("a.tsv: is old"), "{message}");
-    assert!(tool(&root, &["--write", "a"]).0);
+    let (ok, message) = tool(&root, &["--write", "a"]);
+    assert!(ok, "{message}");
     let (ok, message) = tool(&root, &["--check"]);
     assert!(
         !ok && message.contains("twice: replace the `?`"),
