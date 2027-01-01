@@ -18,6 +18,10 @@ import importlib.util
 import re
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / "docs/number-forms.tsv"
@@ -40,7 +44,7 @@ SHAPES = {
 }
 
 
-def load(stem: str):
+def load(stem: str) -> ModuleType:
     """Load a sibling generator module by its file name."""
     spec = importlib.util.spec_from_file_location(stem, ROOT / f"tools/{stem}.py")
     if spec is None or spec.loader is None:
