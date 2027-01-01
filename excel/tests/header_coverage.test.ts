@@ -56,7 +56,12 @@ await test("Given worksheet callbacks are unavailable, when coverage is checked,
 });
 
 await test("Given deferred number forms, when header coverage runs, then only forms with a plain function have a documented reason", (): void => {
-  const names = new Set(["naca4_thickness", "naca4_thickness_ratio", "naca4_thickness_i64", "compressibility_ratio"]);
+  const names = new Set([
+    "naca4_thickness",
+    "naca4_thickness_ratio",
+    "naca4_thickness_i64",
+    "compressibility_ratio",
+  ]);
   assert.ok(deferredNumberForm("naca4_thickness_ratio", names));
   assert.ok(deferredNumberForm("naca4_thickness_i64", names));
   assert.ok(!deferredNumberForm("naca4_thickness_f32", names));
