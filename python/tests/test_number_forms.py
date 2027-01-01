@@ -3,8 +3,9 @@
 
 from fractions import Fraction
 
-import pytest
+import numpy as np
 import pyrmathaerobasic as aero
+import pytest
 
 
 def test_exact_result() -> None:
@@ -25,15 +26,13 @@ def test_rounded_integer_is_checked() -> None:
 def test_bool_and_zero_denominator() -> None:
     """Boolean real arguments and zero denominators cannot silently reach floating math."""
     with pytest.raises(TypeError):
-        aero.naca4_thickness(True, 0.3, 0)
+        aero.naca4_thickness(t=True, x=0.3, te=0)
     with pytest.raises(ZeroDivisionError):
         aero.geopotential_altitude(Fraction(1, 0), 100)
 
 
 def test_numpy_dispatch() -> None:
     """All single-precision real arguments select the existing f32 backend."""
-    import numpy as np
-
     args = (np.float32(0.12), np.float32(0.3), 0)
     assert aero.naca4_thickness(*args) == aero.naca4_thickness_f32(*args)
     with pytest.raises((ValueError, OverflowError)):

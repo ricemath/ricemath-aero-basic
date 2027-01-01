@@ -10,7 +10,8 @@ import os
 from importlib import import_module
 from types import ModuleType
 
-from . import _number_forms, _types, _uncertain
+from . import _types, _uncertain
+from ._number_forms import _install
 
 _folder = os.environ.get("RICEMATH_AERO_BASIC_PYO3")
 if _folder and _folder not in __path__:
@@ -30,5 +31,5 @@ def _select() -> tuple[str, ModuleType]:
 BACKEND, _layer = _select()
 __version__ = _layer.__version__
 globals().update({name: getattr(_types, name) for name in _types.CLASSES})
-globals().update({name: _uncertain.wrap(name, call) for name, call in _number_forms._install(_layer).items()})
+globals().update({name: _uncertain.wrap(name, call) for name, call in _install(_layer).items()})
 globals()["__all__"] = [*_types.CLASSES, *_types.FORMS]
