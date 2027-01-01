@@ -1,5 +1,9 @@
 # Excel XLL
 
+## Number types
+
+The C forms ending in `_ratio` and `_i64` are not exposed here: the forms of this language come with its own task. This applies only when the C header also declares the plain function.
+
 ## Install
 
 The XLL supports **64-bit Excel for Windows only**. It is not signed and is
