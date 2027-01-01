@@ -10,7 +10,7 @@ fn rounded_integer_is_rejected_without_writing_output() {
         c::number_forms::rm_aerobasic_total_temperature_i64(
             9_007_199_254_740_993,
             1,
-            2,
+            1,
             &raw mut out,
             &raw mut detail,
         )
@@ -93,7 +93,7 @@ fn integral_ratios_cannot_bypass_the_rounded_integer_check() {
                 den: 1,
             },
             RmRatio { num: 1, den: 1 },
-            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 1, den: 1 },
             &raw mut out,
             core::ptr::null_mut(),
         )
