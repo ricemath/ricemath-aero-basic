@@ -55,7 +55,6 @@ output = (
     else "half thickness: 0.06002\n"
     "camber: 0.01875, slope: 0.02500\n"
     "wing: 0.25133, 0.00251\n"
-    "true airspeed: 219.79122 m/s\n"
     "error kind: InvalidInput, argument 1, field m\n"
 )
 page = head.replace("@LANGUAGES@", bar).replace("@OUTPUT@", output)

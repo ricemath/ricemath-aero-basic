@@ -44,7 +44,7 @@ static bool example_matches(FILE *doc, const char *const lines[EXAMPLE_LINES]) {
   return fgets(actual, (int)sizeof actual, doc) != NULL && strcmp(actual, "```\n") == 0;
 }
 static const char *const k_document_terms[] = {
-  "64-bit Excel for Windows only", "not signed", "not published", "never code-signed",
+  "64-bit Excel for Windows only", "not signed", "no web server", "never code-signed",
   "Install and unblock", "Properties", "Unblock", "SmartScreen",
   "No Microsoft SDK file", "size checks", "MIT OR Apache-2.0"
 };
