@@ -1,40 +1,40 @@
 module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
-airspeed	impact_pressure_gamma	yes	native	-	rounded	yes		0.8_f64, 26436.0, 1.4	uncertain: to do
-airspeed	impact_pressure	yes	native	-	rounded	yes		0.8_f64, 26436.0	uncertain: to do
-airspeed	mach_from_impact_pressure_gamma	yes	native	-	rounded	yes		13861.452492692433_f64, 26436.0, 1.4	uncertain: to do
+airspeed	impact_pressure_gamma	yes	native	yes	rounded	yes		0.8_f64, 26436.0, 1.4	uncertain: to do
+airspeed	impact_pressure	yes	native	yes	rounded	yes		0.8_f64, 26436.0	uncertain: to do
+airspeed	mach_from_impact_pressure_gamma	yes	native	yes	rounded	yes		13861.452492692433_f64, 26436.0, 1.4	uncertain: to do
 airspeed	mach_from_impact_pressure	yes	native	yes	rounded	yes		13861.452492692433_f64, 26436.0	
 airspeed	cas_from_mach	yes	native	yes	rounded	yes		0.8_f64, 26436.0	
-airspeed	mach_from_cas	yes	native	-	rounded	yes		150.0, 26436.0	uncertain: to do
-airspeed	tas_from_mach	yes	native	-	rounded	yes		1.0_f64, 288.15	uncertain: to do
-airspeed	mach_from_tas	yes	native	-	rounded	yes		100.0, 288.15	uncertain: to do
-airspeed	cas_from_tas	yes	native	-	rounded	yes		0.0_f64, 26436.0, 223.15	uncertain: to do
+airspeed	mach_from_cas	yes	native	yes	rounded	yes		150.0, 26436.0	uncertain: to do
+airspeed	tas_from_mach	yes	native	yes	rounded	yes		1.0_f64, 288.15	uncertain: to do
+airspeed	mach_from_tas	yes	native	yes	rounded	yes		100.0, 288.15	uncertain: to do
+airspeed	cas_from_tas	yes	native	yes	rounded	yes		0.0_f64, 26436.0, 223.15	uncertain: to do
 airspeed	tas_from_cas	yes	native	yes	rounded	yes		150.0_f64, 26436.0, 223.15	
-airspeed	eas_from_mach	yes	native	-	rounded	yes		0.8_f64, 26436.0	uncertain: to do
-airspeed	eas_from_tas	yes	native	-	rounded	yes		100.0_f64, 1.225 / 4.0	uncertain: to do
-airspeed	tas_from_eas	yes	native	-	rounded	yes		100.0, 1.225	uncertain: to do
-airspeed	eas_from_cas	yes	native	-	rounded	yes		100.0_f64, 101325.0	uncertain: to do
-airspeed	dynamic_pressure_gamma	yes	native	-	exact	yes	gamma / 2 * static_pressure * mach ** 2	0.8_f64, 26436.0, 1.4	uncertain: to do
-airspeed	dynamic_pressure	yes	native	-	rounded	yes		0.8_f64, 26436.0	uncertain: to do
-airspeed	dynamic_pressure_from_tas	yes	native	-	exact	yes	density * tas ** 2 / 2	10.0_f64, 1.2	uncertain: to do
-airspeed	compressibility_ratio	yes	native	-	rounded	yes		0.8_f64	uncertain: to do
+airspeed	eas_from_mach	yes	native	yes	rounded	yes		0.8_f64, 26436.0	uncertain: to do
+airspeed	eas_from_tas	yes	native	yes	rounded	yes		100.0_f64, 1.225 / 4.0	uncertain: to do
+airspeed	tas_from_eas	yes	native	yes	rounded	yes		100.0, 1.225	uncertain: to do
+airspeed	eas_from_cas	yes	native	yes	rounded	yes		100.0_f64, 101325.0	uncertain: to do
+airspeed	dynamic_pressure_gamma	yes	native	yes	exact	yes	gamma / 2 * static_pressure * mach ** 2	0.8_f64, 26436.0, 1.4	uncertain: to do
+airspeed	dynamic_pressure	yes	native	yes	rounded	yes		0.8_f64, 26436.0	uncertain: to do
+airspeed	dynamic_pressure_from_tas	yes	native	yes	exact	yes	density * tas ** 2 / 2	10.0_f64, 1.2	uncertain: to do
+airspeed	compressibility_ratio	yes	native	yes	rounded	yes		0.8_f64	uncertain: to do
 airspeed	total_temperature	yes	native	yes	rounded	yes		223.15_f64, 0.8, 1.0	
-airspeed	static_temperature	yes	native	-	rounded	yes		251.7132_f64, 0.8, 1.0	uncertain: to do
-airspeed	knots_to_ms	yes	native	-	exact	yes	knots * 1852 / 3600	3600.0_f64	uncertain: to do
-airspeed	feet_to_m	yes	native	-	exact	yes	feet * 3048 / 10000	1000.0_f64	uncertain: to do
-airspeed	impact_pressure_at_altitude	yes	native	-	rounded	yes		0.0_f64, 0.0	uncertain: to do
-airspeed	cas_from_mach_at_altitude	yes	native	-	rounded	yes		0.0_f64, 5000.0	uncertain: to do
-airspeed	mach_from_cas_at_altitude	yes	native	-	rounded	yes		100.0_f64, 0.0	uncertain: to do
-airspeed	tas_from_mach_at_altitude	yes	native	-	rounded	yes		1.0_f64, 0.0	uncertain: to do
-airspeed	tas_from_cas_at_altitude	yes	native	-	rounded	yes		100.0_f64, 0.0	uncertain: to do
-airspeed	cas_from_tas_at_altitude	yes	native	-	rounded	yes		100.0_f64, 0.0	uncertain: to do
-airspeed	eas_from_cas_at_altitude	yes	native	-	rounded	yes		100.0_f64, 0.0	uncertain: to do
-airspeed	dynamic_pressure_at_altitude	yes	native	-	rounded	yes		1.0_f64, 0.0	uncertain: to do
-atmosphere	standard_atmosphere	yes	native	-	rounded	yes		0.0_f64	uncertain: to do
-atmosphere	geopotential_altitude	yes	native	-	exact	yes	r0 * z / (r0 + z)	10_000.0_f64, 6_356_766.0	uncertain: to do
-atmosphere	geometric_altitude	yes	native	-	exact	yes	r0 * h / (r0 - h)	10000.0, 6356766.0	uncertain: to do
-atmosphere	pressure_altitude	yes	native	-	rounded	yes		101325.0	uncertain: to do
-atmosphere	density_altitude	yes	native	-	rounded	yes		1.225	uncertain: to do
-atmosphere	prandtl_glauert	yes	native	-	rounded	yes		-0.6_f64, 0.6	uncertain: to do
+airspeed	static_temperature	yes	native	yes	rounded	yes		251.7132_f64, 0.8, 1.0	uncertain: to do
+airspeed	knots_to_ms	yes	native	yes	exact	yes	knots * 1852 / 3600	3600.0_f64	uncertain: to do
+airspeed	feet_to_m	yes	native	yes	exact	yes	feet * 3048 / 10000	1000.0_f64	uncertain: to do
+airspeed	impact_pressure_at_altitude	yes	native	yes	rounded	yes		0.0_f64, 0.0	uncertain: to do
+airspeed	cas_from_mach_at_altitude	yes	native	yes	rounded	yes		0.0_f64, 5000.0	uncertain: to do
+airspeed	mach_from_cas_at_altitude	yes	native	yes	rounded	yes		100.0_f64, 0.0	uncertain: to do
+airspeed	tas_from_mach_at_altitude	yes	native	yes	rounded	yes		1.0_f64, 0.0	uncertain: to do
+airspeed	tas_from_cas_at_altitude	yes	native	yes	rounded	yes		100.0_f64, 0.0	uncertain: to do
+airspeed	cas_from_tas_at_altitude	yes	native	yes	rounded	yes		100.0_f64, 0.0	uncertain: to do
+airspeed	eas_from_cas_at_altitude	yes	native	yes	rounded	yes		100.0_f64, 0.0	uncertain: to do
+airspeed	dynamic_pressure_at_altitude	yes	native	yes	rounded	yes		1.0_f64, 0.0	uncertain: to do
+atmosphere	standard_atmosphere	yes	native	yes	rounded	yes		0.0_f64	uncertain: to do
+atmosphere	geopotential_altitude	yes	native	yes	exact	yes	r0 * z / (r0 + z)	10_000.0_f64, 6_356_766.0	uncertain: to do
+atmosphere	geometric_altitude	yes	native	yes	exact	yes	r0 * h / (r0 - h)	10000.0, 6356766.0	uncertain: to do
+atmosphere	pressure_altitude	yes	native	yes	rounded	yes		101325.0	uncertain: to do
+atmosphere	density_altitude	yes	native	yes	rounded	yes		1.225	uncertain: to do
+atmosphere	prandtl_glauert	yes	native	yes	rounded	yes		-0.6_f64, 0.6	uncertain: to do
 batch	batch_kernel	-	-	-	-	-			no real number
 batch	batch_kernel	-	-	-	-	-			no real number
 batch	batch_kernel	-	-	-	-	-			no real number
@@ -44,9 +44,9 @@ batch	elliptic_wing_batch	yes	native	-	rounded	yes		&[8.0], &[6.0], &[0.1], &mut
 joukowski	joukowski_point	yes	native	yes	rounded	yes		0.1_f64, 0.0, 0.0	
 joukowski	joukowski_lift	yes	native	yes	rounded	yes		0.0_f64, 0.0, 0.0	
 joukowski	joukowski_cp	yes	native	yes	rounded	yes		0.1, 0.0, 0.1, 1.0	
-lifting_line	lifting_line	yes	native	-	-	-		8.0, 0.4, 0.1, 0.0, 6.0, 4, &mut [0.0; 20]	uncertain: to do; ratio: generated buffer test has unused f32 storage
+lifting_line	lifting_line	yes	native	yes	-	-		8.0, 0.4, 0.1, 0.0, 6.0, 4, &mut [0.0; 20]	uncertain: to do; ratio: generated buffer test has unused f32 storage
 lifting_line	elliptic_wing	yes	native	yes	rounded	yes		8.0, 6.0, 0.1	
-lifting_line_general	lifting_line_general	yes	native	-	-	-		8.0, 0.4, &[0.1; 4], 6.0, &mut [0.0; 20]	uncertain: to do; ratio: generated buffer test has unused f32 storage
+lifting_line_general	lifting_line_general	yes	native	-	-	-		8.0, 0.4, &[0.1; 4], 6.0, &mut [0.0; 20]	uncertain: list input, use Monte Carlo of the caller; ratio: generated buffer test has unused f32 storage
 linalg	solve_dense	-	native	-	-	-			f64 and f32: use the native generic caller buffers; uncertain: no uncertainty propagation for an in-place solve; ratio and integer: generator does not convert mutable input buffers
 naca4	naca4_thickness	yes	native	yes	rounded	yes		0.12_f64, 0.3, TrailingEdge::Open	
 naca4	naca4_camber	yes	native	yes	rounded	yes		0.02_f64, 0.4, 0.4	
@@ -60,16 +60,16 @@ naca5_reflexed	naca5_reflex_camber	yes	native	yes	rounded	yes		221, 0.3_f64, 0.5
 naca5_reflexed	naca5_reflex_surface	yes	native	yes	-	-		221, 0.3_f64, 0.12, 0.3, TrailingEdge::Open	ratio: generator omits the TrailingEdge import
 naca6	naca6_mean_line_g_h	yes	native	yes	rounded	yes		0.8_f64	
 naca6	naca6_mean_line	yes	native	yes	rounded	yes		0.8_f64, 0.4, 0.5	
-naca6_thickness	naca6_thickness	yes	native	-	rounded	yes		Naca6Family::S64, 0.12_f64, 0.4	uncertain: to do
+naca6_thickness	naca6_thickness	yes	native	yes	rounded	yes		Naca6Family::S64, 0.12_f64, 0.4	uncertain: to do
 naca6_thickness	naca6_thickness_max	yes	native	-	-	-			no real parameter
-naca6_thickness	naca6_leading_edge_radius	yes	native	-	rounded	yes		Naca6Family::S63, 0.09	uncertain: to do
-naca6_thickness	naca6_surface	yes	native	-	rounded	yes		Naca6Family::S64, 0.12_f64, 1.0, 0.4, 0.3	uncertain: to do
+naca6_thickness	naca6_leading_edge_radius	yes	native	yes	rounded	yes		Naca6Family::S63, 0.09	uncertain: to do
+naca6_thickness	naca6_surface	yes	native	yes	rounded	yes		Naca6Family::S64, 0.12_f64, 1.0, 0.4, 0.3	uncertain: to do
 nodes	naca4_nodes	yes	native	-	rounded	yes		0.0, 0.0, 0.12, TrailingEdge::Open, &mut [[0.0; 2]; 5]	uncertain: to do
-panel	hess_smith	yes	native	-	-	-		&[[1.0, 0.0], [0.0, -0.1], [0.0, 0.1], [1.0, 0.0]], 0.1, &mut [0.0; 20], &mut [0.0; 3]	uncertain: to do; ratio: generated buffer test has unused f32 storage
+panel	hess_smith	yes	native	-	-	-		&[[1.0, 0.0], [0.0, -0.1], [0.0, 0.1], [1.0, 0.0]], 0.1, &mut [0.0; 20], &mut [0.0; 3]	uncertain: list input, use Monte Carlo of the caller; ratio: generated buffer test has unused f32 storage
 simd/x86_64	force_scalar_kernel	-	-	-	-	-			no real number
 thin_airfoil	thin_naca4	yes	native	yes	rounded	yes		0.0_f64, 0.0, 0.1	
 thin_airfoil	thin_naca4_fourier	yes	native	yes	rounded	yes		0.0_f64, 0.0, 1	
-thwaites	thwaites_theta	yes	native	-	rounded	yes		&[0.0, 1.0], &[1.0, 1.0], 0.00001	uncertain: to do
+thwaites	thwaites_theta	yes	native	-	rounded	yes		&[0.0, 1.0], &[1.0, 1.0], 0.00001	uncertain: list input, use Monte Carlo of the caller
 thwaites	thwaites_lambda	yes	native	yes	exact	yes	theta ** 2 / nu * dudx	0.001, 0.00001, 0.5	
 thwaites	thwaites_l_cb	yes	native	yes	rounded	yes		0.0_f64	
 thwaites	thwaites_h_cb	yes	native	yes	rounded	yes		0.0_f64	
@@ -79,9 +79,9 @@ thwaites	kp_wall_shear_parameter	yes	native	yes	rounded	yes		-12.0_f64	ratio: ex
 thwaites	head_h1_cb	yes	native	yes	rounded	yes		1.4_f64	
 thwaites	head_entrainment_f_cb	yes	native	yes	rounded	yes		4.0_f64	
 thwaites	ludwieg_tillmann_cf	yes	native	yes	rounded	yes		1.4_f64, 1000.0	
-viscosity	sutherland_viscosity	yes	native	-	rounded	yes		300.0_f64, 1.716e-5, 273.15, 110.4	uncertain: to do
-viscosity	kinematic_viscosity	yes	native	-	exact	yes	mu / density	2.0e-5_f64, 2.0	uncertain: to do
-viscosity	reynolds_number	yes	native	-	exact	yes	density * speed * length / mu	1.225_f64, 50.0, 1.0, 1.8e-5	uncertain: to do
-viscosity	reynolds_per_length	yes	native	-	rounded	yes		0.0_f64, 101325.0, 288.15, 1.8e-5	uncertain: to do
-vlm	vlm	yes	native	-	-	-		8.0, 0.4, 0.2, 0.1, 4, &mut [0.0; 20]	uncertain: to do; ratio: generated buffer test has unused f32 storage
-vlm_general	vlm_general	yes	native	-	-	-		8.0, 0.4, 0.2, 0.1, 4, 1, &VlmOptions::plain(), &mut [0.0; 20]	uncertain: to do; ratio: generated buffer test has unused f32 storage
+viscosity	sutherland_viscosity	yes	native	yes	rounded	yes		300.0_f64, 1.716e-5, 273.15, 110.4	uncertain: to do
+viscosity	kinematic_viscosity	yes	native	yes	exact	yes	mu / density	2.0e-5_f64, 2.0	uncertain: to do
+viscosity	reynolds_number	yes	native	yes	exact	yes	density * speed * length / mu	1.225_f64, 50.0, 1.0, 1.8e-5	uncertain: to do
+viscosity	reynolds_per_length	yes	native	yes	rounded	yes		0.0_f64, 101325.0, 288.15, 1.8e-5	uncertain: to do
+vlm	vlm	yes	native	yes	-	-		8.0, 0.4, 0.2, 0.1, 4, &mut [0.0; 20]	uncertain: to do; ratio: generated buffer test has unused f32 storage
+vlm_general	vlm_general	yes	native	-	-	-		8.0, 0.4, 0.2, 0.1, 4, 1, &VlmOptions::plain(), &mut [0.0; 20]	uncertain: list input, use Monte Carlo of the caller; ratio: generated buffer test has unused f32 storage

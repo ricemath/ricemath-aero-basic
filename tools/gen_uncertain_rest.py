@@ -148,10 +148,25 @@ def main() -> int:
         if not line.strip() or line.startswith("#"):
             continue
         name, values, sds = line.replace("{crate}", "ricemath_aero_basic").split("\t")
-        values, sds = ([p.strip() for p in part.split(";")] for part in (values, sds))
+        values, sds = ([re.sub(r"^(-?)(\d{5,})(?=\.|$)", lambda m: m[1] + f"{int(m[2]):_}", p.strip()) for p in part.split(";")] for part in (values, sds))
         body, test = render(*name.rsplit("::", 1), values, sds)
         src.append(body)
         tests.append(test)
+    for module, x in (("lifting_line", [8.0, 0.4, 0.1, 0.01, 6.0]), ("vlm", [8.0, 0.4, 0.2, 0.1])):
+        count = len(x)
+        values = ", ".join(str(v) for v in x)
+        sds = ", ".join(str(v * 0.001) for v in x)
+        inputs = ", ".join(f"m({v}, {v * 0.001})" for v in x)
+        args = ", ".join(f"*a{i}" for i in range(count))
+        pattern = ", ".join(f"a{i}" for i in range(count))
+        tests.append(f"""
+#[test]
+fn {module}_u_agrees_with_monte_carlo() {{
+    let r = ricemath_aero_basic::{module}::{module}_u({inputs}, 4, &mut [0.0; 20], &mut [0.0; 20]).unwrap();
+    let f = |[{pattern}]: &[f64; {count}]| ricemath_aero_basic::{module}::{module}({args}, 4, &mut [0.0; 20]).unwrap();
+    check("{module}", [{values}], [{sds}], f, r.map(|r| (r.value, r.std_dev)));
+}}
+""")
     files = {
         ROOT / "src/generated/uncertain_rest.rs": HEAD + "//! Generated forms for independent measured inputs.\nuse crate::Float;\nuse crate::numeric_slope::std_devs;\nuse crate::uncertain::UncertainError;\nuse crate::naca6_thickness::Naca6Family;\nuse num_core::measured::{Measured, Uncertain};\n" + "".join(src),
         ROOT / "tests/uncertain_rest.rs": HEAD + TEST_HEAD + "".join(tests),

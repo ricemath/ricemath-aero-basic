@@ -56,7 +56,7 @@ fn m(v: f64, s: f64) -> Measured<f64> {
 fn impact_pressure_gamma_u_agrees_with_monte_carlo() {
     let r = ricemath_aero_basic::uncertain_rest::impact_pressure_gamma_u(
         m(0.8, 0.0008),
-        m(26436.0, 26.436),
+        m(26_436.0, 26.436),
         m(1.4, 0.0014),
     )
     .unwrap();
@@ -65,7 +65,7 @@ fn impact_pressure_gamma_u_agrees_with_monte_carlo() {
     };
     check(
         "impact_pressure_gamma",
-        [0.8, 26436.0, 1.4],
+        [0.8, 26_436.0, 1.4],
         [0.0008, 26.436, 0.0014],
         f,
         [(r.value, r.std_dev)],
@@ -75,13 +75,13 @@ fn impact_pressure_gamma_u_agrees_with_monte_carlo() {
 #[test]
 fn impact_pressure_u_agrees_with_monte_carlo() {
     let r =
-        ricemath_aero_basic::uncertain_rest::impact_pressure_u(m(0.8, 0.0008), m(26436.0, 26.436))
+        ricemath_aero_basic::uncertain_rest::impact_pressure_u(m(0.8, 0.0008), m(26_436.0, 26.436))
             .unwrap();
     let f =
         |[a0, a1]: &[f64; 2]| [ricemath_aero_basic::airspeed::impact_pressure(*a0, *a1).unwrap()];
     check(
         "impact_pressure",
-        [0.8, 26436.0],
+        [0.8, 26_436.0],
         [0.0008, 26.436],
         f,
         [(r.value, r.std_dev)],
@@ -91,8 +91,8 @@ fn impact_pressure_u_agrees_with_monte_carlo() {
 #[test]
 fn mach_from_impact_pressure_gamma_u_agrees_with_monte_carlo() {
     let r = ricemath_aero_basic::uncertain_rest::mach_from_impact_pressure_gamma_u(
-        m(13861.452492692433, 13.861452492692434),
-        m(26436.0, 26.436),
+        m(13_861.452492692433, 13.861452492692434),
+        m(26_436.0, 26.436),
         m(1.4, 0.0014),
     )
     .unwrap();
@@ -101,7 +101,7 @@ fn mach_from_impact_pressure_gamma_u_agrees_with_monte_carlo() {
     };
     check(
         "mach_from_impact_pressure_gamma",
-        [13861.452492692433, 26436.0, 1.4],
+        [13_861.452492692433, 26_436.0, 1.4],
         [13.861452492692434, 26.436, 0.0014],
         f,
         [(r.value, r.std_dev)],
@@ -111,12 +111,12 @@ fn mach_from_impact_pressure_gamma_u_agrees_with_monte_carlo() {
 #[test]
 fn mach_from_cas_u_agrees_with_monte_carlo() {
     let r =
-        ricemath_aero_basic::uncertain_rest::mach_from_cas_u(m(150.0, 0.15), m(26436.0, 26.436))
+        ricemath_aero_basic::uncertain_rest::mach_from_cas_u(m(150.0, 0.15), m(26_436.0, 26.436))
             .unwrap();
     let f = |[a0, a1]: &[f64; 2]| [ricemath_aero_basic::airspeed::mach_from_cas(*a0, *a1).unwrap()];
     check(
         "mach_from_cas",
-        [150.0, 26436.0],
+        [150.0, 26_436.0],
         [0.15, 26.436],
         f,
         [(r.value, r.std_dev)],
@@ -158,7 +158,7 @@ fn mach_from_tas_u_agrees_with_monte_carlo() {
 fn cas_from_tas_u_agrees_with_monte_carlo() {
     let r = ricemath_aero_basic::uncertain_rest::cas_from_tas_u(
         m(150.0, 0.15),
-        m(26436.0, 26.436),
+        m(26_436.0, 26.436),
         m(223.15, 0.22315000000000002),
     )
     .unwrap();
@@ -167,7 +167,7 @@ fn cas_from_tas_u_agrees_with_monte_carlo() {
     };
     check(
         "cas_from_tas",
-        [150.0, 26436.0, 223.15],
+        [150.0, 26_436.0, 223.15],
         [0.15, 26.436, 0.22315000000000002],
         f,
         [(r.value, r.std_dev)],
@@ -177,12 +177,12 @@ fn cas_from_tas_u_agrees_with_monte_carlo() {
 #[test]
 fn eas_from_mach_u_agrees_with_monte_carlo() {
     let r =
-        ricemath_aero_basic::uncertain_rest::eas_from_mach_u(m(0.8, 0.0008), m(26436.0, 26.436))
+        ricemath_aero_basic::uncertain_rest::eas_from_mach_u(m(0.8, 0.0008), m(26_436.0, 26.436))
             .unwrap();
     let f = |[a0, a1]: &[f64; 2]| [ricemath_aero_basic::airspeed::eas_from_mach(*a0, *a1).unwrap()];
     check(
         "eas_from_mach",
-        [0.8, 26436.0],
+        [0.8, 26_436.0],
         [0.0008, 26.436],
         f,
         [(r.value, r.std_dev)],
@@ -226,12 +226,12 @@ fn tas_from_eas_u_agrees_with_monte_carlo() {
 #[test]
 fn eas_from_cas_u_agrees_with_monte_carlo() {
     let r =
-        ricemath_aero_basic::uncertain_rest::eas_from_cas_u(m(100.0, 0.1), m(101325.0, 101.325))
+        ricemath_aero_basic::uncertain_rest::eas_from_cas_u(m(100.0, 0.1), m(101_325.0, 101.325))
             .unwrap();
     let f = |[a0, a1]: &[f64; 2]| [ricemath_aero_basic::airspeed::eas_from_cas(*a0, *a1).unwrap()];
     check(
         "eas_from_cas",
-        [100.0, 101325.0],
+        [100.0, 101_325.0],
         [0.1, 101.325],
         f,
         [(r.value, r.std_dev)],
@@ -242,7 +242,7 @@ fn eas_from_cas_u_agrees_with_monte_carlo() {
 fn dynamic_pressure_gamma_u_agrees_with_monte_carlo() {
     let r = ricemath_aero_basic::uncertain_rest::dynamic_pressure_gamma_u(
         m(0.8, 0.0008),
-        m(26436.0, 26.436),
+        m(26_436.0, 26.436),
         m(1.4, 0.0014),
     )
     .unwrap();
@@ -251,7 +251,7 @@ fn dynamic_pressure_gamma_u_agrees_with_monte_carlo() {
     };
     check(
         "dynamic_pressure_gamma",
-        [0.8, 26436.0, 1.4],
+        [0.8, 26_436.0, 1.4],
         [0.0008, 26.436, 0.0014],
         f,
         [(r.value, r.std_dev)],
@@ -260,14 +260,16 @@ fn dynamic_pressure_gamma_u_agrees_with_monte_carlo() {
 
 #[test]
 fn dynamic_pressure_u_agrees_with_monte_carlo() {
-    let r =
-        ricemath_aero_basic::uncertain_rest::dynamic_pressure_u(m(0.8, 0.0008), m(26436.0, 26.436))
-            .unwrap();
+    let r = ricemath_aero_basic::uncertain_rest::dynamic_pressure_u(
+        m(0.8, 0.0008),
+        m(26_436.0, 26.436),
+    )
+    .unwrap();
     let f =
         |[a0, a1]: &[f64; 2]| [ricemath_aero_basic::airspeed::dynamic_pressure(*a0, *a1).unwrap()];
     check(
         "dynamic_pressure",
-        [0.8, 26436.0],
+        [0.8, 26_436.0],
         [0.0008, 26.436],
         f,
         [(r.value, r.std_dev)],
@@ -527,8 +529,8 @@ fn geopotential_altitude_u_agrees_with_monte_carlo() {
 #[test]
 fn geometric_altitude_u_agrees_with_monte_carlo() {
     let r = ricemath_aero_basic::uncertain_rest::geometric_altitude_u(
-        m(10000.0, 10.0),
-        m(6356766.0, 6356.7660000000005),
+        m(10_000.0, 10.0),
+        m(6_356_766.0, 6356.7660000000005),
     )
     .unwrap();
     let f = |[a0, a1]: &[f64; 2]| {
@@ -536,7 +538,7 @@ fn geometric_altitude_u_agrees_with_monte_carlo() {
     };
     check(
         "geometric_altitude",
-        [10000.0, 6356766.0],
+        [10_000.0, 6_356_766.0],
         [10.0, 6356.7660000000005],
         f,
         [(r.value, r.std_dev)],
@@ -545,11 +547,11 @@ fn geometric_altitude_u_agrees_with_monte_carlo() {
 
 #[test]
 fn pressure_altitude_u_agrees_with_monte_carlo() {
-    let r = ricemath_aero_basic::uncertain_rest::pressure_altitude_u(m(54000.0, 54.0)).unwrap();
+    let r = ricemath_aero_basic::uncertain_rest::pressure_altitude_u(m(54_000.0, 54.0)).unwrap();
     let f = |[a0]: &[f64; 1]| [ricemath_aero_basic::atmosphere::pressure_altitude(*a0).unwrap()];
     check(
         "pressure_altitude",
-        [54000.0],
+        [54_000.0],
         [54.0],
         f,
         [(r.value, r.std_dev)],
@@ -726,7 +728,7 @@ fn reynolds_number_u_agrees_with_monte_carlo() {
 fn reynolds_per_length_u_agrees_with_monte_carlo() {
     let r = ricemath_aero_basic::uncertain_rest::reynolds_per_length_u(
         m(0.7, 0.0007),
-        m(54000.0, 54.0),
+        m(54_000.0, 54.0),
         m(260.0, 0.26),
         m(1.8e-5, 1.8000000000000002e-08),
     )
@@ -736,9 +738,59 @@ fn reynolds_per_length_u_agrees_with_monte_carlo() {
     };
     check(
         "reynolds_per_length",
-        [0.7, 54000.0, 260.0, 1.8e-5],
+        [0.7, 54_000.0, 260.0, 1.8e-5],
         [0.0007, 54.0, 0.26, 1.8000000000000002e-08],
         f,
         [(r.value, r.std_dev)],
+    );
+}
+
+#[test]
+fn lifting_line_u_agrees_with_monte_carlo() {
+    let r = ricemath_aero_basic::lifting_line::lifting_line_u(
+        m(8.0, 0.008),
+        m(0.4, 0.0004),
+        m(0.1, 0.0001),
+        m(0.01, 1e-05),
+        m(6.0, 0.006),
+        4,
+        &mut [0.0; 20],
+        &mut [0.0; 20],
+    )
+    .unwrap();
+    let f = |[a0, a1, a2, a3, a4]: &[f64; 5]| {
+        ricemath_aero_basic::lifting_line::lifting_line(*a0, *a1, *a2, *a3, *a4, 4, &mut [0.0; 20])
+            .unwrap()
+    };
+    check(
+        "lifting_line",
+        [8.0, 0.4, 0.1, 0.01, 6.0],
+        [0.008, 0.0004, 0.0001, 1e-05, 0.006],
+        f,
+        r.map(|r| (r.value, r.std_dev)),
+    );
+}
+
+#[test]
+fn vlm_u_agrees_with_monte_carlo() {
+    let r = ricemath_aero_basic::vlm::vlm_u(
+        m(8.0, 0.008),
+        m(0.4, 0.0004),
+        m(0.2, 0.0002),
+        m(0.1, 0.0001),
+        4,
+        &mut [0.0; 20],
+        &mut [0.0; 20],
+    )
+    .unwrap();
+    let f = |[a0, a1, a2, a3]: &[f64; 4]| {
+        ricemath_aero_basic::vlm::vlm(*a0, *a1, *a2, *a3, 4, &mut [0.0; 20]).unwrap()
+    };
+    check(
+        "vlm",
+        [8.0, 0.4, 0.2, 0.1],
+        [0.008, 0.0004, 0.0002, 0.0001],
+        f,
+        r.map(|r| (r.value, r.std_dev)),
     );
 }

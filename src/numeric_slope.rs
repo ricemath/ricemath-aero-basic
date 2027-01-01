@@ -6,7 +6,7 @@
 use num_core::measured::{Unavailable, UncertainError, Warning, WarningKind};
 
 /// Largest relative step, scaled by the input or its standard deviation.
-const STEP: f64 = 1e-3;
+const STEP: f64 = 1.0 / 1000.0;
 /// Successive step widths, each a quarter of its predecessor.
 const TRIES: usize = 8;
 const NO_SLOPE: UncertainError = UncertainError::Unavailable(Unavailable {
@@ -22,14 +22,16 @@ fn noise(h: f64, values: [f64; 3]) -> f64 {
 /// Check both sides and two central widths.
 fn both_sides(g: &impl Fn(f64) -> Option<f64>, x: f64, f0: f64, h: f64) -> Option<f64> {
     let (right1, left1) = (g(x + h)?, g(x - h)?);
-    let (right2, left2) = (g(x + 0.5 * h)?, g(x - 0.5 * h)?);
+    let (right2, left2) = (g(x + (1.0 / 2.0) * h)?, g(x - (1.0 / 2.0) * h)?);
     let right = (4.0 * right2 - 3.0 * f0 - right1) / h;
     let left = (3.0 * f0 - 4.0 * left2 + left1) / h;
     let wide = (right1 - left1) / (2.0 * h);
     let narrow = (right2 - left2) / h;
     let slope = (4.0 * narrow - wide) / 3.0;
     let bend = (right1 - 2.0 * f0 + left1).abs() / h;
-    let limit = 1e-4 * (right.abs() + left.abs()) + 1e-3 * bend + noise(h, [f0, right1, left1]);
+    let limit = (1.0 / 10000.0) * (right.abs() + left.abs())
+        + (1.0 / 1000.0) * bend
+        + noise(h, [f0, right1, left1]);
     let agree = (right - left).abs() <= limit && (slope - narrow).abs() <= limit;
     (agree && slope.is_finite()).then_some(slope)
 }
@@ -38,13 +40,13 @@ fn both_sides(g: &impl Fn(f64) -> Option<f64>, x: f64, f0: f64, h: f64) -> Optio
 fn one_side(g: &impl Fn(f64) -> Option<f64>, x: f64, f0: f64, h: f64, side: f64) -> Option<f64> {
     let (a, b, c) = (
         g(x + side * h)?,
-        g(x + side * 0.5 * h)?,
-        g(x + side * 0.25 * h)?,
+        g(x + side * (1.0 / 2.0) * h)?,
+        g(x + side * (1.0 / 4.0) * h)?,
     );
     let wide = (4.0 * b - 3.0 * f0 - a) / h;
-    let narrow = (4.0 * c - 3.0 * f0 - b) / (0.5 * h);
+    let narrow = (4.0 * c - 3.0 * f0 - b) / ((1.0 / 2.0) * h);
     let slope = side * (4.0 * narrow - wide) / 3.0;
-    let limit = 1e-3 * narrow.abs() + noise(h, [f0, a, b]);
+    let limit = (1.0 / 1000.0) * narrow.abs() + noise(h, [f0, a, b]);
     ((wide - narrow).abs() <= limit && slope.is_finite()).then_some(slope)
 }
 
@@ -52,7 +54,7 @@ fn one_side(g: &impl Fn(f64) -> Option<f64>, x: f64, f0: f64, h: f64, side: f64)
 fn slope(g: &impl Fn(f64) -> Option<f64>, x: f64, u: f64) -> Option<f64> {
     let f0 = g(x)?;
     let first = STEP * x.abs().max(u);
-    let steps = || core::iter::successors(Some(first), |h| Some(0.25 * h)).take(TRIES);
+    let steps = || core::iter::successors(Some(first), |h| Some((1.0 / 4.0) * h)).take(TRIES);
     if let Some(s) = steps().find_map(|h| both_sides(g, x, f0, h)) {
         return Some(s);
     }
@@ -67,7 +69,9 @@ fn slope(g: &impl Fn(f64) -> Option<f64>, x: f64, u: f64) -> Option<f64> {
 /// Copy with one changed input.
 fn with_input<const N: usize>(x: &[f64; N], i: usize, v: f64) -> [f64; N] {
     let mut y = *x;
-    if let Some(c) = y.get_mut(i) { *c = v; }
+    if let Some(c) = y.get_mut(i) {
+        *c = v;
+    }
     y
 }
 
@@ -84,7 +88,9 @@ pub(crate) fn std_devs<const N: usize, const M: usize>(
     let mut out = [0.0_f64; M];
     let mut warning = None;
     for (i, ((xi, ui), name)) in x.iter().zip(u).zip(names).enumerate() {
-        if *ui <= 0.0 { continue; }
+        if *ui <= 0.0 {
+            continue;
+        }
         for (j, o) in out.iter_mut().enumerate() {
             let g = |v: f64| {
                 f(&with_input(x, i, v))
@@ -96,49 +102,103 @@ pub(crate) fn std_devs<const N: usize, const M: usize>(
         }
         let outside = |v: f64| f(&with_input(x, i, v)).is_none();
         if warning.is_none() && (outside(xi - 2.0 * ui) || outside(xi + 2.0 * ui)) {
-            warning = Some(Warning { kind: WarningKind::NearLimit, input: name });
+            warning = Some(Warning {
+                kind: WarningKind::NearLimit,
+                input: name,
+            });
         }
     }
-    if out.iter().all(|s| s.is_finite()) { Ok((out, warning)) } else { Err(NO_SLOPE) }
+    if out.iter().all(|s| s.is_finite()) {
+        Ok((out, warning))
+    } else {
+        Err(NO_SLOPE)
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::{slope, std_devs};
+    #[cfg(not(feature = "std"))]
     use crate::Float;
 
     #[test]
     fn smooth_functions_have_the_analytic_slope() {
         let near = |a: Option<f64>, b: f64| {
-            assert!((a.unwrap() - b).abs() <= 1e-8 * b.abs().max(1.0), "{a:?} {b}");
+            assert!(
+                (a.unwrap() - b).abs() <= (1.0 / 100000000.0) * b.abs().max(1.0),
+                "{a:?} {b}"
+            );
         };
-        near(slope(&|x| Some(libm::sin(x)), 1.2, 0.01), libm::cos(1.2));
-        near(slope(&|x| Some(x * x), 0.0, 0.5), 0.0);
-        near(slope(&|x| Some(libm::exp(x)), 5.0, 1e-9), libm::exp(5.0));
-        near(slope(&|x| (x >= 0.0).then(|| libm::pow(x, 1.5)), 4.0, 9.0), 3.0);
-        near(slope(&|x: f64| Some((x - 1.0).abs()), 1.0001, 0.1), 1.0);
+        near(
+            slope(&|x| Some(libm::sin(x)), (6.0 / 5.0), (1.0 / 100.0)),
+            libm::cos((6.0 / 5.0)),
+        );
+        near(slope(&|x| Some(x * x), 0.0, (1.0 / 2.0)), 0.0);
+        near(
+            slope(&|x| Some(libm::exp(x)), 5.0, (1.0 / 1000000000.0)),
+            libm::exp(5.0),
+        );
+        near(
+            slope(&|x| (x >= 0.0).then(|| libm::pow(x, (3.0 / 2.0))), 4.0, 9.0),
+            3.0,
+        );
+        near(
+            slope(
+                &|x: f64| Some((x - 1.0).abs()),
+                (10001.0 / 10000.0),
+                (1.0 / 10.0),
+            ),
+            1.0,
+        );
     }
 
     #[test]
     fn an_edge_of_the_domain_uses_one_side() {
-        let s = slope(&|x| (x >= 0.0).then(|| libm::sin(x)), 0.0, 0.1).unwrap();
-        assert!((s - 1.0).abs() < 1e-7);
-        let s = slope(&|x| (x <= 2.0).then_some(x * x), 2.0, 0.1).unwrap();
-        assert!((s - 4.0).abs() < 1e-7);
+        let s = slope(&|x| (x >= 0.0).then(|| libm::sin(x)), 0.0, (1.0 / 10.0)).unwrap();
+        assert!((s - 1.0).abs() < (1.0 / 10000000.0));
+        let s = slope(&|x| (x <= 2.0).then_some(x * x), 2.0, (1.0 / 10.0)).unwrap();
+        assert!((s - 4.0).abs() < (1.0 / 10000000.0));
     }
 
     #[test]
     fn a_corner_a_step_and_an_infinite_slope_have_no_result() {
-        assert_eq!(slope(&|x: f64| Some(x.abs()), 0.0, 0.1), None);
-        assert_eq!(slope(&|x: f64| Some(if x < 1.0 { x } else { 1.01 * x - 0.01 }), 1.0, 0.1), None);
-        assert_eq!(slope(&|x: f64| Some(if x < 3.0 { 0.0 } else { 1.0 }), 3.0, 0.1), None);
-        assert_eq!(slope(&|x| (x >= 0.0).then(|| libm::sqrt(x)), 0.0, 0.1), None);
+        assert_eq!(slope(&|x: f64| Some(x.abs()), 0.0, (1.0 / 10.0)), None);
+        assert_eq!(
+            slope(
+                &|x: f64| Some(if x < 1.0 {
+                    x
+                } else {
+                    (101.0 / 100.0) * x - (1.0 / 100.0)
+                }),
+                1.0,
+                (1.0 / 10.0)
+            ),
+            None
+        );
+        assert_eq!(
+            slope(
+                &|x: f64| Some(if x < 3.0 { 0.0 } else { 1.0 }),
+                3.0,
+                (1.0 / 10.0)
+            ),
+            None
+        );
+        assert_eq!(
+            slope(&|x| (x >= 0.0).then(|| libm::sqrt(x)), 0.0, (1.0 / 10.0)),
+            None
+        );
     }
 
     #[test]
     fn exact_inputs_are_skipped_and_near_limits_warn() {
-        let (s, warning) = std_devs(|[x]| (*x >= 0.0).then_some([x * x]), &["x"], &[0.1], &[0.1]).unwrap();
-        assert!((s[0] - 0.02).abs() < 1e-8);
+        let (s, warning) = std_devs(
+            |[x]| (*x >= 0.0).then_some([x * x]),
+            &["x"],
+            &[(1.0 / 10.0)],
+            &[(1.0 / 10.0)],
+        )
+        .unwrap();
+        assert!((s[0] - (1.0 / 50.0)).abs() < (1.0 / 100000000.0));
         assert_eq!(warning.unwrap().input, "x");
         let (s, warning) = std_devs(|[x]| Some([x.abs()]), &["x"], &[0.0], &[0.0]).unwrap();
         assert_eq!(s, [0.0]);
