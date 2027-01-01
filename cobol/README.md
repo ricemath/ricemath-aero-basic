@@ -325,7 +325,7 @@ Each function of the C library has a name that starts with `rm_aerobasic_`. The 
 
 **In plain words:** Tells you the height and the slope of the centre line of a reflexed NACA 5-digit airfoil at one place along the chord.
 
-**Call:** `CALL STATIC "rm_aerobasic_naca5_reflex_camber"`. The f32 form is `rm_aerobasic_naca5_reflex_camber_f32`, with COMP-1 in place of COMP-2. The measured call is `rm_aerobasic_naca5_reflex_camber_propagate`: it takes `designation` `BY VALUE`, then the tables of `RM-NACA5-REFLEX-CAMBER-IN-U` values (`design_cl`, `x`) as in the section on measured inputs.
+**Call:** `CALL STATIC "rm_aerobasic_naca5_reflex_camber"`. The f32 form is `rm_aerobasic_naca5_reflex_camber_f32`, with COMP-1 in place of COMP-2.
 
 **Inputs:** - `designation`: the reflexed designation, as for `naca5_reflex_constants`.
 - `design_cl`: design lift coefficient, no unit.
@@ -339,7 +339,7 @@ Each function of the C library has a name that starts with `rm_aerobasic_`. The 
 
 **In plain words:** Gives you one point on the top surface and one point on the bottom surface of a reflexed NACA 5-digit airfoil. You need it when you draw the outline of such a wing section.
 
-**Call:** `CALL STATIC "rm_aerobasic_naca5_reflex_surface"`. The f32 form is `rm_aerobasic_naca5_reflex_surface_f32`, with COMP-1 in place of COMP-2. The measured call is `rm_aerobasic_naca5_reflex_surface_propagate`: it takes `designation` `BY VALUE`, the tables of `RM-NACA5-REFLEX-SURFACE-IN-U` values (`design_cl`, `t`, `x`), the correlation and `te` `BY VALUE`.
+**Call:** `CALL STATIC "rm_aerobasic_naca5_reflex_surface"`. The f32 form is `rm_aerobasic_naca5_reflex_surface_f32`, with COMP-1 in place of COMP-2.
 
 **Inputs:** - `designation`: the reflexed designation, as for `naca5_reflex_constants`.
 - `design_cl`: design lift coefficient, no unit.
@@ -355,7 +355,7 @@ Each function of the C library has a name that starts with `rm_aerobasic_`. The 
 
 **In plain words:** Gives you the two numbers `g` and `h` that set a NACA 6-series mean line for a loading length `a`. You need them when you want to build the mean line yourself.
 
-**Call:** `CALL STATIC "rm_aerobasic_naca6_mean_line_g_h"`. The f32 form is `rm_aerobasic_naca6_mean_line_g_h_f32`, with COMP-1 in place of COMP-2. The measured call is `rm_aerobasic_naca6_mean_line_g_h_propagate`, with one input (`RM-NACA6-MEAN-LINE-G-H-IN-U`) and two outputs.
+**Call:** `CALL STATIC "rm_aerobasic_naca6_mean_line_g_h"`. The f32 form is `rm_aerobasic_naca6_mean_line_g_h_f32`, with COMP-1 in place of COMP-2.
 
 **Inputs:** - `a`: the length of the loading, fraction of the chord.
 
@@ -528,8 +528,9 @@ Each function has a second call that takes a measured value and its standard dev
 | Plain call | Measured call |
 |---|---|
 | `rm_aerobasic_naca4_thickness` with `BY VALUE t x edge` | `rm_aerobasic_naca4_thickness_propagate` with the tables `RM-VALUES-TABLE-U`, `RM-STD-DEVS-TABLE-U` BY REFERENCE, then a null correlation (`RM-NO-CORR-U`) BY VALUE, then `edge` BY VALUE |
-
-The same pattern holds for the functions with an exact integer in front: `rm_aerobasic_naca5_reflex_camber_propagate` and `rm_aerobasic_naca5_reflex_surface_propagate` take `designation` `BY VALUE` first (and `te` `BY VALUE` after the correlation for the surface), and `rm_aerobasic_naca6_mean_line_g_h_propagate` takes the tables only.
+| `rm_aerobasic_naca5_reflex_camber` | `rm_aerobasic_naca5_reflex_camber_propagate` takes `designation` `BY VALUE` first, then the value and standard-deviation tables for the two inputs (`design_cl`, `x`), as sized by `RM-NACA5-REFLEX-CAMBER-IN-U`, and the correlation. |
+| `rm_aerobasic_naca5_reflex_surface` | `rm_aerobasic_naca5_reflex_surface_propagate` takes `designation` `BY VALUE` first, then the value and standard-deviation tables for the three inputs (`design_cl`, `t`, `x`), as sized by `RM-NACA5-REFLEX-SURFACE-IN-U`, the correlation, and `te` `BY VALUE`. |
+| `rm_aerobasic_naca6_mean_line_g_h` | `rm_aerobasic_naca6_mean_line_g_h_propagate` takes the tables for one input (`a`), as sized by `RM-NACA6-MEAN-LINE-G-H-IN-U`, and the correlation, with two outputs. |
 
 The C header also has the calls `naca5_reflex_camber_u`, `naca5_reflex_surface_u` and `naca6_mean_line_g_h_u`. They take each measured input as a 16-byte record by value and return a record of results. A COBOL `CALL` cannot pass a record `BY VALUE`, so COBOL uses the `_propagate` call of the same function.
 
