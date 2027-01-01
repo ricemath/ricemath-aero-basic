@@ -1,0 +1,1 @@
+- The Kotlin, PHP, Swift and Visual Basic gate scripts stop with `MISSING TOOL` when their tool is not installed; a new gate step checks this.

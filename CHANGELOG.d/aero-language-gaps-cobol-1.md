@@ -1,0 +1,1 @@
+- COBOL: `cobol/README.md` now has a section for `lifting_line_general`, `naca5_reflex_constants`, `naca5_reflex_camber`, `naca5_reflex_surface`, `naca6_mean_line_g_h`, `vlm_general` and `version`, and names the `_propagate` calls of the reflexed and `g_h` functions. The list `tools/language_gaps/cobol.txt` is 13 lines shorter.
