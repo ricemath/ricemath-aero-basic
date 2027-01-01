@@ -362,6 +362,9 @@ static XLOPER12 *shape_vlm_general(VlmGeneralFn fn, const VlmArgs *in, XLOPER12 
 #define SHAPE_D5_ROW4_CALL(f) shape_d5_row4(f, a, b, c, d, e)
 #define SHAPE_SOLVE_ARGS XLOPER12 *a, double b
 #define SHAPE_SOLVE_CALL(f) shape_solve(f, a, b)
+static XLOPER12 *shape_text(const char *text);
+#define SHAPE_TEXT_ARGS void
+#define SHAPE_TEXT_CALL(f) shape_text(f())
 #define UDF(fn, name, shape, type, argtext, help) \
   XLL_EXPORT XLOPER12 *xll_##fn(shape##_ARGS); \
   XLOPER12 *(xll_##fn)(shape##_ARGS) { return shape##_CALL(rm_aerobasic_##fn); }
@@ -383,6 +386,12 @@ static void set_str(XLOPER12 *op, CountedText *dst, const char *text) {
   for (size_t i = 0; i < count; i++) { dst->s[i + 1u] = (XCHAR)(unsigned char)text[i]; }
   dst->s[0] = (XCHAR)count;
   *op = (XLOPER12){.val.str = dst->s, .xltype = xltypeStr};
+}
+/* The C version is ASCII; copy it into caller-thread Excel counted text. */
+static XLOPER12 *shape_text(const char *text) {
+  static _Thread_local CountedText t_text;
+  set_str(&t_result, &t_text, text);
+  return &t_result;
 }
 /* A _U function: one row for each output with value, std_dev and note (empty, near_limit or the reason). */
 #define MAX_U_ROWS 4u

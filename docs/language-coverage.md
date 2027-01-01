@@ -13,6 +13,7 @@ lines of finished functions.
 
 | language | function | reason |
 | --- | --- | --- |
+<<<<<<< HEAD
 | wasm | *_ratio | the forms of this language come with its own task |
 | wasm | *_i64 | the forms of this language come with its own task |
 | go | *_ratio | the forms of this language come with its own task |
@@ -37,3 +38,6 @@ lines of finished functions.
 | excel | *_i64 | the forms of this language come with its own task |
 | excel-xll | *_ratio | the forms of this language come with its own task |
 | excel-xll | *_i64 | the forms of this language come with its own task |
+=======
+| excel | lifting_line_nonlinear | it takes a section callback, and a worksheet function has no callback channel |
+>>>>>>> ab6f787383016f7e826930080448522520a1fa49
