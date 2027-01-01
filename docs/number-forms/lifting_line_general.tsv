@@ -1,0 +1,2 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+lifting_line_general	yes	native	-	-	-		8.0, 0.4, &[0.1; 4], 6.0, &mut [0.0; 20]	uncertain: to do; ratio: generated buffer test has unused f32 storage

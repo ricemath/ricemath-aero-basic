@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+batch_kernel	-	-	-	-	-			no real number
+batch_kernel	-	-	-	-	-			no real number
+batch_kernel	-	-	-	-	-			no real number
+naca4_thickness_batch	yes	native	-	rounded	yes		&[0.12; 2], &[0.3, 0.5], TrailingEdge::Open, &mut [0.0; 2]	ratio inputs round once to f64; each output lane remains a Result
+naca4_camber_batch	yes	native	-	rounded	yes		&[0.02], &[0.4], &[0.3], &mut [0.0; 1]	ratio inputs round once to f64; each output lane remains a Result
+elliptic_wing_batch	yes	native	-	rounded	yes		&[8.0], &[6.0], &[0.1], &mut [0.0; 1]	ratio inputs round once to f64; each output lane remains a Result

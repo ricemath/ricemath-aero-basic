@@ -1559,3 +1559,8 @@ pub fn total_temperature_u<T: Float>(
     };
     finish(value, g, &inputs)
 }
+
+#[rustfmt::skip]
+#[path = "generated/airspeed.rs"]
+mod forms;
+pub use forms::*;

@@ -62,6 +62,16 @@ class TestSample(unittest.TestCase):
         assert bib.check(self.root) == []
         assert "# References" in (self.root / "src/a.rs").read_text()
 
+    def test_generated_forms_inherit_plain_citations(self) -> None:
+        """Given generated forms, when checked, then their plain citations suffice."""
+        self.put("src/generated/a.rs", "pub fn alpha_ratio() {}\n")
+        assert bib.check(self.root) == []
+
+    def test_handwritten_form_still_needs_entry(self) -> None:
+        """Given a handwritten form, when checked, then a missing entry fails."""
+        self.put("src/forms.rs", "pub fn alpha_ratio() {}\n")
+        self.fails("alpha_ratio", "no entry")
+
     def test_function_without_entry_fails(self) -> None:
         """Given a new public function with no entry, when checked, then it is named."""
         self.put("src/b.rs", "/// d\npub fn gamma() {}\n")

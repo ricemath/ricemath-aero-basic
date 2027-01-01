@@ -324,6 +324,11 @@ pub use uncertain_forms::{
     thin_naca4_u,
 };
 
+#[rustfmt::skip]
+#[path = "generated/thin_airfoil.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{Factors, fore_gap_series, integral_0, integral_1, integral_gap};

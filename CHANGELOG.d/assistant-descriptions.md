@@ -1,0 +1,1 @@
+- Add `docs/assistant/functions.json` (one entry for each public function of the Python package, with examples that the package runs), `docs/assistant/questions.tsv` (30 questions that the word search must answer), the copy `python/pyrmathaerobasic/assistant.json` in the wheel, `tools/check_assistant.py` and the gate step "Assistant".

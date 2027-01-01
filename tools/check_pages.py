@@ -130,7 +130,12 @@ def crate_functions(root: Path) -> list[str]:
     for body in re.findall(r"^pub use [^{;]*\{([^}]*)\}", text, re.MULTILINE):
         names += [n.strip() for n in body.split(",")]
     names += re.findall(r"^pub use [\w:]+::(\w+);", text, re.MULTILINE)
-    return sorted({n for n in names if re.fullmatch(r"[a-z][a-z0-9_]*", n)})
+    # Generated forms share the user-page contract of the plain function.
+    generated = set()
+    for path in (root / "src/generated").glob("*.rs"):
+        text = path.read_text(encoding="utf-8")
+        generated.update(re.findall(r"^pub fn (\w+)", text, re.MULTILINE))
+    return sorted({n for n in names if re.fullmatch(r"[a-z][a-z0-9_]*", n)} - generated)
 
 
 def norm(name: str) -> str:

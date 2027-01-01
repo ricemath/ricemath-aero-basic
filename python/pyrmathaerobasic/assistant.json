@@ -1,0 +1,2568 @@
+{
+ "library": "pyrmathaerobasic",
+ "groups": [
+  {
+   "id": "airfoil_shapes",
+   "title": "Airfoil shapes (NACA sections)"
+  },
+  {
+   "id": "thin_airfoil",
+   "title": "Thin airfoil theory"
+  },
+  {
+   "id": "joukowski",
+   "title": "Joukowski airfoil"
+  },
+  {
+   "id": "panel",
+   "title": "Panel method"
+  },
+  {
+   "id": "wings",
+   "title": "Finite wings"
+  },
+  {
+   "id": "linear_algebra",
+   "title": "Linear equations"
+  },
+  {
+   "id": "boundary_layer",
+   "title": "Boundary layer"
+  },
+  {
+   "id": "atmosphere",
+   "title": "Standard atmosphere and Mach correction"
+  }
+ ],
+ "functions": [
+  {
+   "function": "density_altitude",
+   "summary": "Altitude at which standard air has a given density",
+   "other_names": [
+    "pressure altitude by density",
+    "altitude from air density",
+    "density altitude"
+   ],
+   "group": "atmosphere",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "rho",
+     "unit": "kg/m^3",
+     "meaning": "air density"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "h",
+     "unit": "m",
+     "meaning": "geopotential altitude"
+    }
+   ],
+   "forms": [
+    "density_altitude_f32"
+   ],
+   "example": {
+    "arguments": {
+     "rho": 0.9
+    },
+    "result": 3097.8138303577225
+   },
+   "source": "ussa1976"
+  },
+  {
+   "function": "elliptic_wing",
+   "summary": "Lift and induced drag of a wing with elliptic lift spread, the best case",
+   "other_names": [
+    "ideal wing",
+    "minimum induced drag wing",
+    "elliptical lift distribution",
+    "Oswald efficiency one"
+   ],
+   "group": "wings",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "aspect_ratio",
+     "unit": "1",
+     "meaning": "span squared divided by area"
+    },
+    {
+     "name": "a0",
+     "unit": "1/rad",
+     "meaning": "lift slope of the wing section"
+    },
+    {
+     "name": "alpha",
+     "unit": "rad",
+     "meaning": "angle of attack"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "cl",
+     "unit": "1",
+     "meaning": "lift coefficient"
+    },
+    {
+     "name": "cdi",
+     "unit": "1",
+     "meaning": "induced drag coefficient"
+    }
+   ],
+   "forms": [
+    "elliptic_wing_f32"
+   ],
+   "example": {
+    "arguments": {
+     "aspect_ratio": 8,
+     "a0": 6.28,
+     "alpha": 0.05
+    },
+    "result": {
+     "cl": 0.2512254721215728,
+     "cdi": 0.002511235733036101
+    }
+   },
+   "source": "prandtl1918"
+  },
+  {
+   "function": "geometric_altitude",
+   "summary": "Height above sea level from a geopotential altitude",
+   "other_names": [
+    "geopotential to geometric altitude",
+    "true altitude",
+    "height above sea level"
+   ],
+   "group": "atmosphere",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "h",
+     "unit": "m",
+     "meaning": "geopotential altitude"
+    },
+    {
+     "name": "r0",
+     "unit": "m",
+     "meaning": "earth radius"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "z",
+     "unit": "m",
+     "meaning": "geometric altitude"
+    }
+   ],
+   "forms": [
+    "geometric_altitude_f32"
+   ],
+   "example": {
+    "arguments": {
+     "h": 10000,
+     "r0": 6356766
+    },
+    "result": 10015.756055918873
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "geopotential_altitude",
+   "summary": "Geopotential altitude from a height above sea level",
+   "other_names": [
+    "geometric to geopotential altitude",
+    "altitude conversion",
+    "height above sea level to geopotential"
+   ],
+   "group": "atmosphere",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "z",
+     "unit": "m",
+     "meaning": "geometric altitude"
+    },
+    {
+     "name": "r0",
+     "unit": "m",
+     "meaning": "earth radius"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "h",
+     "unit": "m",
+     "meaning": "geopotential altitude"
+    }
+   ],
+   "forms": [
+    "geopotential_altitude_f32"
+   ],
+   "example": {
+    "arguments": {
+     "z": 10000,
+     "r0": 6356766
+    },
+    "result": 9984.293438772525
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "head_entrainment_f_cb",
+   "summary": "Entrainment rate of a turbulent boundary layer in Head's method",
+   "other_names": [
+    "Head entrainment function",
+    "entrainment coefficient",
+    "boundary layer entrainment"
+   ],
+   "group": "boundary_layer",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "h1",
+     "unit": "1",
+     "meaning": "entrainment shape factor, above 3"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "f",
+     "unit": "1",
+     "meaning": "entrainment function"
+    }
+   ],
+   "forms": [
+    "head_entrainment_f_cb_f32"
+   ],
+   "example": {
+    "arguments": {
+     "h1": 4.0
+    },
+    "result": 0.0306
+   },
+   "source": "head1958"
+  },
+  {
+   "function": "head_h1_cb",
+   "summary": "Entrainment shape factor of a turbulent boundary layer from its shape factor",
+   "other_names": [
+    "H1 from H",
+    "Head shape factor",
+    "turbulent shape factor relation"
+   ],
+   "group": "boundary_layer",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "h",
+     "unit": "1",
+     "meaning": "shape factor, above 1.1"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "h1",
+     "unit": "1",
+     "meaning": "entrainment shape factor"
+    }
+   ],
+   "forms": [
+    "head_h1_cb_f32"
+   ],
+   "example": {
+    "arguments": {
+     "h": 1.4
+    },
+    "result": 7.177535725326997
+   },
+   "source": "head1958"
+  },
+  {
+   "function": "hess_smith",
+   "summary": "Lift, moment and surface pressure of any airfoil given by corner points",
+   "other_names": [
+    "panel method",
+    "Hess Smith",
+    "xfoil style panel code",
+    "pressure distribution of an airfoil",
+    "airfoil analysis"
+   ],
+   "group": "panel",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "nodes",
+     "unit": "1",
+     "meaning": "corner points as x, y pairs from the back edge round the airfoil"
+    },
+    {
+     "name": "alpha",
+     "unit": "rad",
+     "meaning": "angle of attack"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "cl_circulation",
+     "unit": "1",
+     "meaning": "lift coefficient from circulation"
+    },
+    {
+     "name": "cl_pressure",
+     "unit": "1",
+     "meaning": "lift coefficient from pressure"
+    },
+    {
+     "name": "cm_origin",
+     "unit": "1",
+     "meaning": "moment coefficient about the origin"
+    },
+    {
+     "name": "cp",
+     "unit": "1",
+     "meaning": "pressure coefficient on each panel"
+    }
+   ],
+   "forms": [
+    "hess_smith_f32"
+   ],
+   "example": {
+    "arguments": {
+     "nodes": [
+      [
+       1,
+       0
+      ],
+      [
+       0,
+       -0.1
+      ],
+      [
+       -1,
+       0
+      ],
+      [
+       0,
+       0.1
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "alpha": 0.05
+    },
+    "result": {
+     "cl_circulation": 0.36550179428132523,
+     "cl_pressure": 0.4486325353910285,
+     "cm_origin": 0.11111799913793524,
+     "cp": [
+      -0.0855375113460699,
+      0.31700319750552153,
+      -0.580920027851531,
+      -0.0855375113460699
+     ]
+    }
+   },
+   "source": "hess-smith-1960s"
+  },
+  {
+   "function": "joukowski_cp",
+   "summary": "Exact pressure at one point on the surface of a Joukowski airfoil",
+   "other_names": [
+    "pressure coefficient of Joukowski airfoil",
+    "surface pressure exact",
+    "Cp on airfoil"
+   ],
+   "group": "joukowski",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "mux",
+     "unit": "1",
+     "meaning": "sideways offset of the circle"
+    },
+    {
+     "name": "muy",
+     "unit": "1",
+     "meaning": "up offset of the circle"
+    },
+    {
+     "name": "alpha",
+     "unit": "rad",
+     "meaning": "angle of attack"
+    },
+    {
+     "name": "theta",
+     "unit": "rad",
+     "meaning": "angle round the circle"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "cp",
+     "unit": "1",
+     "meaning": "pressure coefficient"
+    }
+   ],
+   "forms": [
+    "joukowski_cp_f32"
+   ],
+   "example": {
+    "arguments": {
+     "mux": 0.1,
+     "muy": 0.05,
+     "alpha": 0.05,
+     "theta": 1.0
+    },
+    "result": -0.2312687818780046
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "joukowski_lift",
+   "summary": "Exact lift of a Joukowski airfoil at one angle of attack",
+   "other_names": [
+    "Kutta Joukowski lift",
+    "exact airfoil lift",
+    "circulation of airfoil"
+   ],
+   "group": "joukowski",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "mux",
+     "unit": "1",
+     "meaning": "sideways offset of the circle"
+    },
+    {
+     "name": "muy",
+     "unit": "1",
+     "meaning": "up offset of the circle"
+    },
+    {
+     "name": "alpha",
+     "unit": "rad",
+     "meaning": "angle of attack"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "cl",
+     "unit": "1",
+     "meaning": "lift coefficient"
+    },
+    {
+     "name": "chord",
+     "unit": "1",
+     "meaning": "chord"
+    },
+    {
+     "name": "gamma",
+     "unit": "1",
+     "meaning": "circulation"
+    }
+   ],
+   "forms": [
+    "joukowski_lift_f32"
+   ],
+   "example": {
+    "arguments": {
+     "mux": 0.1,
+     "muy": 0.05,
+     "alpha": 0.05
+    },
+    "result": {
+     "cl": 0.6537390387142511,
+     "chord": 4.033400664635121,
+     "gamma": 1.3183957366239927
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "joukowski_point",
+   "summary": "One point on the outline of a Joukowski airfoil",
+   "other_names": [
+    "Joukowski transform",
+    "airfoil from a circle",
+    "Joukowski shape"
+   ],
+   "group": "joukowski",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "mux",
+     "unit": "1",
+     "meaning": "sideways offset of the circle"
+    },
+    {
+     "name": "muy",
+     "unit": "1",
+     "meaning": "up offset of the circle"
+    },
+    {
+     "name": "theta",
+     "unit": "rad",
+     "meaning": "angle round the circle"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "x of the point"
+    },
+    {
+     "name": "y",
+     "unit": "1",
+     "meaning": "y of the point"
+    }
+   ],
+   "forms": [
+    "joukowski_point_f32"
+   ],
+   "example": {
+    "arguments": {
+     "mux": 0.1,
+     "muy": 0.05,
+     "theta": 1.0
+    },
+    "result": {
+     "x": 0.907859651305976,
+     "y": 0.16185806225794008
+    }
+   },
+   "source": "definition"
+  },
+  {
+   "function": "kp_delta_star_ratio",
+   "summary": "Displacement thickness over layer thickness for the Pohlhausen profile",
+   "other_names": [
+    "boundary layer displacement thickness ratio",
+    "delta star",
+    "Karman Pohlhausen displacement"
+   ],
+   "group": "boundary_layer",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "lam",
+     "unit": "1",
+     "meaning": "pressure-gradient number"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "ratio",
+     "unit": "1",
+     "meaning": "displacement thickness over layer thickness"
+    }
+   ],
+   "forms": [
+    "kp_delta_star_ratio_f32"
+   ],
+   "example": {
+    "arguments": {
+     "lam": 2.0
+    },
+    "result": 0.2833333333333333
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "kp_theta_ratio",
+   "summary": "Momentum thickness over layer thickness for the Pohlhausen profile",
+   "other_names": [
+    "boundary layer momentum thickness ratio",
+    "theta ratio",
+    "Karman Pohlhausen momentum"
+   ],
+   "group": "boundary_layer",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "lam",
+     "unit": "1",
+     "meaning": "pressure-gradient number"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "ratio",
+     "unit": "1",
+     "meaning": "momentum thickness over layer thickness"
+    }
+   ],
+   "forms": [
+    "kp_theta_ratio_f32"
+   ],
+   "example": {
+    "arguments": {
+     "lam": 2.0
+    },
+    "result": 0.11490299823633157
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "kp_wall_shear_parameter",
+   "summary": "Wall shear of the Pohlhausen boundary layer profile as a number",
+   "other_names": [
+    "skin friction parameter Pohlhausen",
+    "wall shear stress parameter",
+    "separation criterion"
+   ],
+   "group": "boundary_layer",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "lam",
+     "unit": "1",
+     "meaning": "pressure-gradient number"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "shear",
+     "unit": "1",
+     "meaning": "wall shear parameter"
+    }
+   ],
+   "forms": [
+    "kp_wall_shear_parameter_f32"
+   ],
+   "example": {
+    "arguments": {
+     "lam": 2.0
+    },
+    "result": 2.3333333333333335
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "lifting_line",
+   "summary": "Lift and induced drag of a tapered, twisted straight wing",
+   "other_names": [
+    "Prandtl lifting line",
+    "wing lift",
+    "induced drag of a wing",
+    "span efficiency",
+    "Oswald efficiency"
+   ],
+   "group": "wings",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "aspect_ratio",
+     "unit": "1",
+     "meaning": "span squared divided by area"
+    },
+    {
+     "name": "taper",
+     "unit": "1",
+     "meaning": "tip chord divided by root chord"
+    },
+    {
+     "name": "alpha_root",
+     "unit": "rad",
+     "meaning": "angle of attack at the root"
+    },
+    {
+     "name": "washout",
+     "unit": "rad",
+     "meaning": "twist that lowers the tip angle"
+    },
+    {
+     "name": "a0",
+     "unit": "1/rad",
+     "meaning": "lift slope of the wing section"
+    },
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "points along the half span"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "cl",
+     "unit": "1",
+     "meaning": "lift coefficient"
+    },
+    {
+     "name": "cdi",
+     "unit": "1",
+     "meaning": "induced drag coefficient"
+    },
+    {
+     "name": "e",
+     "unit": "1",
+     "meaning": "span efficiency"
+    }
+   ],
+   "forms": [
+    "lifting_line_f32"
+   ],
+   "example": {
+    "arguments": {
+     "aspect_ratio": 8,
+     "taper": 0.5,
+     "alpha_root": 0.05,
+     "washout": 0.02,
+     "a0": 6.28,
+     "n": 20
+    },
+    "result": {
+     "cl": 0.2052990980956505,
+     "cdi": 0.0017207390331551243,
+     "e": 0.9745838557876453
+    }
+   },
+   "source": "prandtl1918"
+  },
+  {
+   "function": "lifting_line_general",
+   "summary": "Lift, induced drag and roll of a wing with a different angle at each span station",
+   "other_names": [
+    "roll moment of wing",
+    "aileron effect",
+    "wing with unequal angles",
+    "asymmetric wing lift"
+   ],
+   "group": "wings",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "aspect_ratio",
+     "unit": "1",
+     "meaning": "span squared divided by area"
+    },
+    {
+     "name": "taper",
+     "unit": "1",
+     "meaning": "tip chord divided by root chord"
+    },
+    {
+     "name": "alpha",
+     "unit": "rad",
+     "meaning": "angle at each span station"
+    },
+    {
+     "name": "a0",
+     "unit": "1/rad",
+     "meaning": "lift slope of the wing section"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "cl",
+     "unit": "1",
+     "meaning": "lift coefficient"
+    },
+    {
+     "name": "cdi",
+     "unit": "1",
+     "meaning": "induced drag coefficient"
+    },
+    {
+     "name": "moment",
+     "unit": "1",
+     "meaning": "moment coefficient"
+    }
+   ],
+   "forms": [
+    "lifting_line_general_f32"
+   ],
+   "example": {
+    "arguments": {
+     "aspect_ratio": 8,
+     "taper": 0.5,
+     "alpha": [
+      0.06,
+      0.05,
+      0.05,
+      0.05,
+      0.04
+     ],
+     "a0": 6.28
+    },
+    "result": {
+     "cl": 0.2501749523169544,
+     "cdi": 0.0025459547953826612,
+     "moment": -0.0033013664730261647
+    }
+   },
+   "source": "prandtl1918"
+  },
+  {
+   "function": "lifting_line_nonlinear",
+   "summary": "Lift, induced drag and roll of a wing with your own section lift rule",
+   "other_names": [
+    "stall of wing",
+    "nonlinear lift curve wing",
+    "wing with own lift curve"
+   ],
+   "group": "wings",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "aspect_ratio",
+     "unit": "1",
+     "meaning": "span squared divided by area"
+    },
+    {
+     "name": "taper",
+     "unit": "1",
+     "meaning": "tip chord divided by root chord"
+    },
+    {
+     "name": "alpha",
+     "unit": "rad",
+     "meaning": "angle at each span station"
+    },
+    {
+     "name": "section",
+     "unit": "1",
+     "meaning": "section lift rule: index and effective angle give lift"
+    },
+    {
+     "name": "damping",
+     "unit": "1",
+     "meaning": "step damping, above 0 and at most 1"
+    },
+    {
+     "name": "tolerance",
+     "unit": "1",
+     "meaning": "largest allowed difference"
+    },
+    {
+     "name": "max_steps",
+     "unit": "1",
+     "meaning": "largest number of steps"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "cl",
+     "unit": "1",
+     "meaning": "lift coefficient"
+    },
+    {
+     "name": "cdi",
+     "unit": "1",
+     "meaning": "induced drag coefficient"
+    },
+    {
+     "name": "moment",
+     "unit": "1",
+     "meaning": "moment coefficient"
+    }
+   ],
+   "forms": [
+    "lifting_line_nonlinear_f32"
+   ],
+   "example": {
+    "arguments": {
+     "aspect_ratio": 8,
+     "taper": 0.5,
+     "alpha": [
+      0.06,
+      0.05,
+      0.05,
+      0.05,
+      0.04
+     ],
+     "section": {
+      "slope": 6.28
+     },
+     "damping": 0.5,
+     "tolerance": 1e-10,
+     "max_steps": 200
+    },
+    "result": {
+     "cl": 0.25017495149930835,
+     "cdi": 0.002545954779201224,
+     "moment": -0.003301366473024276
+    }
+   },
+   "source": "prandtl1918"
+  },
+  {
+   "function": "ludwieg_tillmann_cf",
+   "summary": "Skin friction of a turbulent boundary layer from shape factor and Reynolds number",
+   "other_names": [
+    "skin friction coefficient",
+    "wall friction turbulent",
+    "Cf of boundary layer"
+   ],
+   "group": "boundary_layer",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "h",
+     "unit": "1",
+     "meaning": "shape factor, 1.2 to 2.8"
+    },
+    {
+     "name": "re_theta",
+     "unit": "1",
+     "meaning": "Reynolds number on momentum thickness, 250 to 10000"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "cf",
+     "unit": "1",
+     "meaning": "skin friction coefficient"
+    }
+   ],
+   "forms": [
+    "ludwieg_tillmann_cf_f32"
+   ],
+   "example": {
+    "arguments": {
+     "h": 1.4,
+     "re_theta": 1000
+    },
+    "result": 0.00434245280493329
+   },
+   "source": "ludwieg1949"
+  },
+  {
+   "function": "naca4_camber",
+   "summary": "Height and slope of the centre line of a NACA 4-digit airfoil at one place",
+   "other_names": [
+    "mean camber line NACA",
+    "camber of NACA 2412",
+    "mean line 4 digit"
+   ],
+   "group": "airfoil_shapes",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "largest camber, fraction of the chord"
+    },
+    {
+     "name": "p",
+     "unit": "1",
+     "meaning": "place of the largest camber, fraction of the chord"
+    },
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "place along the chord, 0 front to 1 back"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "yc",
+     "unit": "1",
+     "meaning": "height of the mean line"
+    },
+    {
+     "name": "slope",
+     "unit": "1",
+     "meaning": "slope of the mean line"
+    }
+   ],
+   "forms": [
+    "naca4_camber_f32"
+   ],
+   "example": {
+    "arguments": {
+     "m": 0.02,
+     "p": 0.4,
+     "x": 0.3
+    },
+    "result": {
+     "yc": 0.018749999999999996,
+     "slope": 0.025
+    }
+   },
+   "source": "jacobs1933"
+  },
+  {
+   "function": "naca4_nodes",
+   "summary": "List of corner points of a NACA 4-digit airfoil for a panel method",
+   "other_names": [
+    "airfoil coordinates",
+    "airfoil points",
+    "airfoil outline points",
+    "NACA coordinates"
+   ],
+   "group": "panel",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "largest camber, fraction of the chord"
+    },
+    {
+     "name": "p",
+     "unit": "1",
+     "meaning": "place of the largest camber, fraction of the chord"
+    },
+    {
+     "name": "t",
+     "unit": "1",
+     "meaning": "full thickness, fraction of the chord"
+    },
+    {
+     "name": "te",
+     "unit": "1",
+     "meaning": "back edge: 0 open, 1 closed"
+    },
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "number of panels, even"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "points",
+     "unit": "1",
+     "meaning": "x, y points from the back edge round the airfoil"
+    }
+   ],
+   "forms": [
+    "naca4_nodes_f32"
+   ],
+   "example": {
+    "arguments": {
+     "m": 0.02,
+     "p": 0.4,
+     "t": 0.12,
+     "te": 0,
+     "n": 8
+    },
+    "result": [
+     {
+      "x": 0.99991618604674,
+      "y": -0.0012572092988992882
+     },
+     {
+      "x": 0.8525413724867493,
+      "y": -0.011510158834934388
+     },
+     {
+      "x": 0.49941181128459616,
+      "y": -0.03349253994189075
+     },
+     {
+      "x": 0.14980472778823548,
+      "y": -0.0410130688159373
+     },
+     {
+      "x": 0.0,
+      "y": 0.0
+     },
+     {
+      "x": 0.143088491025217,
+      "y": 0.06494073834560098
+     },
+     {
+      "x": 0.5005881887154036,
+      "y": 0.07238142883077964
+     },
+     {
+      "x": 0.8545654086997981,
+      "y": 0.028653416821750533
+     },
+     {
+      "x": 1.00008381395326,
+      "y": 0.0012572092988992882
+     }
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "naca4_surface",
+   "summary": "Top and bottom surface points of a NACA 4-digit airfoil at one place",
+   "other_names": [
+    "draw NACA 2412",
+    "airfoil outline",
+    "upper and lower surface of NACA airfoil"
+   ],
+   "group": "airfoil_shapes",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "largest camber, fraction of the chord"
+    },
+    {
+     "name": "p",
+     "unit": "1",
+     "meaning": "place of the largest camber, fraction of the chord"
+    },
+    {
+     "name": "t",
+     "unit": "1",
+     "meaning": "full thickness, fraction of the chord"
+    },
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "place along the chord, 0 front to 1 back"
+    },
+    {
+     "name": "te",
+     "unit": "1",
+     "meaning": "back edge: 0 open, 1 closed"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "xu",
+     "unit": "1",
+     "meaning": "top x"
+    },
+    {
+     "name": "yu",
+     "unit": "1",
+     "meaning": "top y"
+    },
+    {
+     "name": "xl",
+     "unit": "1",
+     "meaning": "bottom x"
+    },
+    {
+     "name": "yl",
+     "unit": "1",
+     "meaning": "bottom y"
+    }
+   ],
+   "forms": [
+    "naca4_surface_f32"
+   ],
+   "example": {
+    "arguments": {
+     "m": 0.02,
+     "p": 0.4,
+     "t": 0.12,
+     "x": 0.3,
+     "te": 0
+    },
+    "result": {
+     "xu": 0.29850003700536903,
+     "yu": 0.07874851978523745,
+     "xl": 0.30149996299463094,
+     "yl": -0.04124851978523746
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "naca4_thickness",
+   "summary": "Half thickness of a NACA 4-digit airfoil at one place along the chord",
+   "other_names": [
+    "airfoil thickness distribution",
+    "NACA 0012 thickness",
+    "symmetric airfoil thickness"
+   ],
+   "group": "airfoil_shapes",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "t",
+     "unit": "1",
+     "meaning": "full thickness, fraction of the chord"
+    },
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "place along the chord, 0 front to 1 back"
+    },
+    {
+     "name": "te",
+     "unit": "1",
+     "meaning": "back edge: 0 open, 1 closed"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "yt",
+     "unit": "1",
+     "meaning": "half thickness, fraction of the chord"
+    }
+   ],
+   "forms": [
+    "naca4_thickness_f32"
+   ],
+   "example": {
+    "arguments": {
+     "t": 0.12,
+     "x": 0.3,
+     "te": 0
+    },
+    "result": 0.06001726639397028
+   },
+   "source": "jacobs1933"
+  },
+  {
+   "function": "naca4_thickness_max",
+   "summary": "Place and size of the largest thickness of a NACA 4-digit airfoil",
+   "other_names": [
+    "thickest point of airfoil",
+    "maximum thickness location"
+   ],
+   "group": "airfoil_shapes",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "t",
+     "unit": "1",
+     "meaning": "full thickness, fraction of the chord"
+    },
+    {
+     "name": "te",
+     "unit": "1",
+     "meaning": "back edge: 0 open, 1 closed"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "place of largest thickness"
+    },
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "half thickness there"
+    }
+   ],
+   "forms": [
+    "naca4_thickness_max_f32"
+   ],
+   "example": {
+    "arguments": {
+     "t": 0.12,
+     "te": 0
+    },
+    "result": {
+     "x": 0.2998278780701443,
+     "value": 0.06001727308798681
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "naca5_camber",
+   "summary": "Height and slope of the centre line of a standard NACA 5-digit airfoil",
+   "other_names": [
+    "mean line 5 digit",
+    "camber of NACA 23012",
+    "5 digit camber line"
+   ],
+   "group": "airfoil_shapes",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "design_cl",
+     "unit": "1",
+     "meaning": "design lift coefficient"
+    },
+    {
+     "name": "p",
+     "unit": "1",
+     "meaning": "place of the largest camber, fraction of the chord"
+    },
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "place along the chord, 0 front to 1 back"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "yc",
+     "unit": "1",
+     "meaning": "height of the mean line"
+    },
+    {
+     "name": "slope",
+     "unit": "1",
+     "meaning": "slope of the mean line"
+    }
+   ],
+   "forms": [
+    "naca5_camber_f32"
+   ],
+   "example": {
+    "arguments": {
+     "design_cl": 0.3,
+     "p": 0.15,
+     "x": 0.3
+    },
+    "result": {
+     "yc": 0.015464139949029218,
+     "slope": -0.02209162849861317
+    }
+   },
+   "source": "jacobs1935"
+  },
+  {
+   "function": "naca5_constants",
+   "summary": "The two numbers that set the curve of a standard NACA 5-digit airfoil",
+   "other_names": [
+    "NACA 5 digit constants",
+    "k1 and m of NACA 230",
+    "camber line constants"
+   ],
+   "group": "airfoil_shapes",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "design_cl",
+     "unit": "1",
+     "meaning": "design lift coefficient"
+    },
+    {
+     "name": "p",
+     "unit": "1",
+     "meaning": "place of the largest camber, fraction of the chord"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "place where the two parts of the curve join"
+    },
+    {
+     "name": "k1",
+     "unit": "1",
+     "meaning": "scale of the curve"
+    }
+   ],
+   "forms": [
+    "naca5_constants_f32"
+   ],
+   "example": {
+    "arguments": {
+     "design_cl": 0.3,
+     "p": 0.15
+    },
+    "result": {
+     "m": 0.20268197819238526,
+     "k1": 15.919652316758139
+    }
+   },
+   "source": "jacobs1935"
+  },
+  {
+   "function": "naca5_reflex_camber",
+   "summary": "Height and slope of the centre line of a reflexed NACA 5-digit airfoil",
+   "other_names": [
+    "reflex camber line",
+    "NACA 23112",
+    "reflexed mean line",
+    "tailless wing airfoil"
+   ],
+   "group": "airfoil_shapes",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "designation",
+     "unit": "1",
+     "meaning": "reflexed 5-digit designation: 221, 231, 241 or 251"
+    },
+    {
+     "name": "design_cl",
+     "unit": "1",
+     "meaning": "design lift coefficient"
+    },
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "place along the chord, 0 front to 1 back"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "yc",
+     "unit": "1",
+     "meaning": "height of the mean line"
+    },
+    {
+     "name": "slope",
+     "unit": "1",
+     "meaning": "slope of the mean line"
+    }
+   ],
+   "forms": [
+    "naca5_reflex_camber_f32"
+   ],
+   "example": {
+    "arguments": {
+     "designation": 231,
+     "design_cl": 0.3,
+     "x": 0.3
+    },
+    "result": {
+     "yc": 0.016272271534234484,
+     "slope": -0.03507924816019922
+    }
+   },
+   "source": "jacobs1935"
+  },
+  {
+   "function": "naca5_reflex_constants",
+   "summary": "The numbers that set the curve of a reflexed NACA 5-digit airfoil",
+   "other_names": [
+    "reflex constants",
+    "NACA 231 constants",
+    "reflexed camber line constants"
+   ],
+   "group": "airfoil_shapes",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "designation",
+     "unit": "1",
+     "meaning": "reflexed 5-digit designation: 221, 231, 241 or 251"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "place where the parts join"
+    },
+    {
+     "name": "k1",
+     "unit": "1",
+     "meaning": "scale of the curve"
+    },
+    {
+     "name": "k2k1",
+     "unit": "1",
+     "meaning": "ratio of the two curve scales"
+    }
+   ],
+   "forms": [
+    "naca5_reflex_constants_f32"
+   ],
+   "example": {
+    "arguments": {
+     "designation": 231
+    },
+    "result": {
+     "m": 0.217,
+     "k1": 15.793,
+     "k2k1": 0.00676741148966001
+    }
+   },
+   "source": "jacobs1935"
+  },
+  {
+   "function": "naca5_reflex_surface",
+   "summary": "Top and bottom surface points of a reflexed NACA 5-digit airfoil",
+   "other_names": [
+    "draw reflexed airfoil",
+    "reflexed airfoil outline",
+    "NACA 23112 coordinates"
+   ],
+   "group": "airfoil_shapes",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "designation",
+     "unit": "1",
+     "meaning": "reflexed 5-digit designation: 221, 231, 241 or 251"
+    },
+    {
+     "name": "design_cl",
+     "unit": "1",
+     "meaning": "design lift coefficient"
+    },
+    {
+     "name": "t",
+     "unit": "1",
+     "meaning": "full thickness, fraction of the chord"
+    },
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "place along the chord, 0 front to 1 back"
+    },
+    {
+     "name": "te",
+     "unit": "1",
+     "meaning": "back edge: 0 open, 1 closed"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "xu",
+     "unit": "1",
+     "meaning": "top x"
+    },
+    {
+     "name": "yu",
+     "unit": "1",
+     "meaning": "top y"
+    },
+    {
+     "name": "xl",
+     "unit": "1",
+     "meaning": "bottom x"
+    },
+    {
+     "name": "yl",
+     "unit": "1",
+     "meaning": "bottom y"
+    }
+   ],
+   "forms": [
+    "naca5_reflex_surface_f32"
+   ],
+   "example": {
+    "arguments": {
+     "designation": 231,
+     "design_cl": 0.3,
+     "t": 0.12,
+     "x": 0.3,
+     "te": 0
+    },
+    "result": {
+     "xu": 0.302104066396456,
+     "yu": 0.07625264474084349,
+     "xl": 0.297895933603544,
+     "yl": -0.043708101672374516
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "naca5_surface",
+   "summary": "Top and bottom surface points of a standard NACA 5-digit airfoil",
+   "other_names": [
+    "draw NACA 23012",
+    "5 digit airfoil outline",
+    "upper and lower surface NACA 5 digit"
+   ],
+   "group": "airfoil_shapes",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "design_cl",
+     "unit": "1",
+     "meaning": "design lift coefficient"
+    },
+    {
+     "name": "p",
+     "unit": "1",
+     "meaning": "place of the largest camber, fraction of the chord"
+    },
+    {
+     "name": "t",
+     "unit": "1",
+     "meaning": "full thickness, fraction of the chord"
+    },
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "place along the chord, 0 front to 1 back"
+    },
+    {
+     "name": "te",
+     "unit": "1",
+     "meaning": "back edge: 0 open, 1 closed"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "xu",
+     "unit": "1",
+     "meaning": "top x"
+    },
+    {
+     "name": "yu",
+     "unit": "1",
+     "meaning": "top y"
+    },
+    {
+     "name": "xl",
+     "unit": "1",
+     "meaning": "bottom x"
+    },
+    {
+     "name": "yl",
+     "unit": "1",
+     "meaning": "bottom y"
+    }
+   ],
+   "forms": [
+    "naca5_surface_f32"
+   ],
+   "example": {
+    "arguments": {
+     "design_cl": 0.3,
+     "p": 0.15,
+     "t": 0.12,
+     "x": 0.3,
+     "te": 0
+    },
+    "result": {
+     "xu": 0.3013255557299917,
+     "yu": 0.07546676628664448,
+     "xl": 0.2986744442700083,
+     "yl": -0.04453848638858604
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "naca6_leading_edge_radius",
+   "summary": "Nose radius of a NACA 6-series airfoil",
+   "other_names": [
+    "leading edge radius",
+    "nose radius of airfoil",
+    "NACA 63 nose radius"
+   ],
+   "group": "airfoil_shapes",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "family",
+     "unit": "1",
+     "meaning": "NACA 6-series family number: 63, 64, 65 or 66"
+    },
+    {
+     "name": "t",
+     "unit": "1",
+     "meaning": "full thickness, fraction of the chord"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "radius",
+     "unit": "1",
+     "meaning": "leading edge radius, fraction of the chord"
+    }
+   ],
+   "forms": [
+    "naca6_leading_edge_radius_f32"
+   ],
+   "example": {
+    "arguments": {
+     "family": 64,
+     "t": 0.12
+    },
+    "result": 0.009959358281881532
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "naca6_mean_line",
+   "summary": "Height and slope of the centre line of a NACA 6-series airfoil",
+   "other_names": [
+    "6 series camber line",
+    "laminar flow airfoil camber",
+    "NACA 64 mean line"
+   ],
+   "group": "airfoil_shapes",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "fraction of the chord with uniform load"
+    },
+    {
+     "name": "design_cl",
+     "unit": "1",
+     "meaning": "design lift coefficient"
+    },
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "place along the chord, 0 front to 1 back"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "yc",
+     "unit": "1",
+     "meaning": "height of the mean line"
+    },
+    {
+     "name": "slope",
+     "unit": "1",
+     "meaning": "slope of the mean line"
+    }
+   ],
+   "forms": [
+    "naca6_mean_line_f32"
+   ],
+   "example": {
+    "arguments": {
+     "a": 0.8,
+     "design_cl": 0.3,
+     "x": 0.3
+    },
+    "result": {
+     "yc": 0.01758942166536644,
+     "slope": 0.026324030263942092
+    }
+   },
+   "source": "ladson1996"
+  },
+  {
+   "function": "naca6_mean_line_g_h",
+   "summary": "The two constants g and h of a NACA 6-series mean line",
+   "other_names": [
+    "6 series mean line constants",
+    "NACA 6 a equals constant"
+   ],
+   "group": "airfoil_shapes",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "fraction of the chord with uniform load"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "g",
+     "unit": "1",
+     "meaning": "constant g"
+    },
+    {
+     "name": "h",
+     "unit": "1",
+     "meaning": "constant h"
+    }
+   ],
+   "forms": [
+    "naca6_mean_line_g_h_f32"
+   ],
+   "example": {
+    "arguments": {
+     "a": 0.8
+    },
+    "result": {
+     "g": -0.09297031789726422,
+     "h": -0.30391410914067424
+    }
+   },
+   "source": "ladson1996"
+  },
+  {
+   "function": "naca6_surface",
+   "summary": "Top and bottom surface points of a NACA 6-series airfoil",
+   "other_names": [
+    "draw NACA 64 airfoil",
+    "laminar airfoil outline",
+    "6 series coordinates"
+   ],
+   "group": "airfoil_shapes",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "family",
+     "unit": "1",
+     "meaning": "NACA 6-series family number: 63, 64, 65 or 66"
+    },
+    {
+     "name": "t",
+     "unit": "1",
+     "meaning": "full thickness, fraction of the chord"
+    },
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "fraction of the chord with uniform load"
+    },
+    {
+     "name": "design_cl",
+     "unit": "1",
+     "meaning": "design lift coefficient"
+    },
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "place along the chord, 0 front to 1 back"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "xu",
+     "unit": "1",
+     "meaning": "top x"
+    },
+    {
+     "name": "yu",
+     "unit": "1",
+     "meaning": "top y"
+    },
+    {
+     "name": "xl",
+     "unit": "1",
+     "meaning": "bottom x"
+    },
+    {
+     "name": "yl",
+     "unit": "1",
+     "meaning": "bottom y"
+    }
+   ],
+   "forms": [
+    "naca6_surface_f32"
+   ],
+   "example": {
+    "arguments": {
+     "family": 64,
+     "t": 0.12,
+     "a": 0.8,
+     "design_cl": 0.3,
+     "x": 0.3
+    },
+    "result": {
+     "xu": 0.2984621766650632,
+     "yu": 0.07600841448362196,
+     "xl": 0.3015378233349368,
+     "yl": -0.040829571152889085
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "naca6_thickness",
+   "summary": "Half thickness and slope of a NACA 63 to 66 airfoil at one place",
+   "other_names": [
+    "6 series thickness",
+    "laminar airfoil thickness",
+    "NACA 64 thickness"
+   ],
+   "group": "airfoil_shapes",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "family",
+     "unit": "1",
+     "meaning": "NACA 6-series family number: 63, 64, 65 or 66"
+    },
+    {
+     "name": "t",
+     "unit": "1",
+     "meaning": "full thickness, fraction of the chord"
+    },
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "place along the chord, 0 front to 1 back"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "y",
+     "unit": "1",
+     "meaning": "half thickness, fraction of the chord"
+    },
+    {
+     "name": "slope",
+     "unit": "1",
+     "meaning": "slope of the thickness"
+    }
+   ],
+   "forms": [
+    "naca6_thickness_f32"
+   ],
+   "example": {
+    "arguments": {
+     "family": 64,
+     "t": 0.12,
+     "x": 0.5
+    },
+    "result": {
+     "y": 0.05483065935377958,
+     "slope": -0.07489961306790377
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "naca6_thickness_max",
+   "summary": "Place along the chord of the largest thickness of a NACA 6-series family",
+   "other_names": [
+    "thickest point 6 series",
+    "maximum thickness location of NACA 64"
+   ],
+   "group": "airfoil_shapes",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "family",
+     "unit": "1",
+     "meaning": "NACA 6-series family number: 63, 64, 65 or 66"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "place of largest thickness, fraction of the chord"
+    }
+   ],
+   "forms": [
+    "naca6_thickness_max_f32"
+   ],
+   "example": {
+    "arguments": {
+     "family": 64
+    },
+    "result": 0.3769972956901573
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "prandtl_glauert",
+   "summary": "Pressure coefficient or lift slope corrected for compressible flow below Mach 1",
+   "other_names": [
+    "compressibility correction",
+    "Mach number correction",
+    "Prandtl Glauert rule",
+    "subsonic correction"
+   ],
+   "group": "atmosphere",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "pressure coefficient or lift slope at low speed"
+    },
+    {
+     "name": "mach",
+     "unit": "1",
+     "meaning": "Mach number, 0 up to but not 1"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "corrected value"
+    }
+   ],
+   "forms": [
+    "prandtl_glauert_f32"
+   ],
+   "example": {
+    "arguments": {
+     "value": -0.5,
+     "mach": 0.6
+    },
+    "result": -0.625
+   },
+   "source": "definition"
+  },
+  {
+   "function": "pressure_altitude",
+   "summary": "Altitude at which standard air has a given pressure, as an altimeter shows",
+   "other_names": [
+    "altimeter reading",
+    "altitude from pressure",
+    "barometric altitude"
+   ],
+   "group": "atmosphere",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "air pressure"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "h",
+     "unit": "m",
+     "meaning": "geopotential altitude"
+    }
+   ],
+   "forms": [
+    "pressure_altitude_f32"
+   ],
+   "example": {
+    "arguments": {
+     "p": 79495.2
+    },
+    "result": 2000.001571437014
+   },
+   "source": "ussa1976"
+  },
+  {
+   "function": "solve_dense",
+   "summary": "Unknowns of a set of linear equations given as one list of numbers",
+   "other_names": [
+    "solve linear system",
+    "Gaussian elimination",
+    "matrix solve",
+    "simultaneous equations",
+    "LINSOLVE"
+   ],
+   "group": "linear_algebra",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "n rows, each with n coefficients then the right-hand side"
+    },
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "number of unknowns"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "the unknowns"
+    }
+   ],
+   "forms": [
+    "solve_dense_f32"
+   ],
+   "example": {
+    "arguments": {
+     "a": [
+      2,
+      1,
+      5,
+      1,
+      3,
+      10
+     ],
+     "n": 2
+    },
+    "result": [
+     1.0,
+     3.0
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "standard_atmosphere",
+   "summary": "Temperature, pressure, density and speed of sound of standard air at an altitude",
+   "other_names": [
+    "ISA atmosphere",
+    "air density at altitude",
+    "speed of sound at altitude",
+    "US standard atmosphere 1976"
+   ],
+   "group": "atmosphere",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "h",
+     "unit": "m",
+     "meaning": "geopotential altitude, -5000 to 84852"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "temperature",
+     "unit": "K",
+     "meaning": "temperature"
+    },
+    {
+     "name": "pressure",
+     "unit": "Pa",
+     "meaning": "pressure"
+    },
+    {
+     "name": "density",
+     "unit": "kg/m^3",
+     "meaning": "density"
+    },
+    {
+     "name": "speed_of_sound",
+     "unit": "m/s",
+     "meaning": "speed of sound"
+    }
+   ],
+   "forms": [
+    "standard_atmosphere_f32"
+   ],
+   "example": {
+    "arguments": {
+     "h": 5000
+    },
+    "result": {
+     "temperature": 255.64999999999998,
+     "pressure": 54019.91210376206,
+     "density": 0.7361153551639282,
+     "speed_of_sound": 320.529507247562
+    }
+   },
+   "source": "ussa1976"
+  },
+  {
+   "function": "thin_naca4",
+   "summary": "Quick estimate of lift and moment of a thin NACA 4-digit airfoil",
+   "other_names": [
+    "thin airfoil theory",
+    "zero lift angle",
+    "lift coefficient of airfoil",
+    "moment coefficient of airfoil"
+   ],
+   "group": "thin_airfoil",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "largest camber, fraction of the chord"
+    },
+    {
+     "name": "p",
+     "unit": "1",
+     "meaning": "place of the largest camber, fraction of the chord"
+    },
+    {
+     "name": "alpha",
+     "unit": "rad",
+     "meaning": "angle of attack"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "alpha_l0",
+     "unit": "rad",
+     "meaning": "angle of zero lift"
+    },
+    {
+     "name": "cl",
+     "unit": "1",
+     "meaning": "lift coefficient"
+    },
+    {
+     "name": "cm_le",
+     "unit": "1",
+     "meaning": "moment coefficient about the leading edge"
+    },
+    {
+     "name": "cm_c4",
+     "unit": "1",
+     "meaning": "moment coefficient about the quarter chord"
+    }
+   ],
+   "forms": [
+    "thin_naca4_f32"
+   ],
+   "example": {
+    "arguments": {
+     "m": 0.02,
+     "p": 0.4,
+     "alpha": 0.05
+    },
+    "result": {
+     "alpha_l0": -0.03625468442103473,
+     "cl": 0.5419541658296574,
+     "cm_le": -0.18860805491750557,
+     "cm_c4": -0.0531195134600912
+    }
+   },
+   "source": "abbott1949"
+  },
+  {
+   "function": "thin_naca4_fourier",
+   "summary": "One Fourier coefficient of the slope of a NACA 4-digit centre line",
+   "other_names": [
+    "Fourier coefficient of camber",
+    "thin airfoil series term",
+    "A n coefficient"
+   ],
+   "group": "thin_airfoil",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "largest camber, fraction of the chord"
+    },
+    {
+     "name": "p",
+     "unit": "1",
+     "meaning": "place of the largest camber, fraction of the chord"
+    },
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "number of the term"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "coefficient",
+     "unit": "1",
+     "meaning": "Fourier coefficient"
+    }
+   ],
+   "forms": [
+    "thin_naca4_fourier_f32"
+   ],
+   "example": {
+    "arguments": {
+     "m": 0.02,
+     "p": 0.4,
+     "n": 1
+    },
+    "result": 0.08149514160085633
+   },
+   "source": "abbott1949"
+  },
+  {
+   "function": "thwaites_h_cb",
+   "summary": "Shape factor of a laminar boundary layer from Thwaites' pressure-gradient number",
+   "other_names": [
+    "Thwaites shape factor",
+    "laminar shape factor H"
+   ],
+   "group": "boundary_layer",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "lam",
+     "unit": "1",
+     "meaning": "pressure-gradient number"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "h",
+     "unit": "1",
+     "meaning": "shape factor"
+    }
+   ],
+   "forms": [
+    "thwaites_h_cb_f32"
+   ],
+   "example": {
+    "arguments": {
+     "lam": 0.05
+    },
+    "result": 2.4451199999999993
+   },
+   "source": "cebeci1977"
+  },
+  {
+   "function": "thwaites_l_cb",
+   "summary": "Shear correlation of a laminar boundary layer from Thwaites' pressure-gradient number",
+   "other_names": [
+    "Thwaites shear function",
+    "laminar wall shear"
+   ],
+   "group": "boundary_layer",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "lam",
+     "unit": "1",
+     "meaning": "pressure-gradient number"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "l",
+     "unit": "1",
+     "meaning": "shear correlation"
+    }
+   ],
+   "forms": [
+    "thwaites_l_cb_f32"
+   ],
+   "example": {
+    "arguments": {
+     "lam": 0.05
+    },
+    "result": 0.29583248407643314
+   },
+   "source": "cebeci1977"
+  },
+  {
+   "function": "thwaites_lambda",
+   "summary": "Thwaites pressure-gradient number from thickness, viscosity and edge speed change",
+   "other_names": [
+    "pressure gradient parameter",
+    "Thwaites lambda",
+    "laminar separation criterion"
+   ],
+   "group": "boundary_layer",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "theta",
+     "unit": "m",
+     "meaning": "momentum thickness"
+    },
+    {
+     "name": "nu",
+     "unit": "m^2/s",
+     "meaning": "kinematic viscosity"
+    },
+    {
+     "name": "dudx",
+     "unit": "1/s",
+     "meaning": "change of edge speed along the wall"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "lambda",
+     "unit": "1",
+     "meaning": "pressure-gradient number"
+    }
+   ],
+   "forms": [
+    "thwaites_lambda_f32"
+   ],
+   "example": {
+    "arguments": {
+     "theta": 0.0003,
+     "nu": 1.5e-05,
+     "dudx": -5
+    },
+    "result": -0.029999999999999995
+   },
+   "source": "thwaites1949"
+  },
+  {
+   "function": "thwaites_theta",
+   "summary": "Momentum thickness of a laminar boundary layer at the last of a list of stations",
+   "other_names": [
+    "boundary layer thickness",
+    "Thwaites method",
+    "laminar boundary layer growth"
+   ],
+   "group": "boundary_layer",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "m",
+     "meaning": "stations along the wall, first 0"
+    },
+    {
+     "name": "u",
+     "unit": "m/s",
+     "meaning": "edge speed at each station"
+    },
+    {
+     "name": "nu",
+     "unit": "m^2/s",
+     "meaning": "kinematic viscosity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "theta",
+     "unit": "m",
+     "meaning": "momentum thickness at the last station"
+    }
+   ],
+   "forms": [
+    "thwaites_theta_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": [
+      0,
+      0.1,
+      0.2,
+      0.3
+     ],
+     "u": [
+      10,
+      10.5,
+      11,
+      11.5
+     ],
+     "nu": 1.5e-05
+    },
+    "result": 0.00035802452323357043
+   },
+   "source": "thwaites1949"
+  },
+  {
+   "function": "vlm",
+   "summary": "Lift and induced drag of a flat swept, tapered wing by vortex lattice",
+   "other_names": [
+    "vortex lattice method",
+    "swept wing lift",
+    "wing sweep",
+    "VLM"
+   ],
+   "group": "wings",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "aspect_ratio",
+     "unit": "1",
+     "meaning": "span squared divided by area"
+    },
+    {
+     "name": "taper",
+     "unit": "1",
+     "meaning": "tip chord divided by root chord"
+    },
+    {
+     "name": "sweep",
+     "unit": "rad",
+     "meaning": "angle of lean"
+    },
+    {
+     "name": "alpha",
+     "unit": "rad",
+     "meaning": "angle of attack"
+    },
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "strips along the span, even"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "cl",
+     "unit": "1",
+     "meaning": "lift coefficient"
+    },
+    {
+     "name": "cdi",
+     "unit": "1",
+     "meaning": "induced drag coefficient"
+    }
+   ],
+   "forms": [
+    "vlm_f32"
+   ],
+   "example": {
+    "arguments": {
+     "aspect_ratio": 6,
+     "taper": 0.5,
+     "sweep": 0.3,
+     "alpha": 0.05,
+     "n": 8
+    },
+    "result": {
+     "cl": 0.22661404432782573,
+     "cdi": 0.002426710830333832
+    }
+   },
+   "source": "falkner-1940s"
+  },
+  {
+   "function": "vlm_general",
+   "summary": "Lift, induced drag and pitch of a wing with chord rows, camber and dihedral",
+   "other_names": [
+    "vortex lattice with options",
+    "wing dihedral",
+    "wing pitching moment",
+    "cambered wing"
+   ],
+   "group": "wings",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "aspect_ratio",
+     "unit": "1",
+     "meaning": "span squared divided by area"
+    },
+    {
+     "name": "taper",
+     "unit": "1",
+     "meaning": "tip chord divided by root chord"
+    },
+    {
+     "name": "sweep",
+     "unit": "rad",
+     "meaning": "angle of lean"
+    },
+    {
+     "name": "alpha",
+     "unit": "rad",
+     "meaning": "angle of attack"
+    },
+    {
+     "name": "strips",
+     "unit": "1",
+     "meaning": "strips along the span, even"
+    },
+    {
+     "name": "rows",
+     "unit": "1",
+     "meaning": "rows along the chord"
+    },
+    {
+     "name": "options",
+     "unit": "1",
+     "meaning": "spacing 0 equal or 1 cosine, dihedral, camber_slope, moment_ref"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "cl",
+     "unit": "1",
+     "meaning": "lift coefficient"
+    },
+    {
+     "name": "cdi",
+     "unit": "1",
+     "meaning": "induced drag coefficient"
+    },
+    {
+     "name": "moment",
+     "unit": "1",
+     "meaning": "moment coefficient"
+    }
+   ],
+   "forms": [
+    "vlm_general_f32"
+   ],
+   "example": {
+    "arguments": {
+     "aspect_ratio": 6,
+     "taper": 0.5,
+     "sweep": 0.3,
+     "alpha": 0.05,
+     "strips": 4,
+     "rows": 2,
+     "options": {
+      "spacing": 0,
+      "dihedral": 0.0,
+      "camber_slope": [],
+      "moment_ref": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "result": {
+     "cl": 0.23531568420472193,
+     "cdi": 0.0023502682999585354,
+     "moment": -0.16157725310511062
+    }
+   },
+   "source": "katz-plotkin"
+  }
+ ]
+}
