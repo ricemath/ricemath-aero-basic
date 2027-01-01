@@ -5,6 +5,7 @@ import csv
 import inspect
 import re
 from fractions import Fraction
+from operator import itemgetter
 
 import numpy as np
 import pyrmathaerobasic as aero
@@ -40,7 +41,7 @@ def test_index_coverage() -> None:
 @pytest.mark.parametrize(
     "row",
     [r for r in INDEX if r["function"] in SPECS and SPECS[r["function"]][2] != "-"],
-    ids=lambda r: r["function"],
+    ids=itemgetter("function"),
 )
 def test_indexed_scalar_examples(row: dict[str, str]) -> None:
     """Each scalar f32, ratio and integer example agrees with the plain call or exact formula."""
@@ -89,7 +90,7 @@ def test_indexed_scalar_examples(row: dict[str, str]) -> None:
 @pytest.mark.parametrize(
     "row",
     [r for r in INDEX if r["function"] in SPECS and SPECS[r["function"]][2] == "rounded"],
-    ids=lambda r: r["function"],
+    ids=itemgetter("function"),
 )
 def test_each_rounded_form_checks_large_integers(row: dict[str, str]) -> None:
     """Every rounded scalar ratio route rejects an unrepresentable integral input."""
