@@ -7,6 +7,7 @@ ctypes layer. RICEMATH_AERO_BASIC_PYO3 can name a folder that holds a built `_na
 """
 
 import os
+from contextlib import suppress
 from importlib import import_module
 from types import ModuleType
 
@@ -21,10 +22,8 @@ if _folder and _folder not in __path__:
 def _select() -> tuple[str, ModuleType]:
     """Give the name and the module of the layer that serves the package."""
     if os.environ.get("RICEMATH_AERO_BASIC_BACKEND") != "ctypes":
-        try:
+        with suppress(ImportError):
             return "pyo3", import_module(__name__ + "._native_pyo3")
-        except ImportError:
-            pass
     return "ctypes", import_module(__name__ + "._ctypes")
 
 
