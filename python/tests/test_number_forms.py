@@ -37,3 +37,10 @@ def test_numpy_dispatch() -> None:
     assert aero.naca4_thickness(*args) == aero.naca4_thickness_f32(*args)
     with pytest.raises((ValueError, OverflowError)):
         aero.geopotential_altitude_f32(1e40, 1e40)
+
+
+def test_import_does_not_import_numpy() -> None:
+    """A fresh import of the package leaves NumPy unloaded."""
+    from test_docs import run
+
+    assert run("import sys; import pyrmathaerobasic; print('numpy' in sys.modules)") == "False\n"
