@@ -1,3 +1,4 @@
 - Python chooses the existing float, f32 or C ratio form from real argument types; exact scalar formulas return `fractions.Fraction` and rounded paths check integer precision.
 - Generate Python number-form dispatch and exclusions from the shared index, with examples, edge checks, native fixture replay and installed-wheel validation.
 - Reuse the C number-form expression reader in the Rust forms generator instead of maintaining a second evaluator.
+- Use an ImportError suppression context for the Python backend fallback so refurb passes.
