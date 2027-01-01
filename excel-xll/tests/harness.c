@@ -649,7 +649,11 @@ static void version_cases(void) {
   check(expected != NULL && expected[0] != '\0', "C version is nonempty");
   if (expected == NULL) { return; }
   check(text_equals(version(), expected), "VERSION returns the C version as counted text");
-  own_cases();
+  FnD3 thickness = NULL;
+  if (symbol("xll_naca4_thickness", sizeof thickness, (void *)&thickness) == NULL) { return; }
+  check(thickness(0.12, 0.3, 0.0)->xltype == xltypeNum, "numeric call before VERSION");
+  check(text_equals(version(), expected), "VERSION survives a numeric result");
+  check(is_err(thickness(-0.12, 0.3, 0.0), xlerrNum), "error call before VERSION");
   check(text_equals(version(), expected), "VERSION survives numeric calls and errors");
   check(text_equals(version(), expected), "VERSION supports repeated calls");
 }
