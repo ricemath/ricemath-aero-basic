@@ -5,3 +5,4 @@ Confirmed no existing form for the 45 names. Empty CodeGraph index requires dire
 - 2027-01-01T01:09:18Z launcher: no commit for 61 s; 123 s elapsed. Files changed so far: docs/worker-notes/demand-cf6c931f872e4f64b5c2909e35eccd4f.md.
 - 2027-01-01T01:10:19Z launcher: no commit for 60 s; 184 s elapsed. Files changed so far: docs/worker-notes/demand-cf6c931f872e4f64b5c2909e35eccd4f.md.
 Generated 39 scalar/fixed-array wrappers and Monte Carlo tests. Adding the supplied checked-slope helper and running compilation next.
+All 39 generated Monte Carlo tests pass, including plain-value bit checks. Four list-input functions have explicit caller-Monte-Carlo reasons. Adding two scalar solver wrappers.

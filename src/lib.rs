@@ -56,6 +56,20 @@ pub mod uncertain;
 mod numeric_slope;
 #[path = "generated/uncertain_rest.rs"]
 pub mod uncertain_rest;
+pub use uncertain_rest::{
+    impact_pressure_gamma_u, impact_pressure_u, mach_from_impact_pressure_gamma_u,
+    mach_from_cas_u, tas_from_mach_u, mach_from_tas_u, cas_from_tas_u,
+    eas_from_mach_u, eas_from_tas_u, tas_from_eas_u, eas_from_cas_u,
+    dynamic_pressure_gamma_u, dynamic_pressure_u, dynamic_pressure_from_tas_u,
+    compressibility_ratio_u, static_temperature_u, knots_to_ms_u, feet_to_m_u,
+    impact_pressure_at_altitude_u, cas_from_mach_at_altitude_u, mach_from_cas_at_altitude_u,
+    tas_from_mach_at_altitude_u, tas_from_cas_at_altitude_u, cas_from_tas_at_altitude_u,
+    eas_from_cas_at_altitude_u, dynamic_pressure_at_altitude_u,
+    standard_atmosphere_u, geopotential_altitude_u, geometric_altitude_u,
+    pressure_altitude_u, density_altitude_u, prandtl_glauert_u,
+    naca6_thickness_u, naca6_leading_edge_radius_u, naca6_surface_u,
+    sutherland_viscosity_u, kinematic_viscosity_u, reynolds_number_u, reynolds_per_length_u,
+};
 mod uncertain_multi;
 
 pub mod airspeed;
